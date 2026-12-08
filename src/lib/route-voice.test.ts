@@ -137,13 +137,24 @@ describe('routeVoice', () => {
     expect(command).not.toHaveBeenCalled();
   });
 
-  it("passes the backend's refusal text on as track_refused, and other failures on as failures", async () => {
+  it("passes the backend's English refusal text on as track_refused, and other failures on as failures", async () => {
     vi.mocked(command).mockRejectedValueOnce(
       new CommandError('refused', 'This plan belongs to another carrier'),
     );
     expect(await routeVoice.track('a')).toEqual({
       ok: false,
       code: 'track_refused',
+      message: 'This plan belongs to another carrier',
+    });
+    vi.mocked(command).mockRejectedValueOnce(
+      new CommandError(
+        'refused',
+        'Dieser Plan gehört zu einem anderen Flottenträger',
+        undefined,
+        'This plan belongs to another carrier',
+      ),
+    );
+    expect(await routeVoice.track('a')).toMatchObject({
       message: 'This plan belongs to another carrier',
     });
     const broken = new TypeError('IPC unavailable');

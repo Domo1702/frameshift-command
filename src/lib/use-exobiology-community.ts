@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ParseKeys } from 'i18next';
 import { useState, useEffect, useEffectEvent } from 'react';
 import { emitNotification, notificationSystemKey } from './notifications';
 import { communityBodies, communitySpecies, geneticGenera } from './exobiology-intelligence';
@@ -100,6 +101,18 @@ export function useExobiologyCommunity(
       setBusy(false);
     }
   }
+  /** Why community data is unavailable or limited, as a `settings` catalogue key. */
+  const message: ParseKeys<'settings'> | undefined = demo
+    ? 'exobiologySettings.message.replay'
+    : !desktop
+      ? 'exobiologySettings.message.desktopOnly'
+      : !consent.enabled
+        ? 'exobiologySettings.message.providerOff'
+        : !prefs.community
+          ? 'exobiologySettings.message.commanderOff'
+          : !watching
+            ? 'exobiologySettings.message.offline'
+            : undefined;
   return {
     data: allowed ? query.data : undefined,
     allowed,
@@ -109,18 +122,7 @@ export function useExobiologyCommunity(
     error: allowed
       ? (error.context === context ? error.message : '') || (query.error ? String(query.error) : '')
       : '',
-    /** Why community data is unavailable or limited, as a `settings` catalogue key. */
-    message: (demo
-      ? 'exobiologySettings.message.replay'
-      : !desktop
-        ? 'exobiologySettings.message.desktopOnly'
-        : !consent.enabled
-          ? 'exobiologySettings.message.providerOff'
-          : !prefs.community
-            ? 'exobiologySettings.message.commanderOff'
-            : !watching
-              ? 'exobiologySettings.message.offline'
-              : undefined) satisfies import('i18next').ParseKeys<'settings'> | undefined,
+    message,
   };
 }
 

@@ -3,113 +3,113 @@
     "title": "Rastreador de superfície"
   },
   "nativeWindows": {
-    "carrier": "FrameShift Command — Assistente da transportadora",
+    "carrier": "FrameShift Command — Assistente do porta-frota",
     "discovery": "FrameShift Command — Notificação de descoberta",
     "exobiology": "FrameShift Command — Rastreador de exobiologia",
     "navigation": "FrameShift — Orientação de navegação",
     "surface": "FrameShift Command — Rastreador de superfície"
   },
   "samples": {
-    "remaining_one": "Resta {{count}} amostra",
+    "remaining_one": "Falta {{count}} amostra",
     "remaining_many": "Restam {{count}} amostras",
-    "remaining_other": "Restam {{count}} amostras",
+    "remaining_other": "Faltam {{count}} amostras",
     "remaining_zero": "Restam {{count}} amostras"
   },
   "navigationOverlaySettings": {
     "heading": {
-      "navigationHud": " Navegação HUD"
+      "navigationHud": " HUD de navegação"
     },
     "text": {
-      "windowsCompanion": "Windows companheiro",
-      "availableDesktopApplication": "Disponível na aplicação desktop",
-      "movableResizableAlways": "Movível, resitável e sempre no topo. Use jogo sem fronteiras-venda. Exclusiva tela completa pode cobrir superposições de desktop; mudar para sem fronteiras se o HUD não é visível.",
+      "windowsCompanion": "Complemento para Windows",
+      "availableDesktopApplication": "Disponível no aplicativo para desktop",
+      "movableResizableAlways": "Pode ser movido, redimensionado e fica sempre no topo. Jogue em modo janela sem bordas. A tela cheia exclusiva pode cobrir sobreposições da área de trabalho; troque para sem bordas se o HUD não estiver visível. Nenhum gancho no processo do jogo é usado.",
       "showHud": "Mostrar HUD",
-      "lockPositionSize": "Posição e tamanho do fechamento",
-      "clickThrough": "Clique através",
-      "mode": "Moda",
-      "optionalGlobalShortcuts": "Curtas opcionais globais",
-      "ctrlAltPlus": "Ctrl+Alt e uma letra ou um dígito. Defeitos: Ctrl+Alt+N esconde/move, Ctrl+Alt+C copie o sistema seguinte. Conflicts are ⁇ ; shortcuts start disabled.",
-      "enableGlobalShortcuts": "Possibilidade de cortes globais",
-      "hideShow": "Apresentação / Show",
-      "copyNext": "Copia o próximo"
+      "lockPositionSize": "Travar posição e tamanho",
+      "clickThrough": "Clicar através",
+      "mode": "Modo",
+      "optionalGlobalShortcuts": "Atalhos globais opcionais",
+      "ctrlAltPlus": "Ctrl+Alt mais uma letra maiúscula ou um dígito. Padrões: Ctrl+Alt+N ocultar/mostrar, Ctrl+Alt+C copiar o próximo sistema. Conflitos são informados; os atalhos começam desativados.",
+      "enableGlobalShortcuts": "Ativar atalhos globais",
+      "hideShow": "Ocultar/mostrar",
+      "copyNext": "Copiar próximo"
     },
     "action": {
-      "recoverUnlockHud": "Recuperar / Desbloquear HUD"
+      "recoverUnlockHud": "Recuperar / destravar HUD"
     }
   },
   "navigationOverlay": {
     "text": {
-      "navigation": " Navegação ",
-      "replay": "• Reprodução",
-      "routeGuidance": "Guia de Ruta",
-      "noObservedDeparture": "Nenhuma partida prevista",
-      "tritiumEstimate": "Tritium estimado:",
-      "tRemaining": "{{value}} toneladas restantes",
-      "carrierArrivalRequires": "A chegada do transportador requer confirmação.",
-      "boost": "O Boost:",
-      "observed": "{{value}} × observado",
+      "navigation": " NAVEGAÇÃO ",
+      "replay": "· REPRODUÇÃO",
+      "routeGuidance": "ORIENTAÇÃO DE ROTA",
+      "noObservedDeparture": "Nenhuma partida agendada observada",
+      "tritiumEstimate": "Trítio estimado:",
+      "tRemaining": "{{value}} t restantes",
+      "carrierArrivalRequires": "A chegada do porta-frota requer confirmação.",
+      "boost": "Impulso:",
+      "observed": "{{value}}× observado",
       "notConfirmed": "Não confirmado",
       "fsd": "· FSD",
       "unknown": "desconhecido",
-      "refuellingStop": "Fogo para parar",
+      "refuellingStop": "Parada para reabastecer",
       "neutronStopCheck": "Parada em estrela de nêutrons · confira o alcance para sair"
     },
     "accessible": {
-      "openNavigationSettings": "Instalações de navegação aberta",
-      "hideNavigationHud": "Navegação oculta HUD",
-      "previousWaypoint": "Próximo Waypoint"
+      "openNavigationSettings": "Abrir configurações de navegação",
+      "hideNavigationHud": "Ocultar HUD de navegação",
+      "previousWaypoint": "Ponto de passagem anterior"
     },
     "action": {
-      "copyNext": " Copia o próximo",
-      "manualNext": " Manual Próximo"
+      "copyNext": " Copiar próximo",
+      "manualNext": " Próximo manual"
     },
     "title": {
-      "manuallyConfirmNext": "Confirmando manualmente o próximo ponto"
+      "manuallyConfirmNext": "Confirmar manualmente o próximo ponto de passagem"
     },
     "message": {
-      "stopsComplete": "{{length}} / {{value2}} paradas completas · {{value3}} {{value4}} restantes"
+      "stopsComplete": "{{length}} / {{value2}} paradas concluídas ·{{value3}}{{value4}} restantes"
     }
   },
   "surfaceTracker": {
     "title": {
-      "compactMode": "Modo Compacto"
+      "compactMode": "Modo compacto"
     },
     "accessible": {
-      "toggleCompactTracker": "Conheça o Tracker Compacto",
-      "minimizeTracker": "Minimizar o tracker",
-      "closeTrackerWindow": "Janela de rastreamento",
-      "planetaryNavigationCompass": "Compasse de navegação planetária",
+      "toggleCompactTracker": "Alternar rastreador compacto",
+      "minimizeTracker": "Minimizar rastreador",
+      "closeTrackerWindow": "Fechar janela do rastreador",
+      "planetaryNavigationCompass": "Bússola de navegação planetária",
       "turnDegrees": "Vire {{value}} graus {{value2}}",
       "noActiveDirection": "Sem direção ativa"
     },
     "text": {
-      "simulatedReplayNo": "Simulado Reprodução · Sem navegação ao vivo",
+      "simulatedReplayNo": "REPRODUÇÃO SIMULADA · sem navegação ao vivo",
       "noTrackedMaterial": "Nenhum material rastreado",
       "selectLocationMaterials": "Selecione um local em Materiais",
       "km": "{{value}} km",
-      "distanceUnavailable": "Distância não disponível",
+      "distanceUnavailable": "Distância indisponível",
       "currentHeading": "Rumo atual",
       "targetBearing": "Direção do alvo",
       "guidanceInactive": "Orientação inativa",
-      "coordinatesReachedInspect": "Coordenadas alcançadas · inspecção da área",
+      "coordinatesReachedInspect": "Coordenadas alcançadas · inspecione a área",
       "bearingIndeterminateAt": "A direção é indeterminada quando as coordenadas coincidem ou são opostas",
       "proceedStraight": "Siga em frente",
       "turn": "Vire {{value}} {{value2}}°",
       "currentCoordinates": " Coordenadas atuais",
       "unavailable": "Indisponível",
-      "targetCoordinates": " Coordenadas de alvo",
+      "targetCoordinates": " Coordenadas do alvo",
       "noTarget": "Nenhum alvo",
-      "surfaceDistance": " Distância de superfície",
+      "surfaceDistance": " Distância na superfície",
       "altitude": "Altitude",
-      "awaitingStatusJson": "Conheça o status.json",
-      "trackerSettings": "Instalações de Tracker",
+      "awaitingStatusJson": "Aguardando Status.json",
+      "trackerSettings": "Configurações do rastreador",
       "alwaysTop": " Sempre no topo",
-      "restoreWindowApp": "Restaurar a janela no início da aplicação",
+      "restoreWindowApp": "Restaurar a janela ao iniciar o aplicativo",
       "arrivalThresholdM": "Limite de chegada (m)",
-      "replaceTargetMaterials": "Substituição do objetivo em materiais"
+      "replaceTargetMaterials": "Substituir alvo em Materiais"
     },
     "action": {
-      "stopTracking": "Pare de rastrear"
+      "stopTracking": "Parar acompanhamento"
     },
     "message": {
       "currentBody": "Corpo atual: {{body}}"
@@ -117,292 +117,292 @@
   },
   "surfaceTrackerLauncher": {
     "action": {
-      "surfaceTracker": " O Surface Tracker",
-      "target": "Objetivo"
+      "surfaceTracker": " Rastreador de superfície ·",
+      "target": "Alvo"
     }
   },
   "samplingCompass": {
     "accessible": {
-      "surfaceSamplingCompass": "Compass de amostragem de superfície – apenas posições registradas"
+      "surfaceSamplingCompass": "Bússola de amostragem de superfície — somente posições registradas"
     },
     "text": {
-      "waitingForLive": "Esperando a posição de superfície ao vivo",
+      "waitingForLive": "Aguardando a posição de superfície ao vivo",
       "guidanceLimitations": "Limitações de orientação",
-      "onlyRecordedSample": "Somente as posições de amostra registradas são exibidas. o amostra do jogo permanece autoritativo. a falta de posições anteriores impede a verificação completa da separação."
+      "onlyRecordedSample": "Somente as posições de amostra registradas são exibidas. O amostrador do jogo continua sendo a referência. Posições anteriores ausentes impedem a verificação completa da separação."
     },
     "label": {
-      "heading": "Cabeça",
+      "heading": "Rumo",
       "recordedProgress": "Progresso registrado",
       "currentCoordinates": "Coordenadas atuais",
-      "nearestRecordedSample": "A amostra registrada mais próxima",
-      "minimumGenusSeparation": "Minima separação de gênero",
-      "copyCoordinates": "Cópia de Coordenadas"
+      "nearestRecordedSample": "Amostra registrada mais próxima",
+      "minimumGenusSeparation": "Separação mínima do gênero",
+      "copyCoordinates": "Copiar coordenadas"
     },
     "message": {
-      "northUp": "Norte para cima · {{value}} rádio"
+      "northUp": "Norte para cima · raio de {{value}}"
     }
   },
   "exobiologyTracker": {
     "accessible": {
-      "exobiologyTracker": "Exobiologia Tracker",
+      "exobiologyTracker": "Rastreador de exobiologia",
       "minimizeExobiologyTracker": "Minimizar o rastreador de exobiologia",
-      "closeExobiologyTracker": "Tracker de Exobiologia"
+      "closeExobiologyTracker": "Fechar rastreador de exobiologia"
     },
     "heading": {
-      "exobiologyTracker": "Exobiologia Tracker",
+      "exobiologyTracker": "Rastreador de exobiologia",
       "noBodySelected": "Nenhum corpo selecionado",
-      "selectObservedOrganism": "Escolha um organismo observado no Explorer"
+      "selectObservedOrganism": "Selecione um organismo observado em Exploração"
     },
     "text": {
-      "simulatedReplay": "Reprodução Simulada"
+      "simulatedReplay": "REPRODUÇÃO SIMULADA"
     }
   },
   "activityReadout": {
     "text": {
       "activityEvidence": "Evidência de atividade",
-      "activityTransitionHistory": "História da Transição de Atividade"
+      "activityTransitionHistory": "Histórico de transições de atividade"
     }
   },
   "adaptiveReplay": {
     "heading": {
-      "adaptiveReplayDemo": "Adaptação de dados · Demo"
+      "adaptiveReplayDemo": "Reprodução adaptativa · dados de demonstração"
     },
     "text": {
-      "runReplayFrameshift": "Faça o replay no aplicativo de desktop FrameShift.",
-      "replayScenario": "Reprodução do cenário",
-      "simulateGalaxyMap": "Simulando o mapa da galáxia",
-      "adaptiveReplayCould": "A reprodução adaptativa não pode ser carregada."
+      "runReplayFrameshift": "Execute a reprodução no aplicativo para desktop do FrameShift.",
+      "replayScenario": "Cenário de reprodução",
+      "simulateGalaxyMap": "Simular o mapa da galáxia",
+      "adaptiveReplayCould": "Não foi possível carregar a reprodução adaptativa."
     },
     "option": {
-      "miningAttackTravel": "Mineração, ataque e viagens",
+      "miningAttackTravel": "Mineração, ataque e viagem",
       "stationPlanetarySampling": "Estação e amostragem planetária"
     },
     "action": {
-      "pause": "Pausa",
-      "play": "Jogo",
-      "step": "Passo passo"
+      "pause": "Pausar",
+      "play": "Reproduzir",
+      "step": "Avançar um passo"
     },
     "message": {
-      "frame": "Frame {{cursor}} de {{total}} · {{last}}"
+      "frame": "Quadro {{cursor}} de {{total}} · {{last}}"
     }
   },
   "adaptiveHudSettings": {
     "accessible": {
-      "adaptiveHudViews": "Adaptação HUD visualizações"
+      "adaptiveHudViews": "Visões do HUD adaptativo"
     },
     "text": {
-      "requestedHudMode": "Requerido HUD modo",
-      "adaptiveStatusAppears": "O status adaptativo aparece quando a conexão de diário de desktop está disponível.",
+      "requestedHudMode": "Modo do HUD solicitado",
+      "adaptiveStatusAppears": "O estado adaptativo aparece quando a conexão com o diário no desktop está disponível.",
       "temporaryLayout": "Layout temporário",
-      "adaptivePreset": "Adaptação de pré-sete",
+      "adaptivePreset": "Predefinição adaptativa",
       "combatInterruption": "Interrupção de combate",
       "transitionTiming": "Tempo de transição",
-      "fallbackLayout": "Descrição Fallback"
+      "fallbackLayout": "Layout alternativo"
     },
     "action": {
-      "showForSeconds": "Show por 60 segundos",
-      "endTemporaryLayout": "Fim do layout temporário",
-      "applyPreset": "Aplique predefinição"
+      "showForSeconds": "Mostrar por 60 segundos",
+      "endTemporaryLayout": "Encerrar layout temporário",
+      "applyPreset": "Aplicar predefinição"
     },
     "option": {
       "notifications": "Notificações",
-      "minimal": "Minimal",
-      "default": "Definição",
+      "minimal": "Mínimo",
+      "default": "Padrão",
       "currentLayout": "Layout atual"
     },
     "message": {
       "seconds": "{{label}} (segundos)",
-      "layout": "Layout: {{value}}",
-      "layoutProfile": "{{value}} perfil de layout"
+      "layout": "Layout {{value}}",
+      "layoutProfile": "Perfil de layout {{value}}"
     }
   },
   "hudPreview": {
     "accessible": {
-      "cockpitOverlayPreview": "Previsão do Cockpit Overlay"
+      "cockpitOverlayPreview": "Prévia da sobreposição na cabine"
     },
     "text": {
-      "hudArtworkCould": "HUD obras de arte não poderiam ser carregadas",
-      "hudHidden": "HUD escondido"
+      "hudArtworkCould": "Não foi possível carregar a arte do HUD",
+      "hudHidden": "HUD oculto"
     }
   },
   "intelligenceConsole": {
     "text": {
-      "localTacticalHud": "Local Tactical HUD console de ação",
-      "testHowFrameshift": "Teste como FrameShift responde a uma solicitação estruturada. HUD ações nesta consola executam dentro de FrameShift . Controle de voz para essas ações requer um adaptador Elite Intel compatível.",
+      "localTacticalHud": "Console de ações locais do HUD tático",
+      "testHowFrameshift": "Teste como o FrameShift responde a uma solicitação estruturada. As ações do HUD neste console são executadas dentro do FrameShift. O controle por voz dessas ações requer um adaptador compatível do Elite Intel.",
       "action": "Ação",
       "arguments": "Argumentos",
-      "applyChangeMy": "Aplique esta alteração para as minhas configurações ou sessões atuais FrameShift"
+      "applyChangeMy": "Aplicar esta alteração às minhas configurações ou sessão atuais do FrameShift"
     },
     "action": {
-      "runLocalAction": "Execute ação local"
+      "runLocalAction": "Executar ação local"
     }
   },
   "tacticalHudSettings": {
     "heading": {
-      "tacticalHud": "Táctica HUD",
-      "cockpitPreview": "Previsão do Cockpit",
-      "runtime": "Tempo de corrida",
-      "theme": "Temática",
+      "tacticalHud": "HUD tático",
+      "cockpitPreview": "Prévia da cabine",
+      "runtime": "Execução",
+      "theme": "Tema",
       "notifications": "Notificações",
       "layoutProfiles": "Perfis de layout",
       "automaticSuppression": "Supressão automática",
-      "productionTelemetry": "Telemetria de Produção",
-      "rendererDiagnostics": "Diagnóstico Renderer",
-      "simulationControls": "Controle de Simulação",
-      "notificationHistory": "História de Notificação"
+      "productionTelemetry": "Telemetria de produção",
+      "rendererDiagnostics": "Diagnóstico do renderizador",
+      "simulationControls": "Controles de simulação",
+      "notificationHistory": "Histórico de notificações"
     },
     "text": {
-      "experimentalInternalPreview": "Experiência Internal Preview",
-      "previewResolution": "Previsão de resolução",
-      "setUpTactical": "Instale o Tactical HUD",
-      "connectGameJournal": "Conecte o seu log do jogo em Settings → Journal Connection.",
-      "useBorderlessWindowed": "Use o modo sem fronteiras ou com janelas para desktop. abre a realidade virtual para escolher SteamVR ou Automatic.",
-      "enableHudSelect": "Ative o HUD e selecione o modo de teste do protótipo de lançamento. ajuste a localização no editor de layout, seleção de atividades no Adaptive HUD , e alertas em Notificações.",
-      "checkEmergencyShortcut": "Verifique a abreviatura de emergência na seção Visibilidade e, em seguida, selecione Iniciar para dados ao vivo.",
-      "voiceIntegrationOptional": "A integração de voz é opcional na secção Settings → Integrations. Open Diagnostics para verificar um problema de conexão ou render.",
-      "useForPrimary": "Use −1 para a tela principal. o modo de jogo segue a janela Elite Dangerous.",
-      "startUsesConnected": "Comece a usar o conectado Elite Dangerous Modo de teste de protótipo utiliza dados de demonstração.",
-      "interactivePreviewAvailable": "Lançar o aplicativo de desktop FrameShift para iniciar o render nativo.",
-      "dragPanelUse": "Tire um painel ou use suas chaves de armadura. posições desligadas dentro dos limites de segurança do cockpit.",
-      "minimisedWindowsUnknown": "Minimizadas janelas e estados de jogo desconhecidos sempre escondem. menus de escape e câmeras externas podem não ter nenhum sinal de jogo distinto.",
-      "shortcutUnavailableAlready": "Não disponível ou já registrado.",
+      "experimentalInternalPreview": "Experimental · prévia interna",
+      "previewResolution": "Resolução da prévia",
+      "setUpTactical": "Configure o HUD tático",
+      "connectGameJournal": "Conecte o diário do jogo em Configurações → Conexão do diário.",
+      "useBorderlessWindowed": "Use o modo sem bordas ou em janela no desktop. Abra Realidade virtual para escolher SteamVR ou Automático.",
+      "enableHudSelect": "Ative o HUD e selecione Iniciar modo de teste do protótipo. Ajuste o posicionamento no editor de layout, a seleção de atividades no HUD adaptativo e os alertas em Notificações.",
+      "checkEmergencyShortcut": "Verifique o atalho de emergência em Visibilidade e depois selecione Iniciar para dados ao vivo.",
+      "voiceIntegrationOptional": "A integração de voz é opcional em Configurações → Integrações. Abra Diagnóstico para verificar um problema de conexão ou de renderização.",
+      "useForPrimary": "Use −1 para a tela principal. O modo Jogo segue a janela do Elite Dangerous.",
+      "startUsesConnected": "Iniciar usa o diário conectado do Elite Dangerous. O modo de teste do protótipo usa dados de demonstração.",
+      "interactivePreviewAvailable": "A prévia interativa está disponível aqui. Abra o aplicativo para desktop do FrameShift para iniciar o renderizador nativo.",
+      "dragPanelUse": "Arraste um painel ou use as setas. As posições se ajustam dentro de limites seguros da cabine.",
+      "minimisedWindowsUnknown": "Janelas minimizadas e estados de jogo desconhecidos sempre ocultam o HUD. Menus de pausa e câmeras externas podem não ter um sinal distinto no jogo.",
+      "shortcutUnavailableAlready": "Atalho indisponível ou já registrado.",
       "compatibilityTroubleshooting": "Compatibilidade e resolução de problemas",
-      "forMissingInactive": "Para uma janela de jogo ausente ou inativa, tente o modo sem fronteiras e foco Elite Dangerous .",
-      "forDisconnectedTelemetry": "Para telemetria desconectada, verifique a pasta de diário selecionada e a sessão em jogo.",
-      "linuxUseX11": "No Linux, use X11 ou uma sessão XWayland com a detecção de janela do jogo.",
+      "forMissingInactive": "Se a janela do jogo estiver ausente ou inativa, tente o modo sem bordas e coloque o Elite Dangerous em foco.",
+      "forDisconnectedTelemetry": "Se a telemetria estiver desconectada, verifique a pasta de diários selecionada e a sessão no jogo.",
+      "linuxUseX11": "No Linux, use X11 ou uma sessão XWayland com detecção compatível da janela do jogo.",
       "forSteamvrStatus": "Para verificar o estado do SteamVR, abra a seção Realidade virtual.",
-      "emergencyHideActive": "Se a escuridão de emergência estiver ativa, use Visibilidade → Resumo quando elegível.",
-      "redactedDiagnosticJson": "Diagnóstico editado JSON",
-      "noDemoNotifications": "Não foram recebidas notificações de demo.",
-      "demoTelemetryStays": "A telemetria demo permanece separada da revista ao vivo."
+      "emergencyHideActive": "Se a ocultação de emergência estiver ativa, use Visibilidade → Retomar quando possível.",
+      "redactedDiagnosticJson": "JSON de diagnóstico anonimizado",
+      "noDemoNotifications": "Nenhuma notificação de demonstração recebida.",
+      "demoTelemetryStays": "A telemetria de demonstração fica separada do diário ao vivo."
     },
     "accessible": {
-      "tacticalHudSettings": "Táctica HUD configurações",
-      "previewActivity": "Previsão da atividade",
-      "expandedCockpitPreview": "Previsão do Cockpit",
+      "tacticalHudSettings": "Configurações do HUD tático",
+      "previewActivity": "Atividade da prévia",
+      "expandedCockpitPreview": "Prévia ampliada da cabine",
       "horizontalPosition": "Posição horizontal",
-      "verticalPosition": "Posição Vertical"
+      "verticalPosition": "Posição vertical"
     },
     "action": {
-      "expandPreview": "Expandir a previsão",
-      "runScenario": " Escrever cenário",
-      "closePreview": "Previsão próxima",
-      "start": " Começando",
+      "expandPreview": "Ampliar prévia",
+      "runScenario": " Executar cenário",
+      "closePreview": "Fechar prévia",
+      "start": " Iniciar",
       "stop": " Parar",
       "restart": " Reiniciar",
-      "launchPrototypeTest": "Modo de teste do protótipo",
-      "restoreLayout": "Restaura o layout",
-      "saveCurrentLayouts": "Salve os layouts atuais",
+      "launchPrototypeTest": "Iniciar modo de teste do protótipo",
+      "restoreLayout": "Restaurar este layout",
+      "saveCurrentLayouts": "Salvar layouts atuais",
       "loadLayouts": "Carregar layouts",
-      "emergencyHide": " Escondido de emergência",
-      "resumeEligible": "Resumo quando elegível",
-      "closeSupportReport": "Relatório de apoio próximo",
-      "reviewSupportReport": "Revisão do Relatório de Apoio",
-      "hideCapabilities": "Capacidades Esconder",
-      "showCapabilities": "Mostrar capacidades",
-      "downloadSupportReport": "Download Relatório de Apoio",
-      "disconnectGame": "Desconectar o jogo",
-      "reconnectGame": "Reconexão do jogo",
-      "missingTelemetry": "Falta de telemetria",
-      "toggleGameFocus": "Jogo de foco",
-      "toggleMinimised": "Minimizados em conjunto",
-      "toggleHyperspace": "Conheça Hyperspace",
-      "malformedEvent": "Evento Malformado",
-      "delayedDuplicateEvent": "Evento retardado / duplicado",
-      "resetSimulation": "Recuperação Simulação",
+      "emergencyHide": " Ocultação de emergência",
+      "resumeEligible": "Retomar quando possível",
+      "closeSupportReport": "Fechar relatório de suporte",
+      "reviewSupportReport": "Revisar relatório de suporte",
+      "hideCapabilities": "Ocultar recursos",
+      "showCapabilities": "Mostrar recursos",
+      "downloadSupportReport": "Baixar relatório de suporte",
+      "disconnectGame": "Desconectar jogo",
+      "reconnectGame": "Reconectar jogo",
+      "missingTelemetry": "Telemetria ausente",
+      "toggleGameFocus": "Alternar foco do jogo",
+      "toggleMinimised": "Alternar minimizado",
+      "toggleHyperspace": "Alternar hiperespaço",
+      "malformedEvent": "Evento malformado",
+      "delayedDuplicateEvent": "Evento atrasado / duplicado",
+      "resetSimulation": "Redefinir simulação",
       "sendNotification": "Enviar notificação",
-      "restoreHudDefaults": "Restauração HUD defeitos"
+      "restoreHudDefaults": "Restaurar padrões do HUD"
     },
     "label": {
-      "simulatedGameMenu": "Menú de jogo simulado",
-      "requestedOverlayMode": "Modo de overlay solicitado",
-      "desktopTestMonitor": "Monitor de teste de desktop",
+      "simulatedGameMenu": "Menu do jogo simulado",
+      "requestedOverlayMode": "Modo de sobreposição solicitado",
+      "desktopTestMonitor": "Monitor de teste no desktop",
       "panelEdit": "Painel para editar",
-      "horizontal": "Percentagem horizontal",
-      "vertical": "Percentagem vertical",
-      "hudAccent": "HUD acento",
-      "notificationPosition": "Posição de notificação",
+      "horizontal": "% horizontal",
+      "vertical": "% vertical",
+      "hudAccent": "Cor de destaque do HUD",
+      "notificationPosition": "Posição das notificações",
       "profileName": "Nome do perfil",
-      "savedProfile": "O perfil salvo",
-      "importHudSettings": "Importação HUD configurações",
-      "emergencyHideShortcut": "Emergência esconde curta",
-      "simulatedNotification": "Notificação Simulada",
-      "enableTacticalHud": "Capacidade Táctica HUD",
-      "panelScale": "Escala do Panel",
-      "panelOpacity": "Panel de opacidade",
-      "twistYAxis": "Título: Twist ( e o eixo)",
-      "tilt": "Título",
-      "hudOpacity": "HUD opacidade",
+      "savedProfile": "Perfil salvo",
+      "importHudSettings": "Importar configurações do HUD",
+      "emergencyHideShortcut": "Atalho de ocultação de emergência",
+      "simulatedNotification": "Notificação simulada",
+      "enableTacticalHud": "Ativar HUD tático",
+      "panelScale": "Escala do painel",
+      "panelOpacity": "Opacidade do painel",
+      "twistYAxis": "Torção (eixo Y)",
+      "tilt": "Inclinação",
+      "hudOpacity": "Opacidade do HUD",
       "backgroundOpacity": "Opacidade de fundo",
-      "fontSizeAt": "Tamanho de Fontes em 1080p",
-      "borderThickness": "Dificuldade de fronteira",
-      "glowIntensity": "Intensidade Globo",
-      "previewPlatinumThreshold": "Previsão do limite platino",
-      "notificationDuration": "Duração da Notificação",
+      "fontSizeAt": "Tamanho da fonte em 1080p",
+      "borderThickness": "Espessura da borda",
+      "glowIntensity": "Intensidade do brilho",
+      "previewPlatinumThreshold": "Limite de platina da prévia",
+      "notificationDuration": "Duração das notificações",
       "maximumSimultaneous": "Máximo simultâneo"
     },
     "option": {
-      "gameplay": "Jogabilidade",
+      "gameplay": "Jogo",
       "unknownInterface": "Interface desconhecida",
       "chooseProfile": "Escolha um perfil",
       "unassigned": "Não atribuído"
     },
     "placeholder": {
-      "eGUltrawide": "Por exemplo, ultravioleta"
+      "eGUltrawide": "ex.: Ultrawide"
     },
     "message": {
-      "layout": "Layout: {{value}}"
+      "layout": "Layout {{value}}"
     }
   },
   "notificationControls": {
     "heading": {
       "liveNotifications": "Notificações ao vivo",
-      "displayDurations": "Durações de exposição",
-      "categoryRules": "Regras da categoria",
-      "liveNotificationHistory": "História de notificação ao vivo"
+      "displayDurations": "Durações de exibição",
+      "categoryRules": "Regras por categoria",
+      "liveNotificationHistory": "Histórico de notificações ao vivo"
     },
     "label": {
-      "notificationPreset": "Notificação prévia",
-      "liveNotificationPosition": "Posição de notificação ao vivo",
-      "notificationCategory": "Categoria Notificação",
+      "notificationPreset": "Predefinição de notificações",
+      "liveNotificationPosition": "Posição das notificações ao vivo",
+      "notificationCategory": "Categoria da notificação",
       "minimumPriority": "Prioridade mínima",
-      "categoryDuration": "Categoria Duração",
-      "searchNotificationHistory": "História de notificação de busca",
-      "historyCategory": "Categoria História",
-      "historyPriority": "História prioridade",
-      "historySession": "Sessão Histórica",
+      "categoryDuration": "Duração da categoria",
+      "searchNotificationHistory": "Buscar no histórico de notificações",
+      "historyCategory": "Categoria do histórico",
+      "historyPriority": "Prioridade do histórico",
+      "historySession": "Sessão do histórico",
       "showLiveNotifications": "Mostrar notificações ao vivo",
       "speakEligibleNotifications": "Falar notificações elegíveis",
-      "compactNotifications": "Notificações Compact",
-      "summarizeMissedWarnings": "Resumo dos avisos perdidos",
-      "streamerPrivacy": "Privacidade do Streamer",
-      "notificationScale": "Escala de Notificação",
-      "notificationOpacity": "Notificação de opacidade",
-      "maximumLiveNotifications": "Notificações ao vivo máximo",
-      "categoryEnabled": "Categoria Atividade",
-      "showCategoryOverlay": "Mostrar categorias em Overlay",
-      "speakCategory": "Fale nesta categoria",
-      "categoryCooldown": "Categorias Cooldown",
-      "keepNotificationHistory": "Mantenha a história de notificação",
-      "keepHistoryAcross": "Mantenha a história em retorno",
-      "historyRetention": "Retenção Histórica"
+      "compactNotifications": "Notificações compactas",
+      "summarizeMissedWarnings": "Resumir avisos perdidos",
+      "streamerPrivacy": "Privacidade para streamers",
+      "notificationScale": "Escala das notificações",
+      "notificationOpacity": "Opacidade das notificações",
+      "maximumLiveNotifications": "Máximo de notificações ao vivo",
+      "categoryEnabled": "Categoria ativada",
+      "showCategoryOverlay": "Mostrar categoria na sobreposição",
+      "speakCategory": "Falar esta categoria",
+      "categoryCooldown": "Intervalo da categoria",
+      "keepNotificationHistory": "Manter histórico de notificações",
+      "keepHistoryAcross": "Manter histórico entre reinícios",
+      "historyRetention": "Retenção do histórico"
     },
     "text": {
       "enableOtherVoice": "Ative Outros em Anúncios de voz e selecione uma voz local suportada.",
-      "noMatchingLive": "Não correspondem notificações ao vivo."
+      "noMatchingLive": "Nenhuma notificação ao vivo correspondente."
     },
     "option": {
-      "usePriorityDuration": "Usar a duração da prioridade",
+      "usePriorityDuration": "Usar duração por prioridade",
       "allCategories": "Todas as categorias",
       "allPriorities": "Todas as prioridades",
       "allSessions": "Todas as sessões",
       "currentSession": "Sessão atual"
     },
     "action": {
-      "clearVisible": "Claramente visível",
-      "clearHistory": "História clara",
-      "markRead": "Marcelo Leia",
-      "dismiss": "Disputação"
+      "clearVisible": "Limpar visíveis",
+      "clearHistory": "Limpar histórico",
+      "markRead": "Marcar como lida",
+      "dismiss": "Dispensar"
     },
     "message": {
       "seconds": "{{value}} segundos"
@@ -410,99 +410,99 @@
   },
   "journalReplay": {
     "heading": {
-      "journalReplayDemo": "Revisão de dados · Demo"
+      "journalReplayDemo": "Reprodução do diário · dados de demonstração"
     },
     "label": {
-      "replayScenario": "Reprodução do cenário",
-      "replaySpeed": "Reprodução velocidade"
+      "replayScenario": "Cenário de reprodução",
+      "replaySpeed": "Velocidade da reprodução"
     },
     "option": {
       "recordedSpeed": "Velocidade registrada",
-      "faster": "{{rate}} × mais rápido"
+      "faster": "{{rate}}× mais rápido"
     },
     "action": {
-      "pauseReplay": "Reprodução Pausa",
-      "playReplay": "Jogo de Reprodução",
-      "stepOneEvent": "Passo 1 Evento",
-      "resetReplay": "Reprodução"
+      "pauseReplay": "Pausar reprodução",
+      "playReplay": "Iniciar reprodução",
+      "stepOneEvent": "Avançar um evento",
+      "resetReplay": "Redefinir reprodução"
     },
     "text": {
-      "couldNotLoad": "Não podia carregar o replay do jornal.",
-      "visualDeliverySuppressed": "Supressão de entrega visual"
+      "couldNotLoad": "Não foi possível carregar a reprodução do diário.",
+      "visualDeliverySuppressed": "Exibição visual suprimida"
     },
     "accessible": {
-      "replayNotificationHistory": "Reprodução História de Notificação"
+      "replayNotificationHistory": "Histórico de notificações da reprodução"
     }
   },
   "spatialPreview": {
     "accessible": {
-      "approximateFrontView": "Vista frontal aproximada dos ângulos do painel de ouvidos"
+      "approximateFrontView": "Vista frontal aproximada dos ângulos dos painéis no headset"
     },
     "text": {
-      "clearView": "Visão clara"
+      "clearView": "Visão livre"
     },
     "message": {
-      "awayCentre": "Move {{value}} longe do centro."
+      "awayCentre": "Afaste {{value}} do centro."
     }
   },
   "profileControls": {
     "text": {
       "profileName": "Nome do perfil",
-      "savedProfiles": "Profissões salvas",
-      "importVrLayout": "Importação VR layout"
+      "savedProfiles": "Perfis salvos",
+      "importVrLayout": "Importar layout de VR"
     },
     "action": {
-      "saveLayout": "Salva o layout",
-      "loadLayout": "Carregamento Layout",
-      "removeProfile": "Remover o perfil",
-      "exportVrLayout": "Exportação VR layout"
+      "saveLayout": "Salvar layout",
+      "loadLayout": "Carregar layout",
+      "removeProfile": "Remover perfil",
+      "exportVrLayout": "Exportar layout de VR"
     },
     "option": {
-      "selectProfile": "Escolha o perfil"
+      "selectProfile": "Selecione um perfil"
     }
   },
   "vrSettings": {
     "accessible": {
-      "virtualRealitySettings": "Instalações de Realidade Virtual"
+      "virtualRealitySettings": "Configurações de realidade virtual"
     },
     "heading": {
-      "virtualReality": "Realidade Virtual",
-      "spatialLayout": "Layout Espacial"
+      "virtualReality": "Realidade virtual",
+      "spatialLayout": "Layout espacial"
     },
     "text": {
-      "experimentalSteamvrCompositor": "SteamVR painéis de compositor experimentais. manter o centro claro e verificar a colocação do instrumento em seu cabine.",
-      "presentationTarget": "Objetivo de apresentação",
-      "emergencyHideActive": "O segredo de emergência está ativo",
-      "vrStatusUnavailable": "VR Estado não disponível",
-      "headsetTracking": "Conexões de rastreamento",
-      "valid": "Validade",
-      "unavailable": "Não disponível",
-      "eliteDangerousVr": "Elite Dangerous VR cena",
+      "experimentalSteamvrCompositor": "Painéis experimentais no compositor do SteamVR. Mantenha o centro livre e confira a posição dos instrumentos na sua cabine.",
+      "presentationTarget": "Destino da apresentação",
+      "emergencyHideActive": "A ocultação de emergência está ativa",
+      "vrStatusUnavailable": "Estado do VR indisponível",
+      "headsetTracking": "Rastreamento do headset",
+      "valid": "Válido",
+      "unavailable": "Indisponível",
+      "eliteDangerousVr": "Cena VR do Elite Dangerous",
       "confirmed": "Confirmado",
       "unconfirmed": "Não confirmado",
-      "seatedReference": "Referência assentada",
+      "seatedReference": "Referência sentada",
       "captured": "Capturado",
       "uncalibrated": "Não calibrado",
-      "lastTextureUpload": "Última textura upload",
-      "msUploads": "{{value}} ms · {{uploads}} uploades",
-      "referenceSpace": "Espaço de Referência",
-      "spatialPanel": "Panel Espacial",
-      "showSpatialPanel": "Mostre este painel espacial",
-      "clearZoneHalf": "Zona clara meia largura ",
-      "clearZoneHalfHeight": "Zona clara metade altura "
+      "lastTextureUpload": "Último envio de textura",
+      "msUploads": "{{value}} ms · {{uploads}} envios",
+      "referenceSpace": "Espaço de referência",
+      "spatialPanel": "Painel espacial",
+      "showSpatialPanel": "Mostrar este painel espacial",
+      "clearZoneHalf": "Meia largura da zona livre ",
+      "clearZoneHalfHeight": "Meia altura da zona livre "
     },
     "action": {
       "showCalibrationPanels": "Mostrar painéis de calibração",
-      "returnGameplayHud": "Retorno ao gameplay HUD",
-      "resumeHud": "Resumo HUD",
-      "emergencyHide": "Escondido de emergência",
-      "captureLookingStraight": "Capture olhando diretamente para frente",
-      "clearSeatedReference": "Referência clara assentada",
-      "mirrorLeftRight": "O espelho fica à direita",
-      "restoreDefaultVr": "Restauração de layout padrão VR"
+      "returnGameplayHud": "Voltar ao HUD de jogo",
+      "resumeHud": "Retomar HUD",
+      "emergencyHide": "Ocultação de emergência",
+      "captureLookingStraight": "Capturar olhando para a frente",
+      "clearSeatedReference": "Limpar referência sentada",
+      "mirrorLeftRight": "Espelhar da esquerda para a direita",
+      "restoreDefaultVr": "Restaurar layout padrão de VR"
     },
     "option": {
-      "calibratedSeatedReference": "Referência de assento calibrado"
+      "calibratedSeatedReference": "Referência sentada calibrada"
     }
   },
   "liveHud": {
@@ -528,7 +528,7 @@
     "underMinute": "há <1 min",
     "minutesAgo": "há {{value}} min",
     "materialContent": "TEOR DE MATERIAIS",
-    "motherlode": "DEPÓSITO PRINCIPAL",
+    "motherlode": "FILÃO",
     "remaining": "RESTANTE",
     "prospectorAdvisory": "Orientação de prospecção",
     "lastScan": "Último escaneamento",
@@ -554,11 +554,11 @@
     "currentBody": "CORPO ATUAL",
     "referenceSpacing": "DISTÂNCIA DE REFERÊNCIA",
     "surfaceSurvey": "LEVANTAMENTO DA SUPERFÍCIE",
-    "latitude": "LATITUDE GEOGR.",
-    "longitude": "LONGITUDE GEOGR.",
+    "latitude": "LATITUDE",
+    "longitude": "LONGITUDE",
     "heading": "RUMO",
-    "altitude": "ALTITUDE MEDIDA",
-    "gravityAtSurvey": "GRAVIDADE MEDIDA",
+    "altitude": "ALTITUDE",
+    "gravityAtSurvey": "GRAVIDADE NO LEVANTAMENTO",
     "atmosphere": "ATMOSFERA",
     "surfaceTemperature": "TEMP. DA SUPERFÍCIE",
     "health": "SAÚDE",
@@ -577,7 +577,7 @@
     "scanning": "Escaneando",
     "staleSnapshot": "LEITURA ANTIGA",
     "scanAge": "IDADE DO ESCANEAMENTO",
-    "rank": "PATENTE",
+    "rank": "CLASSIFICAÇÃO",
     "bountyAtScan": "RECOMPENSA NO ESCANEAMENTO",
     "hullAtScan": "CASCO NO ESCANEAMENTO",
     "shieldsAtScan": "ESCUDOS NO ESCANEAMENTO",
@@ -587,8 +587,8 @@
     "lastReportedHull": "ÚLTIMO REGISTRO DO CASCO",
     "charging": "Carregando",
     "cooldown": "Resfriamento",
-    "hardpoints": "PONTOS DE ANCORAGEM",
-    "deployed": "Acionados",
+    "hardpoints": "PONTOS DE ARMAMENTO",
+    "deployed": "Implantados",
     "advisory": "AVISO",
     "wing": "ESQUADRILHA",
     "reportedWingmates": "{{value}} membros da esquadrilha registrados",
@@ -648,8 +648,8 @@
   "routeLabels": {
     "empty": "Nenhuma rota ativa",
     "complete": "Rota concluída",
-    "carrier": "TRANSPORTADORA",
-    "neutron": "ESTRELAS DE NÊUTRONS",
+    "carrier": "PORTA-FROTA",
+    "neutron": "NÊUTRONS",
     "galaxy": "GALÁXIA",
     "unknown": "DESCONHECIDO",
     "draft": "rascunho",

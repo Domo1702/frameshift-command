@@ -63,13 +63,16 @@
     },
     "option": {
       "allCommodities": "All commodities",
-      "commodities": "{{kind}} commodities",
       "rare": "Rare · ",
       "highestGrossMargin": "Highest gross margin",
       "marginPerTonne": "Margin per tonne",
       "shortestStraightLine": "Shortest straight-line distance",
       "fewestJumpsLower": "Fewest jumps (lower bound)",
-      "freshestObservations": "Freshest observations"
+      "freshestObservations": "Freshest observations",
+      "automaticFallback": "Automatic fallback",
+      "localJournalOnly": "Local journal only (offline)",
+      "rareCommodities": "Rare commodities",
+      "standardCommodities": "Standard commodities"
     },
     "placeholder": {
       "searchCommodities": "Search commodities…"
@@ -88,13 +91,32 @@
       "hours": "{{n}} hours",
       "availableCargo": "Available cargo: {{capacity}} t · Ship pad: {{pad}}",
       "savedRoutes": "Saved routes ({{length}})",
-      "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (recorded estimate)"
+      "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (recorded estimate)",
+      "cargoSpaceUnknown": "Available cargo space is unknown. Record a complete Loadout and ship Cargo snapshot before calculating a constrained route.",
+      "noQualifyingRoute": "No qualifying route among these reported pages and constraints. No exhaustive galaxy-wide search is claimed.",
+      "routeSaved": "Route saved to the planner. Prices remain dated observations.",
+      "buyerPadUnverified": "This buyer is not verified for the current ship's landing pad size ({{pad}}).",
+      "findSourceFirst": "Search Trade Routes to find a verified source before pairing this buyer.",
+      "noTradeFits": "No trade fits the known cargo, budget, supply and demand constraints.",
+      "eddataConsentFailed": "Could not save EDData consent: {{reason}}",
+      "searchSaved": "Saved search in Market Alerts. Set a price threshold and enable checks there."
     },
     "tab": {
       "buy": "Buy",
       "sell": "Sell",
       "tradeRoutes": "Trade Routes",
       "myCargo": "My Cargo"
+    },
+    "route": {
+      "buySell": "Buy → Sell",
+      "commodity": "Commodity",
+      "buyPrice": "Buy Cr/t",
+      "sellPrice": "Sell Cr/t",
+      "supplyDemand": "Supply / Demand",
+      "tonnes": "Tonnes",
+      "grossMargin": "Gross margin",
+      "straightLine": "Straight-line LY",
+      "jumpLowerBound": "Jump lower bound"
     }
   },
   "carrierCountdown": {
@@ -415,10 +437,25 @@
     },
     "action": {
       "previousSourcePage": "Previous source page",
-      "moreReports": "More reports"
+      "moreReports": "More reports",
+      "copySystem": "Copy System"
     },
     "message": {
-      "qualifyingRecordsProvider": "{{length}} qualifying records on provider page {{value2}}. Community coverage is incomplete."
+      "qualifyingRecordsProvider": "{{length}} qualifying records on provider page {{value2}}. Community coverage is incomplete.",
+      "copied": "Copied",
+      "clipboardUnavailable": "Clipboard unavailable"
+    },
+    "column": {
+      "stationSystem": "Station / System",
+      "commodity": "Commodity",
+      "buyPrice": "Buy price CR",
+      "sellPrice": "Sell price CR",
+      "supply": "Supply t",
+      "demand": "Demand t",
+      "distance": "Distance LY",
+      "pads": "Pads",
+      "marketAge": "Market age",
+      "actions": "Actions"
     }
   },
   "marketUtilities": {

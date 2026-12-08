@@ -344,8 +344,7 @@ export function Commodities({
       );
       setRoutes(found);
       setRoute(found[0]);
-      if (!found.length)
-        setError(l10n('commodities.message.noQualifyingRoute'));
+      if (!found.length) setError(l10n('commodities.message.noQualifyingRoute'));
     } catch (e) {
       if (token === generation.current) setError(String(e));
     } finally {
@@ -785,15 +784,13 @@ export function Commodities({
                 checked={eddata}
                 disabled={eddataConsent.loading}
                 onChange={(e) => {
-                  eddataConsent
-                    .set(e.target.checked)
-                    .catch((failure) =>
-                      setError(
-                        l10n('commodities.message.eddataConsentFailed', {
-                          reason: String(failure),
-                        }),
-                      ),
-                    );
+                  eddataConsent.set(e.target.checked).catch((failure) =>
+                    setError(
+                      l10n('commodities.message.eddataConsentFailed', {
+                        reason: String(failure),
+                      }),
+                    ),
+                  );
                 }}
               />
               {l10n('commodities.text.allowEddataQueries')}

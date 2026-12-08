@@ -64,10 +64,13 @@
       "thematicIllustrationNot": "Thematic illustration, not an exact depiction of this location. Artwork remains stable until the location changes."
     },
     "text": {
-      "oneAiGenerated": "One of 10 AI-generated {{kind}} artworks{{value}}"
+      "systemArtwork": "One of 10 AI-generated system artworks (rotates on system arrival)",
+      "stationArtwork": "One of 10 AI-generated station artworks (rotates)",
+      "refreshUnavailable": "Snapshot refresh unavailable"
     },
     "accessible": {
-      "refreshJournalSnapshot": "Refresh {{kind}} journal snapshot"
+      "refreshSystemSnapshot": "Refresh system journal snapshot",
+      "refreshStationSnapshot": "Refresh station journal snapshot"
     }
   },
   "consoleSystemCounts": {
@@ -201,7 +204,13 @@
       "surface": "surface",
       "orbital": "orbital",
       "location": "location",
-      "illustration": "illustration"
+      "illustration": "illustration",
+      "faction": "Faction",
+      "allegiance": "Allegiance",
+      "government": "Government",
+      "economy": "Economy",
+      "onBody": "On {{body}}",
+      "orbitingBody": "Orbiting {{body}}"
     },
     "accessible": {
       "stationServices": "Station services",

@@ -6,16 +6,16 @@
     "boost": "Sobrecarga confirmada. Confira o próximo salto e o alcance necessário para sair do sistema.",
     "refuel": "Você chegou à parada de reabastecimento planejada.",
     "fsd": "Alerta do F S D. Verifique o módulo antes de outra sobrecarga.",
-    "scheduled": "Salto do porta-frotas agendado. Aguardando a confirmação da chegada.",
-    "approaching": "O porta-frotas partirá em breve.",
-    "arrival": "Chegada do porta-frotas confirmada.",
+    "scheduled": "Salto do porta-frota agendado. Aguardando a confirmação da chegada.",
+    "approaching": "O porta-frota partirá em breve.",
+    "arrival": "Chegada do porta-frota confirmada.",
     "fuel": "O trítio registrado é insuficiente para o trajeto estimado restante e a reserva.",
     "completed": "Rota concluída.",
     "deviated": "Desvio da rota. Confira o próximo ponto."
   },
   "mining": {
     "core": "Núcleo de asteroide reportado: {{material}}.",
-    "composition": "Concentração alta de {{material}} reportada. Confira a leitura da sonda de prospecção.",
+    "composition": "Concentração alta de {{material}} relatada. Confira a leitura do prospector.",
     "cargoNearlyFull": "O compartimento de carga da mineração está quase cheio.",
     "cargoFull": "O compartimento de carga está cheio.",
     "pristine": "Reservas minerais intocadas e áreas ricas em minério detectadas{{at}}.",
@@ -30,7 +30,7 @@
     "hull": "Danos graves ao casco reportados.",
     "overheat": "Alerta de superaquecimento. Verifique sua nave.",
     "bounty": "Recompensa concedida: {{credits}} créditos.",
-    "bond": "Bônus de combate concedido: {{credits}} créditos."
+    "bond": "Título de combate concedido: {{credits}} créditos."
   },
   "hge": {
     "expiring": "Um sinal confirmado de emissões de alto grau expira em breve. Confira o tempo restante.",
@@ -65,7 +65,7 @@
   "hud": {
     "importantEventsMissed": "Eventos importantes foram perdidos",
     "routeUpdated": "Rota atualizada",
-    "hudActivityChanged": "Atividade no cockpit alterada",
+    "hudActivityChanged": "Atividade do HUD alterada",
     "combatMissionExpiring": "A missão de combate está prestes a expirar",
     "biologicalSpeciesIdentified": "Espécie biológica identificada",
     "biologicalSampleLogged": "Amostra biológica registrada",
@@ -96,7 +96,7 @@
     "lowFuel": "Pouco combustível",
     "lowFuelCleared": "Alerta de combustível encerrado",
     "overheating": "Superaquecimento",
-    "fsdCooldownComplete": "Resfriamento do motor de salto concluído",
+    "fsdCooldownComplete": "Resfriamento do motor de distorção concluído",
     "destinationReached": "Destino alcançado",
     "shieldsRestored": "Escudos restaurados",
     "shieldsOffline": "Escudos desativados",
@@ -109,7 +109,7 @@
     "underAttack": "Sob ataque",
     "highValueBountyAwarded": "Recompensa de alto valor concedida",
     "bountyAwarded": "Recompensa concedida",
-    "combatBondAwarded": "Bônus de combate concedido",
+    "combatBondAwarded": "Título de combate concedido",
     "systemEntered": "Entrada no sistema",
     "routeCleared": "Rota apagada",
     "docked": "Acoplamento concluído",
@@ -121,9 +121,9 @@
     "cargoCollected": "Carga recolhida",
     "cargoEjected": "Carga ejetada",
     "mineralRefined": "Mineral refinado",
-    "motherlodeDetected": "Veio principal detectado",
+    "motherlodeDetected": "Filão detectado",
     "highYieldPlatinum": "Alto teor de platina",
-    "prospectorAnalysis": "Análise do drone prospector",
+    "prospectorAnalysis": "Análise do prospector",
     "asteroidCracked": "Asteroide fraturado",
     "organicSpecimenLogged": "Espécime orgânico registrado",
     "organicSampleRecorded": "Amostra orgânica registrada",
@@ -135,7 +135,7 @@
     "missionAbandoned": "Missão abandonada",
     "missionRedirected": "Missão redirecionada",
     "preferredMineralDetected": "Mineral preferido detectado",
-    "prospectorAdvisory": "Aviso do drone prospector",
+    "prospectorAdvisory": "Aviso do prospector",
     "excellentYield": "Rendimento excelente"
   }
 }

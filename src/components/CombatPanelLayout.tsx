@@ -126,8 +126,7 @@ export function CombatPanelLayout({
         if (alive.current) setError('');
       })
       .catch(() => {
-        if (alive.current)
-          setError('save');
+        if (alive.current) setError('save');
       });
   }
   function move(from: CombatPanelId, to: CombatPanelId) {

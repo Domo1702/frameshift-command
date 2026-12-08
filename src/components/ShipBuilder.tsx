@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
 import { evaluate, importBuild, slotsFor, compatible, type Build } from '../lib/builder';
 import { exportSlef, importSlef } from '../lib/slef';
-import { download, errorText } from '../lib/utils';
+import { download } from '../lib/utils';
+import { LocalizedError, localizedErrorText } from '../lib/localized-text';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import {
@@ -53,7 +54,7 @@ function ShipStudio({
   initialDraft?: Build | null;
   consumeDraft?: () => void;
 }) {
-  const { t: l10n } = useTranslation(['commander', 'common']);
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
   const scope = studioScope(c, demo);
   const savedSession = useShipsStudio((s) => s.sessions[scope]);
   const [initial] = useState(() => freshSession(useApp.getState().builderHull));
@@ -91,8 +92,8 @@ function ShipStudio({
     };
     if (dirty || session.editor)
       ask(
-        'Replace Unsaved Draft?',
-        'This will replace your current local draft and pending module edits. Saved builds and journal records are unchanged.',
+        l10n('shipStudio.confirm.replaceDraftTitle'),
+        l10n('shipStudio.confirm.replaceDraftDetail'),
         action,
       );
     else action();
@@ -121,7 +122,7 @@ function ShipStudio({
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      if (file.size > 500000) throw Error('Build file too large');
+      if (file.size > 500000) throw new LocalizedError('commander:shipStudio.error.fileTooLarge');
       const raw: unknown = JSON.parse(await file.text());
       const next = (Array.isArray(raw) ? importSlef(raw) : [importBuild(raw)]).map((b) => ({
         ...b,
@@ -130,9 +131,9 @@ function ShipStudio({
       }));
       setImported(next);
       replace(next[0]);
-      setNotice('Imported as a local draft. Review warnings and save to keep it.');
+      setNotice(l10n('shipStudio.message.imported'));
     } catch (e) {
-      error(errorText(e));
+      error(localizedErrorText(i18n, e));
     } finally {
       if (importRef.current) importRef.current.value = '';
     }
@@ -173,9 +174,9 @@ function ShipStudio({
       await saveBuild(next);
       write({ draft: next, baseline: fingerprint(next) });
       await refreshBuilds();
-      setNotice('Build saved locally. Your actual ship and recorded inventory are unchanged.');
+      setNotice(l10n('shipStudio.message.buildSaved'));
     } catch (e) {
-      error(errorText(e));
+      error(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -184,8 +185,8 @@ function ShipStudio({
     const existing = builds.find((b) => b.id === build.id);
     if (existing)
       ask(
-        'Replace Saved Build?',
-        `Replace the saved plan “${existing.name}” with this draft?`,
+        l10n('shipStudio.confirm.replaceSavedTitle'),
+        l10n('shipStudio.confirm.replaceSavedDetail', { name: existing.name }),
         () =>
           void persist({
             ...build,
@@ -202,7 +203,7 @@ function ShipStudio({
       ...structuredClone(source),
       id: crypto.randomUUID(),
       commanderId: c?.id ?? 'local',
-      name: `${source.name} copy`,
+      name: l10n('shipStudio.text.copyName', { name: source.name }),
       updatedAt: undefined,
       createdAt: undefined,
     });
@@ -213,7 +214,7 @@ function ShipStudio({
         slef ? exportSlef(draft) : draft,
       );
     } catch (e) {
-      error(errorText(e));
+      error(localizedErrorText(i18n, e));
     }
   };
   const editor = session.editor;
@@ -274,7 +275,7 @@ function ShipStudio({
             const module = storedBase(record),
               target = slotsFor(build.ship).find((s) => s.id === id);
             if (!module || !target || !compatible(target, module)) {
-              error('No compatible base fitting for this draft slot.');
+              error(l10n('shipStudio.message.noCompatibleBase'));
               return;
             }
             const action = () => {
@@ -286,14 +287,12 @@ function ShipStudio({
                 },
               });
               setTab('Build Planner');
-              setNotice(
-                'Stored module catalog base fit copied to the draft; recorded engineering and actual storage are unchanged.',
-              );
+              setNotice(l10n('shipStudio.message.storedModuleCopied'));
             };
             if (build.modules[id])
               ask(
-                'Replace Draft Module?',
-                'Replace this draft slot with the stored module’s catalog base fitting?',
+                l10n('shipStudio.confirm.replaceModuleTitle'),
+                l10n('shipStudio.confirm.replaceModuleDetail'),
                 action,
               );
             else action();
@@ -375,13 +374,13 @@ function ShipStudio({
           duplicate={duplicate}
           remove={(b) =>
             ask(
-              'Delete Saved Build?',
-              `Delete “${b.name}” from the local saved library? This cannot be undone. The working draft and journal records are retained.`,
+              l10n('shipStudio.confirm.deleteSavedTitle'),
+              l10n('shipStudio.confirm.deleteSavedDetail', { name: b.name }),
               () => {
                 void deleteBuild(b.id, c?.id ?? 'local')
                   .then(refreshBuilds)
-                  .then(() => setNotice('Saved build deleted.'))
-                  .catch((e) => error(errorText(e)));
+                  .then(() => setNotice(l10n('shipStudio.message.buildDeleted')))
+                  .catch((e) => error(localizedErrorText(i18n, e)));
               },
             )
           }
@@ -404,7 +403,7 @@ function ShipStudio({
             if (assignment) modules[slot.id] = assignment;
             else delete modules[slot.id];
             write({ draft: { ...build, modules }, editor: undefined });
-            setNotice('Module configuration applied to this draft.');
+            setNotice(l10n('shipStudio.message.moduleApplied'));
           }}
           cancel={() => write({ editor: undefined })}
         />

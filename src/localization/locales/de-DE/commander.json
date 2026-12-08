@@ -1,455 +1,559 @@
 {
   "commanderBanner": {
     "accessible": {
-      "currentShip": "Aktuelle Schiffe",
-      "commanderCredits": "Befehlskredite",
-      "openShipsBuilds": "Offene Schiffe und Schiffkonfigurationen"
+      "currentShip": "Aktuelles Schiff",
+      "commanderCredits": "Credits des Kommandanten",
+      "openShipsBuilds": "Schiffe & Builds öffnen"
     },
     "title": {
-      "genericHelmetIllustration": "Generische Helmet-Illustration, nicht Ihr in-game Charakterporträt",
-      "superpowerAssociatedPledged": "Superpower mit deiner versprochenen Macht verbunden; getrennt von System oder Squadron Treue",
-      "recordedReputationCurrent": "Rekordmäßige Reputation mit der gegenwärtigen Kontrollfraktion",
-      "recordedMainFuel": "Rekordmäßige Kraftstoff-Tankkapazität",
-      "lastRecordedHull": "Letzte Aufzeichnung Hull Gesundheit Prozentsatz, nicht Armour Hit Punkte",
-      "calculatedFittedMaximum": "Berechnete festgelegte maximale Schildkapazität; der restliche Schild MJ wird nicht durch Journal-Telemetry ausgesetzt",
-      "balanceReconcilesAt": "Balance vereinigt bei LoadGame und aktualisiert mit registrierten Kredittransaktionen",
-      "aiArtworkBased": "AI-Kunstwerk basierend auf der tatsächlichen Schiffreferenz; Elite Dangerous Schiffdesign von Frontier Developments",
-      "fittedWeaponBurst": "Festigte Waffen explodieren DPS von tatsächlichen Ingenieurmodifizierungen oder Basiskatalogstatistik, bevor Zielbeständigkeit, Rangefalloff, Reloads und Kondensatorgrenze",
-      "calculatedMaximumShield": "Berechnetes Höchstschildkapazität aus registrierten eingerichteten Modulen und technischen Werte, nicht verbleibende Schildgesundheit"
+      "genericHelmetIllustration": "Allgemeine Helm-Illustration, nicht Ihr Charakterporträt im Spiel",
+      "superpowerAssociatedPledged": "Supermacht Ihrer unterstützten Macht; unabhängig von der Zugehörigkeit des Systems oder der Staffel",
+      "recordedReputationCurrent": "Erfasster Ruf bei der aktuell kontrollierenden Fraktion",
+      "recordedMainFuel": "Erfasste Kapazität des Haupttanks",
+      "lastRecordedHull": "Zuletzt erfasster Rumpfzustand in Prozent, nicht Panzerungs-Trefferpunkte",
+      "calculatedFittedMaximum": "Berechnete maximale Schildkapazität der Ausstattung; die verbleibenden Schild-MJ liefert die Journal-Telemetrie nicht",
+      "balanceReconcilesAt": "Der Kontostand wird bei LoadGame abgeglichen und mit erfassten Credit-Transaktionen aktualisiert",
+      "aiArtworkBased": "KI-Bild nach der echten Schiffsvorlage; Schiffsdesign von Elite Dangerous von Frontier Developments",
+      "fittedWeaponBurst": "Burst-DPS der eingebauten Waffen aus tatsächlichen Engineering-Modifikatoren oder Basis-Katalogwerten, vor Zielresistenz, Reichweitenabfall, Nachladen und Kondensatorgrenzen",
+      "calculatedMaximumShield": "Berechnete maximale Schildkapazität aus den erfassten eingebauten Modulen und Engineering-Werten, nicht der verbleibende Schildzustand"
     },
     "heading": {
       "cmdr": "CMDR {{value}}",
       "commanderUnknown": "Kommandant unbekannt"
     },
     "text": {
-      "powerAllegiance": "Machtallergien",
+      "powerAllegiance": "Zugehörigkeit der Macht",
       "power": "Macht",
       "squadron": "Staffel",
-      "balance": "Gleichgewicht",
-      "creditsUnknown": "Kredite unbekannt",
+      "balance": "Kontostand",
+      "creditsUnknown": "Credits unbekannt",
       "cr": "{{credits}} Cr",
-      "localRep": "Lokale Rep",
-      "noCurrentShip": "Aktuelle Schiffe nicht registriert",
+      "localRep": "Lokaler Ruf",
+      "noCurrentShip": "Kein aktuelles Schiff erfasst",
       "locationUnknown": "Standort unbekannt",
       "rankUnknown": "Rang unbekannt",
       "jumpRange": "Sprungreichweite",
-      "unavailable": "Nicht zugänglich",
+      "unavailable": "Nicht verfügbar",
       "ly": "{{value}} LY",
       "max": " max.",
-      "cargoCapacity": "Cargo Kapazität",
-      "fuelCapacity": "Kraftstoffkapazität",
-      "hullIntegrity": "Hull Integrität",
+      "cargoCapacity": "Frachtkapazität",
+      "fuelCapacity": "Treibstoffkapazität",
+      "hullIntegrity": "Rumpfintegrität",
       "shieldStrength": "Schildstärke",
       "mj": "{{value}} MJ",
-      "rebuyCost": "Rückerstattungskosten",
-      "recordedFittedModules": "Aufzeichnung von Modulen",
-      "loadoutDetailsUnavailable": "Download Details nicht verfügbar",
-      "dpsBurst": "Die DPS (Burst) ",
+      "rebuyCost": "Rückkaufkosten",
+      "recordedFittedModules": "Erfasste eingebaute Module",
+      "loadoutDetailsUnavailable": "Ausstattungsdetails nicht verfügbar",
+      "dpsBurst": "DPS (Burst) · ",
       "cmdr": "CMDR {{value}}",
       "commanderUnknown": "Kommandant unbekannt",
-      "shipArtworkUnavailable": "Schiff Kunstwerk nicht verfügbar",
-      "awaitingShipTelemetry": "Schiff Telemetrie",
-      "aiArtworkFrontier": "AI Artwork · Frontier Schiff Design",
-      "artwork": "Kunstwerk · ",
-      "frontier": "Grenze",
+      "shipArtworkUnavailable": "Schiffsbild nicht verfügbar",
+      "awaitingShipTelemetry": "Schiffstelemetrie ausstehend",
+      "aiArtworkFrontier": "KI-Bild · Schiffsdesign von Frontier",
+      "artwork": "Bild · ",
+      "frontier": "Frontier",
       "shieldCapacity": "Schildkapazität",
-      "burstDps": "Die DPS (Burst)"
+      "burstDps": "DPS (Burst)"
     },
     "action": {
-      "currentLoadout": "Aktuelle Ausrüstung"
+      "currentLoadout": "Aktuelle Ausstattung"
     }
   },
   "shipStudio": {
     "heading": {
-      "shipsBuilds": "Schiffe und Schiffskonfigurationen"
+      "shipsBuilds": "Schiffe & Builds"
     },
     "text": {
-      "fleetManagementOutfitting": "Fleetmanagement, Ausfüllung und deterministische Bauplanung.",
-      "simulatedReplayFleet": "Simulierte Replay · Flotte, Entwürfe und gespeicherte Gebäude werden von Live-Doken isoliert",
-      "importedSlefLoadouts": "Importiert SLEF Loadouts",
-      "buildNotesRole": "Aufbau von Notizen & Rollen",
-      "roleLocalLabel": "Rollen (Local Label)",
-      "notes": "Notizen"
+      "fleetManagementOutfitting": "Flottenverwaltung, Ausrüstung und deterministische Build-Planung.",
+      "simulatedReplayFleet": "SIMULIERTE WIEDERGABE · Flotte, Entwürfe und gespeicherte Builds sind von Live-Daten getrennt",
+      "importedSlefLoadouts": "Importierte SLEF-Ausstattungen",
+      "buildNotesRole": "Build-Notizen & Rolle",
+      "roleLocalLabel": "Rolle (lokale Bezeichnung)",
+      "notes": "Notizen",
+      "copyName": "{{name}} (Kopie)"
     },
     "accessible": {
-      "shipsBuildsViews": "Schiffe und Schiffskonfigurationen Aussicht",
-      "importBuildFile": "Importierung der Datei",
-      "importedLoadout": "Einfuhr Loadout",
-      "buildRole": "Aufbau der Rolle",
-      "buildNotes": "Bauen Sie Notizen"
+      "shipsBuildsViews": "Ansichten: Schiffe & Builds",
+      "importBuildFile": "Build-Datei importieren",
+      "importedLoadout": "Importierte Ausstattung",
+      "buildRole": "Build-Rolle",
+      "buildNotes": "Build-Notizen"
     },
     "tab": {
       "myFleet": "Meine Flotte",
       "storedModules": "Eingelagerte Module",
       "buildPlanner": "Build-Planer",
       "savedBuilds": "Gespeicherte Builds"
+    },
+    "confirm": {
+      "replaceDraftTitle": "Ungespeicherten Entwurf ersetzen?",
+      "replaceDraftDetail": "Dein aktueller lokaler Entwurf und noch offene Moduländerungen werden ersetzt. Gespeicherte Konfigurationen und Journal-Einträge bleiben unverändert.",
+      "replaceSavedTitle": "Gespeicherte Konfiguration ersetzen?",
+      "replaceSavedDetail": "Den gespeicherten Plan „{{name}}“ durch diesen Entwurf ersetzen?",
+      "replaceModuleTitle": "Modul im Entwurf ersetzen?",
+      "replaceModuleDetail": "Diesen Steckplatz im Entwurf durch die Katalog-Grundausstattung des eingelagerten Moduls ersetzen?",
+      "deleteSavedTitle": "Gespeicherte Konfiguration löschen?",
+      "deleteSavedDetail": "„{{name}}“ aus der lokalen Bibliothek löschen? Das lässt sich nicht rückgängig machen. Der aktuelle Entwurf und die Journal-Einträge bleiben erhalten."
+    },
+    "error": {
+      "fileTooLarge": "Konfigurationsdatei zu groß"
+    },
+    "message": {
+      "imported": "Als lokaler Entwurf importiert. Prüfe die Warnungen und speichere ihn, um ihn zu behalten.",
+      "buildSaved": "Konfiguration lokal gespeichert. Dein tatsächliches Schiff und das erfasste Inventar bleiben unverändert.",
+      "noCompatibleBase": "Keine passende Grundausstattung für diesen Steckplatz im Entwurf.",
+      "storedModuleCopied": "Katalog-Grundausstattung des eingelagerten Moduls in den Entwurf übernommen; erfasste Ingenieursmodifikationen und das tatsächliche Lager bleiben unverändert.",
+      "buildDeleted": "Gespeicherte Konfiguration gelöscht.",
+      "moduleApplied": "Modulkonfiguration auf diesen Entwurf angewendet."
     }
   },
   "shipModelCanvas": {
     "accessible": {
-      "shipViewerDrag": "Schiff-Viewer. Drachen zum Drehen, drehen zum Zoom. Drehen Sie die Schlüssel zum Drehen, plus und minus Zoom, Home Reset."
+      "shipViewerDrag": "Schiffsansicht. Ziehen zum Drehen, scrollen zum Zoomen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 setzt zurück.",
+      "rotatableModel": "Drehbares Schiffsmodell"
     }
   },
   "shipVisualContent": {
     "alt": {
-      "hullIllustration": "{{name}} Hülle Illustration",
-      "shipPhoto": "{{name}} Schiff Foto"
+      "hullIllustration": "Rumpfillustration: {{name}}",
+      "shipPhoto": "Schiffsfoto: {{name}}"
     },
     "text": {
-      "noHullArtwork": "Keine Kunstwerke verfügbar",
-      "shipPhoto": "Schiff Foto · {{value}}",
-      "local": "{{value}} · örtliche {{value2}}",
-      "dHullIllustration": "2D-Ansicht der Schiffshülle",
-      "glbStlSaved": "GLB / STL · gespeichert per hull"
+      "noHullArtwork": "Keine Rumpfillustration verfügbar",
+      "shipPhoto": "Schiffsfoto · {{value}}",
+      "local": "{{value}} · lokal {{value2}}",
+      "dHullIllustration": "2D-Rumpfillustration",
+      "glbStlSaved": "GLB / STL · pro Rumpf gespeichert"
     },
     "accessible": {
-      "shipImageSlideshow": "Schiff Bild Slideshow",
-      "showCurrentShip": "Aktuelle Schiffe visuell anzeigen",
-      "showMatchingShip": "Show matching Schiff Foto",
-      "resumeShipSlideshow": "Schiff Slideshow",
-      "pauseShipSlideshow": "Pause Schiff Slideshow",
-      "zoomShip": "Zoom auf dem Schiff",
-      "zoomOutShip": "Zoom aus dem Schiff",
-      "importDModel": "Import 3D-Modell für {{name}}"
+      "shipImageSlideshow": "Diashow der Schiffsbilder",
+      "showCurrentShip": "Ansicht des aktuellen Schiffs zeigen",
+      "showMatchingShip": "Passendes Schiffsfoto zeigen",
+      "resumeShipSlideshow": "Schiffs-Diashow fortsetzen",
+      "pauseShipSlideshow": "Schiffs-Diashow anhalten",
+      "zoomShip": "Schiff heranzoomen",
+      "zoomOutShip": "Schiff herauszoomen",
+      "importDModel": "3D-Modell für {{name}} importieren"
     },
     "action": {
-      "hull": "Schiffshülle",
-      "photo": "Fotos",
-      "dModelViewer": "3D-Modell und Viewer-Kontrolle ",
+      "hull": "Rumpf",
+      "photo": "Foto",
+      "dModelViewer": "3D-Modell & Ansichtssteuerung ",
       "pauseRotation": "Drehung anhalten",
-      "autoRotate": "Auto Rotation",
-      "resetView": "Reset Aussicht",
-      "replaceMesh": "Misch ersetzen",
-      "importDMesh": "3D Misch importieren",
-      "removeMesh": "Misch entfernen"
+      "autoRotate": "Automatisch drehen",
+      "resetView": "Ansicht zurücksetzen",
+      "replaceMesh": "Mesh ersetzen",
+      "importDMesh": "3D-Mesh importieren",
+      "removeMesh": "Mesh entfernen"
     },
     "title": {
-      "alternatesEverySeconds": "Alle 30 Sekunden wechseln"
+      "alternatesEverySeconds": "Wechselt alle 30 Sekunden"
     },
     "message": {
-      "dragRotateScroll": "{{name}} · Drachen zum Drehen, drehen zum Zoom"
+      "dragRotateScroll": "{{name}} · ziehen zum Drehen, scrollen zum Zoomen"
     }
   },
   "buildPlannerView": {
     "text": {
-      "unsavedLocalDraft": "Unbefehltes Lokalentwurf",
-      "localDraft": "Lokales Entwurf",
-      "notFittedShip": " • kein eingerichtetes Schiff",
-      "hull": "Schiffshülle",
-      "buildName": "Name der Konfiguration",
-      "starterFit": "Startseite Fit",
+      "unsavedLocalDraft": "Ungespeicherter lokaler Entwurf",
+      "localDraft": "Lokaler Entwurf",
+      "notFittedShip": " · kein ausgerüstetes Schiff",
+      "hull": "Rumpf",
+      "buildName": "Build-Name",
+      "starterFit": "Startausstattung",
       "bulkheads": "Schotten",
-      "emptySlot": "Leere Slots",
-      "selectSlotConfigure": "Wählen Sie einen Slot aus, um seinen Modul, seine Engineering und seine Prioritäten zu konfigurieren.",
-      "buildValidationMaterial": "Erstellen von Validation & Materialplan",
-      "cargoLoadT": "Lade Last (T)",
-      "fuelLoadT": "Kraftstofflast (t)",
-      "powerDemandExceeds": "Die Stromnachfrage überschreitet die verfügbare Anlagenkraft.",
-      "powerPrioritiesFull": "Strom Prioritäten · Vollprodukt",
+      "emptySlot": "Leerer Slot",
+      "selectSlotConfigure": "Wählen Sie einen Slot, um Modul, Engineering und Prioritäten zu konfigurieren.",
+      "buildValidationMaterial": "Build-Prüfung & Materialplan",
+      "cargoLoadT": "Frachtladung (t)",
+      "fuelLoadT": "Treibstoffladung (t)",
+      "powerDemandExceeds": "Der Energiebedarf übersteigt die verfügbare Kraftwerksleistung.",
+      "powerPrioritiesFull": "Energieprioritäten · volle Kraftwerksleistung",
       "mw": " MW · ",
-      "powered": "Macht",
-      "shed": "Schiff",
-      "modelScopeFitted": "Modellumfang und eingebaute Modifikationen",
-      "unengineeredShieldBoosters": "Unengineered Shield, Boosters und Guardian-Additions; Bulkheads und unengineered Hull-Verstärkungen. Engineering Mass, Strom und FSD verwenden volle Zielgradwerte. Experimentelle statistische Effekte, Kampf DPS, Widerstand, Pips und Thermals sind NICHT MODELLED.",
-      "constrainedJumpFit": "Beschränkte Jump Fit-Suche",
-      "boundedFsdPower": "Begrenzte FSD / Power-Plan-Suche mit kompatiblen Basismodulen, vollständiger Kosten, minimale Ladung und verfügbare Strom.",
-      "maximumFullFit": "Maximale Vollständige Kosten ( Cr )",
-      "minimumCargoCapacity": "Mindestlastkapazität (t)",
-      "current": "Aktuell ist: ",
+      "powered": "Mit Energie",
+      "shed": "Abgeschaltet",
+      "modelScopeFitted": "Modellumfang & eingebautes Engineering",
+      "unengineeredShieldBoosters": "Unmodifizierte Schilde, Booster und Guardian-Module; Schotten und unmodifizierte Rumpfverstärkungen. Engineering-Masse, -Energie und -FSA verwenden volle Zielstufenwerte. Experimentelle Werteffekte, Kampf-DPS, Resistenzen, Pips und Hitze werden NICHT MODELLIERT.",
+      "constrainedJumpFit": "Eingeschränkte Suche nach Sprung-Ausstattung",
+      "boundedFsdPower": "Begrenzte FSA-/Kraftwerkssuche mit kompatiblen Basismodulen, Gesamtkosten der Ausstattung, Mindestfracht und verfügbarer Energie. Andere Slots bleiben unverändert.",
+      "maximumFullFit": "Maximale Ausstattungskosten (Cr)",
+      "minimumCargoCapacity": "Mindestfrachtkapazität (t)",
+      "current": "Aktuell: ",
       "ly": "{{value}} LY"
     },
     "accessible": {
-      "buildHull": "Hole bauen",
-      "buildName": "Name der Konfiguration",
-      "buildPreset": "Erstellen von Preset",
-      "buildBulkheads": "Bauen Sie Bulkheads",
-      "configure": "Konfiguration {{name}}",
-      "cargoLoad": "Laden Last",
-      "fuelLoad": "Kraftstoff Last",
-      "maximumFullFit": "Maximale Full-Fit Kosten",
-      "minimumCargoCapacity": "Minimale Ladekapazität"
+      "buildHull": "Build-Rumpf",
+      "buildName": "Build-Name",
+      "buildPreset": "Build-Vorlage",
+      "buildBulkheads": "Build-Schotten",
+      "configure": "{{name}} konfigurieren",
+      "cargoLoad": "Frachtladung",
+      "fuelLoad": "Treibstoffladung",
+      "maximumFullFit": "Maximale Ausstattungskosten",
+      "minimumCargoCapacity": "Mindestfrachtkapazität"
     },
     "option": {
-      "custom": "Personalisierung"
+      "custom": "Benutzerdefiniert"
     },
     "action": {
-      "duplicate": "Duplikate",
-      "findJumpFit": "Finden Sie Jump Fit",
-      "applyCandidateDraft": "Bewerber zum Entwurf beantragen",
-      "discardCandidate": "Kandidat vermisst",
-      "exportSlef": "Ausfuhr SLEF",
-      "openCommoditiesMy": "Offene Waren / Mein Fracht",
-      "openMining": "Öffnen Mining"
+      "duplicate": "Duplizieren",
+      "findJumpFit": "Sprung-Ausstattung finden",
+      "applyCandidateDraft": "Kandidaten in den Entwurf übernehmen",
+      "discardCandidate": "Kandidaten verwerfen",
+      "exportSlef": "SLEF exportieren",
+      "openCommoditiesMy": "Handelswaren / Meine Fracht öffnen",
+      "openMining": "Rohstoffabbau öffnen"
     },
     "heading": {
-      "buildLayout": "Layout aufbauen"
+      "buildLayout": "Build-Layout"
     },
     "message": {
-      "size": "{{name}} · Größe {{size}} {{value3}}",
-      "localPlanningWorkspace": "{{name}} · Lokale Planungsarbeitslokale",
+      "size": "{{name}} · Größe {{size}}{{value3}}",
+      "localPlanningWorkspace": "{{name}} · lokaler Planungsbereich",
       "plannedModules": "{{length}} geplante Module",
-      "capacity": "Kapazität {{cargoCapacity}} t Fracht / {{fuelCapacity}} t Kraftstoff · Ladenmasse {{value3}} {{value4}} t",
+      "capacity": "Kapazität {{cargoCapacity}} t Fracht / {{fuelCapacity}} t Treibstoff · Masse beladen{{value3}}{{value4}} t",
       "priority": "Priorität {{priority}}",
-      "candidate": "Kandidat: {{value}} LY · {{value2}} {{value3}} Cr"
+      "candidate": "Kandidat: {{value}} LY ·{{value2}}{{value3}} Cr"
     }
   },
   "fleetView": {
     "title": {
       "myFleet": "Meine Flotte",
-      "myFleetShips": "My Fleet · {{length}} Schiffe registriert",
-      "loadoutSummary": "{{value}} — Loadout Zusammenfassung",
-      "shipModel": "{{symbol}} — Schiffmodell"
+      "myFleetShips": "Meine Flotte · {{length}} Schiffe erfasst",
+      "loadoutSummary": "{{value}} — Ausstattungsübersicht",
+      "shipModel": "{{symbol}} — Schiffsmodell"
     },
     "text": {
-      "noShipsRecorded": "Keine Schiffe registriert. LoadGame, Loadout und StoredShips Ereignisse bewohnen Ihre Flotte.",
-      "noCustomShip": "Kein gemeldetes Schiffnamen eingetragen",
-      "loadoutStatusUnknown": "Loadout Status unbekannt",
-      "unnamedShip": "Unbekannte Schiff",
-      "currentShip": "Aktuelle Schiffe",
-      "recordedShip": "Aufzeichnung Schiff",
-      "stationUnknown": "Station Unbekannt",
-      "modulesRecorded": "{{length}} Module registriert",
-      "loadoutUnknown": "Loadout Unbekannt",
-      "recordedFittedModules": "Aufzeichnung von Modulen; ",
-      "freshnessUnknown": "Frische Unbekannte",
-      "slot": "Schloss",
-      "classRating": "Klasse / Rating",
+      "noShipsRecorded": "Keine Schiffe erfasst. Die Ereignisse LoadGame, Loadout und StoredShips füllen Ihre Flotte.",
+      "noCustomShip": "Kein eigener Schiffsname erfasst",
+      "loadoutStatusUnknown": "Ausstattungsstatus unbekannt",
+      "unnamedShip": "Unbenanntes Schiff",
+      "currentShip": "Aktuelles Schiff",
+      "recordedShip": "Erfasstes Schiff",
+      "stationUnknown": "Station unbekannt",
+      "modulesRecorded": "{{length}} Module erfasst",
+      "loadoutUnknown": "Ausstattung unbekannt",
+      "recordedFittedModules": "Erfasste eingebaute Module · ",
+      "freshnessUnknown": "Aktualität unbekannt",
+      "slot": "Slot",
+      "classRating": "Klasse / Bewertung",
       "module": "Modul",
-      "engineering": "Ingenieur",
-      "state": "Staat",
-      "valueCr": "Wert ( Cr )",
-      "notRecorded": "Nicht registriert",
+      "engineering": "Engineering",
+      "state": "Zustand",
+      "valueCr": "Wert (Cr)",
+      "notRecorded": "Nicht erfasst",
       "disabled": "Deaktiviert",
       "enabled": "Aktiviert",
-      "noRecordedLoadout": "Keine Ladenaufnahme: Das ist kein Beweis für ein leeres Schiff."
+      "noRecordedLoadout": "Keine erfasste Ausstattung. Das bedeutet nicht, dass das Schiff leer ist."
     },
     "action": {
       "viewShipModel": "Schiffmodell ansehen",
-      "viewLoadout": "Sehen Loadout",
-      "createEmptyDraft": "Entwickeln Sie ein leeres Projekt",
-      "createRecordedLoadout": "Erstellt von Recorded Loadout",
-      "storedModules": "Speicherte Module"
+      "viewLoadout": "Ausstattung ansehen",
+      "createEmptyDraft": "Leeren Entwurf erstellen",
+      "createRecordedLoadout": "Aus erfasster Ausstattung erstellen",
+      "storedModules": "Eingelagerte Module"
     },
     "accessible": {
-      "fleetSort": "Flotte Sorte"
+      "fleetSort": "Flotte sortieren"
     },
     "option": {
-      "shipTypeZ": "Schifftyp (A bis Z)",
-      "nameZ": "Name (A bis Z)",
+      "shipTypeZ": "Schiffstyp (A–Z)",
+      "nameZ": "Name (A–Z)",
       "lastObservation": "Letzte Beobachtung"
     }
   },
   "moduleConfiguration": {
     "title": {
-      "moduleConfiguration": "Module Konfiguration"
+      "moduleConfiguration": "Modulkonfiguration"
     },
     "text": {
       "changesApplyLocal": "Die Änderungen gelten nur für diesen lokalen Entwurf.",
-      "compatibleModule": "Kompatible Module",
-      "reuseRecordedStored": "Wiederverwendung der gespeicherten Module (Base fit nur)",
-      "recordedExperimentalEffect": "Der aufgeführte experimentelle Effekt ist bereits eingerichtet. Seine Materialien werden nur berechnet, wenn Sie ein anderes Effekt auswählen.",
-      "powerPriority": "Macht Priorität",
-      "moduleEnabled": "Module aktiviert",
-      "engineeringBlueprint": "Ingenieur-Blueprint",
-      "targetGrade": "Zielgrade",
-      "remainingRollsAt": "Rollen auf Zielgrade bleiben",
-      "remainingRolls": " Reste Rollen",
-      "budgetsAssumeRemaining": "Die Budgets verleihen restliche Rollen, keine garantierten Ergebnisse oder Ingenieurzugang.",
-      "experimentalEffectMaterials": "Experimentelle Wirkung (nur Materialien)",
-      "homeUnknown": "Home Unbekannt",
-      "reputationG": " · Ruf G {{Rank}}",
-      "noCatalogEngineer": "Kein Katalog-Ingenieur unterstützt diesen Plugin und Grad.",
-      "engineeringPreviewSupported": "Engineering Preview · unterstütztes Modell",
-      "property": "Eigentum",
-      "catalogBase": "Katalog Basis",
-      "targetGradeModel": "Zielgrad Modell",
-      "speedBoostRotation": "Geschwindigkeit, Boost, Rotation, DPS, Widerstand, Thermale und experimentelle statistische Veränderungen:",
-      "notModelled": "Nicht modelliert",
-      "fullTargetGrade": "Vollziel-Grad-Schätzungen sind keine genaue Reproduktion eines teilweise gestalteten Moduls."
+      "compatibleModule": "Kompatibles Modul",
+      "reuseRecordedStored": "Erfasstes eingelagertes Modul wiederverwenden (nur Grundausstattung)",
+      "recordedExperimentalEffect": "Der erfasste experimentelle Effekt ist bereits eingebaut. Seine Materialien werden nur gezählt, wenn Sie einen anderen Effekt wählen.",
+      "powerPriority": "Energiepriorität",
+      "moduleEnabled": "Modul aktiviert",
+      "engineeringBlueprint": "Engineering-Bauplan",
+      "targetGrade": "Zielstufe",
+      "remainingRollsAt": "Verbleibende Durchläufe auf Zielstufe",
+      "remainingRolls": " verbleibende Durchläufe",
+      "budgetsAssumeRemaining": "Die Budgets gehen von den verbleibenden Durchläufen aus, nicht von garantierten Ergebnissen oder Ingenieurszugang. Null bedeutet eine abgeschlossene Stufe.",
+      "experimentalEffectMaterials": "Experimenteller Effekt (nur Materialien)",
+      "homeUnknown": "Standort unbekannt",
+      "reputationG": " · Ruf G{{Rank}}",
+      "noCatalogEngineer": "Kein Ingenieur im Katalog unterstützt diesen Bauplan und diese Stufe.",
+      "engineeringPreviewSupported": "Engineering-Vorschau · unterstütztes Modell",
+      "property": "Eigenschaft",
+      "catalogBase": "Katalog-Basiswert",
+      "targetGradeModel": "Modell der Zielstufe",
+      "speedBoostRotation": "Geschwindigkeit, Boost, Drehung, DPS, Resistenzen, Hitze und experimentelle Wertänderungen:",
+      "notModelled": "NICHT MODELLIERT",
+      "fullTargetGrade": ". Schätzungen für die volle Zielstufe geben ein teilweise modifiziertes Modul nicht exakt wieder."
     },
     "action": {
-      "applyDraft": "Anwendung zum Entwurf",
-      "planAllGrades": "Planen Sie alle Grades · G5 Ingenieur Ruf",
-      "useTargetGrade": "Verwenden Sie nur Zielgradesbudget",
-      "openEngineering": "Öffnen in Engineering",
-      "findWhereBuy": "Finden Sie, wo Sie kaufen"
+      "applyDraft": "In Entwurf übernehmen",
+      "planAllGrades": "Alle Stufen planen · G5-Ingenieursruf",
+      "useTargetGrade": "Nur Budget der Zielstufe verwenden",
+      "openEngineering": "In Engineering öffnen",
+      "findWhereBuy": "Bezugsquelle finden"
     },
     "heading": {
       "class": " · Klasse ",
-      "emptySlot": "Die leere Slot",
-      "availableEngineersFor": "Verfügbare Ingenieure für dieses Blueprint & Grade",
+      "emptySlot": "— Leerer Slot",
+      "availableEngineersFor": "Verfügbare Ingenieure für diesen Bauplan & diese Stufe",
       "requiredMaterials": "Benötigte Materialien"
     },
     "accessible": {
-      "compatibleModule": "Kompatible Module",
-      "reuseStoredModule": "Wiederverwendung gespeicherter Module",
-      "powerPriority": "Macht Priorität",
-      "moduleEnabled": "Module aktiviert",
-      "engineeringBlueprint": "Ingenieur-Blueprint",
-      "engineeringGrade": "Ingenieur Grad",
-      "rollsAtGrade": "Rollen in dieser Klasse",
-      "gRemainingRolls": "G {{g}} übriggebliebenen Rollen",
+      "compatibleModule": "Kompatibles Modul",
+      "reuseStoredModule": "Eingelagertes Modul wiederverwenden",
+      "powerPriority": "Energiepriorität",
+      "moduleEnabled": "Modul aktiviert",
+      "engineeringBlueprint": "Engineering-Bauplan",
+      "engineeringGrade": "Engineering-Stufe",
+      "rollsAtGrade": "Durchläufe auf dieser Stufe",
+      "gRemainingRolls": "G{{g}}: verbleibende Durchläufe",
       "experimentalEffect": "Experimenteller Effekt"
     },
     "option": {
-      "empty": "Leere",
-      "chooseCompatibleRecorded": "Wählen Sie einen kompatiblen aufgezeichneten Modul…",
-      "unknownLocation": "Unbekannte Lage",
-      "observedEngineeringRetained": " • Beobachtete Ingenieurleistungen, die im Inventor gespeichert sind und nicht angewandt werden",
-      "unengineered": "Uningenierter",
+      "empty": "Leer",
+      "chooseCompatibleRecorded": "Kompatibles erfasstes Modul wählen…",
+      "unknownLocation": "Unbekannter Ort",
+      "observedEngineeringRetained": " · beobachtetes Engineering im Inventar erhalten, nicht angewendet",
+      "unengineered": "Unmodifiziert",
       "none": "Keiner"
     },
     "message": {
-      "maxG": "Max G {{max}}"
+      "maxG": "Max. G{{max}}"
     }
   },
   "savedBuildsView": {
     "title": {
-      "savedBuildLibrary": "Rettung Build Library",
-      "buildComparison": "Bauen Sie einen Vergleich",
-      "keyStatisticsComparison": "Schlüsselstatistiken Vergleich",
-      "engineeringMaterialsMissing": "Ingenieurmaterialien fehlen"
+      "savedBuildLibrary": "Bibliothek gespeicherter Builds",
+      "buildComparison": "Build-Vergleich",
+      "keyStatisticsComparison": "Vergleich der wichtigsten Werte",
+      "engineeringMaterialsMissing": "Fehlende Engineering-Materialien"
     },
     "text": {
-      "savedPlansGrouped": "Sparte Pläne, gruppiert von Hull · nicht eingerichtete in-game Schiffe",
-      "hull": "Schiffshülle",
+      "savedPlansGrouped": "Gespeicherte Pläne, nach Rumpf gruppiert · keine ausgerüsteten Schiffe im Spiel",
+      "hull": "Rumpf",
       "sort": "Sortierung",
       "roleNotAssigned": "Rolle nicht zugewiesen",
-      "updateTimeNot": "Aktualisierungszeit nicht registriert",
-      "noSavedBuilds": "Keine geretteten Gebäude entsprechen dieser Bibliothek.",
-      "compareAgainst": "Vergleiche gegen",
+      "updateTimeNot": "Aktualisierungszeit nicht erfasst",
+      "noSavedBuilds": "Keine gespeicherten Builds passen zu dieser Bibliothek.",
+      "compareAgainst": "Vergleichen mit",
       "updated": "Aktualisiert",
       "catalog": "Katalog",
       "owner": "Besitzer",
       "currentCommander": "Aktueller Kommandant",
-      "unassignedLocal": "Unbestellte Lokale",
+      "unassignedLocal": "Lokal, nicht zugeordnet",
       "notes": "Notizen",
-      "chooseSecondBuild": "Wählen Sie ein zweites Bau für eine Seite-für-Seite Vergleich.",
-      "saveDraftImport": "Speichern Sie ein Entwurf oder importieren Sie eine unterstützte Datei zum Start.",
-      "differencesShowRight": "Unterschiede zeigen rechts minus links. niedrige Masse, Kosten und Leistung sind nicht automatisch besser in verschiedenen Rollen. Estimate verwenden die bestehenden begrenzten Modelle.",
+      "chooseSecondBuild": "Wählen Sie einen zweiten Build für einen direkten Vergleich.",
+      "saveDraftImport": "Speichern Sie einen Entwurf oder importieren Sie eine unterstützte Datei, um zu beginnen.",
+      "differencesShowRight": "Unterschiede zeigen rechts minus links. Geringere Masse, Kosten und Energie sind nicht in jeder Rolle automatisch besser. Schätzungen nutzen die bestehenden begrenzten Modelle.",
       "metric": "Metrik",
       "difference": "Unterschied",
-      "notModelledIncomplete": "Unvollständig / unvollständig",
-      "unknownNotModelled": "Unbekannter / Nichtmodelliert",
-      "emptyComparison": "Wählen Sie das zweite Gebäude"
+      "notModelledIncomplete": "NICHT MODELLIERT / unvollständig",
+      "unknownNotModelled": "Unbekannt / nicht modelliert",
+      "emptyComparison": "Zweiten Build wählen"
     },
     "accessible": {
-      "searchSavedBuilds": "Suche gesparte Gebäude",
-      "savedBuildHull": "Sparen Bau hull Filter",
-      "sortSavedBuilds": "Sorte gerettet Gebäude",
-      "selectSavedBuild": "Wählen Sie gespeichert Bau {{name}}",
-      "duplicateSavedBuild": "Duplikate gespeichert Bau {{name}}",
-      "compareBuild": "Vergleichen Bau"
+      "searchSavedBuilds": "Gespeicherte Builds durchsuchen",
+      "savedBuildHull": "Rumpffilter für gespeicherte Builds",
+      "sortSavedBuilds": "Gespeicherte Builds sortieren",
+      "selectSavedBuild": "Gespeicherten Build {{name}} auswählen",
+      "duplicateSavedBuild": "Gespeicherten Build {{name}} duplizieren",
+      "compareBuild": "Build vergleichen"
     },
     "placeholder": {
-      "searchSavedBuilds": "Suche gesparte Gebäude…"
+      "searchSavedBuilds": "Gespeicherte Builds durchsuchen…"
     },
     "option": {
       "allShips": "Alle Schiffe",
       "lastUpdated": "Letzte Aktualisierung",
-      "nameZ": "Name (A bis Z)",
-      "chooseAnotherSaved": "Wählen Sie einen anderen gesparten Bau…"
+      "nameZ": "Name (A–Z)",
+      "chooseAnotherSaved": "Anderen gespeicherten Build wählen…"
     },
     "action": {
       "importFrameshiftJson": "FrameShift-JSON / SLEF importieren",
-      "loadBuild": "Laden aufbauen",
-      "duplicate": "Duplikate",
-      "exportFrameshiftJson": "Ausfuhr FrameShift JSON",
-      "exportSlef": "Ausfuhr SLEF",
-      "loadComparison": "Laden Sie diese Build"
+      "loadBuild": "Build laden",
+      "duplicate": "Duplizieren",
+      "exportFrameshiftJson": "FrameShift-JSON exportieren",
+      "exportSlef": "SLEF exportieren",
+      "loadComparison": "Diesen Build laden"
     },
     "heading": {
-      "compare": "Vergleiche mit",
-      "primaryBuild": "Primärbau"
+      "compare": "Vergleichen mit",
+      "primaryBuild": "Primärer Build"
     },
     "message": {
-      "savedBuilds": "{{length}} gesparte Gebäude"
+      "savedBuilds": "{{length}} gespeicherte Builds"
     }
   },
   "artwork": {
     "alt": {
-      "artwork": "{{symbol}} Kunstwerke"
+      "artwork": "Bild: {{symbol}}"
     },
     "accessible": {
-      "neutralShipSilhouette": "Neutral Schiff Silhouette"
+      "neutralShipSilhouette": "Neutrale Schiffssilhouette"
     },
     "text": {
-      "shipArtworkUnavailable": "Schiff Kunstwerk nicht verfügbar"
+      "shipArtworkUnavailable": "Schiffsbild nicht verfügbar"
     }
   },
   "storedModulesView": {
     "title": {
-      "filterStoredModules": "Filter gespeicherte Module",
-      "knownStoredModules": "Bekannte Speichermodule",
+      "filterStoredModules": "Eingelagerte Module filtern",
+      "knownStoredModules": "Bekannte eingelagerte Module",
       "planTransferInformation": "Planübertragung – nur Informationen",
-      "storedModuleDetails": "Speicherte Module Details"
+      "storedModuleDetails": "Details zum eingelagerten Modul"
     },
     "text": {
       "moduleType": "Modultyp",
       "size": "Größe",
-      "storageLocation": "Speicherplatz",
-      "engineeringState": "Ingenieurstaat",
+      "storageLocation": "Lagerort",
+      "engineeringState": "Engineering-Status",
       "module": "Modul",
-      "classRating": "Klasse / Rating",
-      "engineering": "Ingenieur",
-      "storedAt": "Aufbewahrt",
+      "classRating": "Klasse / Bewertung",
+      "engineering": "Engineering",
+      "storedAt": "Eingelagert in",
       "transferCost": "Transferkosten",
       "transferTime": "Übertragungszeit",
       "actions": "Aktionen",
-      "recordedDetailsUnknown": "Aufzeichnung · Details unbekannt",
-      "noneRecorded": "Keine Aufzeichnung",
-      "stationUnknown": "Station Unbekannt",
+      "recordedDetailsUnknown": "Erfasst · Details unbekannt",
+      "noneRecorded": "Nichts erfasst",
+      "stationUnknown": "Station unbekannt",
       "cr": "{{value}} Cr",
-      "noStoredModules": "Keine gespeicherten Module entsprechen diesen Filtern.",
-      "noStoredModule": "Keine gespeicherten Module-Snapshot aufgenommen.",
-      "planTransferInformational": "Planübergabe ist informativ. Ordnen Sie jede Übertragung innerhalb von Elite Dangerous . Mit einer Module kopiert die Katalogbasis nur fit; der tatsächliche Inventor, die Lage und die aufgezeichnete Ingenieur bleibt unverändert.",
-      "compatibleSlot": "Kompatibel mit dem Slot ",
-      "noCompatibleSlot": "Keine kompatible Schaltfläche im aktuellen Entwurf. Wählen Sie zuerst eine entsprechende Hole in Build Planner aus.",
-      "compatibilityUnavailableFor": "Kompatibilität nicht für diesen Modul verfügbar."
+      "noStoredModules": "Keine eingelagerten Module entsprechen diesen Filtern.",
+      "noStoredModule": "Kein Snapshot eingelagerter Module erfasst.",
+      "planTransferInformational": "„Transfer planen“ dient nur zur Information. Veranlassen Sie Transfers im Spiel selbst. Beim Wiederverwenden eines Moduls wird nur seine Katalog-Grundausstattung kopiert; tatsächliches Inventar, Ort und erfasstes Engineering bleiben unverändert.",
+      "noCompatibleSlot": "Kein kompatibler Slot im aktuellen Entwurf. Wählen Sie zuerst im Build-Planer einen passenden Rumpf.",
+      "compatibilityUnavailableFor": "Kompatibilität für dieses Modul nicht verfügbar.",
+      "compatibleSlotIn": "Passender Steckplatz in {{build}}"
     },
     "accessible": {
-      "storedModuleType": "Speichermodultyp",
-      "storedModuleSize": "Speicherte Modulgröße",
-      "storageLocation": "Speicherplatz",
-      "storedEngineeringState": "Lagerung Ingenieurstand",
-      "searchStoredModules": "Suche gespeicherte Module",
-      "sortStoredModules": "Sortierten Module",
-      "copy": "Kopie {{m}}",
-      "storedModuleTarget": "Speicherte Module Ziel-Slot"
+      "storedModuleType": "Typ des eingelagerten Moduls",
+      "storedModuleSize": "Größe des eingelagerten Moduls",
+      "storageLocation": "Lagerort",
+      "storedEngineeringState": "Engineering-Status eingelagerter Module",
+      "searchStoredModules": "Eingelagerte Module durchsuchen",
+      "sortStoredModules": "Eingelagerte Module sortieren",
+      "copy": "{{m}} kopieren",
+      "storedModuleTarget": "Ziel-Slot für eingelagertes Modul"
     },
     "option": {
       "allTypes": "Alle Typen",
       "allSizes": "Alle Größen",
       "unknownSize": "Unbekannte Größe",
       "class": "Klasse {{s}}",
-      "allLocations": "Alle Standorte",
-      "allStates": "Alle Staaten",
-      "engineered": "Ingenieur",
-      "noEngineeringRecorded": "Keine Ingenieuraufzeichnung",
+      "allLocations": "Alle Orte",
+      "allStates": "Alle Zustände",
+      "engineered": "Modifiziert",
+      "noEngineeringRecorded": "Kein Engineering erfasst",
       "moduleTypeName": "Modultyp / Name",
-      "storageLocation": "Speicherplatz",
+      "storageLocation": "Lagerort",
       "transferCost": "Transferkosten",
       "transferTime": "Übertragungszeit"
     },
     "placeholder": {
-      "searchModules": "Suchmodule…"
+      "searchModules": "Module suchen…"
     },
     "action": {
-      "clearFilters": "Klarer Filter",
+      "clearFilters": "Filter zurücksetzen",
       "planTransfer": "Transfer planen",
-      "copyModuleInformation": "Kopieren von Modulinformationen",
-      "viewComponentSearch": "Sehen Sie Komponenten Such",
-      "useBaseFit": "Benutzen Sie Base Fit in Build-Design"
+      "copyModuleInformation": "Modulinformationen kopieren",
+      "viewComponentSearch": "Komponentensuche anzeigen",
+      "useBaseFit": "Grundausstattung im Build-Entwurf verwenden"
     },
     "message": {
-      "storedModulesEstimates": "{{length}} von {{length2}} gespeicherte Module · Schätzungen aus dem aufgezeichneten Bild",
-      "compatibleCatalogHulls": "Kompatible Katalogholte ( {{length}} )",
-      "destinationSlot": "{{name}} · Klasse {{size}}"
+      "storedModulesEstimates": "{{length}} von {{length2}} eingelagerten Modulen · Schätzungen aus dem erfassten Snapshot",
+      "compatibleCatalogHulls": "Kompatible Katalog-Rümpfe ({{length}})",
+      "destinationSlot": "{{name}} · Klasse {{size}}",
+      "copied": "Modulinformationen kopiert.",
+      "clipboardUnavailable": "Zwischenablage nicht verfügbar."
+    },
+    "summary": {
+      "total": "Eingelagerte Module gesamt",
+      "knownSystems_one": "{{count}} bekanntes System",
+      "knownSystems_other": "{{count}} bekannte Systeme",
+      "engineered": "Modifizierte Module",
+      "recordedEngineering": "Erfasste Modifikationen",
+      "locations": "Lagerorte",
+      "knownInSnapshot": "Bekannte Systeme im Stand",
+      "fastestTransfer": "Schnellster Transfer",
+      "recordedEstimate": "Erfasste Schätzung"
+    },
+    "detail": {
+      "noneOrUnknown": "Keine / unbekannt",
+      "grade": "Grad",
+      "experimental": "Experimenteller Effekt",
+      "notRecorded": "Nicht erfasst",
+      "system": "Sternsystem",
+      "station": "Stationsname",
+      "source": "Quelle",
+      "journalSnapshot": "Journal-Stand",
+      "observed": "Beobachtet"
     }
   },
   "studioModal": {
     "accessible": {
-      "close": "In der Nähe {{title}}"
+      "close": "{{title}} schließen"
+    }
+  },
+  "shipModel": {
+    "error": {
+      "storageUnavailable": "Der lokale Modellspeicher ist nicht verfügbar.",
+      "saveFailed": "Das Modell konnte nicht lokal gespeichert werden.",
+      "interrupted": "Das lokale Speichern des Modells wurde unterbrochen.",
+      "wrongFormat": "Wähle eine GLB- oder STL-Datei.",
+      "tooLarge": "Wähle ein Modell kleiner als 25 MB.",
+      "notGlb": "Dies ist keine gültige GLB-2.0-Datei.",
+      "incompleteGlb": "Die GLB-Datei ist unvollständig.",
+      "externalResources": "Verwende eine eigenständige GLB-Datei mit eingebetteten Texturen und Puffern.",
+      "requiredExtensions": "Exportiere eine unkomprimierte GLB-Datei ohne erforderliche Erweiterungen.",
+      "tooDetailed": "Dieses Mesh ist zu detailliert. Verwende weniger als 400.000 Dreiecke.",
+      "tooManyTriangles": "Verwende ein Mesh mit weniger als 400.000 Dreiecken.",
+      "noGeometry": "Das Modell enthält keine verwendbare Geometrie.",
+      "webglUnavailable": "3D-Darstellung ist auf diesem Gerät nicht verfügbar.",
+      "openFailed": "Dieses 3D-Modell konnte nicht geöffnet werden.",
+      "readFailed": "Die Datei konnte nicht gelesen werden.",
+      "removeFailed": "Das gespeicherte Modell konnte nicht entfernt werden."
+    },
+    "message": {
+      "savedForHull": "Für diesen Schiffstyp gespeichert.",
+      "openedNotSaved": "Modell geöffnet, aber der lokale Speicher konnte es nicht sichern.",
+      "opening": "Modell wird geöffnet…",
+      "removed": "Gespeichertes Modell für diesen Schiffstyp entfernt."
+    }
+  },
+  "buildFile": {
+    "error": {
+      "invalid": "Ungültige Konfigurationsdatei",
+      "unsupportedSchema": "Nicht unterstütztes FrameShift-Konfigurationsschema",
+      "invalidMetadata": "Ungültige Metadaten der Konfiguration: {{field}}",
+      "invalidWarnings": "Ungültige Importwarnungen",
+      "malformedModule": "Fehlerhafte Modulzuweisung"
+    }
+  },
+  "buildPlanner": {
+    "error": {
+      "invalidRollBudget": "Ungültige Anzahl verbleibender Durchgänge",
+      "recipeUnavailable": "Rezept nicht verfügbar",
+      "experimentalUnavailable": "Rezept für experimentellen Effekt nicht verfügbar",
+      "invalidBudget": "Gib ein positives Budget und einen nicht negativen Frachtbedarf ein",
+      "noCoreSlots": "Dieser Rumpf hat keinen Steckplatz für Frameshiftantrieb oder Kraftwerk",
+      "invalidProposal": "Ungültiger Entwurfsvorschlag",
+      "unsupportedProposal": "Nicht unterstützter Entwurfsvorschlag"
+    }
+  },
+  "slef": {
+    "error": {
+      "incompleteAssignments": "Kläre unvollständige importierte Zuweisungen, bevor du SLEF exportierst",
+      "loadoutCount": "Erwartet werden {{min}}–{{max}} SLEF-Konfigurationen",
+      "invalidEnvelope": "Ungültige SLEF-Struktur",
+      "unsupportedHull": "Nicht unterstützter Schiffstyp: {{hull}}",
+      "moduleFields": "SLEF-Module benötigen Slot und Item",
+      "duplicateSlot": "Doppelter SLEF-Slot: {{slot}}",
+      "invalidEngineering": "Ungültige Engineering-Felder in SLEF"
     }
   }
 }

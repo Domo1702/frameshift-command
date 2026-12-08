@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -74,33 +75,57 @@ function SystemCopy({ value }: { value: string }) {
 }
 const shortBody = (name: string, system: string) =>
   name.startsWith(`${system} `) ? name.slice(system.length + 1) : name;
-const evidence = (s?: BiologySpecies, alternatives: BiologySpecies[] = []) =>
+type EvidenceStatus =
+  | 'identified'
+  | 'tentative'
+  | 'speciesInferred'
+  | 'predicted'
+  | 'community'
+  | 'signalsOnly'
+  | 'unknown';
+const evidence = (s?: BiologySpecies, alternatives: BiologySpecies[] = []): EvidenceStatus =>
   s?.status === 'Species Confirmed'
-    ? 'Identified'
+    ? 'identified'
     : s?.status === 'Predicted'
       ? s.tentative
-        ? 'Tentative'
+        ? 'tentative'
         : speciesInferred(s, alternatives)
-          ? 'Species inferred'
-          : 'Predicted'
+          ? 'speciesInferred'
+          : 'predicted'
       : s?.status === 'Known from Community'
-        ? 'Community'
+        ? 'community'
         : s?.status === 'Signals Confirmed'
-          ? 'Signals only'
-          : 'Unknown';
+          ? 'signalsOnly'
+          : 'unknown';
+const evidenceLabels = {
+  identified: 'explorerSimpleOverview.status.identified',
+  tentative: 'explorerSimpleOverview.status.tentative',
+  speciesInferred: 'explorerSimpleOverview.status.speciesInferred',
+  predicted: 'explorerSimpleOverview.status.predicted',
+  community: 'explorerSimpleOverview.status.community',
+  signalsOnly: 'explorerSimpleOverview.status.signalsOnly',
+  unknown: 'explorerSimpleOverview.status.unknown',
+} as const satisfies Record<EvidenceStatus, string>;
+const evidenceClasses: Record<EvidenceStatus, string> = {
+  identified: 'green',
+  predicted: 'amber',
+  tentative: 'tentative',
+  community: 'community',
+  speciesInferred: '',
+  signalsOnly: '',
+  unknown: '',
+};
+const stageLabels = {
+  FSS: 'explorerSimpleOverview.stage.fss',
+  DSS: 'explorerSimpleOverview.stage.dss',
+  Identified: 'explorerSimpleOverview.stage.identified',
+  Community: 'explorerSimpleOverview.stage.community',
+  Unsurveyed: 'explorerSimpleOverview.stage.unsurveyed',
+} as const satisfies Record<BiologyBody['surveyStage'], string>;
 const creditLabel = (value?: number) =>
   value != null && value >= 1000000
     ? known(value / 1000000, ' M Cr')
     : known(value, value == null ? '' : ' Cr');
-const bodyType = (body: BiologyBody['body']) =>
-  body.PlanetClass === 'High metal content body'
-    ? 'HMC body'
-    : body.PlanetClass ||
-      (body.StarType
-        ? `${body.StarType} star`
-        : beltCluster(body)
-          ? 'Asteroid belt cluster'
-          : 'Awaiting scan');
 
 export function ExplorerSimpleOverview({
   c,
@@ -118,11 +143,21 @@ export function ExplorerSimpleOverview({
   onBiologyBody,
   onSettings,
 }: ExplorerOverviewProps) {
-  const { t: l10n } = useTranslation('exploration');
+  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const termLocale = useGameTermLocale();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const bodyType = (body: BiologyBody['body']) =>
+    body.PlanetClass
+      ? gameLabel(termLocale, 'planetClass', body.PlanetClass, body.PlanetClass)
+      : body.StarType
+        ? l10n('explorerSimpleOverview.text.starType', { starClass: body.StarType })
+        : beltCluster(body)
+          ? l10n('explorerSimpleOverview.text.beltCluster')
+          : l10n('explorerSimpleOverview.text.awaitingScan');
   const prefs = intelligencePreferences(session.intelligence);
   const community = useExobiologyCommunity(c, demo, prefs);
-  const name = text(c?.system?.StarSystem) || 'Unknown system',
+  const systemName = text(c?.system?.StarSystem),
+    name = systemName || l10n('explorerSimpleOverview.text.unknownSystem'),
     id = systemId(c);
   const biology = useMemo(
     () => biologyBodies(bodies, index, community.data, id, prefs.predictions),
@@ -158,11 +193,7 @@ export function ExplorerSimpleOverview({
           <h2>{l10n('explorerSimpleOverview.heading.currentSystem')}</h2>
           <div className="ex-summary-meta">
             <span>
-              {targets.length}
-              {l10n('explorerSimpleOverview.text.biological')}
-              {targets.length === 1
-                ? l10n('explorerSimpleOverview.text.body')
-                : l10n('explorerSimpleOverview.text.bodies')}
+              {l10n('explorerSimpleOverview.text.biologicalBodies', { count: targets.length })}
             </span>
             <span className={`ex-summary-badge ${system?.fss_complete ? 'green' : ''}`}>
               {system?.fss_complete
@@ -174,7 +205,7 @@ export function ExplorerSimpleOverview({
         <div className="ex-summary-system-name">
           <span className="ex-summary-star">{primary?.StarType || '?'}</span>
           <h3 title={name}>{name}</h3>
-          {name !== 'Unknown system' && <SystemCopy value={name} />}
+          {systemName && <SystemCopy value={systemName} />}
         </div>
         <div
           className="ex-summary-scroll"
@@ -186,12 +217,12 @@ export function ExplorerSimpleOverview({
             <thead>
               <tr>
                 {[
-                  'Body',
-                  'Type',
-                  'Bio signals',
-                  'Survey',
-                  'Arrival · Ls',
-                  'Carto · base Cr',
+                  l10n('explorerSimpleOverview.column.body'),
+                  l10n('explorerSimpleOverview.column.type'),
+                  l10n('explorerSimpleOverview.column.bioSignals'),
+                  l10n('explorerSimpleOverview.column.survey'),
+                  l10n('explorerSimpleOverview.column.arrivalLs'),
+                  l10n('explorerSimpleOverview.column.cartoBaseCr'),
                   '',
                 ].map((v, i) => (
                   <th key={i}>{v}</th>
@@ -213,17 +244,23 @@ export function ExplorerSimpleOverview({
                     <span className="ex-summary-body-name">
                       <Orbit size={16} />
                       <span className="ex-summary-body-label" title={text(body.body)}>
-                        {shortBody(text(body.body) || `Body ${body.BodyID ?? i + 1}`, name)}
+                        {shortBody(
+                          text(body.body) ||
+                            l10n('explorerSimpleOverview.text.bodyNumber', {
+                              id: body.BodyID ?? i + 1,
+                            }),
+                          systemName,
+                        )}
                       </span>
                       <PriorDiscovery body={body} />
                     </span>
                   </td>
                   <td
                     title={l10n('explorerSimpleOverview.title.arrivalCarto', {
-                      value: body.PlanetClass || bodyType(body),
+                      value: bodyType(body),
                       value2: known(body.DistanceFromArrivalLS, ' Ls'),
                       value3: known(bodyEstimate(body), ' Cr'),
-                      body: bodyValueNote(body),
+                      body: l10n(bodyValueNote(body)),
                     })}
                   >
                     {bodyType(body)}
@@ -251,7 +288,7 @@ export function ExplorerSimpleOverview({
                     )}
                   </td>
                   <td className="num">{known(body.DistanceFromArrivalLS)}</td>
-                  <td className="num" title={bodyValueNote(body)}>
+                  <td className="num" title={l10n(bodyValueNote(body))}>
                     {bodyEstimate(body) != null
                       ? known(bodyEstimate(body))
                       : !body.scanned_at
@@ -308,11 +345,8 @@ export function ExplorerSimpleOverview({
           <h2>{l10n('explorerSimpleOverview.heading.route')}</h2>
           <div className="ex-summary-meta">
             <span>
-              {route.length}{' '}
-              {route.length === 1
-                ? l10n('explorerSimpleOverview.text.system')
-                : l10n('explorerSimpleOverview.text.systems')}{' '}
-              · {upcoming.length} {l10n('explorerSimpleOverview.text.upcoming')}
+              {l10n('explorerSimpleOverview.text.routeSystems', { count: route.length })} ·{' '}
+              {l10n('explorerSimpleOverview.text.upcomingSystems', { count: upcoming.length })}
             </span>
             <button onClick={onRoute}>
               {l10n('explorerSimpleOverview.action.openRoutePlanner')}
@@ -337,20 +371,26 @@ export function ExplorerSimpleOverview({
           <table className="ex-summary-table ex-summary-route-table">
             <thead>
               <tr>
-                {['#', 'Destination', 'Next leg', 'Survey', 'Discovery', 'Carto · base', ''].map(
-                  (v, i) => (
-                    <th
-                      key={i}
-                      title={
-                        v === 'Discovery'
-                          ? l10n('explorerSimpleOverview.title.knownPreviouslyDiscovered')
-                          : undefined
-                      }
-                    >
-                      {v}
-                    </th>
-                  ),
-                )}
+                {[
+                  '#',
+                  l10n('explorerSimpleOverview.column.destination'),
+                  l10n('explorerSimpleOverview.column.nextLeg'),
+                  l10n('explorerSimpleOverview.column.survey'),
+                  l10n('explorerSimpleOverview.column.discovery'),
+                  l10n('explorerSimpleOverview.column.cartoBase'),
+                  '',
+                ].map((v, i) => (
+                  <th
+                    key={i}
+                    title={
+                      i === 4
+                        ? l10n('explorerSimpleOverview.title.knownPreviouslyDiscovered')
+                        : undefined
+                    }
+                  >
+                    {v}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -359,9 +399,13 @@ export function ExplorerSimpleOverview({
                   <td>
                     <span
                       className="ex-summary-step"
-                      title={l10n('explorerSimpleOverview.title.starClass', {
-                        value: w.starClass || 'unknown',
-                      })}
+                      title={
+                        w.starClass
+                          ? l10n('explorerSimpleOverview.title.starClass', {
+                              value: gameLabel(termLocale, 'starClass', w.starClass),
+                            })
+                          : l10n('explorerSimpleOverview.title.starClassUnknown')
+                      }
                     >
                       {position + 1}
                     </span>
@@ -376,7 +420,7 @@ export function ExplorerSimpleOverview({
                         title={l10n('explorerSimpleOverview.title.baseCartographics', {
                           system: w.system,
                           value: creditLabel(value),
-                          value3: partial ? ' · partial' : '',
+                          value3: partial ? l10n('explorerSimpleOverview.text.partial') : '',
                         })}
                         onClick={() => {
                           update({ waypoint: position });
@@ -384,7 +428,7 @@ export function ExplorerSimpleOverview({
                         }}
                       >
                         <span>{w.body ? shortBody(w.body, w.system) : w.system}</span>
-                        {next && <small>NEXT</small>}
+                        {next && <small>{l10n('explorerSimpleOverview.text.next')}</small>}
                       </button>
                       {w.body && (
                         <span className="ex-route-body" title={w.system}>
@@ -410,7 +454,7 @@ export function ExplorerSimpleOverview({
                   <td className="ex-summary-discovery">
                     <PriorDiscovery
                       body={w.body ? waypointBody(w, index) : waypointDiscovery(w, index)}
-                      context={w.body ? undefined : 'Arrival star'}
+                      context={w.body ? undefined : l10n('explorerSimpleOverview.text.arrivalStar')}
                       label="compact"
                     />
                     <small>
@@ -494,7 +538,13 @@ export function ExplorerSimpleOverview({
           <table className="ex-summary-table ex-summary-exo">
             <thead>
               <tr>
-                {['Species', 'Evidence', 'Samples', 'Base value', ''].map((v, i) => (
+                {[
+                  l10n('explorerSimpleOverview.column.species'),
+                  l10n('explorerSimpleOverview.column.evidence'),
+                  l10n('explorerSimpleOverview.column.samples'),
+                  l10n('explorerSimpleOverview.column.baseValue'),
+                  '',
+                ].map((v, i) => (
                   <th key={i}>{v}</th>
                 ))}
               </tr>
@@ -511,10 +561,12 @@ export function ExplorerSimpleOverview({
                     <th colSpan={5} scope="rowgroup">
                       <button
                         className="ex-summary-group-toggle"
-                        aria-label={l10n('explorerSimpleOverview.accessible.findingsFor', {
-                          value: collapsed[row.key] ? 'Expand' : 'Collapse',
-                          body: row.body.body,
-                        })}
+                        aria-label={l10n(
+                          collapsed[row.key]
+                            ? 'explorerSimpleOverview.accessible.expandFindings'
+                            : 'explorerSimpleOverview.accessible.collapseFindings',
+                          { body: row.body.body },
+                        )}
                         aria-expanded={!collapsed[row.key]}
                         onClick={() =>
                           setCollapsed((previous) => ({
@@ -529,36 +581,44 @@ export function ExplorerSimpleOverview({
                           <ChevronDown size={16} />
                         )}
                         <strong className="ex-summary-group-name">
-                          {shortBody(text(row.body.body) || `Body ${row.body.BodyID}`, name)}
+                          {shortBody(
+                            text(row.body.body) ||
+                              l10n('explorerSimpleOverview.text.bodyNumber', {
+                                id: row.body.BodyID,
+                              }),
+                            systemName,
+                          )}
                         </strong>
                         <PriorDiscovery body={row.body} />
                         <span className="ex-summary-group-type">{bodyType(row.body)}</span>
                         <span className="ex-summary-group-signals">
                           {row.signals != null
-                            ? l10n('explorerSimpleOverview.text.signal', {
-                                signals: row.signals,
-                                value: row.signals === 1 ? '' : 's',
+                            ? l10n('explorerSimpleOverview.text.signalCount', {
+                                count: row.signals,
                               })
                             : row.reportedSignals != null
-                              ? l10n('explorerSimpleOverview.text.reportedSignal', {
-                                  reportedSignals: row.reportedSignals,
-                                  value: row.reportedSignals === 1 ? '' : 's',
+                              ? l10n('explorerSimpleOverview.text.reportedSignalCount', {
+                                  count: row.reportedSignals,
                                 })
                               : l10n('explorerSimpleOverview.text.countUnknown')}
                           {possibilities > 0 && (
                             <span className="ex-summary-possibilities">
                               {' '}
-                              · {possibilities}{' '}
+                              ·{' '}
                               {row.species.filter((s) => speciesInferred(s, row.species)).length ===
                               possibilities
-                                ? l10n('explorerSimpleOverview.text.speciesInferred')
-                                : possibilities === 1
-                                  ? l10n('explorerSimpleOverview.text.possibility')
-                                  : l10n('explorerSimpleOverview.text.possibilities')}
+                                ? l10n('explorerSimpleOverview.text.speciesInferredCount', {
+                                    count: possibilities,
+                                  })
+                                : l10n('explorerSimpleOverview.text.possibilityCount', {
+                                    count: possibilities,
+                                  })}
                             </span>
                           )}
                         </span>
-                        <span className="ex-summary-stage">{row.surveyStage}</span>
+                        <span className="ex-summary-stage">
+                          {l10n(stageLabels[row.surveyStage])}
+                        </span>
                         <span
                           className="ex-summary-body-range"
                           aria-label={l10n('explorerSimpleOverview.accessible.possibleBodyBase', {
@@ -578,13 +638,13 @@ export function ExplorerSimpleOverview({
                       const record =
                         species &&
                         bodyOrganics(index, row.body).find((r) => symbol(r.Species) === species.id);
-                      const status = species
+                      const status: EvidenceStatus = species
                         ? evidence(species, row.species)
                         : (row.signals ?? 0) > 0
-                          ? 'Signals only'
+                          ? 'signalsOnly'
                           : (row.reportedSignals ?? 0) > 0
-                            ? 'Community'
-                            : 'Unknown';
+                            ? 'community'
+                            : 'unknown';
                       const range =
                         species?.status === 'Signals Confirmed'
                           ? genusValueRange(species.genus)
@@ -608,8 +668,8 @@ export function ExplorerSimpleOverview({
                                     : l10n('explorerSimpleOverview.text.speciesUnconfirmed', {
                                         value:
                                           row.surveyStage === 'DSS'
-                                            ? 'DSS genus'
-                                            : 'FSS conditions',
+                                            ? l10n('explorerSimpleOverview.text.dssGenus')
+                                            : l10n('explorerSimpleOverview.text.fssConditions'),
                                       })
                                   : species?.status === 'Known from Community'
                                     ? l10n('explorerSimpleOverview.text.canonnReportNot')
@@ -622,9 +682,9 @@ export function ExplorerSimpleOverview({
                           <td>
                             <span
                               title={species?.evidence.join(' · ')}
-                              className={`ex-summary-badge ${status === 'Identified' ? 'green' : status === 'Predicted' ? 'amber' : status === 'Tentative' ? 'tentative' : status === 'Community' ? 'community' : ''}`}
+                              className={`ex-summary-badge ${evidenceClasses[status]}`}
                             >
-                              {status}
+                              {l10n(evidenceLabels[status])}
                             </span>
                           </td>
                           <td className="ex-summary-samples">

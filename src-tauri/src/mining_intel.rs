@@ -1,9 +1,9 @@
 //! Commander-scoped mining observations and trip accounting.
+use crate::localization::LocalizedMessage as Message;
 use crate::{
     journal_fields::{event_name, label, text, timestamp_ms},
     state::Commander,
 };
-use crate::localization::LocalizedMessage as Message;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -1735,9 +1735,7 @@ pub fn control(
                     }
                     ("awaitSale", Status::Active | Status::Paused) => Status::AwaitingSale,
                     ("complete", _) => Status::Completed,
-                    _ => {
-                        return Err(Message::MiningControlUnavailable.into())
-                    }
+                    _ => return Err(Message::MiningControlUnavailable.into()),
                 };
                 if target == Status::Completed {
                     state.finish(now);

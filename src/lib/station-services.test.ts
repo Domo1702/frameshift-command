@@ -87,6 +87,7 @@ describe('Docked location evidence', () => {
     const data = stationServices({ ...station, StationEconomy: 'High Tech' });
     expect(data.primary.find((s) => s.id === 'materialtrader')).toMatchObject({
       available: true,
+      labelKey: 'common:stationServices.label.materialTraderUnknown',
       label: 'Material Trader — type unknown',
     });
     expect(data.primary.find((s) => s.id === 'techbroker')).toMatchObject({
@@ -111,9 +112,11 @@ describe('Docked location evidence', () => {
     expect(services.primary.find((s) => s.id === 'materialtrader')?.label).toBe(
       'Raw Material Trader',
     );
-    expect(services.primary.find((s) => s.id === 'techbroker')?.label).toBe(
-      'Guardian Technology Broker',
-    );
+    expect(services.primary.find((s) => s.id === 'techbroker')).toMatchObject({
+      subtype: 'guardian',
+      labelKey: 'common:stationServices.label.guardianBroker',
+      label: 'Guardian Technology Broker',
+    });
     expect(matchStationReport({ ...data, expires_at: iso(-1) }, station, now)).toBeNull();
     expect(matchStationReport({ ...data, classification: 'PREDICTED' }, station, now)).toBeNull();
     expect(

@@ -24,82 +24,82 @@
   },
   "progress": {
     "text": {
-      "installingUpdateApp": "Installation de la mise à jour... L’application se ferme et s’ouvre.",
-      "downloadingUpdate": "Mise à jour de téléchargement... {{value}}"
+      "installingUpdateApp": "Installation de la mise à jour… L'application va se fermer puis se rouvrir.",
+      "downloadingUpdate": "Téléchargement de la mise à jour… {{value}}"
     },
     "accessible": {
-      "updateDownloadProgress": "Mise à jour Download Progress"
+      "updateDownloadProgress": "Progression du téléchargement de la mise à jour"
     }
   },
   "updateBanner": {
     "accessible": {
-      "appUpdate": "Mise à jour App",
-      "remindMeLater": "Rappelons-nous plus tard"
+      "appUpdate": "Mise à jour de l'application",
+      "remindMeLater": "Me le rappeler plus tard"
     },
     "text": {
       "settingsJournalData": "Vos paramètres et vos données de journal sont conservés.",
-      "whatSNew": "Qu’est-ce qui est nouveau"
+      "whatSNew": "Nouveautés"
     },
     "action": {
-      "retryUpdate": "Actualités Retry",
-      "updateNow": "Mise à jour maintenant"
+      "retryUpdate": "Réessayer la mise à jour",
+      "updateNow": "Mettre à jour maintenant"
     },
     "message": {
-      "updateAvailableV": "Mise à jour disponible — v {{version}}",
-      "updateCouldNot": "La mise à jour ne pouvait pas être complète : {{error}}"
+      "updateAvailableV": "Mise à jour disponible — v{{version}}",
+      "updateCouldNot": "La mise à jour n'a pas pu aboutir : {{error}}"
     }
   },
   "updateSettings": {
     "title": {
-      "applicationUpdates": "Les mises à jour d’application"
+      "applicationUpdates": "Mises à jour de l'application"
     },
     "text": {
-      "privateTestBuild": "Cette construction de test privée utilise un stockage d'applications séparé.Installez les prévisions ultérieures séparément.",
-      "checksStartupEvery": "Vérifiez sur le start-up et toutes les six heures.L’installation commence lorsque vous choisissez Mise à jour maintenant.",
+      "privateTestBuild": "Cette version de test privée utilise un stockage d'application séparé. Installez les futures préversions séparément.",
+      "checksStartupEvery": "Vérification au démarrage puis toutes les six heures. L'installation commence lorsque vous choisissez Mettre à jour maintenant.",
       "automaticallyCheckFor": "Vérifier automatiquement les mises à jour",
-      "privatePreviewAutomatic": "Prévisions privées: les mises à jour automatiques et l’installation des mises à jour sont désactivées.",
+      "privatePreviewAutomatic": "Préversion privée : les mises à jour automatiques et leur installation sont désactivées.",
       "updatesAvailableInstalled": "Les mises à jour sont disponibles dans l'application Windows installée.",
       "reUpDate": "Vous êtes à jour.",
       "versionAvailable": "La version {{version}} est disponible.",
-      "noUpdateCheck": "Aucune vérification d’actualisation n’a encore été achevée."
+      "noUpdateCheck": "Aucune recherche de mise à jour effectuée pour l'instant."
     },
     "action": {
       "checking": "Vérification…",
       "checkForUpdates": "Vérifier les mises à jour"
     },
     "message": {
-      "updateNowV": "Mise à jour maintenant — v {{version}}",
+      "updateNowV": "Mettre à jour maintenant — v{{version}}",
       "lastChecked": "Dernière vérification : {{value}}",
-      "couldNotCheck": "Vous ne pouvez pas vérifier ou installer la mise à jour. {{error}} Vous pouvez retirer lorsque vous êtes connecté."
+      "couldNotCheck": "Impossible de vérifier ou d'installer la mise à jour. {{error}} Vous pourrez réessayer une fois connecté."
     }
   },
   "eliteIntelSettings": {
     "text": {
-      "letEliteIntel": "Laissez Elite Intel ouvrir FrameShift pages, y compris les paramètres tactiques HUD, via votre connexion locale.",
+      "letEliteIntel": "Permettre à Elite Intel d'ouvrir des pages de FrameShift, y compris les paramètres du HUD tactique, via votre connexion locale.",
       "enableEliteIntel": "Activer la connexion Elite Intel",
-      "reconnectAutomaticallyWhile": "Récupérer automatiquement pendant que vous êtes activé",
-      "pageCommandsKeep": "Les commandes de page maintiennent votre commandant sélectionné et le mode live/replay.",
+      "reconnectAutomaticallyWhile": "Se reconnecter automatiquement tant que c'est activé",
+      "pageCommandsKeep": "Les commandes de page conservent le commandant sélectionné et le mode direct/rejeu.",
       "lastPageOpened": "Dernière page ouverte : ",
-      "advancedConnectionSettings": "Configuration de connexions avancées",
-      "integrationProtocolProtocol": " · Protocole d'intégration 1. Ce protocole ne rapporte pas la version Elite Intel.",
-      "eliteIntelSocket": "Elite Intel adresse de socket",
-      "requiresEliteIntel": "Il requiert l'extension de socket page-control Elite Intel. le seul moniteur de chatter existant ne peut pas reconnaître cette connexion."
+      "advancedConnectionSettings": "Paramètres de connexion avancés",
+      "integrationProtocolProtocol": " · Protocole d'intégration 1. Ce protocole n'indique pas la version d'Elite Intel.",
+      "eliteIntelSocket": "Adresse du socket Elite Intel",
+      "requiresEliteIntel": "Nécessite l'extension de socket de contrôle de pages d'Elite Intel. Le moniteur de discussions existant ne peut pas à lui seul confirmer cette connexion."
     },
     "action": {
-      "connect": " Connectez",
-      "disconnect": "Disconnexion",
+      "connect": " Connecter",
+      "disconnect": "Déconnecter",
       "applyAddress": "Appliquer l’adresse",
-      "useDefault": " Utiliser le défaut"
+      "useDefault": " Valeur par défaut"
     },
     "accessible": {
-      "eliteIntelSocket": "Elite Intel adresse de socket"
+      "eliteIntelSocket": "Adresse du socket Elite Intel"
     },
     "message": {
-      "eliteIntelMust": "Elite Intel doit fonctionner sur ce ordinateur. l'adresse par défaut est {{eliteIntelDefaultAddress}} .",
-      "availablePages": "Pages disponibles ( {{length}} )"
+      "eliteIntelMust": "Elite Intel doit s'exécuter sur cet ordinateur. L'adresse par défaut est {{eliteIntelDefaultAddress}}.",
+      "availablePages": "Pages disponibles ({{length}})"
     },
     "speech": {
-      "explanation": "Avec la voix activée, les annonces de FrameShift et les alertes vocales du Tactical HUD sont dites par Elite Intel tant qu’il est connecté, et sinon par la voix de FrameShift : les deux applications ne parlent jamais en même temps.",
+      "explanation": "Avec la voix activée, les annonces de FrameShift et les alertes vocales du HUD tactique sont dites par Elite Intel tant qu'il est connecté, et sinon par la voix de FrameShift : les deux applications ne parlent jamais en même temps.",
       "speakThrough": "Parler via Elite Intel",
       "untilConnected": "FrameShift parle avec sa propre voix jusqu’à ce qu’Elite Intel se connecte.",
       "notOffered": "Cette version d’Elite Intel ne propose pas la voix pour FrameShift. FrameShift parle avec sa propre voix. Mettez Elite Intel à jour pour utiliser sa voix.",
@@ -118,196 +118,196 @@
   },
   "settings": {
     "text": {
-      "eliteDangerousJournal": "Elite Dangerous Directoire du journal",
-      "status": "Le statut : ",
-      "starting": "Début",
+      "eliteDangerousJournal": "Dossier du journal d'Elite Dangerous",
+      "status": "Statut : ",
+      "starting": "Démarrage",
       "importingHistoricalRecords": " · L’importation de l’historique peut prendre un moment. La surveillance suit les nouvelles lignes et les changements de fichier journal.",
       "textSize": "Taille de texte",
-      "navigationLayout": "Le layout de la navigation",
-      "compactInterface": "Interface Compact",
-      "alwaysTopSession": "Toujours au sommet (cette séance)",
-      "windowCanResized": "La fenêtre peut être redémarrée et déplacée vers un autre moniteur.",
-      "deterministicReplayUses": "La reproduction déterministe utilise un état simulé séparé, de sorte que votre inventaire réel est maintenu séparément.",
-      "allowEdsmSystem": "Permettez les recherches du système EDSM",
-      "sendsQueriedSystem": "Envoie les noms de système demandés à EDSM . Il ne télécharge pas votre journal, l'inventaire, l'identité du commandant ou l'historique. Les demandes se renouvelent sur les changements du système; les résultats cachés expirent après six heures. Explorer vérifie également les noms de destination de la route déployés dans les paquets en arrière-plan pour afficher la couverture de EDSM ; un record manquant ne prouve pas qu'un système n'a jamais été visité.",
-      "allowSpanshNearby": "Permettre Spansh recherches à proximité",
-      "searchesShareReference": "Recherches partagent le système de référence, le rayon et les filtres sélectionnés avec Spansh . Cela permet également de rechercher tous les huit HGE matériaux automatiquement après les sauts du journal, à votre gamme sélectionnée HGE (100 LY par défaut, jusqu'à 5,000 LY ), y compris tandis que une autre panneau est ouverte. Aucun journal, inventory ou identité de commande sont téléchargés.",
-      "allowDemandAi": "Permettre à l'IA de partager le contexte commandant",
-      "submittedQuestionRequested": "Votre question et les enregistrements locaux demandés sont envoyés à OpenAI. Demandes utilisent store:false. Aucune demande n'est faite sur les événements de jeu. Inara et EDDN téléchargements ne sont pas mis en œuvre.",
-      "apiKey": "Clé de feu",
-      "keyConfigured": "La clé configure",
-      "noApiKey": "Aucune clé d'incendie",
+      "navigationLayout": "Disposition de la navigation",
+      "compactInterface": "Interface compacte",
+      "alwaysTopSession": "Toujours au premier plan (cette session)",
+      "windowCanResized": "La fenêtre peut être redimensionnée et déplacée vers un autre écran.",
+      "deterministicReplayUses": "Le rejeu déterministe utilise un état simulé distinct : votre inventaire réel reste séparé.",
+      "allowEdsmSystem": "Autoriser les recherches de systèmes EDSM",
+      "sendsQueriedSystem": "Envoie les noms des systèmes recherchés à EDSM. Votre journal, votre inventaire, votre identité de commandant et votre historique ne sont pas envoyés. Les requêtes sont actualisées à chaque changement de système ; les résultats en cache expirent au bout de six heures. L'Explorateur vérifie aussi en arrière-plan, par lots, les noms des destinations de l'itinéraire tracé pour afficher la couverture EDSM ; l'absence d'un enregistrement ne prouve pas qu'un système n'a jamais été visité.",
+      "allowSpanshNearby": "Autoriser les recherches de proximité Spansh",
+      "searchesShareReference": "Les recherches transmettent à Spansh le système de référence, le rayon et les filtres sélectionnés. Cette option recherche aussi automatiquement les huit matériaux HGE après chaque saut, dans la portée HGE choisie (100 LY par défaut, jusqu'à 5 000 LY), même si un autre onglet est ouvert. Aucun journal, inventaire ni identité de commandant n'est envoyé. Le cache de recherche dure une heure ; ceux des marchés et des vendeurs de composants, quinze minutes. Les dates d'observation des sources restent visibles.",
+      "allowDemandAi": "Autoriser le partage à la demande du contexte du commandant avec l'IA",
+      "submittedQuestionRequested": "Votre question et les enregistrements locaux demandés sont envoyés à OpenAI. Les requêtes utilisent store:false. Aucune requête n'est envoyée lors des événements de jeu. Les envois vers Inara et EDDN ne sont pas implémentés.",
+      "apiKey": "Clé API",
+      "keyConfigured": "Clé configurée",
+      "noApiKey": "Aucune clé API",
       "model": "Modèle",
       "allJournalInventory": "Toutes les fonctionnalités du journal, de l'inventaire et de la planification fonctionnent sans clé d'IA.",
       "fullDiagnostics": "Diagnostic complet",
-      "sqliteUsesAtomic": "SQLite utilise des transactions atomiques et une vérification de l'intégrité du démarrage. Une base de données corrompue est conservée; restaurer une sauvegarde ou le déplacer et réimporter.",
+      "sqliteUsesAtomic": "SQLite utilise des transactions atomiques et une vérification d'intégrité au démarrage. Une base de données corrompue est conservée : restaurez une sauvegarde ou déplacez-la puis réimportez. Les instructions détaillées figurent dans le README.",
       "application": "Application",
-      "runtime": "Rondeur",
-      "tauriWindowsNative": "Tauri 2 · Windows sous-sol indigène",
-      "browserPreviewSimulated": "Browser preview · Simulé uniquement",
-      "loadingTacticalHud": "Charge tactique HUD…"
+      "runtime": "Environnement d'exécution",
+      "tauriWindowsNative": "Tauri 2 · back-end natif Windows",
+      "browserPreviewSimulated": "Aperçu navigateur · simulé uniquement",
+      "loadingTacticalHud": "Chargement du HUD tactique…"
     },
     "accessible": {
-      "journalDirectory": "Journal Directeur",
-      "interfaceTextSize": "L’interface texte",
-      "navigationLayout": "Le layout de la navigation",
-      "openaiApiKey": "OpenAI API clé",
-      "aiModel": "Le modèle"
+      "journalDirectory": "Dossier du journal",
+      "interfaceTextSize": "Taille du texte de l'interface",
+      "navigationLayout": "Disposition de la navigation",
+      "openaiApiKey": "Clé API OpenAI",
+      "aiModel": "Modèle d'IA"
     },
     "placeholder": {
-      "savedGamesFrontier": "Jeux sauvés\\ Développements frontaliers\\ Elite Dangerous",
-      "storedSystemCredential": "Stocké dans votre magasin de crédit système"
+      "savedGamesFrontier": "Saved Games\\Frontier Developments\\Elite Dangerous",
+      "storedSystemCredential": "Stockée dans le gestionnaire d'identifiants du système"
     },
     "action": {
       "browse": "Parcourir",
-      "importWatch": "Importation et watch",
-      "disconnect": "Disconnexion",
-      "startSimulatedReplay": "Démarrer la reprise simulée",
-      "advanceReplay": "Avantage de la reprise",
-      "storeKeySecurely": "Garder la clé en toute sécurité",
+      "importWatch": "Importer et surveiller",
+      "disconnect": "Déconnecter",
+      "startSimulatedReplay": "Démarrer le rejeu simulé",
+      "advanceReplay": "Avancer le rejeu",
+      "storeKeySecurely": "Enregistrer la clé de façon sécurisée",
       "removeKey": "Supprimer la clé",
-      "exportSqliteBackup": "Exportation SQLite sauvegarde",
-      "readDiagnostics": "Lire le diagnostic"
+      "exportSqliteBackup": "Exporter une sauvegarde SQLite",
+      "readDiagnostics": "Lire les diagnostics"
     },
     "message": {
       "database": "Base de données : {{database_path}}",
-      "journalEventsProcessed": "{{events_processed}} événements de journal traités · {{value2}} {{length}} récentes alertes parse"
+      "journalEventsProcessed": "{{events_processed}} événements du journal traités ·{{value2}}{{length}} avertissements d'analyse récents"
     }
   },
   "voiceLibrary": {
     "accessible": {
-      "supertonicVoicePack": "Supertonic paquets vocaux",
-      "voicePackProgress": "Voix Pack Progrès",
-      "voiceSampleText": "Voix échantillon texte",
-      "searchVoices": "Recherche voix",
-      "voiceFilter": "Voix {{key}} filtre",
-      "libraryAssignmentCategory": "Catégorie bibliothèque",
+      "supertonicVoicePack": "Pack de voix Supertonic",
+      "voicePackProgress": "Progression du pack de voix",
+      "voiceSampleText": "Texte d'exemple de voix",
+      "searchVoices": "Rechercher des voix",
+      "voiceFilter": "Filtre de voix {{key}}",
+      "libraryAssignmentCategory": "Catégorie d'attribution de la bibliothèque",
       "availableVoices": "Voix disponibles"
     },
     "heading": {
       "supertonicLocalNeural": "Supertonic · Voix neurales locales",
-      "installVoiceEngine": "Installation du moteur vocal",
-      "recommendedCategoryVoices": "Voix de catégorie recommandée",
-      "cpuInferenceGeneration": "CPU inférence et génération",
+      "installVoiceEngine": "Installer le moteur vocal",
+      "recommendedCategoryVoices": "Voix recommandées par catégorie",
+      "cpuInferenceGeneration": "Inférence et génération sur le CPU",
       "storage": "Stockage",
-      "lastGenerationDiagnostics": "Les diagnostics de dernière génération"
+      "lastGenerationDiagnostics": "Diagnostics de la dernière génération"
     },
     "text": {
-      "voicesSharedElite": "45 voix partagées avec Elite Intel · Multilingue · CPU · Offline après installation",
+      "voicesSharedElite": "45 voix partagées avec Elite Intel · Multilingue · CPU · Hors ligne après installation",
       "verifiedInstalled": "Vérifié et installé",
-      "packRequiresVerification": "Le paquet nécessite une vérification ou une réparation",
-      "notInstalled": "Pas installé",
-      "importDetailsSources": "Données d'importation, sources et licences",
-      "installOnlyRequest": "Installation uniquement sur demande. Les importations nécessitent les deux archives non modifiées, enveloppées. la vérification SHA-256 est obligatoire. Modèle et voix: OpenRAIL-M; le temps de fonctionnement comprend Apache/MIT et les composants de phonemization GPL.",
+      "packRequiresVerification": "Le pack nécessite une vérification ou une réparation",
+      "notInstalled": "Non installé",
+      "importDetailsSources": "Détails d'importation, sources et licences",
+      "installOnlyRequest": "Installation uniquement sur demande. L'importation nécessite les deux archives d'origine, non modifiées et à version fixée. La vérification SHA-256 est obligatoire. Modèle et voix : OpenRAIL-M ; le moteur d'exécution comprend des composants Apache/MIT et des composants de phonémisation GPL.",
       "sourcesLicences": "Sources et licences",
-      "fullAttributionSaved": "L'attribution complète est sauvée avec le paquet.",
-      "frameshiftSpeaksIts": "FrameShift parle ses annonces avec Supertonic 3 : les mêmes 45 voix que Elite Intel , générées sur votre ordinateur.",
-      "sampleText": "Le texte de l'échantillon",
-      "searchVoices": "Recherche voix",
+      "fullAttributionSaved": ". L'attribution complète est enregistrée avec le pack.",
+      "frameshiftSpeaksIts": "FrameShift prononce ses annonces avec Supertonic 3 : les mêmes 45 voix qu'Elite Intel, générées sur votre ordinateur. Installez-le une fois pour activer et configurer les annonces vocales. Il fonctionne ensuite hors ligne.",
+      "sampleText": "Texte d'exemple",
+      "searchVoices": "Rechercher des voix",
       "assign": "Attribuer à",
-      "installedPreviewAvailable": "Installé · Prévisions disponibles",
-      "downloadSharedPack": "Téléchargez le paquet partagé · {{value}}",
+      "installedPreviewAvailable": "Installé · Aperçu disponible",
+      "downloadSharedPack": "Télécharger le pack partagé · {{value}}",
       "noVoicesMatch": "Aucune voix ne correspond à ces filtres.",
-      "oneLowPriority": "Le processus libère le modèle après chaque phrase. aucun modèle résident ou idle, et pas GPU charge de travail.",
-      "createsDedicatedManaged": "Créez un sous-mapier géré dédié. les paquets existants restent dans leur dossier original; les fichiers ne sont jamais déplacés ou supprimés automatiquement.",
-      "cachedAudio": "L’audio caché",
+      "oneLowPriority": "Une seule génération à faible priorité à la fois. Le processus libère le modèle après chaque phrase. Aucun modèle résident ou inactif, et aucune charge GPU.",
+      "createsDedicatedManaged": "Crée un sous-dossier géré dédié. Les packs existants restent dans leur dossier d'origine ; les fichiers ne sont jamais déplacés ni supprimés automatiquement. Installez ou importez le pack dans le dossier nouvellement sélectionné.",
+      "cachedAudio": "Audio en cache",
       "generationMs": "Génération : {{value}} ms",
-      "peakGeneratorMemory": "• Mémoire de générateur :",
-      "notMeasuredFor": "Pas mesuré pour cache hit",
-      "modelReleased": "• Modèle délivré",
-      "noNeuralGeneration": "Aucune génération neurale dans cette séance.",
-      "measurementsDescribePc": "Mesures décrivent ce PC et la phrase. Une première phrase prend plus de temps que l'audio caché. Elite Dangerous performance et son physique GoXLR / headphone nécessite votre vérification d'écoute."
+      "peakGeneratorMemory": "· Pic de mémoire du générateur :",
+      "notMeasuredFor": "non mesuré (lu depuis le cache)",
+      "modelReleased": "· Modèle libéré",
+      "noNeuralGeneration": "Aucune génération neuronale pendant cette session.",
+      "measurementsDescribePc": "Les mesures concernent ce PC et cette phrase. Une première phrase prend plus de temps qu'un audio en cache. Les performances d'Elite Dangerous et le rendu réel sur GoXLR ou casque sont à vérifier à l'écoute."
     },
     "action": {
       "downloadInstallSupertonic": "Télécharger et installer Supertonic",
-      "importOriginalArchives": "Importation des archives originales",
+      "importOriginalArchives": "Importer les archives d'origine",
       "verifyPack": "Vérifier le pack",
-      "removeUnusedPack": "Supprimer le paquet inutilisé",
+      "removeUnusedPack": "Supprimer le pack inutilisé",
       "cancelInstallation": "Annuler l’installation",
-      "applyRecommendedSupertonic": "Appliquer recommandé Supertonic voix",
-      "keepMyCurrent": "Gardez vos voix actuelles",
-      "playSample": "Jouer à l'échantillon",
-      "clearAudioCache": "Cache audio claire",
-      "chooseModelStorage": "Choisissez le modèle de dossier de stockage"
+      "applyRecommendedSupertonic": "Appliquer les voix Supertonic recommandées",
+      "keepMyCurrent": "Conserver mes voix actuelles",
+      "playSample": "Écouter l'exemple",
+      "clearAudioCache": "Vider le cache audio",
+      "chooseModelStorage": "Choisir le dossier de stockage du modèle"
     },
     "option": {
       "all": "Tous",
-      "availableDownload": "Disponible pour télécharger"
+      "availableDownload": "Disponible au téléchargement"
     },
     "message": {
-      "sharedDownload": "Téléchargement partagé {{value}} · Installé {{value2}} {{value3}} . Pas de compte Python ou cloud requis.",
-      "voicesPreviewingNever": "{{length}} voix. Prévision ne change jamais une tâche. La taille de téléchargement est pour le paquet partagé, pas chaque voix.",
-      "assign": "Affichage à {{category}}",
+      "sharedDownload": "Téléchargement partagé {{value}} · Installé{{value2}}{{value3}}. Aucun compte Python ou cloud requis.",
+      "voicesPreviewingNever": "{{length}} voix. L'écoute d'un aperçu ne modifie jamais une attribution. La taille de téléchargement concerne le pack partagé, pas chaque voix.",
+      "assign": "Attribuer à {{category}}",
       "audioCache": "Cache audio · {{value}}"
     }
   },
   "voiceSettingsPanel": {
     "text": {
       "offlineVoiceAnnouncements": "Les annonces vocales hors ligne sont disponibles dans l'application de bureau FrameShift.",
-      "detectingVoices": "Détecter les voix…",
-      "enableVoiceAnnouncements": "Autoriser les annonces vocales",
-      "supertonicGeneratesAnnouncements": "Supertonic génère des annonces sur ce appareil. Les annonces fonctionnent alors que FrameShift est minimisé et regarde les journaux en direct.",
+      "detectingVoices": "Détection des voix…",
+      "enableVoiceAnnouncements": "Activer les annonces vocales",
+      "supertonicGeneratesAnnouncements": "Supertonic génère les annonces sur cet appareil. Les annonces fonctionnent quand FrameShift est réduit et surveille les journaux en direct.",
       "announcementLevel": "Niveau d’annonce",
-      "speechOutputDevice": "Dispositif de sortie de parole",
+      "speechOutputDevice": "Périphérique de sortie vocale",
       "speechPlaysSystem": "Les annonces utilisent la sortie système par défaut via pw-play, paplay ou aplay. Choisissez la sortie dans les paramètres audio du système.",
-      "masterSpeechVolume": "Le volume du discours ; ",
-      "globalSpeechRate": "Le taux de discours mondial ; ",
-      "suppressRepeatedAnnouncements": "Supprimer les annonces répétées pendant cette visite du système",
-      "onlyApplicationS": "Seul le discours de cette application est géré. Windows , GoXLR, les paramètres de jeu et Discord restent inchangés. Un appareil sélectionné manquant arrête le discours jusqu'à ce que vous choisissez une autre sortie.",
-      "announce": "Annonce ",
+      "masterSpeechVolume": "Volume vocal principal · ",
+      "globalSpeechRate": "Débit vocal global · ",
+      "suppressRepeatedAnnouncements": "Masquer les annonces répétées pendant cette visite du système",
+      "onlyApplicationS": "Seule la voix de cette application est redirigée. Les paramètres de Windows, de GoXLR, du jeu et de Discord restent inchangés. Si le périphérique sélectionné est absent, la voix s'arrête jusqu'à ce que vous choisissiez une autre sortie.",
+      "announce": "Annoncer ",
       "installedVoice": "Voix installée",
-      "effective": "Efficace :",
-      "noCompatibleInstalled": "Pas de voix installée compatible",
-      "profileVolume": "Le volume du profil ",
-      "profileRate": "Le taux de profil ; ",
+      "effective": "Effectif :",
+      "noCompatibleInstalled": "Aucune voix compatible installée",
+      "profileVolume": "Volume du profil · ",
+      "profileRate": "Débit du profil · ",
       "previewButtonsSpeak": "Les boutons d’aperçu lancent un test identifié même lorsque les annonces automatiques sont désactivées. Les filtres de découverte des notifications et de l’exploration restent actifs. Les mises à jour courantes des mérites et des itinéraires restent silencieuses.",
-      "savingVoicePreferences": "Économiser les préférences vocales…",
+      "savingVoicePreferences": "Enregistrement des préférences vocales…",
       "queued": "{{value}} · {{queued}} en attente"
     },
     "accessible": {
-      "voiceSettingsSections": "Sections de la voix",
-      "voiceAnnouncementLevel": "Niveau d’annonce de voix",
-      "speechOutputDevice": "Dispositif de sortie de parole",
-      "masterSpeechVolume": "Le volume du discours",
-      "globalSpeechRate": "Le taux de discours mondial",
-      "voice": "{{value}} voix",
-      "voiceVolume": "{{value}} volume de voix",
-      "voiceRate": "{{value}} taux de voix"
+      "voiceSettingsSections": "Sections des paramètres vocaux",
+      "voiceAnnouncementLevel": "Niveau des annonces vocales",
+      "speechOutputDevice": "Périphérique de sortie vocale",
+      "masterSpeechVolume": "Volume vocal principal",
+      "globalSpeechRate": "Débit vocal global",
+      "voice": "Voix : {{value}}",
+      "voiceVolume": "Volume de la voix : {{value}}",
+      "voiceRate": "Débit de la voix : {{value}}"
     },
     "action": {
-      "stopPlayback": "Arrêter le playback",
-      "testAnnouncement": "Annonce de test",
+      "stopPlayback": "Arrêter la lecture",
+      "testAnnouncement": "Tester une annonce",
       "stopSpeaking": "Arrêter de parler",
-      "refreshVoicesOutputs": "Réfrigérer les voix et les sorties",
-      "preview": "Prévisions ",
-      "voice": " Voix"
+      "refreshVoicesOutputs": "Actualiser les voix et les sorties",
+      "preview": "Écouter ",
+      "voice": " voix"
     },
     "option": {
-      "importantDiscoveriesSamples": "Des découvertes et des échantillons importants",
-      "allEnabledCategories": "Toutes les catégories autorisées",
-      "windowsDefaultOutput": "Windows sortie par défaut",
-      "selectedOutputUnavailable": "Produits sélectionnés inaccessibles",
-      "defaultSupertonicVoice": "Défaut Supertonic voix · installer requis",
-      "requestedVoiceUnavailable": "Voix demandée inaccessible · Choisissez une voix Supertonic",
-      "genderUnknown": "Gender inconnu"
+      "importantDiscoveriesSamples": "Découvertes et échantillons importants",
+      "allEnabledCategories": "Toutes les catégories activées",
+      "windowsDefaultOutput": "Sortie par défaut de Windows",
+      "selectedOutputUnavailable": "Sortie sélectionnée indisponible",
+      "defaultSupertonicVoice": "Voix Supertonic par défaut · installation requise",
+      "requestedVoiceUnavailable": "Voix demandée indisponible · choisissez une voix Supertonic",
+      "genderUnknown": "Genre inconnu"
     },
     "message": {
-      "preferred": "{{value}} · {{preferred}} préféré",
-      "voiceCharacterDepends": "{{value}}Le caractère vocal dépend de la voix installée ; le taux ne change pas son genre.",
-      "prefer": "{{automatic}} · préférez {{value2}}"
+      "preferred": "{{value}} · {{preferred}} de préférence",
+      "voiceCharacterDepends": "{{value}}. Le caractère de la voix dépend de la voix installée ; le débit ne change pas son genre.",
+      "prefer": "{{automatic}} · préférer {{value2}}"
     }
   },
   "exobiologySettings": {
     "heading": {
-      "exobiologyIntelligence": "Intelligence exobiologique"
+      "exobiologyIntelligence": "Renseignements exobiologiques"
     },
     "text": {
-      "preferencesApplyCommander": "Les préférences s'appliquent à ce Commander et mode. les scans du journal restent toujours disponibles.",
-      "minimumExobiologyNotification": "Valeur de base minimale de notification d'exobiologie ( Cr )",
-      "allowCanonnRead": "Permettre Canonn Recherches de système uniquement lisibles",
-      "offByDefault": "Off par défaut. Envoie le nom du système actuel ou l'adresse à Canonn . Pas de nom de commandeur, journal upload ou credentials. Les visites sont des rapports communautaires; les propriétés physiques viennent de Spansh via Canonn . Six heures de cache, demandes limitées et retrait hors ligne.",
-      "loadingCanonnReports": "Télécharger Canonn rapports…",
-      "noCommunityReports": "Aucun rapport communautaire n'a été chargé.",
+      "preferencesApplyCommander": "Les préférences s'appliquent à ce commandant et à ce mode. Les scans du journal restent toujours disponibles.",
+      "minimumExobiologyNotification": "Valeur de base minimale pour une notification d'exobiologie (Cr)",
+      "allowCanonnRead": "Autoriser les recherches de systèmes Canonn en lecture seule",
+      "offByDefault": "Désactivé par défaut. Envoie le nom ou l'adresse du système actuel à Canonn. Aucun nom de commandant, envoi de journal ni identifiant. Les observations sont des rapports communautaires ; les propriétés physiques proviennent de Spansh via Canonn. Cache de six heures, requêtes limitées et repli hors ligne.",
+      "loadingCanonnReports": "Chargement des rapports Canonn…",
+      "noCommunityReports": "Aucun rapport communautaire chargé.",
       "canonnCached_one": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
       "canonnCached_many": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
       "canonnCached_other": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
@@ -317,11 +317,11 @@
       "communityWarning": "Observations de la communauté, pas vos propres découvertes."
     },
     "accessible": {
-      "minimumExobiologyNotification": "Valeur minimale de notification exobiologique"
+      "minimumExobiologyNotification": "Valeur minimale pour une notification d'exobiologie"
     },
     "action": {
-      "refreshCommunityData": "Renouveler les données communautaires",
-      "clearExobiologyCommunity": "Cache communautaire d'exobiologie claire"
+      "refreshCommunityData": "Actualiser les données communautaires",
+      "clearExobiologyCommunity": "Vider le cache communautaire d'exobiologie"
     },
     "label": {
       "enabled": "Activer le renseignement exobiologique",
@@ -340,33 +340,33 @@
   },
   "powerplaySettings": {
     "accessible": {
-      "powerplayIntelligenceSettings": "Powerplay Configuration de l'intelligence",
-      "preferredPower": "La puissance préférée",
-      "powerplaySearchRadius": "Powerplay rayon de recherche"
+      "powerplayIntelligenceSettings": "Paramètres des renseignements Powerplay",
+      "preferredPower": "Puissance préférée",
+      "powerplaySearchRadius": "Rayon de recherche Powerplay"
     },
     "heading": {
       "powerplayIntelligence": "Renseignements Powerplay"
     },
     "text": {
-      "readOnlyElitehub": "Lire uniquement EliteHub Vault GraphQL. Accès anonyme fonctionne sans clé. Seuls les noms du système de recherche, la puissance/État sélectionnée et la page sont envoyés; les journaux et les noms Commander ne sont jamais téléchargés.",
-      "preferredPower": "La puissance préférée",
-      "powerplaySearchRadius": "Powerplay rayon de recherche",
-      "automaticRequestsUse": "Les demandes automatiques utilisent un cache de dix minutes. le renouvellement manuel respecte les paquets, les timouts et le backoff du fournisseur. Les profils Replay et Legacy ne initient pas les requêtes communautaires.",
-      "optionalElitehubApi": "Clé API EliteHub optionnel",
-      "vulnerabilityHistoricalChange": "Les feeds de vulnérabilité et de changement historique ne sont pas disponibles dans le schéma vérifié. SSE est défermé; aucun téléchargement en arrière-plan ou entrées automatiques Galaxy Map ne sont mises en œuvre."
+      "readOnlyElitehub": "API GraphQL EliteHub Vault en lecture seule. L'accès anonyme fonctionne sans clé. Seuls les noms de systèmes recherchés, la puissance ou l'état sélectionné et la pagination sont envoyés ; les journaux et les noms de commandant ne sont jamais envoyés.",
+      "preferredPower": "Puissance préférée",
+      "powerplaySearchRadius": "Rayon de recherche Powerplay",
+      "automaticRequestsUse": "Les requêtes automatiques utilisent un cache de dix minutes. L'actualisation manuelle respecte la cadence, les délais d'expiration et les temporisations du fournisseur. Les profils Rejeu et Legacy ne lancent pas de requêtes communautaires.",
+      "optionalElitehubApi": "Clé API EliteHub (facultative)",
+      "vulnerabilityHistoricalChange": "Les flux de vulnérabilité et d'historique des changements ne sont pas disponibles dans le schéma vérifié. SSE est reporté ; aucun envoi en arrière-plan ni saisie automatique dans la carte de la galaxie n'est implémenté."
     },
     "option": {
-      "allPowers": "Toutes les pouvoirs",
+      "allPowers": "Toutes les puissances",
       "radius": "{{value}} LY"
     },
     "placeholder": {
-      "keySecurelyStored": "La clé sécurisée",
-      "notRequiredFor": "Pas besoin d’accès anonyme"
+      "keySecurelyStored": "Clé stockée de façon sécurisée",
+      "notRequiredFor": "Facultative pour l'accès anonyme"
     },
     "action": {
-      "storeElitehubKey": "Boutique EliteHub clé en toute sécurité",
+      "storeElitehubKey": "Enregistrer la clé EliteHub de façon sécurisée",
       "removeElitehubKey": "Supprimer la clé EliteHub",
-      "clearPowerplayCommunity": "Clear Powerplay cache communautaire"
+      "clearPowerplayCommunity": "Vider le cache communautaire Powerplay"
     },
     "label": {
       "enableIntelligence": "Activer les renseignements Powerplay",
@@ -382,62 +382,69 @@
     }
   },
   "categories": {
-    "journal": "Connexion aux journaux",
-    "display": "Affichage et relecture",
+    "journal": "Connexion au journal",
+    "display": "Affichage et rejeu",
     "notifications": "Notifications et superposition",
     "tacticalHud": "HUD tactique — expérimental",
     "announcements": "Annonces vocales",
     "providers": "Services et confidentialité",
-    "integrations": "Intégration",
+    "integrations": "Intégrations",
     "data": "Données et mises à jour"
   },
   "groups": {
-    "journalFolder": "Journal de dossier",
+    "journalFolder": "Dossier du journal",
     "interface": "Interface",
     "window": "Fenêtre",
-    "simulatedReplay": "Replay Simulé",
-    "popupDelivery": "Livraison Popup",
+    "simulatedReplay": "Rejeu simulé",
+    "popupDelivery": "Affichage des fenêtres contextuelles",
     "discoveryAlerts": "Alertes de découverte",
-    "gameOverlay": "Le jeu Overlay",
+    "gameOverlay": "Superposition en jeu",
     "voiceAndAudio": "Voix et audio",
     "edsm": "EDSM",
     "spansh": "Spansh",
     "powerplayIntelligence": "Renseignements Powerplay",
-    "exobiologyIntelligence": "Intelligence exobiologique",
-    "openaiAssistant": "Aide à l'ouverture",
+    "exobiologyIntelligence": "Renseignements exobiologiques",
+    "openaiAssistant": "Assistant OpenAI",
     "eliteIntel": "Elite Intel",
-    "databaseAndDiagnostics": "Base de données et diagnostic",
-    "applicationUpdates": "Les mises à jour d’application",
-    "buildInformation": "Construire des informations"
+    "databaseAndDiagnostics": "Base de données et diagnostics",
+    "applicationUpdates": "Mises à jour de l'application",
+    "buildInformation": "Informations de version"
   },
   "groupDescriptions": {
-    "detailAlwaysOnTop": "Toujours au sommet",
-    "detailStartOrAdvance": "Démarrer ou avancer une reprise",
+    "detailAlwaysOnTop": "Toujours au premier plan",
+    "detailStartOrAdvance": "Démarrer ou avancer un rejeu",
     "detailDestinationDurationAnd": "Destination, durée et son",
-    "detailCategoriesAndSample": "Catégories et collections d'échantillons",
-    "detailMonitorPositionSize": "Monitor, position, taille et tests",
-    "detailVoiceAssignmentsAnd": "Les tâches vocales et la bibliothèque vocale locale",
-    "detailOpenFrameShiftPages": "Ouverture FrameShift pages de Elite Intel",
-    "detailBackupAndDiagnostic": "Des détails de sauvegarde et de diagnostic",
+    "detailCategoriesAndSample": "Catégories et collecte d'échantillons",
+    "detailMonitorPositionSize": "Écran, position, taille et tests",
+    "detailVoiceAssignmentsAnd": "Attribution des voix et bibliothèque vocale locale",
+    "detailOpenFrameShiftPages": "Ouvrir des pages de FrameShift depuis Elite Intel",
+    "detailBackupAndDiagnostic": "Sauvegarde et détails de diagnostic",
     "detailManualAndAutomatic": "Vérification manuelle et automatique des mises à jour"
   },
   "preferences": {
     "textSize": {
       "standard": "Standard",
       "large": "Grande",
-      "extraLarge": "Extra grand"
+      "extraLarge": "Très grande"
     },
     "navigation": {
       "auto": "Automatique",
-      "expanded": "Un côté complet",
-      "rail": "Icône Rail"
+      "expanded": "Barre latérale complète",
+      "rail": "Rail d'icônes"
     }
   },
   "dialog": {
-    "selectJournal": "Sélectionnez la boîte de journal Elite Dangerous"
+    "selectJournal": "Sélectionner le dossier du journal d'Elite Dangerous",
+    "exportBackup": "Exporter une sauvegarde SQLite",
+    "backupFilter": "Sauvegarde SQLite"
   },
   "notice": {
-    "importStarted": "Les fichiers de journal restent uniquement lisibles.",
-    "watcherDisconnected": "Le journal Watch est disconnecté."
+    "importStarted": "Importation lancée. Vos fichiers journaux restent en lecture seule.",
+    "watcherDisconnected": "Surveillance du journal déconnectée.",
+    "replayLoaded": "Rejeu simulé chargé. Reconnectez le dossier du journal pour revenir aux enregistrements réels.",
+    "replayAdvanced": "Rejeu avancé : système, matériaux et observation HGE mis à jour.",
+    "apiKeyStored": "Clé API enregistrée dans le gestionnaire d’identifiants de votre système.",
+    "apiKeyRemoved": "Clé API enregistrée supprimée.",
+    "backupExported": "Sauvegarde SQLite cohérente exportée."
   }
 }

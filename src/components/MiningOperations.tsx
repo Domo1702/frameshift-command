@@ -55,6 +55,11 @@ import { errorText, formatNumber as n, formatTime } from '../lib/utils';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { CommodityIcon } from './MarketResults';
 import './mining-operations.css';
+import {
+  gameLabel,
+  miningGameLabel,
+  useGameTermLocale,
+} from '../localization/terminology/presentation';
 
 function ModeTabs<T extends string>({
   values,
@@ -112,7 +117,8 @@ function ModeTabs<T extends string>({
     </div>
   );
 }
-const countLabel = (row: MiningRow) => (row.count === undefined ? 'Unknown' : n(row.count));
+const countLabel = (row: MiningRow, unknown: string) =>
+  row.count === undefined ? unknown : n(row.count);
 const ly = (row: MiningRow) => `${n(row.distance)} LY`;
 const artwork = (mode: MiningMode) =>
   mode === 'Asteroid Mining'
@@ -130,6 +136,7 @@ export function MiningOperations({
   enabled: boolean;
 }) {
   const { t: l10n } = useTranslation(['mining', 'common']);
+  const termLocale = useGameTermLocale();
   const scope = miningScope(c, demo);
   const saved = useMiningWorkspace((s) => s.entries[scope]);
   const mode = miningModes.includes(saved?.mode) ? saved.mode : miningModes[0];
@@ -236,8 +243,8 @@ export function MiningOperations({
     if (!eligible) {
       setNotice(
         unsupported
-          ? 'No verified prospect candidates available.'
-          : 'Showing matching local observations. Community searches require Spansh consent and live journal mode.',
+          ? l10n('miningOperations.message.noVerifiedProspects')
+          : l10n('miningOperations.message.localOnly'),
       );
       return;
     }
@@ -393,7 +400,9 @@ export function MiningOperations({
                   onChange={(e) => update({ reserve: e.target.value })}
                 >
                   {['All', 'Pristine', 'Major', 'Common', 'Low', 'Depleted'].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>
+                      {v === 'All' ? l10n('miningOperations.option.all') : v}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -405,7 +414,11 @@ export function MiningOperations({
                   onChange={(e) => update({ ring: e.target.value })}
                 >
                   {['All', 'Metallic', 'Metal Rich', 'Rocky', 'Icy'].map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v}>
+                      {v === 'All'
+                        ? l10n('miningOperations.option.all')
+                        : gameLabel(termLocale, 'ring', v, v)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -683,12 +696,13 @@ export function MiningOperations({
                     <>
                       <td>
                         {l10n('miningOperations.message.reportedSites', {
-                          quantity: countLabel(r),
+                          quantity: countLabel(r, l10n('common:status.unknown')),
                         })}
                         <small>{l10n('miningOperations.text.unreportedSiteCommodities')}</small>
                       </td>
                       <td>
-                        {r.bodyType ?? l10n('common:status.unknown')}
+                        {gameLabel(termLocale, 'planetClass', r.bodyType, r.bodyType) ||
+                          l10n('common:status.unknown')}
                         <small>
                           {r.landable === true
                             ? l10n('miningOperations.text.landable')
@@ -711,7 +725,11 @@ export function MiningOperations({
                     </small>
                   </td>
                   {asteroid && (
-                    <td>{prospect ? l10n('miningOperations.text.unconfirmed') : countLabel(r)}</td>
+                    <td>
+                      {prospect
+                        ? l10n('miningOperations.text.unconfirmed')
+                        : countLabel(r, l10n('common:status.unknown'))}
+                    </td>
                   )}
                   <td>
                     <MiningEvidence row={r} />
@@ -899,6 +917,7 @@ function MiningDetails({
   close: () => void;
 }) {
   const { t: l10n } = useTranslation(['mining', 'common']);
+  const termLocale = useGameTermLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef(document.activeElement);
   const [message, setMessage] = useState('');
@@ -914,47 +933,89 @@ function MiningDetails({
   async function copy() {
     try {
       await navigator.clipboard.writeText(row.system);
-      setMessage('System name copied');
+      setMessage(l10n('miningDetails.message.systemCopied'));
     } catch {
-      setMessage('Clipboard unavailable. Select the system name and press Ctrl+C.');
+      setMessage(l10n('miningDetails.message.clipboardUnavailable'));
     }
   }
-  const facts = [
-    ['Resource', row.resource ?? 'SITE COMMODITIES UNKNOWN'],
+  const unknown = l10n('common:status.unknown');
+  const time = (at?: string) => (at ? formatTime(at) : unknown);
+  const facts: [string, string, string | number][] = [
     [
-      'Location method',
+      'resource',
+      l10n('miningDetails.fact.resource'),
+      row.resource
+        ? miningGameLabel(termLocale, row.resource, row.resource)
+        : l10n('miningDetails.text.siteCommoditiesUnknownShort'),
+    ],
+    [
+      'method',
+      l10n('miningDetails.fact.locationMethod'),
       row.prospect
-        ? 'Ring composition candidate — survey required'
+        ? l10n('miningDetails.text.ringCandidate')
         : mode === 'Asteroid Mining'
-          ? 'Mapped ring hotspot observation'
-          : 'Mapped Planetary Mining Location observation',
+          ? l10n('miningDetails.text.mappedHotspot')
+          : l10n('miningDetails.text.mappedPlanetarySite'),
     ],
-    ['Distance', ly(row)],
-    ['Distance from arrival', row.arrival === undefined ? 'Unknown' : `${n(row.arrival)} LS`],
-    ['Ring composition', row.composition ?? 'Unknown'],
-    ['Reserve level', row.reserve ?? 'Unknown'],
-    ['Reported count', row.prospect ? 'Not established by composition' : countLabel(row)],
-    ['Body type', row.bodyType ?? 'Unknown'],
+    ['distance', l10n('miningDetails.fact.distance'), ly(row)],
     [
-      'Landability',
-      row.landable === undefined ? 'Unknown' : row.landable ? 'Landable' : 'Not landable',
+      'arrival',
+      l10n('miningDetails.fact.arrivalDistance'),
+      row.arrival === undefined
+        ? unknown
+        : l10n('miningOperations.text.ls', { value: n(row.arrival) }),
     ],
-    ['Gravity', row.gravity === undefined ? 'Unknown' : `${n(row.gravity)} G`],
-    ['Source', row.source],
-    ['Observation date', row.observed ? formatTime(row.observed) : 'Unknown'],
     [
-      'Reserve observation',
+      'composition',
+      l10n('miningDetails.fact.ringComposition'),
+      gameLabel(termLocale, 'ring', row.composition, row.composition) || unknown,
+    ],
+    ['reserve', l10n('miningDetails.fact.reserveLevel'), row.reserve ?? unknown],
+    [
+      'count',
+      l10n('miningDetails.fact.reportedCount'),
+      row.prospect ? l10n('miningDetails.text.notEstablished') : countLabel(row, unknown),
+    ],
+    [
+      'body',
+      l10n('miningDetails.fact.bodyType'),
+      gameLabel(termLocale, 'planetClass', row.bodyType, row.bodyType) || unknown,
+    ],
+    [
+      'landability',
+      l10n('miningDetails.fact.landability'),
+      row.landable === undefined
+        ? unknown
+        : row.landable
+          ? l10n('miningOperations.text.landable')
+          : l10n('miningDetails.text.notLandable'),
+    ],
+    [
+      'gravity',
+      l10n('miningDetails.fact.gravity'),
+      row.gravity === undefined ? unknown : `${n(row.gravity)} G`,
+    ],
+    ['source', l10n('miningDetails.fact.source'), row.source],
+    ['observed', l10n('miningDetails.fact.observed'), time(row.observed)],
+    [
+      'reserveObserved',
+      l10n('miningDetails.fact.reserveObserved'),
       row.reserveObserved
         ? formatTime(row.reserveObserved)
         : row.source === 'Spansh'
-          ? 'Body record; independent timestamp unavailable'
-          : 'Unknown',
+          ? l10n('miningDetails.text.bodyRecordNoTimestamp')
+          : unknown,
     ],
-    ['Retrieved', row.retrieved ? formatTime(row.retrieved) : 'Local journal observation'],
-  ].filter(([label]) =>
+    [
+      'retrieved',
+      l10n('miningDetails.fact.retrieved'),
+      row.retrieved ? formatTime(row.retrieved) : l10n('miningDetails.text.localObservation'),
+    ],
+  ];
+  const shown = facts.filter(([id]) =>
     mode === 'Asteroid Mining'
-      ? !['Gravity', 'Landability', 'Body type'].includes(label)
-      : !['Ring composition', 'Reserve level', 'Reserve observation'].includes(label),
+      ? !['gravity', 'landability', 'body'].includes(id)
+      : !['composition', 'reserve', 'reserveObserved'].includes(id),
   );
   return (
     <dialog
@@ -997,9 +1058,9 @@ function MiningDetails({
           <MiningEvidence row={row} />
         </div>
         <dl>
-          {facts.map(([key, value]) => (
-            <div key={key}>
-              <dt>{key}</dt>
+          {shown.map(([id, label, value]) => (
+            <div key={id}>
+              <dt>{label}</dt>
               <dd>{value}</dd>
             </div>
           ))}

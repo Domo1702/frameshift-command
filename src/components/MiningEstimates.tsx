@@ -4,11 +4,14 @@ import { commodityKey, findCommodity, searchMarkets } from '../lib/markets';
 import {
   commodityName,
   isLimpet,
+  manualEstimateSource,
   operationCargo,
   type CockpitPreferences,
   type MiningPriceQuote,
 } from '../lib/operations';
 import type { Commander } from '../lib/types';
+import { errorText } from '../lib/utils';
+import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 export function MiningEstimates({
   c,
   demo,
@@ -21,6 +24,10 @@ export function MiningEstimates({
   save: (p: CockpitPreferences) => Promise<void>;
 }) {
   const { t: l10n } = useTranslation('mining');
+  const termLocale = useGameTermLocale();
+  const nameOf = (symbol: string) => miningGameLabel(termLocale, symbol, commodityName(symbol));
+  const quoteSource = (source?: string) =>
+    source === manualEstimateSource ? l10n('miningEstimates.text.manualEstimate') : source;
   const symbols = [
     ...new Set(
       [
@@ -50,7 +57,7 @@ export function MiningEstimates({
   async function fetchPrices() {
     const run = ++ticket.current;
     setBusy(true);
-    setMessage('Looking up nearby dated sell prices…');
+    setMessage(l10n('miningEstimates.message.lookingUp'));
     const quotes: Record<string, MiningPriceQuote> = {};
     const errors: string[] = [];
     for (const symbol of symbols.slice(0, 20)) {
@@ -94,9 +101,15 @@ export function MiningEstimates({
             source: `${row.source} · ${row.station}`.slice(0, 160),
             timestamp: row.observedAt,
           };
-        else errors.push(`${commodityName(symbol)}: no dated buyer quote`);
+        else
+          errors.push(l10n('miningEstimates.message.noDatedQuote', { commodity: nameOf(symbol) }));
       } catch (e) {
-        errors.push(`${commodityName(symbol)}: ${String(e)}`);
+        errors.push(
+          l10n('miningEstimates.message.lookupFailed', {
+            commodity: nameOf(symbol),
+            reason: errorText(e),
+          }),
+        );
       }
       if (run === ticket.current) await new Promise((resolve) => setTimeout(resolve, 1600));
     }
@@ -110,10 +123,15 @@ export function MiningEstimates({
         });
       if (run === ticket.current)
         setMessage(
-          `${Object.keys(quotes).length} price estimates saved.${errors.length ? ' ' + errors.join(' · ') : ''}`,
+          [
+            l10n('miningEstimates.message.estimatesSaved', { count: Object.keys(quotes).length }),
+            errors.join(' · '),
+          ]
+            .filter(Boolean)
+            .join(' '),
         );
     } catch (e) {
-      if (run === ticket.current) setMessage(String(e));
+      if (run === ticket.current) setMessage(errorText(e));
     } finally {
       if (run === ticket.current) setBusy(false);
     }
@@ -127,19 +145,21 @@ export function MiningEstimates({
       }
       const price = Number(value);
       if (!Number.isFinite(price) || price <= 0 || price > 1e9) {
-        setMessage(
-          'Enter a positive credit value per tonne, or leave blank to remove an override.',
-        );
+        setMessage(l10n('miningEstimates.message.invalidManualPrice'));
         return;
       }
-      quotes[symbol] = { price, source: 'Manual estimate', timestamp: new Date().toISOString() };
+      quotes[symbol] = {
+        price,
+        source: manualEstimateSource,
+        timestamp: new Date().toISOString(),
+      };
     }
     try {
       await save({ ...latest.current, estimates: true, price_quotes: quotes });
       setDraft({});
-      setMessage('Manual price estimates saved.');
+      setMessage(l10n('miningEstimates.message.manualSaved'));
     } catch (e) {
-      setMessage(String(e));
+      setMessage(errorText(e));
     }
   }
   return (
@@ -158,7 +178,7 @@ export function MiningEstimates({
             onClick={() => {
               ticket.current++;
               setBusy(false);
-              setMessage('Stopped. The current provider request may finish in its cache.');
+              setMessage(l10n('miningEstimates.message.stopped'));
             }}
           >
             {l10n('miningEstimates.action.stopLookup')}
@@ -169,7 +189,7 @@ export function MiningEstimates({
       <div className="ops-price-grid">
         {symbols.map((symbol) => (
           <label key={symbol}>
-            {commodityName(symbol)}
+            {nameOf(symbol)}
             {l10n('miningEstimates.text.crT')}
             <input
               type="number"
@@ -179,7 +199,7 @@ export function MiningEstimates({
               onChange={(e) => setDraft({ ...draft, [symbol]: e.target.value })}
             />
             <small>
-              {prefs.price_quotes?.[symbol]?.source ??
+              {quoteSource(prefs.price_quotes?.[symbol]?.source) ??
                 l10n('miningEstimates.text.recordedMarketAvailable')}
             </small>
           </label>

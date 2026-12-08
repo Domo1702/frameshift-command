@@ -65,15 +65,15 @@ export function NavigationWorkspace({
   /** A refused route names its reason in the catalogue; anything else keeps its own text. */
   const failure = (e: unknown) =>
     e instanceof NavigationPlanError
-      ? l10n(
-          e.key,
-          Object.fromEntries(
+      ? l10n(e.key, {
+          ...Object.fromEntries(
             Object.entries(e.values).map(([k, v]) => [
               k,
               typeof v === 'number' ? format.integer(v) : v,
             ]),
           ),
-        )
+          defaultValue: e.message,
+        })
       : String(e);
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),

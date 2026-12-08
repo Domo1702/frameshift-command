@@ -481,12 +481,37 @@
       "legacy": "Legacy"
     },
     "message": {
-      "noReliable": "No reliable {{value}}site is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
       "blueprintsUsing": "Blueprints using {{name}}",
       "materialTrading": "{{category}} material trading",
       "receive": "Give {{pay}} {{name}} → receive {{receive}} {{name4}} ·{{value5}}{{owned}} recorded in stock",
       "familyGrade": "Family: {{family}} · Grade {{grade}}",
-      "sourceRequired": "{{source}} · {{required}} required"
+      "sourceRequired": "{{source}} · {{required}} required",
+      "storedLocationsInvalid": "Stored personal locations are invalid; the original data has been preserved.",
+      "systemCopied": "System copied",
+      "coordinatesCopied": "Coordinates copied",
+      "clipboardUnavailable": "Clipboard unavailable. Select and copy the displayed text manually.",
+      "trackerOpened": "Surface Tracker opened. Tracking continues after this dialog closes.",
+      "trackerPreviewSaved": "Target saved for the simulated browser tracker preview.",
+      "confirmVerified": "Confirm this is a location you personally verified.",
+      "personalSaved": "Personal location saved separately from reference sites.",
+      "noReliableSite": "No reliable site is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
+      "noReliableSiteOfType": "No reliable site of this type is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
+      "buildRequires": "{{build}} · {{amount}} required",
+      "addedToWatchlist": "Added to watchlist"
+    },
+    "tab": {
+      "bestLocations": "Best locations",
+      "details": "Details",
+      "usedIn": "Used in",
+      "traders": "Traders",
+      "notes": "Notes"
+    },
+    "filter": {
+      "all": "All",
+      "surface": "Surface",
+      "hge": "HGE",
+      "mission": "Mission",
+      "other": "Other"
     }
   },
   "materialTraderLocations": {
@@ -597,6 +622,34 @@
       "owned": "Owned",
       "missing": "Missing",
       "noEngineeringMaterial": "No engineering material requirements selected."
+    }
+  },
+  "materialTrade": {
+    "error": {
+      "differentMaterials": "Select different tradable materials in the same category",
+      "wantedRange": "Choose {{min}}–{{max}} materials to receive"
+    }
+  },
+  "personalLocation": {
+    "error": {
+      "invalid": "Invalid personal location",
+      "incomplete": "Enter a material, system, body, site name and valid coordinates"
+    }
+  },
+  "engineeringPlanner": {
+    "error": {
+      "unreadable": "Saved planner is unreadable. Original data has been preserved.",
+      "unsupported": "Unsupported planner data. Original data has been preserved.",
+      "invalidGoal": "Invalid saved goal. Original data has been preserved.",
+      "personalRecipeMissing": "Personal recipe reference is unavailable.",
+      "incompatibleUpgrade": "Saved upgrade is incompatible with the bundled catalog.",
+      "invalidRollBudget": "Invalid saved roll budget.",
+      "invalidCheck": "Invalid manual check. Original data has been preserved."
+    },
+    "module": {
+      "recorded": "{{module}} · {{ship}} / {{slot}} (recorded loadout)",
+      "stored": "{{module}} · stored (recorded)",
+      "planned": "{{module}} · plan {{build}} / {{slot}} (ownership unverified)"
     }
   }
 }

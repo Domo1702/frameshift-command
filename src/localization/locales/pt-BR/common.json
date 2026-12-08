@@ -5,92 +5,92 @@
     "apply": "Aplicar",
     "close": "Fechar",
     "remove": "Remover",
-    "refresh": "Refresco",
-    "copy": "Copia",
-    "search": "Busca",
+    "refresh": "Atualizar",
+    "copy": "Copiar",
+    "search": "Buscar",
     "next": "Próxima",
-    "export": "Exportação",
-    "delete": "Eliminar",
-    "confirm": "Confirmando",
-    "import": "Importação",
-    "reset": "Recuperação"
+    "export": "Exportar",
+    "delete": "Excluir",
+    "confirm": "Confirmar",
+    "import": "Importar",
+    "reset": "Redefinir"
   },
   "status": {
     "loading": "Carregando…",
     "enabled": "Ativado",
     "disabled": "Desativado",
     "unknown": "Desconhecido",
-    "unavailable": "Não disponível"
+    "unavailable": "Indisponível"
   },
   "assistant": {
     "title": {
-      "aiSearch": "A busca",
+      "aiSearch": "Busca com IA",
       "commandAssistant": "Assistente de Comando"
     },
     "text": {
-      "aiRequestsRequire": "As solicitações de inteligência artificial requerem o aplicativo de desktop Windows.",
-      "importCommanderBefore": "Importar um comandante antes de perguntar sobre registros locais.",
-      "enableDemandCommander": "Permite o compartilhamento de dados com comandantes on-demand em Settings.",
-      "storeOpenaiApi": "Mantenha uma chave API OpenAI em Settings para habilitar o assistente.",
-      "commanderContextSimulated": "Contexto de comandante é simulado. Qualquer resposta preocupa registros simulados.",
+      "aiRequestsRequire": "As solicitações de IA exigem o aplicativo para Windows.",
+      "importCommanderBefore": "Importe um comandante antes de perguntar sobre registros locais.",
+      "enableDemandCommander": "Ative o compartilhamento de dados do comandante sob demanda nas Configurações.",
+      "storeOpenaiApi": "Salve uma chave de API da OpenAI nas Configurações para ativar o assistente.",
+      "commanderContextSimulated": "O contexto do comandante é simulado. Qualquer resposta se refere a registros simulados.",
       "askAboutRecorded": "Pergunte sobre sua frota registrada, acesso de engenharia, materiais, missões aceitas ou pontos quentes observados.",
-      "frameshiftCommand": "Comando Framex",
-      "powerDemandExceeds": "A demanda de energia ultrapassa a produção da planta.",
-      "reviewEquipmentEngineer": "Revisão do equipamento, acesso de engenheiro e estoque antes da compra.Aplicando abre um projeto editável; inventário e edifícios salvos muda apenas através de suas próprias ações explícitas.",
-      "consultingRecordedEvidence": "Consulta de evidências registadas…"
+      "frameshiftCommand": "FRAMESHIFT COMMAND",
+      "powerDemandExceeds": "A demanda de energia excede a produção do gerador de energia instalado.",
+      "reviewEquipmentEngineer": "Revise equipamentos, acesso a engenheiros e estoque antes de comprar. Aplicar abre um rascunho editável; o inventário e as montagens salvas só mudam por ações explícitas próprias.",
+      "consultingRecordedEvidence": "Consultando evidências registradas…"
     },
     "heading": {
-      "nextMoveInformed": "Seu próximo passo, informado."
+      "nextMoveInformed": "Seu próximo passo, bem informado."
     },
     "action": {
-      "applyDraftPlanner": "Aplique um projeto para o planejador"
+      "applyDraftPlanner": "Aplicar rascunho ao planejador"
     },
     "placeholder": {
-      "askQuestionAbout": "Pergunte uma pergunta sobre o seu comandante…"
+      "askQuestionAbout": "Faça uma pergunta sobre seu comandante…"
     },
     "accessible": {
-      "aiQuestion": "Quais perguntas",
-      "sendAiQuestion": "Enviar a pergunta"
+      "aiQuestion": "Pergunta para a IA",
+      "sendAiQuestion": "Enviar pergunta para a IA"
     },
     "message": {
-      "starterDraft": "Projeto de iniciante · {{ship}} · {{value2}} Cr custo de catálogo · {{value3}} {{value4}} LY salto modelado · {{value5}} {{value6}} t carga",
+      "starterDraft": "Rascunho inicial · {{ship}} · custo de catálogo {{value2}} Cr ·{{value3}}{{value4}} LY de salto estimado ·{{value5}}{{value6}} t de carga",
       "mwPower": "{{value}} / {{value2}} MW de potência",
-      "sentOnlySubmit": "Enviar somente quando você envia. {{model}} · OpenAI Respostas API · uso de API pode causar taxas. chaves permanecem em sua loja de credenciais do sistema. Construir mudanças requer a sua revisão manual."
+      "sentOnlySubmit": "Enviado apenas quando você envia. {{model}} · OpenAI Responses API · O uso da API pode gerar cobranças. As chaves ficam no armazenamento de credenciais do sistema. Mudanças na montagem exigem sua revisão manual."
     }
   },
   "components": {
     "accessible": {
-      "outfittingCatalogue": "Catálogo de desempenho",
-      "componentCategory": "Categoria Componente",
-      "componentModuleSize": "Tamanho do módulo componente",
-      "componentRating": "Avaliação Componente"
+      "outfittingCatalogue": "Catálogo de equipamentos",
+      "componentCategory": "Categoria do componente",
+      "componentModuleSize": "Tamanho do módulo",
+      "componentRating": "Classificação do componente"
     },
     "title": {
       "components": "Componentes",
-      "outfittingCatalogue": "Catálogo de desempenho",
-      "componentDatabase": "Base de dados componente"
+      "outfittingCatalogue": "Catálogo de equipamentos",
+      "componentDatabase": "Banco de dados de componentes"
     },
     "placeholder": {
-      "searchModules": "Os módulos de busca…",
-      "searchComponentsSymbols": "Componentes ou símbolos de busca…"
+      "searchModules": "Buscar módulos…",
+      "searchComponentsSymbols": "Buscar componentes ou símbolos…"
     },
     "text": {
       "category": "Categoria",
       "size": "Tamanho",
-      "rating": "Avaliação",
-      "simulatedReference": "Referência Simulada",
+      "rating": "Classificação",
+      "simulatedReference": "Referência simulada",
       "reference": "Referência",
       "unknownPosition": "Posição desconhecida",
-      "within": "Dentro ",
+      "within": "Até ",
       "ly": " LY ·",
       "selectedSearchReference": "Referência de busca selecionada",
-      "currentJournalLocation": "Localização do jornal atual",
-      "largeLandingPad": "Apenas uma grande aterragem",
-      "sellerSearchesDisabled": "As pesquisas de vendedores são desativadas durante a reprodução simulada.",
-      "enableAllowSpansh": "Faça a opção “Autorizar Spansh pesquisas próximas” em Configurações para encontrar vendedores.",
-      "recordJournalLocation": "Registre uma localização de um jornal antes de procurar vendedores próximos.",
-      "catalogueReportDetails": "Catálogo e detalhes de relatório",
-      "baseCataloguePrices": "Preços do catálogo de base · Spansh relatórios podem mudar; verificar o stock e o acesso no jogo."
+      "currentJournalLocation": "Localização atual no diário",
+      "largeLandingPad": "Somente plataforma de pouso grande",
+      "sellerSearchesDisabled": "As buscas por vendedores ficam desativadas durante a reprodução simulada.",
+      "enableAllowSpansh": "Ative “Permitir buscas próximas no Spansh” nas Configurações para encontrar vendedores.",
+      "recordJournalLocation": "Registre uma localização no diário antes de buscar vendedores próximos.",
+      "catalogueReportDetails": "Detalhes do catálogo e do relatório",
+      "baseCataloguePrices": "Preços base do catálogo · Os relatórios do Spansh podem mudar; confira o estoque e o acesso no jogo."
     },
     "option": {
       "allCategories": "Todas as categorias",
@@ -98,167 +98,213 @@
       "allRatings": "Todas as classificações"
     },
     "action": {
-      "clearFilters": "Filtros claros",
+      "clearFilters": "Limpar filtros",
       "previousModules": "Módulos anteriores",
-      "nextModules": "Próximo Modulo",
-      "sellerReportPage": "Procurar Próximo {{pageSize}} Relatórios"
+      "nextModules": "Próximos módulos",
+      "sellerReportPage": "Buscar os próximos {{pageSize}} relatórios"
     },
     "message": {
-      "matches": "{{length}} jogos",
-      "showing": "Mostrando {{value}} – {{value2}} de {{length}}",
-      "revision": "{{source}} · Revisão {{value2}} · Retrieved {{value3}} {{retrieved}} ."
+      "matches": "{{length}} resultados",
+      "showing": "Mostrando {{value}}–{{value2}} de {{length}}",
+      "revision": "{{source}} · Revisão {{value2}} · Obtido em{{value3}}{{retrieved}}."
     }
   },
   "componentTable": {
     "text": {
-      "module": "Modulo",
-      "classRating": "Classificação / Rating",
-      "mass": "Massagem",
-      "powerDraw": "Potência draw",
-      "baseCost": "Custo básico",
-      "nearestReportedSeller": "Próximo artigoVenda mais próxima",
+      "module": "Módulo",
+      "classRating": "Classe / classificação",
+      "mass": "Massa",
+      "powerDraw": "Consumo de energia",
+      "baseCost": "Custo base",
+      "nearestReportedSeller": "Vendedor relatado mais próximo",
       "crBase": " Cr base",
-      "preEngineeredReward": "Prêmio pré-engineado",
-      "rewardAvailabilityNot": "A disponibilidade de recompensas não é a estação",
-      "noVerifiedOutfitting": "Nenhuma identidade verificada",
+      "preEngineeredReward": "Recompensa pré-modificada",
+      "rewardAvailabilityNot": "A disponibilidade como recompensa não é estoque da estação",
+      "noVerifiedOutfitting": "Nenhuma identidade de equipamento verificada",
       "pad": "Plataforma",
       "ls": " Ls ·",
       "station": "Estação",
-      "noExactVariant": "Não há variação exata nos primeiros relatórios de estações {{value}}.",
-      "searchLimitReached": "O limite de busca alcançado; nenhuma variante exata em 1.000 relatórios.",
-      "noExactStock": "Nenhum relatório de ações exato foi encontrado no {{radius}} LY .",
-      "staleReport": "Relatório Estale",
-      "cachedReport": "Relatório oculto",
+      "noExactVariant": "Nenhuma variante exata nos primeiros {{value}} relatórios de estações.",
+      "searchLimitReached": "Limite de busca atingido; nenhuma variante exata em 1.000 relatórios.",
+      "noExactStock": "Nenhum relatório de estoque exato encontrado em até {{radius}} LY.",
+      "staleReport": "Relatório desatualizado",
+      "cachedReport": "Relatório em cache",
       "communityReport": "Relatório comunitário",
-      "sourceDetails": "· Detalhes de origem",
+      "sourceDetails": "· detalhes da fonte",
       "spansh": "Spansh ·",
-      "staleCache": "Caixão Cache",
-      "retrieved": "· Retirado ",
+      "staleCache": "Cache desatualizado",
+      "retrieved": "· Obtido em ",
       "availabilityStationAccess": "A disponibilidade e o acesso à estação exigem verificação no jogo.",
       "systemCopied": "Sistema copiado"
     },
     "action": {
       "searching": "Buscando…",
-      "searchNextReports": "Pesquise os próximos 50 relatórios",
-      "refreshNearest": "Refrigerar mais perto",
-      "findNearest": "Encontre o mais próximo",
-      "copied": "Copiação",
+      "searchNextReports": "Buscar os próximos 50 relatórios",
+      "refreshNearest": "Atualizar o mais próximo",
+      "findNearest": "Encontrar o mais próximo",
+      "copied": "Copiado",
       "stationDetails": "Detalhes da estação",
       "viewSellerReports": "Ver relatórios de vendedores",
-      "copySystem": "Sistema de cópia"
+      "copySystem": "Copiar sistema"
     },
     "accessible": {
-      "copySystemFor": "Sistema de cópia para {{module}}"
+      "copySystemFor": "Copiar sistema de {{module}}"
     },
     "title": {
-      "outfittingSellerReports": "Relatórios de vendedores"
+      "outfittingSellerReports": "Relatórios de vendedores de equipamentos"
     },
     "message": {
-      "stockReported": "Mercado de ações {{value}}",
-      "reportedExactVariant": "Variante exata reportada · Referência {{origin}} · Dentro {{radius}} LY . A disponibilidade não é garantida.",
-      "ly": "{{system_name}} · {{value2}} LY · {{value3}} {{value4}} Ls",
-      "observation": "Observação {{value}} · {{provider}} {{value3}} recuperado {{value4}}"
+      "stockReported": "Estoque relatado em {{value}}",
+      "reportedExactVariant": "Variante exata relatada · Referência {{origin}} · Até {{radius}} LY. A disponibilidade não é garantida.",
+      "ly": "{{system_name}} · {{value2}} LY ·{{value3}}{{value4}} Ls",
+      "observation": "Observação {{value}} · {{provider}}{{value3}}obtido em {{value4}}"
     }
   },
   "discoveryWindow": {
     "accessible": {
-      "currentSystemDiscoveries": "Descoberta do sistema atual",
-      "resizeCurrentSystem": "Recuperar atual sistema de descoberta",
-      "resetDiscoveriesHeight": "Reset descoberta de altura"
+      "currentSystemDiscoveries": "Descobertas do sistema atual",
+      "resizeCurrentSystem": "Redimensionar descobertas do sistema atual",
+      "resetDiscoveriesHeight": "Redefinir altura das descobertas"
     },
     "title": {
-      "dragUpDown": "Arraste para cima ou para baixo. Arraste as chaves de volta; Shift se move mais rápido. Home/End selecione mínimo/máximo.",
-      "resetAutomaticHeight": "Retorno à altura automática"
+      "dragUpDown": "Arraste para cima ou para baixo. As setas redimensionam; Shift acelera. Home/End selecionam o mínimo/máximo.",
+      "resetAutomaticHeight": "Redefinir para altura automática"
     },
     "text": {
-      "dragResize": "Drag para resistir"
+      "dragResize": "Arraste para redimensionar"
     }
   },
   "source": {
     "text": {
-      "cachedCommunityData": "Dados da comunidade ocultos",
-      "communityReported": "Comunidade Empresa"
+      "cachedCommunityData": "Dados da comunidade em cache",
+      "communityReported": "Relatado pela comunidade"
     },
     "message": {
-      "retrieved": "{{provider}} · Consultado em {{value2}}",
-      "cacheExpiry": "Cache expira {{value}}"
+      "retrieved": "{{provider}} · Obtido em {{value2}}",
+      "cacheExpiry": "Cache expira em {{value}}"
     }
   },
   "empty": {
     "action": {
-      "open": "Aberta "
+      "open": "Abrir "
     }
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}} Observado: {{value}} Recebido: {{value4}}",
-      "noObservationAvailable": "Não há observações disponíveis"
+      "observedRetrieved": "{{provider}} · {{source_id}}\nObservado: {{value}}\nObtido: {{value4}}",
+      "noObservationAvailable": "Nenhuma observação disponível"
     }
   },
   "currentSystem": {
     "text": {
-      "currentStarSystem": "Sistema de estrelas correntes",
-      "lastKnownStation": "Última estação conhecida",
+      "currentStarSystem": "SISTEMA ESTELAR ATUAL",
+      "lastKnownStation": "ÚLTIMA ESTAÇÃO CONHECIDA",
       "flightUnknown": "Em voo / desconhecido",
-      "factionInfluenceSystem": "Influência da facção e detalhes do sistema",
-      "factionInfluence": "Influência de facção",
-      "noFactionSnapshot": "Nenhum snapshot de facção foi gravado.",
+      "factionInfluenceSystem": "Influência das facções e detalhes do sistema",
+      "factionInfluence": "INFLUÊNCIA DAS FACÇÕES",
+      "noFactionSnapshot": "Nenhum registro de facções gravado.",
       "economy": "Economia",
       "population": "População",
-      "coordinates": "Coordenação",
-      "controllingFaction": "Fracção de controle"
+      "coordinates": "Coordenadas",
+      "controllingFaction": "Facção controladora"
     }
   },
   "currentShip": {
     "text": {
-      "journalJumpRange": "Jornal de Jump Range",
-      "shipId": "Navegação ID",
-      "recordedModules": "Modulo registado",
-      "loadoutNotRecorded": "Loadout não registrado"
+      "journalJumpRange": "Alcance de salto (diário)",
+      "shipId": "ID da nave",
+      "recordedModules": "Módulos registrados",
+      "loadoutNotRecorded": "Configuração não registrada"
     }
   },
   "materialsSummary": {
     "title": {
-      "replenishCapacityOnly": "Replenish a {{percent}}% de capacidade. só os estoques registados são avaliados; as quantidades desaparecidas permanecem desconhecidas.",
-      "capacityTarget": "Capacidade: {{value}} · Objetivo: {{value2}}"
+      "replenishCapacityOnly": "Reabastecer até {{percent}}% da capacidade. Só o estoque registrado é avaliado; quantidades ausentes continuam desconhecidas.",
+      "capacityTarget": "Capacidade: {{value}} · Meta: {{value2}}"
     },
     "accessible": {
-      "dashboardMaterialType": "Tipo de material Dashboard",
-      "replenishmentThresholdPercent": "Percentagem do limite de recuperação",
-      "grade": "Nível {{grade}}",
+      "dashboardMaterialType": "Tipo de material do painel",
+      "replenishmentThresholdPercent": "Percentual do limite de reabastecimento",
+      "grade": "Grau {{grade}}",
       "gradeUnknown": "Grau desconhecido"
     },
     "text": {
-      "replenishBelow": "Repetir abaixo",
-      "capacity": "% Capacidade",
-      "lowStockOnly": "Baixo estoque apenas",
-      "material": "Materiais",
-      "owned": "Propriedade",
-      "topUp": "Top em cima",
-      "targetUnknown": "Objetivo desconhecido",
-      "target": "Título: {{target}}",
-      "get": "Obtenha {{value}}",
-      "stocked": "Armazém",
-      "recordHas": "O recorde tem",
-      "recordsHave": "Os registros têm",
-      "unknownQuantitiesCapacities": " quantidades ou capacidades desconhecidas. desligue a faixa baixa apenas para vê-las."
+      "replenishBelow": "Reabastecer abaixo de",
+      "capacity": "% da capacidade",
+      "lowStockOnly": "Somente estoque baixo",
+      "material": "Material",
+      "owned": "Possuído",
+      "topUp": "Completar",
+      "targetUnknown": "Meta desconhecida",
+      "target": "Meta {{target}}",
+      "get": "Obter {{value}}",
+      "stocked": "Abastecido",
+      "recordHas": "registro tem",
+      "recordsHave": "registros têm",
+      "unknownQuantitiesCapacities": " quantidades ou capacidades desconhecidas. Desative “Somente estoque baixo” para vê-los."
     },
     "message": {
-      "materialsBelowTarget": "{{lowCount}} {{value2}} materiais abaixo do alvo"
+      "materialsBelowTarget": "{{lowCount}} {{value2}} materiais abaixo da meta"
     }
   },
   "signalRows": {
     "text": {
       "factionUnknown": "Facção desconhecida",
-      "threat": " • Ameaça",
+      "threat": " · Ameaça",
       "unknown": "desconhecido",
-      "expiryUnknown": "Expiração desconhecida",
+      "expiryUnknown": "Validade desconhecida",
       "expired": "Expirado"
     }
   },
   "recordDisclosure": {
     "text": {
-      "noSnapshotRecorded": "Nenhum snapshot foi gravado."
+      "noSnapshotRecorded": "Nenhum registro gravado."
+    }
+  },
+  "stationServices": {
+    "label": {
+      "repair": "Reparo",
+      "refuel": "Reabastecimento",
+      "rearm": "Remuniciamento",
+      "outfitting": "Equipamento",
+      "shipyard": "Estaleiro",
+      "commodities": "Mercado de mercadorias",
+      "missions": "Quadro de missões",
+      "contacts": "Contatos",
+      "exploration": "Universal Cartographics",
+      "genomics": "Vista Genomics",
+      "facilitator": "Interstellar Factors",
+      "blackMarket": "Mercado negro",
+      "searchRescue": "Busca e resgate",
+      "crewLounge": "Sala da tripulação",
+      "materialTrader": "Comerciante de materiais",
+      "materialTraderUnknown": "Comerciante de materiais – tipo desconhecido",
+      "rawTrader": "Comerciante de materiais brutos",
+      "manufacturedTrader": "Comerciante de materiais manufaturados",
+      "encodedTrader": "Comerciante de dados codificados",
+      "techBroker": "Corretor de tecnologia",
+      "techBrokerUnknown": "Corretor de tecnologia – tipo desconhecido",
+      "humanBroker": "Corretor de tecnologia humana",
+      "guardianBroker": "Corretor de tecnologia Guardiã",
+      "traders": "Comerciantes"
+    }
+  },
+  "routeKnowledge": {
+    "label": {
+      "replay": "Reprodução · sem consulta",
+      "off": "EDSM desativado",
+      "known": "Conhecido no EDSM",
+      "unreported": "Sem registro no EDSM",
+      "pending": "Verificando o EDSM…",
+      "unavailable": "EDSM indisponível"
+    },
+    "description": {
+      "replay": "As verificações externas de rota ficam desativadas durante a reprodução.",
+      "off": "Ative as consultas de sistemas do EDSM nas Configurações para verificar os destinos traçados.",
+      "known": "Registro comunitário do sistema encontrado. Isso não comprova que todos os corpos foram explorados. Verificado em {{checked}}.",
+      "unreported": "Nenhum registro comunitário correspondente. Possível descoberta; visitas anteriores de outros jogadores continuam desconhecidas. Verificado em {{checked}}.",
+      "pending": "Verificando registros comunitários em segundo plano. O status de descoberta ainda é desconhecido.",
+      "unavailable": "Nenhum resultado atual e correspondente do EDSM. Isso não comprova que o sistema não foi descoberto."
     }
   }
 }

@@ -74,6 +74,16 @@ export function ExobiologySettings({
       setBusy(false);
     }
   }
+  const reportStatus = (data: NonNullable<typeof community.data>) => {
+    const values = {
+      count: communityBodies(data).length,
+      // WHY: the provider's own caveat is English text from the desktop backend.
+      warning: data.warning || l10n('exobiologySettings.text.communityWarning'),
+    };
+    return data.classification === 'CACHED'
+      ? l10n('exobiologySettings.text.canonnCached', values)
+      : l10n('exobiologySettings.text.canonnLoaded', values);
+  };
   return (
     <div className="ex-intelligence-settings">
       <h3>{l10n('exobiologySettings.heading.exobiologyIntelligence')}</h3>
@@ -122,17 +132,7 @@ export function ExobiologySettings({
           {community.loading
             ? l10n('exobiologySettings.text.loadingCanonnReports')
             : community.data
-              ? l10n(
-                  community.data.classification === 'CACHED'
-                    ? 'exobiologySettings.text.canonnCached'
-                    : 'exobiologySettings.text.canonnLoaded',
-                  {
-                    count: communityBodies(community.data).length,
-                    // WHY: the provider's own caveat is English text from the desktop backend.
-                    warning:
-                      community.data.warning || l10n('exobiologySettings.text.communityWarning'),
-                  },
-                )
+              ? reportStatus(community.data)
               : community.message
                 ? l10n(community.message)
                 : l10n('exobiologySettings.text.noCommunityReports')}

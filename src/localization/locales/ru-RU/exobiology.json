@@ -2,133 +2,133 @@
   "explorerBiology": {
     "title": {
       "currentBody": "Текущее тело",
-      "trackedSpecies": "Прослеженные виды",
-      "surfaceTrackerSampling": "Скриншоты Surface Tracker & Sampling",
-      "exobiologyAssistant": "Экзобиологический помощник",
-      "openCompactNative": "Открытый компактный коренный тракер",
-      "nativeWindowsApp": "Приложение Native Windows требуется",
-      "biologicalSurvey": "Биологическое исследование ( {{length}} )",
-      "biologicalEvidence": "Биологические доказательства"
+      "trackedSpecies": "Отслеживаемые виды",
+      "surfaceTrackerSampling": "Трекер поверхности и сбор образцов",
+      "exobiologyAssistant": "Помощник по экзобиологии",
+      "openCompactNative": "Открыть компактный трекер в отдельном окне",
+      "nativeWindowsApp": "Требуется приложение для Windows",
+      "biologicalSurvey": "Биологическое исследование ({{length}})",
+      "biologicalEvidence": "Биологические данные"
     },
     "text": {
       "selectedBody": "Выбранное тело",
-      "unknownClass": "Неизвестный класс",
-      "possibilitiesNarrowAfter": "Возможности узкие после DSS и идентификации видов. * Неполный субтональный или генный референтный диапазон. базовые ценности исключают бонусы открытия и не собираются кредиты.",
-      "genusSignalsAlone": "Само гениальные сигналы не идентифицируют одного вида. только ScanOrganic может продвигать выделение образцов.",
-      "thematicIllustrationSurface": "Тематическая иллюстрация · поверхностная карта недоступна",
-      "selectBodyInspect": "Выберите орган для проверки зарегистрированных биологических доказательств.",
-      "partialUnknown": "Частный / неизвестный",
-      "analysed": "Анализируем",
-      "progress": "В прогрессе",
-      "noScanorganicObservation": "Нет сканоорганических наблюдений для этого небесного тела.Открыть вид с в игре образцом."
+      "unknownClass": "Класс неизвестен",
+      "possibilitiesNarrowAfter": "Варианты сужаются после сканирования поверхности (DSS) и определения вида. * Неполная промежуточная сумма или диапазон по роду. Базовые значения не включают бонусы за открытие и не являются полученными кредитами.",
+      "genusSignalsAlone": "Сигналы рода сами по себе не определяют вид. Продвинуть сбор образцов может только ScanOrganic.",
+      "thematicIllustrationSurface": "Тематическая иллюстрация · карта поверхности недоступна",
+      "selectBodyInspect": "Выберите тело, чтобы просмотреть записанные биологические данные.",
+      "partialUnknown": "Частично / неизвестно",
+      "analysed": "Проанализировано",
+      "progress": "В процессе",
+      "noScanorganicObservation": "Для этого тела нет наблюдений ScanOrganic. Обнаружьте вид с помощью игрового пробоотборника."
     },
     "accessible": {
-      "exobiologyBody": "Экзобиологическое тело"
+      "exobiologyBody": "Тело для экзобиологии"
     },
     "option": {
-      "selectRecordedBody": "Выберите зарегистрированное тело",
+      "selectRecordedBody": "Выберите записанное тело",
       "body": "Тело {{BodyID}}"
     },
     "heading": {
-      "noBodySelected": "Никакого избранного тела",
-      "noJournalRecorded": "Журнализированных видов нет"
+      "noBodySelected": "Тело не выбрано",
+      "noJournalRecorded": "Нет видов, записанных в журнале"
     },
     "label": {
       "atmosphere": "Атмосфера",
       "gravity": "Гравитация",
       "surfaceTemperature": "Температура поверхности",
       "biologicalSignals": "Биологические сигналы",
-      "surveyEvidence": "Исследование доказательств",
-      "possibleBodyBase": "Возможная база тела",
-      "sampleProgress": "Шаблон прогресса",
+      "surveyEvidence": "Данные исследования",
+      "possibleBodyBase": "Возможная базовая стоимость тела",
+      "sampleProgress": "Прогресс сбора образцов",
       "baseEstimate": "Базовая оценка"
     },
     "action": {
-      "openBodyDetails": "Открытое тело детали",
+      "openBodyDetails": "Открыть сведения о теле",
       "showPredictions": "Показать прогнозы",
-      "surfaceTracker": "Поверхностный трекер",
-      "evidence": "Доказательства",
-      "inspectSampling": "Проверка образца",
-      "trackSpecies": "Трейк виды",
-      "openSurfaceTracker": "Открытый Surface Tracker",
-      "popOutTracker": "Поп-оут тракер",
-      "track": "Трейк"
+      "surfaceTracker": "Трекер поверхности",
+      "evidence": "Данные",
+      "inspectSampling": "Просмотреть сбор образцов",
+      "trackSpecies": "Отслеживать вид",
+      "openSurfaceTracker": "Открыть трекер поверхности",
+      "popOutTracker": "Трекер в отдельном окне",
+      "track": "Отслеживать"
     },
     "message": {
       "model": "Модель {{model}} · база {{value2}}",
       "journal": "Журнал · {{value}}",
-      "modelWithModel": "Модель {{model}} . Нет вероятности, вариации или бонуса первого открытия заключается. Региональный кодекс полноты недоступна без лицензированных границ набор данных."
+      "modelWithModel": "Модель {{model}}. Вероятность, вариант и бонус за первое открытие не вычисляются. Полнота регионального Кодекса недоступна без лицензированного набора границ регионов."
     }
   },
   "compass": {
     "text": {
-      "waitingForFresh": "В ожидании свежего поверхностного положения на пробном теле.",
-      "distancesFollowSpherical": "Расстояния следят за сферической поверхностной моделью. подтверждают территорию и допустимость образца в игре."
+      "waitingForFresh": "Ожидание свежей позиции на поверхности тела, где берутся образцы.",
+      "distancesFollowSpherical": "Расстояния рассчитываются по сферической модели поверхности. Проверяйте рельеф и пригодность образца в игре."
     }
   },
   "exobiologyIntelligence": {
     "heading": {
-      "exobiologyIntelligence": "Экзобиологическая интеллект",
+      "exobiologyIntelligence": "Аналитика экзобиологии",
       "biologicalCompass": "Биологический компас",
-      "surfaceWaypoints": "Поверхность waypoints",
+      "surfaceWaypoints": "Путевые точки на поверхности",
       "organicRecords": "Органические записи",
-      "vistaGenomicsSales": "Продажа Vista Genomics",
+      "vistaGenomicsSales": "Продажи в Vista Genomics",
       "isolatedReplay": "Изолированное воспроизведение"
     },
     "accessible": {
-      "exobiologyIntelligenceViews": "Экзобиологические взгляды на интеллект",
-      "exobiologyPresets": "Экзобиологические предсказания"
+      "exobiologyIntelligenceViews": "Разделы аналитики экзобиологии",
+      "exobiologyPresets": "Пресеты экзобиологии"
     },
     "text": {
-      "connectLiveCommander": "Присоединяйтесь к Live Commander для просмотра записанных опросов или запуска экспедиции.",
-      "waitingForJournal": "В ожидании журнальных отчетов о небесных телах в нынешней системе.",
-      "signalsUnreported": "Сигналы не сообщены",
-      "unknownSpecies": "Неизвестные виды",
-      "analysisObserved": " · Проведенный анализ",
-      "referenceValuesSpacing": "Референтные значения и расстояния из параллельного каталога фактов EDDI. Dataset EDDI-факты-2026-10-23.",
-      "sample": "Шаблоны ",
-      "coordinateUnavailable": "Координация недоступна",
-      "at": " В",
-      "firstLoggedEligibility": "Первоначально зарегистрированная допустимость остается неизвестной до тех пор, пока Vista Genomics не записывает платеж.",
-      "stationUnreported": "Станция не сообщается",
-      "speciesUnreported": "Неопубликованные виды",
+      "connectLiveCommander": "Подключите реального командира, чтобы просматривать записанные исследования или начать экспедицию.",
+      "waitingForJournal": "Ожидание данных журнала о телах в текущей системе.",
+      "signalsUnreported": "Сигналы неизвестны",
+      "unknownSpecies": "Неизвестный вид",
+      "analysisObserved": " · анализ зафиксирован",
+      "referenceValuesSpacing": "Справочные значения и расстояния — из встроенного каталога фактов EDDI. Набор данных EDDI-facts-2026-10-23.",
+      "sample": "Образец ",
+      "coordinateUnavailable": "Координаты недоступны",
+      "at": " в",
+      "firstLoggedEligibility": "Право на бонус за первую регистрацию не подтверждено, пока Vista Genomics не запишет выплату.",
+      "stationUnreported": "Станция неизвестна",
+      "speciesUnreported": "Вид неизвестен",
       "base": " база ·",
-      "bonus": " Бонус ·",
-      "uniqueRecordedMatch": "Уникальный записанный матч",
-      "attributionUnresolved": "Признаки неразрешены",
-      "footSrvEligibility": "На ногах и SRV допустимость находятся в видимости. местоположение панели и видимость находятся в редакторе расположения.",
-      "reconciliationHistory": "История примирения"
+      "bonus": " бонус ·",
+      "uniqueRecordedMatch": "Единственное записанное совпадение",
+      "attributionUnresolved": "Принадлежность не установлена",
+      "footSrvEligibility": "Показ пешком и в планетоходе (SRV) настраивается в разделе «Видимость». Положение и видимость панели — в редакторе макета.",
+      "reconciliationHistory": "История сверки"
     },
     "action": {
-      "openHudLayout": "Открыть HUD редактор расположения",
+      "openHudLayout": "Открыть редактор макета HUD",
       "useCurrentPosition": "Использовать текущую позицию",
-      "saveWaypoint": "Спасти Waypoint",
-      "mark": "Марк ",
-      "startExpedition": "Начало экспедиции",
-      "renameExpedition": "Ренесанс экспедиции",
-      "pauseExpedition": "Перерыв экспедиции",
-      "resumeExpedition": "Резюме экспедиции",
-      "awaitVistaSale": "Посмотрите на продажу",
-      "completeExpedition": "Полная экспедиция",
-      "export": "Экспорт ",
-      "exportRedactedDiagnostics": "Диагностика экспорта",
-      "loadReplay": "Загрузка репродукции",
+      "saveWaypoint": "Сохранить путевую точку",
+      "mark": "Отметить ",
+      "startExpedition": "Начать экспедицию",
+      "renameExpedition": "Переименовать экспедицию",
+      "pauseExpedition": "Приостановить экспедицию",
+      "resumeExpedition": "Возобновить экспедицию",
+      "awaitVistaSale": "Ждать продажи в Vista",
+      "completeExpedition": "Завершить экспедицию",
+      "export": "Экспортировать ",
+      "exportRedactedDiagnostics": "Экспортировать обезличенную диагностику",
+      "loadReplay": "Загрузить воспроизведение",
       "previousEvent": "Предыдущее событие",
       "nextEvent": "Следующее событие"
     },
     "label": {
-      "searchBiologicalReference": "Поиск биологических ссылок",
-      "genus": "Гены",
-      "waypointName": "Название Waypoint",
-      "waypointLatitude": "Латитуда Waypoint",
-      "waypointLongitude": "Долгосрочный маршрут",
+      "searchBiologicalReference": "Поиск по биологическому справочнику",
+      "genus": "Род",
+      "waypointName": "Название путевой точки",
+      "waypointLatitude": "Широта путевой точки",
+      "waypointLongitude": "Долгота путевой точки",
       "expeditionName": "Название экспедиции",
-      "viewExpedition": "Смотреть экспедицию",
-      "distanceUnits": "Расточные единицы",
-      "exobiologyReplayScenario": "Экзобиологический сценарий"
+      "viewExpedition": "Просмотр экспедиции",
+      "distanceUnits": "Единицы расстояния",
+      "exobiologyReplayScenario": "Сценарий воспроизведения экзобиологии"
     },
     "option": {
-      "allGenera": "Все генералы"
+      "allGenera": "Все роды"
     }
   }
 }

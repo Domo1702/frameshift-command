@@ -1,14 +1,214 @@
 {
   "languageSave": "Die Spracheinstellungen konnten nicht gespeichert werden.",
   "language": {
-    "unavailable": "Sprachinstellungen nicht verfügbar",
-    "mainWindow": "Änderung der Sprachinstellungen aus dem Hauptfenster",
+    "unavailable": "Spracheinstellungen sind nicht verfügbar",
+    "mainWindow": "Ändern Sie die Spracheinstellungen im Hauptfenster",
     "unsupported": "Wählen Sie eine unterstützte Sprache"
   },
   "native": {
     "startupRecovery": "FrameShift Command konnte nicht gestartet werden. Hinweise zur Datenbankwiederherstellung finden Sie in der README.",
     "renderingStopped": "FrameShift Command — Darstellung unterbrochen. Schließen und öffnen Sie die Anwendung erneut.",
-    "hudRuntimeMissing": "In diesem FrameShift-Build fehlt die ausführbare HUD-Datei.",
+    "hudRuntimeMissing": "In diesem FrameShift-Build fehlt die Laufzeitdatei des Taktischen HUD.",
     "hudCompositionLost": "Die Darstellungsfläche ist nicht mehr verfügbar."
+  },
+  "commander": {
+    "selectRecorded": "Wählen Sie einen aufgezeichneten Kommandanten",
+    "selectImported": "Wählen Sie zuerst einen importierten Kommandanten",
+    "notFound": "Kommandant nicht gefunden",
+    "chooseLive": "Wählen Sie einen Live-Kommandanten.",
+    "chooseLiveMining": "Wählen Sie einen Live-Kommandanten, um die Bergbauinformationen zu bearbeiten.",
+    "changedReloadCombat": "Kommandant gewechselt; laden Sie die Kampfaufklärung neu",
+    "changedRefreshMining": "Der aktive Kommandant hat gewechselt. Aktualisieren Sie den Bergbau-Inspektor und versuchen Sie es erneut.",
+    "changedRefreshInspector": "Der aktive Kommandant hat gewechselt. Aktualisieren Sie den Inspektor und versuchen Sie es erneut."
+  },
+  "profile": {
+    "changedRetry": "Profilmodus geändert; versuchen Sie es erneut",
+    "changedRetrySelected": "Kommandantenmodus geändert; versuchen Sie es im ausgewählten Profil erneut",
+    "changedSavePlan": "Kommandantenmodus geändert; speichern Sie den Plan erneut",
+    "changedSaveAgain": "Profilmodus geändert; speichern Sie erneut",
+    "changedSelectSpecies": "Profilmodus geändert; wählen Sie die Art erneut",
+    "changedSelectLocation": "Profilmodus geändert; wählen Sie den Ort erneut"
+  },
+  "journal": {
+    "chooseDirectory": "Wählen Sie einen vorhandenen Journal-Ordner",
+    "directoryMissing": "Der Journal-Ordner existiert nicht. Wählen Sie Ihren Elite-Dangerous-Ordner unter „Gespeicherte Spiele“."
+  },
+  "backup": {
+    "sqliteFile": "Verwenden Sie eine Sicherungsdatei mit der Endung .sqlite",
+    "fileName": "Wählen Sie einen Dateinamen für die Sicherung",
+    "folder": "Wählen Sie einen Ordner für die Sicherung",
+    "folderMissing": "Der Sicherungsordner existiert nicht",
+    "journalFolder": "Sicherungen können nicht im Journal-Ordner des Spiels gespeichert werden"
+  },
+  "canonn": {
+    "replay": "Community-Abfragen zur Exobiologie sind während der Wiedergabe deaktiviert",
+    "consent": "Aktivieren Sie zuerst die schreibgeschützten Canonn-Abfragen in den Exobiologie-Einstellungen",
+    "systemChanged": "Das Exobiologie-System hat sich geändert; verwenden Sie den aktuellen Standort",
+    "communityDisabled": "Community-Informationen zur Exobiologie sind deaktiviert",
+    "noCache": "Keine zwischengespeicherten Canonn-Daten; die Journal-Daten bleiben verfügbar",
+    "throttled": "Canonn-Aktualisierung gedrosselt; versuchen Sie es gleich erneut",
+    "offline": "Canonn-Abfrage abgelaufen oder Canonn ist offline; die Journal-Daten bleiben verfügbar",
+    "rateLimit": "Canonn-Anfragelimit erreicht; erneuter Versuch in {{seconds}} s",
+    "unavailable": "Canonn ist nicht verfügbar (HTTP {{status}})",
+    "noBodies": "Canonn hat für dieses System keinen Katalog der Himmelskörper"
+  },
+  "edsm": {
+    "consent": "Aktivieren Sie die EDSM-Systemabfragen in den Einstellungen",
+    "consentSystemName": "Aktivieren Sie die EDSM-Systemabfragen in den Einstellungen. Dabei wird der abgefragte Systemname an EDSM gesendet.",
+    "routeReplay": "Routenabfragen sind während der Wiedergabe deaktiviert",
+    "routeNoCache": "Kein aktueller zwischengespeicherter EDSM-Routenbericht; verbinden Sie die Journal-Überwachung, um ihn zu aktualisieren",
+    "routeThrottled": "EDSM-Routenprüfungen sind gedrosselt; versuchen Sie es gleich erneut",
+    "routeUnreachable": "Die EDSM-Routenabfrage war nicht erreichbar",
+    "routeUnavailable": "Die EDSM-Routenabfrage ist nicht verfügbar",
+    "galaxyReplay": "Externe Galaxie-Abfragen sind während der Wiedergabe deaktiviert",
+    "throttled": "EDSM-Anfragen sind gedrosselt. Warten Sie zwei Sekunden, bevor Sie es erneut versuchen.",
+    "stateChanged": "Galaxie-Einwilligung oder Wiedergabestatus hat sich geändert",
+    "radius": "Wählen Sie einen Radius von 1 bis 100 Lj",
+    "systemName": "Geben Sie einen gültigen Systemnamen ein",
+    "unreachable": "EDSM war nicht erreichbar. Die lokalen Journal-Daten bleiben verfügbar.",
+    "unavailable": "EDSM ist nicht verfügbar (HTTP {{status}})"
+  },
+  "markets": {
+    "replay": "Externe Marktsuchen sind während der Wiedergabe deaktiviert",
+    "consent": "Aktivieren Sie Spansh in den Einstellungen oder erteilen Sie unter „Handelswaren“ die Einwilligung für EDData. Es werden nur die Suchfilter gesendet.",
+    "throttled": "Marktsuchen sind gedrosselt. Warten Sie zwei Sekunden.",
+    "stateChangedFallback": "Markt-Einwilligung oder Wiedergabestatus hat sich vor dem Wechsel des Anbieters geändert",
+    "stateChanged": "Markt-Einwilligung oder Wiedergabestatus hat sich geändert",
+    "chooseCommodity": "Wählen Sie eine Ware aus dem Katalog"
+  },
+  "search": {
+    "replay": "Externe Suchen sind während der simulierten Wiedergabe deaktiviert",
+    "consent": "Aktivieren Sie die Spansh-Umgebungssuche in den Einstellungen. Es werden nur das Bezugssystem und die Suchfilter übermittelt.",
+    "stateChanged": "Such-Einwilligung oder Wiedergabestatus hat sich geändert",
+    "radius": "Wählen Sie einen Radius von 100, 250, 500, 1.000 oder 5.000 Lj",
+    "preEngineered": "Vorab modifizierte Belohnungsmodule sind kein bestätigter Ausrüstungsbestand von Stationen",
+    "noOutfittingIdentity": "Für dieses Modul gibt es keine bestätigte Ausrüstungskennung",
+    "noRingHotspot": "Für diese Ware ist kein Ring-Hotspot erfasst; verwenden Sie die Ringkandidaten",
+    "noPlanetaryComposition": "Für dieses Material gibt es keine erfasste Suche nach planetarer Zusammensetzung",
+    "chooseRawMaterial": "Wählen Sie ein Rohmaterial aus dem Katalog",
+    "securitySystemsOnly": "Die Suche nach Sicherheit ist nur im Modus „Systeme“ möglich",
+    "permitSystemsOnly": "Die Suche nach Genehmigungen ist nur im Modus „Systeme“ möglich",
+    "factionStateSystemsOnly": "Die Suche nach Fraktionszuständen ist nur im Modus „Systeme“ möglich",
+    "traderSubtypeStations": "Die Suche nach Händlerarten erfordert den Modus „Stationen & Dienste“",
+    "hgeState": "Der Zustand passt nicht zu dieser HGE-Regel"
+  },
+  "provider": {
+    "http": "{{provider}} hat HTTP {{status}} zurückgegeben"
+  },
+  "navigation": {
+    "networkReplay": "Netzwerkabfragen sind während der Wiedergabe deaktiviert",
+    "networkConsent": "Aktivieren Sie zuerst die Spansh-Einwilligung und den Netzwerkzugriff der Navigation",
+    "lookupBusy": "Eine andere Abfrage läuft noch; brechen Sie sie ab oder warten Sie",
+    "routeSize": "Routen benötigen 2 bis 2.000 Systeme einschließlich des Startsystems",
+    "carrierJumps": "Flottenträger-Pläne müssen jeden geplanten Sprung auflisten",
+    "carrierRange": "Die Reichweite des Flottenträgers darf höchstens 500 Lj betragen; ob die Route machbar ist, hängt weiterhin von Treibstoff, Ladung und Genehmigungen ab",
+    "routeLimit": "Behalten Sie höchstens 20 gespeicherte Routen; exportieren oder löschen Sie eine ältere Route",
+    "waypointLimit": "Behalten Sie höchstens 10.000 Wegpunkte in den gespeicherten Routen; exportieren Sie zuerst ältere Pläne",
+    "pauseBeforeReplace": "Pausieren Sie die aktive Route, bevor Sie sie ersetzen",
+    "routeNotFound": "Route nicht gefunden",
+    "legExceedsRange": "Ein Flottenträger-Abschnitt überschreitet die eingestellte Reichweite. Korrigieren Sie zuerst den Plan",
+    "reviewImported": "Prüfen Sie Reichweite, Treibstoff, Genehmigungen und Ausweichmöglichkeiten des importierten Plans, bevor Sie ihn aktivieren",
+    "otherCarrier": "Dieser Plan gehört zu einem anderen Flottenträger",
+    "otherShip": "Wechseln Sie zum Schiff des Plans oder duplizieren Sie den Plan für das aktuelle Schiff",
+    "routeName": "Geben Sie einen Routennamen mit höchstens 120 Zeichen ein",
+    "cancelOrPause": "Brechen Sie diese Route zuerst ab oder pausieren Sie sie",
+    "sparseReverse": "Lückenhafte Neutronen-Wegpunkte lassen sich nicht sicher umkehren. Planen Sie die Route extern neu",
+    "shortcutFormat": "Verwenden Sie für jedes Tastenkürzel Strg+Alt und einen Großbuchstaben oder eine Ziffer",
+    "shortcutDistinct": "Wählen Sie unterschiedliche Tastenkürzel zum Ein-/Ausblenden und Kopieren",
+    "unlockHud": "Entsperren Sie zuerst das Navigations-HUD"
+  },
+  "carrier": {
+    "unlockOverlay": "Entsperren Sie zuerst das Flottenträger-Overlay in den Flottenträger-Einstellungen"
+  },
+  "combat": {
+    "profileName": "Geben Sie einen Profilnamen ein",
+    "profileLimit": "Entfernen Sie ein gespeichertes Profil, bevor Sie ein weiteres hinzufügen",
+    "missionCount": "Geben Sie für eine aktive Kampfmission eine gültige Anzahl aus dem Spiel ein",
+    "profileNotFound": "Kampfprofil nicht gefunden",
+    "missionNotFound": "Kampfmission nicht gefunden"
+  },
+  "mining": {
+    "profileSize": "Das Profil ist größer als 16 KiB.",
+    "profileVersion": "Erwartet wird ein Bergbauprofil der Version 1.",
+    "profileInvalid": "Ungültiges Bergbauprofil.",
+    "profileSettings": "Name, Version oder Einstellungen des Bergbauprofils sind ungültig.",
+    "thresholds": "Mineral-Schwellenwerte müssen eindeutig sein und aufsteigend zwischen 0 und 100 liegen.",
+    "profileExists": "Ein Profil mit dieser ID existiert bereits.",
+    "profileLimit": "Behalten Sie höchstens 32 Bergbauprofile.",
+    "profileUnknown": "Unbekanntes Bergbauprofil.",
+    "builtInProfile": "Integrierte Profile können nur auf ihre Standardwerte zurückgesetzt werden.",
+    "controlUnavailable": "Diese Steuerung ist für diesen Einsatzstatus oder dieses Schiff nicht verfügbar.",
+    "noOpenTrip": "Kein offener Bergbaueinsatz."
+  },
+  "expedition": {
+    "name": "Geben Sie einen Expeditionsnamen mit 1 bis 80 Zeichen ein.",
+    "waypointLimit": "Behalten Sie höchstens 50 Oberflächen-Wegpunkte.",
+    "bodyRequired": "Ein im Journal ermittelter planetarer Himmelskörper ist erforderlich.",
+    "actionUnavailable": "Diese Expeditionsaktion ist im aktuellen Zustand nicht verfügbar.",
+    "coordinates": "Geben Sie gültige Breiten- und Längengrade ein.",
+    "startFirst": "Starten Sie zuerst eine Expedition.",
+    "noOpenTrip": "Keine offene Expedition.",
+    "recordResolved": "Der Eintrag ist bereits geklärt."
+  },
+  "surface": {
+    "selectOrganism": "Wählen Sie zuerst einen im Journal erfassten Organismus"
+  },
+  "hud": {
+    "enableFirst": "Aktivieren Sie das experimentelle taktische HUD, bevor Sie es starten",
+    "temporaryLayout": "Wählen Sie ein vorübergehendes Anzeigelayout, während der HUD-Modus aktiviert ist"
+  },
+  "elitehub": {
+    "keyInvalid": "Ungültiger EliteHub-Schlüssel",
+    "keyRemove": "Der EliteHub-Schlüssel konnte nicht entfernt werden",
+    "keyStore": "Der EliteHub-Schlüssel konnte nicht gespeichert werden",
+    "keyRead": "Die EliteHub-Anmeldedaten konnten nicht gelesen werden",
+    "replay": "EliteHub-Community-Abfragen sind während der Wiedergabe deaktiviert",
+    "consent": "Aktivieren Sie zuerst die Powerplay-Aufklärung und die Community-Daten in den Einstellungen",
+    "commanderChanged": "Kommandant gewechselt; Anfrage verworfen",
+    "systemChanged": "Aktuelles System hat sich geändert; Anfrage verworfen",
+    "legacy": "EliteHub liefert die Live-Galaxie, nicht Legacy-Powerplay",
+    "searchInProgress": "Eine identische EliteHub-Suche läuft bereits",
+    "cacheCleared": "Der Powerplay-Zwischenspeicher wurde geleert; Anfrage verworfen",
+    "offline": "EliteHub ist offline oder hat nicht rechtzeitig geantwortet",
+    "noExactMatch": "EliteHub kennt diesen Systemnamen nicht genau so. Verwenden Sie den vollständigen aufgezeichneten Namen.",
+    "keyRejected": "EliteHub hat den optionalen API-Schlüssel abgelehnt. Entfernen Sie ihn für den anonymen Zugriff oder ersetzen Sie ihn in den Einstellungen.",
+    "usageLimit": "EliteHub-Nutzungslimit erreicht; Aktualisierung pausiert",
+    "rejected": "EliteHub-GraphQL-Fehler; Abfrage, Schema oder Nutzungskontingent abgelehnt. Zwischengespeicherte Beobachtungen bleiben verfügbar.",
+    "noCache": "Keine zwischengespeicherten EliteHub-Berichte für diese Suche",
+    "unavailable": "Der EliteHub-Dienst ist nicht verfügbar"
+  },
+  "ai": {
+    "consent": "Erteilen Sie zuerst in den Einstellungen die Einwilligung zur KI-Datenfreigabe auf Anfrage",
+    "questionLength": "Stellen Sie eine Frage mit 1 bis 4000 Zeichen",
+    "configureKey": "Hinterlegen Sie zuerst Ihren API-Schlüssel in den Einstellungen",
+    "connection": "Die Verbindung zu OpenAI ist fehlgeschlagen oder hat zu lange gedauert",
+    "http": "OpenAI hat HTTP {{status}} zurückgegeben. Prüfen Sie Modellzugriff, API-Schlüssel und Kontoguthaben.",
+    "noAnswer": "Das Modell hat keine Textantwort geliefert",
+    "toolLimit": "Limit für KI-Werkzeugaufrufe erreicht. Stellen Sie Ihre Frage enger."
+  },
+  "credentials": {
+    "unavailable": "Der Anmeldedatenspeicher des Systems ist nicht verfügbar",
+    "store": "Die Anmeldedaten konnten nicht im Anmeldedatenspeicher des Systems gespeichert werden",
+    "remove": "Die Anmeldedaten konnten nicht entfernt werden"
+  },
+  "voice": {
+    "sampleText": "Der Beispieltext muss 1 bis 350 Zeichen reinen Text enthalten",
+    "sampleVoice": "Die Beispielstimme ist nicht verfügbar",
+    "languageUnavailable": "Ansagen sind in der gewählten Sprachausgabe-Sprache nicht verfügbar",
+    "installSupertonic": "Installieren oder prüfen Sie Supertonic in der Stimmenbibliothek",
+    "packBusy": "Warten Sie, bis der aktuelle Paketvorgang abgeschlossen ist, oder brechen Sie ihn ab",
+    "operationRunning": "Ein Stimmpaket-Vorgang läuft bereits",
+    "assignBeforeRemove": "Weisen Sie allen Kategorien andere Stimmen zu, bevor Sie dieses Paket entfernen",
+    "storageAbsolute": "Wählen Sie einen absoluten lokalen Speicherpfad",
+    "storageJunctions": "Der Stimmenspeicher darf keine Verzeichnisverbindungen oder symbolischen Links enthalten",
+    "storageSymlinks": "Der Stimmenspeicher darf keine symbolischen Links enthalten",
+    "storageLocal": "Verwenden Sie ein lokales Laufwerk für den Stimmenspeicher",
+    "storageNotOwned": "Dieser Ordner gehört nicht zur Stimmenbibliothek. Wählen Sie einen anderen Ordner.",
+    "userFiles": "Das Paket enthält vom Benutzer verwaltete Dateien; entfernen oder verschieben Sie diese zuerst manuell"
+  },
+  "spansh": {
+    "unreachable": "Spansh war nicht erreichbar; die lokalen Journal-Einträge bleiben verfügbar",
+    "unavailable": "Spansh ist nicht verfügbar (HTTP {{status}})",
+    "paused": "Spansh hat FrameShift Command gebeten, langsamer zu werden; Anfragen werden in etwa {{seconds}} s fortgesetzt"
   }
 }

@@ -1054,26 +1054,5 @@
     "message": {
       "ordered": "Ordered route: {{distance}} LY between known coordinates; individual jumps are not plotted."
     }
-  },
-  "stationServices": {
-    "label": {
-      "repair": "Repair",
-      "refuel": "Refuel",
-      "rearm": "Rearm",
-      "outfitting": "Outfitting",
-      "shipyard": "Shipyard",
-      "commodities": "Commodities Market",
-      "missions": "Mission Board",
-      "contacts": "Contacts",
-      "facilitator": "Interstellar Factors",
-      "blackmarket": "Black Market",
-      "searchrescue": "Search and Rescue",
-      "crewlounge": "Crew Lounge",
-      "materialtrader": "Material Trader",
-      "raw": "Raw Material Trader",
-      "manufactured": "Manufactured Material Trader",
-      "encoded": "Encoded Material Trader",
-      "techbroker": "Technology Broker"
-    }
   }
 }

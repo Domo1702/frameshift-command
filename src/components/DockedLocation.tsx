@@ -31,11 +31,7 @@ import {
 } from 'lucide-react';
 import type { Commander, Page } from '../lib/types';
 import { currentStation, stationKind, stationTypeKey } from '../lib/station-location';
-import {
-  matchStationReport,
-  stationServices,
-  type ServiceSubtype,
-} from '../lib/station-services';
+import { matchStationReport, stationServices, type ServiceSubtype } from '../lib/station-services';
 import { localizedText, type CatalogueKey } from '../lib/localized-text';
 import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
@@ -86,9 +82,7 @@ function StationServiceTile({ service }: { service: ServiceTile }) {
   const { t: l10n, i18n } = useTranslation('dashboard');
   const navigate = useApp((s) => s.setPage);
   const Icon =
-    (service.subtype && subtypeIcons[service.subtype]) ??
-    serviceIcons[service.icon] ??
-    CircleHelp;
+    (service.subtype && subtypeIcons[service.subtype]) ?? serviceIcons[service.icon] ?? CircleHelp;
   const name = service.labelKey
     ? localizedText(i18n, { key: service.labelKey })
     : (service.label ?? service.id);
@@ -109,9 +103,7 @@ function StationServiceTile({ service }: { service: ServiceTile }) {
         </button>
       ) : (
         <span
-          title={
-            service.available ? name : l10n('stationServiceTile.title.notListedAvailable')
-          }
+          title={service.available ? name : l10n('stationServiceTile.title.notListedAvailable')}
         >
           {content}
           {!service.available && <small>{l10n('stationServiceTile.text.notListed')}</small>}

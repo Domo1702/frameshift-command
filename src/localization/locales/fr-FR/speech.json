@@ -18,8 +18,8 @@
     "composition": "Forte concentration de {{material}} signalée. Consultez le relevé de prospection.",
     "cargoNearlyFull": "La soute dédiée à l’extraction est presque pleine.",
     "cargoFull": "La soute est pleine.",
-    "pristine": "Des réserves minérales intactes et des zones d’extraction riches ont été détectées{{at}}.",
-    "hotspot": "Zone d’extraction riche détectée{{at}}. Des informations sur la ressource sont disponibles.",
+    "pristine": "Des réserves minérales intactes et des points chauds de minage ont été détectés{{at}}.",
+    "hotspot": "Point chaud de minage identifié{{at}}. Des informations sur la ressource sont disponibles.",
     "community": "Des signalements de la communauté suggèrent des sites d’extraction{{at}}. Une confirmation sur place est nécessaire."
   },
   "combat": {
@@ -30,12 +30,12 @@
     "hull": "Dégâts importants à la coque du vaisseau signalés.",
     "overheat": "Alerte de surchauffe. Vérifiez votre vaisseau.",
     "bounty": "Prime attribuée : {{credits}} crédits.",
-    "bond": "Bon de combat attribué : {{credits}} crédits."
+    "bond": "Obligation de combat attribuée : {{credits}} crédits."
   },
   "hge": {
-    "expiring": "Un signal confirmé d’émissions de haute intensité expire bientôt. Vérifiez le temps restant.",
-    "confirmed": "Émissions de haute intensité détectées dans le système actuel.",
-    "predicted": "Les conditions suggèrent la présence possible d’émissions de haute intensité dans ce système."
+    "expiring": "Un signal confirmé d’émissions de haute qualité expire bientôt. Vérifiez le temps restant.",
+    "confirmed": "Émissions de haute qualité détectées dans le système actuel.",
+    "predicted": "Les conditions suggèrent la présence possible d’émissions de haute qualité dans ce système."
   },
   "biology": {
     "onBody": " sur le corps céleste {{body}}",
@@ -56,7 +56,7 @@
     "important": "Un événement important a été enregistré dans Powerplay. Consultez Powerplay pour en savoir plus."
   },
   "preview": {
-    "hge": "Aperçu de la voix. Émissions de haute intensité détectées dans le système actuel.",
+    "hge": "Aperçu de la voix. Émissions de haute qualité détectées dans le système actuel.",
     "exobiology": "Aperçu de la voix. Signaux biologiques détectés. Premier échantillon génétique prélevé.",
     "mining": "Aperçu de la voix. Réserves minérales intactes détectées.",
     "system": "Aperçu de la voix. Ordinateur de bord prêt.",
@@ -65,7 +65,7 @@
   "hud": {
     "importantEventsMissed": "Événements importants manqués",
     "routeUpdated": "Itinéraire mis à jour",
-    "hudActivityChanged": "Activité du cockpit modifiée",
+    "hudActivityChanged": "Activité du HUD modifiée",
     "combatMissionExpiring": "La mission de combat arrive à échéance",
     "biologicalSpeciesIdentified": "Espèce biologique identifiée",
     "biologicalSampleLogged": "Échantillon biologique enregistré",
@@ -109,7 +109,7 @@
     "underAttack": "Attaque en cours",
     "highValueBountyAwarded": "Prime importante attribuée",
     "bountyAwarded": "Prime attribuée",
-    "combatBondAwarded": "Bon de combat attribué",
+    "combatBondAwarded": "Obligation de combat attribuée",
     "systemEntered": "Entrée dans le système",
     "routeCleared": "Itinéraire effacé",
     "docked": "Amarrage terminé",
@@ -121,9 +121,9 @@
     "cargoCollected": "Cargaison récupérée",
     "cargoEjected": "Cargaison larguée",
     "mineralRefined": "Minerai raffiné",
-    "motherlodeDetected": "Gisement principal détecté",
+    "motherlodeDetected": "Filon principal détecté",
     "highYieldPlatinum": "Forte teneur en platine",
-    "prospectorAnalysis": "Analyse du drone prospecteur",
+    "prospectorAnalysis": "Analyse du drone de prospection",
     "asteroidCracked": "Astéroïde fracturé",
     "organicSpecimenLogged": "Spécimen organique enregistré",
     "organicSampleRecorded": "Échantillon organique enregistré",
@@ -135,7 +135,7 @@
     "missionAbandoned": "Mission abandonnée",
     "missionRedirected": "Mission redirigée",
     "preferredMineralDetected": "Minerai recherché détecté",
-    "prospectorAdvisory": "Avis du drone prospecteur",
+    "prospectorAdvisory": "Avis du drone de prospection",
     "excellentYield": "Excellent rendement"
   }
 }

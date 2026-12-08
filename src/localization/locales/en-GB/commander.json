@@ -69,7 +69,8 @@
       "importedSlefLoadouts": "Imported SLEF loadouts",
       "buildNotesRole": "Build Notes & Role",
       "roleLocalLabel": "Role (local label)",
-      "notes": "Notes"
+      "notes": "Notes",
+      "copyName": "{{name}} copy"
     },
     "accessible": {
       "shipsBuildsViews": "Ships & Builds views",
@@ -83,11 +84,33 @@
       "storedModules": "Stored Modules",
       "buildPlanner": "Build Planner",
       "savedBuilds": "Saved Builds"
+    },
+    "confirm": {
+      "replaceDraftTitle": "Replace Unsaved Draft?",
+      "replaceDraftDetail": "This will replace your current local draft and pending module edits. Saved builds and journal records are unchanged.",
+      "replaceSavedTitle": "Replace Saved Build?",
+      "replaceSavedDetail": "Replace the saved plan “{{name}}” with this draft?",
+      "replaceModuleTitle": "Replace Draft Module?",
+      "replaceModuleDetail": "Replace this draft slot with the stored module’s catalog base fitting?",
+      "deleteSavedTitle": "Delete Saved Build?",
+      "deleteSavedDetail": "Delete “{{name}}” from the local saved library? This cannot be undone. The working draft and journal records are retained."
+    },
+    "error": {
+      "fileTooLarge": "Build file too large"
+    },
+    "message": {
+      "imported": "Imported as a local draft. Review warnings and save to keep it.",
+      "buildSaved": "Build saved locally. Your actual ship and recorded inventory are unchanged.",
+      "noCompatibleBase": "No compatible base fitting for this draft slot.",
+      "storedModuleCopied": "Stored module catalog base fit copied to the draft; recorded engineering and actual storage are unchanged.",
+      "buildDeleted": "Saved build deleted.",
+      "moduleApplied": "Module configuration applied to this draft."
     }
   },
   "shipModelCanvas": {
     "accessible": {
-      "shipViewerDrag": "Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets."
+      "shipViewerDrag": "Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets.",
+      "rotatableModel": "Rotatable ship model"
     }
   },
   "shipVisualContent": {
@@ -403,9 +426,9 @@
       "noStoredModules": "No stored modules match these filters.",
       "noStoredModule": "No stored module snapshot recorded.",
       "planTransferInformational": "Plan Transfer is informational. Arrange any transfer inside Elite Dangerous. Reusing a module copies its catalog base fit only; actual inventory, location and recorded engineering remain unchanged.",
-      "compatibleSlot": "Compatible slot in ",
       "noCompatibleSlot": "No compatible slot in the current draft. Select an appropriate hull in Build Planner first.",
-      "compatibilityUnavailableFor": "Compatibility unavailable for this module."
+      "compatibilityUnavailableFor": "Compatibility unavailable for this module.",
+      "compatibleSlotIn": "Compatible slot in {{build}}"
     },
     "accessible": {
       "storedModuleType": "Stored module type",
@@ -444,12 +467,93 @@
     "message": {
       "storedModulesEstimates": "{{length}} of {{length2}} stored modules · estimates from the recorded snapshot",
       "compatibleCatalogHulls": "Compatible catalog hulls ({{length}})",
-      "destinationSlot": "{{name}} · class {{size}}"
+      "destinationSlot": "{{name}} · class {{size}}",
+      "copied": "Module information copied.",
+      "clipboardUnavailable": "Clipboard unavailable."
+    },
+    "summary": {
+      "total": "Total Stored Modules",
+      "knownSystems_one": "{{count}} known system",
+      "knownSystems_other": "{{count}} known systems",
+      "engineered": "Engineered Modules",
+      "recordedEngineering": "Recorded engineering",
+      "locations": "Storage Locations",
+      "knownInSnapshot": "Known systems in snapshot",
+      "fastestTransfer": "Fastest Transfer",
+      "recordedEstimate": "Recorded estimate"
+    },
+    "detail": {
+      "noneOrUnknown": "None / unknown",
+      "grade": "Grade",
+      "experimental": "Experimental",
+      "notRecorded": "Not recorded",
+      "system": "System",
+      "station": "Station",
+      "source": "Source",
+      "journalSnapshot": "Journal snapshot",
+      "observed": "Observed"
     }
   },
   "studioModal": {
     "accessible": {
       "close": "Close {{title}}"
+    }
+  },
+  "shipModel": {
+    "error": {
+      "storageUnavailable": "Local model storage is unavailable.",
+      "saveFailed": "Could not save the model locally.",
+      "interrupted": "Local model storage was interrupted.",
+      "wrongFormat": "Choose a GLB or STL file.",
+      "tooLarge": "Choose a model smaller than 25 MB.",
+      "notGlb": "This is not a valid GLB 2.0 file.",
+      "incompleteGlb": "The GLB file is incomplete.",
+      "externalResources": "Use a self-contained GLB with embedded textures and buffers.",
+      "requiredExtensions": "Export an uncompressed GLB without required extensions.",
+      "tooDetailed": "This mesh is too detailed. Use fewer than 400,000 triangles.",
+      "tooManyTriangles": "Use a mesh with fewer than 400,000 triangles.",
+      "noGeometry": "The model has no usable geometry.",
+      "webglUnavailable": "3D rendering is unavailable on this device.",
+      "openFailed": "Could not open this 3D model.",
+      "readFailed": "Could not read the file.",
+      "removeFailed": "Could not remove the saved model."
+    },
+    "message": {
+      "savedForHull": "Saved for this hull.",
+      "openedNotSaved": "Model opened, but local storage could not save it.",
+      "opening": "Opening model…",
+      "removed": "Removed saved model for this hull."
+    }
+  },
+  "buildFile": {
+    "error": {
+      "invalid": "Invalid build file",
+      "unsupportedSchema": "Unsupported FrameShift build schema",
+      "invalidMetadata": "Invalid build metadata: {{field}}",
+      "invalidWarnings": "Invalid import warnings",
+      "malformedModule": "Malformed module assignment"
+    }
+  },
+  "buildPlanner": {
+    "error": {
+      "invalidRollBudget": "Invalid remaining roll budget",
+      "recipeUnavailable": "Recipe unavailable",
+      "experimentalUnavailable": "Experimental recipe unavailable",
+      "invalidBudget": "Enter a positive budget and nonnegative cargo requirement",
+      "noCoreSlots": "This hull has no frame shift drive or power plant slot",
+      "invalidProposal": "Invalid draft proposal",
+      "unsupportedProposal": "Unsupported draft proposal"
+    }
+  },
+  "slef": {
+    "error": {
+      "incompleteAssignments": "Resolve incomplete imported assignments before exporting SLEF",
+      "loadoutCount": "Expected {{min}}–{{max}} SLEF loadouts",
+      "invalidEnvelope": "Invalid SLEF envelope",
+      "unsupportedHull": "Unsupported hull: {{hull}}",
+      "moduleFields": "SLEF modules require Slot and Item",
+      "duplicateSlot": "Duplicate SLEF slot: {{slot}}",
+      "invalidEngineering": "Invalid SLEF Engineering fields"
     }
   }
 }

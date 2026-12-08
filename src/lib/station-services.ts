@@ -1,4 +1,4 @@
-import type { ProviderResult } from './types';
+import type { Page, ProviderResult } from './types';
 import type { CurrentStation } from './station-location';
 import type { StationLocation } from './generated/StationLocation';
 import { rows, scalar, text, type SourceRow } from './source-row';
@@ -57,7 +57,7 @@ const definitions = [
     labelKey: 'common:stationServices.label.techBrokerUnknown',
     icon: 'technology',
   },
-] as const satisfies readonly { id: string; labelKey: CatalogueKey; icon: string }[];
+] as const satisfies readonly { id: string; labelKey: CatalogueKey; icon: string; page?: Page }[];
 export type ServiceSubtype = keyof typeof traderSubtypes | keyof typeof brokerSubtypes;
 /** The station services FrameShift names; `labelKey` is the screen's name, `label` the English master's. */
 export const serviceDefinitions = definitions.map((service) => ({

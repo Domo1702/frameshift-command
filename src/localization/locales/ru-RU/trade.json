@@ -1,143 +1,165 @@
 {
   "commodities": {
     "results": {
-      "buying_one": "{{count}} подходящая сводка для товара {{commodity}} в радиусе {{radius}} LY (покупка)",
-      "buying_few": "{{count}} подходящие сводки для товара {{commodity}} в радиусе {{radius}} LY (покупка)",
-      "buying_many": "{{count}} подходящих сводок для товара {{commodity}} в радиусе {{radius}} LY (покупка)",
-      "buying_other": "{{count}} подходящей сводки для товара {{commodity}} в радиусе {{radius}} LY (покупка)",
-      "selling_one": "{{count}} подходящая сводка для товара {{commodity}} в радиусе {{radius}} LY (продажа)",
-      "selling_few": "{{count}} подходящие сводки для товара {{commodity}} в радиусе {{radius}} LY (продажа)",
-      "selling_many": "{{count}} подходящих сводок для товара {{commodity}} в радиусе {{radius}} LY (продажа)",
-      "selling_other": "{{count}} подходящей сводки для товара {{commodity}} в радиусе {{radius}} LY (продажа)"
+      "buying_one": "{{count}} подходящий отчёт о товаре {{commodity}} в радиусе {{radius}} св. лет (покупка)",
+      "buying_few": "{{count}} подходящих отчёта о товаре {{commodity}} в радиусе {{radius}} св. лет (покупка)",
+      "buying_many": "{{count}} подходящих отчётов о товаре {{commodity}} в радиусе {{radius}} св. лет (покупка)",
+      "buying_other": "{{count}} подходящего отчёта о товаре {{commodity}} в радиусе {{radius}} св. лет (покупка)",
+      "selling_one": "{{count}} подходящий отчёт о товаре {{commodity}} в радиусе {{radius}} св. лет (продажа)",
+      "selling_few": "{{count}} подходящих отчёта о товаре {{commodity}} в радиусе {{radius}} св. лет (продажа)",
+      "selling_many": "{{count}} подходящих отчётов о товаре {{commodity}} в радиусе {{radius}} св. лет (продажа)",
+      "selling_other": "{{count}} подходящего отчёта о товаре {{commodity}} в радиусе {{radius}} св. лет (продажа)"
     },
     "heading": {
-      "commodityMarketSearch": "Поиск товарного рынка",
+      "commodityMarketSearch": "Поиск по товарному рынку",
       "tradeRoutes": "Торговые маршруты",
-      "marketDetails": "Детали рынка"
+      "marketDetails": "Сведения о рынке"
     },
     "text": {
-      "findBestPrices": "Найдите лучшие цены, маршрутные рынки и планируйте прибыльные торговые маршруты по всей галактике.",
+      "findBestPrices": "Находите лучшие цены, следите за рынками и планируйте прибыльные торговые маршруты по всей галактике.",
       "goodsType": "Тип товара",
-      "commodity": "Продукты",
-      "referenceSystem": "Референтная система",
-      "searchRadius": "Поиск радиуса",
-      "largePadsOnly": "Большие пады только",
+      "commodity": "Товар",
+      "referenceSystem": "Опорная система",
+      "searchRadius": "Радиус поиска",
+      "largePadsOnly": "Только большие площадки",
       "planetaryPorts": "Планетарные порты",
-      "maxMarketAge": "Макс рыночная возраст",
-      "cargoAmount": "Количество грузов",
+      "maxMarketAge": "Макс. возраст данных рынка",
+      "cargoAmount": "Объём груза",
       "minimumDemand": "Минимальный спрос",
       "buyingBudgetCr": "Бюджет покупки Cr",
-      "minimumGrossMargin": "Минимальный брутовый марж Cr",
-      "sort": "Сорт",
-      "searchReportedSources": "Поиск источников и покупателей, чтобы вычислить ограниченные оценки.",
-      "marketSourceConsent": "Источник рынка, согласие и офлайн настройки ·",
-      "simulatedQuotes": "Симулятивные цитаты",
-      "noExternalReport": "Нет внешнего отчета",
-      "cached": " · Закрытое",
+      "minimumGrossMargin": "Мин. валовая прибыль, Cr",
+      "sort": "Сортировка",
+      "searchReportedSources": "Найдите продавцов и покупателей из отчётов, чтобы рассчитать оценку с учётом ограничений.",
+      "marketSourceConsent": "Источник данных рынка, согласие и офлайн-режим ·",
+      "simulatedQuotes": "Симулированные цены",
+      "noExternalReport": "Нет внешнего отчёта",
+      "cached": " · Из кэша",
       "provider": "Провайдер",
-      "simulatedMarketData": "Симулированные данные рынка",
+      "simulatedMarketData": "СИМУЛИРОВАННЫЕ ДАННЫЕ РЫНКА",
       "spanshEddata": "Spansh {{value}} · EDData {{value2}}",
-      "allowEddataQueries": "Допустить запросы EDData (системы и фильтры)",
-      "cachedReports": "Скрытые отчеты",
-      "retrievedReports": "Открытые отчеты",
-      "retrieved": " · Отзывы ",
-      "observed": " · наблюдается ",
-      "buy": "Купить ",
-      "crTSell": " Cr /т · Продается ",
-      "crTSupply": " Cr /т · Доставка ",
-      "tDemand": " Т · спрос",
-      "permits": "Разрешение",
+      "allowEddataQueries": "Разрешить запросы к EDData (система и фильтры)",
+      "cachedReports": "Отчёты из кэша",
+      "retrievedReports": "Полученные отчёты",
+      "retrieved": " · Получено ",
+      "observed": " · Зафиксировано ",
+      "buy": "Покупка ",
+      "crTSell": " Cr/т · Продажа ",
+      "crTSupply": " Cr/т · Предложение ",
+      "tDemand": " т · Спрос",
+      "permits": "Допуски",
       "required": "Требуется",
-      "notReportedRequired": "Особенно не требуется",
-      "accessRequiresGame": " · Доступ требует проверки в игре."
+      "notReportedRequired": "Не требуется по отчётам",
+      "accessRequiresGame": " · Доступ нужно проверить в игре."
     },
     "accessible": {
       "commodityType": "Тип товара",
       "searchCommodities": "Поиск товаров",
-      "referenceSystem": "Референтная система",
-      "useLiveSystem": "Используйте живую систему",
-      "marketSearchRadius": "Рыночный радиус поиска",
-      "maxMarketAge": "Макс рыночная возраст",
-      "marketCargoAmount": "Рыночная сумма груза",
+      "referenceSystem": "Опорная система",
+      "useLiveSystem": "Использовать текущую систему",
+      "marketSearchRadius": "Радиус поиска рынков",
+      "maxMarketAge": "Макс. возраст данных рынка",
+      "marketCargoAmount": "Объём груза для рынка",
       "minimumDemand": "Минимальный спрос",
-      "buyingBudget": "Купить бюджет",
-      "minimumGrossMargin": "Минимальный брутовый марж",
-      "marketProvider": "Провайдер рынка",
-      "marketDetails": "Детали рынка"
+      "buyingBudget": "Бюджет на покупку",
+      "minimumGrossMargin": "Минимальная валовая прибыль",
+      "marketProvider": "Источник данных рынка",
+      "marketDetails": "Сведения о рынке"
     },
     "option": {
       "allCommodities": "Все товары",
-      "commodities": "{{kind}} Продукция",
-      "rare": "Редкое · ",
-      "highestGrossMargin": "Самая высокая маржина",
-      "marginPerTonne": "Маргины на тонну",
-      "shortestStraightLine": "Самая короткая прямая дистанция",
-      "fewestJumpsLower": "Невысокие скачки (Low Bound)",
-      "freshestObservations": "Самые свежие наблюдения"
+      "rare": "Редкие · ",
+      "highestGrossMargin": "Наибольшая валовая прибыль",
+      "marginPerTonne": "Прибыль на тонну",
+      "shortestStraightLine": "Кратчайшее расстояние по прямой",
+      "fewestJumpsLower": "Меньше всего прыжков (нижняя оценка)",
+      "freshestObservations": "Самые свежие наблюдения",
+      "automaticFallback": "Автоматически с резервным источником",
+      "localJournalOnly": "Только локальный журнал (офлайн)",
+      "rareCommodities": "Редкие товары",
+      "standardCommodities": "Обычные товары"
     },
     "placeholder": {
       "searchCommodities": "Поиск товаров…"
     },
     "title": {
-      "useCurrentJournal": "Используйте текущую систему журнала"
+      "useCurrentJournal": "Использовать текущую систему из журнала"
     },
     "action": {
       "searching": "Поиск…",
-      "searchRoutes": "Поисковые маршруты",
-      "searchMarkets": "Поисковые рынки",
-      "saveSearchAlert": "Защита поисковой сигнализации"
+      "searchRoutes": "Найти маршруты",
+      "searchMarkets": "Найти рынки",
+      "saveSearchAlert": "Сохранить оповещение для поиска"
     },
     "message": {
-      "rareGoodsLimited": "{{length}} редкие товары · ограниченные распределения и запасы могут варьироваться. одинаковые расстояния, пады и фильтры свежести применяются; отсутствующие отчеты не устанавливают доступности.",
-      "hours": "{{n}} часов",
-      "availableCargo": "Доступный груз: {{capacity}} т · Судоход: {{pad}}",
-      "savedRoutes": "Спасенные маршруты ( {{length}} )",
-      "crRecordedEstimate": "{{commodity}} : {{system}} → {{system3}} · {{value4}} Cr (оценка зафиксирована)"
+      "rareGoodsLimited": "Редких товаров: {{length}} · квоты ограничены, наличие может меняться. Действуют те же фильтры по расстоянию, площадке и свежести данных; отсутствие отчётов не означает, что товар доступен.",
+      "hours": "{{n}} ч",
+      "availableCargo": "Свободно в трюме: {{capacity}} т · Площадка корабля: {{pad}}",
+      "savedRoutes": "Сохранённые маршруты ({{length}})",
+      "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (оценка по записям)",
+      "cargoSpaceUnknown": "Свободное место в грузовом отсеке неизвестно. Прежде чем рассчитывать маршрут с ограничениями, запишите полные снимки Loadout и Cargo корабля.",
+      "noQualifyingRoute": "На этих страницах сводок нет маршрута, удовлетворяющего ограничениям. Это не исчерпывающий поиск по всей галактике.",
+      "routeSaved": "Маршрут сохранён в планировщике. Цены остаются наблюдениями на определённую дату.",
+      "buyerPadUnverified": "Не подтверждено, что у этого покупателя есть посадочная площадка нужного размера для текущего корабля ({{pad}}).",
+      "findSourceFirst": "Сначала найдите проверенный источник в разделе «Торговые маршруты», а затем добавляйте этого покупателя.",
+      "noTradeFits": "Ни одна сделка не укладывается в известные ограничения по грузу, бюджету, предложению и спросу.",
+      "eddataConsentFailed": "Не удалось сохранить согласие на запросы к EDData: {{reason}}",
+      "searchSaved": "Поиск сохранён в «Рыночных уведомлениях». Задайте там порог цены и включите проверки."
     },
     "tab": {
       "buy": "Купить",
       "sell": "Продать",
       "tradeRoutes": "Торговые маршруты",
       "myCargo": "Мой груз"
+    },
+    "route": {
+      "buySell": "Покупка → Продажа",
+      "commodity": "Товар",
+      "buyPrice": "Покупка, Cr/т",
+      "sellPrice": "Продажа, Cr/т",
+      "supplyDemand": "Предложение / Спрос",
+      "tonnes": "Тонны",
+      "grossMargin": "Валовая прибыль",
+      "straightLine": "По прямой, св. лет",
+      "jumpLowerBound": "Прыжков (минимум)"
     }
   },
   "carrierCountdown": {
     "accessible": {
-      "carrierJumpCountdown": "Скачать скачок скачок скачок",
-      "timeRemaining": "Время остается",
-      "scheduledJumpPreparation": "Планированная подготовка к прыжкам"
+      "carrierJumpCountdown": "Обратный отсчёт до прыжка флотоносца",
+      "timeRemaining": "Осталось времени",
+      "scheduledJumpPreparation": "Подготовка к запланированному прыжку"
     },
     "text": {
-      "jump": "ДТП в",
-      "destinationUnknown": "Достоинство неизвестно"
+      "jump": "ПРЫЖОК ЧЕРЕЗ",
+      "destinationUnknown": "Пункт назначения неизвестен"
     },
     "message": {
-      "scheduledDeparture": "Планированный выезд · {{departure}}"
+      "scheduledDeparture": "Запланированное отправление · {{departure}}"
     }
   },
   "overlaySettings": {
     "accessible": {
-      "carrierOverlaySettings": "Настройки перегрузки носителя",
-      "width": "Широкая",
+      "carrierOverlaySettings": "Настройки оверлея флотоносца",
+      "width": "Ширина",
       "textSize": "Размер текста",
-      "backgroundOpacity": "Опасность фонов"
+      "backgroundOpacity": "Непрозрачность фона"
     },
     "heading": {
-      "overlaySettings": " Обычные настройки"
+      "overlaySettings": " Настройки оверлея"
     },
     "text": {
-      "lockPosition": "Закрытая позиция",
-      "clickThroughGame": "Кликните через игру",
+      "lockPosition": "Закрепить положение",
+      "clickThroughGame": "Пропускать клики в игру",
       "showServices": "Показать услуги",
-      "width": "Широкая",
+      "width": "Ширина",
       "textSize": "Размер текста",
-      "backgroundOpacity": "Опасность фонов",
-      "dragOverlayHeader": "Нажмите заголовок, чтобы переместить его.Клик-при помощи отключает его кнопки; отключите его здесь.Он остается над окнами на рабочем столе, в то время как FrameShift работает."
+      "backgroundOpacity": "Непрозрачность фона",
+      "dragOverlayHeader": "Перетащите заголовок оверлея, чтобы переместить его. Пропуск кликов отключает его кнопки; снимите блокировку здесь. Пока FrameShift работает, оверлей остаётся поверх окон рабочего стола."
     },
     "action": {
-      "unlockRecenterOverlay": " Отключение и недавнее перекрытие",
-      "topRight": "Верхняя права",
-      "bottomRight": "Нижнее право"
+      "unlockRecenterOverlay": " Разблокировать оверлей и вернуть в центр",
+      "topRight": "Справа вверху",
+      "bottomRight": "Справа внизу"
     },
     "message": {
       "px": "{{n}} px"
@@ -145,44 +167,44 @@
   },
   "fleetCarrier": {
     "heading": {
-      "fleetCarrier": "Флот перевозчика",
-      "selectCommander": "Выберите командующего",
-      "noOwnedCarrier": "Никакого собственного перевозчика не зарегистрировано",
-      "carrierNameUnknown": "Название носителя неизвестно",
-      "scheduledJump": " Планированный прыжок",
+      "fleetCarrier": "Флотоносец",
+      "selectCommander": "Выберите командира",
+      "noOwnedCarrier": "Нет данных о вашем флотоносце",
+      "carrierNameUnknown": "Название флотоносца неизвестно",
+      "scheduledJump": " Запланированный прыжок",
       "availableServices": " Доступные услуги",
-      "jumpHistory": "Jump История"
+      "jumpHistory": "История прыжков"
     },
     "text": {
-      "carrierScheduledJumps": "Ваш перевозчик, запланированные прыжки и доступные услуги",
-      "simulatedReplaySeparate": "Симулированный реплик · отделен от вашего живого носителя",
-      "selectImportedCommander": "Выберите импортированный командующий, чтобы увидеть их носителя.",
-      "openCarrierManagement": "Откройте экран управления перевозчиком в Elite, чтобы обновить его детали. посещение другого перевозчика не устанавливает собственность.",
-      "callsignUnknown": "Callsign неизвестный",
+      "carrierScheduledJumps": "Ваш флотоносец, запланированные прыжки и доступные услуги",
+      "simulatedReplaySeparate": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ · не связано с вашим реальным флотоносцем",
+      "selectImportedCommander": "Выберите импортированного командира, чтобы увидеть его флотоносец.",
+      "openCarrierManagement": "Откройте в Elite экран управления флотоносцем, чтобы обновить данные. Посещение чужого флотоносца не делает его вашим.",
+      "callsignUnknown": "Позывной неизвестен",
       "locationUnknown": "Местоположение неизвестно",
-      "originUnknown": "Источник неизвестный",
-      "destinationUnknown": "Достоинство неизвестно",
-      "freeCapacity": "Свободная способность",
-      "dockingAccess": "Докинг доступа",
-      "lastRecordedStatus": "Последний зарегистрированный статус;",
+      "originUnknown": "Пункт отправления неизвестен",
+      "destinationUnknown": "Пункт назначения неизвестен",
+      "freeCapacity": "Свободное место",
+      "dockingAccess": "Доступ к стыковке",
+      "lastRecordedStatus": "Последний записанный статус ·",
       "updateTimeUnknown": "Время обновления неизвестно",
-      "confirmed": "Подтверждены",
-      "cancelled": "Отменены",
-      "requested": "Запрошены",
-      "noRecordedJump": "Никакой исторической скачки не было.",
-      "showJumpOverlay": " Скачать Jump Overlay",
-      "separateDesktopOverlay": "Отдельный рабочий стол доступен в приложении Windows.",
-      "savedCountdownContinues": "Сохранение продолжается, когда Elite заканчивается. изменения и прибытие ждут нового обновления игры."
+      "confirmed": "Подтверждён",
+      "cancelled": "Отменён",
+      "requested": "Запрошен",
+      "noRecordedJump": "История прыжков не записана.",
+      "showJumpOverlay": " Показать оверлей прыжка",
+      "separateDesktopOverlay": "Отдельный оверлей на рабочем столе доступен в приложении для Windows.",
+      "savedCountdownContinues": "Сохранённый отсчёт продолжается и после закрытия Elite. Изменения и прибытие отобразятся после нового обновления из игры."
     },
     "accessible": {
-      "carrierViews": "Переносные взгляды",
-      "ownedCarrier": "Собственный перевозчик"
+      "carrierViews": "Разделы флотоносца",
+      "ownedCarrier": "Ваш флотоносец"
     },
     "action": {
-      "overlaySettings": " Обычные настройки"
+      "overlaySettings": " Настройки оверлея"
     },
     "label": {
-      "copyDestination": "Копирование дестинации"
+      "copyDestination": "Копировать пункт назначения"
     },
     "tab": {
       "overview": "Обзор",
@@ -192,185 +214,185 @@
   },
   "carrierOverlay": {
     "accessible": {
-      "carrierJumpOverlay": "Перевозчик скопления Overlay",
-      "unlockOverlayPosition": "Отключение overlay position",
-      "lockOverlayPosition": "Позиция Закрытия",
-      "openCarrierOverlay": "Открытые настройки переносителя",
-      "hideCarrierOverlay": "Скрытый перевозчик"
+      "carrierJumpOverlay": "Оверлей прыжка флотоносца",
+      "unlockOverlayPosition": "Разблокировать положение оверлея",
+      "lockOverlayPosition": "Закрепить положение оверлея",
+      "openCarrierOverlay": "Открыть настройки оверлея флотоносца",
+      "hideCarrierOverlay": "Скрыть оверлей флотоносца"
     },
     "text": {
-      "fleetCarrier": "Флот перевозчика",
-      "simulatedReplay": "Симулированный реплик",
-      "noOwnedCarrier": "Никакого собственного носителя не зарегистрировано для этого командующего"
+      "fleetCarrier": "Флотоносец",
+      "simulatedReplay": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ",
+      "noOwnedCarrier": "Для этого командира нет данных о его флотоносце"
     }
   },
   "marketAlertMonitor": {
     "text": {
-      "newMarketReport": "Новый рыночный отчет"
+      "newMarketReport": "Новый отчёт о рынке"
     },
     "action": {
-      "viewSavedAlerts": "Смотреть спасенные предупреждения"
+      "viewSavedAlerts": "Сохранённые оповещения"
     },
     "accessible": {
-      "dismissMarketNotice": "Дисмисс Market Notice"
+      "dismissMarketNotice": "Закрыть уведомление о рынке"
     }
   },
   "marketAlerts": {
     "heading": {
-      "marketAlerts": "Рыночные предупреждения"
+      "marketAlerts": "Оповещения о рынке"
     },
     "action": {
-      "createCommoditiesSearch": "Создание из Продукции поиск",
+      "createCommoditiesSearch": "Создать из поиска товаров",
       "checking": "Проверка…",
-      "checkNow": "Проверьте сейчас",
-      "openSearch": "Открытый поиск"
+      "checkNow": "Проверить сейчас",
+      "openSearch": "Открыть поиск"
     },
     "text": {
-      "checksRunLocally": "Проверки выполняются локально, в то время как FrameShift открыт, по максимуму один каждые 30 секунд. Каждый сигнал имеет минимум пятиминутный интервал. отчеты могут быть задержаны; матч не является гарантированной текущей ценой.",
+      "checksRunLocally": "Проверки выполняются на этом компьютере, пока открыт FrameShift, не чаще одной в 30 секунд. Для каждого оповещения интервал не меньше пяти минут. Отчёты могут запаздывать; совпадение не гарантирует актуальную цену. Всплывающие уведомления настраиваются в «Настройки → Оповещения о прибытии».",
       "name": "Название",
-      "sellAtAbove": "Продается на или выше",
-      "buyAtBelow": "Купить в или ниже",
-      "priceCrT": "Цена Cr /т",
-      "minimum": "Минимальный ",
+      "sellAtAbove": "Продажа по цене не ниже",
+      "buyAtBelow": "Покупка по цене не выше",
+      "priceCrT": "Цена, Cr/т",
+      "minimum": "Мин. ",
       "demand": "спрос",
-      "supply": "Доставка",
-      "checkInterval": "Проверьте интервал",
-      "scheduledChecks": "Планированные проверки",
-      "lastChecked": "Последнее проверенное: ",
+      "supply": "предложение",
+      "checkInterval": "Интервал проверки",
+      "scheduledChecks": "Плановые проверки",
+      "lastChecked": "Последняя проверка: ",
       "never": "Никогда",
-      "noCheckYet": "До сих пор не проверяйте",
-      "noSavedAlerts": "Не спасаются уведомления для этого Поставщика.Спасите поиск в Продукты для установки его цены и объемов условий."
+      "noCheckYet": "Ещё не проверялось",
+      "noSavedAlerts": "У этого командира нет сохранённых оповещений. Сохраните поиск в разделе «Товары», чтобы задать условия по цене и объёму."
     },
     "message": {
-      "minutes": "{{n}} минут"
+      "minutes": "{{n}} мин"
     }
   },
   "dockedMarket": {
     "heading": {
-      "dockedStationCommodities": "Докцированные станции товаров"
+      "dockedStationCommodities": "Товары станции стыковки"
     },
     "alt": {
-      "stationTypeIllustration": "Тип станции иллюстрация"
+      "stationTypeIllustration": "Иллюстрация типа станции"
     },
     "text": {
-      "faction": "ФАЦИОН",
+      "faction": "Фракция",
       "government": "Правительство",
       "services": "Услуги",
-      "shipyardOutfittingMissions": "Корабль, поставки и миссии открывают записанные в приложении данные; невидимые запасы/оферты остаются неизвестными.",
-      "commodity": "Продукты",
-      "buyCr": "Купить CR",
-      "sellCr": "Продаем CR",
-      "supply": "Доставка",
-      "demand": "Поиск",
-      "noMatchingMarket": "Откройте товары в игре, чтобы записать рынок этой станции.",
-      "noCurrentDocked": "Исторические рынки станций не отображаются как ваше текущее местоположение."
+      "shipyardOutfittingMissions": "Верфь, снаряжение и миссии показывают записанные в приложении данные; то, чего вы не видели на станции, остаётся неизвестным.",
+      "commodity": "Товар",
+      "buyCr": "Покупка, Cr",
+      "sellCr": "Продажа, Cr",
+      "supply": "Предложение",
+      "demand": "Спрос",
+      "noMatchingMarket": "Нет подходящего снимка Market.json. Откройте товарный рынок в игре, чтобы записать рынок этой станции.",
+      "noCurrentDocked": "Вы сейчас не пристыкованы к станции. Рынки ранее посещённых станций не показываются как ваше текущее местоположение."
     },
     "action": {
-      "commodities": "Продукты",
-      "shipyard": "Корабль",
-      "outfitting": "Выполнение",
-      "missionBoard": "Миссионный совет",
+      "commodities": "Товарный рынок",
+      "shipyard": "Верфь",
+      "outfitting": "Снаряжение",
+      "missionBoard": "Доска миссий",
       "findBuyers": "Найти покупателей",
-      "findCheapestSource": "Найти самый дешевый источник",
-      "searchTradeRoute": "Поиск торговых маршрутов"
+      "findCheapestSource": "Найти самого дешёвого продавца",
+      "searchTradeRoute": "Найти торговый маршрут"
     },
     "accessible": {
-      "searchStationCommodities": "Продукция станции поиска",
+      "searchStationCommodities": "Поиск товаров станции",
       "localMarketCategory": "Категория местного рынка"
     },
     "placeholder": {
-      "searchStationCommodities": "Поисковая станция товаров…"
+      "searchStationCommodities": "Поиск товаров станции…"
     },
     "option": {
-      "all": "Всем"
+      "all": "Все"
     },
     "message": {
-      "arrival": "От прибытия: {{value}} Ls",
-      "localJournal": "Местный журнал · {{value}} старый · Купить/продать используйте свой пункт зрения"
+      "arrival": "От точки прибытия: {{value}} св. с",
+      "localJournal": "Локальный журнал · {{value}} назад · Покупка/продажа — с вашей точки зрения"
     }
   },
   "miningBuyers": {
     "heading": {
-      "miningSellResources": "Минобороны продают ресурсы"
+      "miningSellResources": "Добыча → Продажа ресурсов"
     },
     "text": {
-      "cargoAmount": "Количество грузов",
-      "estimatedGrossRevenue": "Ожидаемый брутовый доход",
-      "crT": "{{value}} Cr /т · {{station}}",
-      "searchSellRetrieve": "Поиск продажи, чтобы восстановить бизнес-покупателей",
-      "revenueDemandLimited": "Доходы ограничены спросом; затраты на приобретение и изменения цены на оптовые продажи не включены.",
+      "cargoAmount": "Объём груза",
+      "estimatedGrossRevenue": "Ожидаемая валовая выручка",
+      "crT": "{{value}} Cr/т · {{station}}",
+      "searchSellRetrieve": "Нажмите «Продажа», чтобы найти покупателей из отчётов",
+      "revenueDemandLimited": "Выручка ограничена спросом; затраты на приобретение и падение цены при оптовой продаже не учтены.",
       "stationSystem": "Станция / система",
-      "priceCrT": "Цена Cr /т",
-      "demandT": "Поиск Т",
-      "distLy": "Диста LY",
+      "priceCrT": "Цена, Cr/т",
+      "demandT": "Спрос, т",
+      "distLy": "Расст., св. л.",
       "age": "Возраст",
-      "noQualifiedBuyer": "Квалифицированных покупателей не сообщают.",
-      "resource": "Ресурсы"
+      "noQualifiedBuyer": "Подходящих отчётов о покупателях не загружено.",
+      "resource": "Ресурс"
     },
     "accessible": {
-      "miningCargoAmount": "Объем груза",
-      "miningSellResource": "Минобороны продают ресурсы"
+      "miningCargoAmount": "Объём добытого груза",
+      "miningSellResource": "Продаваемый добытый ресурс"
     },
     "action": {
-      "openCommodities": "Открыто в товарах",
+      "openCommodities": "Открыть в товарах",
       "addRoute": "Добавить в маршрут"
     },
     "message": {
-      "bestNearbyBuyers": "Лучшие покупатели поблизости для {{commodity}}",
-      "qualifyingReportedStations": "{{length}} квалифицированные станции"
+      "bestNearbyBuyers": "Лучшие покупатели поблизости: {{commodity}}",
+      "qualifyingReportedStations": "Подходящих станций по отчётам: {{length}}"
     }
   },
   "tradeRouteCard": {
     "heading": {
-      "tradeRoutePlanner": "Торговый маршрутный план"
+      "tradeRoutePlanner": "Планировщик торговых маршрутов"
     },
     "text": {
       "buyHere": "Купить здесь",
-      "sellHere": "Продам здесь",
-      "searchTradeRoutes": "Поиск торговых маршрутов для выбора бизнеса ",
-      "source": "Источник",
-      "buyer": "Покупатель",
-      "grossMarginTonne": "Объем маргина / тонны",
-      "totalGrossMargin": "Общий объем маржи",
-      "straightLineLy": "Прямая линия LY",
-      "jumpLowerBound": "Скачать Нижняя связь",
-      "padSize": "Размер Pad",
-      "tPurchaseCr": "{{tonnes}} т · Покупка {{value}} Cr · Доход {{value3}} Cr . ",
-      "grossMarginExcludes": "Бюджетный марж исключает эксплуатационные затраты. низкие границы скопления не заложены или гарантированы жизнеспособными маршрутами."
+      "sellHere": "Продать здесь",
+      "searchTradeRoutes": "Найдите торговые маршруты, чтобы выбрать по отчётам ",
+      "source": "поставщика",
+      "buyer": "покупателя",
+      "grossMarginTonne": "Валовая прибыль / т",
+      "totalGrossMargin": "Общая валовая прибыль",
+      "straightLineLy": "По прямой, св. л.",
+      "jumpLowerBound": "Прыжков, не меньше",
+      "padSize": "Размер площадки",
+      "tPurchaseCr": "{{tonnes}} т · Закупка {{value}} Cr · Выручка {{value3}} Cr. ",
+      "grossMarginExcludes": "Валовая прибыль не учитывает эксплуатационные расходы. Нижняя оценка числа прыжков — это не проложенный маршрут и не гарантия, что он проходим."
     },
     "alt": {
-      "stationIllustration": "Илюстрация станции"
+      "stationIllustration": "Иллюстрация станции"
     },
     "action": {
-      "addRoutePlanner": "Добавить в маршрут-планер",
-      "viewMarketDetails": "Посмотреть подробности рынка"
+      "addRoutePlanner": "Добавить в планировщик маршрута",
+      "viewMarketDetails": "Сведения о рынке"
     },
     "message": {
-      "crT": "{{value}} Cr /т"
+      "crT": "{{value}} Cr/т"
     },
     "label": {
-      "copySystems": "Системы копирования"
+      "copySystems": "Копировать системы"
     }
   },
   "marketAssistant": {
     "heading": {
-      "aiSearchAssistant": "Поиск / Помощник"
+      "aiSearchAssistant": "Поиск / ИИ-помощник"
     },
     "accessible": {
-      "marketQuestion": "Рыночный вопрос",
-      "searchCommodityQuestion": "Вопрос о товарном"
+      "marketQuestion": "Вопрос о рынке",
+      "searchCommodityQuestion": "Вопрос для поиска товара"
     },
     "placeholder": {
-      "whereCanI": "Где я могу продать 120 т Платинина в 100 LY?"
+      "whereCanI": "Где продать 120 т платины в пределах 100 св. лет?"
     },
     "text": {
-      "searchQuestionsUse": "Вопросы поиска используют одну и ту же услугу фактического рынка. Опциональная ИИ может объяснить зашифрованные результаты при включении."
+      "searchQuestionsUse": "Вопросы поиска используют ту же службу фактических данных рынка. Если включить ИИ, он может объяснить результаты из кэша."
     },
     "action": {
-      "crT": " Cr /т",
-      "openCommodities": "Открытые товары",
-      "openRouteFinder": "Открытый маршрут",
-      "askConfiguredAi": "Спросите конфигурированный AI"
+      "crT": " Cr/т",
+      "openCommodities": "Открыть товары",
+      "openRouteFinder": "Открыть поиск маршрутов",
+      "askConfiguredAi": "Спросить настроенный ИИ"
     },
     "label": {
       "copy": "Копировать"
@@ -378,24 +400,24 @@
   },
   "cargoView": {
     "heading": {
-      "myCargo": "Мой груз "
+      "myCargo": "Мой груз · "
     },
     "text": {
-      "commodity": "Продукты",
+      "commodity": "Товар",
       "quantity": "Количество",
-      "acquisitionCost": "Стоимость приобретения",
-      "estimatedSaleRevenue": "Ожидаемый доход от продаж",
-      "grossMargin": "Большой марж",
+      "acquisitionCost": "Затраты на приобретение",
+      "estimatedSaleRevenue": "Ожидаемая выручка от продажи",
+      "grossMargin": "Валовая прибыль",
       "actions": "Действия",
-      "missionCargo": " · Миссия груза",
-      "stolen": " · Кража",
-      "noRecordedCargo": "Cargo.json является авторитетным; неизвестные запасы не реконструируются из предположений."
+      "missionCargo": " · Груз миссии",
+      "stolen": " · Краденое",
+      "noRecordedCargo": "Для текущего корабля груз не записан. Источник истины — Cargo.json; неизвестный груз не восстанавливается по догадкам."
     },
     "action": {
-      "findBestBuyers": "Найдите лучших покупателей"
+      "findBestBuyers": "Найти лучших покупателей"
     },
     "message": {
-      "capacity": "Капацитет {{value}} т · Доступно {{value2}} т · Регистрация журнала"
+      "capacity": "Вместимость {{value}} т · Свободно {{value2}} т · Груз по журналу"
     }
   },
   "marketResults": {
@@ -411,30 +433,45 @@
       "stationIllustration": "Илюстрация станции"
     },
     "title": {
-      "observedRetrieved": "{{source}} · Просмотрено {{value}} · Просмотрено {{retrievedAt}}"
+      "observedRetrieved": "{{source}} · Зафиксировано {{value}} · Получено {{retrievedAt}}"
     },
     "text": {
-      "searchingReportedMarkets": "Поиск рыночных компаний…",
-      "noMatchingReports": "Попробуйте более широкий радиус или более длительный максимальный возраст. Неизвестный возраст и несовместимые/неизвестные условия посадки исключены."
+      "searchingReportedMarkets": "Поиск рынков по отчётам…",
+      "noMatchingReports": "Подходящих отчётов нет. Увеличьте радиус или максимальный возраст данных. Записи с неизвестным возрастом и с неподходящими или неизвестными условиями посадки исключены."
     },
     "action": {
-      "previousSourcePage": "Предыдущая страница Источник",
-      "moreReports": "Больше сообщений"
+      "previousSourcePage": "Предыдущая страница источника",
+      "moreReports": "Больше отчётов",
+      "copySystem": "Копировать систему"
     },
     "message": {
-      "qualifyingRecordsProvider": "{{length}} квалифицирующие записи на странице поставщика {{value2}} . Объединенное покрытие является неполным."
+      "qualifyingRecordsProvider": "Подходящих записей на странице {{value2}} источника: {{length}}. Данные сообщества неполные.",
+      "copied": "Скопировано",
+      "clipboardUnavailable": "Буфер обмена недоступен"
+    },
+    "column": {
+      "stationSystem": "Станция / Система",
+      "commodity": "Товар",
+      "buyPrice": "Цена покупки, CR",
+      "sellPrice": "Цена продажи, CR",
+      "supply": "Предложение, т",
+      "demand": "Спрос, т",
+      "distance": "Расстояние, св. лет",
+      "pads": "Площадки",
+      "marketAge": "Возраст данных рынка",
+      "actions": "Действия"
     }
   },
   "marketUtilities": {
     "heading": {
-      "galaxyMapRecorded": "Galaxy Map · Записываемые системы"
+      "galaxyMapRecorded": "Карта галактики · Записанные системы"
     },
     "text": {
-      "recordedSystemDirectory": "Список записанных систем с координатами из журнала. Полная карта галактики и построение маршрутов доступны в игре.",
-      "noVisitedSystems": "Никаких посещенных систем не зафиксировано."
+      "recordedSystemDirectory": "Список записанных систем с координатами из журнала. Это не полная карта галактики и не прокладчик маршрутов из игры.",
+      "noVisitedSystems": "Посещённые системы не записаны."
     },
     "action": {
-      "searchMarketsHere": "Поиск рынков здесь"
+      "searchMarketsHere": "Найти рынки здесь"
     }
   },
   "tradePlanner": {
@@ -446,22 +483,22 @@
       "give": "Отдать",
       "receive": "Получить",
       "quantityWanted": "Желаемое количество",
-      "bundleRate": "Бундовые ставки",
-      "projectedStockAfter": "Проектированные запасы после торговли",
-      "givenMaterial": " Данный материал · ",
-      "target": " Цель",
-      "sourceStockUnknown": "Источник запасов неизвестный.",
-      "sourceStockSufficient": "Источников достаточно.",
-      "insufficientSourceStock": "Недостаточный источник запасов.",
-      "targetCapacityCannot": "Целевой капацитет не может быть проверен без его запасов.",
-      "targetFitsIts": "Цель соответствует его материальному потенциалу.",
-      "targetWouldExceed": "Цель превышает его материальный потенциал.",
+      "bundleRate": "Курс обмена",
+      "projectedStockAfter": "Запас после обмена",
+      "givenMaterial": " отдаваемый материал · ",
+      "target": " получаемый",
+      "sourceStockUnknown": "Запас отдаваемого материала неизвестен.",
+      "sourceStockSufficient": "Отдаваемого материала достаточно.",
+      "insufficientSourceStock": "Отдаваемого материала недостаточно.",
+      "targetCapacityCannot": "Без данных о запасе нельзя проверить вместимость для получаемого материала.",
+      "targetFitsIts": "Получаемый материал помещается в лимит хранения.",
+      "targetWouldExceed": "Получаемый материал превысит лимит хранения.",
       "planningOnlyRecorded": "Только для планирования. Запасы обновляются после сообщения игры об обмене. В одной группе: 6:1 за каждое повышение класса и 1:3 за каждое понижение. Обмен между группами добавляет коэффициент 6:1. Материалы из Odyssey и материалы Стражей не учитываются.",
-      "tradeReference": "Торговая референция"
+      "tradeReference": "Справка по обмену"
     },
     "message": {
       "given": "Отдать {{pay}} → получить {{receive}}",
-      "tradeForAt": "Торговля по меньшей мере {{wanted}}",
+      "tradeForAt": "Обменять не меньше чем на {{wanted}}",
       "exchangeAmounts": "Отдать {{given}} · Получить {{received}}"
     }
   }

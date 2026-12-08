@@ -674,7 +674,7 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
         .map_err(|e| match e {
             crate::spansh_gate::GateError::Network(_) => Message::SpanshUnreachable,
             crate::spansh_gate::GateError::Paused(delay) => Message::SpanshPaused {
-                seconds: delay.as_secs().max(1),
+                seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
             },
         })?
         .error_for_status()
@@ -1286,7 +1286,10 @@ mod tests {
         );
         assert_eq!(body["filters"]["has_large_pad"]["value"], true);
         q.module_id = "standard:fsd:5O:int_hyperdrive_size5_class5".into();
-        assert!(spansh_payload(&q).unwrap_err().contains("Pre-engineered"));
+        assert!(spansh_payload(&q)
+            .unwrap_err()
+            .message
+            .contains("Pre-engineered"));
         q.module_id = "https://attacker.test".into();
         assert!(spansh_payload(&q).is_err());
     }

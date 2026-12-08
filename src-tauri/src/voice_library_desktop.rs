@@ -1,4 +1,4 @@
-use crate::{desktop::Runtime, voice::VoiceRuntime, voice_library::*};
+use crate::{desktop::Runtime, error::AppError, voice::VoiceRuntime, voice_library::*};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::Ordering};
 use tauri::{Manager, State};
@@ -20,7 +20,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
     let settings = serde_json::from_value::<EngineSettings>(v["settings"].clone())
         .unwrap_or_default()
         .normalized();
-    let warning = safe_path(&root).err();
+    let warning = safe_path(&root).err().map(String::from);
     let manager = crate::voice_library::Manager::new(root, settings);
     manager.library().error = warning;
     Ok(manager)
@@ -150,11 +150,11 @@ pub async fn voice_library_maintain(
     let result = tauri::async_runtime::spawn_blocking(move || {
         let root = library.library().root.clone();
         let result = match action.as_str() {
-            "verify" => library.verify().map(|_| ()),
+            "verify" => library.verify().map(|_| ()).map_err(AppError::from),
             "remove" => remove(&root),
             "clear-cache" => {
                 if root.exists() {
-                    trim_cache(&root, 0)
+                    trim_cache(&root, 0).map_err(AppError::from)
                 } else {
                     Ok(())
                 }
@@ -164,7 +164,7 @@ pub async fn voice_library_maintain(
         {
             let mut l = library.library();
             l.busy = false;
-            l.error = result.as_ref().err().cloned();
+            l.error = result.as_ref().err().map(|e| e.message.clone());
             if action == "remove" && result.is_ok() {
                 l.verified = false;
             }
@@ -174,5 +174,5 @@ pub async fn voice_library_maintain(
     .await
     .map_err(|e| e.to_string())?;
     crate::voice::voice_refresh(app.state::<VoiceRuntime>())?;
-    (result).map_err(crate::error::AppError::from)
+    result
 }

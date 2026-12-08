@@ -9,6 +9,7 @@ import {
 } from './builder';
 import { record, scalar } from './source-row';
 import { applicationVersion } from './build-info';
+import { LocalizedError } from './localized-text';
 const core = [
   'PowerPlant',
   'MainEngines',
@@ -44,7 +45,7 @@ export function journalSlots(ship: string) {
 }
 export function exportSlef(build: Build) {
   if (validateBuild(build).length || build.importWarnings?.length)
-    throw new Error('Resolve incomplete imported assignments before exporting SLEF');
+    throw new LocalizedError('commander:slef.error.incompleteAssignments');
   const reverse = new Map([...journalSlots(build.ship)].map(([name, id]) => [id, name]));
   const modules = Object.entries(build.modules).map(([slot, a]) => {
     const module = moduleById.get(a.moduleId);
@@ -98,7 +99,7 @@ function plannedAmount(custom: unknown, key: 'plannedFuel' | 'plannedCargo'): nu
 }
 export function importSlef(raw: unknown): Build[] {
   if (!Array.isArray(raw) || !raw.length || raw.length > 50)
-    throw new Error('Expected 1–50 SLEF loadouts');
+    throw new LocalizedError('commander:slef.error.loadoutCount', { min: 1, max: 50 });
   // A pasted or loaded file: every field is checked before it is used.
   const items: unknown[] = raw;
   return items.map((item) => {
@@ -113,9 +114,12 @@ export function importSlef(raw: unknown): Build[] {
       typeof header.appVersion !== 'string' ||
       !Array.isArray(modules)
     )
-      throw new Error('Invalid SLEF envelope');
+      throw new LocalizedError('commander:slef.error.invalidEnvelope');
     const ship = shipCatalogKey(data.Ship);
-    if (!ship) throw new Error(`Unsupported hull: ${journalSymbol(data.Ship)}`);
+    if (!ship)
+      throw new LocalizedError('commander:slef.error.unsupportedHull', {
+        hull: journalSymbol(data.Ship),
+      });
     const build = newBuild(ship);
     build.name = (scalar(data.ShipName) || `${catalog.ships[ship].properties.name} imported`).slice(
       0,
@@ -133,10 +137,11 @@ export function importSlef(raw: unknown): Build[] {
     for (const value of moduleRows) {
       const row = record(value);
       if (!row || typeof row.Item !== 'string' || typeof row.Slot !== 'string')
-        throw new Error('SLEF modules require Slot and Item');
+        throw new LocalizedError('commander:slef.error.moduleFields');
       const item = row.Item;
       const slotName = row.Slot.toLowerCase();
-      if (seen.has(slotName)) throw new Error(`Duplicate SLEF slot: ${row.Slot}`);
+      if (seen.has(slotName))
+        throw new LocalizedError('commander:slef.error.duplicateSlot', { slot: row.Slot });
       seen.add(slotName);
       if (slotName === 'cargohatch') {
         if (row.On === false) warnings.push('Cargo hatch power setting is not modeled');
@@ -193,7 +198,7 @@ export function importSlef(raw: unknown): Build[] {
           e.Quality > 1 ||
           typeof e.ExperimentalEffect !== 'string'
         )
-          throw new Error('Invalid SLEF Engineering fields');
+          throw new LocalizedError('commander:slef.error.invalidEngineering');
         a.blueprint = e.BlueprintName;
         a.grade = e.Level;
         a.quality = e.Quality;

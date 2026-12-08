@@ -1,3 +1,4 @@
+use crate::localization::LocalizedMessage as Message;
 use crate::{
     ai,
     db::{Database, Result},
@@ -16,7 +17,6 @@ use std::{
     },
     time::Duration,
 };
-use crate::localization::LocalizedMessage as Message;
 use tauri::{Emitter, Manager, State};
 /// Minimum gap between two requests to the same outside service (provider_cache::try_start).
 const THROTTLE: Duration = Duration::from_secs(2);
@@ -471,7 +471,7 @@ fn detect_directory() -> Option<String> {
 }
 #[tauri::command]
 fn connect_journal(app: tauri::AppHandle, directory: String) -> crate::error::CommandResult<()> {
-    (connect(&app, PathBuf::from(directory))).map_err(crate::error::AppError::from)
+    connect(&app, PathBuf::from(directory))
 }
 #[tauri::command]
 fn disconnect_journal(app: tauri::AppHandle) {
@@ -925,7 +925,7 @@ async fn query_route_systems(
                 );
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or_else(|| crate::error::AppError {
+            .ok_or(crate::error::AppError {
                 code: crate::error::ErrorCode::Unavailable,
                 ..error
             }),
@@ -951,7 +951,10 @@ async fn query_galaxy(
             ));
         }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
-            return Err(crate::error::AppError::localized(crate::error::ErrorCode::ConsentRequired, Message::EdsmConsentSystemName));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::EdsmConsentSystemName,
+            ));
         }
         Ok(())
     };
@@ -1001,7 +1004,7 @@ async fn query_galaxy(
                 let warning = format!("{error} Showing stale cache; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or_else(|| crate::error::AppError {
+            .ok_or(crate::error::AppError {
                 code: crate::error::ErrorCode::Unavailable,
                 ..error
             }),
@@ -1063,7 +1066,10 @@ async fn query_markets(
             }
         }
         if providers.is_empty() {
-            return Err(crate::error::AppError::localized(crate::error::ErrorCode::ConsentRequired, Message::MarketsConsent));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::MarketsConsent,
+            ));
         }
         if !provider_cache::try_start(&db, "market_last_request", THROTTLE, Utc::now())? {
             return cached
@@ -1151,7 +1157,10 @@ async fn query_spansh(
             ));
         }
         if db.get_pref("spansh_opt_in")? != Some(json!(true)) {
-            return Err(crate::error::AppError::localized(crate::error::ErrorCode::ConsentRequired, Message::SearchConsent));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::SearchConsent,
+            ));
         }
         Ok(())
     };
@@ -1187,7 +1196,7 @@ async fn query_spansh(
                 let warning = format!("{error}. Stale cache shown; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or_else(|| crate::error::AppError {
+            .ok_or(crate::error::AppError {
                 code: crate::error::ErrorCode::Unavailable,
                 ..error
             }),
@@ -1242,7 +1251,7 @@ fn list_builds(
 }
 #[tauri::command]
 fn set_api_key(key: String) -> crate::error::CommandResult<()> {
-    (ai::save_key(&key)).map_err(crate::error::AppError::from)
+    ai::save_key(&key)
 }
 #[tauri::command]
 fn api_key_configured() -> bool {
@@ -1312,8 +1321,7 @@ async fn ask_ai(
             .collect();
         (builds, reports)
     };
-    (ai::ask(question, model, commander, builds, reports).await)
-        .map_err(crate::error::AppError::from)
+    ai::ask(question, model, commander, builds, reports).await
 }
 #[tauri::command]
 fn get_build_info(app: tauri::AppHandle) -> Value {

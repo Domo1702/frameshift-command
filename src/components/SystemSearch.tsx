@@ -145,7 +145,7 @@ function readCoverage(value: string) {
       'page' in data &&
       typeof data.page === 'number'
     )
-      return { parts: data.coverage as CoveragePart[], page: data.page };
+      return { parts: data.coverage, page: data.page };
   } catch {
     // Searches saved by an older version keep their English description.
   }

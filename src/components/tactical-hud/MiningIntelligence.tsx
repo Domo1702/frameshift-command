@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ParseKeys } from 'i18next';
 import { miningGameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { termSearchText } from '../../localization/terminology/identity';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
@@ -13,21 +14,50 @@ import {
   type Scan,
 } from '../../lib/tactical-hud/mining';
 import { Button } from '../ui/button';
+import { manualEstimateSource } from '../../lib/operations';
+import { localizedErrorText, LocalizedError } from '../../lib/localized-text';
 
 const views = ['Overview', 'Scans', 'Cargo', 'Trips', 'Profiles', 'Diagnostics'] as const;
-const methods: Record<MiningMethod, string> = {
-  laser: 'Laser',
-  core: 'Core',
-  surface: 'Surface',
-  subsurface: 'Subsurface',
-  materials: 'Materials',
-  generic: 'Generic',
-};
+const viewLabels = {
+  Overview: 'miningIntelligence.tab.overview',
+  Scans: 'miningIntelligence.tab.scans',
+  Cargo: 'miningIntelligence.tab.cargo',
+  Trips: 'miningIntelligence.tab.trips',
+  Profiles: 'miningIntelligence.tab.profiles',
+  Diagnostics: 'miningIntelligence.tab.diagnostics',
+} as const satisfies Record<(typeof views)[number], ParseKeys<'mining'>>;
+const methods = {
+  laser: 'profileEditor.method.laser',
+  core: 'profileEditor.method.core',
+  surface: 'profileEditor.method.surface',
+  subsurface: 'profileEditor.method.subsurface',
+  materials: 'profileEditor.method.materials',
+  generic: 'profileEditor.method.generic',
+} as const satisfies Record<MiningMethod, ParseKeys<'mining'>>;
+const tripStatus = {
+  active: 'miningIntelligence.trip.active',
+  paused: 'miningIntelligence.trip.paused',
+  awaitingSale: 'miningIntelligence.trip.awaitingSale',
+  interrupted: 'miningIntelligence.trip.interrupted',
+  completed: 'miningIntelligence.trip.completed',
+} as const satisfies Record<keyof typeof tripLabels, ParseKeys<'mining'>>;
 const builtIn = ['platinum', 'osmium', 'mixed', 'core', 'diamonds', 'materials', 'custom'];
-const time = (at: number | null) => (at === null ? 'Unavailable' : new Date(at).toLocaleString());
-const credits = (n: number | null) => (n === null ? 'Unavailable' : n.toLocaleString() + ' Cr');
-const duration = (ms: number) =>
-  Math.floor(ms / 60_000) + 'm ' + (Math.floor(ms / 1000) % 60) + 's';
+
+/** Times, credits and durations for the readouts, with the screen language's word for a missing value. */
+function useReadout() {
+  const { t: l10n } = useTranslation(['mining', 'common']);
+  const unavailable = l10n('common:status.unavailable');
+  return {
+    unavailable,
+    time: (at: number | null) => (at === null ? unavailable : new Date(at).toLocaleString()),
+    credits: (n: number | null) => (n === null ? unavailable : n.toLocaleString() + ' Cr'),
+    duration: (ms: number) =>
+      l10n('miningIntelligence.format.duration', {
+        minutes: Math.floor(ms / 60_000),
+        seconds: Math.floor(ms / 1000) % 60,
+      }),
+  };
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -61,26 +91,34 @@ function csvCell(value: string | number) {
 }
 
 function ScanReadout({ scan }: { scan: Scan }) {
+  const { t: l10n } = useTranslation('mining');
   const termLocale = useGameTermLocale();
+  const { time, unavailable } = useReadout();
   return (
     <Readings
       values={[
-        ['Observed', time(scan.at)],
-        ['Location', [scan.system, scan.body].filter(Boolean).join(' / ') || 'Unavailable'],
-        ['Profile', scan.profile],
-        ['Material content', scan.content ?? 'Unavailable'],
+        [l10n('miningIntelligence.reading.observed'), time(scan.at)],
         [
-          'Motherlode',
+          l10n('miningIntelligence.reading.location'),
+          [scan.system, scan.body].filter(Boolean).join(' / ') || unavailable,
+        ],
+        [l10n('miningIntelligence.reading.profile'), scan.profile],
+        [l10n('miningIntelligence.text.materialContent'), scan.content ?? unavailable],
+        [
+          l10n('miningIntelligence.reading.motherlode'),
           scan.motherlode
             ? miningGameLabel(termLocale, scan.motherlode, scan.motherlodeName ?? undefined)
-            : 'Unreported',
+            : l10n('miningIntelligence.text.unreported'),
         ],
         [
-          'Remaining at scan',
-          scan.remaining === null ? 'Unavailable' : scan.remaining.toFixed(1) + '%',
+          l10n('miningIntelligence.reading.remainingAtScan'),
+          scan.remaining === null ? unavailable : scan.remaining.toFixed(1) + '%',
         ],
-        ['Recommendation at scan', scan.advice?.label ?? 'Unavailable'],
-        ['Reason', scan.advice?.reason ?? 'Unavailable'],
+        [
+          l10n('miningIntelligence.reading.recommendationAtScan'),
+          scan.advice?.label ?? unavailable,
+        ],
+        [l10n('miningIntelligence.reading.reason'), scan.advice?.reason ?? unavailable],
         ...scan.minerals.map((mineral): [string, string] => [
           miningGameLabel(termLocale, mineral.id, mineral.name),
           mineral.percent.toFixed(1) + '%',
@@ -89,6 +127,13 @@ function ScanReadout({ scan }: { scan: Scan }) {
     />
   );
 }
+
+const ruleLabels = {
+  minimum: 'profileEditor.label.minimumPercent',
+  preferred: 'profileEditor.label.preferredPercent',
+  excellent: 'profileEditor.label.excellentPercent',
+  remaining: 'profileEditor.label.minimumRemaining',
+} as const satisfies Record<string, ParseKeys<'mining'>>;
 
 function ProfileEditor({
   profile,
@@ -110,11 +155,15 @@ function ProfileEditor({
     const id = 'custom-' + crypto.randomUUID();
     save(
       copy
-        ? { ...profile, id, name: (profile.name + ' copy').slice(0, 80) }
+        ? {
+            ...profile,
+            id,
+            name: l10n('profileEditor.text.copyName', { name: profile.name }).slice(0, 80),
+          }
         : {
             ...profile,
             id,
-            name: 'New mining profile',
+            name: l10n('profileEditor.text.newProfileName'),
             method: 'generic',
             rules: [],
             motherlodes: [],
@@ -136,7 +185,7 @@ function ProfileEditor({
         >
           {keysOf(methods).map((id) => (
             <option key={id} value={id}>
-              {methods[id]}
+              {l10n(methods[id])}
             </option>
           ))}
         </select>
@@ -171,12 +220,7 @@ function ProfileEditor({
             />
           </Field>
           {(['minimum', 'preferred', 'excellent', 'remaining'] as const).map((key) => (
-            <Field
-              key={key}
-              label={
-                key === 'remaining' ? l10n('profileEditor.label.minimumRemaining') : key + ' %'
-              }
-            >
+            <Field key={key} label={l10n(ruleLabels[key])}>
               <input
                 type="number"
                 min={0}
@@ -223,18 +267,18 @@ function ProfileEditor({
       </Button>
       {(
         [
-          ['advisoryLimpets', 'Limpet advisory stock', 0, 4096],
-          ['lowLimpets', 'Low limpet stock', 0, 4096],
-          ['cargoWarning', 'Cargo warning %', 1, 100],
-          ['inactivityMinutes', 'Maximum gap counted as mining (min)', 2, 240],
-          ['minRateSeconds', 'Minimum time before showing a rate (s)', 30, 3600],
-          ['quoteHours', 'Maximum price age (hours)', 1, 720],
-          ['scanRetention', 'Scans to retain', 20, 200],
-          ['productionMilestone', 'Production milestone (t, 0 disables)', 0, 10000],
-          ['valueMilestone', 'Estimated value milestone (Cr, 0 disables)', 0, 10000000000],
+          ['advisoryLimpets', 'profileEditor.label.advisoryLimpets', 0, 4096],
+          ['lowLimpets', 'profileEditor.label.lowLimpets', 0, 4096],
+          ['cargoWarning', 'profileEditor.label.cargoWarning', 1, 100],
+          ['inactivityMinutes', 'profileEditor.label.inactivityMinutes', 2, 240],
+          ['minRateSeconds', 'profileEditor.label.minRateSeconds', 30, 3600],
+          ['quoteHours', 'profileEditor.label.quoteHours', 1, 720],
+          ['scanRetention', 'profileEditor.label.scanRetention', 20, 200],
+          ['productionMilestone', 'profileEditor.label.productionMilestone', 0, 10000],
+          ['valueMilestone', 'profileEditor.label.valueMilestone', 0, 10000000000],
         ] as const
       ).map(([key, label, min, max]) => (
-        <Field label={label} key={key}>
+        <Field label={l10n(label)} key={key}>
           <input
             type="number"
             min={min}
@@ -247,12 +291,12 @@ function ProfileEditor({
       ))}
       {(
         [
-          ['autoStart', 'Start a trip on mining activity'],
-          ['autoCompleteSale', 'Complete after verified sales'],
-          ['notifications', 'Scan and stock notifications'],
-          ['showValue', 'Show estimated production value on HUD'],
-          ['showRate', 'Show mining rate on HUD'],
-          ['lowYieldNotices', 'Notify about optional and skipped scans'],
+          ['autoStart', 'profileEditor.option.autoStart'],
+          ['autoCompleteSale', 'profileEditor.option.autoCompleteSale'],
+          ['notifications', 'profileEditor.option.notifications'],
+          ['showValue', 'profileEditor.option.showValue'],
+          ['showRate', 'profileEditor.option.showRate'],
+          ['lowYieldNotices', 'profileEditor.option.lowYieldNotices'],
         ] as const
       ).map(([key, label]) => (
         <label className="tactical-hud-toggle" key={key}>
@@ -261,7 +305,7 @@ function ProfileEditor({
             checked={draft[key]}
             onChange={(e) => edit(key, e.target.checked)}
           />
-          <span>{label}</span>
+          <span>{l10n(label)}</span>
         </label>
       ))}
       <div className="tactical-hud-actions">
@@ -301,8 +345,10 @@ export const MiningIntelligence = memo(function MiningIntelligence({
 }: {
   openLayout: () => void;
 }) {
-  const { t: l10n } = useTranslation('mining');
+  const { t: l10n, i18n } = useTranslation(['mining', 'common']);
   const termLocale = useGameTermLocale();
+  const { time, credits, duration, unavailable } = useReadout();
+  const mineralName = (id: string) => miningGameLabel(termLocale, id, id);
   const [section, setSection] = useState<(typeof views)[number]>('Overview');
   const [data, setData] = useState<MiningDetail | null>(null);
   const [message, setMessage] = useState('');
@@ -329,7 +375,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
         const current = await miningDetail();
         if (live) setData(current);
       } catch (error) {
-        if (live) setMessage(String(error));
+        if (live) setMessage(localizedErrorText(i18n, error));
       } finally {
         pending = false;
       }
@@ -340,7 +386,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
       live = false;
       window.clearInterval(timer);
     };
-  }, [busy]);
+  }, [busy, i18n]);
 
   async function control(action: string, payload: unknown = null) {
     if (!data) return;
@@ -349,9 +395,9 @@ export const MiningIntelligence = memo(function MiningIntelligence({
     try {
       setData(await miningControl(data.scope, action, payload));
       setSaved((n) => n + 1);
-      setMessage('Saved.');
+      setMessage(l10n('miningIntelligence.message.saved'));
     } catch (error) {
-      setMessage(String(error));
+      setMessage(localizedErrorText(i18n, error));
     } finally {
       setBusy(false);
     }
@@ -360,10 +406,11 @@ export const MiningIntelligence = memo(function MiningIntelligence({
   async function importProfile(file?: File) {
     if (!file) return;
     try {
-      if (file.size > 16_384) throw Error('Choose a mining profile smaller than 16 KiB.');
+      if (file.size > 16_384)
+        throw new LocalizedError('mining:miningIntelligence.error.profileTooLarge');
       await control('importProfile', JSON.parse(await file.text()));
     } catch (error) {
-      setMessage(String(error));
+      setMessage(localizedErrorText(i18n, error));
     }
   }
 
@@ -373,7 +420,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
       setReplay(await miningReplay(scenario, step));
       setReplayStep(step);
     } catch (error) {
-      setMessage(String(error));
+      setMessage(localizedErrorText(i18n, error));
     }
   }
 
@@ -464,11 +511,16 @@ export const MiningIntelligence = memo(function MiningIntelligence({
         [
           trip.profile.name,
           time(trip.startedAt),
-          tripLabels[summary.status],
-          summary.totalRefined + ' t refined across ' + summary.scans + ' prospector scans',
-          duration(summary.trackedMs) + ' tracked mining',
-          credits(summary.saleRevenue) + ' recorded revenue',
-          credits(summary.attributedRevenue) + ' attributed to this trip',
+          l10n(tripStatus[summary.status]),
+          l10n('miningIntelligence.export.refined', {
+            tonnes: summary.totalRefined,
+            count: summary.scans,
+          }),
+          l10n('miningIntelligence.export.tracked', { duration: duration(summary.trackedMs) }),
+          l10n('miningIntelligence.export.revenue', { credits: credits(summary.saleRevenue) }),
+          l10n('miningIntelligence.export.attributed', {
+            credits: credits(summary.attributedRevenue),
+          }),
         ].join('\n'),
         'text/plain',
       );
@@ -489,7 +541,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             size="sm"
             onClick={() => setSection(view)}
           >
-            {view}
+            {l10n(viewLabels[view])}
           </Button>
         ))}
       </div>
@@ -499,20 +551,40 @@ export const MiningIntelligence = memo(function MiningIntelligence({
         <>
           <Readings
             values={[
-              ['Profile', data.profile],
-              ['Method', methods[data.method]],
-              ['Trip', summary ? tripLabels[summary.status] : 'Idle'],
-              ['Last prospector scan', time(data.scan?.at ?? null)],
-              ['Recommendation', data.advice?.label ?? 'Waiting for a scan'],
+              [l10n('miningIntelligence.reading.profile'), data.profile],
+              [l10n('miningIntelligence.reading.method'), l10n(methods[data.method])],
               [
-                'Location at scan',
-                [data.scan?.system, data.scan?.body].filter(Boolean).join(' / ') || 'Unavailable',
+                l10n('miningIntelligence.reading.trip'),
+                summary ? l10n(tripStatus[summary.status]) : l10n('miningIntelligence.text.idle'),
               ],
-              ['Cargo at report', data.used === null ? 'Unavailable' : data.used + ' t'],
-              ['Limpets at report', data.limpets ?? 'Unavailable'],
-              ['Refined on this trip', summary ? summary.totalRefined + ' t' : 'No active trip'],
-              ['Trip elapsed', summary ? duration(summary.elapsedMs) : 'Unavailable'],
-              ['Production estimate', credits(data.valuation?.production?.estimatedCr ?? null)],
+              [l10n('miningIntelligence.heading.lastProspectorScan'), time(data.scan?.at ?? null)],
+              [
+                l10n('miningIntelligence.reading.recommendation'),
+                data.advice?.label ?? l10n('miningIntelligence.text.waitingForScan'),
+              ],
+              [
+                l10n('miningIntelligence.reading.locationAtScan'),
+                [data.scan?.system, data.scan?.body].filter(Boolean).join(' / ') || unavailable,
+              ],
+              [
+                l10n('miningIntelligence.reading.cargoAtReport'),
+                data.used === null ? unavailable : data.used + ' t',
+              ],
+              [l10n('miningIntelligence.reading.limpetsAtReport'), data.limpets ?? unavailable],
+              [
+                l10n('miningIntelligence.reading.refinedThisTrip'),
+                summary
+                  ? summary.totalRefined + ' t'
+                  : l10n('miningIntelligence.text.noActiveTrip'),
+              ],
+              [
+                l10n('miningIntelligence.reading.tripElapsed'),
+                summary ? duration(summary.elapsedMs) : unavailable,
+              ],
+              [
+                l10n('miningIntelligence.reading.productionEstimate'),
+                credits(data.valuation?.production?.estimatedCr ?? null),
+              ],
             ]}
           />
           {data.advice && <p>{data.advice.reason}</p>}
@@ -648,11 +720,20 @@ export const MiningIntelligence = memo(function MiningIntelligence({
         <>
           <Readings
             values={[
-              ['Ship capacity', data.capacity === null ? 'Unavailable' : data.capacity + ' t'],
-              ['Cargo used', data.used === null ? 'Unavailable' : data.used + ' t'],
-              ['Space available', data.free === null ? 'Unavailable' : data.free + ' t'],
-              ['Limpets', data.limpets ?? 'Unavailable'],
-              ['Cargo observed', time(data.cargoAt)],
+              [
+                l10n('miningIntelligence.reading.shipCapacity'),
+                data.capacity === null ? unavailable : data.capacity + ' t',
+              ],
+              [
+                l10n('miningIntelligence.reading.cargoUsed'),
+                data.used === null ? unavailable : data.used + ' t',
+              ],
+              [
+                l10n('miningIntelligence.reading.spaceAvailable'),
+                data.free === null ? unavailable : data.free + ' t',
+              ],
+              [l10n('miningIntelligence.reading.limpets'), data.limpets ?? unavailable],
+              [l10n('miningIntelligence.reading.cargoObserved'), time(data.cargoAt)],
             ]}
           />
           {details.cargoPending && <p>{l10n('miningIntelligence.text.waitingForComplete')}</p>}
@@ -663,7 +744,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             <p key={row.id + index}>
               {row.name} · {row.count} t
               {row.mission ? l10n('miningIntelligence.text.missionCargo') : ''}
-              {row.stolen ? ' · ' + row.stolen + ' stolen' : ''}
+              {row.stolen ? l10n('miningIntelligence.text.stolen', { count: row.stolen }) : ''}
             </p>
           ))}
           <h4>{l10n('miningIntelligence.heading.estimatedPrices')}</h4>
@@ -679,20 +760,23 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                   {valuation.partial ? l10n('miningIntelligence.text.partial') : ''}
                   {valuation.missing.length > 0 && (
                     <span>
-                      {l10n('miningIntelligence.text.missing')}
-                      {valuation.missing.join(', ')}
+                      {l10n('miningIntelligence.text.missingList', {
+                        list: valuation.missing.map(mineralName).join(', '),
+                      })}
                     </span>
                   )}
                   {valuation.stale.length > 0 && (
                     <span>
-                      {l10n('miningIntelligence.text.stale')}
-                      {valuation.stale.join(', ')}
+                      {l10n('miningIntelligence.text.staleList', {
+                        list: valuation.stale.map(mineralName).join(', '),
+                      })}
                     </span>
                   )}
                   {valuation.demandLimited.length > 0 && (
                     <span>
-                      {l10n('miningIntelligence.text.limitedDemandFor')}
-                      {valuation.demandLimited.join(', ')}
+                      {l10n('miningIntelligence.text.limitedDemandList', {
+                        list: valuation.demandLimited.map(mineralName).join(', '),
+                      })}
                     </span>
                   )}
                 </p>
@@ -701,9 +785,15 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           })}
           {Object.entries(data.valuation?.quotes ?? {}).map(([id, quote]) => (
             <p key={id}>
-              {id} · {credits(quote.price)}/t · {quote.source} · {time(quote.at)}
+              {mineralName(id)} · {credits(quote.price)}/t ·{' '}
+              {quote.source === manualEstimateSource
+                ? l10n('miningEstimates.text.manualEstimate')
+                : quote.source}{' '}
+              · {time(quote.at)}
               {quote.location ? ' · ' + quote.location : ''}
-              {quote.demand === null ? '' : ' · Demand ' + quote.demand}
+              {quote.demand === null
+                ? ''
+                : l10n('miningIntelligence.text.demand', { value: quote.demand })}
             </p>
           ))}
         </>
@@ -716,59 +806,83 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               <select value={selected.trip.id} onChange={(e) => setSelectedTrip(e.target.value)}>
                 {entries.map(({ trip, summary }) => (
                   <option key={trip.id} value={trip.id}>
-                    {time(trip.startedAt)} · {tripLabels[summary.status]}
+                    {time(trip.startedAt)} · {l10n(tripStatus[summary.status])}
                   </option>
                 ))}
               </select>
             </Field>
             <Readings
               values={[
-                ['Profile', selected.trip.profile.name],
-                ['Locations', selected.trip.locations.join(', ') || 'Unavailable'],
-                ['Elapsed', duration(selected.summary.elapsedMs)],
-                ['Tracked mining', duration(selected.summary.trackedMs)],
-                ['Paused', duration(selected.summary.pausedMs)],
-                ['Scans', selected.summary.scans],
-                ['Qualifying scans', selected.summary.qualifyingScans],
-                ['Cores cracked', selected.summary.cracked],
-                ['Excellent scans', selected.summary.excellentScans],
-                ['Skipped scans', selected.summary.skippedScans],
-                ['Motherlodes', selected.summary.motherlodes],
+                [l10n('miningIntelligence.reading.profile'), selected.trip.profile.name],
                 [
-                  'Qualifying share of eligible scans',
+                  l10n('miningIntelligence.reading.locations'),
+                  selected.trip.locations.join(', ') || unavailable,
+                ],
+                [l10n('miningIntelligence.reading.elapsed'), duration(selected.summary.elapsedMs)],
+                [
+                  l10n('miningIntelligence.reading.trackedMining'),
+                  duration(selected.summary.trackedMs),
+                ],
+                [l10n('miningIntelligence.reading.paused'), duration(selected.summary.pausedMs)],
+                [l10n('miningIntelligence.reading.scans'), selected.summary.scans],
+                [
+                  l10n('miningIntelligence.reading.qualifyingScans'),
+                  selected.summary.qualifyingScans,
+                ],
+                [l10n('miningIntelligence.reading.coresCracked'), selected.summary.cracked],
+                [
+                  l10n('miningIntelligence.reading.excellentScans'),
+                  selected.summary.excellentScans,
+                ],
+                [l10n('miningIntelligence.reading.skippedScans'), selected.summary.skippedScans],
+                [l10n('miningIntelligence.reading.motherlodes'), selected.summary.motherlodes],
+                [
+                  l10n('miningIntelligence.reading.qualifyingShare'),
                   selected.summary.successRate === null
-                    ? 'Unavailable'
+                    ? unavailable
                     : selected.summary.successRate.toFixed(1) + '%',
                 ],
                 [
-                  'Tonnes per recorded limpet launch',
+                  l10n('miningIntelligence.reading.tonnesPerLimpet'),
                   selected.summary.tonnesPerLimpet === null
-                    ? 'Unavailable'
+                    ? unavailable
                     : selected.summary.tonnesPerLimpet.toFixed(2),
                 ],
-                ['Refined', selected.summary.totalRefined + ' t'],
+                [l10n('miningIntelligence.reading.refined'), selected.summary.totalRefined + ' t'],
                 [
-                  'Mining rate',
+                  l10n('miningIntelligence.reading.miningRate'),
                   selected.summary.tonnesPerHour === null
-                    ? 'More observations needed'
+                    ? l10n('miningIntelligence.text.moreObservationsNeeded')
                     : selected.summary.tonnesPerHour.toFixed(1) + ' t/h',
                 ],
-                ['Recorded sales', credits(selected.summary.saleRevenue)],
-                ['Attributed revenue', credits(selected.summary.attributedRevenue)],
-                ['Recorded limpet costs', credits(selected.summary.limpetExpenses)],
-                ['Recorded margin after limpet costs', credits(selected.summary.recordedMargin)],
                 [
-                  'Attribution',
+                  l10n('miningIntelligence.heading.recordedSales'),
+                  credits(selected.summary.saleRevenue),
+                ],
+                [
+                  l10n('miningIntelligence.reading.attributedRevenue'),
+                  credits(selected.summary.attributedRevenue),
+                ],
+                [
+                  l10n('miningIntelligence.reading.limpetCosts'),
+                  credits(selected.summary.limpetExpenses),
+                ],
+                [
+                  l10n('miningIntelligence.reading.marginAfterLimpets'),
+                  credits(selected.summary.recordedMargin),
+                ],
+                [
+                  l10n('miningIntelligence.reading.attribution'),
                   selected.summary.attributionComplete
-                    ? 'Recorded sales attributed'
-                    : 'Incomplete or uncertain',
+                    ? l10n('miningIntelligence.text.salesAttributed')
+                    : l10n('miningIntelligence.text.incompleteOrUncertain'),
                 ],
               ]}
             />
             <h4>{l10n('miningIntelligence.heading.production')}</h4>
             {Object.entries(selected.summary.refined).map(([id, n]) => (
               <p key={id}>
-                {id} · {n} t
+                {mineralName(id)} · {n} t
               </p>
             ))}
             {selected.trip.productionTimeline.length > 0 && (
@@ -777,7 +891,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                 <Readings
                   values={selected.trip.productionTimeline.map((sample) => [
                     time(sample.at),
-                    sample.total + ' t cumulative',
+                    l10n('miningIntelligence.text.cumulative', { tonnes: sample.total }),
                   ])}
                 />
               </details>
@@ -786,12 +900,12 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             {Object.entries(selected.summary.concentrations).map(([id, n]) => (
               <details key={id}>
                 <summary>
-                  {id} · {n.scans}
-                  {l10n('miningIntelligence.text.scans')}
-                  {n.average.toFixed(1)}
-                  {l10n('miningIntelligence.text.average')}
-                  {n.highest.toFixed(1)}
-                  {l10n('miningIntelligence.text.highest')}
+                  {l10n('miningIntelligence.text.concentrationSummary', {
+                    mineral: mineralName(id),
+                    count: n.scans,
+                    average: n.average.toFixed(1),
+                    highest: n.highest.toFixed(1),
+                  })}
                 </summary>
                 <Readings
                   values={n.distribution.map((count, i) => [
@@ -803,22 +917,22 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             ))}
             <h4>{l10n('miningIntelligence.heading.limpetActivity')}</h4>
             <p>
-              {selected.trip.limpetPurchases}
-              {l10n('miningIntelligence.text.bought')}
-              {selected.trip.limpetSales}
-              {l10n('miningIntelligence.text.sold')} {selected.trip.limpetSynthesisEvents}
-              {l10n('miningIntelligence.text.synthesisEvents')}
+              {l10n('miningIntelligence.text.limpetActivity', {
+                bought: selected.trip.limpetPurchases,
+                sold: selected.trip.limpetSales,
+                synthesis: selected.trip.limpetSynthesisEvents,
+              })}
             </p>
             {Object.entries(selected.summary.launches).map(([type, n]) => (
               <p key={type}>
-                {type} · {n}
-                {l10n('miningIntelligence.text.recordedLaunches')}
+                {l10n('miningIntelligence.text.recordedLaunches', { type, count: n })}
               </p>
             ))}
             <h4>{l10n('miningIntelligence.heading.recordedSales')}</h4>
             {selected.trip.sales.map((sale, i) => (
               <p key={sale.at + '-' + i}>
-                {time(sale.at)} · {sale.mineral} · {sale.count} t · {credits(sale.revenue)} ·{' '}
+                {time(sale.at)} · {mineralName(sale.mineral)} · {sale.count} t ·{' '}
+                {credits(sale.revenue)} ·{' '}
                 {sale.attributed
                   ? l10n('miningIntelligence.text.attributed')
                   : l10n('miningIntelligence.text.uncertainAttribution')}
@@ -827,8 +941,9 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             <div className="tactical-hud-actions">
               {(['json', 'csv', 'txt'] as const).map((format) => (
                 <Button key={format} variant="outline" onClick={() => exportTrip(format)}>
-                  {l10n('miningIntelligence.action.export')}
-                  {format.toUpperCase()}
+                  {l10n('miningIntelligence.action.exportFormat', {
+                    format: format.toUpperCase(),
+                  })}
                 </Button>
               ))}
             </div>
@@ -893,12 +1008,12 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           {details && (
             <Readings
               values={[
-                ['Last mining event', time(details.lastEventAt)],
-                ['Invalid scans', details.invalidScans],
-                ['Invalid cargo snapshots', details.invalidCargo],
-                ['Duplicate events ignored', details.duplicateEvents],
-                ['Stored scans', details.scans.length],
-                ['Completed trips', details.history.length],
+                [l10n('miningIntelligence.reading.lastMiningEvent'), time(details.lastEventAt)],
+                [l10n('miningIntelligence.reading.invalidScans'), details.invalidScans],
+                [l10n('miningIntelligence.reading.invalidCargo'), details.invalidCargo],
+                [l10n('miningIntelligence.reading.duplicateEvents'), details.duplicateEvents],
+                [l10n('miningIntelligence.reading.storedScans'), details.scans.length],
+                [l10n('miningIntelligence.reading.completedTrips'), details.history.length],
               ]}
             />
           )}
@@ -945,17 +1060,43 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           {replay && (
             <Readings
               values={[
-                ['Simulated event', replayStep + ' / ' + replay.eventCount],
                 [
-                  'Scan',
-                  replay.scan?.motherlodeName ?? replay.scan?.minerals[0]?.name ?? 'Waiting',
+                  l10n('miningIntelligence.reading.simulatedEvent'),
+                  replayStep + ' / ' + replay.eventCount,
                 ],
-                ['Recommendation', replay.advice?.label ?? 'Waiting'],
-                ['Ship cargo', replay.used ?? 'Unavailable'],
-                ['Trip', replay.trip ? tripLabels[replay.trip.status] : 'Idle'],
-                ['Refined', replay.trip?.totalRefined ?? 0],
-                ['Limpets', replay.limpets ?? 'Unavailable'],
-                ['Recorded revenue', credits(replay.trip?.saleRevenue ?? null)],
+                [
+                  l10n('miningIntelligence.reading.scan'),
+                  replay.scan?.motherlode
+                    ? miningGameLabel(
+                        termLocale,
+                        replay.scan.motherlode,
+                        replay.scan.motherlodeName ?? undefined,
+                      )
+                    : replay.scan?.minerals[0]
+                      ? miningGameLabel(
+                          termLocale,
+                          replay.scan.minerals[0].id,
+                          replay.scan.minerals[0].name,
+                        )
+                      : l10n('miningIntelligence.text.waiting'),
+                ],
+                [
+                  l10n('miningIntelligence.reading.recommendation'),
+                  replay.advice?.label ?? l10n('miningIntelligence.text.waiting'),
+                ],
+                [l10n('miningIntelligence.reading.shipCargo'), replay.used ?? unavailable],
+                [
+                  l10n('miningIntelligence.reading.trip'),
+                  replay.trip
+                    ? l10n(tripStatus[replay.trip.status])
+                    : l10n('miningIntelligence.text.idle'),
+                ],
+                [l10n('miningIntelligence.reading.refined'), replay.trip?.totalRefined ?? 0],
+                [l10n('miningIntelligence.reading.limpets'), replay.limpets ?? unavailable],
+                [
+                  l10n('miningIntelligence.reading.recordedRevenue'),
+                  credits(replay.trip?.saleRevenue ?? null),
+                ],
               ]}
             />
           )}

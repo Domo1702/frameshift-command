@@ -364,7 +364,10 @@ export function parseCsv(input: string): Waypoint[] {
       } else field += ch;
     } else if (ch === '"') {
       if (field || closed)
-        throw new CsvRouteError('Unexpected quote in CSV.', 'explorerRoute.message.unexpectedQuote');
+        throw new CsvRouteError(
+          'Unexpected quote in CSV.',
+          'explorerRoute.message.unexpectedQuote',
+        );
       quote = true;
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
       row.push(field.trim());
@@ -382,7 +385,10 @@ export function parseCsv(input: string): Waypoint[] {
       );
     else if (!closed) field += ch;
     if (rows.length > 20000)
-      throw new CsvRouteError('CSV contains more than 20,000 rows.', 'explorerRoute.message.tooManyRows');
+      throw new CsvRouteError(
+        'CSV contains more than 20,000 rows.',
+        'explorerRoute.message.tooManyRows',
+      );
   }
   if (quote)
     throw new CsvRouteError(

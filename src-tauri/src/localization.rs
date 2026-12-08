@@ -537,7 +537,7 @@ pub enum LocalizedMessage {
     #[serde(rename = "errors:canonn.offline")]
     CanonnOffline,
     #[serde(rename = "errors:canonn.rateLimit")]
-    CanonnRateLimit { seconds: i64 },
+    CanonnRateLimit { seconds: u32 },
     #[serde(rename = "errors:canonn.unavailable")]
     CanonnUnavailable { status: u16 },
     #[serde(rename = "errors:canonn.noBodies")]
@@ -549,7 +549,7 @@ pub enum LocalizedMessage {
     #[serde(rename = "errors:spansh.unavailable")]
     SpanshUnavailable { status: u16 },
     #[serde(rename = "errors:spansh.paused")]
-    SpanshPaused { seconds: u64 },
+    SpanshPaused { seconds: u32 },
     #[serde(rename = "errors:edsm.unreachable")]
     EdsmUnreachable,
     #[serde(rename = "errors:edsm.unavailable")]

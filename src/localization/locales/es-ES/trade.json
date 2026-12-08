@@ -9,133 +9,155 @@
       "selling_other": "{{count}} informes coincidentes para {{commodity}} en un radio de {{radius}} LY (venta)"
     },
     "heading": {
-      "commodityMarketSearch": "La búsqueda del mercado de mercancías",
-      "tradeRoutes": "Rutas Comerciales",
+      "commodityMarketSearch": "Búsqueda en el mercado de mercancías",
+      "tradeRoutes": "Rutas comerciales",
       "marketDetails": "Detalles del mercado"
     },
     "text": {
-      "findBestPrices": "Encuentra los mejores precios, los mercados de pista y planea rutas comerciales rentables en toda la galaxia.",
+      "findBestPrices": "Encuentre los mejores precios, siga los mercados y planifique rutas comerciales rentables por toda la galaxia.",
       "goodsType": "Tipo de mercancías",
-      "commodity": "De mercancías",
+      "commodity": "Mercancía",
       "referenceSystem": "Sistema de referencia",
-      "searchRadius": "Buscando radios",
-      "largePadsOnly": "Las grandes patas sólo",
-      "planetaryPorts": "Los puertos planetarios",
-      "maxMarketAge": "Max edad de mercado",
+      "searchRadius": "Radio de búsqueda",
+      "largePadsOnly": "Solo plataformas grandes",
+      "planetaryPorts": "Puertos planetarios",
+      "maxMarketAge": "Antigüedad máx. del mercado",
       "cargoAmount": "Cantidad de carga",
-      "minimumDemand": "Requisitos mínimos",
-      "buyingBudgetCr": "El presupuesto de compra Cr",
-      "minimumGrossMargin": "Mínimo margen bruto Cr",
-      "sort": "Sorte",
-      "searchReportedSources": "Buscar fuentes informadas y compradores para calcular estimaciones restringidas.",
-      "marketSourceConsent": "Fuente de mercado, consentimiento y configuraciones offline ·",
-      "simulatedQuotes": "Citaciones Simuladas",
+      "minimumDemand": "Demanda mínima",
+      "buyingBudgetCr": "Presupuesto de compra Cr",
+      "minimumGrossMargin": "Margen bruto mínimo Cr",
+      "sort": "Ordenar",
+      "searchReportedSources": "Busque vendedores y compradores notificados para calcular estimaciones con restricciones.",
+      "marketSourceConsent": "Fuente del mercado, consentimiento y ajustes sin conexión · ",
+      "simulatedQuotes": "Cotizaciones simuladas",
       "noExternalReport": "No hay informe externo",
-      "cached": " • Cachado",
+      "cached": " · En caché",
       "provider": "Proveedor",
-      "simulatedMarketData": "Datos de mercado simulados",
+      "simulatedMarketData": "DATOS DE MERCADO SIMULADOS",
       "spanshEddata": "Spansh {{value}} · EDData {{value2}}",
-      "allowEddataQueries": "Permite consultas de datos (sistemas y filtros)",
-      "cachedReports": "Los informes ocultos",
-      "retrievedReports": "Reportaciones retrasadas",
-      "retrieved": " · Retirado ",
+      "allowEddataQueries": "Permitir consultas a EDData (sistema y filtros)",
+      "cachedReports": "Informes en caché",
+      "retrievedReports": "Informes obtenidos",
+      "retrieved": " · Obtenido ",
       "observed": " · Observado ",
       "buy": "Compra ",
-      "crTSell": " Cr /t · Venta ",
-      "crTSupply": " Cr /t · suministro ",
-      "tDemand": " T · Requisitos",
-      "permits": "Permiso",
-      "required": "Necesidad",
-      "notReportedRequired": "No es especialmente necesario",
-      "accessRequiresGame": " · El acceso requiere verificación en juego."
+      "crTSell": " Cr/t · Venta ",
+      "crTSupply": " Cr/t · Oferta ",
+      "tDemand": " t · Demanda",
+      "permits": "Permisos",
+      "required": "Necesario",
+      "notReportedRequired": "No consta como necesario",
+      "accessRequiresGame": " · El acceso requiere verificación en el juego."
     },
     "accessible": {
-      "commodityType": "Tipo de mercancías",
-      "searchCommodities": "Busca de productos",
+      "commodityType": "Tipo de mercancía",
+      "searchCommodities": "Buscar mercancías",
       "referenceSystem": "Sistema de referencia",
-      "useLiveSystem": "Utilice el sistema vivo",
-      "marketSearchRadius": "Radios de búsqueda del mercado",
-      "maxMarketAge": "Max edad de mercado",
-      "marketCargoAmount": "Cuantía de carga del mercado",
-      "minimumDemand": "Requisitos mínimos",
-      "buyingBudget": "Compra presupuesto",
-      "minimumGrossMargin": "Mínimo Margen Bruto",
-      "marketProvider": "Proveedor de mercado",
+      "useLiveSystem": "Usar el sistema en directo",
+      "marketSearchRadius": "Radio de búsqueda del mercado",
+      "maxMarketAge": "Antigüedad máx. del mercado",
+      "marketCargoAmount": "Cantidad de carga para el mercado",
+      "minimumDemand": "Demanda mínima",
+      "buyingBudget": "Presupuesto de compra",
+      "minimumGrossMargin": "Margen bruto mínimo",
+      "marketProvider": "Proveedor del mercado",
       "marketDetails": "Detalles del mercado"
     },
     "option": {
-      "allCommodities": "Todos los productos",
-      "commodities": "{{kind}} productos",
-      "rare": "Raro → ",
-      "highestGrossMargin": "Margen Bruto más alto",
+      "allCommodities": "Todas las mercancías",
+      "rare": "Raras · ",
+      "highestGrossMargin": "Mayor margen bruto",
       "marginPerTonne": "Margen por tonelada",
-      "shortestStraightLine": "La distancia más corta de línea recta",
-      "fewestJumpsLower": "Los saltos más bajos (Low Bound)",
-      "freshestObservations": "Las observaciones más frescas"
+      "shortestStraightLine": "Menor distancia en línea recta",
+      "fewestJumpsLower": "Menos saltos (mínimo estimado)",
+      "freshestObservations": "Observaciones más recientes",
+      "automaticFallback": "Automático con alternativa",
+      "localJournalOnly": "Solo diario local (sin conexión)",
+      "rareCommodities": "Mercancías raras",
+      "standardCommodities": "Mercancías estándar"
     },
     "placeholder": {
-      "searchCommodities": "Busca de productos…"
+      "searchCommodities": "Buscar mercancías…"
     },
     "title": {
-      "useCurrentJournal": "Utilice el sistema actual de diario"
+      "useCurrentJournal": "Usar el sistema actual del diario"
     },
     "action": {
       "searching": "Buscando…",
-      "searchRoutes": "Rutas de búsqueda",
-      "searchMarkets": "Mercados de búsqueda",
-      "saveSearchAlert": "Salva alerta de búsqueda"
+      "searchRoutes": "Buscar rutas",
+      "searchMarkets": "Buscar mercados",
+      "saveSearchAlert": "Guardar alerta de búsqueda"
     },
     "message": {
-      "rareGoodsLimited": "{{length}} mercancías raras · asignaciones limitadas y stock pueden variar. los mismos filtros de distancia, pad y frescura se aplican; los informes faltantes no establecen disponibilidad.",
+      "rareGoodsLimited": "{{length}} mercancías raras · asignaciones limitadas; las existencias pueden variar. Se aplican los mismos filtros de distancia, plataforma y actualidad; la falta de informes no demuestra la disponibilidad.",
       "hours": "{{n}} horas",
-      "availableCargo": "Carga disponible: {{capacity}} toneladas · Pazo de barco: {{pad}}",
-      "savedRoutes": "Rutas salvadas ( {{length}} )",
-      "crRecordedEstimate": "{{commodity}} : {{system}} → {{system3}} · {{value4}} Cr (estimación registrada)"
+      "availableCargo": "Carga disponible: {{capacity}} t · Plataforma de la nave: {{pad}}",
+      "savedRoutes": "Rutas guardadas ({{length}})",
+      "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (estimación registrada)",
+      "cargoSpaceUnknown": "Se desconoce el espacio de carga disponible. Registra una instantánea completa de Loadout y Cargo de la nave antes de calcular una ruta con restricciones.",
+      "noQualifyingRoute": "Ninguna ruta cumple estas páginas de informes y restricciones. No se trata de una búsqueda exhaustiva en toda la galaxia.",
+      "routeSaved": "Ruta guardada en el planificador. Los precios siguen siendo observaciones con fecha.",
+      "buyerPadUnverified": "No se ha verificado que este comprador admita el tamaño de plataforma de aterrizaje de la nave actual ({{pad}}).",
+      "findSourceFirst": "Busca primero una fuente verificada en Rutas comerciales antes de emparejar a este comprador.",
+      "noTradeFits": "Ningún intercambio se ajusta a las restricciones conocidas de carga, presupuesto, oferta y demanda.",
+      "eddataConsentFailed": "No se pudo guardar el consentimiento de EDData: {{reason}}",
+      "searchSaved": "Búsqueda guardada en Alertas del mercado. Define allí un umbral de precio y activa las comprobaciones."
     },
     "tab": {
       "buy": "Comprar",
       "sell": "Vender",
       "tradeRoutes": "Rutas comerciales",
       "myCargo": "Mi carga"
+    },
+    "route": {
+      "buySell": "Compra → Venta",
+      "commodity": "Mercancía",
+      "buyPrice": "Compra Cr/t",
+      "sellPrice": "Venta Cr/t",
+      "supplyDemand": "Oferta / Demanda",
+      "tonnes": "Toneladas",
+      "grossMargin": "Margen bruto",
+      "straightLine": "Línea recta (AL)",
+      "jumpLowerBound": "Saltos (mínimo)"
     }
   },
   "carrierCountdown": {
     "accessible": {
-      "carrierJumpCountdown": "Cortesía de salto contado",
-      "timeRemaining": "El tiempo queda",
-      "scheduledJumpPreparation": "Preparación de saltos programados"
+      "carrierJumpCountdown": "Cuenta atrás del salto del transportador",
+      "timeRemaining": "Tiempo restante",
+      "scheduledJumpPreparation": "Preparación del salto programado"
     },
     "text": {
-      "jump": "Jump en",
+      "jump": "SALTO EN",
       "destinationUnknown": "Destino desconocido"
     },
     "message": {
-      "scheduledDeparture": "Distancia programada · {{departure}}"
+      "scheduledDeparture": "Salida programada · {{departure}}"
     }
   },
   "overlaySettings": {
     "accessible": {
-      "carrierOverlaySettings": "Instalaciones de Overlay",
-      "width": "La ampliación",
+      "carrierOverlaySettings": "Ajustes de la superposición del transportador",
+      "width": "Anchura",
       "textSize": "Tamaño de texto",
       "backgroundOpacity": "Opacidad de fondo"
     },
     "heading": {
-      "overlaySettings": " Sitio de Overlay"
+      "overlaySettings": " Ajustes de la superposición"
     },
     "text": {
-      "lockPosition": "Posición de Lock",
-      "clickThroughGame": "Clica a través del juego",
+      "lockPosition": "Bloquear posición",
+      "clickThroughGame": "Clics atraviesan hasta el juego",
       "showServices": "Mostrar servicios",
-      "width": "La ampliación",
+      "width": "Anchura",
       "textSize": "Tamaño de texto",
       "backgroundOpacity": "Opacidad de fondo",
-      "dragOverlayHeader": "Drag el encabezado de la cubierta para moverlo.Click-through deshabilita sus botones; desbloquearlo aquí.Se mantiene por encima de las ventanas de escritorio mientras FrameShift está en funcionamiento."
+      "dragOverlayHeader": "Arrastre la cabecera de la superposición para moverla. Con los clics atravesando, sus botones no funcionan; desbloquéela aquí. Permanece sobre las ventanas del escritorio mientras FrameShift esté en ejecución."
     },
     "action": {
-      "unlockRecenterOverlay": " Desbloqueo y revisión reciente",
-      "topRight": "Top Derecho",
-      "bottomRight": "Bottom Derecho"
+      "unlockRecenterOverlay": " Desbloquear y recentrar la superposición",
+      "topRight": "Arriba a la derecha",
+      "bottomRight": "Abajo a la derecha"
     },
     "message": {
       "px": "{{n}} px"
@@ -143,44 +165,44 @@
   },
   "fleetCarrier": {
     "heading": {
-      "fleetCarrier": "Flota Cargador",
+      "fleetCarrier": "Transportador de flota",
       "selectCommander": "Seleccione un comandante",
-      "noOwnedCarrier": "No se registran propietarios",
-      "carrierNameUnknown": "Nombre del conductor desconocido",
+      "noOwnedCarrier": "No hay ningún transportador propio registrado",
+      "carrierNameUnknown": "Nombre del transportador desconocido",
       "scheduledJump": " Salto programado",
       "availableServices": " Servicios disponibles",
-      "jumpHistory": "Jump Historia"
+      "jumpHistory": "Historial de saltos"
     },
     "text": {
-      "carrierScheduledJumps": "Su transportista, saltos programados y servicios disponibles",
-      "simulatedReplaySeparate": "Replaje simulado · separado de su transportista en vivo",
-      "selectImportedCommander": "Seleccione un comandante importado para ver su portador.",
-      "openCarrierManagement": "Abre la pantalla de gestión del transportista en Elite para actualizar sus detalles. Visitar otro transportista no establece propiedad.",
-      "callsignUnknown": "Callsign desconocido",
+      "carrierScheduledJumps": "Su transportador, saltos programados y servicios disponibles",
+      "simulatedReplaySeparate": "REPETICIÓN SIMULADA · separada de su transportador real",
+      "selectImportedCommander": "Seleccione un comandante importado para ver su transportador.",
+      "openCarrierManagement": "Abra la pantalla de gestión de su transportador en Elite para actualizar sus detalles. Visitar otro transportador no demuestra que sea suyo.",
+      "callsignUnknown": "Indicativo desconocido",
       "locationUnknown": "Ubicación desconocida",
       "originUnknown": "Origen desconocido",
       "destinationUnknown": "Destino desconocido",
       "freeCapacity": "Capacidad libre",
-      "dockingAccess": "Acceso de Docking",
-      "lastRecordedStatus": "Último estado registrado",
+      "dockingAccess": "Acceso de atraque",
+      "lastRecordedStatus": "Último estado registrado · ",
       "updateTimeUnknown": "Tiempo de actualización desconocido",
       "confirmed": "Confirmado",
       "cancelled": "Cancelado",
-      "requested": "Solicitud",
-      "noRecordedJump": "No hay historia de salto registrada.",
-      "showJumpOverlay": " Descargar Jump Overlay",
-      "separateDesktopOverlay": "El superlay separado de escritorio está disponible en la aplicación Windows.",
-      "savedCountdownContinues": "La cuotación salvada continúa cuando el Elite se cierra. los cambios y la llegada esperan una nueva actualización del juego."
+      "requested": "Solicitado",
+      "noRecordedJump": "No hay historial de saltos registrado.",
+      "showJumpOverlay": " Mostrar superposición de salto",
+      "separateDesktopOverlay": "La superposición de escritorio independiente está disponible en la aplicación para Windows.",
+      "savedCountdownContinues": "La cuenta atrás guardada continúa aunque Elite se cierre. Los cambios y la llegada esperan a una nueva actualización del juego."
     },
     "accessible": {
-      "carrierViews": "Vistas de los portadores",
-      "ownedCarrier": "Portuario propiedad"
+      "carrierViews": "Vistas del transportador",
+      "ownedCarrier": "Transportador propio"
     },
     "action": {
-      "overlaySettings": " Sitio de Overlay"
+      "overlaySettings": " Ajustes de la superposición"
     },
     "label": {
-      "copyDestination": "Copia del destino"
+      "copyDestination": "Copiar destino"
     },
     "tab": {
       "overview": "Resumen",
@@ -190,16 +212,16 @@
   },
   "carrierOverlay": {
     "accessible": {
-      "carrierJumpOverlay": "El salto de los cargadores",
-      "unlockOverlayPosition": "Desbloquear la posición de overlay",
-      "lockOverlayPosition": "Posición de Lock Overlay",
-      "openCarrierOverlay": "Instalaciones de transporte abierto",
-      "hideCarrierOverlay": "Descargar el portador Overlay"
+      "carrierJumpOverlay": "Superposición de salto del transportador",
+      "unlockOverlayPosition": "Desbloquear la posición de la superposición",
+      "lockOverlayPosition": "Bloquear la posición de la superposición",
+      "openCarrierOverlay": "Abrir ajustes de la superposición del transportador",
+      "hideCarrierOverlay": "Ocultar superposición del transportador"
     },
     "text": {
-      "fleetCarrier": "Flota Cargador",
-      "simulatedReplay": "Replación Simulada",
-      "noOwnedCarrier": "No hay portador titular registrado para este comandante"
+      "fleetCarrier": "Transportador de flota",
+      "simulatedReplay": "REPETICIÓN SIMULADA",
+      "noOwnedCarrier": "No hay ningún transportador propio registrado para este comandante"
     }
   },
   "marketAlertMonitor": {
@@ -207,10 +229,10 @@
       "newMarketReport": "Nuevo informe de mercado"
     },
     "action": {
-      "viewSavedAlerts": "Ver alertas salvadas"
+      "viewSavedAlerts": "Ver alertas guardadas"
     },
     "accessible": {
-      "dismissMarketNotice": "Noticias del mercado de Dismiss"
+      "dismissMarketNotice": "Descartar aviso del mercado"
     }
   },
   "marketAlerts": {
@@ -218,26 +240,26 @@
       "marketAlerts": "Alertas de mercado"
     },
     "action": {
-      "createCommoditiesSearch": "Creación de la búsqueda de productos",
-      "checking": "Cheque…",
-      "checkNow": "Véase ahora",
-      "openSearch": "Búsqueda abierta"
+      "createCommoditiesSearch": "Crear desde la búsqueda de mercancías",
+      "checking": "Comprobando…",
+      "checkNow": "Comprobar ahora",
+      "openSearch": "Abrir búsqueda"
     },
     "text": {
-      "checksRunLocally": "Los cheques se ejecutan localmente mientras que FrameShift está abierto, en un máximo cada 30 segundos. Cada alerta tiene un intervalo mínimo de cinco minutos. los informes pueden ser retrasados; un partido no es un precio actual garantizado.",
+      "checksRunLocally": "Las comprobaciones se ejecutan localmente mientras FrameShift está abierto, como máximo una cada 30 segundos. Cada alerta tiene un intervalo mínimo de cinco minutos. Los informes pueden llegar con retraso; una coincidencia no garantiza el precio actual. Los avisos emergentes siguen Ajustes → Alertas de llegada.",
       "name": "Nombre",
-      "sellAtAbove": "Venta arriba o por encima",
-      "buyAtBelow": "Comprar arriba o abajo",
-      "priceCrT": "Precio Cr /t",
-      "minimum": "Minimo ",
+      "sellAtAbove": "Vender a este precio o más",
+      "buyAtBelow": "Comprar a este precio o menos",
+      "priceCrT": "Precio Cr/t",
+      "minimum": "Mínimo ",
       "demand": "demanda",
-      "supply": "suministro",
-      "checkInterval": "Controlar el intervalo",
-      "scheduledChecks": "Los controles programados",
-      "lastChecked": "Última verificación: ",
+      "supply": "oferta",
+      "checkInterval": "Intervalo de comprobación",
+      "scheduledChecks": "Comprobaciones programadas",
+      "lastChecked": "Última comprobación: ",
       "never": "Nunca",
-      "noCheckYet": "No comprobar aún",
-      "noSavedAlerts": "No hay alertas salvadas para este Comandante. Salva una búsqueda en Productos para establecer sus condiciones de precio y volumen."
+      "noCheckYet": "Sin comprobaciones aún",
+      "noSavedAlerts": "No hay alertas guardadas para este comandante. Guarde una búsqueda desde Mercancías para fijar sus condiciones de precio y volumen."
     },
     "message": {
       "minutes": "{{n}} minutos"
@@ -245,194 +267,209 @@
   },
   "dockedMarket": {
     "heading": {
-      "dockedStationCommodities": "Docked estación de bienes"
+      "dockedStationCommodities": "Mercancías de la estación de atraque"
     },
     "alt": {
-      "stationTypeIllustration": "Tipo de Estación Ilustración"
+      "stationTypeIllustration": "Ilustración del tipo de estación"
     },
     "text": {
       "faction": "Facción",
       "government": "Gobierno",
       "services": "Servicios",
-      "shipyardOutfittingMissions": "Shipyard, outfitting y misiones abren datos registrados en la aplicación; los stock / ofertas de estaciones invisibles permanecen desconocidos.",
-      "commodity": "De mercancías",
-      "buyCr": "Comprar CR",
-      "sellCr": "Vuelve CR",
-      "supply": "Suministro",
+      "shipyardOutfittingMissions": "Astillero, equipamiento y misiones abren datos registrados en la aplicación; las existencias y ofertas de la estación no vistas siguen siendo desconocidas.",
+      "commodity": "Mercancía",
+      "buyCr": "Compra CR",
+      "sellCr": "Venta CR",
+      "supply": "Oferta",
       "demand": "Demanda",
-      "noMatchingMarket": "No se ajusta a Market.json snapshot. Open Commodities en el juego para registrar el mercado de estación.",
-      "noCurrentDocked": "Los mercados de estaciones históricas no se muestran como su ubicación actual."
+      "noMatchingMarket": "No hay ninguna instantánea de Market.json coincidente. Abra Mercancías en el juego para registrar el mercado de esta estación.",
+      "noCurrentDocked": "No está atracado en ninguna estación. Los mercados históricos de estaciones no se muestran como su ubicación actual."
     },
     "action": {
-      "commodities": "Productos",
-      "shipyard": "Barco",
-      "outfitting": "Desarrollado",
-      "missionBoard": "Consejo de Misión",
-      "findBuyers": "Encontrar compradores",
-      "findCheapestSource": "Encuentra la fuente más barata",
-      "searchTradeRoute": "Buscar Ruta Comercial"
+      "commodities": "Mercancías",
+      "shipyard": "Astillero",
+      "outfitting": "Equipamiento",
+      "missionBoard": "Tablón de misiones",
+      "findBuyers": "Buscar compradores",
+      "findCheapestSource": "Buscar el origen más barato",
+      "searchTradeRoute": "Buscar ruta comercial"
     },
     "accessible": {
-      "searchStationCommodities": "Estación de búsqueda de mercancías",
-      "localMarketCategory": "Categoría Mercado Local"
+      "searchStationCommodities": "Buscar mercancías de la estación",
+      "localMarketCategory": "Categoría del mercado local"
     },
     "placeholder": {
-      "searchStationCommodities": "Estación de búsqueda de bienes…"
+      "searchStationCommodities": "Buscar mercancías de la estación…"
     },
     "option": {
-      "all": "Todos los"
+      "all": "Todas"
     },
     "message": {
       "arrival": "Desde la llegada: {{value}} Ls",
-      "localJournal": "Periódico local · {{value}} viejo · Comprar/Vender utiliza su punto de vista"
+      "localJournal": "Diario local · hace {{value}} · Compra/Venta desde su punto de vista"
     }
   },
   "miningBuyers": {
     "heading": {
-      "miningSellResources": "La minería vende los recursos"
+      "miningSellResources": "Minería → Vender recursos"
     },
     "text": {
       "cargoAmount": "Cantidad de carga",
-      "estimatedGrossRevenue": "Los ingresos brutos estimados",
-      "crT": "{{value}} Cr /t · {{station}}",
-      "searchSellRetrieve": "Busca Venta para recuperar compradores de negocios",
-      "revenueDemandLimited": "Los ingresos son limitados a la demanda; los costes de adquisición y los cambios en el precio de la venta en gran parte no están incluidos.",
+      "estimatedGrossRevenue": "Ingresos brutos estimados",
+      "crT": "{{value}} Cr/t · {{station}}",
+      "searchSellRetrieve": "Busque en Venta para obtener los compradores notificados",
+      "revenueDemandLimited": "Los ingresos están limitados por la demanda; no se incluyen los costes de adquisición ni los cambios de precio por venta al por mayor.",
       "stationSystem": "Estación / Sistema",
-      "priceCrT": "Precio Cr /t",
-      "demandT": "Solicitud T",
-      "distLy": "Distancia (LY)",
-      "age": "Edad",
-      "noQualifiedBuyer": "No se cargan informes de compradores cualificados.",
-      "resource": "Recursos"
+      "priceCrT": "Precio Cr/t",
+      "demandT": "Demanda t",
+      "distLy": "Dist. LY",
+      "age": "Antigüedad",
+      "noQualifiedBuyer": "No se han cargado informes de compradores que cumplan los criterios.",
+      "resource": "Recurso"
     },
     "accessible": {
       "miningCargoAmount": "Cantidad de carga minera",
-      "miningSellResource": "La minería vende recursos"
+      "miningSellResource": "Recurso minero para vender"
     },
     "action": {
-      "openCommodities": "Abierto en los bienes",
+      "openCommodities": "Abrir en Mercancías",
       "addRoute": "Añadir a la ruta"
     },
     "message": {
-      "bestNearbyBuyers": "Los mejores compradores cercanos a {{commodity}}",
-      "qualifyingReportedStations": "{{length}} cualificaciones de estaciones"
+      "bestNearbyBuyers": "Mejores compradores cercanos para {{commodity}}",
+      "qualifyingReportedStations": "{{length}} estaciones notificadas que cumplen los criterios"
     }
   },
   "tradeRouteCard": {
     "heading": {
-      "tradeRoutePlanner": "Planificación de Rutas Comerciales"
+      "tradeRoutePlanner": "Planificador de rutas comerciales"
     },
     "text": {
       "buyHere": "Compra aquí",
       "sellHere": "Venta aquí",
-      "searchTradeRoutes": "Buscar rutas de comercio para elegir una empresa ",
-      "source": "Fuente",
-      "buyer": "Comprador",
-      "grossMarginTonne": "Margen Bruto / tonelada",
-      "totalGrossMargin": "Margen total",
-      "straightLineLy": "La línea derecha LY",
-      "jumpLowerBound": "Jump Bajo Línico",
-      "padSize": "Pad tamaño",
-      "tPurchaseCr": "{{tonnes}} t · Compra {{value}} Cr · Revenimiento {{value3}} Cr . ",
-      "grossMarginExcludes": "La margen bruto excluye los costes operativos. los límites más bajos de salto no se colocan ni se garantizan rutas viables."
+      "searchTradeRoutes": "Busque en Rutas comerciales para elegir, entre los notificados, un ",
+      "source": "origen",
+      "buyer": "comprador",
+      "grossMarginTonne": "Margen bruto / tonelada",
+      "totalGrossMargin": "Margen bruto total",
+      "straightLineLy": "LY en línea recta",
+      "jumpLowerBound": "Saltos (mínimo estimado)",
+      "padSize": "Tamaño de plataforma",
+      "tPurchaseCr": "{{tonnes}} t · Compra {{value}} Cr · Ingresos {{value3}} Cr. ",
+      "grossMarginExcludes": "El margen bruto excluye los costes operativos. Los mínimos de saltos estimados no son rutas trazadas ni garantizadas."
     },
     "alt": {
-      "stationIllustration": "Estación Ilustración"
+      "stationIllustration": "Ilustración de la estación"
     },
     "action": {
-      "addRoutePlanner": "Añadir a Route Planner",
+      "addRoutePlanner": "Añadir al planificador de rutas",
       "viewMarketDetails": "Ver detalles del mercado"
     },
     "message": {
-      "crT": "{{value}} Cr /t"
+      "crT": "{{value}} Cr/t"
     },
     "label": {
-      "copySystems": "Sistemas de copia"
+      "copySystems": "Copiar sistemas"
     }
   },
   "marketAssistant": {
     "heading": {
-      "aiSearchAssistant": "Encuentro / Asistente"
+      "aiSearchAssistant": "Búsqueda con IA / Asistente"
     },
     "accessible": {
-      "marketQuestion": "Pregunta de mercado",
-      "searchCommodityQuestion": "Pregunta de mercancías"
+      "marketQuestion": "Pregunta sobre el mercado",
+      "searchCommodityQuestion": "Pregunta de búsqueda de mercancías"
     },
     "placeholder": {
-      "whereCanI": "¿Dónde puedo vender 120 toneladas de Platinum en 100 LY?"
+      "whereCanI": "¿Dónde puedo vender 120 t de platino en un radio de 100 LY?"
     },
     "text": {
-      "searchQuestionsUse": "Las preguntas de búsqueda utilizan el mismo servicio de mercado real. AI opcional puede explicar los resultados cache cuando se habilita."
+      "searchQuestionsUse": "Las preguntas de búsqueda usan el mismo servicio de datos de mercado. La IA opcional puede explicar los resultados en caché si está activada."
     },
     "action": {
-      "crT": " Cr /t",
-      "openCommodities": "Productos abiertos",
-      "openRouteFinder": "Rutas abiertas encontrar",
-      "askConfiguredAi": "Pregúntate configurado AI"
+      "crT": " Cr/t",
+      "openCommodities": "Abrir Mercancías",
+      "openRouteFinder": "Abrir buscador de rutas",
+      "askConfiguredAi": "Preguntar a la IA configurada"
     },
     "label": {
-      "copy": "Copia"
+      "copy": "Copiar"
     }
   },
   "cargoView": {
     "heading": {
-      "myCargo": "Mi carga "
+      "myCargo": "Mi carga · "
     },
     "text": {
-      "commodity": "De mercancías",
-      "quantity": "Cuantidad",
-      "acquisitionCost": "Custo de adquisición",
-      "estimatedSaleRevenue": "Los ingresos de ventas estimados",
-      "grossMargin": "Gran Margen",
+      "commodity": "Mercancía",
+      "quantity": "Cantidad",
+      "acquisitionCost": "Coste de adquisición",
+      "estimatedSaleRevenue": "Ingresos de venta estimados",
+      "grossMargin": "Margen bruto",
       "actions": "Acciones",
       "missionCargo": " · Carga de misión",
-      "stolen": " · El robo",
-      "noRecordedCargo": "Cargo.json es autoritaria; los stocks desconocidos no se reconstruyen a partir de las hipótesis."
+      "stolen": " · Robada",
+      "noRecordedCargo": "No hay carga registrada para la nave activa. Cargo.json es la referencia; las existencias desconocidas no se reconstruyen a partir de suposiciones."
     },
     "action": {
-      "findBestBuyers": "Encuentra a los mejores compradores"
+      "findBestBuyers": "Buscar los mejores compradores"
     },
     "message": {
-      "capacity": "Capacidad {{value}} t · Disponible {{value2}} t · Inventario de periódicos registrados"
+      "capacity": "Capacidad {{value}} t · Disponible {{value2}} t · Inventario registrado en el diario"
     }
   },
   "marketResults": {
     "accessible": {
       "searchResults": "Resultados de búsqueda",
       "previousResults": "Resultados anteriores",
-      "nextResults": "Siguiente Resultados"
+      "nextResults": "Resultados siguientes"
     },
     "heading": {
       "searchResults": "Resultados de búsqueda"
     },
     "alt": {
-      "stationIllustration": "Estación Ilustración"
+      "stationIllustration": "Ilustración de la estación"
     },
     "title": {
-      "observedRetrieved": "{{source}} · Observado {{value}} · Recogido {{retrievedAt}}"
+      "observedRetrieved": "{{source}} · Observado {{value}} · Obtenido {{retrievedAt}}"
     },
     "text": {
-      "searchingReportedMarkets": "En busca de mercados…",
-      "noMatchingReports": "No hay informes de coincidencia.Tenta un rayo más amplio o una edad máxima más larga.Se excluyen las edades desconocidas y las condiciones de aterrizaje incompatibles / desconocidas."
+      "searchingReportedMarkets": "Buscando mercados notificados…",
+      "noMatchingReports": "No hay informes que coincidan. Pruebe con un radio mayor o una antigüedad máxima más larga. Se excluyen las antigüedades desconocidas y las condiciones de aterrizaje incompatibles o desconocidas."
     },
     "action": {
       "previousSourcePage": "Página de fuente anterior",
-      "moreReports": "Más informes"
+      "moreReports": "Más informes",
+      "copySystem": "Copiar sistema"
     },
     "message": {
-      "qualifyingRecordsProvider": "{{length}} registros cualificados en la página de proveedor {{value2}} . la cobertura comunitaria es incompleta."
+      "qualifyingRecordsProvider": "{{length}} registros que cumplen los criterios en la página {{value2}} del proveedor. La cobertura de la comunidad es incompleta.",
+      "copied": "Copiado",
+      "clipboardUnavailable": "Portapapeles no disponible"
+    },
+    "column": {
+      "stationSystem": "Estación / Sistema",
+      "commodity": "Mercancía",
+      "buyPrice": "Precio de compra CR",
+      "sellPrice": "Precio de venta CR",
+      "supply": "Oferta t",
+      "demand": "Demanda t",
+      "distance": "Distancia AL",
+      "pads": "Plataformas",
+      "marketAge": "Antigüedad del mercado",
+      "actions": "Acciones"
     }
   },
   "marketUtilities": {
     "heading": {
-      "galaxyMapRecorded": "Galaxy Map · Sistemas registrados"
+      "galaxyMapRecorded": "Mapa galáctico · Sistemas registrados"
     },
     "text": {
-      "recordedSystemDirectory": "Directorio de sistemas registrados, con las coordenadas del diario. Para usar el mapa galáctico completo o trazar rutas, utiliza el juego.",
-      "noVisitedSystems": "No se registran los sistemas visitados."
+      "recordedSystemDirectory": "Directorio de sistemas registrados con coordenadas del diario. No es un mapa galáctico completo ni un trazador de rutas del juego.",
+      "noVisitedSystems": "No hay sistemas visitados registrados."
     },
     "action": {
-      "searchMarketsHere": "Los mercados de búsqueda aquí"
+      "searchMarketsHere": "Buscar mercados aquí"
     }
   },
   "tradePlanner": {
@@ -444,22 +481,22 @@
       "give": "Entregar",
       "receive": "Recibir",
       "quantityWanted": "Cantidad deseada",
-      "bundleRate": "Tasa de Bundle",
-      "projectedStockAfter": "Proyecto de stock después del comercio",
-      "givenMaterial": " El material dado; ",
-      "target": " Objetivo",
-      "sourceStockUnknown": "Fuente de stock desconocido.",
-      "sourceStockSufficient": "El stock de fuentes es suficiente.",
-      "insufficientSourceStock": "Insuficiencia de la fuente.",
-      "targetCapacityCannot": "La capacidad de destino no puede ser verificada sin su stock.",
-      "targetFitsIts": "El objetivo se ajusta a su capacidad material.",
-      "targetWouldExceed": "El objetivo superaría su capacidad material.",
+      "bundleRate": "Tasa de intercambio",
+      "projectedStockAfter": "Existencias previstas tras el intercambio",
+      "givenMaterial": " material entregado · ",
+      "target": " objetivo",
+      "sourceStockUnknown": "Existencias de origen desconocidas.",
+      "sourceStockSufficient": "Las existencias de origen son suficientes.",
+      "insufficientSourceStock": "Existencias de origen insuficientes.",
+      "targetCapacityCannot": "No se puede comprobar la capacidad del objetivo sin sus existencias.",
+      "targetFitsIts": "El objetivo cabe en su capacidad de material.",
+      "targetWouldExceed": "El objetivo superaría su capacidad de material.",
       "planningOnlyRecorded": "Solo para planificar. El inventario registrado cambia cuando el juego notifica el intercambio. Misma familia: 6:1 por grado superior y 1:3 por grado inferior. Entre familias se aplica un factor adicional de 6:1. Quedan excluidos los materiales de Odyssey y de los Guardianes.",
-      "tradeReference": "Referencias comerciales"
+      "tradeReference": "Referencia de intercambio"
     },
     "message": {
       "given": "{{pay}} entregados → {{receive}} recibidos",
-      "tradeForAt": "Comercio por al menos {{wanted}}",
+      "tradeForAt": "Intercambiar por al menos {{wanted}}",
       "exchangeAmounts": "Entregar {{given}} · Recibir {{received}}"
     }
   }

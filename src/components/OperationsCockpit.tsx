@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ParseKeys } from 'i18next';
 import { operationsControl } from '../lib/operations-control';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
@@ -37,7 +38,10 @@ import {
   statusTelemetry,
   valuation,
   collectorEstimate,
+  manualEstimateSource,
   type CockpitPreferences,
+  type CockpitWarning,
+  type PriceReference,
   type OperationKind,
   type OperationRecord,
   type OperationSession,
@@ -51,14 +55,36 @@ import { CombatPanelLayout, CombatPanelTools } from './CombatPanelLayout';
 import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
 import { MiningEstimates } from './MiningEstimates';
+import { localizedText } from '../lib/localized-text';
+import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import './operations-cockpit.css';
 
-const observed = (stamp?: string) =>
-  stamp ? new Date(stamp).toLocaleTimeString() : 'Time unavailable';
-const credits = (n: unknown) => (numeric(n) ? `${number(Math.round(n))} Cr` : 'Value unavailable');
+/** Times and credit amounts, with the catalogue's words for a missing one. */
+function useFormat() {
+  const { t: l10n } = useTranslation('combat');
+  return {
+    observed: (stamp?: string) =>
+      stamp ? new Date(stamp).toLocaleTimeString() : l10n('format.timeUnavailable'),
+    credits: (n: unknown) =>
+      numeric(n) ? `${number(Math.round(n))} Cr` : l10n('format.valueUnavailable'),
+  };
+}
+const combatTabs = ['Live Combat', 'Targets', 'Bounties', 'History'] as const;
+const combatTabLabels = {
+  'Live Combat': 'operationsCockpit.tab.liveCombat',
+  Targets: 'operationsCockpit.tab.targets',
+  Bounties: 'operationsCockpit.tab.bounties',
+  History: 'operationsCockpit.tab.history',
+} as const satisfies Record<(typeof combatTabs)[number], ParseKeys<'combat'>>;
+const contentLabels = {
+  high: 'operationsCockpit.content.high',
+  medium: 'operationsCockpit.content.medium',
+  low: 'operationsCockpit.content.low',
+  none: 'operationsCockpit.text.notReported',
+} as const satisfies Record<string, ParseKeys<'combat'>>;
 const pct = (n: unknown) => (numeric(n) && n <= 100 ? n : null);
 const words = (s: unknown) =>
-  typeof s === 'string' ? s.replace(/^\$/, '').replaceAll('_', ' ').replace(/;$/, '') : 'Unknown';
+  typeof s === 'string' ? s.replace(/^\$/, '').replaceAll('_', ' ').replace(/;$/, '') : '';
 function Card({
   title,
   icon: Icon = Activity,
@@ -308,28 +334,30 @@ function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
     </Card>
   );
 }
-const eventName: Record<string, string> = {
-  ProspectedAsteroid: 'Prospected asteroid',
-  MiningRefined: 'Refined unit',
-  CollectCargo: 'Cargo pickup',
-  AsteroidCracked: 'Asteroid cracked',
-  ShipTargeted: 'Target scan',
-  UnderAttack: 'Under attack',
-  ShieldState: 'Shield state',
-  HullDamage: 'Hull damage',
-  Bounty: 'Bounty awarded',
-  FactionKillBond: 'Combat bond awarded',
-  CapShipBond: 'Capital ship bond',
-  RedeemVoucher: 'Voucher redeemed',
-  PVPKill: 'PvP kill recorded',
-  Died: 'Own ship loss',
-  HeatWarning: 'Heat warning',
-  HeatDamage: 'Heat damage',
-  Interdicted: 'Interdiction',
-  Interdiction: 'Interdiction',
+/** The journal events the activity list names; any other event shows its journal name. */
+const eventName: Record<string, ParseKeys<'combat'>> = {
+  ProspectedAsteroid: 'activityList.event.prospectedAsteroid',
+  MiningRefined: 'activityList.event.miningRefined',
+  CollectCargo: 'activityList.event.collectCargo',
+  AsteroidCracked: 'activityList.event.asteroidCracked',
+  ShipTargeted: 'activityList.event.shipTargeted',
+  UnderAttack: 'activityList.event.underAttack',
+  ShieldState: 'activityList.event.shieldState',
+  HullDamage: 'activityList.event.hullDamage',
+  Bounty: 'activityList.event.bounty',
+  FactionKillBond: 'activityList.event.factionKillBond',
+  CapShipBond: 'activityList.event.capShipBond',
+  RedeemVoucher: 'activityList.event.redeemVoucher',
+  PVPKill: 'activityList.event.pvpKill',
+  Died: 'activityList.event.died',
+  HeatWarning: 'activityList.event.heatWarning',
+  HeatDamage: 'activityList.event.heatDamage',
+  Interdicted: 'activityList.event.interdiction',
+  Interdiction: 'activityList.event.interdiction',
 };
 function ActivityList({ rows }: { rows: OperationRecord[] }) {
   const { t: l10n } = useTranslation('combat');
+  const { observed, credits } = useFormat();
   return (
     <div className="ops-event-list ops-scroll">
       {rows.length ? (
@@ -337,7 +365,7 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
           <div key={r.id}>
             <Activity size={14} />
             <div>
-              <b>{eventName[r.event] ?? r.event}</b>
+              <b>{r.event in eventName ? l10n(eventName[r.event]) : r.event}</b>
               <small>
                 {r.data.Type
                   ? commodityName(r.data.Type, r.data.Type_Localised)
@@ -387,21 +415,21 @@ function Preferences({
       <legend>{l10n('preferences.text.cockpitPreferences')}</legend>
       {(
         [
-          ['auto_start', 'Auto-start sessions'],
-          ['notifications', 'Live notifications'],
-          ['speech', 'Eligible voice announcements'],
-          ['compact', 'Compact density'],
-          ['animations', 'Subtle animations'],
-          ['estimates', 'Show value estimates'],
+          ['auto_start', 'preferences.option.autoStart'],
+          ['notifications', 'preferences.option.notifications'],
+          ['speech', 'preferences.option.speech'],
+          ['compact', 'preferences.option.compact'],
+          ['animations', 'preferences.option.animations'],
+          ['estimates', 'preferences.option.estimates'],
         ] as const
-      ).map(([key, label]) => (
+      ).map(([key, labelKey]) => (
         <label key={key}>
           <input
             type="checkbox"
             checked={prefs[key]}
             onChange={(e) => save({ ...prefs, [key]: e.target.checked })}
           />
-          {label}
+          {l10n(labelKey)}
         </label>
       ))}
       <label>
@@ -487,8 +515,41 @@ function SessionSummary({
   children?: ReactNode;
 }) {
   const { t: l10n } = useTranslation('combat');
+  const { credits } = useFormat();
+  const termLocale = useGameTermLocale();
   const counts = session.counts,
     estimate = valuation(c, session, now);
+  const quoteSource = (source?: string) =>
+    source === manualEstimateSource ? l10n('sessionSummary.reference.manualEstimate') : source;
+  const reference = (r: PriceReference) => {
+    const values = {
+      source:
+        r.kind === 'quote'
+          ? quoteSource(r.source)
+          : (r.source ?? l10n('sessionSummary.reference.recordedMarket')),
+      date: new Date(r.at).toLocaleDateString(),
+    };
+    return r.kind === 'quote'
+      ? l10n(
+          r.historical
+            ? 'sessionSummary.reference.quoteHistorical'
+            : 'sessionSummary.reference.quote',
+          values,
+        )
+      : r.kind === 'sell'
+        ? l10n(
+            r.historical
+              ? 'sessionSummary.reference.sellHistorical'
+              : 'sessionSummary.reference.sell',
+            values,
+          )
+        : l10n(
+            r.historical
+              ? 'sessionSummary.reference.averageHistorical'
+              : 'sessionSummary.reference.average',
+            values,
+          );
+  };
   return (
     <Card
       title={
@@ -523,21 +584,33 @@ function SessionSummary({
             <Metric
               label={l10n('sessionSummary.label.cargoPickups')}
               value={counts.pickups ?? 0}
-              detail={counts.unknown_pickup_quantity ? 'Some quantities unreported' : undefined}
+              detail={
+                counts.unknown_pickup_quantity
+                  ? l10n('sessionSummary.text.someQuantitiesUnreported')
+                  : undefined
+              }
             />
             <Metric
               label={l10n('sessionSummary.label.estimatedRefinedValue')}
-              value={prefs.estimates ? credits(estimate.refined) : 'Estimates off'}
-              detail={estimate.refinedPartial ? 'Partial · some prices missing' : undefined}
+              value={
+                prefs.estimates
+                  ? credits(estimate.refined)
+                  : l10n('sessionSummary.text.estimatesOff')
+              }
+              detail={
+                estimate.refinedPartial
+                  ? l10n('sessionSummary.text.partialPricesMissing')
+                  : undefined
+              }
             />
             <Metric
               label={l10n('sessionSummary.label.estimatedRefinedValueH')}
               value={
                 prefs.estimates
                   ? estimate.perHour == null && estimate.refined != null
-                    ? 'First minute…'
+                    ? l10n('sessionSummary.text.firstMinute')
                     : credits(estimate.perHour)
-                  : 'Estimates off'
+                  : l10n('sessionSummary.text.estimatesOff')
               }
             />
           </>
@@ -576,11 +649,17 @@ function SessionSummary({
       )}
       {prefs.estimates && kind === 'mining' && (
         <small className="ops-muted">
-          {estimate.source
-            ? l10n('sessionSummary.text.estimateNotEarned', {
-                source: estimate.source,
-                value: estimate.partial ? ` · Missing: ${estimate.missing.join(', ')}` : '',
-              })
+          {estimate.sources.length
+            ? estimate.partial
+              ? l10n('sessionSummary.text.estimateFromPartial', {
+                  source: estimate.sources.map(reference).join('; '),
+                  missing: estimate.missing
+                    .map((name) => miningGameLabel(termLocale, name, name))
+                    .join(', '),
+                })
+              : l10n('sessionSummary.text.estimateFrom', {
+                  source: estimate.sources.map(reference).join('; '),
+                })
             : l10n('sessionSummary.text.noMatchingRecorded')}
         </small>
       )}
@@ -640,12 +719,18 @@ export function OperationsCockpit({
   demo: boolean;
   kind: OperationKind;
 }) {
-  const { t: l10n } = useTranslation(['combat', 'common']);
+  const { t: l10n, i18n } = useTranslation(['combat', 'common']);
+  const { observed, credits } = useFormat();
+  const warningDetail = (w: CockpitWarning) =>
+    localizedText(i18n, {
+      key: w.detailKey,
+      values: w.at ? { time: new Date(w.at).toLocaleTimeString() } : {},
+    });
   const watching = useApp(
       (s) => s.snapshot?.connection.status === 'Watching' && s.snapshot.state.active === c?.id,
     ),
     [now, setNow] = useState(Date.now),
-    [tab, setTab] = useState('Live Combat'),
+    [tab, setTab] = useState<(typeof combatTabs)[number]>('Live Combat'),
     [settings, setSettings] = useState(false),
     [error, setError] = useState('');
   useEffect(() => {
@@ -738,7 +823,7 @@ export function OperationsCockpit({
         </div>
         <span className={`ops-connection ${telemetry.available ? 'ops-live' : 'ops-muted'}`}>
           <Radio size={14} />
-          {telemetry.label}
+          {localizedText(i18n, { key: telemetry.labelKey })}
         </span>
       </header>
       {demo && (
@@ -746,9 +831,9 @@ export function OperationsCockpit({
       )}
       {kind === 'combat' && (
         <nav className="ops-tabs" aria-label={l10n('operationsCockpit.accessible.combatViews')}>
-          {['Live Combat', 'Targets', 'Bounties', 'History'].map((name) => (
+          {combatTabs.map((name) => (
             <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-              {name}
+              {l10n(combatTabLabels[name])}
             </button>
           ))}
         </nav>
@@ -786,13 +871,13 @@ export function OperationsCockpit({
                   <div className="ops-metrics">
                     <Metric
                       label={l10n('operationsCockpit.label.contentClassification')}
-                      value={contentClass(report)}
+                      value={l10n(contentLabels[contentClass(report) ?? 'none'])}
                     />
                     <Metric
                       label={l10n('operationsCockpit.label.remainingSnapshot')}
                       value={
                         pct(report.Remaining) === null
-                          ? 'Not reported'
+                          ? l10n('operationsCockpit.text.notReported')
                           : `${number(report.Remaining)}%`
                       }
                     />
@@ -804,7 +889,7 @@ export function OperationsCockpit({
                               report.MotherlodeMaterial,
                               report.MotherlodeMaterial_Localised,
                             )
-                          : 'Core not reported'
+                          : l10n('operationsCockpit.text.coreNotReported')
                       }
                     />
                   </div>
@@ -828,11 +913,11 @@ export function OperationsCockpit({
                 </span>
                 <span>
                   {l10n('operationsCockpit.text.bodyRing')}
-                  <b>{miningLocation(c).body}</b>
+                  <b>{miningLocation(c).body ?? l10n('operationsCockpit.text.notReported')}</b>
                 </span>
                 <span>
                   {l10n('operationsCockpit.text.reserveLevel')}
-                  <b>{miningLocation(c).reserve}</b>
+                  <b>{miningLocation(c).reserve ?? l10n('common:status.unknown')}</b>
                 </span>
               </div>
             </Card>
@@ -856,20 +941,24 @@ export function OperationsCockpit({
                 <div className="ops-metrics">
                   <Metric
                     label={l10n('operationsCockpit.label.recordedCargo')}
-                    value={limpet ?? 'Unavailable'}
+                    value={limpet ?? l10n('common:status.unavailable')}
                   />
                   <Metric
                     label={l10n('operationsCockpit.label.estimatedActiveCollectors')}
                     value={
                       collectors.count == null
-                        ? 'Unknown'
+                        ? l10n('common:status.unknown')
                         : `~${collectors.count} / ${collectors.capacity}`
                     }
                     detail={
                       collectors.nextExpiry != null
-                        ? `Next expiry ~${Math.floor(collectors.nextExpiry / 60)}:${String(collectors.nextExpiry % 60).padStart(2, '0')}`
+                        ? l10n('operationsCockpit.text.nextExpiry', {
+                            time: `${Math.floor(collectors.nextExpiry / 60)}:${String(collectors.nextExpiry % 60).padStart(2, '0')}`,
+                          })
                         : collectors.capacity != null
-                          ? `Configured capacity: ${collectors.capacity}`
+                          ? l10n('operationsCockpit.text.configuredCapacity', {
+                              capacity: collectors.capacity,
+                            })
                           : undefined
                     }
                   />
@@ -884,8 +973,8 @@ export function OperationsCockpit({
           {warning && (
             <div className={`ops-warning ${warning.critical ? 'critical' : ''}`} role="status">
               <TriangleAlert />
-              <strong>{warning.title}</strong>
-              <span>{warning.detail}</span>
+              <strong>{localizedText(i18n, { key: warning.titleKey })}</strong>
+              <span>{warningDetail(warning)}</span>
             </div>
           )}
           <div className="ops-bottom">
@@ -947,7 +1036,7 @@ export function OperationsCockpit({
             prefs={prefs}
             save={async (p) => {
               if (!(await action('settings', p)))
-                throw Error('Could not save mining price estimates.');
+                throw Error(l10n('operationsCockpit.text.estimatesSaveFailed'));
             }}
           />
           {show('loadout') && <Loadout c={c} mining />}
@@ -961,7 +1050,7 @@ export function OperationsCockpit({
             panels={[
               {
                 id: 'target' as const,
-                title: 'Current Scanned Target',
+                title: l10n('operationsCockpit.title.currentScannedTarget'),
                 content: (
                   <Card
                     title={l10n('operationsCockpit.title.currentScannedTarget')}
@@ -1042,12 +1131,12 @@ export function OperationsCockpit({
               {
                 id: 'ship' as const,
                 pinned: true,
-                title: 'My Ship — Combat Status',
+                title: l10n('ownShip.title.myShipCombat'),
                 content: <OwnShip c={c} telemetry={telemetry} ops={ops} combat />,
               },
               {
                 id: 'session' as const,
-                title: 'Combat Session',
+                title: l10n('sessionSummary.title.combatSession'),
                 content: (
                   <SessionSummary
                     kind={kind}
@@ -1062,7 +1151,7 @@ export function OperationsCockpit({
               },
               {
                 id: 'activity' as const,
-                title: 'Recent Combat Events',
+                title: l10n('operationsCockpit.title.recentCombatEvents'),
                 content: (
                   <Card title={l10n('operationsCockpit.title.recentCombatEvents')}>
                     <ActivityList rows={rows} />
@@ -1071,7 +1160,7 @@ export function OperationsCockpit({
               },
               {
                 id: 'history' as const,
-                title: 'Recent Scans · Not Live Contacts',
+                title: l10n('operationsCockpit.title.recentScansNot'),
                 content: (
                   <Card title={l10n('operationsCockpit.title.recentScansNot')} icon={Ship}>
                     <TargetList targets={ops.targets} />
@@ -1080,7 +1169,7 @@ export function OperationsCockpit({
               },
               {
                 id: 'loadout' as const,
-                title: 'Weapon & Utility Loadout',
+                title: l10n('loadout.title.weaponUtilityLoadout'),
                 content: <Loadout c={c} />,
               },
             ].filter((panel) => show(panel.id))}
@@ -1088,8 +1177,8 @@ export function OperationsCockpit({
               warning ? (
                 <div className={`ops-warning ${warning.critical ? 'critical' : ''}`} role="status">
                   <TriangleAlert />
-                  <strong>{warning.title}</strong>
-                  <span>{warning.detail}</span>
+                  <strong>{localizedText(i18n, { key: warning.titleKey })}</strong>
+                  <span>{warningDetail(warning)}</span>
                 </div>
               ) : undefined
             }
@@ -1180,6 +1269,7 @@ export function OperationsCockpit({
 }
 function TargetList({ targets }: { targets: OperationFields[] }) {
   const { t: l10n } = useTranslation('combat');
+  const { observed, credits } = useFormat();
   return (
     <div className="ops-target-list ops-scroll">
       {targets.length ? (
@@ -1217,7 +1307,7 @@ export function MiningWorkspace({
 }) {
   const { t: l10n } = useTranslation('combat');
   const scope = `${demo ? 'replay' : 'live'}:${c?.id ?? 'none'}`;
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'' | 'load' | 'save'>('');
   const [view, setView] = useState<'Locations' | 'Live Mining'>(() =>
     c?.operations?.prospector ? 'Live Mining' : 'Locations',
   );
@@ -1229,7 +1319,7 @@ export function MiningWorkspace({
         if (!dead && stored) setView(stored);
       })
       .catch(() => {
-        if (!dead) setError('Mining view preference could not be loaded.');
+        if (!dead) setError('load');
       });
     return () => {
       dead = true;
@@ -1246,7 +1336,7 @@ export function MiningWorkspace({
           onClick={() => {
             setView('Live Mining');
             void savePreference(`operations_mining_view:${scope}`, 'Live Mining').catch(() =>
-              setError('Mining view preference could not be saved.'),
+              setError('save'),
             );
           }}
         >
@@ -1257,14 +1347,20 @@ export function MiningWorkspace({
           onClick={() => {
             setView('Locations');
             void savePreference(`operations_mining_view:${scope}`, 'Locations').catch(() =>
-              setError('Mining view preference could not be saved.'),
+              setError('save'),
             );
           }}
         >
           {l10n('miningWorkspace.action.locationsSearches')}
         </button>
       </nav>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error === 'load'
+            ? l10n('miningWorkspace.message.viewLoadFailed')
+            : l10n('miningWorkspace.message.viewSaveFailed')}
+        </p>
+      )}
       {view === 'Live Mining' ? (
         <OperationsCockpit c={c} demo={demo} kind="mining" />
       ) : (

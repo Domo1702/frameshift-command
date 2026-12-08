@@ -693,7 +693,7 @@ pub fn voice_test(
     runtime: State<VoiceRuntime>,
     category: String,
 ) -> crate::error::CommandResult<()> {
-    (preview(&runtime, category, None, None)).map_err(crate::error::AppError::from)
+    preview(&runtime, category, None, None)
 }
 #[tauri::command]
 pub fn voice_sample(
@@ -725,8 +725,7 @@ pub fn voice_sample(
     } else {
         text.into()
     };
-    (preview(&runtime, "other".into(), Some(voice), Some(text)))
-        .map_err(crate::error::AppError::from)
+    preview(&runtime, "other".into(), Some(voice), Some(text))
 }
 fn preview(
     runtime: &VoiceRuntime,

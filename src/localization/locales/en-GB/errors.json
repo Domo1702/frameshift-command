@@ -48,7 +48,7 @@
     "noCache": "No cached Canonn data; journal evidence remains available",
     "throttled": "Canonn refresh throttled; retry shortly",
     "offline": "Canonn lookup timed out or is offline; journal data remains available",
-    "rateLimit": "Canonn rate limit; retry after {{seconds}} seconds",
+    "rateLimit": "Canonn rate limit; retry in {{seconds}} s",
     "unavailable": "Canonn unavailable (HTTP {{status}})",
     "noBodies": "Canonn has no body catalogue for this system"
   },

@@ -96,7 +96,8 @@ export function ExplorerOperations({
   const update = (patch: Partial<ExplorerSession>) => {
     useExplorerWorkspace.getState().update(scope, patch);
     void saveExplorerWorkspace(scope).catch((e) => {
-      if (scopeRef.current === scope) setError(l10n('explorerOperations.message.saveFailed', { error: String(e) }));
+      if (scopeRef.current === scope)
+        setError(l10n('explorerOperations.message.saveFailed', { error: String(e) }));
     });
   };
   // Reads the current language when a load fails, without reloading when only that changes.

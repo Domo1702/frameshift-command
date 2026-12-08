@@ -24,82 +24,82 @@
   },
   "progress": {
     "text": {
-      "installingUpdateApp": "После установки обновления, приложение будет закрыто и снова открыто.",
-      "downloadingUpdate": "Скачать обновление... {{value}}"
+      "installingUpdateApp": "Установка обновления… Приложение закроется и откроется снова.",
+      "downloadingUpdate": "Загрузка обновления… {{value}}"
     },
     "accessible": {
-      "updateDownloadProgress": "Актуализация Download Progress"
+      "updateDownloadProgress": "Ход загрузки обновления"
     }
   },
   "updateBanner": {
     "accessible": {
-      "appUpdate": "Актуализация App",
-      "remindMeLater": "Помните мне позже"
+      "appUpdate": "Обновление приложения",
+      "remindMeLater": "Напомнить позже"
     },
     "text": {
       "settingsJournalData": "Ваши настройки и данные журнала сохраняются.",
-      "whatSNew": "Что новое"
+      "whatSNew": "Что нового"
     },
     "action": {
-      "retryUpdate": "Обновление Retry",
-      "updateNow": "Актуализация сейчас"
+      "retryUpdate": "Повторить обновление",
+      "updateNow": "Обновить сейчас"
     },
     "message": {
-      "updateAvailableV": "Обновление доступно — v {{version}}",
-      "updateCouldNot": "Обновление не могло быть завершено: {{error}}"
+      "updateAvailableV": "Доступно обновление — v{{version}}",
+      "updateCouldNot": "Не удалось завершить обновление: {{error}}"
     }
   },
   "updateSettings": {
     "title": {
-      "applicationUpdates": "Актуализация приложения"
+      "applicationUpdates": "Обновления приложения"
     },
     "text": {
-      "privateTestBuild": "Это частное тестирование строения использует отдельное хранение приложений. Инсталлировать поздние прогнозы отдельно.",
-      "checksStartupEvery": "Проверка на стартапе и каждые шесть часов.Настройка начинается, когда вы выбираете обновление сейчас.",
-      "automaticallyCheckFor": "Автоматически проверяйте обновления",
-      "privatePreviewAutomatic": "Частный просмотр: автоматические обновления и установка обновлений отключены.",
+      "privateTestBuild": "Эта закрытая тестовая сборка хранит данные отдельно. Более поздние предварительные версии устанавливайте отдельно.",
+      "checksStartupEvery": "Проверка при запуске и каждые шесть часов. Установка начинается, когда вы нажимаете «Обновить сейчас».",
+      "automaticallyCheckFor": "Автоматически проверять обновления",
+      "privatePreviewAutomatic": "Закрытая предварительная версия: автоматическое обновление и установка обновлений отключены.",
       "updatesAvailableInstalled": "Обновления доступны в установленном приложении Windows.",
-      "reUpDate": "Вы на сегодняшний день.",
-      "versionAvailable": "Версия {{version}} доступна.",
-      "noUpdateCheck": "До сих пор не завершена проверка обновления."
+      "reUpDate": "У вас последняя версия.",
+      "versionAvailable": "Доступна версия {{version}}.",
+      "noUpdateCheck": "Проверка обновлений ещё не выполнялась."
     },
     "action": {
       "checking": "Проверка…",
-      "checkForUpdates": "Проверьте обновления"
+      "checkForUpdates": "Проверить обновления"
     },
     "message": {
-      "updateNowV": "Обновление сейчас — v {{version}}",
-      "lastChecked": "Последнее проверенное: {{value}}",
-      "couldNotCheck": "Вы не можете проверить или установить обновление. {{error}} Вы можете отступить при подключении."
+      "updateNowV": "Обновить сейчас — v{{version}}",
+      "lastChecked": "Последняя проверка: {{value}}",
+      "couldNotCheck": "Не удалось проверить или установить обновление. {{error}} Повторите попытку при наличии подключения."
     }
   },
   "eliteIntelSettings": {
     "text": {
-      "letEliteIntel": "Пусть Elite Intel открывает FrameShift страницы, в том числе Тактические HUD настройки, через локальную связь.",
-      "enableEliteIntel": "Подключение Elite Intel",
-      "reconnectAutomaticallyWhile": "Автоматически воссоединяется при включении",
-      "pageCommandsKeep": "Команды страницы сохраняют ваш выбранный Commander и режим живого / воспроизведения.",
-      "lastPageOpened": "Последняя страница открыта: ",
-      "advancedConnectionSettings": "Повышенные настройки соединения",
-      "integrationProtocolProtocol": " · Протокол интеграции 1.Настоящий протокол не сообщает о версии Elite Intel.",
-      "eliteIntelSocket": "Elite Intel адрес сокета",
-      "requiresEliteIntel": "Требуется расширение сетчатки страницы Elite Intel. только существующий монитор чаттера не может признать это соединение."
+      "letEliteIntel": "Разрешить Elite Intel открывать страницы FrameShift, в том числе настройки тактического HUD, через локальное подключение.",
+      "enableEliteIntel": "Включить подключение к Elite Intel",
+      "reconnectAutomaticallyWhile": "Автоматически переподключаться, пока включено",
+      "pageCommandsKeep": "Команды страниц сохраняют выбранного командира и режим (реальный или воспроизведение).",
+      "lastPageOpened": "Последняя открытая страница: ",
+      "advancedConnectionSettings": "Дополнительные настройки подключения",
+      "integrationProtocolProtocol": " · Протокол интеграции 1. Этот протокол не сообщает версию Elite Intel.",
+      "eliteIntelSocket": "Адрес сокета Elite Intel",
+      "requiresEliteIntel": "Требуется расширение сокета управления страницами в Elite Intel. Одного монитора переговоров недостаточно, чтобы подтвердить это подключение."
     },
     "action": {
-      "connect": " Свяжитесь",
-      "disconnect": "Отключение",
-      "applyAddress": "Применение адреса",
-      "useDefault": " Использование дефолта"
+      "connect": " Подключить",
+      "disconnect": "Отключить",
+      "applyAddress": "Применить адрес",
+      "useDefault": " По умолчанию"
     },
     "accessible": {
-      "eliteIntelSocket": "Elite Intel адрес сокета"
+      "eliteIntelSocket": "Адрес сокета Elite Intel"
     },
     "message": {
-      "eliteIntelMust": "Elite Intel должен работать на этом компьютере. по умолчанию адрес {{eliteIntelDefaultAddress}} .",
-      "availablePages": "Доступные страницы ( {{length}} )"
+      "eliteIntelMust": "Elite Intel должен работать на этом компьютере. Адрес по умолчанию: {{eliteIntelDefaultAddress}}.",
+      "availablePages": "Доступные страницы ({{length}})"
     },
     "speech": {
-      "explanation": "Когда озвучка включена, объявления FrameShift и голосовые оповещения Tactical HUD произносит Elite Intel, пока он подключён, а в остальное время — собственный голос FrameShift. Так два приложения никогда не говорят одновременно.",
+      "explanation": "Когда озвучка включена, объявления FrameShift и голосовые оповещения тактического HUD произносит Elite Intel, пока он подключён, а в остальное время — собственный голос FrameShift. Так два приложения никогда не говорят одновременно.",
       "speakThrough": "Озвучивать через Elite Intel",
       "untilConnected": "FrameShift говорит своим голосом, пока Elite Intel не подключится.",
       "notOffered": "Эта версия Elite Intel не поддерживает озвучку FrameShift. FrameShift говорит своим голосом. Обновите Elite Intel, чтобы использовать его голос.",
@@ -118,196 +118,196 @@
   },
   "settings": {
     "text": {
-      "eliteDangerousJournal": "Elite Dangerous дневник каталог",
-      "status": "Статус : ",
-      "starting": "Начало",
+      "eliteDangerousJournal": "Папка журнала Elite Dangerous",
+      "status": "Статус: ",
+      "starting": "Запуск",
       "importingHistoricalRecords": " · Импорт истории может занять некоторое время. Отслеживаются новые строки и смена файлов журнала.",
       "textSize": "Размер текста",
-      "navigationLayout": "Навигационный layout",
+      "navigationLayout": "Расположение навигации",
       "compactInterface": "Компактный интерфейс",
-      "alwaysTopSession": "Всегда на вершине (эта сессия)",
-      "windowCanResized": "Прозор можно пересечь и переместить на другой монитор.",
-      "deterministicReplayUses": "Детерминистическое воспроизведение использует отдельное симуляционное состояние, поэтому ваш реальный запас хранится отдельно.",
-      "allowEdsmSystem": "Допустить EDSM системные поиски",
-      "sendsQueriedSystem": "Посылает запрошенные имена системы на EDSM . Он не загружает свой журнал, запас, идентификацию командира или историю. Заявки обновляются на изменениях системы; скрытые результаты истекают после шести часов. Explorer также проверяет заложенные названия маршрута назначения в фоновых пакетах, чтобы показать EDSM покрытие; пропавший запис не доказывает, что система никогда не была посещена.",
-      "allowSpanshNearby": "Позвольте Spansh поиски поблизости",
-      "searchesShareReference": "Поиски делятся референтной системой, радиусом и выбранными фильтрами с Spansh . Позволяя этому также поиск всех восьми HGE материалов автоматически после скачки журнала, в вашем выбранном диапазоне HGE (100 LY по умолчанию, до 5 000 LY ), включая в то время, когда открывается другая таблица. Нет журналов, запасов или идентификации командира загружены.",
-      "allowDemandAi": "Допустить на просьбу AI обмен контекстом командира",
-      "submittedQuestionRequested": "Ваш поставленный вопрос и запрошенные местные записи отправляются в OpenAI. Заявки используют магазин:фальсификация. Нет заявок на игровые события. Inara и EDDN загрузки не реализуются.",
-      "apiKey": "Ключ огня",
-      "keyConfigured": "Ключ конфигурирован",
-      "noApiKey": "Никакого ключа",
+      "alwaysTopSession": "Поверх всех окон (в этом сеансе)",
+      "windowCanResized": "Окно можно изменять в размере и перемещать на другой монитор.",
+      "deterministicReplayUses": "Детерминированное воспроизведение использует отдельное симулированное состояние, поэтому ваш реальный инвентарь не затрагивается.",
+      "allowEdsmSystem": "Разрешить запросы систем в EDSM",
+      "sendsQueriedSystem": "Отправляет в EDSM названия запрашиваемых систем. Ваш журнал, инвентарь, личность командира и история не выгружаются. Запросы обновляются при смене системы; кэш действует шесть часов. Раздел «Исследование» также проверяет в фоне пакетами названия пунктов назначения проложенного маршрута, чтобы показать покрытие EDSM; отсутствие записи не доказывает, что система никогда не посещалась.",
+      "allowSpanshNearby": "Разрешить поиск поблизости через Spansh",
+      "searchesShareReference": "При поиске в Spansh передаются опорная система, радиус и выбранные фильтры. Если это включено, после прыжков из журнала автоматически ищутся все восемь материалов HGE в выбранном радиусе HGE (по умолчанию 100 св. лет, до 5 000 св. лет), даже когда открыта другая вкладка. Журналы, инвентарь и личность командира не выгружаются. Кэш поиска действует один час, кэш рынков и продавцов модулей — пятнадцать минут. Даты наблюдений в источниках остаются видимыми.",
+      "allowDemandAi": "Разрешить передачу контекста командира ИИ по запросу",
+      "submittedQuestionRequested": "Ваш вопрос и запрошенные локальные записи отправляются в OpenAI. Запросы используют store:false. Игровые события запросов не вызывают. Выгрузка в Inara и EDDN не реализована.",
+      "apiKey": "Ключ API",
+      "keyConfigured": "Ключ задан",
+      "noApiKey": "Нет ключа API",
       "model": "Модель",
-      "allJournalInventory": "Все функции журнала, инвентаризации и планирования работают без клавиатуры ИИ.",
+      "allJournalInventory": "Все функции журнала, инвентаря и планирования работают без ключа ИИ.",
       "fullDiagnostics": "Полная диагностика",
-      "sqliteUsesAtomic": "SQLite использует атомные транзакции и проверку целостности стартапа. сохраняется коррумпированная база данных; восстановить резервную копию или переместить ее в сторону и повторно импортировать.",
-      "application": "Применение",
-      "runtime": "РУНТИМ",
-      "tauriWindowsNative": "Таури 2 · Windows коренный резерв",
-      "browserPreviewSimulated": "Браузерный преглед · Simulated Only",
-      "loadingTacticalHud": "Загрузка Тактическая HUD…"
+      "sqliteUsesAtomic": "SQLite использует атомарные транзакции и проверку целостности при запуске. Повреждённая база данных сохраняется: восстановите резервную копию или переместите базу и импортируйте журналы заново. Подробные инструкции — в README.",
+      "application": "Приложение",
+      "runtime": "Среда выполнения",
+      "tauriWindowsNative": "Tauri 2 · нативный бэкенд Windows",
+      "browserPreviewSimulated": "Предпросмотр в браузере · только симуляция",
+      "loadingTacticalHud": "Загрузка тактического HUD…"
     },
     "accessible": {
-      "journalDirectory": "Журнал Директор",
-      "interfaceTextSize": "Размер интерфейса текста",
-      "navigationLayout": "Навигационный layout",
-      "openaiApiKey": "Открыть ключ API",
-      "aiModel": "Что модель"
+      "journalDirectory": "Папка журнала",
+      "interfaceTextSize": "Размер текста интерфейса",
+      "navigationLayout": "Расположение навигации",
+      "openaiApiKey": "Ключ API OpenAI",
+      "aiModel": "Модель ИИ"
     },
     "placeholder": {
-      "savedGamesFrontier": "Спасенные игры\\Frontier Developments\\ Elite Dangerous",
-      "storedSystemCredential": "Сохранение в вашем серверном магазине"
+      "savedGamesFrontier": "Saved Games\\Frontier Developments\\Elite Dangerous",
+      "storedSystemCredential": "Хранится в системном хранилище учётных данных"
     },
     "action": {
       "browse": "Обзор",
-      "importWatch": "Импорт и чат",
-      "disconnect": "Отключение",
-      "startSimulatedReplay": "Начните симулятивное воспроизведение",
-      "advanceReplay": "Прогресс репродукции",
-      "storeKeySecurely": "Купить ключ безопасно",
-      "removeKey": "Удаление ключа",
-      "exportSqliteBackup": "Экспорт SQLite резервный код",
-      "readDiagnostics": "Читать Диагностика"
+      "importWatch": "Импорт и отслеживание",
+      "disconnect": "Отключить",
+      "startSimulatedReplay": "Запустить воспроизведение симуляции",
+      "advanceReplay": "Продвинуть воспроизведение",
+      "storeKeySecurely": "Надёжно сохранить ключ",
+      "removeKey": "Удалить ключ",
+      "exportSqliteBackup": "Экспорт резервной копии SQLite",
+      "readDiagnostics": "Прочитать диагностику"
     },
     "message": {
       "database": "База данных: {{database_path}}",
-      "journalEventsProcessed": "{{events_processed}} обработанные события журнала · {{value2}} {{length}} недавние предупреждения о парах"
+      "journalEventsProcessed": "Обработано событий журнала: {{events_processed}} ·{{value2}}{{length}} недавних предупреждений разбора"
     }
   },
   "voiceLibrary": {
     "accessible": {
-      "supertonicVoicePack": "Supertonic голосовой пакет",
-      "voicePackProgress": "Прогресс голосового пакета",
-      "voiceSampleText": "Голосообразный образ текст",
+      "supertonicVoicePack": "Голосовой пакет Supertonic",
+      "voicePackProgress": "Ход установки голосового пакета",
+      "voiceSampleText": "Текст образца голоса",
       "searchVoices": "Поиск голосов",
-      "voiceFilter": "Голос {{key}} фильтр",
-      "libraryAssignmentCategory": "Библиотечная категория",
+      "voiceFilter": "Фильтр голосов: {{key}}",
+      "libraryAssignmentCategory": "Категория назначения голоса",
       "availableVoices": "Доступные голоса"
     },
     "heading": {
-      "supertonicLocalNeural": "Supertonic · Местные нервные голоса",
-      "installVoiceEngine": "Инсталляция голосового двигателя",
-      "recommendedCategoryVoices": "Рекомендуемые категории голосов",
-      "cpuInferenceGeneration": "CPU заключение и генерация",
-      "storage": "Хранение",
-      "lastGenerationDiagnostics": "Диагностика последнего поколения"
+      "supertonicLocalNeural": "Supertonic · Локальные нейросетевые голоса",
+      "installVoiceEngine": "Установите голосовой движок",
+      "recommendedCategoryVoices": "Рекомендуемые голоса по категориям",
+      "cpuInferenceGeneration": "Инференс и генерация на CPU",
+      "storage": "Хранилище",
+      "lastGenerationDiagnostics": "Диагностика последней генерации"
     },
     "text": {
-      "voicesSharedElite": "45 голосов, общённых с Elite Intel · Многоязычный · CPU · Офлайн после установки",
+      "voicesSharedElite": "45 голосов, общих с Elite Intel · Многоязычные · CPU · Без интернета после установки",
       "verifiedInstalled": "Проверено и установлено",
-      "packRequiresVerification": "Пакет требует проверки или ремонта",
-      "notInstalled": "Не установлены",
-      "importDetailsSources": "Детали импорта, источники и лицензии",
-      "installOnlyRequest": "Инсталляция только по требованию. Импорт требует как неизмененных, уплотненных архивов. проверка SHA-256 обязательна. Модель и голоса: OpenRAIL-M; рабочее время включает Apache/MIT и компоненты фонемизации GPL.",
+      "packRequiresVerification": "Пакет требует проверки или восстановления",
+      "notInstalled": "Не установлено",
+      "importDetailsSources": "Сведения об импорте, источники и лицензии",
+      "installOnlyRequest": "Установка только по запросу. Для импорта нужны оба неизменённых архива закреплённых версий из исходного источника. Проверка SHA-256 обязательна. Модель и голоса: OpenRAIL-M; среда выполнения включает компоненты Apache/MIT и компоненты фонемизации под GPL.",
       "sourcesLicences": "Источники и лицензии",
-      "fullAttributionSaved": "Полный присчет сохраняется с пакетом.",
-      "frameshiftSpeaksIts": "FrameShift говорит свои объявления с Supertonic 3 : те же 45 голосов, что и Elite Intel , генерируемые на вашем компьютере.",
-      "sampleText": "Шаблон текста",
+      "fullAttributionSaved": ". Полные сведения об авторстве сохраняются вместе с пакетом.",
+      "frameshiftSpeaksIts": "FrameShift озвучивает объявления с помощью Supertonic 3: те же 45 голосов, что и в Elite Intel, генерируемые на вашем компьютере. Установите его один раз, чтобы включить и настроить голосовые объявления. После этого он работает без интернета.",
+      "sampleText": "Текст образца",
       "searchVoices": "Поиск голосов",
-      "assign": "Присваивать к",
-      "installedPreviewAvailable": "Установленный · Предварительный доступ",
-      "downloadSharedPack": "Скачать совместный пакет · {{value}}",
-      "noVoicesMatch": "Никакие голоса не соответствуют этим фильтрам.",
-      "oneLowPriority": "Процесс выпускает модель после каждой фразы. Нет резидента или идле модели, и нет GPU рабочей нагрузки.",
-      "createsDedicatedManaged": "Создает посвященную управляемую подфайлу. существующие пакеты остаются в их оригинальной папке; файлы никогда не перемещаются или удаляются автоматически.",
-      "cachedAudio": "Закрытое аудио",
+      "assign": "Назначить для",
+      "installedPreviewAvailable": "Установлено · доступно прослушивание",
+      "downloadSharedPack": "Скачать общий пакет · {{value}}",
+      "noVoicesMatch": "Нет голосов, подходящих под эти фильтры.",
+      "oneLowPriority": "Одна генерация с низким приоритетом за раз. Процесс выгружает модель после каждой фразы. Модель не остаётся в памяти, GPU не используется.",
+      "createsDedicatedManaged": "Создаёт отдельную управляемую подпапку. Существующие пакеты остаются в исходной папке; файлы никогда не перемещаются и не удаляются автоматически. Установите или импортируйте пакет в новую выбранную папку.",
+      "cachedAudio": "Аудио в кэше",
       "generationMs": "Генерация: {{value}} мс",
-      "peakGeneratorMemory": "• Память пика генератора:",
-      "notMeasuredFor": "Не измеряется для кеш-хит",
-      "modelReleased": "· выпущенная модель",
-      "noNeuralGeneration": "Никакого невроза в этой сессии.",
-      "measurementsDescribePc": "Первая фраза длится дольше, чем зашифрованный аудио. Elite Dangerous производительность и физический звук GoXLR / голосовой телефон требует вашего чтения."
+      "peakGeneratorMemory": "· Пиковая память генератора:",
+      "notMeasuredFor": "не измеряется при попадании в кэш",
+      "modelReleased": "· Модель выгружена",
+      "noNeuralGeneration": "В этом сеансе нейросетевой генерации не было.",
+      "measurementsDescribePc": "Измерения относятся к этому ПК и этой фразе. Первая фраза генерируется дольше, чем звук из кэша. Производительность Elite Dangerous и реальное звучание через GoXLR или наушники проверьте на слух."
     },
     "action": {
       "downloadInstallSupertonic": "Скачать и установить Supertonic",
-      "importOriginalArchives": "Импорт оригинальных архивов",
-      "verifyPack": "Проверьте пакет",
-      "removeUnusedPack": "Удаление неиспользованного пакета",
+      "importOriginalArchives": "Импортировать исходные архивы",
+      "verifyPack": "Проверить пакет",
+      "removeUnusedPack": "Удалить неиспользуемый пакет",
       "cancelInstallation": "Отменить установку",
-      "applyRecommendedSupertonic": "Рекомендуется подать заявку Supertonic голосов",
-      "keepMyCurrent": "Дайте моим нынешним голосам",
-      "playSample": "Играть шаблон",
-      "clearAudioCache": "Чистый аудио-каш",
-      "chooseModelStorage": "Выберите модель файла хранения"
+      "applyRecommendedSupertonic": "Применить рекомендуемые голоса Supertonic",
+      "keepMyCurrent": "Оставить текущие голоса",
+      "playSample": "Прослушать образец",
+      "clearAudioCache": "Очистить аудиокэш",
+      "chooseModelStorage": "Выбрать папку для хранения модели"
     },
     "option": {
-      "all": "Всем",
+      "all": "Все",
       "availableDownload": "Доступно для загрузки"
     },
     "message": {
-      "sharedDownload": "Поделиться загрузкой {{value}} · Настроен {{value2}} {{value3}} . Нет Python или облачного учетной записи требуется.",
-      "voicesPreviewingNever": "{{length}} голосов. Предсказание никогда не меняет задачу. Размер загрузки для совместного пакета, а не каждого голоса.",
-      "assign": "Присвоить к {{category}}",
-      "audioCache": "Аудио каш · {{value}}"
+      "sharedDownload": "Общая загрузка {{value}} · Установлено{{value2}}{{value3}}. Python и облачная учётная запись не нужны.",
+      "voicesPreviewingNever": "Голосов: {{length}}. Прослушивание никогда не меняет назначение. Размер загрузки указан для общего пакета, а не для каждого голоса.",
+      "assign": "Назначить для категории «{{category}}»",
+      "audioCache": "Аудиокэш · {{value}}"
     }
   },
   "voiceSettingsPanel": {
     "text": {
-      "offlineVoiceAnnouncements": "Офлайн голосовые объявления доступны в приложении FrameShift.",
-      "detectingVoices": "Открытие голосов…",
-      "enableVoiceAnnouncements": "Развитие голосовых объявлений",
-      "supertonicGeneratesAnnouncements": "Supertonic генерирует объявления на этом устройстве. объявления работают, в то время как FrameShift минимизируется и просмотр живых журналов.",
-      "announcementLevel": "Уровень объявления",
-      "speechOutputDevice": "Выходный прибор речи",
+      "offlineVoiceAnnouncements": "Голосовые объявления без интернета доступны в настольном приложении FrameShift.",
+      "detectingVoices": "Поиск голосов…",
+      "enableVoiceAnnouncements": "Включить голосовые объявления",
+      "supertonicGeneratesAnnouncements": "Supertonic генерирует объявления на этом устройстве. Объявления работают, даже когда FrameShift свёрнут и отслеживает журналы в реальном времени.",
+      "announcementLevel": "Уровень объявлений",
+      "speechOutputDevice": "Устройство вывода речи",
       "speechPlaysSystem": "Озвучивание использует системное устройство вывода по умолчанию через pw-play, paplay или aplay. Выберите устройство в настройках звука.",
-      "masterSpeechVolume": "Магистр речи; ",
-      "globalSpeechRate": "Глобальный уровень речи; ",
-      "suppressRepeatedAnnouncements": "Отменить повторные объявления во время визита на эту систему",
-      "onlyApplicationS": "Только речь этого приложения рутируется. Windows , GoXLR, настройки игры и дискорда остаются неизменными. отсутствующее выбранное устройство прекращает речь до тех пор, пока не выберете другой выход.",
-      "announce": "Анонс ",
+      "masterSpeechVolume": "Общая громкость речи · ",
+      "globalSpeechRate": "Общая скорость речи · ",
+      "suppressRepeatedAnnouncements": "Не повторять объявления во время текущего посещения системы",
+      "onlyApplicationS": "Перенаправляется только речь этого приложения. Настройки Windows, GoXLR, игры и Discord не меняются. Если выбранное устройство пропало, речь прекращается, пока вы не выберете другой вывод.",
+      "announce": "Объявлять ",
       "installedVoice": "Установленный голос",
-      "effective": "Эффективный :",
-      "noCompatibleInstalled": "Несовместимый встроенный голос",
-      "profileVolume": "Профильный объем · ",
-      "profileRate": "Профильная ставка · ",
-      "previewButtonsSpeak": "Кнопки предварительного прослушивания запускают обозначенный тест даже при выключенных автообъявлениях. Фильтры открытий в уведомлениях и исследованиях продолжают действовать. Обычные обновления маршрута и заслуг звучанием не сопровождаются.",
-      "savingVoicePreferences": "Сбережение голосовых предпочтений…",
+      "effective": "Действует:",
+      "noCompatibleInstalled": "Нет совместимого установленного голоса",
+      "profileVolume": "Громкость профиля · ",
+      "profileRate": "Скорость речи профиля · ",
+      "previewButtonsSpeak": "Кнопки прослушивания проигрывают тестовую фразу, даже когда автоматическая речь выключена. Фильтры открытий по категориям в разделах «Уведомления» и «Исследование» продолжают действовать. Обычные объявления о заслугах и обновлениях маршрута не озвучиваются.",
+      "savingVoicePreferences": "Сохранение настроек голоса…",
       "queued": "{{value}} · в очереди: {{queued}}"
     },
     "accessible": {
-      "voiceSettingsSections": "Гласовые настройки секции",
-      "voiceAnnouncementLevel": "Голосовый уровень объявления",
-      "speechOutputDevice": "Выходный прибор речи",
-      "masterSpeechVolume": "Мастер Говорящий Объем",
-      "globalSpeechRate": "Глобальный уровень речи",
-      "voice": "{{value}} голоса",
-      "voiceVolume": "{{value}} голосовой объем",
-      "voiceRate": "{{value}} частота голоса"
+      "voiceSettingsSections": "Разделы настроек голоса",
+      "voiceAnnouncementLevel": "Уровень голосовых объявлений",
+      "speechOutputDevice": "Устройство вывода речи",
+      "masterSpeechVolume": "Общая громкость речи",
+      "globalSpeechRate": "Общая скорость речи",
+      "voice": "Голос: {{value}}",
+      "voiceVolume": "Громкость голоса: {{value}}",
+      "voiceRate": "Скорость голоса: {{value}}"
     },
     "action": {
-      "stopPlayback": "Прекращение Playback",
-      "testAnnouncement": "Тест объявления",
-      "stopSpeaking": "Перестаньте говорить",
-      "refreshVoicesOutputs": "Обновление голосов и выходов",
-      "preview": "Предсказания ",
-      "voice": " Голос"
+      "stopPlayback": "Остановить воспроизведение",
+      "testAnnouncement": "Тестовое объявление",
+      "stopSpeaking": "Остановить речь",
+      "refreshVoicesOutputs": "Обновить голоса и устройства вывода",
+      "preview": "Прослушать ",
+      "voice": " голос"
     },
     "option": {
       "importantDiscoveriesSamples": "Важные открытия и образцы",
-      "allEnabledCategories": "Все разрешенные категории",
-      "windowsDefaultOutput": "Windows Выход по умолчанию",
-      "selectedOutputUnavailable": "Выбранный продукт недоступен",
-      "defaultSupertonicVoice": "По умолчанию Supertonic голос · установка требуется",
-      "requestedVoiceUnavailable": "Запрошенный голос недоступен · Выберите голос Supertonic",
-      "genderUnknown": "Гендер неизвестный"
+      "allEnabledCategories": "Все включённые категории",
+      "windowsDefaultOutput": "Устройство вывода Windows по умолчанию",
+      "selectedOutputUnavailable": "Выбранное устройство вывода недоступно",
+      "defaultSupertonicVoice": "Голос Supertonic по умолчанию · требуется установка",
+      "requestedVoiceUnavailable": "Запрошенный голос недоступен · выберите голос Supertonic",
+      "genderUnknown": "Пол неизвестен"
     },
     "message": {
-      "preferred": "{{value}} · {{preferred}} предпочтительнее",
-      "voiceCharacterDepends": "{{value}}Гласовой характер зависит от установленного голоса; скорость не меняет своего пола.",
-      "prefer": "{{automatic}} · предпочтитель {{value2}}"
+      "preferred": "{{value}} · предпочтительно: {{preferred}}",
+      "voiceCharacterDepends": "{{value}}. Характер голоса зависит от установленного голоса; скорость не меняет его пол.",
+      "prefer": "{{automatic}} · предпочитать {{value2}}"
     }
   },
   "exobiologySettings": {
     "heading": {
-      "exobiologyIntelligence": "Экзобиологическая интеллект"
+      "exobiologyIntelligence": "Аналитика экзобиологии"
     },
     "text": {
-      "preferencesApplyCommander": "Преференции распространяются на этот Commander и режим. Скенирование журнала всегда остается доступным.",
-      "minimumExobiologyNotification": "Минимальная базовая стоимость уведомления об экзобиологии ( Cr )",
-      "allowCanonnRead": "Допустить Canonn читать только системные поиски",
-      "offByDefault": "Отключите по умолчанию. отправьте текущее имя системы или адрес на Canonn . Нет имени командира, загрузки журнала или аккредитаций. Показания являются сообществами; Физические свойства поступают из Spansh через Canonn . Шестичасовой кеш, ограниченные запросы и офлайн паунд.",
-      "loadingCanonnReports": "Загрузить Canonn сообщений…",
-      "noCommunityReports": "Объединенных сообществ не загружены.",
+      "preferencesApplyCommander": "Настройки действуют для этого командира и режима. Сканирования из журнала доступны всегда.",
+      "minimumExobiologyNotification": "Минимальная базовая стоимость для уведомления по экзобиологии (Cr)",
+      "allowCanonnRead": "Разрешить запросы систем к Canonn (только чтение)",
+      "offByDefault": "По умолчанию выключено. Отправляет в Canonn название или адрес текущей системы. Имя командира, журналы и учётные данные не передаются. Наблюдения — это отчёты сообщества; физические характеристики приходят из Spansh через Canonn. Кэш на шесть часов, ограниченное число запросов и работа без сети при недоступности.",
+      "loadingCanonnReports": "Загрузка отчётов Canonn…",
+      "noCommunityReports": "Отчёты сообщества не загружены.",
       "canonnCached_one": "Отчёты Canonn из кэша · {{count}} тело · {{warning}}",
       "canonnCached_few": "Отчёты Canonn из кэша · {{count}} тела · {{warning}}",
       "canonnCached_many": "Отчёты Canonn из кэша · {{count}} тел · {{warning}}",
@@ -319,11 +319,11 @@
       "communityWarning": "Наблюдения сообщества, а не ваши открытия."
     },
     "accessible": {
-      "minimumExobiologyNotification": "Минимальная стоимость уведомления о экзобиологии"
+      "minimumExobiologyNotification": "Минимальная стоимость для уведомления по экзобиологии"
     },
     "action": {
-      "refreshCommunityData": "Обновление данных сообщества",
-      "clearExobiologyCommunity": "Чистый экзобиологический каш сообщества"
+      "refreshCommunityData": "Обновить данные сообщества",
+      "clearExobiologyCommunity": "Очистить кэш сообщества по экзобиологии"
     },
     "label": {
       "enabled": "Включить экзобиологическую аналитику",
@@ -342,33 +342,33 @@
   },
   "powerplaySettings": {
     "accessible": {
-      "powerplayIntelligenceSettings": "Powerplay Настройки разведки",
-      "preferredPower": "Предпочтительная сила",
-      "powerplaySearchRadius": "Powerplay радиус поиска"
+      "powerplayIntelligenceSettings": "Настройки аналитики Powerplay",
+      "preferredPower": "Предпочтительная держава",
+      "powerplaySearchRadius": "Радиус поиска Powerplay"
     },
     "heading": {
-      "powerplayIntelligence": "Powerplay Интелигентность"
+      "powerplayIntelligence": "Аналитика Powerplay"
     },
     "text": {
-      "readOnlyElitehub": "Читайте только EliteHub Vault GraphQL. анонимный доступ работает без ключа. отправляются только имена поисковой системы, выбранные Power/state и страницы; журналы и имена Commander никогда не загружаются.",
-      "preferredPower": "Предпочтительная сила",
-      "powerplaySearchRadius": "Powerplay радиус поиска",
-      "automaticRequestsUse": "Автоматические запросы используют 10-минутную кеш. Ручное обновление относится к пакетам, временным выходам и провайдерам. Профили воспроизведения и наследия не инициируют запросы сообщества.",
-      "optionalElitehubApi": "Опциональный ключ API EliteHub",
-      "vulnerabilityHistoricalChange": "Уязвимость и исторические изменения не доступны в проверенной схеме. SSE деферируется; не внедряются загрузки фонов или автоматический ввод Galaxy Map."
+      "readOnlyElitehub": "EliteHub Vault GraphQL только для чтения. Анонимный доступ работает без ключа. Отправляются только названия систем для поиска, выбранная держава/состояние и номер страницы; журналы и имена командиров никогда не выгружаются.",
+      "preferredPower": "Предпочтительная держава",
+      "powerplaySearchRadius": "Радиус поиска Powerplay",
+      "automaticRequestsUse": "Автоматические запросы используют кэш на десять минут. Ручное обновление соблюдает интервалы, тайм-ауты и паузы, которых требует поставщик. Профили воспроизведения и Legacy не отправляют запросы к сервисам сообщества.",
+      "optionalElitehubApi": "Необязательный ключ API EliteHub",
+      "vulnerabilityHistoricalChange": "Данные об уязвимости и истории изменений недоступны в проверенной схеме. SSE отложены; фоновые выгрузки и автоматический переход на карту галактики не реализованы."
     },
     "option": {
-      "allPowers": "Все силы",
+      "allPowers": "Все державы",
       "radius": "{{value}} LY"
     },
     "placeholder": {
-      "keySecurelyStored": "Ключ безопасно хранится",
-      "notRequiredFor": "Не требуется анонимный доступ"
+      "keySecurelyStored": "Ключ надёжно сохранён",
+      "notRequiredFor": "Не требуется для анонимного доступа"
     },
     "action": {
-      "storeElitehubKey": "Купить ключ EliteHub безопасно",
-      "removeElitehubKey": "Удаление ключа EliteHub",
-      "clearPowerplayCommunity": "Чистый Powerplay cache сообщества"
+      "storeElitehubKey": "Надёжно сохранить ключ EliteHub",
+      "removeElitehubKey": "Удалить ключ EliteHub",
+      "clearPowerplayCommunity": "Очистить кэш сообщества Powerplay"
     },
     "label": {
       "enableIntelligence": "Включить разведку Powerplay",
@@ -385,8 +385,8 @@
     }
   },
   "categories": {
-    "journal": "Подключение журнала",
-    "display": "Экран и воспроизведение",
+    "journal": "Подключение к журналу",
+    "display": "Отображение и воспроизведение",
     "notifications": "Уведомления и оверлей",
     "tacticalHud": "Тактический HUD — экспериментальный",
     "announcements": "Голосовые объявления",
@@ -395,52 +395,59 @@
     "data": "Данные и обновления"
   },
   "groups": {
-    "journalFolder": "Журнал папки",
+    "journalFolder": "Папка журнала",
     "interface": "Интерфейс",
     "window": "Окно",
-    "simulatedReplay": "Симулированный реплей",
-    "popupDelivery": "Поппуп Доставка",
-    "discoveryAlerts": "Открытие предупреждения",
-    "gameOverlay": "Игра Overlay",
+    "simulatedReplay": "Воспроизведение симуляции",
+    "popupDelivery": "Всплывающие уведомления",
+    "discoveryAlerts": "Оповещения об открытиях",
+    "gameOverlay": "Игровой оверлей",
     "voiceAndAudio": "Голос и аудио",
     "edsm": "EDSM",
     "spansh": "Spansh",
-    "powerplayIntelligence": "Powerplay Интелигентность",
-    "exobiologyIntelligence": "Экзобиологическая интеллект",
+    "powerplayIntelligence": "Аналитика Powerplay",
+    "exobiologyIntelligence": "Аналитика экзобиологии",
     "openaiAssistant": "Ассистент OpenAI",
     "eliteIntel": "Elite Intel",
-    "databaseAndDiagnostics": "Базы данных и диагностика",
-    "applicationUpdates": "Актуализация приложения",
-    "buildInformation": "Строить информацию"
+    "databaseAndDiagnostics": "База данных и диагностика",
+    "applicationUpdates": "Обновления приложения",
+    "buildInformation": "Информация о сборке"
   },
   "groupDescriptions": {
-    "detailAlwaysOnTop": "Всегда на вершине",
-    "detailStartOrAdvance": "Начало или продвижение репродукции",
+    "detailAlwaysOnTop": "Поверх всех окон",
+    "detailStartOrAdvance": "Запуск или продвижение воспроизведения",
     "detailDestinationDurationAnd": "Место назначения, продолжительность и звук",
-    "detailCategoriesAndSample": "Категория и коллекция образцов",
-    "detailMonitorPositionSize": "Мониторинг, положение, размеры и испытания",
-    "detailVoiceAssignmentsAnd": "Гласовые задания и местная голосовая библиотека",
-    "detailOpenFrameShiftPages": "Открыть FrameShift страниц от Elite Intel",
+    "detailCategoriesAndSample": "Категории и сбор образцов",
+    "detailMonitorPositionSize": "Монитор, положение, размер и тесты",
+    "detailVoiceAssignmentsAnd": "Назначение голосов и локальная библиотека голосов",
+    "detailOpenFrameShiftPages": "Открытие страниц FrameShift из Elite Intel",
     "detailBackupAndDiagnostic": "Подробности резервного копирования и диагностики",
     "detailManualAndAutomatic": "Ручная и автоматическая проверка обновлений"
   },
   "preferences": {
     "textSize": {
-      "standard": "Стандарт",
+      "standard": "Стандартный",
       "large": "Большой",
-      "extraLarge": "Дополнительно большой"
+      "extraLarge": "Очень большой"
     },
     "navigation": {
-      "auto": "Автоматический",
-      "expanded": "Полный боковой",
-      "rail": "Иконы железной дороги"
+      "auto": "Автоматически",
+      "expanded": "Полная боковая панель",
+      "rail": "Панель значков"
     }
   },
   "dialog": {
-    "selectJournal": "Выберите папку журнала Elite Dangerous"
+    "selectJournal": "Выберите папку журнала Elite Dangerous",
+    "exportBackup": "Экспорт резервной копии SQLite",
+    "backupFilter": "Резервная копия SQLite"
   },
   "notice": {
-    "importStarted": "Импорт начался. файлы журнала остаются только читаемыми.",
-    "watcherDisconnected": "Журнал Watch отключен."
+    "importStarted": "Импорт начат. Файлы журнала открываются только для чтения.",
+    "watcherDisconnected": "Отслеживание журнала отключено.",
+    "replayLoaded": "Загружено имитационное воспроизведение. Снова подключите папку журнала, чтобы вернуться к реальным записям.",
+    "replayAdvanced": "Воспроизведение продвинуто: система, материалы и наблюдение HGE обновлены.",
+    "apiKeyStored": "Ключ API сохранён в системном хранилище учётных данных.",
+    "apiKeyRemoved": "Сохранённый ключ API удалён.",
+    "backupExported": "Согласованная резервная копия SQLite экспортирована."
   }
 }

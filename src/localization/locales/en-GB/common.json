@@ -260,5 +260,51 @@
     "text": {
       "noSnapshotRecorded": "No snapshot recorded."
     }
+  },
+  "stationServices": {
+    "label": {
+      "repair": "Repair",
+      "refuel": "Refuel",
+      "rearm": "Rearm",
+      "outfitting": "Outfitting",
+      "shipyard": "Shipyard",
+      "commodities": "Commodities Market",
+      "missions": "Mission Board",
+      "contacts": "Contacts",
+      "exploration": "Universal Cartographics",
+      "genomics": "Vista Genomics",
+      "facilitator": "Interstellar Factors",
+      "blackMarket": "Black Market",
+      "searchRescue": "Search and Rescue",
+      "crewLounge": "Crew Lounge",
+      "materialTrader": "Material Trader",
+      "materialTraderUnknown": "Material Trader — type unknown",
+      "rawTrader": "Raw Material Trader",
+      "manufacturedTrader": "Manufactured Material Trader",
+      "encodedTrader": "Encoded Material Trader",
+      "techBroker": "Technology Broker",
+      "techBrokerUnknown": "Technology Broker — type unknown",
+      "humanBroker": "Human Technology Broker",
+      "guardianBroker": "Guardian Technology Broker",
+      "traders": "Traders"
+    }
+  },
+  "routeKnowledge": {
+    "label": {
+      "replay": "Replay · no lookup",
+      "off": "EDSM off",
+      "known": "Known to EDSM",
+      "unreported": "No EDSM record",
+      "pending": "Checking EDSM…",
+      "unavailable": "EDSM unavailable"
+    },
+    "description": {
+      "replay": "External route checks are disabled during replay.",
+      "off": "Enable EDSM system lookups in Settings to check plotted destinations.",
+      "known": "Community system record found. This does not establish that every body was explored. Checked {{checked}}.",
+      "unreported": "No matching community record returned. Potential discovery opportunity; previous visits by other players remain unknown. Checked {{checked}}.",
+      "pending": "Checking community records in the background. Discovery status is not yet known.",
+      "unavailable": "No current, matching EDSM result is available. This is not evidence of an undiscovered system."
+    }
   }
 }

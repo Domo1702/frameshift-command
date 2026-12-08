@@ -68,11 +68,7 @@ pub fn source(system: &str, address: &str) -> Result<String> {
     }
     Ok(url.to_string())
 }
-pub fn normalize(
-    data: &Value,
-    system: &str,
-    address: &str,
-) -> crate::error::CommandResult<Value> {
+pub fn normalize(data: &Value, system: &str, address: &str) -> crate::error::CommandResult<Value> {
     if data.get("error").is_some() {
         return Err(Message::CanonnNoBodies.into());
     }
@@ -177,7 +173,9 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
             Utc::now().timestamp(),
         );
         return Err(FetchError::localized(
-            Message::CanonnRateLimit { seconds },
+            Message::CanonnRateLimit {
+                seconds: u32::try_from(seconds).unwrap_or(u32::MAX),
+            },
             Some(seconds),
         ));
     }

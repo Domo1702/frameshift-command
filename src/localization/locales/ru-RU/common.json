@@ -4,93 +4,93 @@
     "cancel": "Отмена",
     "apply": "Применить",
     "close": "Закрыть",
-    "remove": "Удаление",
-    "refresh": "Освещены",
+    "remove": "Убрать",
+    "refresh": "Обновить",
     "copy": "Копировать",
     "search": "Поиск",
-    "next": "Следующая",
+    "next": "Далее",
     "export": "Экспорт",
-    "delete": "Изъять",
-    "confirm": "Подтверждает",
+    "delete": "Удалить",
+    "confirm": "Подтвердить",
     "import": "Импорт",
-    "reset": "Реставрация"
+    "reset": "Сбросить"
   },
   "status": {
     "loading": "Загрузка…",
     "enabled": "Включено",
     "disabled": "Отключено",
-    "unknown": "Неизвестный",
-    "unavailable": "Недоступные"
+    "unknown": "Неизвестно",
+    "unavailable": "Недоступно"
   },
   "assistant": {
     "title": {
-      "aiSearch": "Что искать",
-      "commandAssistant": "Командовый ассистент"
+      "aiSearch": "ИИ-поиск",
+      "commandAssistant": "Командный ассистент"
     },
     "text": {
-      "aiRequestsRequire": "Для требований к ИИ требуется настольное приложение Windows.",
-      "importCommanderBefore": "Импортируйте командующего, прежде чем спросить о местных записях.",
-      "enableDemandCommander": "Умение обмена данными по запросу в настройках.",
+      "aiRequestsRequire": "Запросы к ИИ работают только в настольном приложении для Windows.",
+      "importCommanderBefore": "Импортируйте командира, прежде чем спрашивать о локальных записях.",
+      "enableDemandCommander": "Включите в настройках передачу данных командира по запросу.",
       "storeOpenaiApi": "Сохраните ключ API OpenAI в настройках, чтобы включить помощника.",
-      "commanderContextSimulated": "Командный контекст симулируется.Каждый ответ затрагивает симулированные записи.",
-      "askAboutRecorded": "Спросите о своём зафиксированном флоте, инженерном доступе, материалах, принятых миссиях или наблюдаемых точек.",
-      "frameshiftCommand": "Фрагмент командования",
-      "powerDemandExceeds": "Потребность в электроэнергии превышает установленный производственный объем.",
-      "reviewEquipmentEngineer": "Рецензия на оборудование, инженерный доступ и запас перед покупкой. Приложение открывает редактируемый проект; запас и сбереженные здания меняются только через свои собственные явные действия.",
-      "consultingRecordedEvidence": "Консультация с зарегистрированными доказательствами…"
+      "commanderContextSimulated": "Контекст командира смоделирован. Все ответы относятся к смоделированным записям.",
+      "askAboutRecorded": "Спросите о записанном флоте, доступе к инженерам, материалах, принятых миссиях или замеченных горячих точках.",
+      "frameshiftCommand": "FRAMESHIFT COMMAND",
+      "powerDemandExceeds": "Потребление энергии превышает мощность установленной силовой установки.",
+      "reviewEquipmentEngineer": "Перед покупкой проверьте оборудование, доступ к инженерам и наличие. «Применить» открывает редактируемый черновик; инвентарь и сохранённые сборки меняются только их собственными явными действиями.",
+      "consultingRecordedEvidence": "Проверка записанных данных…"
     },
     "heading": {
-      "nextMoveInformed": "Ваш следующий шаг, информированный."
+      "nextMoveInformed": "Ваш следующий шаг — с полной информацией."
     },
     "action": {
-      "applyDraftPlanner": "Применить проект к планирующему"
+      "applyDraftPlanner": "Применить черновик в планировщике"
     },
     "placeholder": {
-      "askQuestionAbout": "Задайте вопрос о вашем командире…"
+      "askQuestionAbout": "Задайте вопрос о своём командире…"
     },
     "accessible": {
-      "aiQuestion": "Что вопрос",
-      "sendAiQuestion": "Отправьте вопрос"
+      "aiQuestion": "Вопрос для ИИ",
+      "sendAiQuestion": "Отправить вопрос ИИ"
     },
     "message": {
-      "starterDraft": "Стартер проект · {{ship}} · {{value2}} Cr стоимость каталога · {{value3}} {{value4}} LY моделированный прыжок · {{value5}} {{value6}} т груз",
-      "mwPower": "{{value}} / {{value2}} МВт мощность",
-      "sentOnlySubmit": "Отправлять только при подаче. {{model}} · OpenAI Ответы API · Использование API может наносить сборы. Ключи остаются в вашем системном аккредитационном магазине. Строительство изменений требует вашего руководящего обзора."
+      "starterDraft": "Черновик сборки · {{ship}} · {{value2}} Cr по каталогу ·{{value3}}{{value4}} св. лет расчётный прыжок ·{{value5}}{{value6}} т груза",
+      "mwPower": "Мощность: {{value}} / {{value2}} МВт",
+      "sentOnlySubmit": "Отправляется только по вашей команде. {{model}} · OpenAI Responses API · Использование API может быть платным. Ключи хранятся в системном хранилище учётных данных. Изменения сборки требуют вашей ручной проверки."
     }
   },
   "components": {
     "accessible": {
-      "outfittingCatalogue": "Каталог изготовителей",
-      "componentCategory": "Компонентная категория",
-      "componentModuleSize": "Размер модуля",
-      "componentRating": "Компонентный рейтинг"
+      "outfittingCatalogue": "Каталог снаряжения",
+      "componentCategory": "Категория компонента",
+      "componentModuleSize": "Размер модуля компонента",
+      "componentRating": "Рейтинг компонента"
     },
     "title": {
       "components": "Компоненты",
-      "outfittingCatalogue": "Каталог выделения",
-      "componentDatabase": "Компонентная база данных"
+      "outfittingCatalogue": "Каталог снаряжения",
+      "componentDatabase": "База данных компонентов"
     },
     "placeholder": {
-      "searchModules": "Поисковые модули…",
+      "searchModules": "Поиск модулей…",
       "searchComponentsSymbols": "Поиск компонентов или символов…"
     },
     "text": {
       "category": "Категория",
-      "size": "Размеры",
+      "size": "Размер",
       "rating": "Рейтинг",
-      "simulatedReference": "Симулированная ссылка",
-      "reference": "Референт",
+      "simulatedReference": "Смоделированная опорная система",
+      "reference": "Опорная система",
       "unknownPosition": "Неизвестная позиция",
-      "within": "Внутри ",
-      "ly": " LY ·",
-      "selectedSearchReference": "Выбранная ссылка на поиск",
-      "currentJournalLocation": "Местоположение текущего журнала",
-      "largeLandingPad": "Большая посадка только",
-      "sellerSearchesDisabled": "Поиски продавцов отключены во время симулированного воспроизведения.",
-      "enableAllowSpansh": "Включите «Допустить Spansh близлежащих поисков» в Настройки, чтобы найти продавцов.",
-      "recordJournalLocation": "Запишите местоположение журнала, прежде чем искать близких продавцов.",
-      "catalogueReportDetails": "Каталог и детали отчета",
-      "baseCataloguePrices": "Цены на базовый каталог · Spansh отчетов могут меняться; проверьте запас и доступ в игре."
+      "within": "В радиусе ",
+      "ly": " св. лет ·",
+      "selectedSearchReference": "Выбранная опорная система поиска",
+      "currentJournalLocation": "Текущее местоположение по журналу",
+      "largeLandingPad": "Только большая посадочная площадка",
+      "sellerSearchesDisabled": "Поиск продавцов отключён во время воспроизведения симуляции.",
+      "enableAllowSpansh": "Чтобы найти продавцов, включите в настройках «Разрешить поиск поблизости через Spansh».",
+      "recordJournalLocation": "Прежде чем искать продавцов поблизости, получите местоположение из журнала.",
+      "catalogueReportDetails": "Сведения из каталога и отчётов",
+      "baseCataloguePrices": "Базовые цены каталога · Отчёты Spansh могут меняться; проверяйте наличие и доступ в игре."
     },
     "option": {
       "allCategories": "Все категории",
@@ -98,15 +98,15 @@
       "allRatings": "Все рейтинги"
     },
     "action": {
-      "clearFilters": "Чистые фильтры",
-      "previousModules": "Предыдущий модуль",
-      "nextModules": "Следующий модуль",
-      "sellerReportPage": "Поиск Следующий {{pageSize}} Отчеты"
+      "clearFilters": "Сбросить фильтры",
+      "previousModules": "Предыдущие модули",
+      "nextModules": "Следующие модули",
+      "sellerReportPage": "Искать в следующих {{pageSize}} отчётах"
     },
     "message": {
-      "matches": "{{length}} матчей",
-      "showing": "Показать {{value}} – {{value2}} из {{length}}",
-      "revision": "{{source}} · Пересмотр {{value2}} · Пересмотрено {{value3}} {{retrieved}} ."
+      "matches": "Совпадений: {{length}}",
+      "showing": "Показано {{value}}–{{value2}} из {{length}}",
+      "revision": "{{source}} · Ревизия {{value2}} · Получено{{value3}}{{retrieved}}."
     }
   },
   "componentTable": {
@@ -114,151 +114,197 @@
       "module": "Модуль",
       "classRating": "Класс / рейтинг",
       "mass": "Масса",
-      "powerDraw": "Энергетический draw",
-      "baseCost": "Базовые расходы",
-      "nearestReportedSeller": "Ближайший продавец",
-      "crBase": " Cr база",
-      "preEngineeredReward": "Преинженированная награда",
-      "rewardAvailabilityNot": "Доступность вознаграждения не является запасом станции",
-      "noVerifiedOutfitting": "Нет подтвержденной идентификации",
-      "pad": "Пада",
-      "ls": " ЛС ·",
+      "powerDraw": "Потребление энергии",
+      "baseCost": "Базовая цена",
+      "nearestReportedSeller": "Ближайший известный продавец",
+      "crBase": " Cr (база)",
+      "preEngineeredReward": "Предмодифицированный модуль-награда",
+      "rewardAvailabilityNot": "Наличие награды — не то же, что наличие на станции",
+      "noVerifiedOutfitting": "Нет подтверждённого идентификатора снаряжения",
+      "pad": "Площадка",
+      "ls": " св. с ·",
       "station": "Станция",
-      "noExactVariant": "Нет точного варианта в первых отчетах станций {{value}}.",
-      "searchLimitReached": "Ограничение поиска достигнуто; нет точного варианта в 1000 отчетах.",
-      "noExactStock": "Точного отчета о акциях нет в {{radius}} LY .",
-      "staleReport": "Стальный отчет",
-      "cachedReport": "Скрытый доклад",
-      "communityReport": "Доклад Сообщества",
-      "sourceDetails": "· Источники подробности",
+      "noExactVariant": "В первых {{value}} отчётах станций точного варианта нет.",
+      "searchLimitReached": "Достигнут предел поиска: в 1000 отчётах точного варианта нет.",
+      "noExactStock": "В радиусе {{radius}} св. лет нет отчётов о наличии точного варианта.",
+      "staleReport": "Устаревший отчёт",
+      "cachedReport": "Отчёт из кэша",
+      "communityReport": "Отчёт сообщества",
+      "sourceDetails": "· сведения об источнике",
       "spansh": "Spansh ·",
-      "staleCache": "Стальный кашель",
-      "retrieved": "· Отзывы ",
-      "availabilityStationAccess": "Доступность и доступ к станции требуют проверки в игре.",
-      "systemCopied": "Система копирована"
+      "staleCache": "Устаревший кэш",
+      "retrieved": "· Получено ",
+      "availabilityStationAccess": "Наличие и доступ к станции нужно проверять в игре.",
+      "systemCopied": "Система скопирована"
     },
     "action": {
       "searching": "Поиск…",
-      "searchNextReports": "Поиск следующих 50 сообщений",
-      "refreshNearest": "Освещены ближе",
-      "findNearest": "Найти ближайшее",
-      "copied": "Копирован",
-      "stationDetails": "Детали станции",
-      "viewSellerReports": "Посмотреть отчеты продавца",
-      "copySystem": "Система копирования"
+      "searchNextReports": "Искать в следующих 50 отчётах",
+      "refreshNearest": "Обновить ближайший",
+      "findNearest": "Найти ближайший",
+      "copied": "Скопировано",
+      "stationDetails": "Сведения о станции",
+      "viewSellerReports": "Отчёты о продавцах",
+      "copySystem": "Копировать систему"
     },
     "accessible": {
-      "copySystemFor": "Система копирования для {{module}}"
+      "copySystemFor": "Копировать систему для {{module}}"
     },
     "title": {
-      "outfittingSellerReports": "Отзывы о продавцах"
+      "outfittingSellerReports": "Отчёты о продавцах снаряжения"
     },
     "message": {
-      "stockReported": "Стоимость {{value}}",
-      "reportedExactVariant": "Объявленный точный вариант · Референт {{origin}} · В пределах {{radius}} LY .",
-      "ly": "{{system_name}} · {{value2}} LY · {{value3}} {{value4}} Ls",
-      "observation": "Обзор {{value}} · {{provider}} {{value3}} восстановлено {{value4}}"
+      "stockReported": "Наличие по отчёту {{value}}",
+      "reportedExactVariant": "Найден точный вариант · Опорная система {{origin}} · В радиусе {{radius}} св. лет. Наличие не гарантировано.",
+      "ly": "{{system_name}} · {{value2}} св. лет ·{{value3}}{{value4}} св. с",
+      "observation": "Наблюдение {{value}} · {{provider}}{{value3}}получено {{value4}}"
     }
   },
   "discoveryWindow": {
     "accessible": {
-      "currentSystemDiscoveries": "Современные системные открытия",
-      "resizeCurrentSystem": "Открытие текущей системы",
-      "resetDiscoveriesHeight": "Повторное открытие высоты"
+      "currentSystemDiscoveries": "Открытия в текущей системе",
+      "resizeCurrentSystem": "Изменить размер панели открытий в текущей системе",
+      "resetDiscoveriesHeight": "Сбросить высоту панели открытий"
     },
     "title": {
-      "dragUpDown": "Стрельба вверх или вниз.Стрельба ключей восстанавливается; перемещение движется быстрее.Home/End выберите минимум/максимум.",
-      "resetAutomaticHeight": "Возвращение к автоматической высоте"
+      "dragUpDown": "Перетащите вверх или вниз. Клавиши со стрелками меняют размер, с Shift быстрее. Home/End — минимум/максимум.",
+      "resetAutomaticHeight": "Вернуть автоматическую высоту"
     },
     "text": {
-      "dragResize": "Стрельба в резизе"
+      "dragResize": "Перетащите, чтобы изменить размер"
     }
   },
   "source": {
     "text": {
-      "cachedCommunityData": "Скрытые данные сообщества",
-      "communityReported": "Объединенные предприятия"
+      "cachedCommunityData": "Данные сообщества из кэша",
+      "communityReported": "По данным сообщества"
     },
     "message": {
-      "retrieved": "{{provider}} · Обновлено {{value2}}",
-      "cacheExpiry": "Кашель истекает {{value}}"
+      "retrieved": "{{provider}} · Получено {{value2}}",
+      "cacheExpiry": "Кэш истекает {{value}}"
     }
   },
   "empty": {
     "action": {
-      "open": "Открыто "
+      "open": "Открыть "
     }
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}} Просмотрено: {{value}} Просмотрено: {{value4}}",
-      "noObservationAvailable": "Никаких наблюдений нет"
+      "observedRetrieved": "{{provider}} · {{source_id}}\nЗафиксировано: {{value}}\nПолучено: {{value4}}",
+      "noObservationAvailable": "Нет данных наблюдений"
     }
   },
   "currentSystem": {
     "text": {
-      "currentStarSystem": "Звездная система",
-      "lastKnownStation": "Последняя известная станция",
-      "flightUnknown": "В полете / неизвестный",
-      "factionInfluenceSystem": "Фракция влияния и системные детали",
-      "factionInfluence": "Факционное влияние",
-      "noFactionSnapshot": "Никаких фракционных snapshot не было записано.",
+      "currentStarSystem": "ТЕКУЩАЯ ЗВЁЗДНАЯ СИСТЕМА",
+      "lastKnownStation": "ПОСЛЕДНЯЯ ИЗВЕСТНАЯ СТАНЦИЯ",
+      "flightUnknown": "В полёте / неизвестно",
+      "factionInfluenceSystem": "Влияние фракций и сведения о системе",
+      "factionInfluence": "ВЛИЯНИЕ ФРАКЦИЙ",
+      "noFactionSnapshot": "Снимок фракций не записан.",
       "economy": "Экономика",
       "population": "Население",
       "coordinates": "Координаты",
-      "controllingFaction": "Контрольная фракция"
+      "controllingFaction": "Контролирующая фракция"
     }
   },
   "currentShip": {
     "text": {
-      "journalJumpRange": "Журнал Jump Range",
-      "shipId": "Корабль ID",
+      "journalJumpRange": "Дальность прыжка по журналу",
+      "shipId": "ID корабля",
       "recordedModules": "Записанные модули",
-      "loadoutNotRecorded": "Загрузка не записывается"
+      "loadoutNotRecorded": "Оснащение не записано"
     }
   },
   "materialsSummary": {
     "title": {
-      "replenishCapacityOnly": "Пополните до {{percent}} % мощности. оценивается только зарегистрированный запас; отсутствующие количества остаются неизвестными.",
-      "capacityTarget": "Капацитет: {{value}} · Цель: {{value2}}"
+      "replenishCapacityOnly": "Пополнять до {{percent}}% вместимости. Учитываются только записанные запасы; отсутствующие количества остаются неизвестными.",
+      "capacityTarget": "Вместимость: {{value}} · Цель: {{value2}}"
     },
     "accessible": {
-      "dashboardMaterialType": "Тип материала Dashboard",
-      "replenishmentThresholdPercent": "Процент лимита восстановления",
-      "grade": "Уровень {{grade}}",
-      "gradeUnknown": "Неизвестный уровень"
+      "dashboardMaterialType": "Тип материалов на панели",
+      "replenishmentThresholdPercent": "Порог пополнения в процентах",
+      "grade": "Класс {{grade}}",
+      "gradeUnknown": "Класс неизвестен"
     },
     "text": {
-      "replenishBelow": "Повторить ниже",
-      "capacity": "Процентная способность",
-      "lowStockOnly": "Низкие запасы только",
+      "replenishBelow": "Пополнять ниже",
+      "capacity": "% вместимости",
+      "lowStockOnly": "Только с малым запасом",
       "material": "Материал",
-      "owned": "Владелец",
-      "topUp": "Вверх",
-      "targetUnknown": "Неизвестная цель",
+      "owned": "В наличии",
+      "topUp": "Пополнить",
+      "targetUnknown": "Цель неизвестна",
       "target": "Цель {{target}}",
       "get": "Получить {{value}}",
-      "stocked": "Хранилище",
-      "recordHas": "Рекорд имеет",
-      "recordsHave": "Записи имеют",
-      "unknownQuantitiesCapacities": " Неизвестные количества или возможности. Отключите низкий запас только для их просмотра."
+      "stocked": "Запас в норме",
+      "recordHas": "запись содержит",
+      "recordsHave": "зап. содержат",
+      "unknownQuantitiesCapacities": " неизвестные количества или вместимость. Отключите «Только с малым запасом», чтобы их увидеть."
     },
     "message": {
-      "materialsBelowTarget": "{{lowCount}} {{value2}} материалы ниже цели"
+      "materialsBelowTarget": "Ниже цели: {{lowCount}} ({{value2}})"
     }
   },
   "signalRows": {
     "text": {
-      "factionUnknown": "Факция неизвестна",
-      "threat": " · угроза",
-      "unknown": "Неизвестный",
-      "expiryUnknown": "Истечение неизвестного",
-      "expired": "Истекает"
+      "factionUnknown": "Фракция неизвестна",
+      "threat": " · Угроза",
+      "unknown": "неизвестно",
+      "expiryUnknown": "Срок действия неизвестен",
+      "expired": "Истёк"
     }
   },
   "recordDisclosure": {
     "text": {
-      "noSnapshotRecorded": "Никакого snapshot не было записано."
+      "noSnapshotRecorded": "Снимок не записан."
+    }
+  },
+  "stationServices": {
+    "label": {
+      "repair": "Ремонт",
+      "refuel": "Заправка",
+      "rearm": "Пополнение боезапаса",
+      "outfitting": "Снаряжение",
+      "shipyard": "Верфь",
+      "commodities": "Товарный рынок",
+      "missions": "Доска заданий",
+      "contacts": "Контакты",
+      "exploration": "Universal Cartographics",
+      "genomics": "Vista Genomics",
+      "facilitator": "Interstellar Factors",
+      "blackMarket": "Чёрный рынок",
+      "searchRescue": "Поиск и спасение",
+      "crewLounge": "Кают-компания",
+      "materialTrader": "Торговец материалами",
+      "materialTraderUnknown": "Торговец материалами – тип неизвестен",
+      "rawTrader": "Торговец сырьём",
+      "manufacturedTrader": "Торговец изготовленными материалами",
+      "encodedTrader": "Торговец закодированными данными",
+      "techBroker": "Технологический брокер",
+      "techBrokerUnknown": "Технологический брокер – тип неизвестен",
+      "humanBroker": "Технологический брокер людей",
+      "guardianBroker": "Технологический брокер Стражей",
+      "traders": "Торговцы"
+    }
+  },
+  "routeKnowledge": {
+    "label": {
+      "replay": "Воспроизведение · без запроса",
+      "off": "EDSM выключен",
+      "known": "Есть в EDSM",
+      "unreported": "Нет записи в EDSM",
+      "pending": "Проверка в EDSM…",
+      "unavailable": "EDSM недоступен"
+    },
+    "description": {
+      "replay": "Внешние проверки маршрута отключены во время воспроизведения.",
+      "off": "Включите запросы систем EDSM в настройках, чтобы проверять проложенные пункты назначения.",
+      "known": "Найдена запись сообщества о системе. Это не значит, что исследованы все тела. Проверено: {{checked}}.",
+      "unreported": "Подходящей записи сообщества нет. Возможное открытие; посещали ли систему другие игроки, неизвестно. Проверено: {{checked}}.",
+      "pending": "Записи сообщества проверяются в фоне. Статус открытия пока неизвестен.",
+      "unavailable": "Нет актуального подходящего результата EDSM. Это не доказывает, что система не открыта."
     }
   }
 }

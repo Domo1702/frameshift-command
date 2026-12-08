@@ -1,4 +1,5 @@
 import { catalog, moduleById, type Module } from './catalog';
+import { LocalizedError } from './localized-text';
 export type Slot = {
   id: string;
   name: string;
@@ -262,8 +263,9 @@ export function engineeringRequirements(a: Assignment) {
     const rolls = a.rollsByGrade ?? { [String(a.grade)]: a.rolls ?? 1 };
     for (const [grade, count] of Object.entries(rolls)) {
       if (!Number.isInteger(count) || count < 0 || count > 100)
-        throw new Error('Invalid remaining roll budget');
-      if (!catalog.blueprints[a.blueprint]?.grades?.[grade]) throw new Error('Recipe unavailable');
+        throw new LocalizedError('commander:buildPlanner.error.invalidRollBudget');
+      if (!catalog.blueprints[a.blueprint]?.grades?.[grade])
+        throw new LocalizedError('commander:buildPlanner.error.recipeUnavailable');
       if (count === 0) continue;
       for (const [name, qty] of Object.entries(
         catalog.blueprints[a.blueprint].grades[grade].components ?? {},
@@ -272,7 +274,8 @@ export function engineeringRequirements(a: Assignment) {
     }
   }
   if (a.experimental && a.experimental !== a.appliedExperimental) {
-    if (!catalog.specials[a.experimental]) throw new Error('Experimental recipe unavailable');
+    if (!catalog.specials[a.experimental])
+      throw new LocalizedError('commander:buildPlanner.error.experimentalUnavailable');
     for (const [name, qty] of Object.entries(catalog.specials[a.experimental].components ?? {}))
       requirements[name] = (requirements[name] ?? 0) + Number(qty);
   }
@@ -364,7 +367,8 @@ export function evaluate(build: Build) {
   };
 }
 export function importBuild(raw: unknown): Build {
-  if (!raw || typeof raw !== 'object') throw new Error('Invalid build file');
+  if (!raw || typeof raw !== 'object')
+    throw new LocalizedError('commander:buildFile.error.invalid');
   // WHY: an imported file is read as a build and then checked field by field below, including every module through
   // `validateBuild`; anything that does not match is refused.
   const b = raw as Build;
@@ -376,22 +380,22 @@ export function importBuild(raw: unknown): Build {
     !Object.hasOwn(catalog.ships, b.ship) ||
     typeof b.catalogVersion !== 'string'
   )
-    throw new Error('Unsupported FrameShift build schema');
+    throw new LocalizedError('commander:buildFile.error.unsupportedSchema');
   for (const key of ['updatedAt', 'createdAt', 'role', 'notes', 'commanderId'] as const) {
     if (b[key] != null && (typeof b[key] !== 'string' || b[key].length > 2000))
-      throw new Error(`Invalid build metadata: ${key}`);
+      throw new LocalizedError('commander:buildFile.error.invalidMetadata', { field: key });
   }
   if (
     b.importWarnings &&
     (!Array.isArray(b.importWarnings) || b.importWarnings.some((w) => typeof w !== 'string'))
   )
-    throw new Error('Invalid import warnings');
+    throw new LocalizedError('commander:buildFile.error.invalidWarnings');
   if (
     Object.values(b.modules).some(
       (a) => !a || typeof a.moduleId !== 'string' || typeof a.enabled !== 'boolean',
     )
   )
-    throw new Error('Malformed module assignment');
+    throw new LocalizedError('commander:buildFile.error.malformedModule');
   const errors = validateBuild(b);
   if (errors.length) throw new Error(errors.join('; '));
   return b;
@@ -399,12 +403,11 @@ export function importBuild(raw: unknown): Build {
 
 export function optimizeJumpFit(build: Build, maxCost: number, minCargo: number) {
   if (!Number.isFinite(maxCost) || maxCost <= 0 || !Number.isFinite(minCargo) || minCargo < 0)
-    throw new Error('Enter a positive budget and nonnegative cargo requirement');
+    throw new LocalizedError('commander:buildPlanner.error.invalidBudget');
   const slots = slotsFor(build.ship),
     fsdSlot = slots.find((s) => s.group === 'fsd'),
     plantSlot = slots.find((s) => s.group === 'pp');
-  if (!fsdSlot || !plantSlot)
-    throw new Error('This hull has no frame shift drive or power plant slot');
+  if (!fsdSlot || !plantSlot) throw new LocalizedError('commander:buildPlanner.error.noCoreSlots');
   const drives = catalog.modules.filter((m) => compatible(fsdSlot, m) && m.group === 'fsd'),
     plants = catalog.modules.filter((m) => compatible(plantSlot, m) && m.group === 'pp');
   let best: Build | null = null,
@@ -438,7 +441,8 @@ export function optimizeJumpFit(build: Build, maxCost: number, minCargo: number)
   return best;
 }
 export function proposalDraft(value: unknown): Build {
-  if (!value || typeof value !== 'object') throw new Error('Invalid draft proposal');
+  if (!value || typeof value !== 'object')
+    throw new LocalizedError('commander:buildPlanner.error.invalidProposal');
   // WHY: the assistant's proposal is read in its expected shape and every field is checked just below.
   const p = value as {
     ship: string;
@@ -465,7 +469,7 @@ export function proposalDraft(value: unknown): Build {
     !p.name.trim() ||
     p.name.length > 200
   )
-    throw new Error('Unsupported draft proposal');
+    throw new LocalizedError('commander:buildPlanner.error.unsupportedProposal');
   const build = preset(newBuild(p.ship), p.role);
   build.name = p.name;
   return build;

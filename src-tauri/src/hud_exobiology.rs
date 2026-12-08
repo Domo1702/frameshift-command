@@ -5,8 +5,8 @@ use crate::{
     db::Result,
     error::CommandResult,
     journal_fields::{event_name, timestamp_ms},
-    localization::LocalizedMessage as Message,
     journal_fields::{label, text},
+    localization::LocalizedMessage as Message,
     state::Commander,
 };
 use serde::{Deserialize, Serialize};
@@ -1595,9 +1595,7 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Comman
                     TripStatus::Active | TripStatus::Paused | TripStatus::Interrupted,
                 ) => TripStatus::AwaitingSale,
                 ("complete", _) => TripStatus::Completed,
-                _ => {
-                    return Err(Message::ExpeditionActionUnavailable.into())
-                }
+                _ => return Err(Message::ExpeditionActionUnavailable.into()),
             };
             trip.change(next, now);
             if next == TripStatus::Completed {

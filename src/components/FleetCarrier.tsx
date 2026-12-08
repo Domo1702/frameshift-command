@@ -31,6 +31,7 @@ import type { Commander } from '../lib/types';
 import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
 import { formatNumber } from '../lib/utils';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 const carrierTabs = ['Overview', 'Services', 'Jump history'] as const;
@@ -268,7 +269,8 @@ export function FleetCarrier({
   const count = (v: unknown, unit: string) =>
     typeof v === 'number' && Number.isFinite(v) && v >= 0
       ? `${formatNumber(v)} ${unit}`
-      : 'Unknown';
+      : l10n('common:status.unknown');
+  const termLocale = useGameTermLocale();
   useRoutedTab('Fleet Carrier', tabId(tab), (id) => {
     const next = carrierTabs.find((t) => tabId(t) === id);
     if (next) setTab(next);
@@ -339,7 +341,7 @@ export function FleetCarrier({
                 <div className="carrier-panel">
                   <Fuel size={28} />
                   <div>
-                    <span>Tritium</span>
+                    <span>{gameLabel(termLocale, 'commodity', 'Tritium')}</span>
                     <strong>{count(carrier.stats?.FuelLevel, 't')}</strong>
                   </div>
                 </div>

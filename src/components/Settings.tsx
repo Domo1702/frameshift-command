@@ -361,12 +361,7 @@ export function Settings({
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  void action(
-                    () => startDemo(),
-                    'Simulated replay loaded. Reconnect the journal folder to return to real records.',
-                  )
-                }
+                onClick={() => void action(() => startDemo(), l10n('notice.replayLoaded'))}
               >
                 <Play size={15} />
                 {l10n('settings.action.startSimulatedReplay')}
@@ -374,12 +369,7 @@ export function Settings({
               <Button
                 variant="outline"
                 disabled={!snapshot?.demo || !snapshot.state.active || busy}
-                onClick={() =>
-                  void action(
-                    () => advanceDemo(),
-                    'Replay advanced: system, materials, and HGE observation updated.',
-                  )
-                }
+                onClick={() => void action(() => advanceDemo(), l10n('notice.replayAdvanced'))}
               >
                 {l10n('settings.action.advanceReplay')}
               </Button>
@@ -521,7 +511,7 @@ export function Settings({
                     await setAssistantKey(key);
                     setKey('');
                     update({ keyConfigured: true });
-                  }, 'API key stored in your system credential store.')
+                  }, l10n('notice.apiKeyStored'))
                 }
               >
                 {l10n('settings.action.storeKeySecurely')}
@@ -533,7 +523,7 @@ export function Settings({
                   void action(async () => {
                     await setAssistantKey('');
                     update({ keyConfigured: false });
-                  }, 'Stored API key removed.')
+                  }, l10n('notice.apiKeyRemoved'))
                 }
               >
                 {l10n('settings.action.removeKey')}
@@ -594,13 +584,13 @@ export function Settings({
                 onClick={() =>
                   void action(async () => {
                     const path = await save({
-                      title: 'Export SQLite backup',
+                      title: l10n('dialog.exportBackup'),
                       defaultPath: 'frameshift-backup.sqlite',
-                      filters: [{ name: 'SQLite backup', extensions: ['sqlite'] }],
+                      filters: [{ name: l10n('dialog.backupFilter'), extensions: ['sqlite'] }],
                     });
                     if (path) {
                       await exportBackup(path);
-                      setNotice('Consistent SQLite backup exported.');
+                      setNotice(l10n('notice.backupExported'));
                     }
                   })
                 }

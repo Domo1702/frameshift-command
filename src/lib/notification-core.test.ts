@@ -55,13 +55,13 @@ describe('Unified notification manager', () => {
     expect(
       renderNotificationCopy(current?.event.localizedCopy, translation.engine, 'fr-FR'),
     ).toEqual({
-      title: 'Zone de minage détectée',
-      detail: 'Zones de minage : 1\u202f234 · Anneaux : 2',
+      title: 'Point chaud de minage détecté',
+      detail: 'Points chauds : 1\u202f234 · Anneaux : 2',
     });
     await translation.change('ru-RU');
     expect(
       renderNotificationCopy(current?.event.localizedCopy, translation.engine, 'ru-RU').title,
-    ).toBe('Обнаружена зона добычи');
+    ).toBe('Обнаружена горячая точка добычи');
     expect(m.current).toBe(current);
     expect(JSON.stringify(m.archives[input.scope])).toBe(archive);
     const restored = manager();

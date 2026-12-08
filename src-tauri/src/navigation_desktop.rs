@@ -232,7 +232,7 @@ async fn fetch_system(
                 crate::error::AppError::from(format!("System lookup failed: {e}"))
             }
             crate::spansh_gate::GateError::Paused(delay) => Message::SpanshPaused {
-                seconds: delay.as_secs().max(1),
+                seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
             }
             .into(),
         })?;
@@ -332,6 +332,7 @@ mod tests {
             assert!(fetch_system(&client, &url, "42")
                 .await
                 .unwrap_err()
+                .message
                 .contains("failed"));
             thread.join().unwrap();
             let (url, thread) = server(vec![(150, response("200 OK", &valid()))]);

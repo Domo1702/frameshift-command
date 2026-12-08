@@ -431,10 +431,17 @@
     }
   },
   "dialog": {
-    "selectJournal": "Select Elite Dangerous journal folder"
+    "selectJournal": "Select Elite Dangerous journal folder",
+    "exportBackup": "Export SQLite backup",
+    "backupFilter": "SQLite backup"
   },
   "notice": {
     "importStarted": "Import started. Your journal files remain read-only.",
-    "watcherDisconnected": "Journal watcher disconnected."
+    "watcherDisconnected": "Journal watcher disconnected.",
+    "replayLoaded": "Simulated replay loaded. Reconnect the journal folder to return to real records.",
+    "replayAdvanced": "Replay advanced: system, materials, and HGE observation updated.",
+    "apiKeyStored": "API key stored in your system credential store.",
+    "apiKeyRemoved": "Stored API key removed.",
+    "backupExported": "Consistent SQLite backup exported."
   }
 }

@@ -78,9 +78,9 @@ export function StoredModulesView({
   async function copy(m: StoredModule) {
     try {
       await navigator.clipboard.writeText(moduleInformation(m));
-      setNotice('Module information copied.');
-    } catch (e) {
-      onError(String(e));
+      setNotice(l10n('storedModulesView.message.copied'));
+    } catch {
+      onError(l10n('storedModulesView.message.clipboardUnavailable'));
     }
   }
   return (
@@ -88,25 +88,35 @@ export function StoredModulesView({
       <div className="studio-summary-strip">
         {(
           [
-            [Boxes, 'Total Stored Modules', rows.length, `${knownLocationCount} known systems`],
+            [
+              Boxes,
+              l10n('storedModulesView.summary.total'),
+              rows.length,
+              l10n('storedModulesView.summary.knownSystems', { count: knownLocationCount }),
+            ],
             [
               Wrench,
-              'Engineered Modules',
+              l10n('storedModulesView.summary.engineered'),
               rows.filter((m) => storedEngineering(m).engineered).length,
-              'Recorded engineering',
+              l10n('storedModulesView.summary.recordedEngineering'),
             ],
-            [MapPin, 'Storage Locations', knownLocationCount, 'Known systems in snapshot'],
+            [
+              MapPin,
+              l10n('storedModulesView.summary.locations'),
+              knownLocationCount,
+              l10n('storedModulesView.summary.knownInSnapshot'),
+            ],
             [
               Clock,
-              'Fastest Transfer',
+              l10n('storedModulesView.summary.fastestTransfer'),
               rows.some((m) => typeof m.TransferTime === 'number')
                 ? formatTransferTime(
                     Math.min(
                       ...rows.flatMap((m) => (m.TransferTime != null ? [m.TransferTime] : [])),
                     ),
                   )
-                : 'Unknown',
-              'Recorded estimate',
+                : l10n('common:status.unknown'),
+              l10n('storedModulesView.summary.recordedEstimate'),
             ],
           ] satisfies [LucideIcon, string, ReactNode, string][]
         ).map(([I, label, value, detail]) => {
@@ -163,7 +173,9 @@ export function StoredModulesView({
             >
               <option value="">{l10n('storedModulesView.option.allLocations')}</option>
               {locations.map((l) => (
-                <option key={l}>{l}</option>
+                <option key={l} value={l}>
+                  {l === 'Unknown' ? l10n('common:status.unknown') : l}
+                </option>
               ))}
             </select>
           </label>
@@ -355,29 +367,59 @@ export function StoredModulesView({
           <dl className="studio-detail-lines">
             {[
               [
-                'Engineering',
+                'engineering',
+                l10n('storedModulesView.text.engineering'),
                 storedEngineering(record).blueprint
                   ? engineeringName(storedEngineering(record).blueprint)
-                  : 'None / unknown',
+                  : l10n('storedModulesView.detail.noneOrUnknown'),
               ],
-              ['Grade', storedEngineering(record).grade ?? 'Unknown'],
-              // WHY: StoredModules does not report experimental effects.
-              ['Experimental', 'Not recorded'],
-              ['System', record.StarSystem || 'Unknown'],
-              ['Station', record.StationName || 'Unknown'],
               [
-                'Transfer Cost',
-                typeof record.TransferCost === 'number'
-                  ? `${formatNumber(record.TransferCost)} Cr`
-                  : 'Unknown',
+                'grade',
+                l10n('storedModulesView.detail.grade'),
+                storedEngineering(record).grade ?? l10n('common:status.unknown'),
               ],
-              ['Transfer Time', formatTransferTime(record.TransferTime)],
-              ['Source', record.evidence?.provider || 'Journal snapshot'],
-              ['Observed', formatTime(record.evidence?.observed_at)],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
+              // WHY: StoredModules does not report experimental effects.
+              [
+                'experimental',
+                l10n('storedModulesView.detail.experimental'),
+                l10n('storedModulesView.detail.notRecorded'),
+              ],
+              [
+                'system',
+                l10n('storedModulesView.detail.system'),
+                record.StarSystem || l10n('common:status.unknown'),
+              ],
+              [
+                'station',
+                l10n('storedModulesView.detail.station'),
+                record.StationName || l10n('common:status.unknown'),
+              ],
+              [
+                'cost',
+                l10n('storedModulesView.text.transferCost'),
+                typeof record.TransferCost === 'number'
+                  ? l10n('storedModulesView.text.cr', { value: formatNumber(record.TransferCost) })
+                  : l10n('common:status.unknown'),
+              ],
+              [
+                'time',
+                l10n('storedModulesView.text.transferTime'),
+                formatTransferTime(record.TransferTime),
+              ],
+              [
+                'source',
+                l10n('storedModulesView.detail.source'),
+                record.evidence?.provider || l10n('storedModulesView.detail.journalSnapshot'),
+              ],
+              [
+                'observed',
+                l10n('storedModulesView.detail.observed'),
+                formatTime(record.evidence?.observed_at),
+              ],
+            ].map(([id, label, value]) => (
+              <div key={id}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
             ))}
           </dl>
@@ -385,8 +427,7 @@ export function StoredModulesView({
             {l10n('storedModulesView.text.planTransferInformational')}
           </p>
           <label>
-            {l10n('storedModulesView.text.compatibleSlot')}
-            {draft.name}
+            {l10n('storedModulesView.text.compatibleSlotIn', { build: draft.name })}
             <select
               aria-label={l10n('storedModulesView.accessible.storedModuleTarget')}
               value={target || slots[0]?.id || ''}

@@ -1,6 +1,7 @@
 import { catalog, type Material } from './catalog';
 import type { SpanshRow } from './spansh';
 import mining from '../../data/mining.json';
+import { LocalizedError } from './localized-text';
 
 export { default as hgeRules } from '../../data/hge-rules.json';
 export const hgeRuleSource = 'https://newp.io/engineeringguide';
@@ -65,7 +66,7 @@ export function tradeRatio(from: Material, to: Material) {
     from.symbol === to.symbol ||
     from.category !== to.category
   )
-    throw new Error('Select different tradable materials in the same category');
+    throw new LocalizedError('engineering:materialTrade.error.differentMaterials');
   const difference = to.grade - from.grade;
   let pay = (from.family === to.family ? 1 : 6) * (difference > 0 ? 6 ** difference : 1);
   let receive = difference < 0 ? 3 ** -difference : 1;
@@ -84,7 +85,7 @@ export function planTrade(
 ) {
   const { pay, receive } = tradeRatio(from, to);
   if (!Number.isInteger(wanted) || wanted < 1 || wanted > 1000)
-    throw new Error('Choose 1–1000 materials to receive');
+    throw new LocalizedError('engineering:materialTrade.error.wantedRange', { min: 1, max: 1000 });
   const bundles = Math.ceil(wanted / receive);
   const cost = bundles * pay,
     gained = bundles * receive;

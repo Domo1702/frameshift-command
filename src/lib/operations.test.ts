@@ -69,7 +69,7 @@ describe('trustworthy operations telemetry', () => {
     ).toEqual([28, 5]);
     expect(composition({ Materials: [{ Name: 'gold', Proportion: 101 }] })[0].percent).toBeNull();
     expect(composition(null)).toEqual([]);
-    expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('High');
+    expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('high');
   });
   it('values known cargo/refinement and labels missing or historical prices', () => {
     const c = commander(),
@@ -87,7 +87,9 @@ describe('trustworthy operations telemetry', () => {
       refined: 10,
       perHour: 10,
     });
-    expect(valuation(c, s, now).source).toContain('Recorded port');
+    expect(valuation(c, s, now).sources).toEqual([
+      { kind: 'sell', source: 'Recorded port', at: stamp, historical: false },
+    ]);
     s.refined.gold = 1;
     expect(valuation(c, s, now)).toMatchObject({
       refined: 10,
@@ -96,7 +98,7 @@ describe('trustworthy operations telemetry', () => {
       missing: ['Gold'],
     });
     expect(valuation(c, s, now + 86400001).cargo).toBe(20);
-    expect(valuation(c, s, now + 86400001).source).toContain('Historical');
+    expect(valuation(c, s, now + 86400001).sources[0]?.historical).toBe(true);
     expect(valuation(c, s, now + 31 * 86400000).cargo).toBeNull();
   });
   it('matches Frontier dollar symbols, excludes limpets and supports explicit price estimates', () => {
@@ -138,7 +140,7 @@ describe('trustworthy operations telemetry', () => {
       Items: [{ Name: '$platinum_name;', SellPrice: 0, MeanPrice: 30 }],
     };
     expect(valuation(c, s, now).cargo).toBe(60);
-    expect(valuation(c, s, now).source).toContain('galactic average');
+    expect(valuation(c, s, now).sources[0]?.kind).toBe('average');
   });
   it('estimates the Mk II and ordinary collectors from recent launches, not inventory', () => {
     const c = commander();
@@ -176,11 +178,13 @@ describe('trustworthy operations telemetry', () => {
     const c = commander(),
       o = c.operations!;
     o.warning = { event: 'UnderAttack', timestamp: stamp, expires: now + 12000, data: {} };
-    expect(operationWarning(o, statusTelemetry(c, true, false, now), now)?.title).toBe(
-      'UNDER ATTACK',
-    );
+    expect(operationWarning(o, statusTelemetry(c, true, false, now), now)).toMatchObject({
+      titleKey: 'combat:operationWarning.title.underAttack',
+      at: stamp,
+      critical: true,
+    });
     expect(operationWarning(o, statusTelemetry(c, true, false, now), now + 12001)).toBeNull();
-    expect(miningLocation(c).reserve).toBe('Unknown');
+    expect(miningLocation(c).reserve).toBeNull();
     c.operations!.body = 'Sol A 2';
     const sol = surfaceBody({
       body: 'Sol A 2',
@@ -193,7 +197,7 @@ describe('trustworthy operations telemetry', () => {
     sol.Rings = [{ Name: 'Sol A 2 A Ring' }];
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.system!.SystemAddress = 2;
-    expect(miningLocation(c).reserve).toBe('Unknown');
+    expect(miningLocation(c).reserve).toBeNull();
   });
   it('presents a backend alert without deciding anything', () => {
     const c = commander();

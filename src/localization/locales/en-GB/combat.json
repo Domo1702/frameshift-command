@@ -17,6 +17,12 @@
     },
     "title": {
       "dragUseArrow": "Drag, or use arrow keys to move"
+    },
+    "message": {
+      "loadFailed": "Panel arrangement could not be loaded. Reopen Combat to retry.",
+      "saveFailed": "Panel arrangement could not be saved. Retry to keep the current positions.",
+      "panelMoved": "{{title}} moved.",
+      "defaultOrderRestored": "Default panel order restored."
     }
   },
   "hullImage": {
@@ -136,6 +142,25 @@
       "unit": "1 unit",
       "quantityUnreported": "Quantity unreported",
       "noRecordedActivity": "No recorded activity in this context."
+    },
+    "event": {
+      "prospectedAsteroid": "Prospected asteroid",
+      "miningRefined": "Refined unit",
+      "collectCargo": "Cargo pickup",
+      "asteroidCracked": "Asteroid cracked",
+      "shipTargeted": "Target scan",
+      "underAttack": "Under attack",
+      "shieldState": "Shield state",
+      "hullDamage": "Hull damage",
+      "bounty": "Bounty awarded",
+      "factionKillBond": "Combat bond awarded",
+      "capShipBond": "Capital ship bond",
+      "redeemVoucher": "Voucher redeemed",
+      "pvpKill": "PvP kill recorded",
+      "died": "Own ship loss",
+      "heatWarning": "Heat warning",
+      "heatDamage": "Heat damage",
+      "interdiction": "Interdiction"
     }
   },
   "preferences": {
@@ -146,6 +171,14 @@
       "collectorLifetimeOverride": "Collector lifetime override (seconds)",
       "show": "Show ",
       "speechAlsoRequires": "Speech also requires Voice Announcements to be enabled and the matching Mining/Other event options. Existing voice/output assignments are retained."
+    },
+    "option": {
+      "autoStart": "Auto-start sessions",
+      "notifications": "Live notifications",
+      "speech": "Eligible voice announcements",
+      "compact": "Compact density",
+      "animations": "Subtle animations",
+      "estimates": "Show value estimates"
     }
   },
   "sessionSummary": {
@@ -171,8 +204,23 @@
     "text": {
       "sessionInactiveStart": "Session inactive. Start manually or enable auto-start for the next activity.",
       "awardEventsNot": "Award events are not a total kill counter. Unredeemed wallet totals are not inferred.",
-      "estimateNotEarned": "{{source}} · estimate, not earned credits{{value}}",
-      "noMatchingRecorded": "No matching recorded market prices. Value unavailable."
+      "noMatchingRecorded": "No matching recorded market prices. Value unavailable.",
+      "someQuantitiesUnreported": "Some quantities unreported",
+      "estimatesOff": "Estimates off",
+      "partialPricesMissing": "Partial · some prices missing",
+      "firstMinute": "First minute…",
+      "estimateFrom": "{{source}} · estimate, not earned credits",
+      "estimateFromPartial": "{{source}} · estimate, not earned credits · Missing: {{missing}}"
+    },
+    "reference": {
+      "quote": "{{source}} · {{date}}",
+      "quoteHistorical": "Historical {{source}} · {{date}}",
+      "sell": "sell price · {{source}} · {{date}}",
+      "sellHistorical": "Historical sell price · {{source}} · {{date}}",
+      "average": "galactic average · {{source}} · {{date}}",
+      "averageHistorical": "Historical galactic average · {{source}} · {{date}}",
+      "recordedMarket": "recorded market",
+      "manualEstimate": "Manual estimate"
     }
   },
   "combatChart": {
@@ -229,7 +277,12 @@
       "staleSnapshot": " · stale snapshot",
       "noCurrentTarget": "No current target lock. Select and scan a ship in Elite.",
       "noCompletedCombat": "No completed combat sessions recorded.",
-      "liveMeansRecent": "LIVE means a recent matching status report. Asteroid, target, hull, loadout and inventory values are last reported. Collector counts are timed estimates. No live heat %, refinery bins or complete nearby contacts are supplied."
+      "liveMeansRecent": "LIVE means a recent matching status report. Asteroid, target, hull, loadout and inventory values are last reported. Collector counts are timed estimates. No live heat %, refinery bins or complete nearby contacts are supplied.",
+      "notReported": "Not reported",
+      "coreNotReported": "Core not reported",
+      "nextExpiry": "Next expiry ~{{time}}",
+      "configuredCapacity": "Configured capacity: {{capacity}}",
+      "estimatesSaveFailed": "Could not save mining price estimates."
     },
     "heading": {
       "liveMining": "Live Mining",
@@ -269,6 +322,17 @@
       "bountiesRedeemed": "Bounties redeemed {{value}} · Bonds redeemed {{value2}}",
       "sessionHistory": "Session history ({{length}})",
       "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} refined units"
+    },
+    "tab": {
+      "liveCombat": "Live Combat",
+      "targets": "Targets",
+      "bounties": "Bounties",
+      "history": "History"
+    },
+    "content": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
     }
   },
   "targetList": {
@@ -286,6 +350,10 @@
     "action": {
       "liveMining": "Live Mining",
       "locationsSearches": "Locations & Searches"
+    },
+    "message": {
+      "viewLoadFailed": "Mining view preference could not be loaded.",
+      "viewSaveFailed": "Mining view preference could not be saved."
     }
   },
   "combatReplay": {
@@ -371,6 +439,38 @@
     },
     "message": {
       "mission": "Mission {{missionId}} · {{reportedProgress}} reported"
+    }
+  },
+  "format": {
+    "timeUnavailable": "Time unavailable",
+    "valueUnavailable": "Value unavailable"
+  },
+  "telemetry": {
+    "simulated": "Simulated replay",
+    "disconnected": "Disconnected",
+    "unavailable": "Telemetry unavailable",
+    "notOwnShip": "Not in own ship",
+    "stale": "Last reported · stale",
+    "live": "Live status"
+  },
+  "operationWarning": {
+    "title": {
+      "overheating": "OVERHEATING",
+      "underAttack": "UNDER ATTACK",
+      "shieldsRestored": "SHIELDS RESTORED",
+      "shieldsDown": "SHIELDS DOWN",
+      "hullDamage": "HULL DAMAGE REPORTED",
+      "heatWarning": "HEAT WARNING",
+      "heatDamage": "HEAT DAMAGE RECORDED",
+      "interdiction": "INTERDICTION REPORTED",
+      "shipLoss": "SHIP LOSS RECORDED",
+      "combatEvent": "COMBAT EVENT",
+      "danger": "DANGER FLAG"
+    },
+    "detail": {
+      "overheating": "Overheat warning is active",
+      "recordedEvent": "Recorded event · {{time}}",
+      "danger": "Current ship status reports danger"
     }
   }
 }

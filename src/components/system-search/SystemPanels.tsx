@@ -22,9 +22,11 @@ import { StudioModal } from '../studio/StudioModal';
 import { CandidateSystemName } from '../Nearby';
 import { formatNumber, formatTime } from '../../lib/utils';
 import { keysOf } from '../../lib/closed-sets';
+import { localizedText } from '../../lib/localized-text';
 import {
   bodyCounts,
   serviceLabel,
+  serviceLabelKey,
   stationArtwork,
   systemArtwork,
   type BodyIntel,
@@ -39,25 +41,6 @@ import type { Commander } from '../../lib/types';
 import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 
 type ExplorationKey = ParseKeys<'exploration'>;
-const serviceKeys: Partial<Record<string, ExplorationKey>> = {
-  repair: 'stationServices.label.repair',
-  refuel: 'stationServices.label.refuel',
-  rearm: 'stationServices.label.rearm',
-  outfitting: 'stationServices.label.outfitting',
-  shipyard: 'stationServices.label.shipyard',
-  commodities: 'stationServices.label.commodities',
-  missions: 'stationServices.label.missions',
-  contacts: 'stationServices.label.contacts',
-  facilitator: 'stationServices.label.facilitator',
-  blackmarket: 'stationServices.label.blackmarket',
-  searchrescue: 'stationServices.label.searchrescue',
-  crewlounge: 'stationServices.label.crewlounge',
-  materialtrader: 'stationServices.label.materialtrader',
-  raw: 'stationServices.label.raw',
-  manufactured: 'stationServices.label.manufactured',
-  encoded: 'stationServices.label.encoded',
-  techbroker: 'stationServices.label.techbroker',
-};
 const serviceStatusKeys: Partial<Record<string, ExplorationKey>> = {
   absent: 'stationDialog.text.reportedUnavailable',
   observed: 'stationDialog.text.journalObservation',
@@ -86,7 +69,7 @@ type TermCategory =
 
 /** Display text for System Search values; the values themselves stay as the provider reported them. */
 export function useSystemText() {
-  const { t } = useTranslation(['exploration', 'common']);
+  const { t, i18n } = useTranslation(['exploration', 'common']);
   const locale = useGameTermLocale();
   const term = (category: TermCategory, value: unknown) => {
     if (typeof value !== 'string' || !value.trim()) return undefined;
@@ -97,8 +80,8 @@ export function useSystemText() {
     return gameLabel(locale, category, termIds[category]?.[plain] ?? value, value);
   };
   const service = (id: string) => {
-    const key = serviceKeys[id];
-    return key ? t(key) : serviceLabel(id);
+    const key = serviceLabelKey(id);
+    return key ? localizedText(i18n, { key }) : serviceLabel(id);
   };
   const serviceStatus = (status: string | undefined) =>
     t((status && serviceStatusKeys[status]) || 'stationDialog.text.notReportedUnknown');

@@ -16,6 +16,13 @@ import { engineeringRequirements, evaluate, type Assignment, type Build } from '
 import { planTrade, tradableMaterials } from './intelligence';
 import personal from '../../data/personal-engineering.json';
 import type { Commander } from './types';
+import {
+  englishText,
+  LocalizedError,
+  type CatalogueKey,
+  type CatalogueText,
+  type CatalogueValues,
+} from './localized-text';
 
 export const plannerReferenceDate = '2026-10-14';
 export const focuses = [
@@ -509,10 +516,16 @@ export function buildEngineerPlan(c: Commander | undefined, build: Build) {
   }
   return [...chosen];
 }
+/** A module choice's name: `labelText` for the screen to translate, `label` in the English master's words. */
+const moduleLabel = (key: CatalogueKey, values: CatalogueValues) => ({
+  label: englishText({ key, values }),
+  labelText: { key, values } satisfies CatalogueText,
+});
 export function recordedModules(c: Commander | undefined, builds: Build[]) {
   const modules: {
     key: string;
     label: string;
+    labelText: CatalogueText;
     moduleId: string;
     buildId?: string;
     engineering?: Engineering;
@@ -526,7 +539,11 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
         modules.push({
           key: `ship:${shipId}:${row.Slot}`,
           moduleId: module.id,
-          label: `${componentName(module.symbol)} · ${ship.ShipName || ship.Ship || shipId} / ${row.Slot} (recorded loadout)`,
+          ...moduleLabel('engineering:engineeringPlanner.module.recorded', {
+            module: componentName(module.symbol),
+            ship: ship.ShipName || ship.Ship || shipId,
+            slot: row.Slot,
+          }),
           engineering: row.Engineering,
         });
     }
@@ -544,7 +561,9 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
       modules.push({
         key: `stored:${row.StorageSlot ?? i}`,
         moduleId: module.id,
-        label: `${componentName(module.symbol)} · stored (recorded)`,
+        ...moduleLabel('engineering:engineeringPlanner.module.stored', {
+          module: componentName(module.symbol),
+        }),
       });
   }
   for (const build of builds.filter((b) => b.commanderId === c?.id))
@@ -555,7 +574,11 @@ export function recordedModules(c: Commander | undefined, builds: Build[]) {
           key: `build:${build.id}:${slot}`,
           moduleId: module.id,
           buildId: build.id,
-          label: `${componentName(module.symbol)} · plan ${build.name} / ${slot} (ownership unverified)`,
+          ...moduleLabel('engineering:engineeringPlanner.module.planned', {
+            module: componentName(module.symbol),
+            build: build.name,
+            slot,
+          }),
         });
     }
   return modules;
@@ -641,7 +664,7 @@ export function goalNextAction(
 export function validatePlanner(raw: unknown): PlannerRecord {
   if (raw == null) return emptyPlanner();
   if (typeof raw !== 'object' || Array.isArray(raw))
-    throw new Error('Saved planner is unreadable. Original data has been preserved.');
+    throw new LocalizedError('engineering:engineeringPlanner.error.unreadable');
   // WHY: the saved planner is read in its own shape and then checked field by field below; anything else is refused
   // and the stored data kept.
   const value = raw as PlannerRecord;
@@ -653,7 +676,7 @@ export function validatePlanner(raw: unknown): PlannerRecord {
     typeof value.checks !== 'object' ||
     Array.isArray(value.checks)
   )
-    throw new Error('Unsupported planner data. Original data has been preserved.');
+    throw new LocalizedError('engineering:engineeringPlanner.error.unsupported');
   const text = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
   const ids = new Set<string>();
   for (const goal of value.goals) {
@@ -670,13 +693,13 @@ export function validatePlanner(raw: unknown): PlannerRecord {
       !goal.engineers.length ||
       goal.engineers.some((n) => !engineerReference(n))
     )
-      throw new Error('Invalid saved goal. Original data has been preserved.');
+      throw new LocalizedError('engineering:engineeringPlanner.error.invalidGoal');
     ids.add(goal.id);
     if (
       goal.personalRecipe != null &&
       (!Number.isInteger(goal.personalRecipe) || !personalRecipes[goal.personalRecipe])
     )
-      throw new Error('Personal recipe reference is unavailable.');
+      throw new LocalizedError('engineering:engineeringPlanner.error.personalRecipeMissing');
     if (goal.assignment) {
       const a = goal.assignment,
         m = moduleById.get(a.moduleId);
@@ -692,12 +715,12 @@ export function validatePlanner(raw: unknown): PlannerRecord {
         ] ||
         (a.experimental && !catalog.engineeringModules[m.group]?.specials?.includes(a.experimental))
       )
-        throw new Error('Saved upgrade is incompatible with the bundled catalog.');
+        throw new LocalizedError('engineering:engineeringPlanner.error.incompatibleUpgrade');
       if (
         a.rollsByGrade &&
         Object.keys(a.rollsByGrade).some((g) => !/^([1-5])$/.test(g) || Number(g) > (a.grade ?? 0))
       )
-        throw new Error('Invalid saved roll budget.');
+        throw new LocalizedError('engineering:engineeringPlanner.error.invalidRollBudget');
       engineeringRequirements(a);
     }
   }
@@ -710,6 +733,6 @@ export function validatePlanner(raw: unknown): PlannerRecord {
       (check.amount != null && (finite(check.amount) == null || check.amount > 1e9)) ||
       (check.note != null && !text(check.note, 240))
     )
-      throw new Error('Invalid manual check. Original data has been preserved.');
+      throw new LocalizedError('engineering:engineeringPlanner.error.invalidCheck');
   return structuredClone(value);
 }

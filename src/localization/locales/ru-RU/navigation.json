@@ -2,18 +2,18 @@
   "settings": "Настройки",
   "app": {
     "accessible": {
-      "expandNavigation": "Расширение навигации",
-      "collapseNavigation": "Распад навигации",
+      "expandNavigation": "Развернуть навигацию",
+      "collapseNavigation": "Свернуть навигацию",
       "commanderProfile": "Профиль командира",
       "mainNavigation": "Основная навигация",
-      "dismissError": "Ошибка рассылки"
+      "dismissError": "Скрыть ошибку"
     },
     "title": {
-      "expandNavigation": "Расширение навигации",
-      "collapseNavigation": "Распад навигации",
-      "estimateReconcilesLoadgame": "Оценка согласия на LoadGame",
-      "bundledEngineerPortraits": "Бондированные портреты и требования инженера; нет учетной записи Inara/API связи.",
-      "demandCommunitySearches": "Поиск сообщества по запросу, подчиненный вашему расположению Spansh."
+      "expandNavigation": "Развернуть навигацию",
+      "collapseNavigation": "Свернуть навигацию",
+      "estimateReconcilesLoadgame": "Оценка уточняется при LoadGame",
+      "bundledEngineerPortraits": "Портреты и требования инженеров встроены в приложение; без учётной записи Inara и подключения к API.",
+      "demandCommunitySearches": "Поиск по данным сообщества по запросу, с учётом вашей настройки Spansh."
     },
     "text": {
       "command": "Command",
@@ -22,56 +22,56 @@
       "journal": "Журнал · ",
       "simulated": "Симуляция",
       "starting": "Запуск",
-      "explore": "Исследование",
-      "discover": "Открытие",
+      "explore": "ИССЛЕДОВАНИЕ",
+      "discover": "ОТКРЫТИЯ",
       "galaxy": "Ваша галактика.",
-      "oneCommand": "Один из команд.",
-      "localFirstJournal": "Местный первый. журнал Движен.",
-      "dataSources": "Источники данных :",
+      "oneCommand": "Один центр управления.",
+      "localFirstJournal": "Всё локально. Всё по журналу.",
+      "dataSources": "Источники данных:",
       "inaraReference": "Inara · справочник",
       "enabled": "включено",
       "off": "выключено",
-      "noJournalUploads": "Журнал не загружается",
-      "notObserved": "Не наблюдается",
-      "simulatedReplay": "Симулированный реплик",
-      "browserPreview": "Проверка браузера",
-      "allCommanderRecords": " · Все записи команд, отображаемые здесь, симулированы.",
-      "welcomeCommander": "Добро пожаловать, командир",
-      "importEliteDangerous": "Импортируйте Elite Dangerous журналов для восстановления вашего командира, а затем следуйте каждому новому событию при его прибытии.",
-      "journalFolderDetected": "Журнал-фабрика обнаружена на этом компьютере.",
-      "simulatedData": "Симулированные данные",
+      "noJournalUploads": "Журналы никуда не выгружаются",
+      "notObserved": "Не зафиксировано",
+      "simulatedReplay": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ",
+      "browserPreview": "ПРЕДПРОСМОТР В БРАУЗЕРЕ",
+      "allCommanderRecords": " · Все записи командира здесь — симуляция.",
+      "welcomeCommander": "ДОБРО ПОЖАЛОВАТЬ, КОМАНДИР",
+      "importEliteDangerous": "Импортируйте журналы Elite Dangerous, чтобы восстановить данные командира, а затем следите за каждым новым событием по мере его появления.",
+      "journalFolderDetected": "На этом компьютере найдена папка журналов.",
+      "simulatedData": "СИМУЛИРОВАННЫЕ ДАННЫЕ",
       "localJournalData": "ДАННЫЕ ЛОКАЛЬНОГО ЖУРНАЛА",
       "insight": " АНАЛИЗ ",
       "preparation": " ПОДГОТОВКА ",
       "further": " ДАЛЬШЕ",
-      "build": "Строительство",
-      "trade": "Торговый",
-      "fight": "Борьба",
+      "build": "СБОРКИ",
+      "trade": "ТОРГОВЛЯ",
+      "fight": "БОЙ",
       "journalSource": "Журнал",
       "disconnected": "Нет подключения",
       "importing": "Импорт",
-      "watching": "Журнал отслеживается",
+      "watching": "Отслеживание",
       "connectionError": "Ошибка",
       "browserConnectionPreview": "Предпросмотр в браузере",
       "unknownCredits": "Неизвестно",
       "footerData": "ДАННЫЕ"
     },
     "option": {
-      "followingActiveCommander": "Активный командующий",
+      "followingActiveCommander": "Активный командир (автоматически)",
       "noCommander": "Командир не выбран"
     },
     "action": {
-      "advanceReplay": "Прогресс репродукции ",
-      "loadReplay": "Загрузка репродукции ",
-      "importDetectedJournals": "Ввоз обнаруженных журналов",
-      "connectJournals": "Свяжите журналы",
-      "trySimulatedReplay": "Попробуйте симулятивное воспроизведение"
+      "advanceReplay": "Продвинуть воспроизведение ",
+      "loadReplay": "Загрузить воспроизведение ",
+      "importDetectedJournals": "Импортировать найденные журналы",
+      "connectJournals": "Подключить журналы",
+      "trySimulatedReplay": "Попробовать воспроизведение симуляции"
     },
     "heading": {
-      "connectGalaxy": "Свяжите свою галактику."
+      "connectGalaxy": "Подключите свою галактику."
     },
     "message": {
-      "lastSync": "Последний синхрон: {{time}}",
+      "lastSync": "Последняя синхронизация: {{time}}",
       "eventsProcessed_one": "Обработано {{displayCount}} событие",
       "eventsProcessed_few": "Обработано {{displayCount}} события",
       "eventsProcessed_many": "Обработано {{displayCount}} событий",
@@ -80,17 +80,17 @@
   },
   "missionRoute": {
     "title": {
-      "missionStopPlanner": "Миссия Stop Planner"
+      "missionStopPlanner": "Планировщик остановок по миссиям"
     },
     "text": {
-      "orderAcceptedDestinations": "Заказать принимаемые направления по прямой линии расстояния от вашей записанной системы.",
-      "planningLimits": "Планирование границ",
-      "reviewJumpRoutes": "Обзор маршрутов прыжков, топлива, разрешений, грузовой способности и сроков в игре. Этот планер оценивает остановку заказа.",
-      "coordinatesAvailable": "Доступные координаты",
-      "coordinatesUnknown": "Неизвестные координаты",
-      "edsmCoordinateLookups": "EDSM координатные поиски требуют его отдельного согласия на настройки.",
-      "currentSystemCoordinates": "Современные координаты системы неизвестны.",
-      "selectAtMost": "Выберите в более чем 20 системах назначения.",
+      "orderAcceptedDestinations": "Упорядочить пункты назначения принятых миссий по расстоянию по прямой от зафиксированной системы.",
+      "planningLimits": "Ограничения планирования",
+      "reviewJumpRoutes": "Проверяйте маршруты прыжков, топливо, пропуска, грузоподъёмность и сроки в игре. Планировщик лишь оценивает порядок остановок.",
+      "coordinatesAvailable": "Координаты известны",
+      "coordinatesUnknown": "Координаты неизвестны",
+      "edsmCoordinateLookups": "Поиск координат через EDSM требует отдельного согласия в настройках. Локальные координаты работают без сети.",
+      "currentSystemCoordinates": "Координаты текущей системы неизвестны.",
+      "selectAtMost": "Выберите не более 20 систем назначения.",
       "missionCount_one": "{{displayCount}} миссия",
       "missionCount_few": "{{displayCount}} миссии",
       "missionCount_many": "{{displayCount}} миссий",
@@ -98,8 +98,8 @@
       "previousStop": "{{distance}} от предыдущей остановки"
     },
     "action": {
-      "resolving": "Решение…",
-      "resolveMissingCoordinates": "Решать пропавшие координаты через EDSM"
+      "resolving": "Поиск…",
+      "resolveMissingCoordinates": "Найти недостающие координаты через EDSM"
     },
     "message": {
       "routeTotal_one": "{{displayCount}} определённая остановка · всего {{distance}} по прямой.",
@@ -121,55 +121,55 @@
   "navigationWorkspace": {
     "accessible": {
       "navigationWorkspace": "Рабочее пространство навигации",
-      "routeOverlaySettings": "Устройства маршрута перегрузки",
+      "routeOverlaySettings": "Настройки оверлея маршрута",
       "navigationRouteFile": "Файл маршрута",
-      "savedRoutes": "Спасенные маршруты",
-      "importedRoutePreview": "Предварительный маршрут импорта",
-      "importedRouteName": "Название импортного маршрута"
+      "savedRoutes": "Сохранённые маршруты",
+      "importedRoutePreview": "Предпросмотр импортированного маршрута",
+      "importedRouteName": "Название импортированного маршрута"
     },
     "heading": {
-      "routePlanner": "Планы маршрута",
-      "savedRoutes": "Спасенные маршруты",
-      "importRoute": "Импортный маршрут",
-      "importRouteBegin": "Введение маршрута для начала"
+      "routePlanner": "Планировщик маршрута",
+      "savedRoutes": "Сохранённые маршруты",
+      "importRoute": "Импорт маршрута",
+      "importRouteBegin": "Импортируйте маршрут, чтобы начать"
     },
     "text": {
-      "importSpanshFile": "Импортируйте файл Spansh и следуйте маршруту.",
-      "replaySeparateLive": "Репродуцировать · отдельно от ваших живых маршрутов.",
-      "selectCommanderImport": "Выберите командующий для импорта и отслеживания маршрутов.",
-      "importedRoutesWill": "Ваши импортные маршруты будут сохранены здесь.",
+      "importSpanshFile": "Импортируйте файл Spansh и следуйте по маршруту.",
+      "replaySeparateLive": "Воспроизведение · отдельно от ваших реальных маршрутов.",
+      "selectCommanderImport": "Выберите командира, чтобы импортировать и отслеживать маршруты.",
+      "importedRoutesWill": "Здесь будут сохраняться импортированные маршруты.",
       "routeName": "Название маршрута",
-      "fleetCarrierJumps": "Флота перевозчика скакает",
-      "shipWaypoints": "Корабль waypoints",
-      "fileDetails": "Файлы Подробности",
-      "destinationReached": "Достоинство достигнуто",
-      "nextSystem": "Следующая система",
-      "waypointsOnlyIntermediate": "В файле могут не появляться только промежуточные прыжки.",
-      "progressUpdatesArrive": "Употребление знака достигнутого только для исправления пропущенного прибытия.",
-      "routeLinkedAnother": "Этот маршрут соединяется с другим кораблем. переключаться на этот корабль, чтобы продолжить отслеживание.",
-      "routeLinkedDifferent": "Этот маршрут связывается с другим перевозчиком.",
-      "waitingForCarrier": "Ждем, пока ваш перевозчик будет идентифицирован.",
-      "downloadCompletedSpansh": "Скачать завершенный маршрут Spansh по адресу JSON или CSV , а затем импортировать его здесь."
+      "fleetCarrierJumps": "Прыжки флотоносца",
+      "shipWaypoints": "Путевые точки корабля",
+      "fileDetails": "Сведения о файле",
+      "destinationReached": "ПУНКТ НАЗНАЧЕНИЯ ДОСТИГНУТ",
+      "nextSystem": "СЛЕДУЮЩАЯ СИСТЕМА",
+      "waypointsOnlyIntermediate": "Только путевые точки · промежуточных прыжков в файле может не быть.",
+      "progressUpdatesArrive": "Прогресс обновляется по прибытии. Используйте «Отметить достигнутой» только чтобы исправить пропущенное прибытие.",
+      "routeLinkedAnother": "Этот маршрут привязан к другому кораблю. Пересядьте на него, чтобы продолжить отслеживание.",
+      "routeLinkedDifferent": "Этот маршрут привязан к другому флотоносцу.",
+      "waitingForCarrier": "Ожидание определения вашего флотоносца.",
+      "downloadCompletedSpansh": "Скачайте готовый маршрут Spansh в формате JSON или CSV и импортируйте его сюда."
     },
     "action": {
       "readingFile": "Чтение файла…",
-      "importSpanshFile": "Импорт Spansh файлов",
-      "closeOverlaySettings": "Ближайшие перегрузки",
+      "importSpanshFile": "Импорт файла Spansh",
+      "closeOverlaySettings": "Закрыть настройки оверлея",
       "saveTrack": "Сохранить и отслеживать",
-      "saveForLater": "Спасти на позднее",
+      "saveForLater": "Сохранить на потом",
       "cancelImport": "Отменить импорт",
       "copyNextSystem": "Копировать следующую систему",
-      "pause": "Перерыв",
-      "markReached": "Марк достиг",
-      "restartRoute": "Возвращение маршрута",
-      "resumeRoute": "Резюме маршрута",
-      "trackRoute": "Трейк маршрут",
-      "dismiss": "Дисмисс"
+      "pause": "Пауза",
+      "markReached": "Отметить достигнутой",
+      "restartRoute": "Начать маршрут заново",
+      "resumeRoute": "Продолжить маршрут",
+      "trackRoute": "Отслеживать маршрут",
+      "dismiss": "Скрыть"
     },
     "message": {
-      "showTrackingRoute": "Показать маршрут отслеживания: {{name}}",
-      "stopsReached": "{{reached}} / {{total}} остановки достигнуты",
-      "remaining": "{{value}} осталось",
+      "showTrackingRoute": "Показать отслеживаемый маршрут: {{name}}",
+      "stopsReached": "Пройдено остановок: {{reached}} / {{total}}",
+      "remaining": "Осталось: {{value}}",
       "systemCopied": "Система скопирована",
       "clipboardUnavailable": "Буфер обмена недоступен. Выделите название системы, чтобы скопировать его вручную.",
       "routeSavedTracking": "Маршрут сохранён и отслеживается",
@@ -194,27 +194,27 @@
   },
   "routeRows": {
     "accessible": {
-      "routeStops": "Маршруты остановки",
-      "copy": "Копирование {{system}}"
+      "routeStops": "Остановки маршрута",
+      "copy": "Копировать {{system}}"
     },
     "heading": {
-      "routeStops": "Маршруты остановки"
+      "routeStops": "Остановки маршрута"
     },
     "text": {
       "start": "Старт",
-      "markedReached": "Маркированный достигнут",
-      "arrived": "Приехал",
+      "markedReached": "Отмечена как достигнутая",
+      "arrived": "Прибытие",
       "next": "Следующая",
-      "skipped": "Скачать",
-      "upcoming": "Предстоящий",
-      "neutronStop": " · Нейтронная остановка",
-      "refuelStop": " · Запрет на топливо"
+      "skipped": "Пропущена",
+      "upcoming": "Впереди",
+      "neutronStop": " · нейтронная звезда",
+      "refuelStop": " · дозаправка"
     },
     "title": {
-      "copySystem": "Система копирования"
+      "copySystem": "Копировать систему"
     },
     "action": {
-      "showMore": "Показать 50 больше"
+      "showMore": "Показать ещё 50"
     },
     "message": {
       "systemCount_one": "{{displayCount}} система",
@@ -225,48 +225,48 @@
   },
   "routeActions": {
     "text": {
-      "routeActions": "Путевые действия",
+      "routeActions": "Действия с маршрутом",
       "routeName": "Название маршрута",
-      "correctNextStop": "Правильная следующая остановка"
+      "correctNextStop": "Исправить следующую остановку"
     },
     "accessible": {
-      "savedRouteName": "Название спасенного маршрута",
-      "correctNextStop": "Правильная следующая остановка"
+      "savedRouteName": "Название сохранённого маршрута",
+      "correctNextStop": "Исправить следующую остановку"
     },
     "action": {
-      "rename": "Реноме",
-      "previousStop": "Предыдущая статьяСтарт",
-      "setNextStop": "Следующая запись Stop"
+      "rename": "Переименовать",
+      "previousStop": "Предыдущая остановка",
+      "setNextStop": "Задать следующую остановку"
     }
   },
   "pages": {
-    "dashboard": "Сводка",
+    "dashboard": "Панель",
     "systemSearch": "Поиск систем",
-    "hgeFinder": "Поиск сигналов HGE",
-    "missions": "Задания",
+    "hgeFinder": "Поиск HGE",
+    "missions": "Миссии",
     "materials": "Материалы",
     "commodities": "Товары",
-    "engineering": "Инженеры",
-    "shipsBuilds": "Корабли и конфигурации",
+    "engineering": "Модификации",
+    "shipsBuilds": "Корабли и сборки",
     "mining": "Добыча",
     "combatOperations": "Боевые операции",
     "navigation": "Навигация",
     "explorer": "Исследование",
     "powerplay": "Powerplay",
-    "fleetCarrier": "Авианосец",
+    "fleetCarrier": "Флотоносец",
     "aiSearch": "Поиск с ИИ",
-    "marketAlerts": "Рыночные уведомления",
+    "marketAlerts": "Оповещения рынка",
     "galaxyMap": "Карта галактики"
   },
   "aria": {
     "liveGalaxy": "Галактика в реальном времени",
     "engineers": "Инженеры",
-    "aiSearchAi": "Поиск с помощью ИИ"
+    "aiSearchAi": "Поиск с ИИ"
   },
   "sections": {
-    "galaxyIntelligence": "Галактическая интеллект",
-    "operations": "Операции",
-    "utilities": "Использование"
+    "galaxyIntelligence": "АНАЛИТИКА ГАЛАКТИКИ",
+    "operations": "ОПЕРАЦИИ",
+    "utilities": "ИНСТРУМЕНТЫ"
   },
   "routePlan": {
     "error": {

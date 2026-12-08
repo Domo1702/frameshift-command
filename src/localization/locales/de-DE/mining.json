@@ -2,393 +2,559 @@
   "miningEstimates": {
     "text": {
       "priceEstimatesSources": "Preisschätzungen · Quellen und manuelle Preise",
-      "usesRecordedPrices": "Gebrauch registrierte Preise oder ausdrückliche Schätzungen. historische Quoten und galaktische Durchschnitten sind gekennzeichnet; diese sind nicht garantierte Verkaufsprüche.",
-      "requiresExistingMarket": "Erfordert die bestehende Zustimmung von Marktanbieter · innerhalb von 100 LY · bis zu 20 Waren",
-      "crT": " · Cr /t",
-      "recordedMarketAvailable": "Registrierten Markt, wenn verfügbar",
-      "collectRefineCommodity": "Sammeln oder Refinieren eines Waren, um seine Schätzung zu konfigurieren."
+      "usesRecordedPrices": "Verwendet erfasste Preise oder ausdrückliche Schätzungen. Historische Kurse und galaktische Durchschnittswerte sind gekennzeichnet; sie sind keine garantierten Verkaufserlöse. Drohnen sind ausgenommen. Fehlende Waren ergeben eine Teilschätzung.",
+      "requiresExistingMarket": "Erfordert die bestehende Zustimmung für Marktanbieter · im Umkreis von 100 LY · bis zu 20 Waren",
+      "crT": " · Cr/t",
+      "recordedMarketAvailable": "Erfasster Markt, falls verfügbar",
+      "collectRefineCommodity": "Sammeln oder raffinieren Sie eine Ware, um ihre Schätzung zu konfigurieren.",
+      "manualEstimate": "Manuelle Schätzung"
     },
     "action": {
-      "fetchNearbySell": "Fetch in der Nähe verkauft Preise",
-      "stopLookup": "Stoppen Sie mit Blick",
-      "saveManualPrices": "Erhalten Sie manuelle Preise"
+      "fetchNearbySell": "Verkaufspreise in der Nähe abrufen",
+      "stopLookup": "Abfrage stoppen",
+      "saveManualPrices": "Manuelle Preise speichern"
+    },
+    "message": {
+      "lookingUp": "Datierte Verkaufspreise in der Nähe werden gesucht…",
+      "noDatedQuote": "{{commodity}}: kein datiertes Käuferangebot",
+      "lookupFailed": "{{commodity}}: {{reason}}",
+      "estimatesSaved_one": "{{count}} Preisschätzung gespeichert.",
+      "estimatesSaved_other": "{{count}} Preisschätzungen gespeichert.",
+      "invalidManualPrice": "Gib einen positiven Credit-Wert pro Tonne ein oder lass das Feld leer, um den eigenen Preis zu entfernen.",
+      "manualSaved": "Manuelle Preisschätzungen gespeichert.",
+      "stopped": "Angehalten. Die laufende Anfrage beim Anbieter kann noch in dessen Cache abgeschlossen werden."
     }
   },
   "miningLocations": {
     "text": {
-      "ringTypesSuitable": "Prospekt Asteroiden, um die Ressource zu überprüfen; diese sind Kandidaten, ohne eine bestätigte Hotspot oder Rendite.",
-      "landableBodiesReported": "Landbare Körper mit einem bestimmten Oberflächen-Materialprozentsatz. Dies ist die Körperkomposition, nicht eine Abfall Wahrscheinlichkeit oder eine genaue Lagerung.",
-      "landableBodiesReportedPlanetaryMining": "Landbare Bodens mit ⁇  Planetary Mining Locations für Rhino Exploration. Standortspezifische Waren und Depositkoordinate werden nicht durch diese Berichte bereitgestellt.",
-      "enableSpanshNearby": "Aktivieren Sie „Spansh in der Nähe Suchergebnisse“ in Einstellungen, um Community Records zu suchen.",
+      "ringTypesSuitable": "Ringtypen, die für die gewählte Ware geeignet sind. Untersuchen Sie Asteroiden mit Erzsuche-Drohnen, um den Rohstoff zu bestätigen; dies sind Kandidaten ohne bestätigten Hotspot oder Ertrag.",
+      "landableBodiesReported": "Landefähige Himmelskörper mit gemeldetem Anteil an Oberflächenmaterial. Das ist die Zusammensetzung des Himmelskörpers, keine Fundwahrscheinlichkeit und kein genauer Fundort.",
+      "landableBodiesReportedPlanetaryMining": "Landefähige Himmelskörper mit gemeldeten planetaren Abbauorten zur Erkundung mit dem Rhino. Fundortspezifische Waren und Koordinaten der Vorkommen liefern diese Berichte nicht.",
+      "enableSpanshNearby": "Aktivieren Sie in den Einstellungen „Spansh-Suchen in der Nähe“, um Community-Daten zu durchsuchen.",
       "externalSearchesDisabled": "Externe Suchanfragen werden während der simulierten Wiedergabe deaktiviert.",
       "referenceSystem": "Referenzsystem",
-      "radiusLy": "Strahlung ( LY )",
+      "radiusLy": "Radius (LY)",
       "rawMaterial": "Rohmaterial",
-      "commodity": "Waren",
+      "commodity": "Ware",
       "grade": " · Stufe ",
-      "recordedStock": " • Rekordbestände:",
-      "rhinoCommodities": "Rhinos Waren:",
-      "searchTheirSelling": "Suche nach ihren Verkaufsmärkten unten.",
-      "frontierSurfaceMining": "Grenzoberflächenmining Referenz",
-      "nearbyRecordsRecent": "Nächste Aufzeichnungen mit neuesten Quelldatums werden in dieser Seite bevorzugt.",
-      "systemBody": "System / Körper",
+      "recordedStock": " · Erfasster Bestand:",
+      "rhinoCommodities": "Rhino-Waren:",
+      "searchTheirSelling": ". Suchen Sie unten nach Märkten, die sie kaufen.",
+      "frontierSurfaceMining": "Frontier-Referenz zum Oberflächenabbau",
+      "nearbyRecordsRecent": "Einträge in der Nähe mit aktuellen Quelldaten werden auf dieser Seite bevorzugt.",
+      "systemBody": "System / Himmelskörper",
       "distanceArrival": "Entfernung / Ankunft",
-      "materialShareSurface": "Materialteil / Oberfläche",
+      "materialShareSurface": "Materialanteil / Oberfläche",
       "ringComposition": "Ring / Zusammensetzung",
-      "miningLocationsSurface": "Mining Standorte / Oberfläche",
+      "miningLocationsSurface": "Abbauorte / Oberfläche",
       "signalObservation": "Signalbeobachtung",
-      "bodyRecordUpdated": "Body Record aktualisiert",
-      "reportedLocations": "{{sites}} angegebenen Standorte",
-      "prospectConfirm": "{{composition}} · Prospekt zu bestätigen",
-      "volcanismUnknown": "Volkanismus unbekannt",
-      "siteCommoditiesUnknown": "Website Unbekannte Waren"
+      "bodyRecordUpdated": "Eintrag des Himmelskörpers aktualisiert",
+      "reportedLocations": "{{sites}} gemeldete Orte",
+      "prospectConfirm": "{{composition}} · zur Bestätigung untersuchen",
+      "volcanismUnknown": "Vulkanismus unbekannt",
+      "siteCommoditiesUnknown": "Waren des Fundorts unbekannt"
     },
     "accessible": {
-      "referenceSystem": "{{title}} Referenzsystem",
-      "target": "{{title}} Ziel"
+      "referenceSystem": "Referenzsystem: {{title}}",
+      "target": "Ziel: {{title}}"
     },
     "placeholder": {
       "systemName": "Systemname"
     },
     "option": {
-      "noPlanetaryIndex": " Kein Planetarische Index"
+      "noPlanetaryIndex": " · Kein planetarer Index"
     },
     "action": {
       "searching": "Suchen…",
-      "searchNearby": "Suche in der Nähe",
-      "refreshResults": "Erneuerung der Ergebnisse",
-      "previous": "Vorheriger"
+      "searchNearby": "In der Nähe suchen",
+      "refreshResults": "Ergebnisse aktualisieren",
+      "previous": "Zurück"
     },
     "message": {
-      "reference": "Referenz: {{system}} · {{value2}} LY {{value3}} · {{value4}} {{value5}} indexierte Spiele · Seite {{value6}}",
+      "reference": "Referenz: {{system}} · {{value2}} LY{{value3}} · {{value4}}{{value5}}indizierte Treffer · Seite {{value6}}",
       "ls": "{{value}} ls"
     },
     "label": {
-      "radius": "{{title}} Strahlung"
+      "radius": "Radius: {{title}}"
     }
   },
   "modeTabs": {
     "accessible": {
-      "method": "Mining Modus",
-      "source": "Mining Suchtyp"
+      "method": "Abbaumodus",
+      "source": "Art der Abbausuche"
     },
     "text": {
-      "ringsHotspotsMineable": "Ringe & Hotspots · Mineable Waren",
-      "planetaryMiningLocations": "Planetary Mining Places · Standortbeobachtungen",
-      "recordedScansCommunity": "Aufzeichnungsscans und Community-Beobachtungen",
-      "candidateLocationsSurvey": "Standorte für die Befragung"
+      "ringsHotspotsMineable": "Ringe & Hotspots · abbaubare Waren",
+      "planetaryMiningLocations": "Planetare Abbauorte · Fundortbeobachtungen",
+      "recordedScansCommunity": "Erfasste Scans und Community-Beobachtungen",
+      "candidateLocationsSurvey": "Kandidatenorte zum Untersuchen"
     }
   },
   "miningOperations": {
     "accessible": {
-      "miningOperations": "Mining Operationen",
-      "miningLocationSearch": "Mining Location Suche",
-      "miningResource": "Mining Ressourcen",
-      "miningReferenceSystem": "Mining Referenzsystem",
-      "useCurrentMining": "Verwenden Sie das aktuelle Mining-System",
+      "miningOperations": "Abbaueinsätze",
+      "miningLocationSearch": "Suche nach Abbauorten",
+      "miningResource": "Abbaurohstoff",
+      "miningReferenceSystem": "Referenzsystem für den Abbau",
+      "useCurrentMining": "Aktuelles Abbausystem verwenden",
       "miningReserveFilter": "Filter für Rohstoffreserven",
-      "miningRingFilter": "Filter für Abbauringe",
-      "refreshMiningLocations": "Erneuerung der Bergbauplätze",
-      "miningSourceFilter": "Mining Quellfilter",
-      "miningReportFreshness": "Mining Report Frischheit",
-      "minimumMiningSites": "Minimale Bergbauplätze",
-      "miningLocations": "Mining Plätze",
-      "sortMiningLocations": "Sortierung von Mining-Lokationen",
-      "scrollableMiningResults": "Scrollable Mining Ergebnisse",
-      "openLocation": "Offene Lage {{system}} {{value}}",
-      "viewDetails": "Details anzeigen {{system}} {{value}}",
-      "previousMiningRows": "Vorherige Mining Routen",
-      "nextMiningRows": "Nächster Mining Routen",
-      "previousCommunityMining": "Vorheriger Beitrag Community Mining Page",
-      "nextCommunityMining": "Nächste Community Mining Page",
-      "rhinoSellCommodity": "Rhino verkauft Waren"
+      "miningRingFilter": "Ringfilter für den Abbau",
+      "refreshMiningLocations": "Abbauorte aktualisieren",
+      "miningSourceFilter": "Quellfilter für den Abbau",
+      "miningReportFreshness": "Aktualität der Abbauberichte",
+      "minimumMiningSites": "Mindestanzahl Abbauorte",
+      "miningLocations": "Abbauorte",
+      "sortMiningLocations": "Abbauorte sortieren",
+      "scrollableMiningResults": "Scrollbare Abbauergebnisse",
+      "openLocation": "Ort öffnen: {{system}} {{value}}",
+      "viewDetails": "Details anzeigen: {{system}} {{value}}",
+      "previousMiningRows": "Vorherige Abbauzeilen",
+      "nextMiningRows": "Nächste Abbauzeilen",
+      "previousCommunityMining": "Vorherige Community-Abbauseite",
+      "nextCommunityMining": "Nächste Community-Abbauseite",
+      "rhinoSellCommodity": "Rhino-Ware verkaufen"
     },
     "heading": {
-      "miningOperations": "Mining Operationen",
-      "miningLocations": "Mining Plätze",
-      "noVerifiedProspect": "Nicht überprüfte Prospekte Kandidaten verfügbar",
-      "searchingCommunityObservations": "Ersuchen von Gemeinschaftsbeobachtungen…",
-      "noMatchingMining": "Keine Mining-Lokationen"
+      "miningOperations": "Abbaueinsätze",
+      "miningLocations": "Abbauorte",
+      "noVerifiedProspect": "KEINE BESTÄTIGTEN KANDIDATEN VERFÜGBAR",
+      "searchingCommunityObservations": "Community-Beobachtungen werden durchsucht…",
+      "noMatchingMining": "Keine passenden Abbauorte"
     },
     "text": {
-      "findAsteroidHotspots": "Entdecken Sie Asteroid-Hotspots und Planetarische Bergbauplätze mit Journal-Scans und Community Intelligence.",
-      "commodity": "Waren",
-      "resourceCoverage": "Ressourcendeckung",
+      "findAsteroidHotspots": "Finden Sie Asteroiden-Hotspots und planetare Abbauorte mit Journal-Scans und Community-Daten.",
+      "commodity": "Ware",
+      "resourceCoverage": "Rohstoffabdeckung",
       "referenceSystem": "Referenzsystem",
-      "searchRadius": "Suche nach Radius",
-      "reserve": "Reservierung",
-      "ringType": "Ring Typ",
+      "searchRadius": "Suchradius",
+      "reserve": "Reserven",
+      "ringType": "Ringtyp",
       "source": "Quelle",
       "observationAge": "Beobachtungsalter",
       "minimum": "Minimum ",
-      "hotspots": "Abbau-Hotspots",
-      "sites": "Websites",
-      "referenceSystemOnly": "Referenzsystem nur",
+      "hotspots": "Hotspots",
+      "sites": "Fundorte",
+      "referenceSystemOnly": "Nur Referenzsystem",
       "favoritesOnly": "Nur Favoriten",
-      "followingJournal": "Nachfolgendes Zeitschrift: {{value}} . ",
-      "manualReference": "Manuelle Referenz: {{reference}} . ",
-      "noSeparateVerified": "Kein separates, verifiziertes Rhino-Prospect-Datensatz ist verfügbar.",
-      "ringCompositionIdentifies": "Ring Zusammensetzung identifiziert Prospekte; Umfrage erforderlich. Hotspots und Rendite sind nicht bestätigt.",
-      "siteCommoditiesUnknown": "Site-Waren unbekannt. Rechnungen identifizieren keine Kontos oder Einzahlungskoordinate.",
-      "hotspotCountsNot": "Hotspot-Zahlungen stellen keine Überschwemmungen oder Erträge fest.",
-      "spanshOffLocal": " Spansh ist abgeschlossen; lokale Beobachtungen bleiben verfügbar.",
-      "externalSearchesDisabled": " Externe Suchanfragen sind in Replay eingeschaltet.",
-      "noCommunityHotspot": " Keine Community Hotspot Index für diese Ware; Verwenden Sie Prospect Locations.",
+      "followingJournal": "Folgt dem Journal: {{value}}. ",
+      "manualReference": "Manuelle Referenz: {{reference}}. ",
+      "noSeparateVerified": "Es ist kein eigener, bestätigter Datensatz für Rhino-Abbauorte verfügbar.",
+      "ringCompositionIdentifies": "Die Ringzusammensetzung zeigt Kandidaten; Untersuchung erforderlich. Hotspots und Ertrag sind unbestätigt.",
+      "siteCommoditiesUnknown": "Waren des Fundorts unbekannt. Die Anzahl nennt weder Erze noch Koordinaten der Vorkommen.",
+      "hotspotCountsNot": "Die Anzahl der Hotspots belegt weder Überlappungen noch Ertrag.",
+      "spanshOffLocal": " Spansh ist deaktiviert; lokale Beobachtungen bleiben verfügbar.",
+      "externalSearchesDisabled": " Externe Suchen sind in der Wiedergabe deaktiviert.",
+      "noCommunityHotspot": " Kein Community-Hotspot-Index für diese Ware; nutzen Sie die Kandidatenorte.",
       "matching": " passend ",
-      "prospects": "Perspektiven",
+      "prospects": "Kandidaten",
       "observations": "Beobachtungen",
       "noReference": "Keine Referenz",
-      "sortBy": "Sortiert durch",
-      "systemRing": "System und Ring",
-      "systemBody": "System / Körper",
-      "resource": "Ressourcen",
-      "locationType": "Standorttyp",
-      "miningLocations": "Mining Orte",
-      "bodyType": "Körpertyp",
+      "sortBy": "Sortieren nach",
+      "systemRing": "System / Ring",
+      "systemBody": "System / Himmelskörper",
+      "resource": "Rohstoff",
+      "locationType": "Ortstyp",
+      "miningLocations": "Abbauorte",
+      "bodyType": "Himmelskörpertyp",
       "gravity": "Gravitation",
       "distance": "Entfernung",
       "evidenceDate": "Nachweis / Datum",
-      "evidenceObserved": "Beobachtung / Beobachtung",
+      "evidenceObserved": "Nachweis / Beobachtet",
       "actions": "Aktionen",
-      "saved": "★ Rettung",
-      "ringTypeUnknown": "Ring Typ Unbekannt",
-      "prospectSurveyRequired": "Prospekt · Umfrage erforderlich",
-      "observedHotspot": "Beobachtete Hotspot",
-      "landable": "Landbar",
-      "landabilityUnknown": "Landbarkeit unbekannt",
+      "saved": "★ Gespeichert",
+      "ringTypeUnknown": "Ringtyp unbekannt",
+      "prospectSurveyRequired": "Kandidat · Untersuchung erforderlich",
+      "observedHotspot": "Beobachteter Hotspot",
+      "landable": "Landefähig",
+      "landabilityUnknown": "Landefähigkeit unbekannt",
       "arrivalUnknown": "Ankunft unbekannt",
       "ls": "{{value}} LS",
-      "unconfirmed": "Unbekräftigt",
+      "unconfirmed": "Unbestätigt",
       "observationDateUnknown": "Beobachtungsdatum unbekannt",
-      "currentProviderReports": "Der derzeitige Anbieter berichtet, dass die mappierten Bergbau-Stellplätze bezahlt werden, ohne einen unabhängigen Planetarischen Prospekt oder einen Erzeugungsindex.",
-      "searchSuitableRing": "Suchen Sie geeignete Ring-Kompositionen, oder skannen Sie Ringe lokal. Ein Kandidat ist kein bestätigter Hotspot.",
-      "searchCommunityReports": "Suchgemeinschaftberichte oder registrieren matching scans in dem game. Coverage ist unvollständig; fehlende berichte beweisen keine fehlende.",
-      "rows": "Röhren {{value}} – {{value2}} von {{length}}",
-      "noRows": "Keine Runden",
-      "sortingAppliesLoaded": "· Die Sortierung gilt für belastete Beobachtungen.",
-      "sellMiningResources": "Mining Ressourcen verkaufen",
-      "sharedCommoditiesSearch": "Shared Goods Search · Live System ·",
-      "tRecorded": "{{value}} t registriert",
-      "cargoUnknownSearch": "Lade unbekannt; Suchbetrag bleibt bearbeitbar",
-      "sellCommodity": "Waren verkaufen",
-      "journalConfirmedRecorded": "Journal confirmed = registriert scan · Community ⁇  = externe observation · Stale = über 30 Tage · Prospect = survey required · Dates sind source observation dates, nicht download times.",
-      "spanshRetrieved": "Spansh zurückgegeben ",
-      "cacheExpires": "• Cache endet",
-      "hotspotsColumn": "Abbau-Hotspots",
-      "unreportedSiteCommodities": "Website Unbekannte Waren"
+      "currentProviderReports": "Der aktuelle Anbieter meldet die Anzahl kartierter Abbauorte, ohne eigenen planetaren Kandidaten- oder Erzzusammensetzungsindex.",
+      "searchSuitableRing": "Suchen Sie nach geeigneten Ringzusammensetzungen oder scannen Sie Ringe vor Ort. Ein Kandidat ist kein bestätigter Hotspot.",
+      "searchCommunityReports": "Durchsuchen Sie Community-Berichte oder erfassen Sie passende Scans im Spiel. Die Abdeckung ist lückenhaft; fehlende Berichte beweisen kein Fehlen.",
+      "rows": "Zeilen {{value}}–{{value2}} von {{length}}",
+      "noRows": "Keine Zeilen",
+      "sortingAppliesLoaded": "· Die Sortierung gilt für geladene Beobachtungen.",
+      "sellMiningResources": "Abbaurohstoffe verkaufen",
+      "sharedCommoditiesSearch": "Gemeinsame Warensuche · Live-System ·",
+      "tRecorded": "{{value}} t erfasst",
+      "cargoUnknownSearch": "Fracht unbekannt; Suchmenge bleibt bearbeitbar",
+      "sellCommodity": "Ware verkaufen",
+      "journalConfirmedRecorded": "Im Journal bestätigt = erfasster Scan · Von der Community gemeldet = externe Beobachtung · Veraltet = älter als 30 Tage · Kandidat = Untersuchung erforderlich · Datumsangaben sind Beobachtungsdaten der Quelle, nicht Downloadzeiten.",
+      "spanshRetrieved": "Spansh abgerufen ",
+      "cacheExpires": "; Cache läuft ab",
+      "hotspotsColumn": "Hotspots",
+      "unreportedSiteCommodities": "Waren des Fundorts unbekannt"
     },
     "action": {
-      "engineeringMaterials": "Ingenieurmaterialien ",
+      "engineeringMaterials": "Engineering-Materialien ",
       "searching": "Suchen…",
-      "searchLocations": "Suche nach Orte",
-      "resetFilters": "Wiederherstellung von Filtern",
-      "viewDetails": "Details sehen",
-      "openCommoditiesSell": "Öffnete Waren verkaufen "
+      "searchLocations": "Orte suchen",
+      "resetFilters": "Filter zurücksetzen",
+      "viewDetails": "Details ansehen",
+      "openCommoditiesSell": "Handelswaren → Verkaufen öffnen "
     },
     "option": {
-      "allReportedMining": "Alle speziellen Bergbauplätze",
-      "journalCommunity": "Zeitung + Gemeinschaft",
-      "simulatedOnly": "Simuliert nur",
-      "journalConfirmedOnly": "Die Zeitung bestätigt nur",
-      "anyUnknown": "Unbekannt / Unbekannt",
+      "allReportedMining": "Alle gemeldeten Abbauorte",
+      "journalCommunity": "Journal + Community",
+      "simulatedOnly": "Nur simuliert",
+      "journalConfirmedOnly": "Nur im Journal bestätigt",
+      "anyUnknown": "Beliebig / unbekannt",
       "withinDays": "Innerhalb von {{days}} Tagen",
       "distance": "Entfernung",
-      "freshness": "Frischheit",
-      "reserveLevel": "Reserve-Ebene",
-      "reportedCount": "Berichterstatterte Zahlen"
+      "freshness": "Aktualität",
+      "reserveLevel": "Reservenstufe",
+      "reportedCount": "Gemeldete Anzahl",
+      "all": "Alle"
     },
     "placeholder": {
-      "currentJournalSystem": "Aktuelle Zeitungssystem"
+      "currentJournalSystem": "Aktuelles Journal-System"
     },
     "title": {
-      "followCurrentJournal": "Folgen Sie dem aktuellen Zeitungssystem",
-      "refreshSourceReports": "Erneuerung von Quellberichten"
+      "followCurrentJournal": "Aktuellem Journal-System folgen",
+      "refreshSourceReports": "Quellberichte aktualisieren"
     },
     "message": {
-      "requestedBody": "Anforderte Stelle: {{body}} · {{system}} . Die Suche verwendet bestimmte Daten oder Zusammensetzung Kandidaten; dies bestätigt kein Hotspot.",
+      "requestedBody": "Angefragter Himmelskörper: {{body}} · {{system}}. Die Suche nutzt gemeldete Daten oder Kandidaten nach Zusammensetzung; dies bestätigt keinen Hotspot.",
       "localObservationsRemain": "{{text}} Lokale Beobachtungen bleiben verfügbar.",
-      "communityPage": "Gemeinschaftsseite {{value}} · {{value2}} indexierte Organe",
-      "reportedSites": "{{quantity}} Seiten"
+      "communityPage": "Community-Seite {{value}} · {{value2}} indizierte Himmelskörper",
+      "reportedSites": "{{quantity}} Fundorte",
+      "noVerifiedProspects": "Keine bestätigten Abbaukandidaten verfügbar.",
+      "localOnly": "Passende lokale Beobachtungen werden angezeigt. Community-Suchen erfordern die Spansh-Zustimmung und den Live-Journalmodus."
     },
     "label": {
-      "miningSearchRadius": "Mining Suche Radius"
+      "miningSearchRadius": "Suchradius für den Abbau"
     }
   },
   "miningDetails": {
     "heading": {
-      "locationDetails": "Standortdetails"
+      "locationDetails": "Ortsdetails"
     },
     "accessible": {
-      "closeMiningLocation": "Nähe Mining-Lokationsdetails"
+      "closeMiningLocation": "Details zum Abbauort schließen"
     },
     "title": {
-      "copyOnlySystem": "Kopieren Sie nur den Systemnamen"
+      "copyOnlySystem": "Nur den Systemnamen kopieren"
     },
     "text": {
-      "compositionSuitableFor": "Die Zusammensetzung ist für die Prospektion geeignet; sie beweist diese Ware, einen Hotspot oder einen Erhalt nicht.",
-      "countsNotEstablish": "Konten stellen keine Überschüsse oder Erträge fest. Keine verifizierten Hotspot-Koordinate werden bereitgestellt.",
-      "siteCommoditiesUnknown": "SITE COMMODITIES UNKNOWN.Berichtete Zahlen identifizieren keine Kontingente oder Einzahlungskoordinate.",
-      "communityCoverageCan": "Die Gemeinschaftsbeschichtung kann unvollständig oder fester sein."
+      "compositionSuitableFor": "Die Zusammensetzung eignet sich für die Erzsuche; sie belegt weder diese Ware noch einen Hotspot oder Ertrag.",
+      "countsNotEstablish": "Die Anzahl belegt weder Überlappungen noch Ertrag. Es werden keine bestätigten Hotspot-Koordinaten geliefert.",
+      "siteCommoditiesUnknown": "WAREN DES FUNDORTS UNBEKANNT. Gemeldete Anzahlen nennen weder Erze noch Koordinaten der Vorkommen.",
+      "communityCoverageCan": "Die Community-Abdeckung kann lückenhaft oder veraltet sein.",
+      "siteCommoditiesUnknownShort": "ROHSTOFFE DES FUNDORTS UNBEKANNT",
+      "ringCandidate": "Kandidat nach Ringzusammensetzung – Erkundung erforderlich",
+      "mappedHotspot": "Kartierter Ring-Hotspot",
+      "mappedPlanetarySite": "Kartierter planetarer Abbauort",
+      "notEstablished": "Durch die Zusammensetzung nicht belegt",
+      "notLandable": "Nicht landbar",
+      "bodyRecordNoTimestamp": "Himmelskörper-Eintrag; kein eigener Zeitstempel verfügbar",
+      "localObservation": "Lokale Journal-Beobachtung"
     },
     "action": {
-      "copySystem": "Kopierungssystem",
-      "removeFavorites": "Entfernen von Favoriten",
+      "copySystem": "System kopieren",
+      "removeFavorites": "Aus Favoriten entfernen",
       "addFavorites": "Zu Favoriten hinzufügen",
-      "openCommoditiesSell": "Öffnete Waren verkaufen"
+      "openCommoditiesSell": "Handelswaren → Verkaufen öffnen"
+    },
+    "message": {
+      "systemCopied": "Systemname kopiert",
+      "clipboardUnavailable": "Zwischenablage nicht verfügbar. Markiere den Systemnamen und drücke Strg+C."
+    },
+    "fact": {
+      "resource": "Rohstoff",
+      "locationMethod": "Ortungsmethode",
+      "distance": "Entfernung",
+      "arrivalDistance": "Entfernung vom Ankunftspunkt",
+      "ringComposition": "Ringzusammensetzung",
+      "reserveLevel": "Reservenstufe",
+      "reportedCount": "Gemeldete Anzahl",
+      "bodyType": "Himmelskörpertyp",
+      "landability": "Landbarkeit",
+      "gravity": "Schwerkraft",
+      "source": "Quelle",
+      "observed": "Beobachtungsdatum",
+      "reserveObserved": "Beobachtung der Reserven",
+      "retrieved": "Abgerufen"
     }
   },
   "nearbyMiningSpots": {
     "accessible": {
-      "miningSearchControls": "Mining Suchkontrolle",
-      "dashboardMiningCommodity": "Das Dashboard Mining Waren",
-      "refreshMiningHotspots": "Erfrischung von Mining Hotspots",
-      "nearbyMiningHotspots": "In der Nähe von Mining Hotspots",
-      "miningOpportunities": "Mining Chancen"
+      "miningSearchControls": "Steuerung der Abbausuche",
+      "dashboardMiningCommodity": "Abbauware im Dashboard",
+      "refreshMiningHotspots": "Abbau-Hotspots aktualisieren",
+      "nearbyMiningHotspots": "Abbau-Hotspots in der Nähe",
+      "miningOpportunities": "Abbaumöglichkeiten"
     },
     "title": {
-      "nearbyMiningWithin": "Nahen Bergbau von {{value}} innerhalb von {{radius}} LY . Maped current-system hotspots und jüngste nahen Berichte sind bevorzugt.",
-      "hotspotObserved": "{{source}} Hotspot · Beobachtet {{value}} {{value3}} {{value4}}"
+      "nearbyMiningWithin": "Abbau in der Nähe von {{value}} im Umkreis von {{radius}} LY. Kartierte Hotspots im aktuellen System und aktuelle Berichte aus der Nähe werden bevorzugt.",
+      "hotspotObserved": "{{source}}-Hotspot · Beobachtet {{value}}{{value3}}{{value4}}"
     },
     "text": {
-      "searchRange": "Suche Range",
-      "commodity": "Waren",
-      "ringSystem": "Ring und System",
-      "reserves": "Reservierungen",
+      "searchRange": "Suchradius",
+      "commodity": "Ware",
+      "ringSystem": "Ring / System",
+      "reserves": "Reserven",
       "source": "Quelle",
       "distance": "Entfernung",
       "action": "Aktion",
-      "hotspot": "Hotspots",
-      "hotspots": "Abbau-Hotspots",
-      "replay": "Reproduktion",
-      "replaySearchesOff": "Replay · Sucht ab",
-      "enableSpanshSearches": "Aktivieren Sie Spansh Suchanfragen",
-      "awaitingJournalLocation": "Standort der Zeitung erwartet",
+      "hotspot": "Hotspot",
+      "hotspots": "Hotspots",
+      "replay": "Wiedergabe",
+      "replaySearchesOff": "Wiedergabe · Suchen aus",
+      "enableSpanshSearches": "Spansh-Suchen aktivieren",
+      "awaitingJournalLocation": "Warte auf Journal-Position",
       "searching": "Suchen…",
       "searchUnavailable": "Suche nicht verfügbar",
-      "noIndexedHotspot": "Keine indexierte Hotspot innerhalb von {{radius}} LY",
-      "noMappedHotspot": "Keine mappende Hotspot in zurückgegebenen Berichten",
-      "waitingSearch": "Warten auf die Suche",
-      "mappedJournalObservation": "Kartend: Zeitschriftbeobachtung · Berichte: Gemeinschaftsdaten · Reservierungen bleiben unbekannt bis aufgezeichnet.",
-      "updatingNearbyHotspots": "Aktualisierung in der Nähe von Hotspots…"
+      "noIndexedHotspot": "Kein indizierter Hotspot im Umkreis von {{radius}} LY",
+      "noMappedHotspot": "Kein kartierter Hotspot in den gelieferten Berichten",
+      "waitingSearch": "Warte auf Suche",
+      "mappedJournalObservation": "Kartiert: Journal-Beobachtung · Gemeldet: Community-Daten · Reserven bleiben bis zur Erfassung unbekannt.",
+      "updatingNearbyHotspots": "Hotspots in der Nähe werden aktualisiert…"
     },
     "option": {
       "allCommodities": "Alle Waren"
     },
     "label": {
-      "dashboardMiningSearch": "Dashboard Mining Suchradion"
+      "dashboardMiningSearch": "Abbau-Suchradius im Dashboard"
     }
   },
   "profileEditor": {
     "label": {
-      "profileName": "Profil Name",
+      "profileName": "Profilname",
       "method": "Methode",
-      "preferredMotherlodesComma": "Bevorzugte Mutterlode (comma-separated)",
-      "ignoredMineralsComma": "Unbekannte Mineralien (comma-separated)",
+      "preferredMotherlodesComma": "Bevorzugte Erzadern (kommagetrennt)",
+      "ignoredMineralsComma": "Ignorierte Mineralien (kommagetrennt)",
       "mineral": "Mineral",
-      "minimumRemaining": "Minimale Restprozentsatz"
+      "minimumRemaining": "Mindestrest in %",
+      "minimumPercent": "Minimum %",
+      "preferredPercent": "Bevorzugt %",
+      "excellentPercent": "Hervorragend %",
+      "advisoryLimpets": "Empfohlener Drohnenvorrat",
+      "lowLimpets": "Niedriger Drohnenvorrat",
+      "cargoWarning": "Frachtwarnung %",
+      "inactivityMinutes": "Längste Pause, die als Abbau zählt (Min.)",
+      "minRateSeconds": "Mindestzeit bis zur Anzeige einer Rate (s)",
+      "quoteHours": "Höchstalter der Preise (Stunden)",
+      "scanRetention": "Aufzubewahrende Scans",
+      "productionMilestone": "Produktionsmeilenstein (t, 0 deaktiviert)",
+      "valueMilestone": "Meilenstein geschätzter Wert (Cr, 0 deaktiviert)"
     },
     "heading": {
-      "concentrationRules": "Konzentrierungsregeln"
+      "concentrationRules": "Konzentrationsregeln"
     },
     "action": {
-      "removeRule": "Regeln entfernen",
+      "removeRule": "Regel entfernen",
       "addMineralRule": "Mineralregel hinzufügen",
-      "saveProfile": "Profil zu speichern",
+      "saveProfile": "Profil speichern",
       "newProfile": "Neues Profil",
-      "duplicateProfile": "Duplikate Profil",
-      "exportProfile": "Export Profil"
+      "duplicateProfile": "Profil duplizieren",
+      "exportProfile": "Profil exportieren"
     },
     "message": {
       "mineralRule": "Mineralregel {{value}}"
+    },
+    "method": {
+      "laser": "Laserabbau",
+      "core": "Kernabbau",
+      "surface": "Oberflächenabbau",
+      "subsurface": "Abbau unter der Oberfläche",
+      "materials": "Materialien",
+      "generic": "Allgemein"
+    },
+    "option": {
+      "autoStart": "Tour bei Abbauaktivität starten",
+      "autoCompleteSale": "Nach bestätigten Verkäufen abschließen",
+      "notifications": "Scan- und Vorratsbenachrichtigungen",
+      "showValue": "Geschätzten Produktionswert im HUD anzeigen",
+      "showRate": "Abbaurate im HUD anzeigen",
+      "lowYieldNotices": "Über optionale und übersprungene Scans benachrichtigen"
+    },
+    "text": {
+      "copyName": "{{name}} (Kopie)",
+      "newProfileName": "Neues Abbauprofil"
     }
   },
   "miningIntelligence": {
     "heading": {
-      "miningIntelligence": "Mining Intelligenz",
-      "lastProspectorScan": "Der letzte Prospektor-Scan",
-      "scanHistory": "Scan Geschichte",
+      "miningIntelligence": "Abbau-Aufklärung",
+      "lastProspectorScan": "Letzter Erzsuche-Scan",
+      "scanHistory": "Scanverlauf",
       "estimatedPrices": "Geschätzte Preise",
       "production": "Produktion",
-      "concentrationStatistics": "Konzentrationstatistik",
-      "limpetActivity": "Reinigung Aktivität",
-      "recordedSales": "Rekordverkauf",
-      "miningJournalReplay": "Mining Journal Reproduktion"
+      "concentrationStatistics": "Konzentrationsstatistik",
+      "limpetActivity": "Drohnenaktivität",
+      "recordedSales": "Erfasste Verkäufe",
+      "miningJournalReplay": "Wiedergabe des Abbaujournals"
     },
     "accessible": {
-      "miningIntelligenceViews": "Mining Intelligence Aussichten"
+      "miningIntelligenceViews": "Ansichten der Abbau-Aufklärung"
     },
     "text": {
-      "openDesktopApp": "Öffnen Sie die Desktop-App und wählen Sie einen Live Commander aus, um Bergbeobachtungen anzuzeigen.",
-      "miningActivityObserved": "Mining-Aktivität beobachtet. Beginnen Sie eine Reise, um Produktion und Verkauf zu verfolgen.",
-      "waitingForNew": "Warten auf eine neue Scan in der aktuellen Lage.",
+      "openDesktopApp": "Öffnen Sie die Desktop-App und wählen Sie einen Live-Kommandanten, um Abbaubeobachtungen anzuzeigen.",
+      "miningActivityObserved": "Abbauaktivität beobachtet. Starten Sie einen Abbauflug, um Produktion und Verkäufe zu verfolgen.",
+      "waitingForNew": "Warte auf einen neuen Scan am aktuellen Ort.",
       "noScansMatch": "Keine Scans entsprechen diesen Filtern.",
-      "noRecordedScans": "Noch keine Scans aufgenommen.",
-      "materialContent": "Material Inhalt",
-      "recoveredJournal": " · Erholung aus dem Zeitschrift",
-      "waitingForComplete": "Warten auf einen vollständigen Last-Snapshot nach dem letzten Inventorwechsel.",
-      "snapshotRecoveredJournal": "Snapshot wurde aus dem Zeitschrift wiederholt.",
+      "noRecordedScans": "Noch keine Scans erfasst.",
+      "materialContent": "Materialgehalt",
+      "recoveredJournal": " · Aus dem Journal wiederhergestellt",
+      "waitingForComplete": "Warte auf einen vollständigen Fracht-Snapshot nach der letzten Inventaränderung.",
+      "snapshotRecoveredJournal": "Snapshot aus dem Journal wiederhergestellt.",
       "missionCargo": " · Missionsfracht",
-      "cargoValue": "Cargo Wert",
-      "tripProductionValue": "Trip Produktionswert",
-      "partial": " • teilweise",
-      "missing": " · Vermisst ",
-      "stale": " • Stahl ",
-      "limitedDemandFor": " • begrenzte Nachfrage nach ",
-      "recordedProductionOver": "Rekordproduktion im Laufe der Zeit",
-      "scans": " Scannen · ",
-      "average": "% durchschnittlich ",
-      "highest": "Höchste Prozent",
-      "bought": " gekauft ",
-      "sold": " Verkauft",
-      "synthesisEvents": " Synthese Ereignisse",
-      "recordedLaunches": " Aufzeichnete Starts",
-      "attributed": "Zugelassen",
-      "uncertainAttribution": "Unsicherer Zugang",
-      "noMiningTrips": "Keine Mining-Treats aufgeführt."
+      "cargoValue": "Frachtwert",
+      "tripProductionValue": "Produktionswert des Abbauflugs",
+      "partial": " · Teilweise",
+      "recordedProductionOver": "Erfasste Produktion über die Zeit",
+      "attributed": "Zugeordnet",
+      "uncertainAttribution": "Unsichere Zuordnung",
+      "noMiningTrips": "Keine Abbauflüge erfasst.",
+      "unreported": "Nicht gemeldet",
+      "idle": "Inaktiv",
+      "waitingForScan": "Warte auf einen Scan",
+      "noActiveTrip": "Keine aktive Tour",
+      "moreObservationsNeeded": "Weitere Beobachtungen nötig",
+      "salesAttributed": "Erfasste Verkäufe zugeordnet",
+      "incompleteOrUncertain": "Unvollständig oder unsicher",
+      "waiting": "Wartet",
+      "missingList": " · Fehlend: {{list}}",
+      "staleList": " · Veraltet: {{list}}",
+      "limitedDemandList": " · Begrenzte Nachfrage nach {{list}}",
+      "demand": " · Nachfrage {{value}}",
+      "cumulative": "{{tonnes}} t insgesamt",
+      "limpetActivity": "{{bought}} gekauft · {{sold}} verkauft · {{synthesis}} Synthesen",
+      "stolen_one": " · {{count}} gestohlen",
+      "stolen_other": " · {{count}} gestohlen",
+      "concentrationSummary_one": "{{mineral}} · {{count}} Scan · {{average}} % Durchschnitt · {{highest}} % Höchstwert",
+      "concentrationSummary_other": "{{mineral}} · {{count}} Scans · {{average}} % Durchschnitt · {{highest}} % Höchstwert",
+      "recordedLaunches_one": "{{type}} · {{count}} erfasster Start",
+      "recordedLaunches_other": "{{type}} · {{count}} erfasste Starts"
     },
     "action": {
-      "startTrip": "Start Reise",
+      "startTrip": "Abbauflug starten",
       "rearmAutoStart": "Automatischen Start wieder aktivieren",
-      "pauseTrip": "Pause Reise",
-      "resumeTrip": "Resume Reise",
-      "awaitSale": "Warten Sie auf Verkauf",
-      "completeTrip": "Komplette Reise",
-      "openHudLayout": "Öffnen HUD Layout Editor",
-      "clearLastScan": "Klares letztes Scan",
-      "export": "Ausfuhr ",
-      "deleteCustomProfile": "Löschen Sie custom profile",
-      "restoreBuiltDefaults": "Wiederherstellung der eingebauten Defekte",
-      "loadReplay": "Laden Reproduktion",
-      "previousEvent": "Vorheriger Event",
-      "nextEvent": "Nächstes Event"
+      "pauseTrip": "Abbauflug pausieren",
+      "resumeTrip": "Abbauflug fortsetzen",
+      "awaitSale": "Auf Verkauf warten",
+      "completeTrip": "Abbauflug abschließen",
+      "openHudLayout": "HUD-Layout-Editor öffnen",
+      "clearLastScan": "Letzten Scan löschen",
+      "deleteCustomProfile": "Eigenes Profil löschen",
+      "restoreBuiltDefaults": "Integrierte Standards wiederherstellen",
+      "loadReplay": "Wiedergabe laden",
+      "previousEvent": "Vorheriges Ereignis",
+      "nextEvent": "Nächstes Ereignis",
+      "exportFormat": "{{format}} exportieren"
     },
     "label": {
-      "searchScanHistory": "Suche Scan Geschichte",
+      "searchScanHistory": "Scanverlauf durchsuchen",
       "mineralFilter": "Mineralfilter",
-      "recommendationFilter": "Empfehlung Filter",
-      "tripFilter": "Reisefilter",
-      "sortScans": "Schwarze Scannen",
-      "miningTrip": "Mining Reise",
-      "activeMiningProfile": "Aktives Mining Profil",
-      "importMiningProfile": "Einfuhr Mining Profil",
-      "simulatedMiningScenario": "Simulation des Mining-Szenarios"
+      "recommendationFilter": "Empfehlungsfilter",
+      "tripFilter": "Abbauflug-Filter",
+      "sortScans": "Scans sortieren",
+      "miningTrip": "Abbauflug",
+      "activeMiningProfile": "Aktives Abbauprofil",
+      "importMiningProfile": "Abbauprofil importieren",
+      "simulatedMiningScenario": "Simuliertes Abbauszenario"
     },
     "option": {
       "allMinerals": "Alle Mineralien",
       "allRecommendations": "Alle Empfehlungen",
-      "excellent": "Ausgezeichnete",
+      "excellent": "Ausgezeichnet",
       "recommended": "Empfohlen",
       "optional": "Optional",
       "skip": "Überspringen",
       "insufficientData": "Unzureichende Daten",
-      "allTrips": "Alle Reisen",
-      "mostRecent": "Am neuesten",
-      "highestReportedConcentration": "Die höchste Konzentration",
-      "laserMiningSale": "Laser-Miner und ein Verkauf",
-      "motherlodeCoreCracking": "Motherlode und Kernbrechen",
-      "scanQualityChanging": "Qualitätsscan und ändernde Inventory",
-      "mixedCargoPartial": "Gemischte Fracht, Teilverkauf und Stahlpreise",
-      "pauseDuplicateRecords": "Pause, Duplikate und Schiffverlust"
+      "allTrips": "Alle Abbauflüge",
+      "mostRecent": "Neueste zuerst",
+      "highestReportedConcentration": "Höchste gemeldete Konzentration",
+      "laserMiningSale": "Laserabbau und ein Verkauf",
+      "motherlodeCoreCracking": "Erzader und Kernsprengung",
+      "scanQualityChanging": "Scanqualität und sich änderndes Inventar",
+      "mixedCargoPartial": "Gemischte Fracht, Teilverkauf und veraltete Preise",
+      "pauseDuplicateRecords": "Pause, doppelte Einträge und Schiffsverlust"
+    },
+    "tab": {
+      "overview": "Übersicht",
+      "scans": "Scanverlauf",
+      "cargo": "Fracht",
+      "trips": "Touren",
+      "profiles": "Profile",
+      "diagnostics": "Diagnose"
+    },
+    "trip": {
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "awaitingSale": "Wartet auf Verkauf",
+      "interrupted": "Unterbrochen",
+      "completed": "Abgeschlossen"
+    },
+    "format": {
+      "duration": "{{minutes}} Min. {{seconds}} Sek."
+    },
+    "reading": {
+      "observed": "Beobachtet",
+      "location": "Ort",
+      "profile": "Profil",
+      "motherlode": "Hauptader",
+      "remainingAtScan": "Verbleibend beim Scan",
+      "recommendationAtScan": "Empfehlung beim Scan",
+      "reason": "Grund",
+      "method": "Methode",
+      "trip": "Tour",
+      "recommendation": "Empfehlung",
+      "locationAtScan": "Ort beim Scan",
+      "cargoAtReport": "Fracht laut Meldung",
+      "limpetsAtReport": "Drohnen laut Meldung",
+      "refinedThisTrip": "Auf dieser Tour raffiniert",
+      "tripElapsed": "Tourdauer",
+      "productionEstimate": "Geschätzte Produktion",
+      "shipCapacity": "Schiffskapazität",
+      "cargoUsed": "Belegte Fracht",
+      "spaceAvailable": "Freier Platz",
+      "limpets": "Drohnen",
+      "cargoObserved": "Fracht beobachtet",
+      "locations": "Orte",
+      "elapsed": "Dauer",
+      "trackedMining": "Erfasster Abbau",
+      "paused": "Pausiert",
+      "scans": "Anzahl Scans",
+      "qualifyingScans": "Geeignete Scans",
+      "coresCracked": "Aufgesprengte Kerne",
+      "excellentScans": "Hervorragende Scans",
+      "skippedScans": "Übersprungene Scans",
+      "motherlodes": "Hauptadern",
+      "qualifyingShare": "Anteil geeigneter Scans",
+      "tonnesPerLimpet": "Tonnen pro erfasstem Drohnenstart",
+      "refined": "Raffiniert",
+      "miningRate": "Abbaurate",
+      "attributedRevenue": "Zugeordnete Einnahmen",
+      "limpetCosts": "Erfasste Drohnenkosten",
+      "marginAfterLimpets": "Erfasster Gewinn nach Drohnenkosten",
+      "attribution": "Zuordnung",
+      "lastMiningEvent": "Letztes Abbauereignis",
+      "invalidScans": "Ungültige Scans",
+      "invalidCargo": "Ungültige Frachtstände",
+      "duplicateEvents": "Ignorierte doppelte Ereignisse",
+      "storedScans": "Gespeicherte Scans",
+      "completedTrips": "Abgeschlossene Touren",
+      "simulatedEvent": "Simuliertes Ereignis",
+      "scan": "Aktueller Scan",
+      "shipCargo": "Schiffsfracht",
+      "recordedRevenue": "Erfasste Einnahmen"
+    },
+    "message": {
+      "saved": "Gespeichert."
+    },
+    "error": {
+      "profileTooLarge": "Wähle ein Abbauprofil kleiner als 16 KiB."
+    },
+    "export": {
+      "tracked": "{{duration}} erfasster Abbau",
+      "revenue": "{{credits}} erfasste Einnahmen",
+      "attributed": "{{credits}} dieser Tour zugeordnet",
+      "refined_one": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scan",
+      "refined_other": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scans"
     }
   }
 }

@@ -187,9 +187,9 @@ impl Manager {
     }
 }
 /// Reject junctions/symlinks in every existing ancestor, including a user-selected storage path.
-pub fn safe_path(path: &Path) -> Result<(), String> {
+pub fn safe_path(path: &Path) -> crate::error::CommandResult<()> {
     if !path.is_absolute() {
-        return Err("Select an absolute local storage path".into());
+        return Err(crate::localization::LocalizedMessage::VoiceStorageAbsolute.into());
     }
     for p in path.ancestors() {
         if let Ok(m) = fs::symlink_metadata(p) {
@@ -197,28 +197,26 @@ pub fn safe_path(path: &Path) -> Result<(), String> {
             {
                 use std::os::windows::fs::MetadataExt;
                 if m.file_attributes() & 0x400 != 0 {
-                    return Err("Voice storage cannot contain junctions or symbolic links".into());
+                    return Err(crate::localization::LocalizedMessage::VoiceStorageJunctions.into());
                 }
             }
             if m.file_type().is_symlink() {
-                return Err("Voice storage cannot contain symbolic links".into());
+                return Err(crate::localization::LocalizedMessage::VoiceStorageSymlinks.into());
             }
         }
     }
     #[cfg(windows)]
     if path.to_string_lossy().starts_with(r"\\") {
-        return Err("Use a local disk for voice storage".into());
+        return Err(crate::localization::LocalizedMessage::VoiceStorageLocal.into());
     }
     Ok(())
 }
-pub fn owned(root: &Path, create: bool) -> Result<(), String> {
+pub fn owned(root: &Path, create: bool) -> crate::error::CommandResult<()> {
     safe_path(root)?;
     if root.exists() {
         let marker = fs::read_to_string(root.join(".frameshift-voice-library"));
         if marker.as_deref().ok() != Some(MARKER) {
-            return Err(
-                "This folder is not owned by the voice library. Choose another folder.".into(),
-            );
+            return Err(crate::localization::LocalizedMessage::VoiceStorageNotOwned.into());
         }
     } else if create {
         fs::create_dir_all(root).map_err(|e| e.to_string())?;
@@ -620,7 +618,7 @@ fn remove_legacy_pack(root: &Path) -> Result<(), String> {
     }
     fs::remove_dir_all(&pack).map_err(|e| e.to_string())
 }
-pub fn remove(root: &Path) -> Result<(), String> {
+pub fn remove(root: &Path) -> crate::error::CommandResult<()> {
     owned(root, false)?;
     let pack = root.join(PACK);
     safe_path(&pack)?;
@@ -630,7 +628,11 @@ pub fn remove(root: &Path) -> Result<(), String> {
         .map(|a| a.target.clone())
         .chain(["ATTRIBUTION.txt".into(), "LICENSE-OpenRAIL-M.txt".into()])
         .collect();
-    fn check(dir: &Path, base: &Path, expected: &BTreeSet<String>) -> Result<(), String> {
+    fn check(
+        dir: &Path,
+        base: &Path,
+        expected: &BTreeSet<String>,
+    ) -> crate::error::CommandResult<()> {
         for e in fs::read_dir(dir).map_err(|e| e.to_string())? {
             let p = e.map_err(|e| e.to_string())?.path();
             safe_path(&p)?;
@@ -642,9 +644,7 @@ pub fn remove(root: &Path) -> Result<(), String> {
                     .to_string_lossy()
                     .replace('\\', "/"),
             ) {
-                return Err(
-                    "Pack contains user-managed files; remove or move those manually first".into(),
-                );
+                return Err(crate::localization::LocalizedMessage::VoiceUserFiles.into());
             }
         }
         Ok(())

@@ -79,7 +79,7 @@ export function ExplorerRoute({
       });
       setPage(0);
     } catch (e) {
-      onError(e instanceof CsvRouteError ? l10n(e.key, e.values) : String(e));
+      onError(e instanceof CsvRouteError ? l10n(e.key, { ...e.values }) : String(e));
     }
   }
   const stopList = (
