@@ -18,7 +18,7 @@ pub fn operations_control(
     }
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Commander mode changed; retry in the selected profile".into());
+        return Err(crate::localization::LocalizedMessage::ProfileChangedRetrySelected.into());
     }
     let db = runtime.state_db();
     let mut db = db.lock().map_err(|_| "Database lock failed")?;

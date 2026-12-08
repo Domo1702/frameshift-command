@@ -307,8 +307,16 @@
       "allowCanonnRead": "Допустить Canonn читать только системные поиски",
       "offByDefault": "Отключите по умолчанию. отправьте текущее имя системы или адрес на Canonn . Нет имени командира, загрузки журнала или аккредитаций. Показания являются сообществами; Физические свойства поступают из Spansh через Canonn . Шестичасовой кеш, ограниченные запросы и офлайн паунд.",
       "loadingCanonnReports": "Загрузить Canonn сообщений…",
-      "canonnBodies": "Canonn {{value}} · {{length}} тела · {{value3}}",
-      "noCommunityReports": "Объединенных сообществ не загружены."
+      "noCommunityReports": "Объединенных сообществ не загружены.",
+      "canonnCached_one": "Отчёты Canonn из кэша · {{count}} тело · {{warning}}",
+      "canonnCached_few": "Отчёты Canonn из кэша · {{count}} тела · {{warning}}",
+      "canonnCached_many": "Отчёты Canonn из кэша · {{count}} тел · {{warning}}",
+      "canonnCached_other": "Отчёты Canonn из кэша · {{count}} тела · {{warning}}",
+      "canonnLoaded_one": "Отчёты Canonn загружены · {{count}} тело · {{warning}}",
+      "canonnLoaded_few": "Отчёты Canonn загружены · {{count}} тела · {{warning}}",
+      "canonnLoaded_many": "Отчёты Canonn загружены · {{count}} тел · {{warning}}",
+      "canonnLoaded_other": "Отчёты Canonn загружены · {{count}} тела · {{warning}}",
+      "communityWarning": "Наблюдения сообщества, а не ваши открытия."
     },
     "accessible": {
       "minimumExobiologyNotification": "Минимальная стоимость уведомления о экзобиологии"
@@ -316,6 +324,20 @@
     "action": {
       "refreshCommunityData": "Обновление данных сообщества",
       "clearExobiologyCommunity": "Чистый экзобиологический каш сообщества"
+    },
+    "label": {
+      "enabled": "Включить экзобиологическую аналитику",
+      "community": "Учитывать отчёты сообщества",
+      "predictions": "Прогнозы по условиям среды",
+      "autoRefresh": "Автоматически обновлять данные сообщества по прибытии"
+    },
+    "message": {
+      "cacheCleared": "Кэш Canonn очищен. Локальные наблюдения из журнала сохранены.",
+      "replay": "Запросы к данным сообщества отключены во время воспроизведения.",
+      "desktopOnly": "Запросы к данным сообщества доступны только в настольной версии Preview.",
+      "providerOff": "Запросы к Canonn отключены. Включите поставщика в настройках экзобиологии.",
+      "commanderOff": "Запросы к данным сообщества отключены для этого командира.",
+      "offline": "Нет связи: только отчёты из кэша."
     }
   },
   "powerplaySettings": {
@@ -336,7 +358,8 @@
       "vulnerabilityHistoricalChange": "Уязвимость и исторические изменения не доступны в проверенной схеме. SSE деферируется; не внедряются загрузки фонов или автоматический ввод Galaxy Map."
     },
     "option": {
-      "allPowers": "Все силы"
+      "allPowers": "Все силы",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "Ключ безопасно хранится",
@@ -346,6 +369,19 @@
       "storeElitehubKey": "Купить ключ EliteHub безопасно",
       "removeElitehubKey": "Удаление ключа EliteHub",
       "clearPowerplayCommunity": "Чистый Powerplay cache сообщества"
+    },
+    "label": {
+      "enableIntelligence": "Включить разведку Powerplay",
+      "enableCommunity": "Включить данные сообщества EliteHub",
+      "automaticRefresh": "Автообновление Powerplay"
+    },
+    "message": {
+      "keyRemoved": "Ключ EliteHub удалён; анонимный доступ сохраняется.",
+      "keyStored": "Ключ EliteHub сохранён в системном хранилище учётных данных.",
+      "cacheCleared_one": "Удалён {{count}} кэшированный поиск. Локальные записи журнала, цели и паузы запросов к провайдерам сохранены.",
+      "cacheCleared_other": "Удалено {{count}} кэшированного поиска. Локальные записи журнала, цели и паузы запросов к провайдерам сохранены.",
+      "cacheCleared_many": "Удалено {{count}} кэшированных поисков. Локальные записи журнала, цели и паузы запросов к провайдерам сохранены.",
+      "cacheCleared_few": "Удалено {{count}} кэшированных поиска. Локальные записи журнала, цели и паузы запросов к провайдерам сохранены."
     }
   },
   "categories": {

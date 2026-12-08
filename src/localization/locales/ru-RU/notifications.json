@@ -111,7 +111,8 @@
       "terraformable": "Терраформируем",
       "landable": " · Возможна посадка",
       "estimatedBaseValue": "Оценка базовой стоимости ",
-      "bonusesExcluded": "Бонусы исключены"
+      "bonusesExcluded": "Бонусы исключены",
+      "speciesUnknown": "Вид неизвестен"
     },
     "action": {
       "openDetails": "Открытые детали "
@@ -123,6 +124,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Открытие уведомлений"
+    },
+    "message": {
+      "overlayError": "Игровой оверлей: {{error}}",
+      "soundError": "Звук уведомления: {{error}}"
     }
   },
   "notificationDetails": {
@@ -134,6 +139,24 @@
     },
     "message": {
       "baseEstimate": "Базовая оценка: {{value}} Cr . Бонусы исключены."
+    },
+    "verification": {
+      "predicted": "Прогноз",
+      "community": "Сообщено сообществом",
+      "journal": "Подтверждено журналом",
+      "unknown": "Не проверено",
+      "test": "Тестовое уведомление",
+      "mixed": "Смешанные данные · см. ресурсы"
+    },
+    "source": {
+      "liveJournal": "Журнал в реальном времени",
+      "journal": "Журнал",
+      "factionConditions": "Состояния фракций",
+      "navigationGuidance": "Навигационные подсказки",
+      "settingsTest": "Проверка из настроек",
+      "journalAndSpansh": "Журнал в реальном времени + отчёт сообщества Spansh",
+      "spanshReport": "Отчёт сообщества Spansh",
+      "canonnSighting": "Наблюдение сообщества Canonn"
     }
   },
   "discoveryEntry": {
@@ -167,6 +190,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Открыто {{name}} открытий для этой визиты"
+    },
+    "action": {
+      "openPage": "Открыть раздел «{{page}}»"
     }
   },
   "notificationSettingsPanel": {
@@ -258,6 +284,7 @@
     "fuelLow": "МАЛО ТОПЛИВА",
     "limpetsLow": "МАЛО ДРОНОВ",
     "reportedHull": "СООБЩЕНИЕ О ПОВРЕЖДЕНИИ КОРПУСА",
-    "bountyHigh": "ПОЛУЧЕНА ВЫСОКАЯ НАГРАДА"
+    "bountyHigh": "ПОЛУЧЕНА ВЫСОКАЯ НАГРАДА",
+    "departureIn": "Отправление через {{countdown}} · UTC {{time}}"
   }
 }

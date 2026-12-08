@@ -707,7 +707,7 @@ pub fn voice_sample(
             c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
         })
     {
-        return Err("Sample text must contain 1–350 plain text characters".into());
+        return Err(crate::localization::LocalizedMessage::VoiceSampleText.into());
     }
     if !runtime
         .inner
@@ -718,7 +718,7 @@ pub fn voice_sample(
         .iter()
         .any(|v| v.id == voice)
     {
-        return Err("Sample voice is unavailable".into());
+        return Err(crate::localization::LocalizedMessage::VoiceSampleVoice.into());
     }
     let text = if text.is_empty() {
         Utterance::key("preview.customSample")
@@ -733,7 +733,7 @@ fn preview(
     category: String,
     voice: Option<String>,
     sample: Option<Utterance>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     if !CATEGORIES.contains(&category.as_str()) {
         return Err("Unknown voice profile".into());
     }
@@ -745,10 +745,10 @@ fn preview(
     };
     let mut s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
     if s.locale.is_none() {
-        return Err("Announcements are unavailable in the selected speech language".into());
+        return Err(crate::localization::LocalizedMessage::VoiceLanguageUnavailable.into());
     }
     if s.catalog.voices.is_empty() {
-        return Err("Install or verify Supertonic in the voice library".into());
+        return Err(crate::localization::LocalizedMessage::VoiceInstallSupertonic.into());
     }
     s.generation += 1;
     s.scheduler.queue.clear();

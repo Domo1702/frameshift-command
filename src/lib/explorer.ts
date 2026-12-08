@@ -107,19 +107,19 @@ export function bodyEstimate(body: BodyFacts): number | undefined {
   }
   return Math.round(Math.max(500, estimate));
 }
-export function bodyValueNote(body: BodyFacts) {
-  if (!body.scanned_at)
-    return 'Awaiting a body Scan event; a honk or biological-signal report alone has no mass/class data.';
-  if (/navbeacon/i.test(text(body.scan_type)))
-    return 'Nav beacon data does not earn personal exploration scan credit.';
-  if (beltCluster(body)) return 'Asteroid belt clusters do not earn a Cartographics payout.';
+type ExplorationKey = import('i18next').ParseKeys<'exploration'>;
+/** The catalogue key explaining a body's estimate; translated where it is shown. */
+export function bodyValueNote(body: BodyFacts): ExplorationKey {
+  if (!body.scanned_at) return 'explorerSimpleOverview.valueNote.awaitingScan';
+  if (/navbeacon/i.test(text(body.scan_type))) return 'explorerSimpleOverview.valueNote.navBeacon';
+  if (beltCluster(body)) return 'explorerSimpleOverview.valueNote.beltCluster';
   if (bodyEstimate(body) == null)
     return body.StarType
-      ? 'This star type or its mass is not supported by the current estimate.'
-      : 'Body mass or class is unavailable; a full body scan is needed.';
+      ? 'explorerSimpleOverview.valueNote.starUnsupported'
+      : 'explorerSimpleOverview.valueNote.bodyUnavailable';
   return !body.StarType && typeof body.TerraformState !== 'string'
-    ? 'Base lower bound: terraformability is not recorded, so no terraforming uplift is assumed. Discovery bonuses excluded.'
-    : 'Estimated scan/mapping value from recorded body type and mass. Discovery bonuses excluded.';
+    ? 'explorerSimpleOverview.valueNote.lowerBound'
+    : 'explorerSimpleOverview.valueNote.estimated';
 }
 export function discoveryValue(
   c: Commander | undefined,
@@ -327,9 +327,23 @@ export function routeProgress(route: Waypoint[], c?: Commander) {
   }
   return { current, next, remaining, visited, distance: length, final: route.at(-1) };
 }
+/** A route file the parser refused: `key` and `values` are its catalogue message, `message` the English for logs. */
+export class CsvRouteError extends Error {
+  constructor(
+    message: string,
+    readonly key: ExplorationKey,
+    readonly values?: { row: number },
+  ) {
+    super(message);
+    this.name = 'CsvRouteError';
+  }
+}
 export function parseCsv(input: string): Waypoint[] {
   if (input.length > 5_000_000)
-    throw new Error('CSV exceeds 5 MB. Split the route into smaller files.');
+    throw new CsvRouteError(
+      'CSV exceeds 5 MB. Split the route into smaller files.',
+      'explorerRoute.message.csvTooLarge',
+    );
   const rows: string[][] = [];
   let row: string[] = [],
     field = '',
@@ -349,7 +363,8 @@ export function parseCsv(input: string): Waypoint[] {
         }
       } else field += ch;
     } else if (ch === '"') {
-      if (field || closed) throw new Error('Unexpected quote in CSV.');
+      if (field || closed)
+        throw new CsvRouteError('Unexpected quote in CSV.', 'explorerRoute.message.unexpectedQuote');
       quote = true;
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
       row.push(field.trim());
@@ -360,11 +375,20 @@ export function parseCsv(input: string): Waypoint[] {
         row = [];
         if (ch === '\r' && input[i + 1] === '\n') i++;
       }
-    } else if (closed && ch.trim()) throw new Error('Unexpected text after a quoted CSV field.');
+    } else if (closed && ch.trim())
+      throw new CsvRouteError(
+        'Unexpected text after a quoted CSV field.',
+        'explorerRoute.message.textAfterQuote',
+      );
     else if (!closed) field += ch;
-    if (rows.length > 20000) throw new Error('CSV contains more than 20,000 rows.');
+    if (rows.length > 20000)
+      throw new CsvRouteError('CSV contains more than 20,000 rows.', 'explorerRoute.message.tooManyRows');
   }
-  if (quote) throw new Error('CSV contains an unterminated quoted field.');
+  if (quote)
+    throw new CsvRouteError(
+      'CSV contains an unterminated quoted field.',
+      'explorerRoute.message.unterminatedQuote',
+    );
   row.push(field.trim());
   if (row.some(Boolean)) rows.push(row);
   const header = rows.shift()?.map((s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? [];
@@ -372,8 +396,9 @@ export function parseCsv(input: string): Waypoint[] {
     names.map((n) => header.indexOf(n)).find((i) => i >= 0) ?? -1;
   const system = find('system', 'systemname', 'starsystem');
   if (system < 0)
-    throw new Error(
+    throw new CsvRouteError(
       'Missing System Name column. Use a Spansh CSV with System, System Name or Star System.',
+      'explorerRoute.message.missingSystemColumn',
     );
   const cols = {
     x: find('x', 'systemx'),
@@ -388,10 +413,18 @@ export function parseCsv(input: string): Waypoint[] {
   const route: Waypoint[] = [];
   for (const [i, r] of rows.entries()) {
     if (!r[system] || r[system].length > 250)
-      throw new Error(`Row ${i + 2}: missing or invalid system name.`);
+      throw new CsvRouteError(
+        `Row ${i + 2}: missing or invalid system name.`,
+        'explorerRoute.message.invalidSystemName',
+        { row: i + 2 },
+      );
     const raw = [r[cols.x], r[cols.y], r[cols.z]];
     if (raw.some(Boolean) && (!raw.every(Boolean) || raw.some((n) => !Number.isFinite(Number(n)))))
-      throw new Error(`Row ${i + 2}: invalid or incomplete coordinates.`);
+      throw new CsvRouteError(
+        `Row ${i + 2}: invalid or incomplete coordinates.`,
+        'explorerRoute.message.invalidCoordinates',
+        { row: i + 2 },
+      );
     const coords: Point | undefined = raw.every(Boolean)
       ? [Number(raw[0]), Number(raw[1]), Number(raw[2])]
       : undefined;
@@ -407,7 +440,8 @@ export function parseCsv(input: string): Waypoint[] {
       note: r[cols.note] || undefined,
     });
   }
-  if (!route.length) throw new Error('CSV contains no route systems.');
+  if (!route.length)
+    throw new CsvRouteError('CSV contains no route systems.', 'explorerRoute.message.noSystems');
   return route;
 }
 /** A CSV cell: text and numbers as written, anything structured as JSON. */

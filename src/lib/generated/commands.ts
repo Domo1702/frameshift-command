@@ -23,6 +23,7 @@ export const commandNames = [
   'get_snapshot',
   'get_surface_state',
   'journal_game_terms',
+  'journal_learned_names',
   'list_builds',
   'navigation_action',
   'navigation_cancel_lookup',

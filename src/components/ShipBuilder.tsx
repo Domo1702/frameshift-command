@@ -11,6 +11,7 @@ import {
   fingerprint,
   freshSession,
   studioScope,
+  studioTabLabels,
   studioTabs,
   storedBase,
   useShipsStudio,
@@ -233,7 +234,7 @@ function ShipStudio({
             return (
               <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
                 <Icon size={18} />
-                {name}
+                {l10n(studioTabLabels[name])}
               </button>
             );
           })}

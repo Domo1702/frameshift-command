@@ -307,8 +307,14 @@
       "allowCanonnRead": "Permettre Canonn Recherches de système uniquement lisibles",
       "offByDefault": "Off par défaut. Envoie le nom du système actuel ou l'adresse à Canonn . Pas de nom de commandeur, journal upload ou credentials. Les visites sont des rapports communautaires; les propriétés physiques viennent de Spansh via Canonn . Six heures de cache, demandes limitées et retrait hors ligne.",
       "loadingCanonnReports": "Télécharger Canonn rapports…",
-      "canonnBodies": "Canonn {{value}} · {{length}} corps · {{value3}}",
-      "noCommunityReports": "Aucun rapport communautaire n'a été chargé."
+      "noCommunityReports": "Aucun rapport communautaire n'a été chargé.",
+      "canonnCached_one": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
+      "canonnCached_many": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
+      "canonnCached_other": "Signalements Canonn en cache · {{count}} corps · {{warning}}",
+      "canonnLoaded_one": "Signalements Canonn chargés · {{count}} corps · {{warning}}",
+      "canonnLoaded_many": "Signalements Canonn chargés · {{count}} corps · {{warning}}",
+      "canonnLoaded_other": "Signalements Canonn chargés · {{count}} corps · {{warning}}",
+      "communityWarning": "Observations de la communauté, pas vos propres découvertes."
     },
     "accessible": {
       "minimumExobiologyNotification": "Valeur minimale de notification exobiologique"
@@ -316,6 +322,20 @@
     "action": {
       "refreshCommunityData": "Renouveler les données communautaires",
       "clearExobiologyCommunity": "Cache communautaire d'exobiologie claire"
+    },
+    "label": {
+      "enabled": "Activer le renseignement exobiologique",
+      "community": "Inclure les signalements de la communauté",
+      "predictions": "Prédictions environnementales",
+      "autoRefresh": "Actualiser automatiquement les données communautaires à l'arrivée"
+    },
+    "message": {
+      "cacheCleared": "Cache Canonn vidé. Les observations locales du journal sont conservées.",
+      "replay": "Recherches communautaires désactivées pendant la relecture.",
+      "desktopOnly": "Les recherches communautaires nécessitent la Preview de bureau.",
+      "providerOff": "Les recherches Canonn sont désactivées. Activez le fournisseur dans les paramètres d'exobiologie.",
+      "commanderOff": "Recherches communautaires désactivées pour ce commandant.",
+      "offline": "Hors ligne : signalements en cache uniquement."
     }
   },
   "powerplaySettings": {
@@ -336,7 +356,8 @@
       "vulnerabilityHistoricalChange": "Les feeds de vulnérabilité et de changement historique ne sont pas disponibles dans le schéma vérifié. SSE est défermé; aucun téléchargement en arrière-plan ou entrées automatiques Galaxy Map ne sont mises en œuvre."
     },
     "option": {
-      "allPowers": "Toutes les pouvoirs"
+      "allPowers": "Toutes les pouvoirs",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "La clé sécurisée",
@@ -346,6 +367,18 @@
       "storeElitehubKey": "Boutique EliteHub clé en toute sécurité",
       "removeElitehubKey": "Supprimer la clé EliteHub",
       "clearPowerplayCommunity": "Clear Powerplay cache communautaire"
+    },
+    "label": {
+      "enableIntelligence": "Activer les renseignements Powerplay",
+      "enableCommunity": "Activer les données communautaires EliteHub",
+      "automaticRefresh": "Actualisation automatique de Powerplay"
+    },
+    "message": {
+      "keyRemoved": "Clé EliteHub supprimée ; l’accès anonyme reste disponible.",
+      "keyStored": "Clé EliteHub enregistrée dans le gestionnaire d’identifiants de votre système.",
+      "cacheCleared_one": "{{count}} recherche en cache effacée. Les entrées locales du journal, les cibles et les délais d’attente des fournisseurs sont conservés.",
+      "cacheCleared_other": "{{count}} recherches en cache effacées. Les entrées locales du journal, les cibles et les délais d’attente des fournisseurs sont conservés.",
+      "cacheCleared_many": "{{count}} recherches en cache effacées. Les entrées locales du journal, les cibles et les délais d’attente des fournisseurs sont conservés."
     }
   },
   "categories": {

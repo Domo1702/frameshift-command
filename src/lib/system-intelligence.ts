@@ -6,6 +6,7 @@ import { consoleLabel, knownNumber } from './console-details';
 import { stationBackground, systemBackgrounds } from './console-artwork';
 import { stationKind } from './station-location';
 import { serviceDefinitions, serviceAliases } from './station-services';
+import { englishText, type CatalogueKey } from './localized-text';
 import { humanize } from './utils';
 
 export const systemKey = (name: string) => name.trim().toLowerCase();
@@ -79,12 +80,16 @@ export type SystemIntel = {
   surveyCount?: number;
   coverage?: string;
 };
+const traderSearchServices = [
+  { id: 'materialtrader', labelKey: 'common:stationServices.label.materialTrader' },
+  { id: 'raw', labelKey: 'common:stationServices.label.rawTrader' },
+  { id: 'manufactured', labelKey: 'common:stationServices.label.manufacturedTrader' },
+  { id: 'encoded', labelKey: 'common:stationServices.label.encodedTrader' },
+  { id: 'techbroker', labelKey: 'common:stationServices.label.techBroker' },
+] as const satisfies readonly { id: string; labelKey: CatalogueKey }[];
+/** The services a system search filters by; `labelKey` is the screen's name, `label` the English master's. */
 export const searchServices = [
-  { id: 'materialtrader', label: 'Material Trader' },
-  { id: 'raw', label: 'Raw Material Trader' },
-  { id: 'manufactured', label: 'Manufactured Material Trader' },
-  { id: 'encoded', label: 'Encoded Material Trader' },
-  { id: 'techbroker', label: 'Technology Broker' },
+  ...traderSearchServices.map((s) => ({ ...s, label: englishText({ key: s.labelKey }) })),
   ...serviceDefinitions.filter((s) =>
     [
       'repair',
@@ -99,10 +104,14 @@ export const searchServices = [
     ].includes(s.id),
   ),
 ];
-export const serviceLabel = (id: string) =>
-  searchServices.find((s) => s.id === id)?.label ??
-  serviceDefinitions.find((s) => s.id === id)?.label ??
-  humanize(id);
+/** The catalogue name of a service id, when FrameShift knows the service. */
+export const serviceLabelKey = (id: string): CatalogueKey | undefined =>
+  searchServices.find((s) => s.id === id)?.labelKey ??
+  serviceDefinitions.find((s) => s.id === id)?.labelKey;
+export const serviceLabel = (id: string) => {
+  const key = serviceLabelKey(id);
+  return key ? englishText({ key }) : humanize(id);
+};
 const strings = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 const number = (v: unknown) => (knownNumber(v) ? v : undefined);
 const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);

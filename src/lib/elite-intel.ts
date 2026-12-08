@@ -1,4 +1,5 @@
 import type { Page } from './types';
+import { isClientLanguage, voiceGameNames, type VoiceGameNames } from './voice-game-names';
 import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
 import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
@@ -18,95 +19,206 @@ type HgeSearch = (
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
 /** A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives. */
-export type EliteIntelTab = { id: string; label: string };
+/** A tab: its English label, and the translation of the name its button shows, as for a page. */
+export type EliteIntelTab = { id: string; label: string; labelKey?: string };
 export type EliteIntelPage = {
   id: string;
+  /** The English label, and the one sent when the page's name has no translation. */
   label: string;
+  /**
+   * The translation of the name FrameShift shows for the page, so Elite Intel names it as the commander sees it.
+   */
+  labelKey?: string;
   page: Page;
   tabs?: readonly EliteIntelTab[];
 };
 export const eliteIntelPages: readonly EliteIntelPage[] = [
-  { id: 'dashboard', label: 'Dashboard', page: 'Dashboard' },
-  { id: 'system-search', label: 'System Search', page: 'Live Galaxy' },
-  { id: 'hge-finder', label: 'HGE Finder', page: 'HGE Finder' },
-  { id: 'missions', label: 'Missions', page: 'Missions' },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    labelKey: 'navigation:pages.dashboard',
+    page: 'Dashboard',
+  },
+  {
+    id: 'system-search',
+    label: 'System Search',
+    labelKey: 'navigation:pages.systemSearch',
+    page: 'Live Galaxy',
+  },
+  {
+    id: 'hge-finder',
+    label: 'HGE Finder',
+    labelKey: 'navigation:pages.hgeFinder',
+    page: 'HGE Finder',
+  },
+  { id: 'missions', label: 'Missions', labelKey: 'navigation:pages.missions', page: 'Missions' },
   {
     id: 'materials',
     label: 'Materials',
+    labelKey: 'navigation:pages.materials',
     page: 'Materials',
     tabs: [
-      { id: 'raw', label: 'Raw' },
-      { id: 'manufactured', label: 'Manufactured' },
-      { id: 'encoded', label: 'Encoded' },
-      { id: 'trade-planner', label: 'Trade planner' },
+      { id: 'raw', label: 'Raw', labelKey: 'engineering:materials.tab.raw' },
+      {
+        id: 'manufactured',
+        label: 'Manufactured',
+        labelKey: 'engineering:materials.tab.manufactured',
+      },
+      { id: 'encoded', label: 'Encoded', labelKey: 'engineering:materials.tab.encoded' },
+      {
+        id: 'trade-planner',
+        label: 'Trade planner',
+        labelKey: 'engineering:materials.action.tradePlanner',
+      },
     ],
   },
   {
     id: 'commodities',
     label: 'Commodities',
+    labelKey: 'navigation:pages.commodities',
     page: 'Commodities',
     tabs: [
-      { id: 'buy', label: 'Buy' },
-      { id: 'sell', label: 'Sell' },
-      { id: 'trade-routes', label: 'Trade Routes' },
-      { id: 'my-cargo', label: 'My Cargo' },
+      { id: 'buy', label: 'Buy', labelKey: 'trade:commodities.tab.buy' },
+      { id: 'sell', label: 'Sell', labelKey: 'trade:commodities.tab.sell' },
+      { id: 'trade-routes', label: 'Trade Routes', labelKey: 'trade:commodities.tab.tradeRoutes' },
+      { id: 'my-cargo', label: 'My Cargo', labelKey: 'trade:commodities.tab.myCargo' },
     ],
   },
   {
     id: 'engineering',
     label: 'Engineering',
+    labelKey: 'navigation:pages.engineering',
     page: 'Engineers',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'engineering-planner', label: 'Engineering Planner' },
-      { id: 'unlock-tree', label: 'Unlock Tree' },
-      { id: 'pinned-blueprints', label: 'Pinned Blueprints' },
+      {
+        id: 'overview',
+        label: 'Overview',
+        labelKey: 'engineering:engineeringWorkbench.tab.overview',
+      },
+      {
+        id: 'engineering-planner',
+        label: 'Engineering Planner',
+        labelKey: 'engineering:engineeringWorkbench.tab.engineeringPlanner',
+      },
+      {
+        id: 'unlock-tree',
+        label: 'Unlock Tree',
+        labelKey: 'engineering:engineeringWorkbench.tab.unlockTree',
+      },
+      {
+        id: 'pinned-blueprints',
+        label: 'Pinned Blueprints',
+        labelKey: 'engineering:engineeringWorkbench.tab.pinnedBlueprints',
+      },
     ],
   },
   {
     id: 'ships-builds',
     label: 'Ships & Builds',
+    labelKey: 'navigation:pages.shipsBuilds',
     page: 'Ships & Builds',
     tabs: [
-      { id: 'my-fleet', label: 'My Fleet' },
-      { id: 'stored-modules', label: 'Stored Modules' },
-      { id: 'build-planner', label: 'Build Planner' },
-      { id: 'saved-builds', label: 'Saved Builds' },
+      { id: 'my-fleet', label: 'My Fleet', labelKey: 'commander:shipStudio.tab.myFleet' },
+      {
+        id: 'stored-modules',
+        label: 'Stored Modules',
+        labelKey: 'commander:shipStudio.tab.storedModules',
+      },
+      {
+        id: 'build-planner',
+        label: 'Build Planner',
+        labelKey: 'commander:shipStudio.tab.buildPlanner',
+      },
+      {
+        id: 'saved-builds',
+        label: 'Saved Builds',
+        labelKey: 'commander:shipStudio.tab.savedBuilds',
+      },
     ],
   },
-  { id: 'mining', label: 'Mining', page: 'Mining' },
-  { id: 'combat-operations', label: 'Combat Operations', page: 'Combat Operations' },
-  { id: 'navigation', label: 'Route Planner', page: 'Navigation' },
+  { id: 'mining', label: 'Mining', labelKey: 'navigation:pages.mining', page: 'Mining' },
+  {
+    id: 'combat-operations',
+    label: 'Combat Operations',
+    labelKey: 'navigation:pages.combatOperations',
+    page: 'Combat Operations',
+  },
+  {
+    id: 'navigation',
+    label: 'Route Planner',
+    labelKey: 'navigation:navigationWorkspace.heading.routePlanner',
+    page: 'Navigation',
+  },
   {
     id: 'explorer',
     label: 'Explorer',
+    labelKey: 'navigation:pages.explorer',
     page: 'Explorer',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'active-route', label: 'Active Route' },
-      { id: 'system-bodies', label: 'System & Bodies' },
-      { id: 'exobiology', label: 'Exobiology' },
+      {
+        id: 'overview',
+        label: 'Overview',
+        labelKey: 'exploration:explorerOperations.tab.overview',
+      },
+      {
+        id: 'active-route',
+        label: 'Active Route',
+        labelKey: 'exploration:explorerOperations.tab.activeRoute',
+      },
+      {
+        id: 'system-bodies',
+        label: 'System & Bodies',
+        labelKey: 'exploration:explorerOperations.tab.systemBodies',
+      },
+      {
+        id: 'exobiology',
+        label: 'Exobiology',
+        labelKey: 'exploration:explorerOperations.tab.exobiology',
+      },
     ],
   },
-  { id: 'powerplay', label: 'Powerplay', page: 'Powerplay' },
+  {
+    id: 'powerplay',
+    label: 'Powerplay',
+    labelKey: 'navigation:pages.powerplay',
+    page: 'Powerplay',
+  },
   {
     id: 'fleet-carrier',
     label: 'Fleet Carrier',
+    labelKey: 'navigation:pages.fleetCarrier',
     page: 'Fleet Carrier',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'services', label: 'Services' },
-      { id: 'jump-history', label: 'Jump history' },
+      { id: 'overview', label: 'Overview', labelKey: 'trade:fleetCarrier.tab.overview' },
+      { id: 'services', label: 'Services', labelKey: 'trade:fleetCarrier.tab.services' },
+      { id: 'jump-history', label: 'Jump history', labelKey: 'trade:fleetCarrier.tab.jumpHistory' },
     ],
   },
-  { id: 'ai-search', label: 'AI Search', page: 'AI Search' },
-  { id: 'market-alerts', label: 'Market Alerts', page: 'Market Alerts' },
-  { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
+  { id: 'ai-search', label: 'AI Search', labelKey: 'navigation:pages.aiSearch', page: 'AI Search' },
+  {
+    id: 'market-alerts',
+    label: 'Market Alerts',
+    labelKey: 'navigation:pages.marketAlerts',
+    page: 'Market Alerts',
+  },
+  {
+    id: 'galaxy-map',
+    label: 'Galaxy Map',
+    labelKey: 'navigation:pages.galaxyMap',
+    page: 'Galaxy Map',
+  },
   {
     id: 'settings',
     label: 'Settings',
+    labelKey: 'navigation:settings',
     page: 'Settings',
-    tabs: [{ id: 'tactical-hud', label: 'Tactical HUD' }],
+    tabs: [
+      {
+        id: 'tactical-hud',
+        label: 'Tactical HUD',
+        labelKey: 'overlay:tacticalHudSettings.heading.tacticalHud',
+      },
+    ],
   },
 ];
 /** The search Elite Intel may run on the HGE Finder page; declared at registration with its materials. */
@@ -259,6 +371,8 @@ export class EliteIntelClient {
   };
   private listeners = new Set<() => void>();
   private running = false;
+  /** Stops listening for a change of FrameShift's display language. */
+  private unlabel?: () => void;
   private lifecycle = 0;
   private epoch = 0;
   private socket: Socket | null = null;
@@ -296,6 +410,15 @@ export class EliteIntelClient {
       speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
       /** Turns the Tactical HUD on or off. Without it, the HUD tool is not declared to Elite Intel. */
       hud?: HudVoice;
+      /**
+       * Page names in FrameShift's display language, and word of a change to it, so Elite Intel names a page as
+       * the commander sees it. `translate` answers nothing for a key it cannot translate. Without it, the English
+       * labels are registered.
+       */
+      labels?: {
+        translate: (key: string) => string | undefined;
+        onChange: (listener: () => void) => () => void;
+      };
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -313,6 +436,7 @@ export class EliteIntelClient {
   async start() {
     if (this.running) return;
     this.running = true;
+    this.unlabel = this.deps.labels?.onChange(() => this.relabel());
     const lifecycle = ++this.lifecycle;
     this.update({ phase: 'loading', loaded: false, detail: 'Loading connection settings…' });
     try {
@@ -346,6 +470,8 @@ export class EliteIntelClient {
     }
   }
   stop() {
+    this.unlabel?.();
+    this.unlabel = undefined;
     this.running = false;
     this.lifecycle++;
     this.teardown();
@@ -463,20 +589,7 @@ export class EliteIntelClient {
         phase: 'registering',
         detail: 'Connected to the socket. Waiting for Elite Intel registration…',
       });
-      if (
-        !this.send({
-          version: 1,
-          type: 'integration.register',
-          client: 'frameshift-command',
-          pages: eliteIntelPages.map(({ id, label, tabs }) =>
-            tabs
-              ? { id, label, tabs: tabs.map((t) => ({ id: t.id, label: t.label })) }
-              : { id, label },
-          ),
-          ...(this.tools().length ? { tools: this.tools() } : {}),
-        })
-      )
-        return;
+      if (!this.send(this.registration())) return;
       this.watchdog = setTimeout(() => {
         if (!current()) return;
         this.paused = true;
@@ -514,6 +627,39 @@ export class EliteIntelClient {
       this.retry = undefined;
       this.open();
     }, delay);
+  }
+  /** The registration, with each page named in FrameShift's display language when it has a translation. */
+  private registration() {
+    return {
+      version: 1,
+      type: 'integration.register',
+      client: 'frameshift-command',
+      pages: eliteIntelPages.map((page) => {
+        const label = this.pageLabel(page);
+        return page.tabs
+          ? {
+              id: page.id,
+              label,
+              tabs: page.tabs.map((t) => ({ id: t.id, label: this.pageLabel(t) })),
+            }
+          : { id: page.id, label };
+      }),
+      ...(this.tools().length ? { tools: this.tools() } : {}),
+    };
+  }
+  private pageLabel(page: EliteIntelPage | EliteIntelTab) {
+    const translated = page.labelKey
+      ? this.deps.labels?.translate(page.labelKey)?.trim()
+      : undefined;
+    return translated || page.label;
+  }
+  /**
+   * FrameShift's display language changed: registers again on the same connection, so Elite Intel names the pages
+   * in it. Elite Intel takes a registration again as a quiet replacement (docs/ELITE-INTEL.md).
+   */
+  private relabel() {
+    if (this.state.phase === 'connected' || this.state.phase === 'registering')
+      this.send(this.registration());
   }
   private send(value: unknown) {
     if (
@@ -781,11 +927,12 @@ export class EliteIntelClient {
       typeof args.material !== 'string' ||
       ('radius' in args &&
         (typeof args.radius !== 'number' || !Number.isFinite(args.radius) || args.radius <= 0)) ||
-      Object.keys(args).some((k) => k !== 'material' && k !== 'radius')
+      ('language' in args && !isClientLanguage(args.language)) ||
+      Object.keys(args).some((k) => k !== 'material' && k !== 'radius' && k !== 'language')
     ) {
       fail(
         'invalid_arguments',
-        'Supply a registered material, and optionally a radius in light years.',
+        'Supply a registered material, and optionally a radius in light years and a client language.',
       );
       return;
     }
@@ -809,7 +956,8 @@ export class EliteIntelClient {
     }, eliteIntelHgeTimeoutMs);
     this.hgePending = { id, timer, abort };
     const radius = typeof args.radius === 'number' ? coveringRadius(args.radius) : undefined;
-    const settle = (outcome: HgeVoiceOutcome) => {
+    const naming = voiceGameNames(isClientLanguage(args.language) ? args.language : undefined);
+    const settle = (outcome: HgeVoiceOutcome, names?: VoiceGameNames) => {
       if (this.hgePending?.id !== id) return;
       clearTimeout(timer);
       this.hgePending = undefined;
@@ -825,6 +973,7 @@ export class EliteIntelClient {
         ok: true,
         data: {
           material: outcome.material,
+          materialName: names?.('material', outcome.material, outcome.material) ?? outcome.material,
           reference: outcome.reference,
           radius: outcome.radius,
           systems: outcome.systems.slice(0, maxHgeSystems),
@@ -833,8 +982,9 @@ export class EliteIntelClient {
     };
     try {
       this.deps.navigate('HGE Finder');
-      search(material, radius, abort.signal).then(settle, () =>
-        settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
+      search(material, radius, abort.signal).then(
+        (outcome) => naming.then((names) => settle(outcome, names)),
+        () => settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
       );
     } catch {
       settle({
@@ -958,20 +1108,21 @@ export class EliteIntelClient {
     voice: ShipBuildVoice,
   ) {
     const list = tool === eliteIntelListBuildsTool;
-    const allowed = list ? ['hull'] : ['buildId', 'shipId'];
+    const allowed = list ? ['hull'] : ['buildId', 'shipId', 'language'];
     if (
       !object(args) ||
       Object.keys(args).some((k) => !allowed.includes(k)) ||
       ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64)) ||
       (!list &&
         (typeof args.buildId !== 'string' || !args.buildId.length || args.buildId.length > 128)) ||
-      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0))
+      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0)) ||
+      ('language' in args && !isClientLanguage(args.language))
     ) {
       fail(
         'invalid_arguments',
         list
           ? 'Supply only an optional hull.'
-          : 'Supply a build id from the list, and optionally the ShipID to compare with.',
+          : 'Supply a build id from the list, and optionally the ShipID to compare with and a client language.',
       );
       return;
     }
@@ -981,6 +1132,7 @@ export class EliteIntelClient {
       : voice.parts(
           String(args.buildId),
           typeof args.shipId === 'number' ? args.shipId : undefined,
+          isClientLanguage(args.language) ? args.language : undefined,
         );
     try {
       this.deps.navigate('Ships & Builds', 'saved-builds');
@@ -1014,6 +1166,7 @@ export class EliteIntelClient {
       clearTimeout(this.pending.timer);
       this.pending = undefined;
     }
+    const label = this.pageLabel(destination);
     const result: Result = {
       version: 1,
       type: 'tool_result',
@@ -1021,12 +1174,12 @@ export class EliteIntelClient {
       source: 'frameshift-command',
       ok: true,
       data: tab
-        ? { page: destination.id, label: destination.label, tab: tab.id, tabLabel: tab.label }
-        : { page: destination.id, label: destination.label },
+        ? { page: destination.id, label, tab: tab.id, tabLabel: this.pageLabel(tab) }
+        : { page: destination.id, label },
     };
     const cached = this.cache.get(id);
     if (cached) cached.result = result;
-    this.update({ lastOpened: tab ? `${destination.label} · ${tab.label}` : destination.label });
+    this.update({ lastOpened: tab ? `${label} · ${tab.label}` : label });
     this.send(result);
   }
   /** The page now on screen, and the tab id it shows when it reports one (see `useRoutedTab`). */

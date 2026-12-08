@@ -58,7 +58,7 @@ pub fn voice_library_configure(
         .lock()
         .map_err(|_| "Voice library lock failed")?;
     if l.busy {
-        return Err("Wait for or cancel the current pack operation".into());
+        return Err(crate::localization::LocalizedMessage::VoicePackBusy.into());
     }
     let root = folder
         .filter(|f| !f.trim().is_empty())
@@ -96,7 +96,7 @@ pub fn voice_library_install(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(crate::localization::LocalizedMessage::VoiceOperationRunning.into());
         }
         l.busy = true;
         l.error = None;
@@ -132,7 +132,7 @@ pub async fn voice_library_maintain(
                     .is_some_and(|v| migrated_voice(v).starts_with(VOICE_PREFIX))
             })
         }) {
-            return Err("Assign other voices to all categories before removing this pack".into());
+            return Err(crate::localization::LocalizedMessage::VoiceAssignBeforeRemove.into());
         }
     }
     crate::voice::voice_stop(runtime.clone())?;
@@ -143,7 +143,7 @@ pub async fn voice_library_maintain(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(crate::localization::LocalizedMessage::VoiceOperationRunning.into());
         }
         l.busy = true;
     }

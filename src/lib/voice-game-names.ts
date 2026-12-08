@@ -1,0 +1,62 @@
+import { command, desktop } from './bridge';
+import type { LearnedGameName } from './generated/LearnedGameName';
+import type { LocaleId } from '../localization/locale-registry';
+import { findGameTerm, resolveGameTerm } from '../localization/terminology/resolve';
+
+/**
+ * The game client languages Elite Intel names in a tool's `language` argument (docs/ELITE-INTEL.md, "Languages"),
+ * as FrameShift's locales.
+ */
+export const clientLocales = {
+  en: 'en-GB',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  es: 'es-ES',
+  ru: 'ru-RU',
+  'pt-BR': 'pt-BR',
+} as const satisfies Record<string, LocaleId>;
+export type ClientLanguage = keyof typeof clientLocales;
+export const isClientLanguage = (value: unknown): value is ClientLanguage =>
+  typeof value === 'string' && Object.hasOwn(clientLocales, value);
+
+export type VoiceNameCategory = 'module' | 'material';
+/** Names a module or material (its symbol or any name FrameShift knows it by), or answers `fallback`. */
+export type VoiceGameNames = (category: VoiceNameCategory, id: string, fallback: string) => string;
+type Learn = (locale: LocaleId) => Promise<readonly LearnedGameName[]>;
+
+/**
+ * Names game things in a game client language as the game itself does, so a part on Elite Intel's card reads as on
+ * the outfitting screen: the name the game wrote in that language's journals, else EDDI's translation, else the
+ * game's English name (FDevIDs), else `fallback`. Without a language, English.
+ */
+export async function voiceGameNames(
+  language: ClientLanguage | undefined,
+  learn: Learn = learnedNames,
+): Promise<VoiceGameNames> {
+  const locale = clientLocales[language ?? 'en'];
+  const key = (category: VoiceNameCategory, id: string) =>
+    category + ':' + (findGameTerm(category, id)?.id ?? id.toLowerCase());
+  const heard = new Map<string, string>();
+  for (const row of await learn(locale)) {
+    if (row.category === 'module' || row.category === 'material')
+      heard.set(key(row.category, row.id), row.label);
+  }
+  return (category, id, fallback) => {
+    const name = heard.get(key(category, id));
+    if (name) return name;
+    const resolved = resolveGameTerm(category, id, locale, { fallback });
+    return resolved.status === 'resource' || resolved.status === 'english'
+      ? resolved.label
+      : fallback;
+  };
+}
+
+/** The names the game wrote in the journals of `locale`; none outside the desktop app or when they cannot be read. */
+async function learnedNames(locale: LocaleId): Promise<readonly LearnedGameName[]> {
+  if (!desktop) return [];
+  try {
+    return await command<LearnedGameName[]>('journal_learned_names', { locale });
+  } catch {
+    return [];
+  }
+}

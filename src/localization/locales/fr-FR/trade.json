@@ -91,6 +91,12 @@
       "availableCargo": "Cargo disponible: {{capacity}} t · Boîte de bateau: {{pad}}",
       "savedRoutes": "Routes sauvées ( {{length}} )",
       "crRecordedEstimate": "{{commodity}} : {{system}} → {{system3}} · {{value4}} Cr (estimation enregistrée)"
+    },
+    "tab": {
+      "buy": "Acheter",
+      "sell": "Vendre",
+      "tradeRoutes": "Routes commerciales",
+      "myCargo": "Ma cargaison"
     }
   },
   "carrierCountdown": {
@@ -175,6 +181,11 @@
     },
     "label": {
       "copyDestination": "Copie de destination"
+    },
+    "tab": {
+      "overview": "Vue d'ensemble",
+      "services": "Services",
+      "jumpHistory": "Historique des sauts"
     }
   },
   "carrierOverlay": {

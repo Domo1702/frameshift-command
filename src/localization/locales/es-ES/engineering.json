@@ -144,6 +144,12 @@
     "title": {
       "engineerUnlockTree": "Ingeniería Unlock Tree",
       "selectedEngineer": "Ingeniero seleccionado"
+    },
+    "tab": {
+      "overview": "Resumen",
+      "engineeringPlanner": "Planificador de ingeniería",
+      "unlockTree": "Árbol de desbloqueo",
+      "pinnedBlueprints": "Planos fijados"
     }
   },
   "unlockGraph": {
@@ -577,6 +583,11 @@
       "materialsCapacitiesApply": "{{length}} materiales · capacidades aplicables por material",
       "edcdFdevidsCatalogue": "EDCD / FDevIDs · catálogo {{value}} · las capacidades de G1 a G5 son por material. Los cuentos propiedad incluyen materiales registrados fuera del catálogo. Los planes incluyen edificios salvados y objetivos activos adicionales; los edificios vinculados cuentan una vez.",
       "categoryTitle": "{{category}} materiales"
+    },
+    "tab": {
+      "raw": "Brutos",
+      "manufactured": "Manufacturados",
+      "encoded": "Codificados"
     }
   },
   "materialRequirements": {

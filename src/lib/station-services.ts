@@ -3,35 +3,89 @@ import type { CurrentStation } from './station-location';
 import type { StationLocation } from './generated/StationLocation';
 import { rows, scalar, text, type SourceRow } from './source-row';
 import { humanize } from './utils';
+import { englishText, type CatalogueKey } from './localized-text';
+import { keysOf } from './closed-sets';
 
 const code = (value: string) =>
   value
     .replace(/^\$stationservice_/i, '')
     .toLowerCase()
     .replace(/[^a-z]/g, '');
-export const serviceDefinitions = [
-  { id: 'repair', label: 'Repair', icon: 'repair' },
-  { id: 'refuel', label: 'Refuel', icon: 'fuel' },
-  { id: 'rearm', label: 'Rearm', icon: 'rearm' },
-  { id: 'outfitting', label: 'Outfitting', icon: 'outfitting', page: 'Components' },
-  { id: 'shipyard', label: 'Shipyard', icon: 'ship', page: 'Ships & Builds' },
-  { id: 'commodities', label: 'Commodities Market', icon: 'market', page: 'Commodities' },
-  { id: 'missions', label: 'Mission Board', icon: 'missions', page: 'Missions' },
-  { id: 'contacts', label: 'Contacts', icon: 'contacts' },
-  { id: 'exploration', label: 'Universal Cartographics', icon: 'map' },
-  { id: 'genomics', label: 'Vista Genomics', icon: 'biology' },
-  { id: 'facilitator', label: 'Interstellar Factors', icon: 'factors' },
-  { id: 'blackmarket', label: 'Black Market', icon: 'market' },
-  { id: 'searchrescue', label: 'Search and Rescue', icon: 'rescue' },
-  { id: 'crewlounge', label: 'Crew Lounge', icon: 'contacts' },
+const definitions = [
+  { id: 'repair', labelKey: 'common:stationServices.label.repair', icon: 'repair' },
+  { id: 'refuel', labelKey: 'common:stationServices.label.refuel', icon: 'fuel' },
+  { id: 'rearm', labelKey: 'common:stationServices.label.rearm', icon: 'rearm' },
+  {
+    id: 'outfitting',
+    labelKey: 'common:stationServices.label.outfitting',
+    icon: 'outfitting',
+    page: 'Components',
+  },
+  {
+    id: 'shipyard',
+    labelKey: 'common:stationServices.label.shipyard',
+    icon: 'ship',
+    page: 'Ships & Builds',
+  },
+  {
+    id: 'commodities',
+    labelKey: 'common:stationServices.label.commodities',
+    icon: 'market',
+    page: 'Commodities',
+  },
+  {
+    id: 'missions',
+    labelKey: 'common:stationServices.label.missions',
+    icon: 'missions',
+    page: 'Missions',
+  },
+  { id: 'contacts', labelKey: 'common:stationServices.label.contacts', icon: 'contacts' },
+  { id: 'exploration', labelKey: 'common:stationServices.label.exploration', icon: 'map' },
+  { id: 'genomics', labelKey: 'common:stationServices.label.genomics', icon: 'biology' },
+  { id: 'facilitator', labelKey: 'common:stationServices.label.facilitator', icon: 'factors' },
+  { id: 'blackmarket', labelKey: 'common:stationServices.label.blackMarket', icon: 'market' },
+  { id: 'searchrescue', labelKey: 'common:stationServices.label.searchRescue', icon: 'rescue' },
+  { id: 'crewlounge', labelKey: 'common:stationServices.label.crewLounge', icon: 'contacts' },
   {
     id: 'materialtrader',
-    label: 'Material Trader — type unknown',
+    labelKey: 'common:stationServices.label.materialTraderUnknown',
     icon: 'trader',
     page: 'Traders',
   },
-  { id: 'techbroker', label: 'Technology Broker — type unknown', icon: 'technology' },
-] as const;
+  {
+    id: 'techbroker',
+    labelKey: 'common:stationServices.label.techBrokerUnknown',
+    icon: 'technology',
+  },
+] as const satisfies readonly { id: string; labelKey: CatalogueKey; icon: string }[];
+export type ServiceSubtype = keyof typeof traderSubtypes | keyof typeof brokerSubtypes;
+/** The station services FrameShift names; `labelKey` is the screen's name, `label` the English master's. */
+export const serviceDefinitions = definitions.map((service) => ({
+  ...service,
+  label: englishText({ key: service.labelKey }),
+}));
+/** The trader and broker subtypes a provider can name, with the full service names it uses for them. */
+const traderSubtypes = {
+  raw: { provider: 'Raw Material Trader', labelKey: 'common:stationServices.label.rawTrader' },
+  manufactured: {
+    provider: 'Manufactured Material Trader',
+    labelKey: 'common:stationServices.label.manufacturedTrader',
+  },
+  encoded: {
+    provider: 'Encoded Material Trader',
+    labelKey: 'common:stationServices.label.encodedTrader',
+  },
+} as const satisfies Record<string, { provider: string; labelKey: CatalogueKey }>;
+const brokerSubtypes = {
+  human: {
+    provider: 'Human Technology Broker',
+    labelKey: 'common:stationServices.label.humanBroker',
+  },
+  guardian: {
+    provider: 'Guardian Technology Broker',
+    labelKey: 'common:stationServices.label.guardianBroker',
+  },
+} as const satisfies Record<string, { provider: string; labelKey: CatalogueKey }>;
 export const serviceAliases: Record<string, string> = {
   searchandrescue: 'searchrescue',
   vistagenomics: 'genomics',
@@ -84,39 +138,38 @@ export function stationServices(station: StationLocation, report?: StationReport
     if (external.haveShipyard === true) ids.add('shipyard');
     if (external.haveOutfitting === true) ids.add('outfitting');
   }
-  const materialTypes: Record<string, string> = {
-    raw: 'Raw Material Trader',
-    manufactured: 'Manufactured Material Trader',
-    encoded: 'Encoded Material Trader',
-  };
-  const brokerTypes: Record<string, string> = {
-    human: 'Human Technology Broker',
-    guardian: 'Guardian Technology Broker',
-  };
   // Only explicit external subtype fields or full service names identify a subtype.
-  const fullNames = externalServices.filter((s): s is string => typeof s === 'string');
-  const materialType =
-    materialTypes[(text(external?.materialTraderType) ?? '').toLowerCase()] ??
-    fullNames.find((s: string) =>
-      Object.values(materialTypes).some((label) => label.toLowerCase() === s.toLowerCase()),
+  const fullNames = externalServices
+    .filter((s): s is string => typeof s === 'string')
+    .map((s) => s.toLowerCase());
+  const subtype = <T extends Record<string, { provider: string }>>(types: T, field: unknown) => {
+    const ids = keysOf(types);
+    const named = (text(field) ?? '').toLowerCase();
+    return (
+      ids.find((id) => id === named) ??
+      ids.find((id) => fullNames.includes(types[id].provider.toLowerCase()))
     );
-  const brokerType =
-    brokerTypes[(text(external?.technologyBrokerType) ?? '').toLowerCase()] ??
-    fullNames.find((s: string) =>
-      Object.values(brokerTypes).some((label) => label.toLowerCase() === s.toLowerCase()),
-    );
+  };
+  const materialType = subtype(traderSubtypes, external?.materialTraderType);
+  const brokerType = subtype(brokerSubtypes, external?.technologyBrokerType);
   if (!journalKnown && materialType) ids.add('materialtrader');
   if (!journalKnown && brokerType) ids.add('techbroker');
-  const primary = serviceDefinitions.map((service) => ({
-    ...service,
-    label:
-      service.id === 'materialtrader'
-        ? (materialType ?? service.label)
-        : service.id === 'techbroker'
-          ? (brokerType ?? service.label)
-          : service.label,
-    available: ids.has(service.id),
-  }));
+  const subtypeOf = (id: string) =>
+    id === 'materialtrader' && materialType
+      ? { subtype: materialType, ...traderSubtypes[materialType] }
+      : id === 'techbroker' && brokerType
+        ? { subtype: brokerType, ...brokerSubtypes[brokerType] }
+        : undefined;
+  const primary = serviceDefinitions.map((service) => {
+    const type = subtypeOf(service.id);
+    return {
+      ...service,
+      labelKey: type?.labelKey ?? service.labelKey,
+      label: type ? englishText({ key: type.labelKey }) : service.label,
+      subtype: type?.subtype,
+      available: ids.has(service.id),
+    };
+  });
   const internal = new Set([
     'dock',
     'autodock',
@@ -132,8 +185,9 @@ export function stationServices(station: StationLocation, report?: StationReport
       (id) =>
         !known.has(id) &&
         !internal.has(id) &&
-        !Object.values(materialTypes).some((v) => code(v) === id) &&
-        !Object.values(brokerTypes).some((v) => code(v) === id),
+        ![...Object.values(traderSubtypes), ...Object.values(brokerSubtypes)].some(
+          (v) => code(v.provider) === id,
+        ),
     )
     .map((id) => ({
       id,

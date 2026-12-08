@@ -64,8 +64,6 @@
       "searchUsesAvailable": "Поиск использует ваши имеющиеся наблюдения. посетить системы, чтобы добавить доказательства, корректировать фильтры, или проверять спасенные цели.",
       "userSavedTargetPriorityNotes": "Пользователь-спасенная цель.Приоритет и заметки – это ваш план.",
       "selectRecordedSystem": "Выберите зарегистрированную систему для проверки ее доказательств.",
-      "selectedNetworkSystem": "Выбранная сетевая система; ",
-      "matchingObservations": " Соответствующие наблюдения",
       "personalJournalFacts": "Личные факты журнала, правила ссылок и гипотетические сценарии остаются отдельными.",
       "powerManagementReward": "Управление энергией и претензии на вознаграждение происходят в Elite Dangerous . FrameShift не обещает, дефект или оставляет за вас власть.",
       "localJournalObservations": "Местные журнальные наблюдения доступны офлайн и никогда не загружаются этим модулем. Пожилые записи показывают их первоначальную дату наблюдения. Недельный граничный флаг свидетельствует о территориальных доказательствах, как сталь без восстановления личных заслуг.",
@@ -76,7 +74,9 @@
       "publicSupportRange": "Механика общественного поддержания",
       "playerObservedRank": "Референт прогрессирования ранга, наблюдаемый игроком",
       "limitedRewardReference": "Ограниченная награда",
-      "observationColumn": "Заметим"
+      "observationColumn": "Заметим",
+      "notPledged": "Нет присяги",
+      "pledgeUnknown": "Присяга неизвестна"
     },
     "action": {
       "retryLoad": "Возвратные нагрузки",
@@ -114,7 +114,18 @@
       "anyPower": "Любая власть",
       "allRecordedStates": "Все зарегистрированные государства",
       "noRecordedSystems": "Нет записанных систем",
-      "ly": " · {{value}} LY"
+      "ly": " · {{value}} LY",
+      "freshnessAll": "Любая давность",
+      "freshnessDay": "Последние 24 часа",
+      "targetAll": "Все",
+      "targetAcquisition": "Захват",
+      "targetReinforcement": "Укрепление",
+      "targetUndermining": "Подрыв",
+      "targetDefence": "Оборона",
+      "targetSaved": "Сохранённые",
+      "sortDistance": "Сначала ближайшие",
+      "sortUpdated": "По дате наблюдения",
+      "sortName": "Название"
     },
     "message": {
       "observed": "Просмотрено {{value}}",
@@ -124,7 +135,39 @@
       "systems": "{{length}} системы",
       "available": "{{length}} доступны",
       "records": "{{length}} записей · {{length2}} спасенные цели",
-      "recordsHaveUnknown": "{{unknownDistances}} записи имеют неизвестные координаты и не могут проходить радиус-фильтр."
+      "recordsHaveUnknown": "{{unknownDistances}} записи имеют неизвестные координаты и не могут проходить радиус-фильтр.",
+      "chooseReference": "Выберите опорную систему с записанными координатами: текущее местоположение или систему из истории журнала.",
+      "selectedNetworkSystem_one": "Выбранная система сети · {{count}} подходящее наблюдение",
+      "selectedNetworkSystem_other": "Выбранная система сети · {{count}} подходящего наблюдения",
+      "selectedNetworkSystem_many": "Выбранная система сети · {{count}} подходящих наблюдений",
+      "selectedNetworkSystem_few": "Выбранная система сети · {{count}} подходящих наблюдения"
+    },
+    "tab": {
+      "myPower": "Моя держава",
+      "intelligence": "Разведка",
+      "systems": "Системы",
+      "targets": "Цели",
+      "strategy": "Стратегия"
+    },
+    "label": {
+      "recordedPledge": "Записанная присяга",
+      "affiliatedSuperpower": "Сверхдержава",
+      "headquartersReference": "Штаб-квартира (справочно)",
+      "journalModel": "Модель журнала",
+      "rank": "Ранг",
+      "merits": "Заслуги"
+    },
+    "reason": {
+      "reportedSystem": "Записанная система",
+      "alliedHolding": "Кандидат по правилам · замечена союзная система",
+      "rivalHolding": "Кандидат по правилам · замечена система соперника",
+      "noSupport": "Требует проверки · нет поддержки в наблюдаемом охвате",
+      "withinSupport": "Кандидат по правилам · в радиусе поддержки замеченной союзной системы"
+    },
+    "provider": {
+      "personalJournal": "Наблюдения из личного журнала",
+      "galaxyWide": "Разведданные по всей галактике",
+      "galaxyUnavailable": "Здесь используются локальные наблюдения из журнала. Откройте «Разведку», чтобы получить необязательные отчёты сообщества EliteHub Vault."
     }
   },
   "targetNotes": {
@@ -143,6 +186,11 @@
     },
     "message": {
       "saved": "{{length}} / 500 · спас {{value2}}"
+    },
+    "option": {
+      "normal": "Обычный",
+      "high": "Высокий",
+      "low": "Низкий"
     }
   },
   "powerPortrait": {
@@ -308,6 +356,20 @@
       "fullIntelligence": "Полная интеллект",
       "openMining": "Открытое минное",
       "openCommodities": "Открытые товары"
+    },
+    "label": {
+      "controllingPower": "Контролирующая держава",
+      "powersInRange": "Державы в радиусе",
+      "state": "Состояние",
+      "controllingFaction": "Контролирующая фракция",
+      "coordinates": "Координаты",
+      "population": "Население",
+      "observedControlProgress": "Наблюдаемый прогресс контроля",
+      "reinforcementObserved": "Укрепление (наблюдение)",
+      "underminingObserved": "Подрыв (наблюдение)"
+    },
+    "message": {
+      "controlProgress": "{{percent}} (доля из журнала)"
     }
   },
   "powerRewards": {
@@ -316,7 +378,6 @@
     },
     "text": {
       "rewardReference": "Референт награды ",
-      "signatureModuleLoyalty": "Подписанный модуль · лояльность ранг ",
       "eligibilityUnknown": "Квалификация неизвестна",
       "eligiblePurchase": "Подлежат приобретению",
       "rankRequirementNot": "Требования к рангу еще не соблюдены",
@@ -329,6 +390,9 @@
     },
     "action": {
       "findOutfitting": "Найти в Outfitting"
+    },
+    "message": {
+      "signatureModuleRank": "Фирменный модуль · ранг лояльности {{rank}}"
     }
   },
   "powerHistory": {
@@ -345,8 +409,6 @@
       "meritChange": "Заслуги изменения",
       "evidence": "Доказательства",
       "unattributed": "Непризнанный",
-      "contextLocation": " • Контекстное местоположение:",
-      "total": " · В целом : ",
       "journalConfirmed": "Журнал подтвердил",
       "cachedJournal": "Закрытый журнал",
       "noMatchingPowerplay": "Никакой совместимой работы Powerplay не зарегистрировано.",
@@ -370,7 +432,13 @@
       "recordsPage_one": "{{count}} запись · страница {{page}}",
       "recordsPage_few": "{{count}} записи · страница {{page}}",
       "recordsPage_many": "{{count}} записей · страница {{page}}",
-      "recordsPage_other": "{{count}} записи · страница {{page}}"
+      "recordsPage_other": "{{count}} записи · страница {{page}}",
+      "activityContext": "Держава: {{power}} · Место: {{location}} · Всего: {{total}}"
     }
+  },
+  "freshness": {
+    "thisCycle": "Текущий цикл",
+    "beforeCurrentCycle": "До текущего цикла",
+    "unknownDate": "Дата неизвестна"
   }
 }

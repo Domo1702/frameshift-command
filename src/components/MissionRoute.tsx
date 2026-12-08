@@ -4,10 +4,27 @@ import { queryEdsm } from '../lib/edsm';
 import { Route } from 'lucide-react';
 import { coordinates, orderMissionStops, type Stop } from '../lib/routes';
 import type { Commander } from '../lib/types';
-import { errorText, formatNumber } from '../lib/utils';
+import { errorText } from '../lib/utils';
+import { formatters } from '../localization/formatters';
+import { useGameTermLocale } from '../localization/terminology/presentation';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { useNow } from './records';
+
+/** `Stop.source` here is one of these tokens; EDSM lookups keep their retrieval time beside them. */
+const sourceKeys = {
+  journal: 'missionRoute.source.journal',
+  navRoute: 'missionRoute.source.navRoute',
+  current: 'missionRoute.source.current',
+} as const;
+
+/** Thrown for a destination EDSM returned without coordinates; the system names the failure on screen. */
+class MissingCoordinates extends Error {
+  constructor(readonly system: string) {
+    super(`Coordinates unavailable: ${system}`);
+  }
+}
+
 export function MissionRoute({
   c,
   demo,
@@ -17,8 +34,11 @@ export function MissionRoute({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation('navigation');
+  const { t: l10n } = useTranslation(['navigation', 'common']);
+  const format = formatters(useGameTermLocale());
+  const lightYears = (n: number) => `${format.decimal(Math.round(n * 10) / 10)} LY`;
   const [lookups, setLookups] = useState<Record<string, Stop>>({}),
+    [retrieved, setRetrieved] = useState<Record<string, string>>({}),
     [excluded, setExcluded] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -41,11 +61,7 @@ export function MissionRoute({
       ? {
           system,
           coords,
-          source: local
-            ? 'Journal coordinates'
-            : nav
-              ? 'Recorded NavRoute coordinates'
-              : 'Current journal coordinates',
+          source: local ? 'journal' : nav ? 'navRoute' : 'current',
           missionCount: count,
         }
       : lookups[system]
@@ -54,27 +70,37 @@ export function MissionRoute({
   });
   const selected = candidates.filter((r): r is Stop => !!r && !excluded.includes(r.system));
   const route = start && selected.length <= 20 ? orderMissionStops(start, selected) : null;
+  const unresolved = candidates.filter(
+    (r, i) => !r && !excluded.includes([...destinations.keys()][i]),
+  ).length;
   async function resolve() {
     setBusy(true);
     setError('');
-    const next = { ...lookups };
+    const next = { ...lookups },
+      times = { ...retrieved };
     try {
       for (const system of [...destinations.keys()]
         .filter((s, i) => !candidates[i] && !excluded.includes(s))
         .slice(0, 20)) {
         const result = await queryEdsm('system', system);
         const coords = coordinates(result.data.coords);
-        if (!coords) throw new Error(`Coordinates unavailable: ${system}`);
+        if (!coords) throw new MissingCoordinates(system);
         next[system] = {
           system,
           coords,
-          source: `EDSM ${result.classification.toLowerCase()} · retrieved ${result.retrieved_at}`,
+          source: 'edsm',
           missionCount: destinations.get(system) ?? 0, // `system` is one of the destinations.
         };
+        times[system] = result.retrieved_at;
         setLookups({ ...next });
+        setRetrieved({ ...times });
       }
     } catch (e) {
-      setError(errorText(e));
+      setError(
+        e instanceof MissingCoordinates
+          ? l10n('missionRoute.message.coordinatesUnavailable', { system: e.system })
+          : errorText(e),
+      );
     } finally {
       setBusy(false);
     }
@@ -98,9 +124,7 @@ export function MissionRoute({
                 )
               }
             />
-            {system} · {count}
-            {l10n('missionRoute.text.mission')}
-            {count > 1 ? 's' : ''} ·{' '}
+            {system} · {l10n('missionRoute.text.missionCount', { count, displayCount: count })} ·{' '}
             {candidates[i]
               ? l10n('missionRoute.text.coordinatesAvailable')
               : l10n('missionRoute.text.coordinatesUnknown')}
@@ -125,23 +149,35 @@ export function MissionRoute({
       {route && (
         <>
           <p className="muted">
-            {l10n('missionRoute.message.resolvedStops', {
-              length: route.stops.length,
-              value2: formatNumber(route.distance),
-              value3: ' ',
-              length4: candidates.filter(
-                (r, i) => !r && !excluded.includes([...destinations.keys()][i]),
-              ).length,
-              value5: ' ',
+            {l10n('missionRoute.message.routeTotal', {
+              count: route.stops.length,
+              displayCount: route.stops.length,
+              distance: lightYears(route.distance),
+            })}{' '}
+            {l10n('missionRoute.message.unresolved', {
+              count: unresolved,
+              displayCount: unresolved,
             })}
           </p>
           <ol className="simple-list">
             {route.stops.map((s) => (
               <li key={s.system}>
-                <strong>{s.system}</strong> · {formatNumber(s.leg)}
-                {l10n('missionRoute.text.lyPreviousStop')} {s.missionCount}
-                {l10n('missionRoute.text.missions')}
-                <small>{s.source}</small>
+                <strong>{s.system}</strong> ·{' '}
+                {l10n('missionRoute.text.previousStop', { distance: lightYears(s.leg) })} ·{' '}
+                {l10n('missionRoute.text.missionCount', {
+                  count: s.missionCount,
+                  displayCount: s.missionCount,
+                })}
+                <small>
+                  {s.source === 'edsm'
+                    ? l10n('common:source.message.retrieved', {
+                        provider: 'EDSM',
+                        value2: format.timestamp(retrieved[s.system]),
+                      })
+                    : s.source in sourceKeys
+                      ? l10n(sourceKeys[s.source as keyof typeof sourceKeys])
+                      : s.source}
+                </small>
               </li>
             ))}
           </ol>

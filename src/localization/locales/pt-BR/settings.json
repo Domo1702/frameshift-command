@@ -307,8 +307,14 @@
       "allowCanonnRead": "Permitir Canonn leit-only sistema searchups",
       "offByDefault": "Desligue por padrão. Envia o nome atual do sistema ou endereço para Canonn . Não nome de comandante, upload de diário ou credenciais. Visões são relatórios da comunidade; propriedades físicas vêm de Spansh via Canonn . Cache de seis horas, solicitações limitadas e retrocesso offline.",
       "loadingCanonnReports": "Carregando Canonn relatórios…",
-      "canonnBodies": "Canonn {{value}} · {{length}} corpos · {{value3}}",
-      "noCommunityReports": "Nenhum relatório comunitário foi carregado."
+      "noCommunityReports": "Nenhum relatório comunitário foi carregado.",
+      "canonnCached_one": "Relatos do Canonn em cache · {{count}} corpo · {{warning}}",
+      "canonnCached_many": "Relatos do Canonn em cache · {{count}} corpos · {{warning}}",
+      "canonnCached_other": "Relatos do Canonn em cache · {{count}} corpos · {{warning}}",
+      "canonnLoaded_one": "Relatos do Canonn carregados · {{count}} corpo · {{warning}}",
+      "canonnLoaded_many": "Relatos do Canonn carregados · {{count}} corpos · {{warning}}",
+      "canonnLoaded_other": "Relatos do Canonn carregados · {{count}} corpos · {{warning}}",
+      "communityWarning": "Avistamentos da comunidade, não descobertas próprias."
     },
     "accessible": {
       "minimumExobiologyNotification": "Valor mínimo de notificação exobiológica"
@@ -316,6 +322,20 @@
     "action": {
       "refreshCommunityData": "Renovação de dados comunitários",
       "clearExobiologyCommunity": "Cache da comunidade exobiológica"
+    },
+    "label": {
+      "enabled": "Ativar a inteligência de exobiologia",
+      "community": "Incluir relatos da comunidade",
+      "predictions": "Previsões ambientais",
+      "autoRefresh": "Atualizar automaticamente os dados da comunidade ao chegar"
+    },
+    "message": {
+      "cacheCleared": "Cache do Canonn limpo. As observações locais do diário são mantidas.",
+      "replay": "Consultas à comunidade desativadas durante a reprodução.",
+      "desktopOnly": "Consultas à comunidade exigem a Preview para desktop.",
+      "providerOff": "As consultas ao Canonn estão desligadas. Ative o provedor nas configurações de exobiologia.",
+      "commanderOff": "Consultas à comunidade desativadas para este comandante.",
+      "offline": "Offline: somente relatos em cache."
     }
   },
   "powerplaySettings": {
@@ -336,7 +356,8 @@
       "vulnerabilityHistoricalChange": "Os feeds de vulnerabilidade e alterações históricas não estão disponíveis no esquema verificado. o SSE é desferido; não são implementadas uploades de fundo ou entrada automática do Galaxy Map."
     },
     "option": {
-      "allPowers": "Todos os poderes"
+      "allPowers": "Todos os poderes",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "A chave é armazenada com segurança",
@@ -346,6 +367,18 @@
       "storeElitehubKey": "Armazenar a chave EliteHub com segurança",
       "removeElitehubKey": "Remover a chave do EliteHub",
       "clearPowerplayCommunity": "Clear Powerplay cache da comunidade"
+    },
+    "label": {
+      "enableIntelligence": "Ativar inteligência de Powerplay",
+      "enableCommunity": "Ativar dados da comunidade do EliteHub",
+      "automaticRefresh": "Atualização automática de Powerplay"
+    },
+    "message": {
+      "keyRemoved": "Chave do EliteHub removida; o acesso anônimo continua disponível.",
+      "keyStored": "Chave do EliteHub salva no armazenamento de credenciais do sistema.",
+      "cacheCleared_one": "{{count}} busca em cache apagada. Os registros locais do diário, os alvos e as esperas dos provedores foram mantidos.",
+      "cacheCleared_other": "{{count}} buscas em cache apagadas. Os registros locais do diário, os alvos e as esperas dos provedores foram mantidos.",
+      "cacheCleared_many": "{{count}} buscas em cache apagadas. Os registros locais do diário, os alvos e as esperas dos provedores foram mantidos."
     }
   },
   "categories": {

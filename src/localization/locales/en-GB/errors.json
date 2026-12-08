@@ -10,5 +10,205 @@
     "renderingStopped": "FrameShift Command — renderer stopped; close and reopen the app",
     "hudRuntimeMissing": "Tactical HUD runtime binary is missing from this FrameShift build",
     "hudCompositionLost": "Renderer lost the composition surface"
+  },
+  "commander": {
+    "selectRecorded": "Select a recorded Commander",
+    "selectImported": "Select an imported Commander first",
+    "notFound": "Commander not found",
+    "chooseLive": "Choose a live Commander.",
+    "chooseLiveMining": "Choose a live Commander to edit mining intelligence.",
+    "changedReloadCombat": "Commander changed; reload Combat Intelligence",
+    "changedRefreshMining": "The active Commander changed. Refresh the mining inspector and retry.",
+    "changedRefreshInspector": "The active Commander changed. Refresh the inspector and retry."
+  },
+  "profile": {
+    "changedRetry": "Profile mode changed; retry",
+    "changedRetrySelected": "Commander mode changed; retry in the selected profile",
+    "changedSavePlan": "Commander mode changed; save the plan again",
+    "changedSaveAgain": "Profile mode changed; save again",
+    "changedSelectSpecies": "Profile mode changed; select the species again",
+    "changedSelectLocation": "Profile mode changed; select the location again"
+  },
+  "journal": {
+    "chooseDirectory": "Choose an existing journal directory",
+    "directoryMissing": "Journal directory does not exist. Choose your Elite Dangerous Saved Games folder."
+  },
+  "backup": {
+    "sqliteFile": "Use a .sqlite backup file",
+    "fileName": "Choose a backup file name",
+    "folder": "Choose a folder for the backup",
+    "folderMissing": "The backup folder does not exist",
+    "journalFolder": "Backups cannot be written into the game journal directory"
+  },
+  "canonn": {
+    "replay": "Community exobiology lookups are disabled during replay",
+    "consent": "Enable Canonn read-only lookups in Exobiology settings first",
+    "systemChanged": "Exobiology system changed; use the current location",
+    "communityDisabled": "Community exobiology intelligence is disabled",
+    "noCache": "No cached Canonn data; journal evidence remains available",
+    "throttled": "Canonn refresh throttled; retry shortly",
+    "offline": "Canonn lookup timed out or is offline; journal data remains available",
+    "rateLimit": "Canonn rate limit; retry after {{seconds}} seconds",
+    "unavailable": "Canonn unavailable (HTTP {{status}})",
+    "noBodies": "Canonn has no body catalogue for this system"
+  },
+  "edsm": {
+    "consent": "Enable EDSM system lookups in Settings",
+    "consentSystemName": "Enable EDSM system lookups in Settings. This sends the queried system name to EDSM.",
+    "routeReplay": "Route lookups are disabled during replay",
+    "routeNoCache": "No current cached EDSM route report; connect the journal watcher to refresh",
+    "routeThrottled": "EDSM route checks are throttled; retry shortly",
+    "routeUnreachable": "EDSM route lookup could not be reached",
+    "routeUnavailable": "EDSM route lookup is unavailable",
+    "galaxyReplay": "External galaxy lookups are disabled during replay",
+    "throttled": "EDSM requests are throttled. Wait two seconds before retrying.",
+    "stateChanged": "Galaxy consent or replay state changed",
+    "radius": "Choose a radius from 1 to 100 LY",
+    "systemName": "Enter a valid system name",
+    "unreachable": "EDSM could not be reached. Local journal data remains available.",
+    "unavailable": "EDSM unavailable (HTTP {{status}})"
+  },
+  "markets": {
+    "replay": "External market searches are disabled during replay",
+    "consent": "Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent.",
+    "throttled": "Market searches are throttled. Wait two seconds.",
+    "stateChangedFallback": "Market consent or replay state changed before provider fallback",
+    "stateChanged": "Market consent or replay state changed",
+    "chooseCommodity": "Choose a commodity from the catalog"
+  },
+  "search": {
+    "replay": "External searches are disabled during simulated replay",
+    "consent": "Enable Spansh nearby searches in Settings. Only reference system and search filters are shared.",
+    "stateChanged": "Search consent or replay state changed",
+    "radius": "Choose a radius of 100, 250, 500, 1,000 or 5,000 LY",
+    "preEngineered": "Pre-engineered rewards are not verified station outfitting stock",
+    "noOutfittingIdentity": "No verified outfitting identity for this module",
+    "noRingHotspot": "No indexed ring hotspot for this commodity; use ring candidates",
+    "noPlanetaryComposition": "This material has no indexed planetary composition search",
+    "chooseRawMaterial": "Choose a catalog raw material",
+    "securitySystemsOnly": "Security search is supported in Systems mode only",
+    "permitSystemsOnly": "Permit search is supported in Systems mode only",
+    "factionStateSystemsOnly": "Faction-state search is supported in Systems mode only",
+    "traderSubtypeStations": "Trader subtype search requires Stations & Services mode",
+    "hgeState": "State does not match this HGE rule"
+  },
+  "provider": {
+    "http": "{{provider}} returned HTTP {{status}}"
+  },
+  "navigation": {
+    "networkReplay": "Network lookup is disabled in replay",
+    "networkConsent": "Enable Spansh consent and Navigation network access first",
+    "lookupBusy": "Another lookup is busy; cancel or wait",
+    "routeSize": "Routes need 2–2,000 systems including the origin",
+    "carrierJumps": "Carrier plans must list every planned jump",
+    "carrierRange": "Carrier range must be at most 500 LY; actual feasibility still needs fuel/load/permit checks",
+    "routeLimit": "Keep at most 20 saved routes; export or delete an older route",
+    "waypointLimit": "Keep at most 10,000 waypoints across saved routes; export older plans first",
+    "pauseBeforeReplace": "Pause the active route before replacing it",
+    "routeNotFound": "Route not found",
+    "legExceedsRange": "A carrier leg exceeds its configured range. Correct the plan first",
+    "reviewImported": "Review the imported plan's range, fuel, permits and escape feasibility before activating it",
+    "otherCarrier": "This plan belongs to another carrier",
+    "otherShip": "Switch to the plan's ship or duplicate it for the current ship",
+    "routeName": "Enter a route name up to 120 characters",
+    "cancelOrPause": "Cancel or pause this route first",
+    "sparseReverse": "Sparse neutron waypoints cannot be safely reversed. Replot externally",
+    "shortcutFormat": "Use Ctrl+Alt plus one uppercase letter or digit for each shortcut",
+    "shortcutDistinct": "Choose different hide/show and copy shortcuts",
+    "unlockHud": "Unlock Navigation HUD first"
+  },
+  "carrier": {
+    "unlockOverlay": "Unlock the carrier overlay in Fleet Carrier settings first"
+  },
+  "combat": {
+    "profileName": "Enter a profile name",
+    "profileLimit": "Remove a saved profile before adding another",
+    "missionCount": "Enter a valid in-game count for an active combat mission",
+    "profileNotFound": "Combat profile not found",
+    "missionNotFound": "Combat mission not found"
+  },
+  "mining": {
+    "profileSize": "Profile exceeds 16 KiB.",
+    "profileVersion": "Expected a version 1 mining profile.",
+    "profileInvalid": "Invalid mining profile.",
+    "profileSettings": "Invalid mining profile name, version or settings.",
+    "thresholds": "Mineral thresholds must be unique and ordered between 0 and 100.",
+    "profileExists": "A profile with this ID already exists.",
+    "profileLimit": "Keep up to 32 mining profiles.",
+    "profileUnknown": "Unknown mining profile.",
+    "builtInProfile": "Built-in profiles can be restored to their defaults.",
+    "controlUnavailable": "That control is unavailable for this trip state or ship.",
+    "noOpenTrip": "No open mining trip."
+  },
+  "expedition": {
+    "name": "Enter an expedition name between 1 and 80 characters.",
+    "waypointLimit": "Keep up to 50 surface waypoints.",
+    "bodyRequired": "A journal-resolved planetary body is required.",
+    "actionUnavailable": "This expedition action is unavailable in the current state.",
+    "coordinates": "Enter valid latitude and longitude.",
+    "startFirst": "Start an expedition first.",
+    "noOpenTrip": "No open expedition.",
+    "recordResolved": "The record is no longer unresolved."
+  },
+  "surface": {
+    "selectOrganism": "Select a journal-recorded organism first"
+  },
+  "hud": {
+    "enableFirst": "Enable the experimental Tactical HUD before starting it",
+    "temporaryLayout": "Choose a temporary display layout while the HUD mode is enabled"
+  },
+  "elitehub": {
+    "keyInvalid": "Invalid EliteHub key",
+    "keyRemove": "Could not remove EliteHub key",
+    "keyStore": "Could not store EliteHub key",
+    "keyRead": "Could not read EliteHub credential",
+    "replay": "EliteHub community queries are disabled in replay",
+    "consent": "Enable Powerplay Intelligence and community data in Settings first",
+    "commanderChanged": "Commander changed; request discarded",
+    "systemChanged": "Current system changed; request discarded",
+    "legacy": "EliteHub supplies the live galaxy, not Legacy Powerplay",
+    "searchInProgress": "Identical EliteHub search already in progress",
+    "cacheCleared": "Powerplay cache was cleared; request discarded",
+    "offline": "EliteHub is offline or timed out",
+    "noExactMatch": "EliteHub has no exact match for this system name. Use its full recorded name.",
+    "keyRejected": "EliteHub rejected the optional API key. Remove it to use anonymous access or replace it in Settings.",
+    "usageLimit": "EliteHub usage limit reached; refresh paused",
+    "rejected": "EliteHub GraphQL error; query/schema or usage allowance rejected. Cached observations remain available.",
+    "noCache": "No cached EliteHub reports for this search",
+    "unavailable": "EliteHub service unavailable"
+  },
+  "ai": {
+    "consent": "Enable on-demand AI sharing consent in Settings first",
+    "questionLength": "Ask a question of 1–4000 characters",
+    "configureKey": "Configure your API key in Settings first",
+    "connection": "OpenAI connection failed or timed out",
+    "http": "OpenAI returned HTTP {{status}}. Check model access, API key and account balance.",
+    "noAnswer": "The model returned no text answer",
+    "toolLimit": "AI tool-call limit reached. Narrow your question."
+  },
+  "credentials": {
+    "unavailable": "System credential storage is unavailable",
+    "store": "Could not store credential in system credential storage",
+    "remove": "Could not remove credential"
+  },
+  "voice": {
+    "sampleText": "Sample text must contain 1–350 plain text characters",
+    "sampleVoice": "Sample voice is unavailable",
+    "languageUnavailable": "Announcements are unavailable in the selected speech language",
+    "installSupertonic": "Install or verify Supertonic in the voice library",
+    "packBusy": "Wait for or cancel the current pack operation",
+    "operationRunning": "A voice pack operation is already running",
+    "assignBeforeRemove": "Assign other voices to all categories before removing this pack",
+    "storageAbsolute": "Select an absolute local storage path",
+    "storageJunctions": "Voice storage cannot contain junctions or symbolic links",
+    "storageSymlinks": "Voice storage cannot contain symbolic links",
+    "storageLocal": "Use a local disk for voice storage",
+    "storageNotOwned": "This folder is not owned by the voice library. Choose another folder.",
+    "userFiles": "Pack contains user-managed files; remove or move those manually first"
+  },
+  "spansh": {
+    "unreachable": "Spansh could not be reached; local journal records remain available",
+    "unavailable": "Spansh unavailable (HTTP {{status}})",
+    "paused": "Spansh asked FrameShift Command to slow down; requests resume in about {{seconds}} s"
   }
 }

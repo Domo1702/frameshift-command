@@ -31,7 +31,12 @@ import {
 } from 'lucide-react';
 import type { Commander, Page } from '../lib/types';
 import { currentStation, stationKind, stationTypeKey } from '../lib/station-location';
-import { matchStationReport, stationServices } from '../lib/station-services';
+import {
+  matchStationReport,
+  stationServices,
+  type ServiceSubtype,
+} from '../lib/station-services';
+import { localizedText, type CatalogueKey } from '../lib/localized-text';
 import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
 import { formatNumber, formatTime, humanize } from '../lib/utils';
@@ -56,27 +61,41 @@ const serviceIcons: Record<string, LucideIcon> = {
   trader: Database,
   technology: Cpu,
 };
+/** A journal or provider value made readable; empty when there is none. */
 const label = (value: unknown) =>
   typeof value === 'string' && value.trim()
     ? humanize(value.replace(/^\$(?:government|economy)_/i, ''))
-    : 'Unknown';
-type ServiceTile = { id: string; label: string; icon: string; available: boolean; page?: Page };
+    : '';
+const subtypeIcons: Partial<Record<ServiceSubtype, LucideIcon>> = {
+  raw: Gem,
+  manufactured: Boxes,
+  encoded: Binary,
+  guardian: Hexagon,
+};
+type ServiceTile = {
+  id: string;
+  /** The service's own name, when it has no catalogue name (a service FrameShift does not know). */
+  label?: string;
+  labelKey?: CatalogueKey;
+  subtype?: ServiceSubtype;
+  icon: string;
+  available: boolean;
+  page?: Page;
+};
 function StationServiceTile({ service }: { service: ServiceTile }) {
-  const { t: l10n } = useTranslation('dashboard');
+  const { t: l10n, i18n } = useTranslation('dashboard');
   const navigate = useApp((s) => s.setPage);
-  const Icon = service.label.startsWith('Raw Material')
-    ? Gem
-    : service.label.startsWith('Manufactured Material')
-      ? Boxes
-      : service.label.startsWith('Encoded Material')
-        ? Binary
-        : service.label.startsWith('Guardian Technology')
-          ? Hexagon
-          : (serviceIcons[service.icon] ?? CircleHelp);
+  const Icon =
+    (service.subtype && subtypeIcons[service.subtype]) ??
+    serviceIcons[service.icon] ??
+    CircleHelp;
+  const name = service.labelKey
+    ? localizedText(i18n, { key: service.labelKey })
+    : (service.label ?? service.id);
   const content = (
     <>
       <Icon size={23} aria-hidden="true" />
-      <span>{service.label}</span>
+      <span>{name}</span>
     </>
   );
   return (
@@ -84,14 +103,14 @@ function StationServiceTile({ service }: { service: ServiceTile }) {
       {service.available && service.page ? (
         <button
           onClick={() => service.page && navigate(service.page)}
-          title={l10n('stationServiceTile.title.open', { page: service.page })}
+          title={l10n('stationServiceTile.title.open', { page: name })}
         >
           {content}
         </button>
       ) : (
         <span
           title={
-            service.available ? service.label : l10n('stationServiceTile.title.notListedAvailable')
+            service.available ? name : l10n('stationServiceTile.title.notListedAvailable')
           }
         >
           {content}
@@ -149,9 +168,7 @@ export function DockedLocation({
   const economies = Array.isArray(station.StationEconomies)
     ? [
         ...new Set(
-          station.StationEconomies.map((e) => label(e.Name_Localised ?? e.Name)).filter(
-            (v) => v !== 'Unknown',
-          ),
+          station.StationEconomies.map((e) => label(e.Name_Localised ?? e.Name)).filter(Boolean),
         ),
       ].join(' / ')
     : '';
@@ -167,20 +184,28 @@ export function DockedLocation({
   const icon =
     type === 'surface' ? Building2 : (stationIcons[stationTypeKey(stationType)] ?? CircleHelp);
   const StationIcon = icon;
+  const unknownText = l10n('common:status.unknown');
   const facts = [
     [
-      'Faction',
+      'faction',
+      l10n('dockedLocation.text.faction'),
       label(station.StationFaction?.Name ?? record(report?.row.controllingFaction)?.name),
     ],
-    ['Allegiance', label(station.StationAllegiance ?? report?.row.allegiance)],
     [
-      'Government',
+      'allegiance',
+      l10n('dockedLocation.text.allegiance'),
+      label(station.StationAllegiance ?? report?.row.allegiance),
+    ],
+    [
+      'government',
+      l10n('dockedLocation.text.government'),
       label(
         station.StationGovernment_Localised ?? station.StationGovernment ?? report?.row.government,
       ),
     ],
     [
-      'Economy',
+      'economy',
+      l10n('dockedLocation.text.economy'),
       economies ||
         label(station.StationEconomy_Localised ?? station.StationEconomy ?? report?.row.economy),
     ],
@@ -193,7 +218,7 @@ export function DockedLocation({
   const regular = services.primary.filter((s) => !['materialtrader', 'techbroker'].includes(s.id));
   const tradersTile: ServiceTile = {
     id: 'traders',
-    label: 'Traders',
+    labelKey: 'common:stationServices.label.traders',
     icon: 'trader',
     page: 'Traders',
     available: traderServices.some((s) => s.available),
@@ -274,13 +299,18 @@ export function DockedLocation({
                     ? l10n('dockedLocation.text.starport', {
                         value: label(stationTypeKey(stationType)),
                       })
-                    : label(stationType)}
+                    : label(stationType) || unknownText}
                 </strong>
                 <span>
                   {' '}
                   |{' '}
                   {station.Body && station.Body !== station.StationName
-                    ? `${type === 'surface' ? 'On' : 'Orbiting'} ${station.Body}`
+                    ? l10n(
+                        type === 'surface'
+                          ? 'dockedLocation.text.onBody'
+                          : 'dockedLocation.text.orbitingBody',
+                        { body: station.Body },
+                      )
                     : station.StarSystem}
                 </span>
               </p>
@@ -299,16 +329,16 @@ export function DockedLocation({
             </div>
           </div>
           <dl className="docked-station-facts">
-            {facts.map(([key, value]) => (
-              <div key={key} className={key === 'Economy' ? 'station-extra-fact' : undefined}>
-                <dt>{key}</dt>
-                <dd>{value}</dd>
+            {facts.map(([key, name, value]) => (
+              <div key={key} className={key === 'economy' ? 'station-extra-fact' : undefined}>
+                <dt>{name}</dt>
+                <dd>{value || unknownText}</dd>
               </div>
             ))}
             {station.StationState && (
               <div className="station-extra-fact">
                 <dt>{l10n('dockedLocation.text.stationState')}</dt>
-                <dd>{label(station.StationState)}</dd>
+                <dd>{label(station.StationState) || unknownText}</dd>
               </div>
             )}
             {pads && (

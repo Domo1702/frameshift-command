@@ -84,21 +84,30 @@
       "orderAcceptedDestinations": "Order accepted destinations by straight-line distance from your recorded system.",
       "planningLimits": "Planning limits",
       "reviewJumpRoutes": "Review jump routes, fuel, permits, cargo capacity and deadlines in game. This planner estimates stop order.",
-      "mission": " mission",
       "coordinatesAvailable": "Coordinates available",
       "coordinatesUnknown": "Coordinates unknown",
       "edsmCoordinateLookups": "EDSM coordinate lookups require its separate Settings consent. Local coordinates work offline.",
       "currentSystemCoordinates": "Current system coordinates are unknown.",
       "selectAtMost": "Select at most 20 destination systems.",
-      "lyPreviousStop": " LY from previous stop ·",
-      "missions": " missions"
+      "missionCount_one": "{{displayCount}} mission",
+      "missionCount_other": "{{displayCount}} missions",
+      "previousStop": "{{distance}} from previous stop"
     },
     "action": {
       "resolving": "Resolving…",
       "resolveMissingCoordinates": "Resolve missing coordinates via EDSM"
     },
     "message": {
-      "resolvedStops": "{{length}} resolved stops · {{value2}} LY straight-line total.{{value3}}{{length4}}{{value5}}selected destinations remain unresolved."
+      "routeTotal_one": "{{displayCount}} resolved stop · {{distance}} straight-line total.",
+      "routeTotal_other": "{{displayCount}} resolved stops · {{distance}} straight-line total.",
+      "unresolved_one": "{{displayCount}} selected destination remains unresolved.",
+      "unresolved_other": "{{displayCount}} selected destinations remain unresolved.",
+      "coordinatesUnavailable": "Coordinates unavailable: {{system}}"
+    },
+    "source": {
+      "journal": "Journal coordinates",
+      "navRoute": "Recorded NavRoute coordinates",
+      "current": "Current journal coordinates"
     }
   },
   "navigationWorkspace": {
@@ -124,7 +133,6 @@
       "routeName": "Route name",
       "fleetCarrierJumps": "Fleet Carrier jumps",
       "shipWaypoints": "Ship waypoints",
-      "currentRouteStays": ". Your current route stays unchanged until you choose to track this one.",
       "fileDetails": "File details",
       "destinationReached": "DESTINATION REACHED",
       "nextSystem": "NEXT SYSTEM",
@@ -151,10 +159,25 @@
       "dismiss": "Dismiss"
     },
     "message": {
-      "stops": "{{value}} stops · {{r}}",
       "showTrackingRoute": "Show tracking route: {{name}}",
       "stopsReached": "{{reached}} / {{total}} stops reached",
-      "remaining": "{{value}} remaining"
+      "remaining": "{{value}} remaining",
+      "systemCopied": "System copied",
+      "clipboardUnavailable": "Clipboard unavailable. Select the system name to copy it manually.",
+      "routeSavedTracking": "Route saved and tracking",
+      "routeSaved": "Route saved",
+      "csvKindUnknown": "This CSV does not identify the route type. Download the Spansh JSON file instead.",
+      "stopCount_one": "{{displayCount}} stop",
+      "stopCount_other": "{{displayCount}} stops",
+      "routeSummary_one": "{{displayCount}} stop · {{status}}",
+      "routeSummary_other": "{{displayCount}} stops · {{status}}",
+      "importSummary": "{{kind}} · {{format}}. Your current route stays unchanged until you choose to track this one."
+    },
+    "status": {
+      "tracking": "Tracking",
+      "completed": "Completed",
+      "paused": "Paused",
+      "saved": "Saved"
     }
   },
   "routeRows": {
@@ -182,7 +205,8 @@
       "showMore": "Show 50 more"
     },
     "message": {
-      "systems": "{{length}} systems"
+      "systemCount_one": "{{displayCount}} system",
+      "systemCount_other": "{{displayCount}} systems"
     }
   },
   "routeActions": {
@@ -229,5 +253,27 @@
     "galaxyIntelligence": "GALAXY INTELLIGENCE",
     "operations": "OPERATIONS",
     "utilities": "UTILITIES"
+  },
+  "routePlan": {
+    "error": {
+      "objectExpected": "Expected a route object",
+      "invalidHeader": "Invalid route name, source, type or detail level",
+      "systemCount": "Include {{min}}–{{max}} systems, starting with the origin",
+      "carrierJumps": "Carrier plans must list every planned jump",
+      "jumpRange": "Invalid jump range",
+      "invalidSystem": "Invalid system at row {{row}}",
+      "invalidCoordinates": "Invalid coordinates at row {{row}}",
+      "invalidLeg": "Invalid distance, fuel or jumps at row {{row}}",
+      "invalidFlags": "Neutron, refuel, icy ring and pristine flags must be true or false",
+      "fuelBasis": "Fuel estimates require a dated source and calculation basis",
+      "tooLarge": "Import exceeds {{size}}",
+      "notFrameShift": "Choose a FrameShift Navigation JSON file",
+      "unsupportedVersion": "Unsupported navigation format or version"
+    }
+  },
+  "schedule": {
+    "unknownDeparture": "Scheduled · departure time unknown",
+    "departureIn": "Departure in {{countdown}} · UTC {{time}}",
+    "departurePassed": "Pending verification · scheduled departure has passed"
   }
 }

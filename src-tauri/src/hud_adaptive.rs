@@ -478,11 +478,15 @@ impl AdaptiveHud {
     }
 
     #[cfg(feature = "desktop")]
-    pub fn temporary(&mut self, mode: Option<HudMode>, tick: u64) -> Result<(), &'static str> {
+    pub fn temporary(
+        &mut self,
+        mode: Option<HudMode>,
+        tick: u64,
+    ) -> Result<(), crate::localization::LocalizedMessage> {
         if self.requested == HudMode::Disabled
             || matches!(mode, Some(HudMode::Automatic | HudMode::Disabled))
         {
-            return Err("Choose a temporary display layout while the HUD mode is enabled");
+            return Err(crate::localization::LocalizedMessage::HudTemporaryLayout);
         }
         self.temporary = mode.map(|mode| (mode, tick.saturating_add(60_000)));
         self.interruption = None;

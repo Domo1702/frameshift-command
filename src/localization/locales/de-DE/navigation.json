@@ -84,21 +84,30 @@
       "orderAcceptedDestinations": "Bestellen Sie akzeptierte Destinationen auf direkter Distanz von Ihrem registrierten System.",
       "planningLimits": "Planung Grenzen",
       "reviewJumpRoutes": "Überprüfen Sie Sprungrouten, Brennstoffe, Genehmigungen, Ladekapazität und Fristen im Spiel. Dieser Planer schätzt die Bestellung stoppen.",
-      "mission": " Mission",
       "coordinatesAvailable": "Koordinaten verfügbar",
       "coordinatesUnknown": "Koordinaten unbekannt",
       "edsmCoordinateLookups": "EDSM Koordinatenforschungen erfordern seine separate Zustimmung Settings.",
       "currentSystemCoordinates": "Die derzeitigen Koordinaten des Systems sind unbekannt.",
       "selectAtMost": "Wählen Sie für mehr als 20 Zielsysteme aus.",
-      "lyPreviousStop": " LY von vorheriger Stopp ·",
-      "missions": " Missionen"
+      "missionCount_one": "{{displayCount}} Mission",
+      "missionCount_other": "{{displayCount}} Missionen",
+      "previousStop": "{{distance}} vom vorherigen Stopp"
     },
     "action": {
       "resolving": "Lösungen…",
       "resolveMissingCoordinates": "Löschen Sie fehlende Koordinaten über EDSM"
     },
     "message": {
-      "resolvedStops": "{{length}} gelöst Stoppes · {{value2}} LY rechte Linie insgesamt. {{value3}} {{length4}} {{value5}} ausgewählte Ziele bleiben nicht gelöst."
+      "routeTotal_one": "{{displayCount}} ermittelter Stopp · {{distance}} Luftlinie insgesamt.",
+      "routeTotal_other": "{{displayCount}} ermittelte Stopps · {{distance}} Luftlinie insgesamt.",
+      "unresolved_one": "{{displayCount}} ausgewähltes Ziel ist noch nicht ermittelt.",
+      "unresolved_other": "{{displayCount}} ausgewählte Ziele sind noch nicht ermittelt.",
+      "coordinatesUnavailable": "Koordinaten nicht verfügbar: {{system}}"
+    },
+    "source": {
+      "journal": "Journal-Koordinaten",
+      "navRoute": "Aufgezeichnete NavRoute-Koordinaten",
+      "current": "Aktuelle Journal-Koordinaten"
     }
   },
   "navigationWorkspace": {
@@ -124,7 +133,6 @@
       "routeName": "Routenname",
       "fleetCarrierJumps": "Fleet Carrier Sprung",
       "shipWaypoints": "Schiffseinstellungen",
-      "currentRouteStays": "Ihre aktuelle Route bleibt unverändert, bis Sie sich entscheiden, diese zu verfolgen.",
       "fileDetails": "Datei Details",
       "destinationReached": "Destination erreicht",
       "nextSystem": "Nächstes System",
@@ -151,10 +159,25 @@
       "dismiss": "Entzündung"
     },
     "message": {
-      "stops": "{{value}} Stoppes · {{r}}",
       "showTrackingRoute": "Tracking Route anzeigen: {{name}}",
       "stopsReached": "{{reached}} / {{total}} Stopps erreicht",
-      "remaining": "{{value}} übrig"
+      "remaining": "{{value}} übrig",
+      "systemCopied": "System kopiert",
+      "clipboardUnavailable": "Zwischenablage nicht verfügbar. Markieren Sie den Systemnamen, um ihn manuell zu kopieren.",
+      "routeSavedTracking": "Route gespeichert und wird verfolgt",
+      "routeSaved": "Route gespeichert",
+      "csvKindUnknown": "Diese CSV-Datei gibt den Routentyp nicht an. Laden Sie stattdessen die JSON-Datei von Spansh herunter.",
+      "stopCount_one": "{{displayCount}} Stopp",
+      "stopCount_other": "{{displayCount}} Stopps",
+      "routeSummary_one": "{{displayCount}} Stopp · {{status}}",
+      "routeSummary_other": "{{displayCount}} Stopps · {{status}}",
+      "importSummary": "{{kind}} · {{format}}. Ihre aktuelle Route bleibt unverändert, bis Sie diese verfolgen."
+    },
+    "status": {
+      "tracking": "Wird verfolgt",
+      "completed": "Abgeschlossen",
+      "paused": "Pausiert",
+      "saved": "Gespeichert"
     }
   },
   "routeRows": {
@@ -182,7 +205,8 @@
       "showMore": "50 mehr zeigen"
     },
     "message": {
-      "systems": "{{length}} Systeme"
+      "systemCount_one": "{{displayCount}} System",
+      "systemCount_other": "{{displayCount}} Systeme"
     }
   },
   "routeActions": {
@@ -229,5 +253,27 @@
     "galaxyIntelligence": "Galaktische Intelligenz",
     "operations": "Operationen",
     "utilities": "Nutzen"
+  },
+  "routePlan": {
+    "error": {
+      "objectExpected": "Routenobjekt erwartet",
+      "invalidHeader": "Ungültiger Routenname, ungültige Quelle, ungültiger Typ oder ungültige Detailstufe",
+      "systemCount": "Geben Sie {{min}}–{{max}} Systeme an, beginnend mit dem Startsystem",
+      "carrierJumps": "Flottenträger-Routen müssen jeden geplanten Sprung enthalten",
+      "jumpRange": "Ungültige Sprungreichweite",
+      "invalidSystem": "Ungültiges System in Zeile {{row}}",
+      "invalidCoordinates": "Ungültige Koordinaten in Zeile {{row}}",
+      "invalidLeg": "Ungültige Werte für Entfernung, Treibstoff oder Sprünge in Zeile {{row}}",
+      "invalidFlags": "Die Angaben für Neutronenstern, Auftanken, Eisring und unberührt müssen wahr oder falsch sein",
+      "fuelBasis": "Treibstoffschätzungen erfordern eine datierte Quelle und eine Berechnungsgrundlage",
+      "tooLarge": "Die Importdatei ist größer als {{size}}",
+      "notFrameShift": "Wählen Sie eine FrameShift-Navigationsdatei im JSON-Format",
+      "unsupportedVersion": "Nicht unterstütztes Navigationsformat oder nicht unterstützte Version"
+    }
+  },
+  "schedule": {
+    "unknownDeparture": "Geplant · Abflugzeit unbekannt",
+    "departureIn": "Abflug in {{countdown}} · UTC {{time}}",
+    "departurePassed": "Bestätigung ausstehend · geplanter Abflug ist verstrichen"
   }
 }

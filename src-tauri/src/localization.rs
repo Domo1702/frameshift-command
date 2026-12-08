@@ -252,26 +252,361 @@ pub enum LocalizedMessage {
     LanguageMainWindow,
     #[serde(rename = "errors:language.unsupported")]
     LanguageUnsupported,
+    #[serde(rename = "errors:commander.selectRecorded")]
+    CommanderSelectRecorded,
+    #[serde(rename = "errors:commander.selectImported")]
+    CommanderSelectImported,
+    #[serde(rename = "errors:commander.notFound")]
+    CommanderNotFound,
+    #[serde(rename = "errors:commander.chooseLive")]
+    CommanderChooseLive,
+    #[serde(rename = "errors:commander.chooseLiveMining")]
+    CommanderChooseLiveMining,
+    #[serde(rename = "errors:commander.changedReloadCombat")]
+    CommanderChangedReloadCombat,
+    #[serde(rename = "errors:commander.changedRefreshMining")]
+    CommanderChangedRefreshMining,
+    #[serde(rename = "errors:commander.changedRefreshInspector")]
+    CommanderChangedRefreshInspector,
+    #[serde(rename = "errors:profile.changedRetry")]
+    ProfileChangedRetry,
+    #[serde(rename = "errors:profile.changedRetrySelected")]
+    ProfileChangedRetrySelected,
+    #[serde(rename = "errors:profile.changedSavePlan")]
+    ProfileChangedSavePlan,
+    #[serde(rename = "errors:profile.changedSaveAgain")]
+    ProfileChangedSaveAgain,
+    #[serde(rename = "errors:profile.changedSelectSpecies")]
+    ProfileChangedSelectSpecies,
+    #[serde(rename = "errors:profile.changedSelectLocation")]
+    ProfileChangedSelectLocation,
+    #[serde(rename = "errors:journal.chooseDirectory")]
+    JournalChooseDirectory,
+    #[serde(rename = "errors:journal.directoryMissing")]
+    JournalDirectoryMissing,
+    #[serde(rename = "errors:backup.sqliteFile")]
+    BackupSqliteFile,
+    #[serde(rename = "errors:backup.fileName")]
+    BackupFileName,
+    #[serde(rename = "errors:backup.folder")]
+    BackupFolder,
+    #[serde(rename = "errors:backup.folderMissing")]
+    BackupFolderMissing,
+    #[serde(rename = "errors:backup.journalFolder")]
+    BackupJournalFolder,
+    #[serde(rename = "errors:canonn.replay")]
+    CanonnReplay,
+    #[serde(rename = "errors:canonn.consent")]
+    CanonnConsent,
+    #[serde(rename = "errors:canonn.systemChanged")]
+    CanonnSystemChanged,
+    #[serde(rename = "errors:canonn.communityDisabled")]
+    CanonnCommunityDisabled,
+    #[serde(rename = "errors:canonn.noCache")]
+    CanonnNoCache,
+    #[serde(rename = "errors:canonn.throttled")]
+    CanonnThrottled,
+    #[serde(rename = "errors:edsm.consent")]
+    EdsmConsent,
+    #[serde(rename = "errors:edsm.consentSystemName")]
+    EdsmConsentSystemName,
+    #[serde(rename = "errors:edsm.routeReplay")]
+    EdsmRouteReplay,
+    #[serde(rename = "errors:edsm.routeNoCache")]
+    EdsmRouteNoCache,
+    #[serde(rename = "errors:edsm.routeThrottled")]
+    EdsmRouteThrottled,
+    #[serde(rename = "errors:edsm.routeUnreachable")]
+    EdsmRouteUnreachable,
+    #[serde(rename = "errors:edsm.routeUnavailable")]
+    EdsmRouteUnavailable,
+    #[serde(rename = "errors:edsm.galaxyReplay")]
+    EdsmGalaxyReplay,
+    #[serde(rename = "errors:edsm.throttled")]
+    EdsmThrottled,
+    #[serde(rename = "errors:edsm.stateChanged")]
+    EdsmStateChanged,
+    #[serde(rename = "errors:edsm.radius")]
+    EdsmRadius,
+    #[serde(rename = "errors:edsm.systemName")]
+    EdsmSystemName,
+    #[serde(rename = "errors:markets.replay")]
+    MarketsReplay,
+    #[serde(rename = "errors:markets.consent")]
+    MarketsConsent,
+    #[serde(rename = "errors:markets.throttled")]
+    MarketsThrottled,
+    #[serde(rename = "errors:markets.stateChangedFallback")]
+    MarketsStateChangedFallback,
+    #[serde(rename = "errors:markets.stateChanged")]
+    MarketsStateChanged,
+    #[serde(rename = "errors:markets.chooseCommodity")]
+    MarketsChooseCommodity,
+    #[serde(rename = "errors:search.replay")]
+    SearchReplay,
+    #[serde(rename = "errors:search.consent")]
+    SearchConsent,
+    #[serde(rename = "errors:search.stateChanged")]
+    SearchStateChanged,
+    #[serde(rename = "errors:search.radius")]
+    SearchRadius,
+    #[serde(rename = "errors:search.preEngineered")]
+    SearchPreEngineered,
+    #[serde(rename = "errors:search.noOutfittingIdentity")]
+    SearchNoOutfittingIdentity,
+    #[serde(rename = "errors:search.noRingHotspot")]
+    SearchNoRingHotspot,
+    #[serde(rename = "errors:search.noPlanetaryComposition")]
+    SearchNoPlanetaryComposition,
+    #[serde(rename = "errors:search.chooseRawMaterial")]
+    SearchChooseRawMaterial,
+    #[serde(rename = "errors:search.securitySystemsOnly")]
+    SearchSecuritySystemsOnly,
+    #[serde(rename = "errors:search.permitSystemsOnly")]
+    SearchPermitSystemsOnly,
+    #[serde(rename = "errors:search.factionStateSystemsOnly")]
+    SearchFactionStateSystemsOnly,
+    #[serde(rename = "errors:search.traderSubtypeStations")]
+    SearchTraderSubtypeStations,
+    #[serde(rename = "errors:search.hgeState")]
+    SearchHgeState,
+    #[serde(rename = "errors:provider.http")]
+    ProviderHttp { provider: String, status: u16 },
+    #[serde(rename = "errors:navigation.networkReplay")]
+    NavigationNetworkReplay,
+    #[serde(rename = "errors:navigation.networkConsent")]
+    NavigationNetworkConsent,
+    #[serde(rename = "errors:navigation.lookupBusy")]
+    NavigationLookupBusy,
+    #[serde(rename = "errors:navigation.routeSize")]
+    NavigationRouteSize,
+    #[serde(rename = "errors:navigation.carrierJumps")]
+    NavigationCarrierJumps,
+    #[serde(rename = "errors:navigation.carrierRange")]
+    NavigationCarrierRange,
+    #[serde(rename = "errors:navigation.routeLimit")]
+    NavigationRouteLimit,
+    #[serde(rename = "errors:navigation.waypointLimit")]
+    NavigationWaypointLimit,
+    #[serde(rename = "errors:navigation.pauseBeforeReplace")]
+    NavigationPauseBeforeReplace,
+    #[serde(rename = "errors:navigation.routeNotFound")]
+    NavigationRouteNotFound,
+    #[serde(rename = "errors:navigation.legExceedsRange")]
+    NavigationLegExceedsRange,
+    #[serde(rename = "errors:navigation.reviewImported")]
+    NavigationReviewImported,
+    #[serde(rename = "errors:navigation.otherCarrier")]
+    NavigationOtherCarrier,
+    #[serde(rename = "errors:navigation.otherShip")]
+    NavigationOtherShip,
+    #[serde(rename = "errors:navigation.routeName")]
+    NavigationRouteName,
+    #[serde(rename = "errors:navigation.cancelOrPause")]
+    NavigationCancelOrPause,
+    #[serde(rename = "errors:navigation.sparseReverse")]
+    NavigationSparseReverse,
+    #[serde(rename = "errors:navigation.shortcutFormat")]
+    NavigationShortcutFormat,
+    #[serde(rename = "errors:navigation.shortcutDistinct")]
+    NavigationShortcutDistinct,
+    #[serde(rename = "errors:navigation.unlockHud")]
+    NavigationUnlockHud,
+    #[serde(rename = "errors:carrier.unlockOverlay")]
+    CarrierUnlockOverlay,
+    #[serde(rename = "errors:combat.profileName")]
+    CombatProfileName,
+    #[serde(rename = "errors:combat.profileLimit")]
+    CombatProfileLimit,
+    #[serde(rename = "errors:combat.missionCount")]
+    CombatMissionCount,
+    #[serde(rename = "errors:mining.profileSize")]
+    MiningProfileSize,
+    #[serde(rename = "errors:mining.profileVersion")]
+    MiningProfileVersion,
+    #[serde(rename = "errors:mining.profileInvalid")]
+    MiningProfileInvalid,
+    #[serde(rename = "errors:mining.profileSettings")]
+    MiningProfileSettings,
+    #[serde(rename = "errors:mining.thresholds")]
+    MiningThresholds,
+    #[serde(rename = "errors:mining.profileExists")]
+    MiningProfileExists,
+    #[serde(rename = "errors:mining.profileLimit")]
+    MiningProfileLimit,
+    #[serde(rename = "errors:mining.profileUnknown")]
+    MiningProfileUnknown,
+    #[serde(rename = "errors:mining.builtInProfile")]
+    MiningBuiltInProfile,
+    #[serde(rename = "errors:mining.controlUnavailable")]
+    MiningControlUnavailable,
+    #[serde(rename = "errors:expedition.name")]
+    ExpeditionName,
+    #[serde(rename = "errors:expedition.waypointLimit")]
+    ExpeditionWaypointLimit,
+    #[serde(rename = "errors:expedition.bodyRequired")]
+    ExpeditionBodyRequired,
+    #[serde(rename = "errors:expedition.actionUnavailable")]
+    ExpeditionActionUnavailable,
+    #[serde(rename = "errors:surface.selectOrganism")]
+    SurfaceSelectOrganism,
+    #[serde(rename = "errors:hud.enableFirst")]
+    HudEnableFirst,
+    #[serde(rename = "errors:hud.temporaryLayout")]
+    HudTemporaryLayout,
+    #[serde(rename = "errors:elitehub.keyInvalid")]
+    ElitehubKeyInvalid,
+    #[serde(rename = "errors:elitehub.keyRemove")]
+    ElitehubKeyRemove,
+    #[serde(rename = "errors:elitehub.keyStore")]
+    ElitehubKeyStore,
+    #[serde(rename = "errors:elitehub.keyRead")]
+    ElitehubKeyRead,
+    #[serde(rename = "errors:elitehub.replay")]
+    ElitehubReplay,
+    #[serde(rename = "errors:elitehub.consent")]
+    ElitehubConsent,
+    #[serde(rename = "errors:elitehub.commanderChanged")]
+    ElitehubCommanderChanged,
+    #[serde(rename = "errors:elitehub.systemChanged")]
+    ElitehubSystemChanged,
+    #[serde(rename = "errors:elitehub.legacy")]
+    ElitehubLegacy,
+    #[serde(rename = "errors:elitehub.searchInProgress")]
+    ElitehubSearchInProgress,
+    #[serde(rename = "errors:elitehub.cacheCleared")]
+    ElitehubCacheCleared,
+    #[serde(rename = "errors:elitehub.offline")]
+    ElitehubOffline,
+    #[serde(rename = "errors:elitehub.noExactMatch")]
+    ElitehubNoExactMatch,
+    #[serde(rename = "errors:elitehub.keyRejected")]
+    ElitehubKeyRejected,
+    #[serde(rename = "errors:elitehub.usageLimit")]
+    ElitehubUsageLimit,
+    #[serde(rename = "errors:elitehub.rejected")]
+    ElitehubRejected,
+    #[serde(rename = "errors:ai.consent")]
+    AiConsent,
+    #[serde(rename = "errors:ai.questionLength")]
+    AiQuestionLength,
+    #[serde(rename = "errors:ai.configureKey")]
+    AiConfigureKey,
+    #[serde(rename = "errors:ai.connection")]
+    AiConnection,
+    #[serde(rename = "errors:ai.http")]
+    AiHttp { status: u16 },
+    #[serde(rename = "errors:ai.noAnswer")]
+    AiNoAnswer,
+    #[serde(rename = "errors:ai.toolLimit")]
+    AiToolLimit,
+    #[serde(rename = "errors:credentials.unavailable")]
+    CredentialsUnavailable,
+    #[serde(rename = "errors:credentials.store")]
+    CredentialsStore,
+    #[serde(rename = "errors:credentials.remove")]
+    CredentialsRemove,
+    #[serde(rename = "errors:voice.sampleText")]
+    VoiceSampleText,
+    #[serde(rename = "errors:voice.sampleVoice")]
+    VoiceSampleVoice,
+    #[serde(rename = "errors:voice.languageUnavailable")]
+    VoiceLanguageUnavailable,
+    #[serde(rename = "errors:voice.installSupertonic")]
+    VoiceInstallSupertonic,
+    #[serde(rename = "errors:voice.packBusy")]
+    VoicePackBusy,
+    #[serde(rename = "errors:voice.operationRunning")]
+    VoiceOperationRunning,
+    #[serde(rename = "errors:voice.assignBeforeRemove")]
+    VoiceAssignBeforeRemove,
+    #[serde(rename = "errors:voice.storageAbsolute")]
+    VoiceStorageAbsolute,
+    #[serde(rename = "errors:voice.storageJunctions")]
+    VoiceStorageJunctions,
+    #[serde(rename = "errors:voice.storageSymlinks")]
+    VoiceStorageSymlinks,
+    #[serde(rename = "errors:voice.storageLocal")]
+    VoiceStorageLocal,
+    #[serde(rename = "errors:voice.storageNotOwned")]
+    VoiceStorageNotOwned,
+    #[serde(rename = "errors:voice.userFiles")]
+    VoiceUserFiles,
+    #[serde(rename = "errors:elitehub.noCache")]
+    ElitehubNoCache,
+    #[serde(rename = "errors:canonn.offline")]
+    CanonnOffline,
+    #[serde(rename = "errors:canonn.rateLimit")]
+    CanonnRateLimit { seconds: i64 },
+    #[serde(rename = "errors:canonn.unavailable")]
+    CanonnUnavailable { status: u16 },
+    #[serde(rename = "errors:canonn.noBodies")]
+    CanonnNoBodies,
+    #[serde(rename = "errors:elitehub.unavailable")]
+    ElitehubUnavailable,
+    #[serde(rename = "errors:spansh.unreachable")]
+    SpanshUnreachable,
+    #[serde(rename = "errors:spansh.unavailable")]
+    SpanshUnavailable { status: u16 },
+    #[serde(rename = "errors:spansh.paused")]
+    SpanshPaused { seconds: u64 },
+    #[serde(rename = "errors:edsm.unreachable")]
+    EdsmUnreachable,
+    #[serde(rename = "errors:edsm.unavailable")]
+    EdsmUnavailable { status: u16 },
+    #[serde(rename = "errors:combat.profileNotFound")]
+    CombatProfileNotFound,
+    #[serde(rename = "errors:combat.missionNotFound")]
+    CombatMissionNotFound,
+    #[serde(rename = "errors:mining.noOpenTrip")]
+    MiningNoOpenTrip,
+    #[serde(rename = "errors:expedition.coordinates")]
+    ExpeditionCoordinates,
+    #[serde(rename = "errors:expedition.startFirst")]
+    ExpeditionStartFirst,
+    #[serde(rename = "errors:expedition.noOpenTrip")]
+    ExpeditionNoOpenTrip,
+    #[serde(rename = "errors:expedition.recordResolved")]
+    ExpeditionRecordResolved,
     #[serde(rename = "speech:hull")]
     SpokenHullDamage,
 }
 
 impl LocalizedMessage {
-    #[cfg(any(feature = "desktop", test))]
-    pub(crate) fn english_error(&self) -> Option<&'static str> {
+    /// The English text of an `errors:` message with its arguments filled in: the `message` every command error
+    /// keeps for logs, bug reports and the English fallback. Other namespaces fall back to their key.
+    pub(crate) fn english_error(&self) -> String {
         static ERRORS: LazyLock<Value> = LazyLock::new(|| {
             serde_json::from_str(include_str!(
                 "../../src/localization/locales/en-GB/errors.json"
             ))
             .expect("the bundled English errors catalogue must be valid JSON")
         });
-        let key = match self {
-            Self::LanguageUnavailable => "unavailable",
-            Self::LanguageMainWindow => "mainWindow",
-            Self::LanguageUnsupported => "unsupported",
-            _ => return None,
+        let value = serde_json::to_value(self).unwrap_or_default();
+        let key = value["messageKey"].as_str().unwrap_or_default();
+        let template = key
+            .strip_prefix("errors:")
+            .and_then(|path| {
+                path.split('.')
+                    .try_fold(&*ERRORS, |node, part| node.get(part))
+            })
+            .and_then(Value::as_str);
+        let Some(template) = template else {
+            return key.to_owned();
         };
-        ERRORS["language"][key].as_str()
+        let mut text = template.to_owned();
+        for (name, argument) in value["arguments"].as_object().into_iter().flatten() {
+            let shown = match argument {
+                Value::String(text) => text.clone(),
+                Value::Number(number) => match number.as_f64() {
+                    Some(n) if n.fract() == 0.0 && n.abs() < 1e15 => format!("{}", n as i64),
+                    _ => number.to_string(),
+                },
+                other => other.to_string(),
+            };
+            text = text.replace(&format!("{{{{{name}}}}}"), &shown);
+        }
+        text
     }
 }
 
@@ -419,7 +754,11 @@ mod tests {
         );
         assert_eq!(
             LocalizedMessage::LanguageUnsupported.english_error(),
-            Some("Choose a supported language")
+            "Choose a supported language"
+        );
+        assert_eq!(
+            LocalizedMessage::HullTitle.english_error(),
+            "notifications:hull.title"
         );
         assert_eq!(
             crate::speech_messages::Utterance::template(

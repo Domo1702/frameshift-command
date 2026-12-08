@@ -144,6 +144,12 @@
     "title": {
       "engineerUnlockTree": "Engineer Unlock Tree",
       "selectedEngineer": "Selected Engineer"
+    },
+    "tab": {
+      "overview": "Overview",
+      "engineeringPlanner": "Engineering Planner",
+      "unlockTree": "Unlock Tree",
+      "pinnedBlueprints": "Pinned Blueprints"
     }
   },
   "unlockGraph": {
@@ -577,6 +583,11 @@
       "materialsCapacitiesApply": "{{length}} materials · capacities apply per material",
       "edcdFdevidsCatalogue": "EDCD / FDevIDs · catalogue {{value}} · G1–G5 capacities are per material. Owned counts include recorded materials outside the catalogue. Plans include saved builds and additional active goals; linked builds count once. Special material limits stay unknown until verified.",
       "categoryTitle": "{{category}} materials"
+    },
+    "tab": {
+      "raw": "Raw",
+      "manufactured": "Manufactured",
+      "encoded": "Encoded"
     }
   },
   "materialRequirements": {

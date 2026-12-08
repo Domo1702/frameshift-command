@@ -1,6 +1,8 @@
 use crate::{
-    db::{digest, Database, Result},
+    db::{digest, Database},
     desktop::Runtime,
+    error::{AppError, CommandResult as Result, ErrorCode},
+    localization::LocalizedMessage as Message,
     powerplay_provider::{self, Search},
 };
 use chrono::Utc;
@@ -22,44 +24,44 @@ pub fn powerplay_key_configured() -> bool {
 #[tauri::command]
 pub fn set_powerplay_key(key: String) -> crate::error::CommandResult<()> {
     if key.len() > 512 || key.chars().any(char::is_control) {
-        return Err("Invalid EliteHub key".into());
+        return Err(Message::ElitehubKeyInvalid.into());
     }
     let entry = credential()?;
     if key.trim().is_empty() {
         match entry.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-            Err(_) => Err("Could not remove EliteHub key".into()),
+            Err(_) => Err(Message::ElitehubKeyRemove.into()),
         }
     } else {
         entry
             .set_password(key.trim())
-            .map_err(|_| "Could not store EliteHub key".into())
+            .map_err(|_| Message::ElitehubKeyStore.into())
     }
 }
 fn access(runtime: &Runtime, db: &Database, scope: &str, location: &str) -> Result<()> {
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) || !scope.starts_with("live:") {
-        return Err("EliteHub community queries are disabled in replay".into());
+        return Err(Message::ElitehubReplay.into());
     }
     let prefs = db.get_pref("powerplay_intelligence")?.unwrap_or(json!({}));
     if prefs["enabled"] != true || prefs["community"] != true {
-        return Err("Enable Powerplay Intelligence and community data in Settings first".into());
+        return Err(Message::ElitehubConsent.into());
     }
     let id = scope
         .strip_prefix("live:")
         .ok_or("Invalid Commander scope")?;
     if db.state.active.as_deref() != Some(id) {
-        return Err("Commander changed; request discarded".into());
+        return Err(Message::ElitehubCommanderChanged.into());
     }
     let c = db
         .state
         .commanders
         .get(id)
-        .ok_or("Select a recorded Commander")?;
+        .ok_or(Message::CommanderSelectRecorded)?;
     if c.system_name() != Some(location) {
-        return Err("Current system changed; request discarded".into());
+        return Err(Message::ElitehubSystemChanged.into());
     }
     if c.mode == crate::state::GameMode::Legacy {
-        return Err("EliteHub supplies the live galaxy, not Legacy Powerplay".into());
+        return Err(Message::ElitehubLegacy.into());
     }
     Ok(())
 }
@@ -127,7 +129,7 @@ pub async fn query_powerplay_intelligence(
                     .is_some_and(|s| s > now.to_rfc3339().as_str())
             }))
     {
-        return old.map(|c|cached(c,"Previously retrieved EliteHub reports; inspect source/retrieval times. Offline or automatic refresh disabled may show older data.")).ok_or("No cached EliteHub reports for this search".into());
+        return old.map(|c|cached(c,"Previously retrieved EliteHub reports; inspect source/retrieval times. Offline or automatic refresh disabled may show older data.")).ok_or(Message::ElitehubNoCache.into());
     }
     {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
@@ -144,7 +146,7 @@ pub async fn query_powerplay_intelligence(
                     )
                 })
                 .ok_or_else(|| {
-                    crate::error::AppError::from(format!(
+                    AppError::from(format!(
                         "EliteHub refresh paused until {}",
                         chrono::DateTime::from_timestamp(retry, 0)
                             .unwrap_or(now)
@@ -164,14 +166,14 @@ pub async fn query_powerplay_intelligence(
             .lock()
             .map_err(|_| "Request lock failed")?;
         if !set.insert(key.clone()) {
-            return Err("Identical EliteHub search already in progress".into());
+            return Err(Message::ElitehubSearchInProgress.into());
         }
         Lease(key.clone())
     };
     let key_secret = match credential()?.get_password() {
         Ok(s) => Some(s),
         Err(keyring::Error::NoEntry) => None,
-        Err(_) => return Err("Could not read EliteHub credential".into()),
+        Err(_) => return Err(Message::ElitehubKeyRead.into()),
     };
     let result = powerplay_provider::fetch(&search, key_secret.as_deref()).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
@@ -182,7 +184,7 @@ pub async fn query_powerplay_intelligence(
         .unwrap_or(0)
         != epoch
     {
-        return Err("Powerplay cache was cleared; request discarded".into());
+        return Err(Message::ElitehubCacheCleared.into());
     }
     match result {
         Ok(result) => {
@@ -209,7 +211,7 @@ pub async fn query_powerplay_intelligence(
                 &json!(Utc::now().timestamp() + delay),
             )?;
             old.map(|v| cached(v, &format!("{}; cached reports retained", e.message)))
-                .ok_or(crate::error::AppError::from(e.message))
+                .ok_or_else(|| e.into_error(ErrorCode::Internal))
         }
     }
 }

@@ -3,6 +3,7 @@ use crate::{
     journal_fields::{event_name, label, text, timestamp_ms},
     state::Commander,
 };
+use crate::localization::LocalizedMessage as Message;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -114,7 +115,7 @@ fn percent(v: &Value) -> Option<f64> {
 }
 
 impl Profile {
-    fn validate(mut self) -> Result<Self, &'static str> {
+    fn validate(mut self) -> crate::error::CommandResult<Self> {
         self.name = self.name.trim().to_owned();
         if self.version != 1
             || self.name.is_empty()
@@ -139,7 +140,7 @@ impl Profile {
             || !(30..=3600).contains(&self.min_rate_seconds)
             || !(1..=720).contains(&self.quote_hours)
         {
-            return Err("Invalid mining profile name, version or settings.");
+            return Err(Message::MiningProfileSettings.into());
         }
         let mut unique = BTreeSet::new();
         for rule in &mut self.rules {
@@ -151,7 +152,7 @@ impl Profile {
                 || rule.preferred > rule.excellent
                 || !unique.insert(rule.mineral.clone())
             {
-                return Err("Mineral thresholds must be unique and ordered between 0 and 100.");
+                return Err(Message::MiningThresholds.into());
             }
         }
         for list in [&mut self.ignored, &mut self.motherlodes] {
@@ -1659,29 +1660,34 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
     }
 }
 
-pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> crate::db::Result<()> {
+pub fn control(
+    c: &mut Commander,
+    action: &str,
+    payload: Value,
+    now: i64,
+) -> crate::error::CommandResult<()> {
     let ship = c.current_ship.clone().unwrap_or_default();
     let mut state = std::mem::take(&mut c.operations.mining_intel);
-    let result = (|| -> crate::db::Result<()> {
+    let result = (|| -> crate::error::CommandResult<()> {
         match action {
             "saveProfile" | "importProfile" => {
                 if payload.to_string().len() > 16_384 {
-                    return Err("Profile exceeds 16 KiB.".into());
+                    return Err(Message::MiningProfileSize.into());
                 }
                 if action == "importProfile" && payload["version"].as_u64() != Some(1) {
-                    return Err("Expected a version 1 mining profile.".into());
+                    return Err(Message::MiningProfileVersion.into());
                 }
                 let profile: Profile =
-                    serde_json::from_value(payload).map_err(|_| "Invalid mining profile.")?;
+                    serde_json::from_value(payload).map_err(|_| Message::MiningProfileInvalid)?;
                 let profile = profile.validate()?;
                 if state.profiles.is_empty() {
                     state.profiles = defaults();
                 }
                 if action == "importProfile" && state.profiles.contains_key(&profile.id) {
-                    return Err("A profile with this ID already exists.".into());
+                    return Err(Message::MiningProfileExists.into());
                 }
                 if state.profiles.len() >= 32 && !state.profiles.contains_key(&profile.id) {
-                    return Err("Keep up to 32 mining profiles.".into());
+                    return Err(Message::MiningProfileLimit.into());
                 }
                 state.selected = Some(profile.id.clone());
                 state.profiles.insert(profile.id.clone(), profile);
@@ -1698,11 +1704,11 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                     state.profiles = defaults();
                 }
                 if !state.profiles.contains_key(id) {
-                    return Err("Unknown mining profile.".into());
+                    return Err(Message::MiningProfileUnknown.into());
                 }
                 if action == "deleteProfile" {
                     if defaults().contains_key(id) {
-                        return Err("Built-in profiles can be restored to their defaults.".into());
+                        return Err(Message::MiningBuiltInProfile.into());
                     }
                     state.profiles.remove(id);
                     if state.selected.as_deref() == Some(id) {
@@ -1719,7 +1725,7 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                 state.start(c, &ship, now);
             }
             "pause" | "resume" | "awaitSale" | "complete" => {
-                let trip = state.trip.as_mut().ok_or("No open mining trip.")?;
+                let trip = state.trip.as_mut().ok_or(Message::MiningNoOpenTrip)?;
                 let target = match (action, trip.status) {
                     ("pause", Status::Active) => Status::Paused,
                     ("resume", Status::Paused | Status::Interrupted | Status::AwaitingSale)
@@ -1730,9 +1736,7 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                     ("awaitSale", Status::Active | Status::Paused) => Status::AwaitingSale,
                     ("complete", _) => Status::Completed,
                     _ => {
-                        return Err(
-                            "That control is unavailable for this trip state or ship.".into()
-                        )
+                        return Err(Message::MiningControlUnavailable.into())
                     }
                 };
                 if target == Status::Completed {

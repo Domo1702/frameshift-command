@@ -111,7 +111,8 @@
       "terraformable": "Terraformável",
       "landable": " • Landável",
       "estimatedBaseValue": "Valor de base estimado ",
-      "bonusesExcluded": "Bônus excluídos"
+      "bonusesExcluded": "Bônus excluídos",
+      "speciesUnknown": "Espécie desconhecida"
     },
     "action": {
       "openDetails": "Detalhes abertos "
@@ -123,6 +124,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Notificações de Descoberta"
+    },
+    "message": {
+      "overlayError": "Sobreposição do jogo: {{error}}",
+      "soundError": "Som de notificação: {{error}}"
     }
   },
   "notificationDetails": {
@@ -134,6 +139,24 @@
     },
     "message": {
       "baseEstimate": "Estimação de base: {{value}} Cr . Bônus excluídos."
+    },
+    "verification": {
+      "predicted": "Previsto",
+      "community": "Relatado pela comunidade",
+      "journal": "Confirmado pelo diário",
+      "unknown": "Não verificado",
+      "test": "Notificação de teste",
+      "mixed": "Evidências mistas · veja os recursos"
+    },
+    "source": {
+      "liveJournal": "Diário ao vivo",
+      "journal": "Diário",
+      "factionConditions": "Estados das facções",
+      "navigationGuidance": "Orientação de navegação",
+      "settingsTest": "Teste nas configurações",
+      "journalAndSpansh": "Diário ao vivo + relato da comunidade no Spansh",
+      "spanshReport": "Relato da comunidade no Spansh",
+      "canonnSighting": "Avistamento da comunidade no Canonn"
     }
   },
   "discoveryEntry": {
@@ -167,6 +190,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Descubra {{name}} descobertas para esta visita"
+    },
+    "action": {
+      "openPage": "Abrir {{page}}"
     }
   },
   "notificationSettingsPanel": {
@@ -258,6 +284,7 @@
     "fuelLow": "POUCO COMBUSTÍVEL",
     "limpetsLow": "POUCOS DRONES",
     "reportedHull": "DANOS NO CASCO REGISTRADOS",
-    "bountyHigh": "RECOMPENSA ALTA CONCEDIDA"
+    "bountyHigh": "RECOMPENSA ALTA CONCEDIDA",
+    "departureIn": "Partida em {{countdown}} · UTC {{time}}"
   }
 }

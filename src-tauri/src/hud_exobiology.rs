@@ -3,7 +3,9 @@ use crate::companion::Status;
 use crate::status_flags::{any_set, flags, flags2, is_set};
 use crate::{
     db::Result,
+    error::CommandResult,
     journal_fields::{event_name, timestamp_ms},
+    localization::LocalizedMessage as Message,
     journal_fields::{label, text},
     state::Commander,
 };
@@ -1506,15 +1508,15 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
     }
 }
 
-fn valid_name(value: &Value) -> Result<String> {
+fn valid_name(value: &Value) -> CommandResult<String> {
     let label = value.as_str().unwrap_or_default().trim();
     if label.is_empty() || label.chars().count() > 80 || label.chars().any(|c| c.is_control()) {
-        return Err("Enter an expedition name between 1 and 80 characters.".into());
+        return Err(Message::ExpeditionName.into());
     }
     Ok(label.to_owned())
 }
 
-pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result<()> {
+pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> CommandResult<()> {
     let waypoint_body = if action == "addWaypoint" {
         active_body(c)
     } else {
@@ -1536,12 +1538,12 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
         }
         "addWaypoint" => {
             if state.waypoints.len() >= 50 {
-                return Err("Keep up to 50 surface waypoints.".into());
+                return Err(Message::ExpeditionWaypointLimit.into());
             }
-            let body = waypoint_body.ok_or("A journal-resolved planetary body is required.")?;
+            let body = waypoint_body.ok_or(Message::ExpeditionBodyRequired)?;
             let name = valid_name(&data["name"])?;
             let point = point(data["latitude"].as_f64(), data["longitude"].as_f64(), now)
-                .ok_or("Enter valid latitude and longitude.")?;
+                .ok_or(Message::ExpeditionCoordinates)?;
             state.waypoints.push(Waypoint {
                 id: format!("waypoint-{now}"),
                 name,
@@ -1577,11 +1579,11 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
             state
                 .trip
                 .as_mut()
-                .ok_or("Start an expedition first.")?
+                .ok_or(Message::ExpeditionStartFirst)?
                 .name = valid_name(&data)?
         }
         "pause" | "resume" | "awaitSale" | "complete" => {
-            let trip = state.trip.as_mut().ok_or("No open expedition.")?;
+            let trip = state.trip.as_mut().ok_or(Message::ExpeditionNoOpenTrip)?;
             let next = match (action, trip.status) {
                 ("pause", TripStatus::Active) => TripStatus::Paused,
                 (
@@ -1594,9 +1596,7 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
                 ) => TripStatus::AwaitingSale,
                 ("complete", _) => TripStatus::Completed,
                 _ => {
-                    return Err(
-                        "This expedition action is unavailable in the current state.".into(),
-                    )
+                    return Err(Message::ExpeditionActionUnavailable.into())
                 }
             };
             trip.change(next, now);
@@ -1613,7 +1613,7 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
                 .ledger
                 .get_mut(id)
                 .filter(|entry| entry.status == Balance::Uncertain)
-                .ok_or("The record is no longer unresolved.")?;
+                .ok_or(Message::ExpeditionRecordResolved)?;
             let after = match data["status"].as_str() {
                 Some("lost") => Balance::Lost,
                 Some("unsold") => Balance::Unsold,

@@ -64,8 +64,6 @@
       "searchUsesAvailable": "Search uses your available observations. Visit systems to add evidence, adjust the filters, or inspect saved targets.",
       "userSavedTargetPriorityNotes": "User-saved target. Priority and notes are your plan.",
       "selectRecordedSystem": "Select a recorded system to inspect its evidence.",
-      "selectedNetworkSystem": "Selected network system · ",
-      "matchingObservations": " matching observations",
       "personalJournalFacts": "Personal journal facts, reference rules and hypothetical scenarios remain separate.",
       "powerManagementReward": "Power management and reward claims take place in Elite Dangerous. FrameShift does not pledge, defect or leave a power for you.",
       "localJournalObservations": "Local journal observations are available offline and are never uploaded by this module. Older records show their original observation date. A weekly boundary flags territorial evidence as stale without resetting personal merits.",
@@ -76,7 +74,9 @@
       "publicSupportRange": "Public support-range mechanics",
       "playerObservedRank": "Player-observed rank progression reference",
       "limitedRewardReference": "Limited reward reference",
-      "observationColumn": "Observed"
+      "observationColumn": "Observed",
+      "notPledged": "Not pledged",
+      "pledgeUnknown": "Pledge unknown"
     },
     "action": {
       "retryLoad": "Retry load",
@@ -114,7 +114,18 @@
       "anyPower": "Any power",
       "allRecordedStates": "All recorded states",
       "noRecordedSystems": "No recorded systems",
-      "ly": " · {{value}} LY"
+      "ly": " · {{value}} LY",
+      "freshnessAll": "Any recorded age",
+      "freshnessDay": "Last 24 hours",
+      "targetAll": "All",
+      "targetAcquisition": "Acquisition",
+      "targetReinforcement": "Reinforcement",
+      "targetUndermining": "Undermining",
+      "targetDefence": "Defence",
+      "targetSaved": "Saved",
+      "sortDistance": "Nearest first",
+      "sortUpdated": "Last observed",
+      "sortName": "Name"
     },
     "message": {
       "observed": "Observed {{value}}",
@@ -124,7 +135,37 @@
       "systems": "{{length}} systems",
       "available": "{{length}} available",
       "records": "{{length}} records · {{length2}} saved targets",
-      "recordsHaveUnknown": "{{unknownDistances}} records have unknown coordinates and cannot pass a radius filter."
+      "recordsHaveUnknown": "{{unknownDistances}} records have unknown coordinates and cannot pass a radius filter.",
+      "chooseReference": "Choose a reference system with recorded coordinates. Use your current location or a system in your journal history.",
+      "selectedNetworkSystem_one": "Selected network system · {{count}} matching observation",
+      "selectedNetworkSystem_other": "Selected network system · {{count}} matching observations"
+    },
+    "tab": {
+      "myPower": "My Power",
+      "intelligence": "Intelligence",
+      "systems": "Systems",
+      "targets": "Targets",
+      "strategy": "Strategy"
+    },
+    "label": {
+      "recordedPledge": "Recorded pledge",
+      "affiliatedSuperpower": "Affiliated superpower",
+      "headquartersReference": "Headquarters reference",
+      "journalModel": "Journal model",
+      "rank": "Rank",
+      "merits": "Merits"
+    },
+    "reason": {
+      "reportedSystem": "Reported system",
+      "alliedHolding": "Rule-based candidate · observed allied holding",
+      "rivalHolding": "Rule-based candidate · observed rival holding",
+      "noSupport": "Investigation candidate · no support in the observed coverage",
+      "withinSupport": "Rule-based candidate · within observed allied support range"
+    },
+    "provider": {
+      "personalJournal": "Personal journal observations",
+      "galaxyWide": "Galaxy-wide intelligence",
+      "galaxyUnavailable": "This view uses local journal observations. Open Intelligence for optional EliteHub Vault community reports."
     }
   },
   "targetNotes": {
@@ -143,6 +184,11 @@
     },
     "message": {
       "saved": "{{length}} / 500 · saved {{value2}}"
+    },
+    "option": {
+      "normal": "Normal",
+      "high": "High",
+      "low": "Low"
     }
   },
   "powerPortrait": {
@@ -308,6 +354,20 @@
       "fullIntelligence": "Full intelligence",
       "openMining": "Open Mining",
       "openCommodities": "Open Commodities"
+    },
+    "label": {
+      "controllingPower": "Controlling power",
+      "powersInRange": "Powers in range",
+      "state": "State",
+      "controllingFaction": "Controlling faction",
+      "coordinates": "Coordinates",
+      "population": "Population",
+      "observedControlProgress": "Observed control progress",
+      "reinforcementObserved": "Reinforcement (observed)",
+      "underminingObserved": "Undermining (observed)"
+    },
+    "message": {
+      "controlProgress": "{{percent}} (journal fraction)"
     }
   },
   "powerRewards": {
@@ -316,7 +376,6 @@
     },
     "text": {
       "rewardReference": "Reward reference ",
-      "signatureModuleLoyalty": "Signature module · loyalty rank ",
       "eligibilityUnknown": "Eligibility unknown",
       "eligiblePurchase": "Eligible to purchase",
       "rankRequirementNot": "Rank requirement not yet observed",
@@ -329,6 +388,9 @@
     },
     "action": {
       "findOutfitting": "Find in Outfitting"
+    },
+    "message": {
+      "signatureModuleRank": "Signature module · loyalty rank {{rank}}"
     }
   },
   "powerHistory": {
@@ -345,8 +407,6 @@
       "meritChange": "Merit change",
       "evidence": "Evidence",
       "unattributed": "Unattributed",
-      "contextLocation": " · Context location:",
-      "total": " · Total: ",
       "journalConfirmed": "Journal confirmed",
       "cachedJournal": "Cached journal",
       "noMatchingPowerplay": "No matching Powerplay activity recorded.",
@@ -368,7 +428,13 @@
     "message": {
       "reportedAward": "Reported award: {{value}}",
       "recordsPage_one": "{{count}} record · page {{page}}",
-      "recordsPage_other": "{{count}} records · page {{page}}"
+      "recordsPage_other": "{{count}} records · page {{page}}",
+      "activityContext": "Power: {{power}} · Context location: {{location}} · Total: {{total}}"
     }
+  },
+  "freshness": {
+    "thisCycle": "This cycle",
+    "beforeCurrentCycle": "Before current cycle",
+    "unknownDate": "Unknown date"
   }
 }

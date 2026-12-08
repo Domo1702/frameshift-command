@@ -132,11 +132,15 @@ it('classifies transparent local candidates while preserving uncertainty and pro
   const a = row('a', 0, 'Stronghold'),
     free = row('free', 25, 'Unoccupied', ''),
     rival = row('rival', 10, 'Fortified', 'Jerome Archer');
-  expect(targetReason(free, [a, free], 'Aisling Duval', 'Acquisition', now)).toContain(
-    'Rule-based',
+  expect(targetReason(free, [a, free], 'Aisling Duval', 'Acquisition', now)).toBe(
+    'powerplayOperations.reason.withinSupport',
   );
-  expect(targetReason(rival, [a, rival], 'Aisling Duval', 'Undermining', now)).toContain('rival');
-  expect(targetReason(a, [a], 'Aisling Duval', 'Reinforcement', now)).toContain('allied');
+  expect(targetReason(rival, [a, rival], 'Aisling Duval', 'Undermining', now)).toBe(
+    'powerplayOperations.reason.rivalHolding',
+  );
+  expect(targetReason(a, [a], 'Aisling Duval', 'Reinforcement', now)).toBe(
+    'powerplayOperations.reason.alliedHolding',
+  );
   expect(
     targetReason({ ...free, coords: [40, 0, 0] }, [a], 'Aisling Duval', 'Acquisition', now),
   ).toBeUndefined();

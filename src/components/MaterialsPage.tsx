@@ -38,6 +38,13 @@ import { useSurfaceState, surfaceWindow } from '../lib/surface-client';
 import { MaterialArtwork } from './MaterialArtwork';
 import { useStudioNavigation } from '../lib/studio-navigation';
 
+/** The tab buttons' names; the categories themselves stay English, as Elite Intel opens them by id. */
+const categoryTabLabels = {
+  Raw: 'materials.tab.raw',
+  Manufactured: 'materials.tab.manufactured',
+  Encoded: 'materials.tab.encoded',
+} as const;
+
 const sortLabels: Record<MaterialFilters['sort'], string> = {
   trader: 'Trader order',
   alphabetical: 'Alphabetical',
@@ -309,7 +316,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                   onClick={() => selectCategory(type)}
                 >
                   <TypeIcon size={18} />
-                  {type.toUpperCase()}
+                  {l10n(categoryTabLabels[type]).toUpperCase()}
                 </button>
               );
             })}

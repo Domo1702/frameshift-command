@@ -7,17 +7,25 @@ import {
 import { useEffect, useState } from 'react';
 import { desktop } from '../../lib/bridge';
 import { powers } from '../../lib/powerplay';
+import { formatters } from '../../localization/formatters';
+import { useGameTermLocale } from '../../localization/terminology/presentation';
 import {
   loadPowerIntelligencePrefs,
   savePowerIntelligencePrefs,
   usePowerIntelligencePrefs,
 } from '../../lib/use-powerplay-intelligence';
+/** A status line: a catalogue message, or an error the bridge reported as it is. */
+type Message =
+  | { kind: 'keyRemoved' | 'keyStored' }
+  | { kind: 'cacheCleared'; count: number }
+  | { kind: 'error'; text: string };
 export function PowerplaySettings() {
   const { t: l10n } = useTranslation('settings');
+  const locale = useGameTermLocale();
   const { prefs, loaded, error } = usePowerIntelligencePrefs();
   const [key, setKey] = useState(''),
     [configured, setConfigured] = useState(false),
-    [message, setMessage] = useState(''),
+    [message, setMessage] = useState<Message>(),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     void loadPowerIntelligencePrefs();
@@ -31,18 +39,14 @@ export function PowerplaySettings() {
   };
   async function credentials(remove = false) {
     setBusy(true);
-    setMessage('');
+    setMessage(undefined);
     try {
       await setPowerplayKey(remove ? '' : key);
       setKey('');
       setConfigured(!remove);
-      setMessage(
-        remove
-          ? 'EliteHub key removed; anonymous access available.'
-          : 'EliteHub key stored in your system credential store.',
-      );
+      setMessage({ kind: remove ? 'keyRemoved' : 'keyStored' });
     } catch (e) {
-      setMessage(String(e));
+      setMessage({ kind: 'error', text: String(e) });
     } finally {
       setBusy(false);
     }
@@ -52,11 +56,9 @@ export function PowerplaySettings() {
     try {
       const n = await clearPowerplayCache();
       window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
-      setMessage(
-        `${n ?? 0} cached searches cleared. Local journal records, targets and provider backoff retained.`,
-      );
+      setMessage({ kind: 'cacheCleared', count: n ?? 0 });
     } catch (e) {
-      setMessage(String(e));
+      setMessage({ kind: 'error', text: String(e) });
     } finally {
       setBusy(false);
     }
@@ -72,9 +74,9 @@ export function PowerplaySettings() {
       <div className="pp-settings-toggles">
         {(
           [
-            ['enabled', 'Enable Powerplay Intelligence'],
-            ['community', 'Enable EliteHub community data'],
-            ['automatic', 'Automatic Powerplay refresh'],
+            ['enabled', l10n('powerplaySettings.label.enableIntelligence')],
+            ['community', l10n('powerplaySettings.label.enableCommunity')],
+            ['automatic', l10n('powerplaySettings.label.automaticRefresh')],
           ] as const
         ).map(([name, label]) => (
           <label key={name}>
@@ -110,7 +112,7 @@ export function PowerplaySettings() {
         >
           {[100, 250, 500, 1000, 5000].map((n) => (
             <option key={n} value={n}>
-              {n.toLocaleString()} LY
+              {l10n('powerplaySettings.option.radius', { value: formatters(locale).integer(n) })}
             </option>
           ))}
         </select>
@@ -143,7 +145,15 @@ export function PowerplaySettings() {
           {l10n('powerplaySettings.action.clearPowerplayCommunity')}
         </button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status">
+          {message.kind === 'error'
+            ? message.text
+            : message.kind === 'cacheCleared'
+              ? l10n('powerplaySettings.message.cacheCleared', { count: message.count })
+              : l10n(`powerplaySettings.message.${message.kind}`)}
+        </p>
+      )}
       <p>{l10n('powerplaySettings.text.vulnerabilityHistoricalChange')}</p>
     </section>
   );

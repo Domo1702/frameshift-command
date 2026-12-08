@@ -18,6 +18,13 @@ import type { Commander, StoredModule } from './types';
 import type { Ship } from './generated/Ship';
 
 export const studioTabs = ['My Fleet', 'Stored Modules', 'Build Planner', 'Saved Builds'] as const;
+/** The tab buttons' names (`commander` namespace); the tabs themselves stay English, as Elite Intel opens them by id. */
+export const studioTabLabels = {
+  'My Fleet': 'shipStudio.tab.myFleet',
+  'Stored Modules': 'shipStudio.tab.storedModules',
+  'Build Planner': 'shipStudio.tab.buildPlanner',
+  'Saved Builds': 'shipStudio.tab.savedBuilds',
+} as const satisfies Record<(typeof studioTabs)[number], string>;
 export type StudioTab = (typeof studioTabs)[number];
 export type StudioSession = {
   draft: Build;

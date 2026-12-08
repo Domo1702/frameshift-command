@@ -26,6 +26,7 @@ export function navigationAlert(
   row: NavigationNotice,
   kind: NavigationEvent,
   deficit?: number,
+  departure?: { countdown: string; time: string },
 ): NotificationInput {
   return {
     id: `navigation:${c.id}:${fnv1a32(row.id)}`,
@@ -33,7 +34,12 @@ export function navigationAlert(
     category: 'navigation',
     severity: ['fsd', 'fuel', 'deviated'].includes(kind) ? 'high' : 'info',
     title: row.title,
-    ...(kind === 'approaching' && { localizedCopy: { title: 'events.departure' as const } }),
+    ...(kind === 'approaching' && {
+      localizedCopy: {
+        title: 'events.departure' as const,
+        ...(departure && { detail: { key: 'events.departureIn' as const, values: departure } }),
+      },
+    }),
     ...(kind === 'fuel' && {
       localizedCopy: {
         title: 'events.tritium' as const,
@@ -96,9 +102,11 @@ export function NavigationRuntime({
     const route = currentRoute(n),
       pending = [...rows].reverse();
     let deficit: number | undefined;
+    let departure: { countdown: string; time: string } | undefined;
     if (route) {
       const schedule = scheduleStatus(n, route, now);
-      if (schedule?.seconds != null && schedule.seconds > 0 && schedule.seconds <= 60)
+      if (schedule?.seconds != null && schedule.seconds > 0 && schedule.seconds <= 60) {
+        departure = schedule.departure;
         pending.push({
           id: `approaching:${route.id}:${n.telemetry?.schedule?.timestamp}`,
           kind: 'approaching',
@@ -106,6 +114,7 @@ export function NavigationRuntime({
           title: 'Carrier departure approaching',
           description: schedule.label,
         });
+      }
       const fuel = carrierFuel(n, now),
         required = routeTotals(route, n.settings).fuel,
         budget = tritiumBudget(
@@ -138,7 +147,7 @@ export function NavigationRuntime({
         now - (state.cooldowns.get(kind) ?? 0) < 10000
       )
         continue;
-      const event = navigationAlert(c, n.settings, row, kind, deficit);
+      const event = navigationAlert(c, n.settings, row, kind, deficit, departure);
       state.cooldowns.set(kind, now);
       if (n.settings.notifications[kind] || n.settings.game[kind]) void emitNotification(event);
       // WHY: an announcement that fails to queue is dropped; the voice engine reports its own errors in Settings.

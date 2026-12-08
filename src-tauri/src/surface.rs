@@ -62,7 +62,7 @@ pub fn set_exobiology_target(
 ) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; select the species again".into());
+        return Err(crate::localization::LocalizedMessage::ProfileChangedSelectSpecies.into());
     }
     {
         let db = runtime.state_db();
@@ -76,7 +76,7 @@ pub fn set_exobiology_target(
             .as_ref()
             .is_some_and(|id| !c.explorer.organics.contains_key(id))
         {
-            return Err("Select a journal-recorded organism first".into());
+            return Err(crate::localization::LocalizedMessage::SurfaceSelectOrganism.into());
         }
     }
     let db = runtime.disk.lock().map_err(|_| "Preferences lock failed")?;
@@ -101,13 +101,13 @@ pub fn set_surface_target(
 ) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; select the location again".into());
+        return Err(crate::localization::LocalizedMessage::ProfileChangedSelectLocation.into());
     }
     {
         let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if !db.state.commanders.contains_key(&commander_id) {
-            return Err("Select an imported Commander first".into());
+            return Err(crate::localization::LocalizedMessage::CommanderSelectImported.into());
         }
     }
     if let Some(t) = &target {

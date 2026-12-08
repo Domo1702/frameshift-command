@@ -51,17 +51,14 @@ impl AppError {
         }
     }
 
-    #[cfg(feature = "desktop")]
+    /// A user-facing error the front end shows in the display language; `message` keeps its English text.
     pub(crate) fn localized(
         code: ErrorCode,
         presentation: crate::localization::LocalizedMessage,
     ) -> Self {
-        let message = presentation
-            .english_error()
-            .expect("localized command errors have English fallback text");
         Self {
             code,
-            message: message.into(),
+            message: presentation.english_error(),
             presentation: Some(presentation),
         }
     }
@@ -86,17 +83,35 @@ impl From<&str> for AppError {
     }
 }
 
+/// A localized message from a module that has not classified its errors yet.
+impl From<crate::localization::LocalizedMessage> for AppError {
+    fn from(presentation: crate::localization::LocalizedMessage) -> Self {
+        Self::localized(ErrorCode::Internal, presentation)
+    }
+}
+
+/// Lets a module that still reports plain text pass a localized error on; the English message is kept.
+impl From<AppError> for String {
+    fn from(error: AppError) -> Self {
+        error.message
+    }
+}
+
 /// What every Tauri command returns.
 pub type CommandResult<T> = Result<T, AppError>;
 
-/// Gives a module's string error its code: `navigation::action(..).code(ErrorCode::Refused)?`.
+/// Gives a module's error its code: `navigation::action(..).code(ErrorCode::Refused)?`. A localized error keeps
+/// its presentation.
 pub trait Classify<T> {
     fn code(self, code: ErrorCode) -> CommandResult<T>;
 }
 
-impl<T, E: Into<String>> Classify<T> for Result<T, E> {
+impl<T, E: Into<AppError>> Classify<T> for Result<T, E> {
     fn code(self, code: ErrorCode) -> CommandResult<T> {
-        self.map_err(|message| AppError::new(code, message))
+        self.map_err(|error| AppError {
+            code,
+            ..error.into()
+        })
     }
 }
 
@@ -115,5 +130,30 @@ mod tests {
             ErrorCode::Internal
         );
         assert_eq!(error.to_string(), "Enable Spansh in Settings");
+    }
+
+    #[test]
+    fn localized_errors_carry_english_text_and_keep_their_presentation_when_classified() {
+        use crate::localization::LocalizedMessage;
+        let error = AppError::localized(
+            ErrorCode::InvalidInput,
+            LocalizedMessage::LanguageUnsupported,
+        );
+        assert_eq!(error.message, "Choose a supported language");
+        let value = serde_json::to_value(&error).unwrap();
+        assert_eq!(
+            value["presentation"]["messageKey"],
+            "errors:language.unsupported"
+        );
+        let classified: CommandResult<()> = Err::<(), _>(error.clone()).code(ErrorCode::Refused);
+        let classified = classified.unwrap_err();
+        assert_eq!(classified.code, ErrorCode::Refused);
+        assert_eq!(classified.presentation, error.presentation);
+        assert_eq!(
+            Err::<(), _>("Database unavailable")
+                .code(ErrorCode::Storage)
+                .unwrap_err(),
+            AppError::new(ErrorCode::Storage, "Database unavailable")
+        );
     }
 }

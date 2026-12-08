@@ -22,6 +22,7 @@ import {
   isEliteIntelSpeechRequest,
   type EliteIntelConfig,
 } from '../lib/elite-intel';
+import { translator } from '../localization/i18n';
 import { useLocalization } from '../localization/session';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
@@ -43,6 +44,21 @@ export const eliteIntel = new EliteIntelClient({
       void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
   },
   hud: hudVoice,
+  labels: {
+    translate: (key) => {
+      const [namespace, path] = key.split(':');
+      const text: unknown = translator.engine.getResource(
+        translator.engine.language,
+        namespace,
+        path,
+      );
+      return typeof text === 'string' ? text : undefined;
+    },
+    onChange: (listener) => {
+      translator.engine.on('languageChanged', listener);
+      return () => translator.engine.off('languageChanged', listener);
+    },
+  },
 });
 function speechUnavailable() {
   useApp.getState().setError('Elite Intel speech is unavailable.');

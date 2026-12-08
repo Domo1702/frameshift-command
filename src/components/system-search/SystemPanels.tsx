@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ParseKeys } from 'i18next';
 import { useState, type ReactNode } from 'react';
 import {
   Box,
@@ -20,11 +21,10 @@ import { LocationArtwork } from '../LocationArtwork';
 import { StudioModal } from '../studio/StudioModal';
 import { CandidateSystemName } from '../Nearby';
 import { formatNumber, formatTime } from '../../lib/utils';
+import { keysOf } from '../../lib/closed-sets';
 import {
   bodyCounts,
   serviceLabel,
-  sourceDescription,
-  sourceLabel,
   stationArtwork,
   systemArtwork,
   type BodyIntel,
@@ -36,6 +36,100 @@ import {
 import { type Destination } from '../../lib/system-workspace';
 import { coordinates, orderMissionStops } from '../../lib/routes';
 import type { Commander } from '../../lib/types';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
+
+type ExplorationKey = ParseKeys<'exploration'>;
+const serviceKeys: Partial<Record<string, ExplorationKey>> = {
+  repair: 'stationServices.label.repair',
+  refuel: 'stationServices.label.refuel',
+  rearm: 'stationServices.label.rearm',
+  outfitting: 'stationServices.label.outfitting',
+  shipyard: 'stationServices.label.shipyard',
+  commodities: 'stationServices.label.commodities',
+  missions: 'stationServices.label.missions',
+  contacts: 'stationServices.label.contacts',
+  facilitator: 'stationServices.label.facilitator',
+  blackmarket: 'stationServices.label.blackmarket',
+  searchrescue: 'stationServices.label.searchrescue',
+  crewlounge: 'stationServices.label.crewlounge',
+  materialtrader: 'stationServices.label.materialtrader',
+  raw: 'stationServices.label.raw',
+  manufactured: 'stationServices.label.manufactured',
+  encoded: 'stationServices.label.encoded',
+  techbroker: 'stationServices.label.techbroker',
+};
+const serviceStatusKeys: Partial<Record<string, ExplorationKey>> = {
+  absent: 'stationDialog.text.reportedUnavailable',
+  observed: 'stationDialog.text.journalObservation',
+  reported: 'stationDialog.text.communityReported',
+};
+// Provider values name these in English; the security names repeat across ids, so pick the id.
+const termIds: Partial<Record<TermCategory, Record<string, string>>> = {
+  security: {
+    high: 'SYSTEM_SECURITY_high',
+    medium: 'SYSTEM_SECURITY_medium',
+    low: 'SYSTEM_SECURITY_low',
+    anarchy: 'GALAXY_MAP_INFO_state_anarchy',
+    lawless: 'GALAXY_MAP_INFO_state_lawless',
+  },
+  government: { prison: 'PrisonColony' },
+};
+type TermCategory =
+  | 'allegiance'
+  | 'economy'
+  | 'government'
+  | 'security'
+  | 'stationType'
+  | 'planetClass'
+  | 'ring'
+  | 'atmosphere';
+
+/** Display text for System Search values; the values themselves stay as the provider reported them. */
+export function useSystemText() {
+  const { t } = useTranslation(['exploration', 'common']);
+  const locale = useGameTermLocale();
+  const term = (category: TermCategory, value: unknown) => {
+    if (typeof value !== 'string' || !value.trim()) return undefined;
+    const plain = value
+      .trim()
+      .toLowerCase()
+      .replace(/ security$/, '');
+    return gameLabel(locale, category, termIds[category]?.[plain] ?? value, value);
+  };
+  const service = (id: string) => {
+    const key = serviceKeys[id];
+    return key ? t(key) : serviceLabel(id);
+  };
+  const serviceStatus = (status: string | undefined) =>
+    t((status && serviceStatusKeys[status]) || 'stationDialog.text.notReportedUnknown');
+  const provider = (name: string) =>
+    name === 'Journal'
+      ? t('sourceNote.text.journal')
+      : name === 'Simulated'
+        ? t('sourceNote.text.simulated')
+        : name === 'Unknown'
+          ? t('common:status.unknown')
+          : name;
+  const source = (origin: Origin) => {
+    let label =
+      origin.provider === 'Journal'
+        ? t('sourceNote.text.journalObservation')
+        : origin.provider === 'Simulated'
+          ? t('sourceNote.text.simulatedFixture')
+          : t('sourceNote.message.providerReport', { provider: provider(origin.provider) });
+    if (origin.cached) label = t('sourceNote.message.cached', { source: label });
+    if (origin.expires && Date.parse(origin.expires) < Date.now())
+      label = t('sourceNote.message.stale', { source: label });
+    return label;
+  };
+  const description = (origin: Origin) =>
+    t('sourceNote.message.description', {
+      source: source(origin),
+      observed: origin.observed ? formatTime(origin.observed) : t('common:status.unknown'),
+      retrieved: origin.retrieved ? formatTime(origin.retrieved) : t('common:status.unknown'),
+    });
+  return { t, term, service, serviceStatus, provider, source, description };
+}
 
 export const serviceIcons: Record<string, LucideIcon> = {
   repair: Wrench,
@@ -63,10 +157,10 @@ const hiddenServices = new Set([
   'ondockmission',
 ]);
 export function SourceNote({ origin }: { origin: Origin }) {
-  const { t: l10n } = useTranslation('exploration');
+  const { t: l10n, source, description } = useSystemText();
   return (
-    <small className="sys-source" title={sourceDescription(origin)}>
-      {sourceLabel(origin)}
+    <small className="sys-source" title={description(origin)}>
+      {source(origin)}
       {l10n('sourceNote.text.observed')}
       {formatTime(origin.observed)}
       <span>{l10n('sourceNote.message.retrieved', { value: formatTime(origin.retrieved) })}</span>
@@ -100,7 +194,7 @@ export function IntelPanel({
   );
 }
 export function ServiceIcons({ station }: { station: StationIntel }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, service, serviceStatus, description } = useSystemText();
   const entries = Object.entries(station.services).filter(
     ([id, status]) =>
       status !== 'absent' &&
@@ -115,8 +209,8 @@ export function ServiceIcons({ station }: { station: StationIntel }) {
           return (
             <span
               key={id}
-              title={`${serviceLabel(id)} · ${status} · ${sourceDescription(station.serviceOrigins?.[id] ?? station.origin)}`}
-              aria-label={`${serviceLabel(id)} ${status}`}
+              title={`${service(id)} · ${serviceStatus(status)} · ${description(station.serviceOrigins?.[id] ?? station.origin)}`}
+              aria-label={`${service(id)} · ${serviceStatus(status)}`}
               data-service={id}
             >
               <Icon size={17} />
@@ -130,7 +224,7 @@ export function ServiceIcons({ station }: { station: StationIntel }) {
         <small
           title={entries
             .slice(6)
-            .map(([id]) => serviceLabel(id))
+            .map(([id]) => service(id))
             .join(', ')}
         >
           +{entries.length - 6}
@@ -148,7 +242,8 @@ export function SystemBanner({
   bookmarked: boolean;
   onBookmark: () => void;
 }) {
-  const { t: l10n } = useTranslation('exploration');
+  const { t: l10n, term } = useSystemText();
+  const unknown = l10n('common:status.unknown');
   return (
     <section className="sys-selected-banner">
       <LocationArtwork src={systemArtwork(system.name)} />
@@ -171,27 +266,37 @@ export function SystemBanner({
         </div>
         <p>
           {l10n('systemBanner.message.systemIntelligence', {
-            value: String(system.facts['Primary economy']?.value ?? 'Economy unknown'),
+            value:
+              term('economy', system.facts['Primary economy']?.value) ??
+              l10n('systemSearch.text.economyUnknown'),
           })}
         </p>
         <dl>
           {[
             [
-              'Distance from reference',
-              system.distance == null ? 'Unknown' : `${formatNumber(system.distance)} LY`,
+              l10n('systemBanner.label.distance'),
+              system.distance == null
+                ? unknown
+                : l10n('systemSearch.text.ly', { value: formatNumber(system.distance) }),
             ],
             [
-              'Population',
+              l10n('overview.label.population'),
               typeof system.facts.Population?.value === 'number'
                 ? formatNumber(system.facts.Population.value)
-                : 'Unknown',
+                : unknown,
             ],
-            ['Security', system.facts.Security?.value ?? 'Unknown'],
-            ['Allegiance', system.facts.Allegiance?.value ?? 'Unknown'],
+            [
+              l10n('overview.label.security'),
+              term('security', system.facts.Security?.value) ?? unknown,
+            ],
+            [
+              l10n('overview.label.allegiance'),
+              term('allegiance', system.facts.Allegiance?.value) ?? unknown,
+            ],
           ].map(([key, value]) => (
-            <div key={String(key)}>
+            <div key={key}>
               <dt>{key}</dt>
-              <dd>{String(value)}</dd>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>
@@ -200,53 +305,58 @@ export function SystemBanner({
     </section>
   );
 }
+const overviewFacts: [string, ExplorationKey, TermCategory?][] = [
+  ['Allegiance', 'overview.label.allegiance', 'allegiance'],
+  ['Government', 'overview.label.government', 'government'],
+  ['Primary economy', 'overview.label.primaryEconomy', 'economy'],
+  ['Secondary economy', 'overview.label.secondaryEconomy', 'economy'],
+  ['Security', 'overview.label.security', 'security'],
+  ['Population', 'overview.label.population'],
+  ['Controlling faction', 'overview.label.controllingFaction'],
+  ['Permit required', 'overview.label.permitRequired'],
+  ['Primary star', 'overview.label.primaryStar'],
+  ['Coordinates', 'overview.label.coordinates'],
+  ['Power presence', 'overview.label.powerPresence'],
+];
 export function Overview({ system }: { system: SystemIntel }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term, provider, description } = useSystemText();
   return (
     <IntelPanel title={l10n('overview.title.systemOverview')}>
       <dl className="sys-facts">
-        {[
-          'Allegiance',
-          'Government',
-          'Primary economy',
-          'Secondary economy',
-          'Security',
-          'Population',
-          'Controlling faction',
-          'Permit required',
-          'Primary star',
-          'Coordinates',
-          ...(system.facts['Power presence'] ? ['Power presence'] : []),
-        ].map((label) => {
-          const fact = system.facts[label];
-          const v = fact?.value;
-          return (
-            <div
-              key={label}
-              title={
-                fact
-                  ? sourceDescription(fact.origin)
-                  : l10n('overview.title.noObservationAvailable')
-              }
-            >
-              <dt>{label}</dt>
-              <dd>
-                {v == null
-                  ? l10n('common:status.unknown')
-                  : typeof v === 'boolean'
-                    ? v
-                      ? l10n('overview.text.yes')
-                      : l10n('overview.text.no')
-                    : Array.isArray(v)
-                      ? v.map((n) => formatNumber(n)).join(', ')
-                      : typeof v === 'number'
-                        ? formatNumber(v)
-                        : v}
-                {fact && <small>{fact.origin.provider}</small>}
-              </dd>
-            </div>
-          );
-        })}
+        {overviewFacts
+          .filter(([fact]) => fact !== 'Power presence' || system.facts[fact])
+          .map(([label, labelKey, category]) => {
+            const fact = system.facts[label];
+            const v = fact?.value;
+            return (
+              <div
+                key={label}
+                title={
+                  fact ? description(fact.origin) : l10n('overview.title.noObservationAvailable')
+                }
+              >
+                <dt>{l10n(labelKey)}</dt>
+                <dd>
+                  {v == null
+                    ? l10n('common:status.unknown')
+                    : typeof v === 'boolean'
+                      ? v
+                        ? l10n('overview.text.yes')
+                        : l10n('overview.text.no')
+                      : Array.isArray(v)
+                        ? v.map((n) => formatNumber(n)).join(', ')
+                        : typeof v === 'number'
+                          ? formatNumber(v)
+                          : v === 'None reported'
+                            ? l10n('overview.text.noneReported')
+                            : category
+                              ? (term(category, v) ?? v)
+                              : v}
+                  {fact && <small>{provider(fact.origin.provider)}</small>}
+                </dd>
+              </div>
+            );
+          })}
       </dl>
     </IntelPanel>
   );
@@ -258,7 +368,7 @@ export function StationsPanel({
   system: SystemIntel;
   onStation: (s: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term } = useSystemText();
   return (
     <IntelPanel
       title={l10n('stationsPanel.title.stationsServices')}
@@ -303,7 +413,7 @@ export function StationsPanel({
                     : l10n('stationsPanel.text.ls', { value: formatNumber(s.arrival) })}
                 </td>
                 <td>
-                  {s.type ?? l10n('common:status.unknown')}
+                  {term('stationType', s.type) ?? l10n('common:status.unknown')}
                   <small>
                     {l10n('stationsPanel.text.pad')}
                     {s.pad ?? l10n('common:status.unknown')}
@@ -392,15 +502,22 @@ export function BodiesPanel({
   system: SystemIntel;
   onBody: (b: BodyIntel) => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term } = useSystemText();
   const counts = bodyCounts(system.bodies);
+  const countLabels: Record<keyof typeof counts, ExplorationKey> = {
+    Stars: 'bodiesPanel.label.stars',
+    Planets: 'bodiesPanel.label.planets',
+    Landable: 'bodiesPanel.label.landable',
+    Moons: 'bodiesPanel.label.moons',
+    Rings: 'bodiesPanel.label.rings',
+  };
   return (
     <IntelPanel title={l10n('bodiesPanel.title.bodiesExploration')} icon={Orbit}>
       <div className="sys-counts">
-        {Object.entries(counts).map(([key, value]) => (
+        {keysOf(counts).map((key) => (
           <div key={key}>
-            <small>{key}</small>
-            <strong>{system.bodies.length ? value : '—'}</strong>
+            <small>{l10n(countLabels[key])}</small>
+            <strong>{system.bodies.length ? counts[key] : '—'}</strong>
           </div>
         ))}
       </div>
@@ -416,7 +533,11 @@ export function BodiesPanel({
           <button key={body.id} onClick={() => onBody(body)}>
             <Orbit size={17} />
             <strong>{body.name}</strong>
-            <span>{body.subtype ?? body.type ?? l10n('bodiesPanel.text.typeUnknown')}</span>
+            <span>
+              {(body.type === 'Planet' ? term('planetClass', body.subtype) : body.subtype) ??
+                body.type ??
+                l10n('bodiesPanel.text.typeUnknown')}
+            </span>
             <small>
               {body.arrival == null
                 ? l10n('common:status.unknown')
@@ -433,11 +554,11 @@ export function BodiesPanel({
   );
 }
 function Details({ items }: { items: [string, unknown, Origin?][] }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, description } = useSystemText();
   return (
     <dl className="sys-facts">
       {items.map(([key, value, origin]) => (
-        <div key={key} title={origin ? sourceDescription(origin) : undefined}>
+        <div key={key} title={origin ? description(origin) : undefined}>
           <dt>{key}</dt>
           <dd>
             {value == null || value === ''
@@ -476,7 +597,7 @@ export function StationDialog({
   onRoute: () => void;
   onBookmark: () => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term, service, description } = useSystemText();
   const ids = [
     ...new Set([
       'repair',
@@ -532,15 +653,25 @@ export function StationDialog({
       <div className="sys-modal-facts">
         <Details
           items={[
-            ['Station type', station.type, station.fieldOrigins?.type ?? station.origin],
             [
-              'Arrival distance',
-              station.arrival == null ? undefined : `${formatNumber(station.arrival)} Ls`,
+              l10n('details.label.stationType'),
+              term('stationType', station.type),
+              station.fieldOrigins?.type ?? station.origin,
+            ],
+            [
+              l10n('details.label.arrivalDistance'),
+              station.arrival == null
+                ? undefined
+                : l10n('stationsPanel.text.ls', { value: formatNumber(station.arrival) }),
               station.fieldOrigins?.arrival ?? station.origin,
             ],
-            ['Largest reported pad', station.pad, station.fieldOrigins?.pad ?? station.origin],
             [
-              'Controlling faction',
+              l10n('details.label.largestPad'),
+              station.pad,
+              station.fieldOrigins?.pad ?? station.origin,
+            ],
+            [
+              l10n('overview.label.controllingFaction'),
               station.faction,
               station.fieldOrigins?.faction ?? station.origin,
             ],
@@ -548,12 +679,24 @@ export function StationDialog({
         />
         <Details
           items={[
-            ['Allegiance', station.allegiance, station.fieldOrigins?.allegiance ?? station.origin],
-            ['Government', station.government, station.fieldOrigins?.government ?? station.origin],
-            ['Economy', station.economy, station.fieldOrigins?.economy ?? station.origin],
             [
-              'System security',
-              station.security ?? system.facts.Security?.value,
+              l10n('overview.label.allegiance'),
+              term('allegiance', station.allegiance),
+              station.fieldOrigins?.allegiance ?? station.origin,
+            ],
+            [
+              l10n('overview.label.government'),
+              term('government', station.government),
+              station.fieldOrigins?.government ?? station.origin,
+            ],
+            [
+              l10n('details.label.economy'),
+              term('economy', station.economy),
+              station.fieldOrigins?.economy ?? station.origin,
+            ],
+            [
+              l10n('details.label.systemSecurity'),
+              term('security', station.security ?? system.facts.Security?.value),
               station.security
                 ? (station.fieldOrigins?.security ?? station.origin)
                 : system.facts.Security?.origin,
@@ -573,12 +716,12 @@ export function StationDialog({
             <div
               key={id}
               data-service={id}
-              title={sourceDescription(station.serviceOrigins?.[id] ?? station.origin)}
+              title={description(station.serviceOrigins?.[id] ?? station.origin)}
               className={status === 'observed' || status === 'reported' ? 'available' : 'uncertain'}
             >
               <Icon size={25} />
               <span>
-                {serviceLabel(id)}
+                {service(id)}
                 <small>
                   {status === 'absent'
                     ? l10n('stationDialog.text.reportedUnavailable')
@@ -611,7 +754,7 @@ export function FactionDialog({
   onClose: () => void;
   onHge: () => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term } = useSystemText();
   return (
     <StudioModal
       title={l10n('factionDialog.title.factionDetails')}
@@ -633,13 +776,13 @@ export function FactionDialog({
       </p>
       <Details
         items={[
-          ['Allegiance', faction.allegiance],
-          ['Government', faction.government],
+          [l10n('overview.label.allegiance'), term('allegiance', faction.allegiance)],
+          [l10n('overview.label.government'), term('government', faction.government)],
           [
-            'Influence',
+            l10n('factionsPanel.text.influence'),
             faction.influence == null ? undefined : `${formatNumber(faction.influence * 100)}%`,
           ],
-          ['Reported state', faction.state],
+          [l10n('factionsPanel.text.reportedState'), faction.state],
         ]}
       />
       <SourceNote origin={faction.origin} />
@@ -658,7 +801,7 @@ export function BodyDialog({
   onMining: () => void;
   onMaterials: () => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, term } = useSystemText();
   return (
     <StudioModal
       title={l10n('bodyDialog.title.bodyDetails')}
@@ -678,19 +821,34 @@ export function BodyDialog({
       <h3>{body.name}</h3>
       <Details
         items={[
-          ['Type', body.subtype ?? body.type, body.fieldOrigins?.subtype ?? body.origin],
           [
-            'Distance from arrival',
-            body.arrival == null ? undefined : `${formatNumber(body.arrival)} Ls`,
+            l10n('details.label.type'),
+            (body.type === 'Planet' ? term('planetClass', body.subtype) : body.subtype) ??
+              body.type,
+            body.fieldOrigins?.subtype ?? body.origin,
+          ],
+          [
+            l10n('details.label.arrivalDistance'),
+            body.arrival == null
+              ? undefined
+              : l10n('bodiesPanel.text.ls', { value: formatNumber(body.arrival) }),
             body.fieldOrigins?.arrival ?? body.origin,
           ],
-          ['Landable', body.landable, body.fieldOrigins?.landable ?? body.origin],
           [
-            'Gravity',
+            l10n('details.label.landable'),
+            body.landable,
+            body.fieldOrigins?.landable ?? body.origin,
+          ],
+          [
+            l10n('details.label.gravity'),
             body.gravity == null ? undefined : `${formatNumber(body.gravity)} g`,
             body.fieldOrigins?.gravity ?? body.origin,
           ],
-          ['Atmosphere', body.atmosphere, body.fieldOrigins?.atmosphere ?? body.origin],
+          [
+            l10n('details.label.atmosphere'),
+            term('atmosphere', body.atmosphere),
+            body.fieldOrigins?.atmosphere ?? body.origin,
+          ],
         ]}
       />
       <h4>{l10n('bodyDialog.heading.knownRings')}</h4>
@@ -698,7 +856,7 @@ export function BodyDialog({
         body.rings.map((ring, i) => (
           <p key={i}>
             {ring.name ?? l10n('bodyDialog.text.unnamedRing')} ·{' '}
-            {ring.type ?? l10n('bodyDialog.text.typeUnknown')}
+            {term('ring', ring.type) ?? l10n('bodyDialog.text.typeUnknown')}
           </p>
         ))
       ) : (
@@ -724,7 +882,7 @@ export function ItineraryDialog({
   onChange: (d: Destination[]) => void;
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
-  const [message, setMessage] = useState('');
+  const [orderedDistance, setOrderedDistance] = useState<number>();
   const start = coordinates(c?.system?.StarPos);
   function optimize() {
     const stops = destinations.flatMap((d) =>
@@ -740,9 +898,7 @@ export function ItineraryDialog({
         return d ? [d] : [];
       }),
     );
-    setMessage(
-      `Ordered route: ${formatNumber(ordered.distance)} LY between known coordinates; individual jump routing is not modelled.`,
-    );
+    setOrderedDistance(ordered.distance);
   }
   return (
     <StudioModal
@@ -779,7 +935,11 @@ export function ItineraryDialog({
         </div>
       ))}
       {!destinations.length && <p>{l10n('itineraryDialog.text.noDestinationsAdded')}</p>}
-      {message && <p role="status">{message}</p>}
+      {orderedDistance != null && (
+        <p role="status">
+          {l10n('itineraryDialog.message.ordered', { distance: formatNumber(orderedDistance) })}
+        </p>
+      )}
     </StudioModal>
   );
 }

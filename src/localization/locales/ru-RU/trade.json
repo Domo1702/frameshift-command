@@ -93,6 +93,12 @@
       "availableCargo": "Доступный груз: {{capacity}} т · Судоход: {{pad}}",
       "savedRoutes": "Спасенные маршруты ( {{length}} )",
       "crRecordedEstimate": "{{commodity}} : {{system}} → {{system3}} · {{value4}} Cr (оценка зафиксирована)"
+    },
+    "tab": {
+      "buy": "Купить",
+      "sell": "Продать",
+      "tradeRoutes": "Торговые маршруты",
+      "myCargo": "Мой груз"
     }
   },
   "carrierCountdown": {
@@ -177,6 +183,11 @@
     },
     "label": {
       "copyDestination": "Копирование дестинации"
+    },
+    "tab": {
+      "overview": "Обзор",
+      "services": "Услуги",
+      "jumpHistory": "История прыжков"
     }
   },
   "carrierOverlay": {

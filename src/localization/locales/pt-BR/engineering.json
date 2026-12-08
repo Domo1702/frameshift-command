@@ -144,6 +144,12 @@
     "title": {
       "engineerUnlockTree": "Engenheiros da árvore desbloqueada",
       "selectedEngineer": "Engenheiro selecionado"
+    },
+    "tab": {
+      "overview": "Visão geral",
+      "engineeringPlanner": "Planejador de engenharia",
+      "unlockTree": "Árvore de desbloqueio",
+      "pinnedBlueprints": "Projetos fixados"
     }
   },
   "unlockGraph": {
@@ -577,6 +583,11 @@
       "materialsCapacitiesApply": "{{length}} Materiais · Capacidades aplicáveis por material",
       "edcdFdevidsCatalogue": "EDCD / FDevIDs · catálogo {{value}} · G1–G5 capacidades são por material. contas proprietárias incluem materiais registrados fora do catálogo. planos incluem edifícios salvos e metas ativas adicionais; edifícios ligados contam uma vez. limites especiais de material permanecem desconhecidos até verificado.",
       "categoryTitle": "{{category}} Materiais"
+    },
+    "tab": {
+      "raw": "Brutos",
+      "manufactured": "Manufaturados",
+      "encoded": "Codificados"
     }
   },
   "materialRequirements": {

@@ -144,6 +144,12 @@
     "title": {
       "engineerUnlockTree": "Ingenieur Unlock Tree",
       "selectedEngineer": "Ausgewählter Ingenieur"
+    },
+    "tab": {
+      "overview": "Übersicht",
+      "engineeringPlanner": "Ingenieursplaner",
+      "unlockTree": "Freischaltbaum",
+      "pinnedBlueprints": "Angeheftete Baupläne"
     }
   },
   "unlockGraph": {
@@ -577,6 +583,11 @@
       "materialsCapacitiesApply": "{{length}} Materialien · Kapazitäten per Material angewendet",
       "edcdFdevidsCatalogue": "EDCD / FDevIDs · Katalog {{value}} · G1–G5 Kapazitäten sind pro Material. Eigentümer Zahlen umfassen registrierte Materialien außerhalb des Katalogs. Pläne umfassen gespeicherte Gebäude und zusätzliche aktive Ziele; verbundene Gebäude Zahlen einmal.",
       "categoryTitle": "{{category}} Materialien"
+    },
+    "tab": {
+      "raw": "Rohstoffe",
+      "manufactured": "Hergestellt",
+      "encoded": "Kodiert"
     }
   },
   "materialRequirements": {

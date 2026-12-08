@@ -13,13 +13,14 @@
     "pt-BR": "pt-BR"
   },
   "categories": {
-    "atmosphere": "AtmosphereClass",
     "allegiance": "Superpowers",
+    "atmosphere": "AtmosphereClass",
     "combatRank": "CombatRatings",
     "commodity": "Commodities",
     "economy": "Economies",
     "government": "Governments",
     "material": "Materials",
+    "module": "Modules",
     "planetClass": "PlanetClass",
     "ring": "RingCompositions",
     "security": "SecurityLevels",
@@ -63,6 +64,13 @@
     "Materials.pt-BR.resx": "b8a08acb00aca73f42c0e92565c8109e3cf0be0f",
     "Materials.resx": "5a01b01ac2a373659725bdfa6481ad1ebcacf0f9",
     "Materials.ru.resx": "c6aa45862ac29f3002fd0fc00c072d4560d53b4e",
+    "ModuleDefinitions.cs": "475ac9d35b1852764698d72966b6b6403f4e3312",
+    "Modules.de.resx": "38142d37f5c4285515b1e1f34d7a8284dda01586",
+    "Modules.es.resx": "d800bacea87c109d09a1e340e3c3bb454f64f09f",
+    "Modules.fr.resx": "89694c548c4b139f1ae76d7b2f95a862d668158c",
+    "Modules.pt-BR.resx": "d3209f21686f58f46494437db17058d12c44bf97",
+    "Modules.resx": "db9e677d9c26026a08d6d84c056fa710632b4429",
+    "Modules.ru.resx": "78a4fcf0fd649771f0fa656dac37672af7704583",
     "PlanetClass.de.resx": "22293e06bfc507ad37652b76dd82550a2fe8ab36",
     "PlanetClass.es.resx": "424c0fc14b025d61fd569145d27670d2447b59ca",
     "PlanetClass.fr.resx": "435296d210539c68b9bacea14fc2bc4c73ae91b6",
@@ -99,5 +107,6 @@
     "TerraformState.pt-BR.resx": "24092fd4b97a88d94514467bb2777f979d3e1ecc",
     "TerraformState.resx": "0852a4d288587a39e5134ec573c1f29d38872e46",
     "TerraformState.ru.resx": "55e3d7a7d0d6f8ecae18c3911e7c857f73b0fd75"
-  }
+  },
+  "moduleSymbols": "ModuleDefinitions.cs"
 }

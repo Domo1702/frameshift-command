@@ -6,6 +6,7 @@ import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react'
 import type { Commander } from '../../lib/types';
 import { coordinates, distance } from '../../lib/routes';
 import {
+  CsvRouteError,
   known,
   matchesWaypoint,
   parseCsv,
@@ -27,6 +28,11 @@ const routeModes = [
   'Imported CSV',
   'Saved Destinations',
 ] as const satisfies readonly RouteMode[];
+const routeModeLabels = {
+  'In-game Route': 'explorerRoute.option.inGameRoute',
+  'Imported CSV': 'explorerRoute.option.importedCsv',
+  'Saved Destinations': 'explorerRoute.option.savedDestinations',
+} as const satisfies Record<RouteMode, string>;
 export function ExplorerRoute({
   c,
   route,
@@ -61,7 +67,8 @@ export function ExplorerRoute({
   const start = coordinates(c?.system?.StarPos);
   async function importFile(file: File) {
     try {
-      if (file.size > 5_000_000) throw new Error('CSV exceeds 5 MB');
+      if (file.size > 5_000_000)
+        throw new CsvRouteError('CSV exceeds 5 MB', 'explorerRoute.message.csvTooLarge');
       const route = parseCsv(await file.text());
       update({
         imported: route,
@@ -72,7 +79,7 @@ export function ExplorerRoute({
       });
       setPage(0);
     } catch (e) {
-      onError(String(e));
+      onError(e instanceof CsvRouteError ? l10n(e.key, e.values) : String(e));
     }
   }
   const stopList = (
@@ -93,8 +100,13 @@ export function ExplorerRoute({
         <table>
           <thead>
             <tr>
-              {['#', 'System / Star', 'Visit', 'Copy'].map((t) => (
-                <th key={t}>{t}</th>
+              {[
+                '#',
+                l10n('explorerRoute.text.columnSystemStar'),
+                l10n('explorerRoute.text.columnVisit'),
+                l10n('explorerRoute.text.columnCopy'),
+              ].map((t, i) => (
+                <th key={i}>{t}</th>
               ))}
             </tr>
           </thead>
@@ -113,7 +125,10 @@ export function ExplorerRoute({
                     </button>
                     <RouteKnowledgeStatus status={knowledge.get(r)} />
                     {!r.body && (
-                      <PriorDiscovery body={waypointDiscovery(r, index)} context="Arrival star" />
+                      <PriorDiscovery
+                        body={waypointDiscovery(r, index)}
+                        context={l10n('explorerRoute.text.arrivalStar')}
+                      />
                     )}
                     <small>
                       {gameLabel(termLocale, 'starClass', r.starClass) ||
@@ -178,7 +193,9 @@ export function ExplorerRoute({
                 }}
               >
                 {routeModes.map((m) => (
-                  <option key={m}>{m}</option>
+                  <option key={m} value={m}>
+                    {l10n(routeModeLabels[m])}
+                  </option>
                 ))}
               </select>
             </label>
@@ -302,7 +319,9 @@ export function ExplorerRoute({
                 <span>{l10n('explorerRoute.text.nextWaypoint')}</span>
                 <h3>
                   {progress.next?.system ||
-                    (!route.length ? 'No route detected' : 'No remaining waypoint')}
+                    (!route.length
+                      ? l10n('explorerRoute.text.noRouteDetected')
+                      : l10n('explorerRoute.text.noRemainingWaypoint'))}
                 </h3>
                 <small>{l10n('explorerRoute.text.schematicIllustrationNot')}</small>
               </div>
@@ -349,15 +368,19 @@ export function ExplorerRoute({
                     label={l10n('explorerRoute.label.visitStatus')}
                     value={
                       matchesWaypoint(w, c)
-                        ? 'Current location'
+                        ? l10n('explorerRoute.text.currentLocation')
                         : w.visited
-                          ? 'Journal arrival recorded'
-                          : 'Not recorded on this route'
+                          ? l10n('explorerRoute.text.arrivalRecorded')
+                          : l10n('explorerRoute.text.notRecordedOnRoute')
                     }
                   />
                   <Fact
                     label={l10n('explorerRoute.label.knownPersonalBodies')}
-                    value={system ? (index.bodies.get(String(system.id))?.length ?? 0) : 'Unknown'}
+                    value={
+                      system
+                        ? (index.bodies.get(String(system.id))?.length ?? 0)
+                        : l10n('common:status.unknown')
+                    }
                   />
                   <Fact label={l10n('explorerRoute.label.targetBody')} value={w.body} />
                   <Fact
@@ -370,14 +393,16 @@ export function ExplorerRoute({
                       <PriorDiscovery
                         body={waypointDiscovery(w, index)}
                         label
-                        context={w.body ? undefined : 'Arrival star'}
+                        context={w.body ? undefined : l10n('explorerRoute.text.arrivalStar')}
                       />
                     }
                   />
                   <Fact
                     label={l10n('explorerRoute.label.coverage')}
                     value={
-                      system ? 'Partial personal journal coverage' : 'Unknown — no observations'
+                      system
+                        ? l10n('explorerRoute.text.partialCoverage')
+                        : l10n('explorerRoute.text.noObservations')
                     }
                   />
                 </div>
@@ -406,8 +431,9 @@ export function ExplorerRoute({
                   )}
                 </div>
                 <Note>
-                  {l10n('explorerRoute.text.navrouteSuppliesWaypoints')}
-                  {system?.visited_at || l10n('common:status.unknown')}.
+                  {l10n('explorerRoute.text.navrouteNote', {
+                    observed: system?.visited_at || l10n('common:status.unknown'),
+                  })}
                 </Note>
               </>
             ) : (

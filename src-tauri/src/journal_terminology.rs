@@ -4,7 +4,7 @@ use chrono::DateTime;
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -168,6 +168,121 @@ pub fn read(
     Ok(terms)
 }
 
+/// A name the game wrote in a journal, in the client language of the file it came from.
+#[derive(Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct LearnedGameName {
+    category: &'static str,
+    /// The game's symbol in lower case, without the `$` and `_name;` around it.
+    id: String,
+    label: String,
+}
+
+/// At most this many names are answered: far more than the game has modules and materials.
+pub const LEARNED_LIMIT: usize = 4000;
+
+/// The events that name modules or materials beside their `_Localised` twins, by the fields that do.
+/// `StoredModules` and `MassModuleStore` name theirs in `Items`, each row's `Name`.
+fn learned_fields(event: &str) -> &'static [(&'static str, &'static str)] {
+    match event {
+        "ModuleBuy" => &[("module", "BuyItem"), ("module", "SellItem")],
+        "ModuleSell" | "ModuleSellRemote" => &[("module", "SellItem")],
+        "ModuleStore" => &[("module", "StoredItem"), ("module", "ReplacementItem")],
+        "ModuleRetrieve" => &[("module", "RetrievedItem"), ("module", "SwapOutItem")],
+        "ModuleSwap" => &[("module", "FromItem"), ("module", "ToItem")],
+        "FetchRemoteModule" => &[("module", "StoredItem")],
+        "MaterialCollected" | "MaterialDiscarded" => &[("material", "Name")],
+        _ => &[],
+    }
+}
+
+/// `$int_hyperdrive_size5_class5_name;` and `Int_Hyperdrive_Size5_Class5` both become `int_hyperdrive_size5_class5`.
+fn learned_symbol(raw: &str) -> String {
+    let lower = raw.trim().to_ascii_lowercase();
+    let bare = lower.strip_prefix('$').unwrap_or(&lower);
+    let bare = bare.strip_suffix(';').unwrap_or(bare);
+    bare.strip_suffix("_name").unwrap_or(bare).to_string()
+}
+
+/// Every module and material name the game wrote in journals whose header names `locale`, the newest name of each.
+/// A label the game left as its own `$...;` token is not a name. One query reads the file headers, one the events.
+pub fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameName>> {
+    let mut headers: BTreeMap<String, Headers> = BTreeMap::new();
+    let mut statement = db.connection.prepare_cached(
+        "SELECT source,position,timestamp,data FROM journal_events
+         WHERE event IN ('Fileheader','FileHeader','fileheader')",
+    )?;
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let found = header_locale(row.get_ref(2)?.as_str()?, row.get_ref(3)?.as_str()?);
+        headers
+            .entry(row.get(0)?)
+            .or_default()
+            .entry(row.get(1)?)
+            .and_modify(|previous| *previous = None)
+            .or_insert(found);
+    }
+    let mut statement = db.connection.prepare_cached(
+        "SELECT source,position,event,data FROM journal_events
+         WHERE event IN ('ModuleBuy','ModuleSell','ModuleSellRemote','ModuleStore','ModuleRetrieve','ModuleSwap',
+                         'FetchRemoteModule','StoredModules','MassModuleStore','MaterialCollected','MaterialDiscarded')
+         ORDER BY timestamp DESC, source, position DESC",
+    )?;
+    let mut rows = statement.query([])?;
+    let mut seen = BTreeSet::new();
+    let mut names = Vec::new();
+    while let Some(row) = rows.next()? {
+        let source: String = row.get(0)?;
+        let position: i64 = row.get(1)?;
+        let Some(file_locale) = headers
+            .get(&source)
+            .and_then(|found| found.range(..position).next_back())
+            .and_then(|(_, found)| *found)
+        else {
+            continue;
+        };
+        if file_locale != locale {
+            continue;
+        }
+        let event: String = row.get(2)?;
+        let Ok(value) = serde_json::from_str::<Value>(row.get_ref(3)?.as_str()?) else {
+            continue;
+        };
+        let items = match event.as_str() {
+            "StoredModules" | "MassModuleStore" => value["Items"].as_array().map(Vec::as_slice),
+            _ => None,
+        };
+        let named = learned_fields(&event)
+            .iter()
+            .map(|(category, field)| (*category, &value, *field))
+            .chain(
+                items
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|item| ("module", item, "Name")),
+            );
+        for (category, row, field) in named {
+            let Some(found) = term("", category, field, row, file_locale) else {
+                continue;
+            };
+            let id = learned_symbol(&found.id);
+            if seen.insert((category, id.clone())) {
+                names.push(LearnedGameName {
+                    category,
+                    id,
+                    label: found.label,
+                });
+            }
+        }
+        if names.len() >= LEARNED_LIMIT {
+            names.truncate(LEARNED_LIMIT);
+            break;
+        }
+    }
+    Ok(names)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -240,5 +355,79 @@ mod tests {
             None
         );
         assert_eq!(header_locale("bad", r#"{"language":"French/FR"}"#), None);
+    }
+
+    #[test]
+    fn learns_the_newest_module_and_material_names_of_one_client_language() {
+        let mut db = Database::memory().unwrap();
+        let german =
+            json!({"event":"Fileheader","timestamp":"2026-03-01T10:00:00Z","language":"German/DE"});
+        let english = json!({"event":"Fileheader","timestamp":"2026-03-02T10:00:00Z","language":"English/UK"});
+        db.ingest(
+            "Journal.de.log",
+            300,
+            "a",
+            &[
+                (0, german),
+                (10, json!({"event":"ModuleBuy","timestamp":"2026-03-01T10:01:00Z",
+                    "BuyItem":"$int_hyperdrive_size5_class5_name;","BuyItem_Localised":"Alter Name",
+                    "SellItem":"$int_cargorack_size6_class1_name;","SellItem_Localised":"$Int_CargoRack_Size1_Class1_Name;"})),
+                (20, json!({"event":"StoredModules","timestamp":"2026-03-01T10:02:00Z","Items":[
+                    {"Name":"$int_hyperdrive_size5_class5_name;","Name_Localised":"Frameshift-Antrieb"},
+                    {"Name":"$int_detailedsurfacescanner_tiny_name;","Name_Localised":"Oberflächenscanner"}]})),
+                (30, json!({"event":"MaterialCollected","timestamp":"2026-03-01T10:03:00Z",
+                    "Name":"pharmaceuticalisolators","Name_Localised":"Pharmazeutische Isolatoren"})),
+            ],
+            &[],
+            false,
+        )
+        .unwrap();
+        db.ingest(
+            "Journal.en.log",
+            300,
+            "b",
+            &[
+                (0, english),
+                (10, json!({"event":"ModuleSell","timestamp":"2026-03-02T10:01:00Z",
+                    "SellItem":"$int_hyperdrive_size5_class5_name;","SellItem_Localised":"Frame Shift Drive"})),
+            ],
+            &[],
+            false,
+        )
+        .unwrap();
+        let name = |category: &'static str, id: &str, label: &str| LearnedGameName {
+            category,
+            id: id.into(),
+            label: label.into(),
+        };
+        assert_eq!(
+            learned(&db, "de-DE").unwrap(),
+            [
+                name(
+                    "material",
+                    "pharmaceuticalisolators",
+                    "Pharmazeutische Isolatoren"
+                ),
+                name(
+                    "module",
+                    "int_hyperdrive_size5_class5",
+                    "Frameshift-Antrieb"
+                ),
+                name(
+                    "module",
+                    "int_detailedsurfacescanner_tiny",
+                    "Oberflächenscanner"
+                ),
+            ]
+        );
+        assert_eq!(
+            learned(&db, "en-GB").unwrap(),
+            [name(
+                "module",
+                "int_hyperdrive_size5_class5",
+                "Frame Shift Drive"
+            )]
+        );
+        assert!(learned(&db, "fr-FR").unwrap().is_empty());
     }
 }

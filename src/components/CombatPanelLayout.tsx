@@ -36,7 +36,7 @@ export function CombatPanelLayout({
   const [order, setOrder] = useState(combatOrder(null));
   const [ready, setReady] = useState(false),
     [editing, setEditing] = useState(false);
-  const [error, setError] = useState(''),
+  const [error, setError] = useState<'' | 'load' | 'save'>(''),
     [status, setStatus] = useState('');
   const [dragged, setDragged] = useState<CombatPanelId | null>(null),
     [over, setOver] = useState<CombatPanelId | null>(null);
@@ -65,7 +65,7 @@ export function CombatPanelLayout({
         setReady(true);
       })
       .catch(() => {
-        if (!cancelled) setError('Panel arrangement could not be loaded. Reopen Combat to retry.');
+        if (!cancelled) setError('load');
       });
     return () => {
       cancelled = true;
@@ -127,14 +127,15 @@ export function CombatPanelLayout({
       })
       .catch(() => {
         if (alive.current)
-          setError('Panel arrangement could not be saved. Retry to keep the current positions.');
+          setError('save');
       });
   }
   function move(from: CombatPanelId, to: CombatPanelId) {
     if (!ready || from === to || pinned.some((p) => p.id === from || p.id === to)) return;
     const next = moveCombatPanel(latest.current, from, to);
     save(next);
-    setStatus(`${panels.find((p) => p.id === from)?.title ?? 'Panel'} moved.`);
+    const title = panels.find((p) => p.id === from)?.title;
+    setStatus(title ? l10n('combatPanelLayout.message.panelMoved', { title }) : '');
   }
   function step(id: CombatPanelId, delta: number) {
     const ids = latest.current.filter((v) => panels.some((p) => p.id === v && !p.pinned));
@@ -210,7 +211,7 @@ export function CombatPanelLayout({
             <button
               onClick={() => {
                 save(combatOrder(null));
-                setStatus('Default panel order restored.');
+                setStatus(l10n('combatPanelLayout.message.defaultOrderRestored'));
               }}
             >
               <RotateCcw size={14} />
@@ -223,7 +224,9 @@ export function CombatPanelLayout({
         </span>
         {error && (
           <span role="alert">
-            {error}
+            {error === 'load'
+              ? l10n('combatPanelLayout.message.loadFailed')
+              : l10n('combatPanelLayout.message.saveFailed')}
             {ready && (
               <button onClick={() => save(latest.current)}>
                 {l10n('combatPanelLayout.action.retrySavingArrangement')}

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ParseKeys } from 'i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import { queryEdsm } from '../lib/edsm';
@@ -76,6 +77,7 @@ import {
   StationDialog,
   StationsPanel,
   SystemBanner,
+  useSystemText,
 } from './system-search/SystemPanels';
 import './system-search/system-search.css';
 
@@ -85,11 +87,81 @@ const permitOptions = [
   'Required',
   'Not required',
 ] as const satisfies readonly SearchFilters['permit'][];
-const sortLabels: Record<SearchFilters['sort'], string> = {
-  distance: 'Distance (nearest)',
-  name: 'Name (A–Z)',
-  population: 'Population',
+type ExplorationKey = ParseKeys<'exploration'>;
+const sortLabels: Record<SearchFilters['sort'], ExplorationKey> = {
+  distance: 'systemSearch.option.sortDistance',
+  name: 'systemSearch.option.sortName',
+  population: 'systemSearch.option.sortPopulation',
 };
+const modeLabels: Record<SearchMode, ExplorationKey> = {
+  Systems: 'systemSearch.option.modeSystems',
+  'Stations & Services': 'systemSearch.option.modeStations',
+  Outfitting: 'systemSearch.option.modeOutfitting',
+  'Saved Destinations': 'systemSearch.option.modeSaved',
+};
+const permitLabels: Record<SearchFilters['permit'], ExplorationKey> = {
+  Any: 'systemSearch.option.any',
+  Required: 'systemSearch.option.permitRequired',
+  'Not required': 'systemSearch.option.permitNotRequired',
+};
+const pageLabels: Partial<Record<Page, ParseKeys<'navigation'>>> = {
+  'HGE Finder': 'pages.hgeFinder',
+  Explorer: 'pages.explorer',
+  Powerplay: 'pages.powerplay',
+  Materials: 'pages.materials',
+  'Ships & Builds': 'pages.shipsBuilds',
+  Navigation: 'pages.navigation',
+  Mining: 'pages.mining',
+  Commodities: 'pages.commodities',
+  Dashboard: 'pages.dashboard',
+};
+/** Search coverage as stored with the last search: the parts, rendered in the current language. */
+const coverageParts = [
+  'local',
+  'edsmExact',
+  'spanshSystems',
+  'spanshStations',
+  'anyServices',
+  'edsmFallback',
+  'edsmSphere',
+  'edsmStations',
+  'replay',
+  'providersOff',
+  'referenceUnknown',
+  'distanceUnverified',
+  'providerUnavailable',
+] as const;
+type CoveragePart = (typeof coverageParts)[number];
+const coverageText = (parts: CoveragePart[], page = 0) => JSON.stringify({ coverage: parts, page });
+function readCoverage(value: string) {
+  try {
+    const data: unknown = JSON.parse(value);
+    if (
+      data &&
+      typeof data === 'object' &&
+      'coverage' in data &&
+      Array.isArray(data.coverage) &&
+      data.coverage.every((part) => isOneOf(coverageParts, part)) &&
+      'page' in data &&
+      typeof data.page === 'number'
+    )
+      return { parts: data.coverage as CoveragePart[], page: data.page };
+  } catch {
+    // Searches saved by an older version keep their English description.
+  }
+  return undefined;
+}
+const spanshCoverage = (value: string) => {
+  const parts = readCoverage(value)?.parts;
+  return parts
+    ? parts.includes('spanshSystems') || parts.includes('spanshStations')
+    : value.startsWith('Spansh');
+};
+class SearchProblem extends Error {
+  constructor(readonly key: ExplorationKey) {
+    super(key);
+  }
+}
 
 type Dialog =
   | { kind: 'station'; value: StationIntel }
@@ -185,7 +257,8 @@ export function SystemSearch({
   spanshEnabled: boolean;
   legacyMode?: SearchMode;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n } = useTranslation(['exploration', 'common', 'navigation']);
+  const { term, service, provider } = useSystemText();
   const scope = systemScope(c, demo);
   const saved = useSystemWorkspace((s) => s.entries[scope]);
   const session = useMemo(
@@ -209,7 +282,7 @@ export function SystemSearch({
   const [returnTo, setReturnTo] = useState<Page>();
   const [requestedStation, setRequestedStation] = useState<string>();
   const [dialog, setDialog] = useState<Dialog>();
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<ExplorationKey | ''>('');
   const [queryError, setQueryError] = useState('');
   const [detailsError, setDetailsError] = useState('');
   const [pending, setPending] = useState<string>();
@@ -407,20 +480,20 @@ export function SystemSearch({
     setPending(ticket);
     setDialog(undefined);
     try {
-      if (!ref) throw Error('Enter a reference system or connect a journal location.');
+      if (!ref) throw new SearchProblem('systemSearch.message.referenceRequired');
       if (!Number.isInteger(f.radius) || f.radius < 1 || f.radius > 100)
-        throw Error('System searches support 1–100 LY. HGE and Mining retain their own ranges.');
+        throw new SearchProblem('systemSearch.message.radiusRange');
       if (
         [f.minPopulation, f.maxPopulation].some(
           (v) => v !== '' && (!Number.isSafeInteger(Number(v)) || Number(v) < 0),
         ) ||
         (f.minPopulation && f.maxPopulation && Number(f.minPopulation) > Number(f.maxPopulation))
       )
-        throw Error('Enter a valid population range.');
+        throw new SearchProblem('systemSearch.message.populationRange');
       let candidates = [...local];
       let report: ProviderResult | undefined;
       let count = 0;
-      let coverage = 'Local journal and saved workspace records only';
+      let coverage: CoveragePart[] = ['local'];
       let point =
         localIndex.get(systemKey(ref))?.coords ?? session.details[systemKey(ref)]?.coords ?? null;
       const external = !demo && !f.localOnly;
@@ -429,7 +502,7 @@ export function SystemSearch({
         // EDSM's spelling of the name, which the station and faction lookups use.
         const exactName = text(exact.data.name) ?? '';
         if (systemKey(exactName) !== systemKey(f.name))
-          throw Error('Exact lookup returned a different system; result discarded.');
+          throw new SearchProblem('systemSearch.message.exactMismatch');
         const parsed = systemIntel(exact.data, exact);
         if (parsed) candidates = [mergeIntelligence(parsed, {}, localIntelligence(c, parsed.name))];
         if (f.services.length || f.pad !== 'Any' || f.state !== 'All' || f.excludePlanetary) {
@@ -450,7 +523,7 @@ export function SystemSearch({
           );
         }
         if (!point && systemKey(ref) === systemKey(f.name)) point = candidates[0]?.coords ?? null;
-        coverage = 'Exact EDSM system lookup';
+        coverage = ['edsmExact'];
         count = candidates.length;
       } else if (external && spanshEnabled) {
         const serviceMode = mode === 'Stations & Services';
@@ -484,7 +557,7 @@ export function SystemSearch({
           report = { ...fallback, data: { results, count: results.length, page: 0 } };
           controller.signal.throwIfAborted();
           if (currentContext.current !== ticket) return;
-          setQueryError(`Spansh unavailable; EDSM sphere fallback. ${errorText(error)}`);
+          setQueryError(l10n('systemSearch.message.spanshFallback', { error: errorText(error) }));
         }
         point = point ?? coordinates(report.data.reference);
         if (serviceMode) {
@@ -521,8 +594,11 @@ export function SystemSearch({
         count = spanshResults(report)?.count ?? candidates.length;
         coverage =
           report.provider === 'Spansh'
-            ? `Spansh page ${page + 1}: up to 50 ${serviceMode ? 'station' : 'system'} reports; filters and sorting apply within this page${f.serviceMatch === 'any' ? ' · ANY services matched within page' : ''}`
-            : 'EDSM sphere fallback · filters apply to returned known records only';
+            ? [
+                serviceMode ? 'spanshStations' : 'spanshSystems',
+                ...(f.serviceMatch === 'any' ? (['anyServices'] as const) : []),
+              ]
+            : ['edsmFallback'];
       } else if (external && enabled && !f.name.trim() && mode === 'Systems') {
         report = await queryEdsm('nearby', ref, { radius: f.radius, refresh });
         // EDSM's sphere lookup returns a list of systems.
@@ -531,7 +607,7 @@ export function SystemSearch({
           return r ? [r] : [];
         });
         count = candidates.length;
-        coverage = 'EDSM sphere records · filters apply only to returned records';
+        coverage = ['edsmSphere'];
       } else if (external && enabled && mode === 'Stations & Services') {
         const [system, stations] = await Promise.all([
           queryEdsm('system', ref, { radius: 100, refresh }),
@@ -541,7 +617,7 @@ export function SystemSearch({
         candidates = parsed
           ? [mergeIntelligence(parsed, { stations }, localIntelligence(c, ref))]
           : [];
-        coverage = 'EDSM stations in reference system only; nearby station search requires Spansh';
+        coverage = ['edsmStations'];
         count = candidates.length;
       } else {
         candidates = [
@@ -550,8 +626,7 @@ export function SystemSearch({
             .filter((r) => !local.some((l) => systemKey(l.name) === systemKey(r.name)))
             .map((r) => ({ ...r, origin: { ...r.origin, cached: true } })),
         ];
-        if (!f.localOnly)
-          coverage += demo ? ' · Replay: no external requests' : ' · Providers disabled';
+        if (!f.localOnly) coverage.push(demo ? 'replay' : 'providersOff');
         count = candidates.length;
       }
       candidates = candidates.map((record) =>
@@ -566,7 +641,7 @@ export function SystemSearch({
             useSystemWorkspace.getState().cache(scope, system);
           }
         } catch {
-          coverage += ' · Reference coordinates unavailable';
+          coverage.push('referenceUnknown');
         }
       }
       const effective =
@@ -586,23 +661,19 @@ export function SystemSearch({
           ? filterServiceSystems(candidates, f, ref, point)
           : filterSystems(candidates, effective, ref, point);
       if (f.name && candidates.length === 1 && candidates[0].distance == null && !point) {
-        coverage += ' · Distance/radius could not be verified';
+        coverage.push('distanceUnverified');
       }
       if (controller.signal.aborted || currentContext.current !== ticket) return;
       update({
         results: matches,
-        lastSearch: { reference: ref, page, count, coverage },
+        lastSearch: { reference: ref, page, count, coverage: coverageText(coverage, page) },
         selected: matches[0]?.name ?? '',
       });
       setResultPage(0);
-      setNotice(
-        matches.length
-          ? ''
-          : 'No matching records in the supported search scope. Unknown fields do not satisfy requested filters.',
-      );
+      setNotice(matches.length ? '' : 'systemSearch.message.noMatches');
     } catch (e) {
       if (!controller.signal.aborted && currentContext.current === ticket) {
-        setQueryError(errorText(e));
+        setQueryError(e instanceof SearchProblem ? l10n(e.key) : errorText(e));
         const fallback = [
           ...local,
           ...Object.values(session.details)
@@ -622,7 +693,7 @@ export function SystemSearch({
             reference: ref,
             page: 0,
             count: fallback.length,
-            coverage: 'Provider unavailable · matching local / cached workspace records only',
+            coverage: coverageText(['providerUnavailable']),
           },
         });
       }
@@ -634,7 +705,7 @@ export function SystemSearch({
   function bookmark(station?: StationIntel) {
     if (!validSelected) return;
     useSystemWorkspace.getState().bookmark(scope, selected, station);
-    setNotice('Destination saved locally for this Commander.');
+    setNotice('systemSearch.message.destinationSaved');
   }
   function addRoute(station?: StationIntel) {
     useSystemWorkspace.getState().route(scope, selected, station);
@@ -717,6 +788,17 @@ export function SystemSearch({
         }
       : selected;
 
+  const coverage = (value: string) => {
+    const stored = readCoverage(value);
+    if (!stored) return value;
+    return stored.parts
+      .map((part) =>
+        part === 'spanshSystems' || part === 'spanshStations'
+          ? l10n(`systemSearch.coverage.${part}`, { page: stored.page + 1 })
+          : l10n(`systemSearch.coverage.${part}`),
+      )
+      .join(' · ');
+  };
   return (
     <div className="sys-console">
       <header className="sys-page-heading">
@@ -735,7 +817,9 @@ export function SystemSearch({
             }}
           >
             {searchModes.map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {l10n(modeLabels[m])}
+              </option>
             ))}
           </select>
         </label>
@@ -786,7 +870,7 @@ export function SystemSearch({
               >
                 {[10, 25, 50, 100].map((n) => (
                   <option key={n} value={n}>
-                    {n} LY
+                    {l10n('systemSearch.text.ly', { value: n })}
                   </option>
                 ))}
               </select>
@@ -801,7 +885,9 @@ export function SystemSearch({
                     onChange={(e) => filter({ allegiance: e.target.value })}
                   >
                     {fields.allegiance.map((s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {s === 'Any' ? l10n('systemSearch.option.any') : term('allegiance', s)}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -813,7 +899,9 @@ export function SystemSearch({
                     onChange={(e) => filter({ economy: e.target.value })}
                   >
                     {fields.economy.map((s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {s === 'Any' ? l10n('systemSearch.option.any') : term('economy', s)}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -862,7 +950,7 @@ export function SystemSearch({
                             })
                           }
                         />
-                        {s.label}
+                        {service(s.id)}
                       </label>
                     ))}
                   </div>
@@ -879,7 +967,9 @@ export function SystemSearch({
                 }}
               >
                 {landingPads.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {s === 'Any' ? l10n('systemSearch.option.any') : s}
+                  </option>
                 ))}
               </select>
             </label>
@@ -938,8 +1028,9 @@ export function SystemSearch({
           {returnTo && (
             <button type="button" onClick={() => useApp.getState().setPage(returnTo)}>
               <ArrowLeft size={14} />
-              {l10n('systemSearch.action.return')}
-              {returnTo}
+              {l10n('systemSearch.action.returnTo', {
+                page: pageLabels[returnTo] ? l10n(`navigation:${pageLabels[returnTo]}`) : returnTo,
+              })}
             </button>
           )}
         </div>
@@ -955,7 +1046,7 @@ export function SystemSearch({
       )}
       {notice && (
         <p role="status" className="sys-notice">
-          {notice}
+          {l10n(notice)}
         </p>
       )}
       {mode === 'Outfitting' ? (
@@ -1010,7 +1101,7 @@ export function SystemSearch({
               >
                 {keysOf(sortLabels).map((key) => (
                   <option key={key} value={key}>
-                    {sortLabels[key]}
+                    {l10n(sortLabels[key])}
                   </option>
                 ))}
               </select>
@@ -1091,13 +1182,19 @@ export function SystemSearch({
                           </small>
                         </span>
                         <span>
-                          {String(s.facts['Primary economy']?.value ?? 'Economy unknown')} ·{' '}
-                          {String(s.facts.Security?.value ?? 'Security unknown')}
+                          {term('economy', s.facts['Primary economy']?.value) ??
+                            l10n('systemSearch.text.economyUnknown')}{' '}
+                          ·{' '}
+                          {term('security', s.facts.Security?.value) ??
+                            l10n('systemSearch.text.securityUnknown')}
                         </span>
-                        <small>{String(s.facts.Allegiance?.value ?? 'Allegiance unknown')}</small>
+                        <small>
+                          {term('allegiance', s.facts.Allegiance?.value) ??
+                            l10n('systemSearch.text.allegianceUnknown')}
+                        </small>
                         {s.stations[0] && <ServiceIcons station={s.stations[0]} />}
                         <small>
-                          {s.origin.provider} ·{' '}
+                          {provider(s.origin.provider)} ·{' '}
                           {s.origin.cached
                             ? l10n('systemSearch.text.cachedReport')
                             : l10n('systemSearch.text.knownRecord')}
@@ -1133,7 +1230,7 @@ export function SystemSearch({
                 >
                   ›
                 </button>
-                {session.lastSearch?.coverage.startsWith('Spansh') && (
+                {session.lastSearch && spanshCoverage(session.lastSearch.coverage) && (
                   <>
                     <button
                       disabled={busy || session.lastSearch.page === 0}
@@ -1222,18 +1319,17 @@ export function SystemSearch({
                           <small>{l10n('systemSearch.text.closestKnownEngineer')}</small>
                           <strong>{nearest.name}</strong>
                           <small>
-                            {nearest.system} · {formatNumber(nearest.distance)} LY
+                            {nearest.system} ·{' '}
+                            {l10n('systemSearch.text.ly', {
+                              value: formatNumber(nearest.distance),
+                            })}
                           </small>
                         </span>
                       </button>
                     ) : (
                       <span>{l10n('systemSearch.text.engineerDistanceUnavailable')}</span>
                     )}
-                    {[
-                      ['Material Trader', 'materialtrader'],
-                      ['Technology Broker', 'techbroker'],
-                      ['Outfitting', 'outfitting'],
-                    ].map(([label, id]) => {
+                    {['materialtrader', 'techbroker', 'outfitting'].map((id) => {
                       const found = selected.stations.find((s) =>
                         ['reported', 'observed'].includes(s.services[id]),
                       );
@@ -1250,7 +1346,7 @@ export function SystemSearch({
                         >
                           <Wrench size={20} />
                           <span>
-                            <small>{label}</small>
+                            <small>{service(id)}</small>
                             <strong>
                               {found?.name ?? l10n('systemSearch.text.findReportedService')}
                             </strong>
@@ -1276,7 +1372,7 @@ export function SystemSearch({
         <small className="sys-search-coverage">
           {l10n('systemSearch.message.reference', {
             referenceUsed,
-            coverage: session.lastSearch.coverage,
+            coverage: coverage(session.lastSearch.coverage),
             matches: session.lastSearch.count,
           })}
         </small>
@@ -1323,13 +1419,19 @@ export function SystemSearch({
                 onChange={(e) => filter({ power: e.target.value })}
               >
                 {fields.power.map((p) => (
-                  <option key={p}>{p}</option>
+                  <option key={p} value={p}>
+                    {p === 'Any' ? l10n('systemSearch.option.any') : p}
+                  </option>
                 ))}
               </select>
             </label>
             {(['government', 'security'] as const).map((key) => (
               <label key={key}>
-                {key}
+                {l10n(
+                  key === 'government'
+                    ? 'systemSearch.text.government'
+                    : 'systemSearch.text.security',
+                )}
                 <select
                   aria-label={l10n('systemSearch.accessible.advanced', { key })}
                   disabled={key === 'security' && mode === 'Stations & Services'}
@@ -1337,7 +1439,9 @@ export function SystemSearch({
                   onChange={(e) => filter({ [key]: e.target.value })}
                 >
                   {fields[key].map((s) => (
-                    <option key={s}>{s}</option>
+                    <option key={s} value={s}>
+                      {s === 'Any' ? l10n('systemSearch.option.any') : term(key, s)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -1372,7 +1476,9 @@ export function SystemSearch({
                 }}
               >
                 {permitOptions.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {l10n(permitLabels[s])}
+                  </option>
                 ))}
               </select>
             </label>
@@ -1384,7 +1490,9 @@ export function SystemSearch({
                 onChange={(e) => filter({ state: e.target.value })}
               >
                 {fields.state.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {s === 'All' ? l10n('systemSearch.text.all') : s}
+                  </option>
                 ))}
               </select>
             </label>
@@ -1416,7 +1524,7 @@ export function SystemSearch({
           }}
           onBookmark={() => {
             useSystemWorkspace.getState().bookmark(scope, modalSystem, selectedStation);
-            setNotice('Station saved locally.');
+            setNotice('systemSearch.message.stationSaved');
           }}
         />
       )}

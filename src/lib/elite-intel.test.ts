@@ -11,6 +11,7 @@ import {
 } from './elite-intel';
 import { coveringRadius, hgeVoiceMaterials } from './hge-voice-search';
 import { tabId } from './routed-tab';
+import { english } from '../localization/catalogues';
 
 /** A field of a message the bridge sent, by path; undefined where the path does not exist. */
 function field(message: unknown, ...path: (string | number)[]): unknown {
@@ -377,6 +378,58 @@ it('treats the same request ID for another tab as a different request', async ()
   expect(field(socket.sent.at(-1), 'error', 'code')).toBe('duplicate_request_id');
 });
 
+it('names pages in the display language and registers again when it changes', async () => {
+  const names: Record<string, string> = {
+    'navigation:pages.materials': 'Materialien',
+    'engineering:materials.tab.raw': 'Rohstoffe',
+  };
+  let changed = () => {};
+  const unsubscribe = vi.fn();
+  const sockets: FakeSocket[] = [];
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn().mockResolvedValue(undefined),
+    navigate: vi.fn(),
+    labels: {
+      translate: (key) => names[key],
+      onChange: (listener) => {
+        changed = listener;
+        return unsubscribe;
+      },
+    },
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  const [socket] = sockets;
+  socket.open();
+  const registered = (message: unknown) =>
+    field(message, 'pages') as { id: string; label: string; tabs?: { label: string }[] }[];
+  const materials = registered(socket.sent[0]).find((p) => p.id === 'materials');
+  expect(materials?.label).toBe('Materialien');
+  expect(materials?.tabs?.[0]).toEqual({ id: 'raw', label: 'Rohstoffe' });
+  expect(materials?.tabs?.[1]).toEqual({ id: 'manufactured', label: 'Manufactured' });
+  expect(registered(socket.sent[0]).find((p) => p.id === 'missions')?.label).toBe('Missions');
+  socket.acknowledge();
+
+  client.pageCommitted('Materials');
+  socket.message(request());
+  expect(field(socket.sent.at(-1), 'data')).toEqual({ page: 'materials', label: 'Materialien' });
+
+  names['navigation:pages.materials'] = 'Matériaux';
+  changed();
+  expect(field(socket.sent.at(-1), 'type')).toBe('integration.register');
+  expect(registered(socket.sent.at(-1)).find((p) => p.id === 'materials')?.label).toBe('Matériaux');
+  socket.acknowledge();
+  expect(client.getSnapshot().phase).toBe('connected');
+  client.stop();
+  expect(unsubscribe).toHaveBeenCalledOnce();
+});
+
 it('can confirm an already visible page without another navigation', async () => {
   const { client, socket, navigate } = await ready();
   client.pageCommitted('Materials');
@@ -599,11 +652,29 @@ it('opens the HGE Finder, searches the radius covering the range asked, and answ
     ok: true,
     data: {
       material: 'Pharmaceutical Isolators',
+      materialName: 'Pharmaceutical Isolators',
       reference: 'Sol',
       radius: 250,
       systems: hgeOutcome.systems,
     },
   });
+});
+
+it('names the material in the client language asked, and refuses a language Elite Intel does not send', async () => {
+  const { socket } = await hgeReady();
+  socket.message(hgeRequest({ material: 'Pharmaceutical Isolators', language: 'de' }));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
+  expect(field(socket.sent.at(-1), 'data', 'material')).toBe('Pharmaceutical Isolators');
+  expect(field(socket.sent.at(-1), 'data', 'materialName')).toBe('Pharmazeutische Isolatoren');
+  for (const language of ['it', 'de-DE', 1])
+    socket.message(
+      hgeRequest({ material: 'Pharmaceutical Isolators', language }, `l-${String(language)}`),
+    );
+  expect(socket.sent.slice(-3).map((message) => field(message, 'error', 'code'))).toEqual([
+    'invalid_arguments',
+    'invalid_arguments',
+    'invalid_arguments',
+  ]);
 });
 
 it('leaves the radius to the page when none is asked, and caps the range at the largest radius', async () => {
@@ -714,10 +785,13 @@ it('lists builds on Saved Builds and answers with the account they belong to', a
 it('passes the build and ship on, and the refusal back', async () => {
   const { socket, shipBuilds } = await buildsReady();
   socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 12 }));
-  expect(shipBuilds.parts).toHaveBeenCalledWith('x', 12);
+  expect(shipBuilds.parts).toHaveBeenCalledWith('x', 12, undefined);
   await vi.waitFor(() =>
     expect(field(socket.sent.at(-1), 'data', 'parts', 'hullOwned')).toBe(true),
   );
+
+  socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', language: 'pt-BR' }, 'b1'));
+  expect(shipBuilds.parts).toHaveBeenLastCalledWith('x', undefined, 'pt-BR');
 
   shipBuilds.parts.mockResolvedValueOnce({ ok: false, code: 'hull_mismatch', message: 'no' });
   socket.message(buildRequest('frameshift_build_parts', { buildId: 'x', shipId: 3 }, 'b2'));
@@ -736,6 +810,8 @@ it('refuses bad ship-build arguments before reading anything', async () => {
     ['frameshift_build_parts', { buildId: 'x', shipId: 1.5 }],
     ['frameshift_list_builds', { hull: 5 }],
     ['frameshift_list_builds', { buildId: 'x' }],
+    ['frameshift_build_parts', { buildId: 'x', language: 'Deutsch' }],
+    ['frameshift_list_builds', { language: 'de' }],
   ] as const) {
     socket.message(buildRequest(tool, args, `${tool}${JSON.stringify(args)}`));
     expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
@@ -911,4 +987,19 @@ it('refuses bad Tactical HUD arguments before touching the HUD', async () => {
     expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   }
   expect(hud).not.toHaveBeenCalled();
+});
+
+it('names every advertised page and tab by a key the English catalogue has', () => {
+  const lookup = (key: string) => {
+    const [namespace, path] = key.split(':');
+    let node: unknown = english[namespace as keyof typeof english];
+    for (const part of path.split('.'))
+      node = (node as Record<string, unknown> | undefined)?.[part];
+    return node;
+  };
+  for (const page of eliteIntelPages)
+    for (const item of [page, ...(page.tabs ?? [])]) {
+      expect(item.labelKey, item.id).toBeDefined();
+      expect(typeof lookup(item.labelKey!), item.labelKey).toBe('string');
+    }
 });

@@ -108,7 +108,8 @@
       "terraformable": "Terraformable",
       "landable": " · Aterrizaje posible",
       "estimatedBaseValue": "Valor de base estimado ",
-      "bonusesExcluded": "Bonos excluidos"
+      "bonusesExcluded": "Bonos excluidos",
+      "speciesUnknown": "Especie desconocida"
     },
     "action": {
       "openDetails": "Detalles abiertos "
@@ -120,6 +121,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Notificaciones de descubrimiento"
+    },
+    "message": {
+      "overlayError": "Superposición del juego: {{error}}",
+      "soundError": "Sonido de notificación: {{error}}"
     }
   },
   "notificationDetails": {
@@ -131,6 +136,24 @@
     },
     "message": {
       "baseEstimate": "Estimación de base: {{value}} Cr . Bonos excluidos."
+    },
+    "verification": {
+      "predicted": "Previsto",
+      "community": "Informado por la comunidad",
+      "journal": "Confirmado en el diario",
+      "unknown": "Sin verificar",
+      "test": "Notificación de prueba",
+      "mixed": "Pruebas mixtas · ver recursos"
+    },
+    "source": {
+      "liveJournal": "Diario en vivo",
+      "journal": "Diario",
+      "factionConditions": "Estados de las facciones",
+      "navigationGuidance": "Guía de navegación",
+      "settingsTest": "Prueba desde Ajustes",
+      "journalAndSpansh": "Diario en vivo + informe de la comunidad de Spansh",
+      "spanshReport": "Informe de la comunidad de Spansh",
+      "canonnSighting": "Avistamiento de la comunidad de Canonn"
     }
   },
   "discoveryEntry": {
@@ -164,6 +187,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Descubrimiento {{name}} descubrimientos para esta visita"
+    },
+    "action": {
+      "openPage": "Abrir {{page}}"
     }
   },
   "notificationSettingsPanel": {
@@ -255,6 +281,7 @@
     "fuelLow": "POCO COMBUSTIBLE",
     "limpetsLow": "QUEDAN POCOS DRONES",
     "reportedHull": "DAÑOS EN EL CASCO REGISTRADOS",
-    "bountyHigh": "RECOMPENSA ELEVADA CONCEDIDA"
+    "bountyHigh": "RECOMPENSA ELEVADA CONCEDIDA",
+    "departureIn": "Salida en {{countdown}} · UTC {{time}}"
   }
 }

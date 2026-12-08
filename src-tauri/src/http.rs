@@ -16,6 +16,43 @@ pub fn client(purpose: &str, timeout: Duration) -> reqwest::ClientBuilder {
 pub struct FetchError {
     pub message: String,
     pub retry_after: Option<i64>,
+    /// The message in the commander's language, when it tells them what to do rather than what broke.
+    pub presentation: Option<crate::localization::LocalizedMessage>,
+}
+
+impl FetchError {
+    /// A diagnostic that stays in English.
+    pub fn new(message: impl Into<String>, retry_after: Option<i64>) -> Self {
+        Self {
+            message: message.into(),
+            retry_after,
+            presentation: None,
+        }
+    }
+
+    pub fn localized(
+        presentation: crate::localization::LocalizedMessage,
+        retry_after: Option<i64>,
+    ) -> Self {
+        Self::from_error(presentation.into(), retry_after)
+    }
+
+    pub fn from_error(error: crate::error::AppError, retry_after: Option<i64>) -> Self {
+        Self {
+            message: error.message,
+            retry_after,
+            presentation: error.presentation,
+        }
+    }
+
+    /// The command error to report when no cached report can stand in.
+    pub fn into_error(self, code: crate::error::ErrorCode) -> crate::error::AppError {
+        crate::error::AppError {
+            code,
+            message: self.message,
+            presentation: self.presentation,
+        }
+    }
 }
 
 /// Why a response body could not be read.

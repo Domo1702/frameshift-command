@@ -109,17 +109,18 @@ export function useExobiologyCommunity(
     error: allowed
       ? (error.context === context ? error.message : '') || (query.error ? String(query.error) : '')
       : '',
-    message: demo
-      ? 'Community lookups disabled during replay.'
+    /** Why community data is unavailable or limited, as a `settings` catalogue key. */
+    message: (demo
+      ? 'exobiologySettings.message.replay'
       : !desktop
-        ? 'Community lookups require the desktop Preview.'
+        ? 'exobiologySettings.message.desktopOnly'
         : !consent.enabled
-          ? 'Canonn lookups are off. Enable the provider in Exobiology settings.'
+          ? 'exobiologySettings.message.providerOff'
           : !prefs.community
-            ? 'Community lookups disabled for this Commander.'
+            ? 'exobiologySettings.message.commanderOff'
             : !watching
-              ? 'Offline: cached reports only.'
-              : '',
+              ? 'exobiologySettings.message.offline'
+              : undefined) satisfies import('i18next').ParseKeys<'settings'> | undefined,
   };
 }
 

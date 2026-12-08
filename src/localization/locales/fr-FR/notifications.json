@@ -108,7 +108,8 @@
       "terraformable": "Terreformable",
       "landable": " • Landable",
       "estimatedBaseValue": "Valeur de base estimée ",
-      "bonusesExcluded": "Les bonus exclus"
+      "bonusesExcluded": "Les bonus exclus",
+      "speciesUnknown": "Espèce inconnue"
     },
     "action": {
       "openDetails": "Les détails ouverts "
@@ -120,6 +121,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Découvrez les notifications"
+    },
+    "message": {
+      "overlayError": "Superposition en jeu : {{error}}",
+      "soundError": "Son de notification : {{error}}"
     }
   },
   "notificationDetails": {
@@ -131,6 +136,24 @@
     },
     "message": {
       "baseEstimate": "Évaluation de base: {{value}} Cr . Bonus exclu."
+    },
+    "verification": {
+      "predicted": "Prédit",
+      "community": "Signalé par la communauté",
+      "journal": "Confirmé par le journal",
+      "unknown": "Non vérifié",
+      "test": "Notification de test",
+      "mixed": "Preuves mixtes · voir les ressources"
+    },
+    "source": {
+      "liveJournal": "Journal en direct",
+      "journal": "Journal",
+      "factionConditions": "États des factions",
+      "navigationGuidance": "Guidage de navigation",
+      "settingsTest": "Test depuis les paramètres",
+      "journalAndSpansh": "Journal en direct + rapport communautaire Spansh",
+      "spanshReport": "Rapport communautaire Spansh",
+      "canonnSighting": "Observation communautaire Canonn"
     }
   },
   "discoveryEntry": {
@@ -164,6 +187,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Découvrez {{name}} découvertes pour cette visite"
+    },
+    "action": {
+      "openPage": "Ouvrir {{page}}"
     }
   },
   "notificationSettingsPanel": {
@@ -255,6 +281,7 @@
     "fuelLow": "CARBURANT FAIBLE",
     "limpetsLow": "PEU DE DRONES",
     "reportedHull": "DOMMAGES DE COQUE SIGNALÉS",
-    "bountyHigh": "PRIME IMPORTANTE ATTRIBUÉE"
+    "bountyHigh": "PRIME IMPORTANTE ATTRIBUÉE",
+    "departureIn": "Départ dans {{countdown}} · UTC {{time}}"
   }
 }

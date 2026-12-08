@@ -307,8 +307,12 @@
       "allowCanonnRead": "Allow Canonn read-only system lookups",
       "offByDefault": "Off by default. Sends the current system name or address to Canonn. No Commander name, journal upload or credentials. Sightings are community reports; physical properties come from Spansh via Canonn. Six-hour cache, bounded requests and offline fallback.",
       "loadingCanonnReports": "Loading Canonn reports…",
-      "canonnBodies": "Canonn {{value}} · {{length}} bodies · {{value3}}",
-      "noCommunityReports": "No community reports loaded."
+      "noCommunityReports": "No community reports loaded.",
+      "canonnCached_one": "Canonn cached reports · {{count}} body · {{warning}}",
+      "canonnCached_other": "Canonn cached reports · {{count}} bodies · {{warning}}",
+      "canonnLoaded_one": "Canonn reports loaded · {{count}} body · {{warning}}",
+      "canonnLoaded_other": "Canonn reports loaded · {{count}} bodies · {{warning}}",
+      "communityWarning": "Community sightings; not personal discoveries."
     },
     "accessible": {
       "minimumExobiologyNotification": "Minimum exobiology notification value"
@@ -316,6 +320,20 @@
     "action": {
       "refreshCommunityData": "Refresh community data",
       "clearExobiologyCommunity": "Clear exobiology community cache"
+    },
+    "label": {
+      "enabled": "Enable exobiology intelligence",
+      "community": "Include community reports",
+      "predictions": "Environmental predictions",
+      "autoRefresh": "Automatically refresh community data on arrival"
+    },
+    "message": {
+      "cacheCleared": "Canonn cache cleared. Local journal observations are retained.",
+      "replay": "Community lookups disabled during replay.",
+      "desktopOnly": "Community lookups require the desktop Preview.",
+      "providerOff": "Canonn lookups are off. Enable the provider in Exobiology settings.",
+      "commanderOff": "Community lookups disabled for this Commander.",
+      "offline": "Offline: cached reports only."
     }
   },
   "powerplaySettings": {
@@ -336,7 +354,8 @@
       "vulnerabilityHistoricalChange": "Vulnerability and historical change feeds are unavailable in the verified schema. SSE is deferred; no background uploads or automatic Galaxy Map entry are implemented."
     },
     "option": {
-      "allPowers": "All Powers"
+      "allPowers": "All Powers",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "Key securely stored",
@@ -346,6 +365,17 @@
       "storeElitehubKey": "Store EliteHub key securely",
       "removeElitehubKey": "Remove EliteHub key",
       "clearPowerplayCommunity": "Clear Powerplay community cache"
+    },
+    "label": {
+      "enableIntelligence": "Enable Powerplay Intelligence",
+      "enableCommunity": "Enable EliteHub community data",
+      "automaticRefresh": "Automatic Powerplay refresh"
+    },
+    "message": {
+      "keyRemoved": "EliteHub key removed; anonymous access available.",
+      "keyStored": "EliteHub key stored in your system credential store.",
+      "cacheCleared_one": "{{count}} cached search cleared. Local journal records, targets and provider backoff retained.",
+      "cacheCleared_other": "{{count}} cached searches cleared. Local journal records, targets and provider backoff retained."
     }
   },
   "categories": {

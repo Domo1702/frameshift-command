@@ -64,8 +64,6 @@
       "searchUsesAvailable": "Visitez les systèmes pour ajouter des preuves, ajuster les filtres ou inspecter les cibles sauvegardées.",
       "userSavedTargetPriorityNotes": "Objectif utilisateur-sauvé. Priorité et notes sont votre plan.",
       "selectRecordedSystem": "Sélectionnez un système enregistré pour vérifier ses preuves.",
-      "selectedNetworkSystem": "Système de réseau sélectionné ; ",
-      "matchingObservations": " Les observations correspondantes",
       "personalJournalFacts": "Les faits du journal personnel, les règles de référence et les scénarios hypothétiques restent séparés.",
       "powerManagementReward": "La gestion de la puissance et les revendications de récompense se déroulent dans Elite Dangerous . FrameShift ne promet pas, ne défaut pas ou ne laisse pas de puissance pour vous.",
       "localJournalObservations": "Les observations du journal local sont disponibles hors ligne et ne sont jamais téléchargées par ce module. Les records plus anciens montrent leur date d'observation originale. Un drapeau hebdomadaire limite montre la preuve territoriale comme une pierre sans renouveler les mérites personnelles.",
@@ -76,7 +74,9 @@
       "publicSupportRange": "Mécanismes de support public",
       "playerObservedRank": "Le classement observé par le joueur",
       "limitedRewardReference": "Récompense limitée",
-      "observationColumn": "Observé"
+      "observationColumn": "Observé",
+      "notPledged": "Non engagé",
+      "pledgeUnknown": "Engagement inconnu"
     },
     "action": {
       "retryLoad": "Retrait de la charge",
@@ -114,7 +114,18 @@
       "anyPower": "Tout pouvoir",
       "allRecordedStates": "Tous les États enregistrés",
       "noRecordedSystems": "Pas de systèmes enregistrés",
-      "ly": " · {{value}} LY"
+      "ly": " · {{value}} LY",
+      "freshnessAll": "Toute ancienneté",
+      "freshnessDay": "Dernières 24 heures",
+      "targetAll": "Toutes",
+      "targetAcquisition": "Acquisition",
+      "targetReinforcement": "Renforcement",
+      "targetUndermining": "Sabotage",
+      "targetDefence": "Défense",
+      "targetSaved": "Enregistrées",
+      "sortDistance": "Plus proches d’abord",
+      "sortUpdated": "Dernière observation",
+      "sortName": "Nom"
     },
     "message": {
       "observed": "Résumé : {{value}}",
@@ -124,7 +135,38 @@
       "systems": "{{length}} systèmes",
       "available": "{{length}} disponible",
       "records": "{{length}} enregistrements · {{length2}} cibles sauvegardées",
-      "recordsHaveUnknown": "{{unknownDistances}} les enregistrements ont des coordonnées inconnues et ne peuvent pas passer un filtre de rayon."
+      "recordsHaveUnknown": "{{unknownDistances}} les enregistrements ont des coordonnées inconnues et ne peuvent pas passer un filtre de rayon.",
+      "chooseReference": "Choisissez un système de référence aux coordonnées enregistrées : votre position actuelle ou un système de l’historique de votre journal.",
+      "selectedNetworkSystem_one": "Système du réseau sélectionné · {{count}} observation correspondante",
+      "selectedNetworkSystem_other": "Système du réseau sélectionné · {{count}} observations correspondantes",
+      "selectedNetworkSystem_many": "Système du réseau sélectionné · {{count}} observations correspondantes"
+    },
+    "tab": {
+      "myPower": "Ma puissance",
+      "intelligence": "Renseignements",
+      "systems": "Systèmes",
+      "targets": "Cibles",
+      "strategy": "Stratégie"
+    },
+    "label": {
+      "recordedPledge": "Engagement enregistré",
+      "affiliatedSuperpower": "Superpuissance affiliée",
+      "headquartersReference": "Quartier général (référence)",
+      "journalModel": "Modèle du journal",
+      "rank": "Rang",
+      "merits": "Mérites"
+    },
+    "reason": {
+      "reportedSystem": "Système enregistré",
+      "alliedHolding": "Candidat selon les règles · système allié observé",
+      "rivalHolding": "Candidat selon les règles · système rival observé",
+      "noSupport": "À examiner · aucun soutien dans la couverture observée",
+      "withinSupport": "Candidat selon les règles · à portée de soutien d’un système allié observé"
+    },
+    "provider": {
+      "personalJournal": "Observations du journal personnel",
+      "galaxyWide": "Renseignements à l’échelle galactique",
+      "galaxyUnavailable": "Cette vue utilise les observations locales du journal. Ouvrez Renseignements pour consulter les rapports communautaires facultatifs d’EliteHub Vault."
     }
   },
   "targetNotes": {
@@ -143,6 +185,11 @@
     },
     "message": {
       "saved": "{{length}} / 500 · sauvé {{value2}}"
+    },
+    "option": {
+      "normal": "Normale",
+      "high": "Haute",
+      "low": "Basse"
     }
   },
   "powerPortrait": {
@@ -308,6 +355,20 @@
       "fullIntelligence": "Intelligence complète",
       "openMining": "Mines ouvertes",
       "openCommodities": "Marchandises ouvertes"
+    },
+    "label": {
+      "controllingPower": "Puissance dominante",
+      "powersInRange": "Puissances à portée",
+      "state": "État",
+      "controllingFaction": "Faction dominante",
+      "coordinates": "Coordonnées",
+      "population": "Population",
+      "observedControlProgress": "Progression du contrôle observée",
+      "reinforcementObserved": "Renforcement (observé)",
+      "underminingObserved": "Sabotage (observé)"
+    },
+    "message": {
+      "controlProgress": "{{percent}} (fraction du journal)"
     }
   },
   "powerRewards": {
@@ -316,7 +377,6 @@
     },
     "text": {
       "rewardReference": "Récompense de référence ",
-      "signatureModuleLoyalty": "Module de signature · classement de fidélité ",
       "eligibilityUnknown": "Éligibilité inconnue",
       "eligiblePurchase": "Éligible à l’achat",
       "rankRequirementNot": "Le classement n'a pas encore été respecté",
@@ -329,6 +389,9 @@
     },
     "action": {
       "findOutfitting": "Trouver dans Outfitting"
+    },
+    "message": {
+      "signatureModuleRank": "Module emblématique · rang de loyauté {{rank}}"
     }
   },
   "powerHistory": {
@@ -345,8 +408,6 @@
       "meritChange": "Le mérite du changement",
       "evidence": "Les preuves",
       "unattributed": "Non attribué",
-      "contextLocation": " • Localisation du contexte :",
-      "total": " • Total : ",
       "journalConfirmed": "Le journal confirmé",
       "cachedJournal": "Le journal caché",
       "noMatchingPowerplay": "Aucune activité correspondant à Powerplay n'a été enregistrée.",
@@ -369,7 +430,13 @@
       "reportedAward": "Récompensé : {{value}}",
       "recordsPage_one": "{{count}} entrée · page {{page}}",
       "recordsPage_many": "{{count}} entrées · page {{page}}",
-      "recordsPage_other": "{{count}} entrées · page {{page}}"
+      "recordsPage_other": "{{count}} entrées · page {{page}}",
+      "activityContext": "Puissance : {{power}} · Lieu de contexte : {{location}} · Total : {{total}}"
     }
+  },
+  "freshness": {
+    "thisCycle": "Ce cycle",
+    "beforeCurrentCycle": "Avant le cycle actuel",
+    "unknownDate": "Date inconnue"
   }
 }

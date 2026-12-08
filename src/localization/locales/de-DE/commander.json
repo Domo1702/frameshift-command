@@ -77,6 +77,12 @@
       "importedLoadout": "Einfuhr Loadout",
       "buildRole": "Aufbau der Rolle",
       "buildNotes": "Bauen Sie Notizen"
+    },
+    "tab": {
+      "myFleet": "Meine Flotte",
+      "storedModules": "Eingelagerte Module",
+      "buildPlanner": "Build-Planer",
+      "savedBuilds": "Gespeicherte Builds"
     }
   },
   "shipModelCanvas": {

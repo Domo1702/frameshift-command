@@ -55,12 +55,14 @@ for (const { id, symbol, name } of shipTerminologyRows) {
     named(id, catalogName, 'fdev-shipyard', [symbol, ...(key ? [key, name] : [])]),
   );
 }
+const moduleSymbols = new Map<string, string>();
 const fittingModules = new Map(
   catalog.modules
     .filter((row) => row.edID && !row.preEngineered)
     .map((row) => [String(row.edID), row]),
 );
 for (const { id, symbol, name } of moduleTerminologyRows) {
+  moduleSymbols.set(id, symbol.toLowerCase());
   const fitting = fittingModules.get(id);
   categories.module.push(
     named(id, name, 'fdev-outfitting', [
@@ -194,19 +196,23 @@ for (const category of gameTermCategories) {
       else existing.set(key, index);
     }
   });
+  // EDDI names a module by its kind, shared by every size and class of it: each module takes its kind's names.
+  if ('symbols' in resource) {
+    const kinds: Record<string, { english: string; names: Record<string, string> }> =
+      resource.entries;
+    const symbols: Record<string, string> = resource.symbols;
+    categories[category] = categories[category].map((term) => {
+      const symbol = moduleSymbols.get(term.id);
+      const row = symbol === undefined ? undefined : kinds[symbols[symbol]];
+      return row ? { ...term, names: resourceNames(row, resource.family) } : term;
+    });
+    continue;
+  }
   for (const [id, row] of Object.entries(resource.entries)) {
     if (category === 'stationType' && id === 'Bernal') continue;
     const key = identity(category, id);
     if (ambiguous.has(key)) continue;
-    const names: Partial<Record<LocaleId, TermResourceName>> = {};
-    for (const [locale, text] of Object.entries(row.names)) {
-      if (!text) continue;
-      names[locale as LocaleId] = {
-        text,
-        status: text === row.english ? 'unverified' : 'community',
-        source: 'eddi:' + resource.family,
-      };
-    }
+    const names = resourceNames(row, resource.family);
     const index = existing.get(key);
     if (category === 'commodity' || category === 'material') {
       if (index !== undefined)
@@ -219,6 +225,19 @@ for (const category of gameTermCategories) {
       });
     }
   }
+}
+
+function resourceNames(row: { english: string; names: Record<string, string> }, family: string) {
+  const names: Partial<Record<LocaleId, TermResourceName>> = {};
+  for (const [locale, text] of Object.entries(row.names)) {
+    if (!text) continue;
+    names[locale as LocaleId] = {
+      text,
+      status: text === row.english ? 'unverified' : 'community',
+      source: 'eddi:' + family,
+    };
+  }
+  return names;
 }
 
 export function gameTerms(category: GameTermCategory): readonly GameTerm[] {

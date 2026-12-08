@@ -14,6 +14,7 @@ import {
   type IndexedBody,
 } from '../lib/explorer';
 import {
+  explorerTabLabels,
   explorerViews,
   loadExplorerWorkspace,
   newExplorerSession,
@@ -95,13 +96,15 @@ export function ExplorerOperations({
   const update = (patch: Partial<ExplorerSession>) => {
     useExplorerWorkspace.getState().update(scope, patch);
     void saveExplorerWorkspace(scope).catch((e) => {
-      if (scopeRef.current === scope) setError(`Could not save Explorer preferences: ${e}`);
+      if (scopeRef.current === scope) setError(l10n('explorerOperations.message.saveFailed', { error: String(e) }));
     });
   };
+  // Reads the current language when a load fails, without reloading when only that changes.
+  const loadFailed = useEffectEvent((e: unknown) =>
+    setError(l10n('explorerOperations.message.loadFailed', { error: String(e) })),
+  );
   useEffect(() => {
-    void loadExplorerWorkspace(scope).catch((e) =>
-      setError(`Could not load Explorer preferences: ${e}`),
-    );
+    void loadExplorerWorkspace(scope).catch(loadFailed);
   }, [scope]);
   // The saved position is restored when the view opens, not again each time it is saved.
   const savedScroll = useEffectEvent((v: ExplorerView) => session.scroll[v] ?? 0);
@@ -220,7 +223,7 @@ export function ExplorerOperations({
       >
         {explorerViews.map((v) => (
           <button key={v} aria-pressed={view === v} onClick={() => changeView(v)}>
-            {v}
+            {l10n(explorerTabLabels[v])}
           </button>
         ))}
       </nav>
@@ -375,11 +378,11 @@ export function ExplorerOperations({
             <ExobiologySettings commander={c} replay={demo} />
             <Note>{l10n('explorerOperations.text.discoveryAlertsUse')}</Note>
             {Object.entries({
-              biology: 'Confirmed biological signals',
-              analysis: 'Genetic analysis completed',
-              sampling: 'Genetic sample recorded',
-              codex: 'Recorded Codex entry',
-              value: 'High-value scanned body',
+              biology: l10n('explorerOperations.label.alertBiology'),
+              analysis: l10n('explorerOperations.label.alertAnalysis'),
+              sampling: l10n('explorerOperations.label.alertSampling'),
+              codex: l10n('explorerOperations.label.alertCodex'),
+              value: l10n('explorerOperations.label.alertValue'),
             }).map(([key, label]) => (
               <label key={key} className="ex-checkbox">
                 <input

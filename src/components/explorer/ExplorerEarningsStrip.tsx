@@ -22,24 +22,30 @@ export function ExplorerEarningsStrip({
       <div className="ex-earnings-values" aria-live="polite">
         {[
           {
-            label: 'Estimated Cartographics',
+            label: l10n('explorerEarningsStrip.text.estimatedCartographics'),
             kind: 'carto',
             Icon: Map,
             credits: values.cartographic,
             count: values.cartographicCount,
             unknown: values.cartographicUnknown,
-            unit: 'scanned / mapped bodies',
+            countLabel: l10n('explorerEarningsStrip.text.scannedBodies', {
+              count: values.cartographicCount,
+              displayCount: known(values.cartographicCount),
+            }),
           },
           {
-            label: 'Estimated Exobiology',
+            label: l10n('explorerEarningsStrip.text.estimatedExobiology'),
             kind: 'exo',
             Icon: Leaf,
             credits: values.organic,
             count: values.organicCount,
             unknown: values.organicUnknown,
-            unit: 'completed analyses',
+            countLabel: l10n('explorerEarningsStrip.text.completedAnalyses', {
+              count: values.organicCount,
+              displayCount: known(values.organicCount),
+            }),
           },
-        ].map(({ label, kind, Icon, credits, count, unknown, unit }) => (
+        ].map(({ label, kind, Icon, credits, count, unknown, countLabel }) => (
           <div
             className={`ex-earnings-value ex-earnings-${kind}`}
             key={kind}
@@ -66,7 +72,7 @@ export function ExplorerEarningsStrip({
                     title={l10n('explorerEarningsStrip.title.potentialAdditionalBonus', {
                       value:
                         unknown && count === unknown
-                          ? 'Unknown'
+                          ? l10n('common:status.unknown')
                           : known(values.organicPotentialBonus, ' Cr'),
                     })}
                   >
@@ -86,7 +92,7 @@ export function ExplorerEarningsStrip({
                 </strong>
               )}
               <small className="ex-earnings-count">
-                {known(count)} {unit}
+                {countLabel}
                 {unknown > 0
                   ? l10n('explorerEarningsStrip.text.unvalued', { unknown: known(unknown) })
                   : ''}

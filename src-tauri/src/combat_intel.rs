@@ -246,14 +246,19 @@ pub enum CombatChange {
     ResetProfile,
 }
 
-pub fn apply_change(c: &mut Commander, change: CombatChange, now: i64) -> Result<(), &'static str> {
+pub fn apply_change(
+    c: &mut Commander,
+    change: CombatChange,
+    now: i64,
+) -> Result<(), crate::localization::LocalizedMessage> {
+    use crate::localization::LocalizedMessage as Message;
     let intel = &mut c.operations.combat_intel;
     match change {
         CombatChange::Preferences { preferences } => intel.preferences = preferences.normalize(),
         CombatChange::SaveProfile { name, preferences } => {
-            let name = display_name(&name, 40).ok_or("Enter a profile name")?;
+            let name = display_name(&name, 40).ok_or(Message::CombatProfileName)?;
             if intel.saved_profiles.len() >= 16 && !intel.saved_profiles.contains_key(&name) {
-                return Err("Remove a saved profile before adding another");
+                return Err(Message::CombatProfileLimit);
             }
             let preferences = preferences.normalize();
             intel.saved_profiles.insert(name, preferences.clone());
@@ -264,13 +269,13 @@ pub fn apply_change(c: &mut Commander, change: CombatChange, now: i64) -> Result
                 .saved_profiles
                 .get(&name)
                 .cloned()
-                .ok_or("Combat profile not found")?;
+                .ok_or(Message::CombatProfileNotFound)?;
         }
         CombatChange::DeleteProfile { name } => {
             intel
                 .saved_profiles
                 .remove(&name)
-                .ok_or("Combat profile not found")?;
+                .ok_or(Message::CombatProfileNotFound)?;
         }
         CombatChange::ResetProfile => intel.preferences = CombatPreferences::default(),
         CombatChange::Reconcile {
@@ -280,15 +285,15 @@ pub fn apply_change(c: &mut Commander, change: CombatChange, now: i64) -> Result
             let mission = c
                 .missions
                 .get(&mission_id)
-                .ok_or("Combat mission not found")?;
+                .ok_or(Message::CombatMissionNotFound)?;
             let row = intel
                 .mission(&mission_id, mission, now)
-                .ok_or("Combat mission not found")?;
+                .ok_or(Message::CombatMissionNotFound)?;
             if !mission.is_active()
                 || row.expired
                 || reported_progress > row.objective.unwrap_or(10_000)
             {
-                return Err("Enter a valid in-game count for an active combat mission");
+                return Err(Message::CombatMissionCount);
             }
             intel.adjustments.push_front(CombatProgressAdjustment {
                 mission_id,

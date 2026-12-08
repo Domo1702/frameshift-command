@@ -105,7 +105,8 @@
       "terraformable": "Terrorming",
       "landable": " · Landbar",
       "estimatedBaseValue": "Estimierte Basiswert ",
-      "bonusesExcluded": "Bonus ausgeschlossen"
+      "bonusesExcluded": "Bonus ausgeschlossen",
+      "speciesUnknown": "Art unbekannt"
     },
     "action": {
       "openDetails": "Offene Details "
@@ -117,6 +118,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Entdeckungsnachrichten"
+    },
+    "message": {
+      "overlayError": "Spiel-Overlay: {{error}}",
+      "soundError": "Benachrichtigungston: {{error}}"
     }
   },
   "notificationDetails": {
@@ -128,6 +133,24 @@
     },
     "message": {
       "baseEstimate": "Grundschätzung: {{value}} Cr . Bonus ausgeschlossen."
+    },
+    "verification": {
+      "predicted": "Vorhergesagt",
+      "community": "Von der Community gemeldet",
+      "journal": "Im Journal bestätigt",
+      "unknown": "Unbestätigt",
+      "test": "Testbenachrichtigung",
+      "mixed": "Gemischte Belege · siehe Ressourcen"
+    },
+    "source": {
+      "liveJournal": "Live-Journal",
+      "journal": "Journal",
+      "factionConditions": "Fraktionszustände",
+      "navigationGuidance": "Navigationshinweise",
+      "settingsTest": "Test aus den Einstellungen",
+      "journalAndSpansh": "Live-Journal + Spansh-Community-Bericht",
+      "spanshReport": "Spansh-Community-Bericht",
+      "canonnSighting": "Canonn-Community-Sichtung"
     }
   },
   "discoveryEntry": {
@@ -161,6 +184,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Erklären Sie {{name}} Entdeckungen für diesen Besuch"
+    },
+    "action": {
+      "openPage": "{{page}} öffnen"
     }
   },
   "notificationSettingsPanel": {
@@ -252,6 +278,7 @@
     "fuelLow": "WENIG TREIBSTOFF",
     "limpetsLow": "WENIGE DROHNEN",
     "reportedHull": "RUMPFSCHADEN GEMELDET",
-    "bountyHigh": "HOHES KOPFGELD ERWORBEN"
+    "bountyHigh": "HOHES KOPFGELD ERWORBEN",
+    "departureIn": "Abflug in {{countdown}} · UTC {{time}}"
   }
 }

@@ -89,6 +89,12 @@
       "availableCargo": "Available cargo: {{capacity}} t · Ship pad: {{pad}}",
       "savedRoutes": "Saved routes ({{length}})",
       "crRecordedEstimate": "{{commodity}}: {{system}} → {{system3}} · {{value4}} Cr (recorded estimate)"
+    },
+    "tab": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "tradeRoutes": "Trade Routes",
+      "myCargo": "My Cargo"
     }
   },
   "carrierCountdown": {
@@ -173,6 +179,11 @@
     },
     "label": {
       "copyDestination": "Copy destination"
+    },
+    "tab": {
+      "overview": "Overview",
+      "services": "Services",
+      "jumpHistory": "Jump history"
     }
   },
   "carrierOverlay": {

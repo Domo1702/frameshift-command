@@ -33,7 +33,13 @@ import { CopyButton } from './MarketResults';
 import { formatNumber } from '../lib/utils';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
-const carrierTabs = ['Overview', 'Services', 'Jump history'];
+const carrierTabs = ['Overview', 'Services', 'Jump history'] as const;
+/** The tab buttons' names; the tabs themselves stay English, as Elite Intel opens them by id. */
+const carrierTabLabels = {
+  Overview: 'fleetCarrier.tab.overview',
+  Services: 'fleetCarrier.tab.services',
+  'Jump history': 'fleetCarrier.tab.jumpHistory',
+} as const;
 
 const serviceIcons: Record<string, typeof Ship> = {
   Repair: Wrench,
@@ -282,7 +288,7 @@ export function FleetCarrier({
       <nav aria-label={l10n('fleetCarrier.accessible.carrierViews')} className="carrier-tabs">
         {carrierTabs.map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-            {name}
+            {l10n(carrierTabLabels[name])}
           </button>
         ))}
       </nav>

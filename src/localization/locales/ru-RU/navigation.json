@@ -86,21 +86,36 @@
       "orderAcceptedDestinations": "Заказать принимаемые направления по прямой линии расстояния от вашей записанной системы.",
       "planningLimits": "Планирование границ",
       "reviewJumpRoutes": "Обзор маршрутов прыжков, топлива, разрешений, грузовой способности и сроков в игре. Этот планер оценивает остановку заказа.",
-      "mission": " Миссия",
       "coordinatesAvailable": "Доступные координаты",
       "coordinatesUnknown": "Неизвестные координаты",
       "edsmCoordinateLookups": "EDSM координатные поиски требуют его отдельного согласия на настройки.",
       "currentSystemCoordinates": "Современные координаты системы неизвестны.",
       "selectAtMost": "Выберите в более чем 20 системах назначения.",
-      "lyPreviousStop": " LY от предыдущей остановки ·",
-      "missions": " Миссии"
+      "missionCount_one": "{{displayCount}} миссия",
+      "missionCount_few": "{{displayCount}} миссии",
+      "missionCount_many": "{{displayCount}} миссий",
+      "missionCount_other": "{{displayCount}} миссии",
+      "previousStop": "{{distance}} от предыдущей остановки"
     },
     "action": {
       "resolving": "Решение…",
       "resolveMissingCoordinates": "Решать пропавшие координаты через EDSM"
     },
     "message": {
-      "resolvedStops": "{{length}} разрешенные остановки · {{value2}} LY прямая линия в общей сложности. {{value3}} {{length4}} {{value5}} выбранные направления остаются нерешенными."
+      "routeTotal_one": "{{displayCount}} определённая остановка · всего {{distance}} по прямой.",
+      "routeTotal_few": "{{displayCount}} определённые остановки · всего {{distance}} по прямой.",
+      "routeTotal_many": "{{displayCount}} определённых остановок · всего {{distance}} по прямой.",
+      "routeTotal_other": "{{displayCount}} определённой остановки · всего {{distance}} по прямой.",
+      "unresolved_one": "{{displayCount}} выбранный пункт назначения не определён.",
+      "unresolved_few": "{{displayCount}} выбранных пункта назначения не определены.",
+      "unresolved_many": "{{displayCount}} выбранных пунктов назначения не определены.",
+      "unresolved_other": "{{displayCount}} выбранного пункта назначения не определены.",
+      "coordinatesUnavailable": "Координаты недоступны: {{system}}"
+    },
+    "source": {
+      "journal": "Координаты из журнала",
+      "navRoute": "Записанные координаты NavRoute",
+      "current": "Текущие координаты из журнала"
     }
   },
   "navigationWorkspace": {
@@ -126,7 +141,6 @@
       "routeName": "Название маршрута",
       "fleetCarrierJumps": "Флота перевозчика скакает",
       "shipWaypoints": "Корабль waypoints",
-      "currentRouteStays": "Ваш текущий маршрут остается неизменным до тех пор, пока вы не решите следить за этим.",
       "fileDetails": "Файлы Подробности",
       "destinationReached": "Достоинство достигнуто",
       "nextSystem": "Следующая система",
@@ -153,10 +167,29 @@
       "dismiss": "Дисмисс"
     },
     "message": {
-      "stops": "{{value}} остановки · {{r}}",
       "showTrackingRoute": "Показать маршрут отслеживания: {{name}}",
       "stopsReached": "{{reached}} / {{total}} остановки достигнуты",
-      "remaining": "{{value}} осталось"
+      "remaining": "{{value}} осталось",
+      "systemCopied": "Система скопирована",
+      "clipboardUnavailable": "Буфер обмена недоступен. Выделите название системы, чтобы скопировать его вручную.",
+      "routeSavedTracking": "Маршрут сохранён и отслеживается",
+      "routeSaved": "Маршрут сохранён",
+      "csvKindUnknown": "В этом CSV не указан тип маршрута. Скачайте вместо него JSON-файл Spansh.",
+      "stopCount_one": "{{displayCount}} остановка",
+      "stopCount_few": "{{displayCount}} остановки",
+      "stopCount_many": "{{displayCount}} остановок",
+      "stopCount_other": "{{displayCount}} остановки",
+      "routeSummary_one": "{{displayCount}} остановка · {{status}}",
+      "routeSummary_few": "{{displayCount}} остановки · {{status}}",
+      "routeSummary_many": "{{displayCount}} остановок · {{status}}",
+      "routeSummary_other": "{{displayCount}} остановки · {{status}}",
+      "importSummary": "{{kind}} · {{format}}. Текущий маршрут не изменится, пока вы не начнёте отслеживать этот."
+    },
+    "status": {
+      "tracking": "Отслеживается",
+      "completed": "Завершён",
+      "paused": "Приостановлен",
+      "saved": "Сохранён"
     }
   },
   "routeRows": {
@@ -184,7 +217,10 @@
       "showMore": "Показать 50 больше"
     },
     "message": {
-      "systems": "{{length}} системы"
+      "systemCount_one": "{{displayCount}} система",
+      "systemCount_few": "{{displayCount}} системы",
+      "systemCount_many": "{{displayCount}} систем",
+      "systemCount_other": "{{displayCount}} системы"
     }
   },
   "routeActions": {
@@ -231,5 +267,27 @@
     "galaxyIntelligence": "Галактическая интеллект",
     "operations": "Операции",
     "utilities": "Использование"
+  },
+  "routePlan": {
+    "error": {
+      "objectExpected": "Ожидался объект маршрута",
+      "invalidHeader": "Недопустимое название, источник, тип или уровень детализации маршрута",
+      "systemCount": "Укажите от {{min}} до {{max}} систем, начиная с начальной",
+      "carrierJumps": "Маршрут флотоносца должен содержать каждый запланированный прыжок",
+      "jumpRange": "Недопустимая дальность прыжка",
+      "invalidSystem": "Недопустимая система в строке {{row}}",
+      "invalidCoordinates": "Недопустимые координаты в строке {{row}}",
+      "invalidLeg": "Недопустимое расстояние, топливо или число прыжков в строке {{row}}",
+      "invalidFlags": "Флаги нейтронной звезды, дозаправки, ледяного кольца и нетронутых запасов должны иметь значение «да» или «нет»",
+      "fuelBasis": "Для оценки топлива нужны датированный источник и основа расчёта",
+      "tooLarge": "Импортируемый файл больше {{size}}",
+      "notFrameShift": "Выберите JSON-файл навигации FrameShift",
+      "unsupportedVersion": "Неподдерживаемый формат или версия навигации"
+    }
+  },
+  "schedule": {
+    "unknownDeparture": "Запланировано · время отправления неизвестно",
+    "departureIn": "Отправление через {{countdown}} · UTC {{time}}",
+    "departurePassed": "Ожидает подтверждения · запланированное время отправления прошло"
   }
 }

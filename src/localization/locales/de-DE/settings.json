@@ -307,8 +307,12 @@
       "allowCanonnRead": "Erlauben Sie Canonn Lesen-only System-Searchups",
       "offByDefault": "Off by default. Senden Sie den aktuellen Systemname oder Adresse an Canonn . Kein Commander Name, Zeitschrift-Upload oder Bestätigungen. Sehenswürdigkeiten sind Gemeinschaftsberichte; physische Eigenschaften kommen von Spansh über Canonn . Sechsstündige Cache, begrenzte Anfragen und offline Fallback.",
       "loadingCanonnReports": "Laden Sie Canonn Berichte…",
-      "canonnBodies": "Canonn {{value}} · {{length}} Körper · {{value3}}",
-      "noCommunityReports": "Keine gemeinschaftlichen Berichte geladen."
+      "noCommunityReports": "Keine gemeinschaftlichen Berichte geladen.",
+      "canonnCached_one": "Canonn-Berichte aus dem Cache · {{count}} Himmelskörper · {{warning}}",
+      "canonnCached_other": "Canonn-Berichte aus dem Cache · {{count}} Himmelskörper · {{warning}}",
+      "canonnLoaded_one": "Canonn-Berichte geladen · {{count}} Himmelskörper · {{warning}}",
+      "canonnLoaded_other": "Canonn-Berichte geladen · {{count}} Himmelskörper · {{warning}}",
+      "communityWarning": "Sichtungen der Community, keine eigenen Entdeckungen."
     },
     "accessible": {
       "minimumExobiologyNotification": "Minimale exobiologische Notifizierungswert"
@@ -316,6 +320,20 @@
     "action": {
       "refreshCommunityData": "Erneuerung der Community-Daten",
       "clearExobiologyCommunity": "Klares Exobiologie Community Cache"
+    },
+    "label": {
+      "enabled": "Exobiologie-Auswertung aktivieren",
+      "community": "Community-Berichte einbeziehen",
+      "predictions": "Vorhersagen aus Umgebungsdaten",
+      "autoRefresh": "Community-Daten bei Ankunft automatisch aktualisieren"
+    },
+    "message": {
+      "cacheCleared": "Canonn-Cache geleert. Lokale Journal-Beobachtungen bleiben erhalten.",
+      "replay": "Community-Abfragen sind während der Wiedergabe deaktiviert.",
+      "desktopOnly": "Community-Abfragen erfordern die Desktop-Preview.",
+      "providerOff": "Canonn-Abfragen sind ausgeschaltet. Aktivieren Sie den Anbieter in den Exobiologie-Einstellungen.",
+      "commanderOff": "Community-Abfragen sind für diesen Commander deaktiviert.",
+      "offline": "Offline: nur Berichte aus dem Cache."
     }
   },
   "powerplaySettings": {
@@ -336,7 +354,8 @@
       "vulnerabilityHistoricalChange": "Vulnerability und historische Änderungsfeeds sind in der verifizierten Schema nicht verfügbar. SSE wird abgelaufen; keine Hintergrundübertragungen oder automatische Galaxy Map-Eintrags werden implementiert."
     },
     "option": {
-      "allPowers": "Alle Macht"
+      "allPowers": "Alle Macht",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "Schlüssel sicher gespeichert",
@@ -346,6 +365,17 @@
       "storeElitehubKey": "Store EliteHub-Schlüssel sicher",
       "removeElitehubKey": "Entfernen EliteHub Schlüssel",
       "clearPowerplayCommunity": "Klar Powerplay Community Cache"
+    },
+    "label": {
+      "enableIntelligence": "Powerplay-Aufklärung aktivieren",
+      "enableCommunity": "EliteHub-Community-Daten aktivieren",
+      "automaticRefresh": "Powerplay automatisch aktualisieren"
+    },
+    "message": {
+      "keyRemoved": "EliteHub-Schlüssel entfernt; anonymer Zugriff bleibt möglich.",
+      "keyStored": "EliteHub-Schlüssel im Anmeldeinformationsspeicher Ihres Systems gespeichert.",
+      "cacheCleared_one": "{{count}} zwischengespeicherte Suche gelöscht. Lokale Journal-Einträge, Ziele und Anbieter-Wartezeiten bleiben erhalten.",
+      "cacheCleared_other": "{{count}} zwischengespeicherte Suchen gelöscht. Lokale Journal-Einträge, Ziele und Anbieter-Wartezeiten bleiben erhalten."
     }
   },
   "categories": {

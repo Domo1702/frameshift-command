@@ -49,7 +49,14 @@ import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { useStudioNavigation } from '../lib/studio-navigation';
 
-const tabs = ['Overview', 'Engineering Planner', 'Unlock Tree', 'Pinned Blueprints'];
+const tabs = ['Overview', 'Engineering Planner', 'Unlock Tree', 'Pinned Blueprints'] as const;
+/** The tab buttons' names; the tabs themselves stay English, as Elite Intel opens them by id. */
+const tabLabels = {
+  Overview: 'engineeringWorkbench.tab.overview',
+  'Engineering Planner': 'engineeringWorkbench.tab.engineeringPlanner',
+  'Unlock Tree': 'engineeringWorkbench.tab.unlockTree',
+  'Pinned Blueprints': 'engineeringWorkbench.tab.pinnedBlueprints',
+} as const;
 function Status({ c, name }: { c?: Commander; name: string }) {
   const { t: l10n } = useTranslation('engineering');
   const status = accessStatus(c, name);
@@ -190,7 +197,7 @@ export function EngineeringWorkbench({
       >
         {tabs.map((value) => (
           <button key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>
-            {value}
+            {l10n(tabLabels[value])}
           </button>
         ))}
       </nav>

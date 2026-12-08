@@ -77,6 +77,12 @@
       "importedLoadout": "Импортируемый лоудо",
       "buildRole": "Строить роль",
       "buildNotes": "Создайте ноты"
+    },
+    "tab": {
+      "myFleet": "Мой флот",
+      "storedModules": "Модули на хранении",
+      "buildPlanner": "Планировщик сборок",
+      "savedBuilds": "Сохранённые сборки"
     }
   },
   "shipModelCanvas": {

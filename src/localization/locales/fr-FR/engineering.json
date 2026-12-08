@@ -144,6 +144,12 @@
     "title": {
       "engineerUnlockTree": "Ingénieur Unlock Tree",
       "selectedEngineer": "Ingénieur sélectionné"
+    },
+    "tab": {
+      "overview": "Vue d'ensemble",
+      "engineeringPlanner": "Planificateur d'ingénierie",
+      "unlockTree": "Arbre de déblocage",
+      "pinnedBlueprints": "Plans épinglés"
     }
   },
   "unlockGraph": {
@@ -577,6 +583,11 @@
       "materialsCapacitiesApply": "{{length}} matériaux · capacités applicables par matériel",
       "edcdFdevidsCatalogue": "EDCD / FDevIDs · catalogue {{value}} · les capacités G1–G5 sont par matériau. Les comptes propriétaires comprennent les matériaux enregistrés en dehors du catalogue. Les plans comprennent les bâtiments sauvés et les objectifs actifs supplémentaires; les bâtiments liés comptent une fois. Les limites spécifiques des matériaux restent inconnues jusqu'à ce qu'ils soient vérifiés.",
       "categoryTitle": "{{category}} matériaux"
+    },
+    "tab": {
+      "raw": "Bruts",
+      "manufactured": "Manufacturés",
+      "encoded": "Encodés"
     }
   },
   "materialRequirements": {

@@ -307,8 +307,14 @@
       "allowCanonnRead": "Permitir las búsquedas del sistema Canonn",
       "offByDefault": "Descargar por defecto. Envíe el nombre o dirección del sistema actual a Canonn . No nombre de comandante, cargamento de periódico o credenciales. Las vistas son informes de la comunidad; las propiedades físicas vienen de Spansh a través de Canonn . Cache de seis horas, solicitudes limitadas y retrocesos offline.",
       "loadingCanonnReports": "Carga Canonn informes…",
-      "canonnBodies": "Canonn {{value}} · {{length}} cuerpos · {{value3}}",
-      "noCommunityReports": "No hay informes comunitarios cargados."
+      "noCommunityReports": "No hay informes comunitarios cargados.",
+      "canonnCached_one": "Informes de Canonn en caché · {{count}} cuerpo · {{warning}}",
+      "canonnCached_many": "Informes de Canonn en caché · {{count}} cuerpos · {{warning}}",
+      "canonnCached_other": "Informes de Canonn en caché · {{count}} cuerpos · {{warning}}",
+      "canonnLoaded_one": "Informes de Canonn cargados · {{count}} cuerpo · {{warning}}",
+      "canonnLoaded_many": "Informes de Canonn cargados · {{count}} cuerpos · {{warning}}",
+      "canonnLoaded_other": "Informes de Canonn cargados · {{count}} cuerpos · {{warning}}",
+      "communityWarning": "Avistamientos de la comunidad, no descubrimientos propios."
     },
     "accessible": {
       "minimumExobiologyNotification": "Valor mínimo de notificación exobiológica"
@@ -316,6 +322,20 @@
     "action": {
       "refreshCommunityData": "Renovación de los datos comunitarios",
       "clearExobiologyCommunity": "Cache de la comunidad exobiológica"
+    },
+    "label": {
+      "enabled": "Activar la inteligencia de exobiología",
+      "community": "Incluir informes de la comunidad",
+      "predictions": "Predicciones ambientales",
+      "autoRefresh": "Actualizar automáticamente los datos de la comunidad al llegar"
+    },
+    "message": {
+      "cacheCleared": "Caché de Canonn vaciada. Se conservan las observaciones locales del diario.",
+      "replay": "Consultas a la comunidad desactivadas durante la reproducción.",
+      "desktopOnly": "Las consultas a la comunidad requieren la Preview de escritorio.",
+      "providerOff": "Las consultas a Canonn están desactivadas. Active el proveedor en los ajustes de exobiología.",
+      "commanderOff": "Consultas a la comunidad desactivadas para este comandante.",
+      "offline": "Sin conexión: solo informes en caché."
     }
   },
   "powerplaySettings": {
@@ -336,7 +356,8 @@
       "vulnerabilityHistoricalChange": "Los feeds de vulnerabilidad y cambios históricos no están disponibles en el esquema verificado. SSE es desferido; no se implementan las cargas de fondo ni la entrada automática de Galaxy Map."
     },
     "option": {
-      "allPowers": "Todos los poderes"
+      "allPowers": "Todos los poderes",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "Claves de almacenamiento seguro",
@@ -346,6 +367,18 @@
       "storeElitehubKey": "El almacenamiento de la clave EliteHub con seguridad",
       "removeElitehubKey": "Descargar la clave de EliteHub",
       "clearPowerplayCommunity": "Clear Powerplay cache de la comunidad"
+    },
+    "label": {
+      "enableIntelligence": "Activar inteligencia de Powerplay",
+      "enableCommunity": "Activar datos de la comunidad de EliteHub",
+      "automaticRefresh": "Actualización automática de Powerplay"
+    },
+    "message": {
+      "keyRemoved": "Clave de EliteHub eliminada; el acceso anónimo sigue disponible.",
+      "keyStored": "Clave de EliteHub guardada en el almacén de credenciales del sistema.",
+      "cacheCleared_one": "{{count}} búsqueda en caché eliminada. Se conservan los registros locales del diario, los objetivos y las esperas de los proveedores.",
+      "cacheCleared_other": "{{count}} búsquedas en caché eliminadas. Se conservan los registros locales del diario, los objetivos y las esperas de los proveedores.",
+      "cacheCleared_many": "{{count}} búsquedas en caché eliminadas. Se conservan los registros locales del diario, los objetivos y las esperas de los proveedores."
     }
   },
   "categories": {

@@ -78,12 +78,9 @@ fn library_paths(vdf: &str) -> Vec<PathBuf> {
         })
         .collect()
 }
-pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
+pub fn journal_files(dir: &Path) -> crate::error::CommandResult<Vec<PathBuf>> {
     if !dir.is_dir() {
-        return Err(
-            "Journal directory does not exist. Choose your Elite Dangerous Saved Games folder."
-                .into(),
-        );
+        return Err(crate::localization::LocalizedMessage::JournalDirectoryMissing.into());
     }
     let mut files = Vec::new();
     for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {

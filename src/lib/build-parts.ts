@@ -1,5 +1,5 @@
 import type { SourceRow } from './source-row';
-import { catalog, componentName, moduleById, shipCatalogKey, shipJournalSymbol } from './catalog';
+import { catalog, moduleById, shipCatalogKey, shipJournalSymbol } from './catalog';
 import { importBuild, type Build } from './builder';
 import { recordedDraft, storedBase } from './ships-studio';
 import type { Commander } from './types';
@@ -192,7 +192,9 @@ export function buildParts(
       const [found] = stored.splice(storedAt, 1);
       inStorage.push({
         symbol: module.symbol,
-        name: componentName(found.record) || module.name,
+        // WHY: the English name; the record's own name is in whatever language its journal was written in, and the
+        // voice answer names parts in the language Elite Intel asks for.
+        name: module.name,
         ...(typeof found.record.StarSystem === 'string' ? { system: found.record.StarSystem } : {}),
       });
       continue;

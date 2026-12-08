@@ -134,7 +134,7 @@ Registration also declares the High Grade Emissions search, with every material 
 }
 ```
 
-`material` is one of the declared materials, matched without regard to letter case. `radius` is optional, in light years. The HGE Finder offers only 100, 250, 500, 1000 and 5000 LY, so FrameShift searches the smallest that covers `radius` (200 → 250), or 5000 when none does. Without `radius`, the page keeps its own setting.
+`material` is one of the declared materials, matched without regard to letter case. The declared materials stay English in every language, because they are the values Elite Intel's assistant picks from. `language` is optional: the game client's language ([Languages](#languages)), which `materialName` in the answer is in. `radius` is optional, in light years. The HGE Finder offers only 100, 250, 500, 1000 and 5000 LY, so FrameShift searches the smallest that covers `radius` (200 → 250), or 5000 when none does. Without `radius`, the page keeps its own setting.
 
 FrameShift opens the HGE Finder and fills in the form as the user would: the material, its first suggested state, the radius, and the reference system cleared so it follows the journal. Then it runs the page's own search, so the page shows **Searching…** and then the results, exactly as if they were entered by hand. It answers with the rows the page shows, in the page's order and its current sort, at most 50:
 
@@ -147,6 +147,7 @@ FrameShift opens the HGE Finder and fills in the form as the user would: the mat
   "ok": true,
   "data": {
     "material": "Pharmaceutical Isolators",
+    "materialName": "Pharmazeutische Isolatoren",
     "reference": "Sol",
     "radius": 250,
     "systems": [
@@ -157,14 +158,14 @@ FrameShift opens the HGE Finder and fills in the form as the user would: the mat
 }
 ```
 
-`radius` is the radius actually searched. Elite Intel cuts the list back to the range the user named, numbers it in this order on its HUD overlay, and plots a route to a system when the user names its number.
+`material` is the declared (English) name. `materialName` names it in the `language` asked, English without one ([Languages](#languages)). `radius` is the radius actually searched. Elite Intel cuts the list back to the range the user named, numbers it in this order on its HUD overlay, and plots a route to a system when the user names its number.
 
 The search's own errors:
 
 | code | when |
 | --- | --- |
 | `unsupported_material` | not a declared material |
-| `invalid_arguments` | anything but `material` and a positive `radius` |
+| `invalid_arguments` | anything but `material`, a positive `radius` and a `language` from [Languages](#languages) |
 | `busy` | another HGE search is still running |
 | `searches_disabled` | Spansh searches are off in Settings |
 | `location_unknown` | the current system is not known yet |
@@ -189,13 +190,13 @@ Both read the commander the game is running (the snapshot's active commander) an
 
 `fid` is the game account, the commander key without FrameShift's `:Live` or `:Legacy` suffix. Elite Intel refuses a list for another account. `shipId` is the journal ShipID of the ship the build was made from (`recordedSource.ShipID`), left out for a build that began as an empty hull.
 
-`frameshift_build_parts` takes `buildId` and an optional `shipId`, the ship to compare with. It answers:
+`frameshift_build_parts` takes `buildId`, an optional `shipId`, the ship to compare with, and an optional `language`, the game client's ([Languages](#languages)), which part names are in. It answers:
 
 ```json
 { "fid": "F1234567", "parts": {
     "build": { "id": "<build id>", "name": "Core mining", "hull": "anaconda" },
     "hullOwned": true,
-    "toBuy": [ { "slot": "core:2", "symbol": "Int_Hyperdrive_Size6_Class5", "name": "Frame shift drive",
+    "toBuy": [ { "slot": "core:2", "symbol": "Int_Hyperdrive_Size6_Class5", "name": "Frame Shift Drive",
                  "size": 6, "rating": "A", "cost": 16179531, "kind": "standard" } ],
     "inStorage": [ { "symbol": "Int_Refinery_Size4_Class5", "name": "Refinery", "system": "Borann" } ],
     "engineeringOnly": 3 } }
@@ -205,6 +206,7 @@ Both read the commander the game is running (the snapshot's active commander) an
 - A stored or fitted module counts once. A hot stored module is no substitute.
 - `engineeringOnly` counts fitted modules that have the right base but not the blueprint or grade the build asks for.
 - With no `shipId`, nothing counts as fitted.
+- Each part's `name` is in `language`, English without one ([Languages](#languages)). It names the module's kind, as the game does; `size` and `rating` say the rest.
 
 Errors: `invalid_arguments`, `simulated` (replay data), `not_ready` (no snapshot yet), `no_commander`, `unknown_build`, `build_needs_review` (the build fails the schema check), `unknown_ship`, `hull_mismatch`, `loadout_unknown` (no recorded loadout for that ship) and `lookup_failed`. On `hull_mismatch` or `unknown_ship`, Elite Intel asks again without a ship.
 
@@ -334,6 +336,19 @@ Errors: `invalid_arguments`, `not_ready` (the browser preview, or settings still
 
 The tool is wired in `src/lib/hud-voice.ts`.
 
+## Languages
+
+A tool that answers names of game things takes an optional `language`: the game client's language, which Elite Intel reads from the journal header. It is one of `en`, `fr`, `de`, `es`, `ru` and `pt-BR`, the languages the game ships in. Another value is `invalid_arguments`. Without it, FrameShift answers in English. Today `frameshift_find_hge` and `frameshift_build_parts` take it.
+
+A module or material is named, in this order:
+
+1. the name the game itself wrote in journals of that language (`ModuleBuy`, `ModuleSell`, `ModuleStore`, `ModuleRetrieve`, `ModuleSwap`, `FetchRemoteModule`, `StoredModules`, `MassModuleStore`, `MaterialCollected`, `MaterialDiscarded`), the newest one; a name the game left as its own `$...;` token is not a name
+2. EDDI's translation (`src/localization/terminology/eddi.json`; modules by their kind, through EDDI's `ModuleDefinitions.cs`)
+3. the game's English name (FDevIDs)
+4. FrameShift's catalog name
+
+The journal names are `learned` in `src-tauri/src/journal_terminology.rs`, read through the `journal_learned_names` command; the order is `voiceGameNames` in `src/lib/voice-game-names.ts`. FrameShift's own words, the page labels, are in FrameShift's display language instead ([Advertised pages](#advertised-pages)). Names the commander chose (builds, routes) and proper nouns (systems, stations, engineers) are never translated.
+
 ## Advertised pages
 
 | ID | Page |
@@ -369,7 +384,7 @@ Tabs Elite Intel can open:
 | `fleet-carrier` | `overview`, `services`, `jump-history` |
 | `settings` | `tactical-hud` |
 
-Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
+Use registration as the authoritative list. A page's label is its name in FrameShift's display language, as the sidebar shows it (`labelKey` in `eliteIntelPages`), or English where it has no translation; Route Planner keeps its heading's name. A tab's label is the name its button shows, the same way (`labelKey` on the tab); the test `names every advertised page and tab by a key the English catalogue has` holds every page and tab to one. When the display language changes, FrameShift registers again on the same connection with the new labels, and Elite Intel takes that as a quiet replacement. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
 
 ### Making a page's tabs openable
 

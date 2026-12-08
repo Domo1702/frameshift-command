@@ -28,7 +28,7 @@ pub struct MarketSearch {
 fn default_age() -> u32 {
     24
 }
-pub fn validate(q: &MarketSearch) -> Result<()> {
+pub fn validate(q: &MarketSearch) -> crate::error::CommandResult<()> {
     if q.system.trim().is_empty()
         || q.system.len() > 200
         || ![25, 50, 100, 250, 500].contains(&q.radius)
@@ -40,7 +40,7 @@ pub fn validate(q: &MarketSearch) -> Result<()> {
         return Err("Invalid market filters".into());
     }
     if commodity(&q.commodity).is_none() {
-        return Err("Choose a commodity from the catalog".into());
+        return Err(crate::localization::LocalizedMessage::MarketsChooseCommodity.into());
     }
     Ok(())
 }

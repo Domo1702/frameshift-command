@@ -1,4 +1,4 @@
-use crate::db::Result;
+use crate::{error::CommandResult as Result, localization::LocalizedMessage as Message};
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -85,7 +85,7 @@ fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String
         .find(|m| m.id == q.module_id)
         .ok_or("Unknown catalog module")?;
     if module.pre_engineered.is_some() {
-        return Err("Pre-engineered rewards are not verified station outfitting stock".into());
+        return Err(Message::SearchPreEngineered.into());
     }
     let id = module
         .ed_id
@@ -124,7 +124,7 @@ fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String
             ));
         }
     }
-    Err("No verified outfitting identity for this module".into())
+    Err(Message::SearchNoOutfittingIdentity.into())
 }
 pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
     if matches!(
@@ -132,7 +132,7 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
         "hge" | "hotspots" | "markets" | "rings" | "raw" | "planetary"
     ) {
         if ![100, 250, 500, 1000, 5000].contains(&q.radius) {
-            return Err("Choose a radius of 100, 250, 500, 1,000 or 5,000 LY".into());
+            return Err(Message::SearchRadius.into());
         }
     } else {
         radius(Some(q.radius))?;
@@ -246,9 +246,7 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
             let resource = mining_resource(&q.mineral)?;
             if q.kind == "hotspots" {
                 if !resource.hotspot {
-                    return Err(
-                        "No indexed ring hotspot for this commodity; use ring candidates".into(),
-                    );
+                    return Err(Message::SearchNoRingHotspot.into());
                 }
                 filters["ring_signals"] =
                     json!([{"name":q.mineral,"count":[1,100],"comparison":"<=>"}]);
@@ -272,9 +270,9 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
                 .raw
                 .iter()
                 .find(|r| r.name == q.mineral)
-                .ok_or("Choose a catalog raw material")?;
+                .ok_or(Message::SearchChooseRawMaterial)?;
             if !resource.indexed {
-                return Err("This material has no indexed planetary composition search".into());
+                return Err(Message::SearchNoPlanetaryComposition.into());
             }
             filters["is_landable"] = json!({"value":true});
             filters["materials"] =
@@ -356,7 +354,7 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     }
     if !q.security.is_empty() && q.security != "Any" {
         if !system {
-            return Err("Security search is supported in Systems mode only".into());
+            return Err(Message::SearchSecuritySystemsOnly.into());
         }
         filters["security"] = json!({"value":[q.security]});
     }
@@ -375,13 +373,13 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     }
     if let Some(value) = q.permit {
         if !system {
-            return Err("Permit search is supported in Systems mode only".into());
+            return Err(Message::SearchPermitSystemsOnly.into());
         }
         filters["needs_permit"] = json!({"value":value});
     }
     if !q.state.is_empty() && q.state != "All" {
         if !system {
-            return Err("Faction-state search is supported in Systems mode only".into());
+            return Err(Message::SearchFactionStateSystemsOnly.into());
         }
         filters["minor_faction_presences"] = json!([{"state":{"value":[q.state]}}]);
     }
@@ -410,7 +408,7 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
             .collect();
         if !subtypes.is_empty() {
             if system {
-                return Err("Trader subtype search requires Stations & Services mode".into());
+                return Err(Message::SearchTraderSubtypeStations.into());
             }
             filters["material_trader"] = json!({"value":subtypes});
         }
@@ -448,7 +446,7 @@ fn hge_conditions(q: &NearbySearch) -> Result<(Vec<String>, Vec<String>)> {
     let allegiances = rule.allegiances.clone();
     if !q.state.is_empty() && q.state != "All" {
         if !states.contains(&q.state) {
-            return Err("State does not match this HGE rule".into());
+            return Err(Message::SearchHgeState.into());
         }
         states = vec![q.state.clone()];
     }
@@ -674,17 +672,14 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
     let mut response = crate::spansh_gate::send(|| client.post(&url).json(&payload))
         .await
         .map_err(|e| match e {
-            crate::spansh_gate::GateError::Network(_) => {
-                "Spansh could not be reached; local journal records remain available".to_string()
-            }
-            paused => paused.to_string(),
+            crate::spansh_gate::GateError::Network(_) => Message::SpanshUnreachable,
+            crate::spansh_gate::GateError::Paused(delay) => Message::SpanshPaused {
+                seconds: delay.as_secs().max(1),
+            },
         })?
         .error_for_status()
-        .map_err(|e| {
-            format!(
-                "Spansh unavailable: {}",
-                e.status().map(|s| s.to_string()).unwrap_or_default()
-            )
+        .map_err(|e| Message::SpanshUnavailable {
+            status: e.status().map_or(0, |s| s.as_u16()),
         })?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
@@ -739,13 +734,13 @@ pub fn validate(kind: &str, data: &Value) -> Result<()> {
 pub fn radius(value: Option<u32>) -> Result<u32> {
     let radius = value.unwrap_or(50);
     if !(1..=100).contains(&radius) {
-        return Err("Choose a radius from 1 to 100 LY".into());
+        return Err(Message::EdsmRadius.into());
     }
     Ok(radius)
 }
 pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<ProviderResult> {
     if system.trim().is_empty() || system.len() > 200 {
-        return Err("Enter a valid system name".into());
+        return Err(Message::EdsmSystemName.into());
     }
     let url = endpoint(kind)?;
     let client = crate::http::client("galaxy lookup", std::time::Duration::from_secs(20))
@@ -771,15 +766,10 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
         .query(&params)
         .send()
         .await
-        .map_err(|_| {
-            "EDSM could not be reached. Local journal data remains available.".to_string()
-        })?
+        .map_err(|_| Message::EdsmUnreachable)?
         .error_for_status()
-        .map_err(|e| {
-            format!(
-                "EDSM unavailable: {}",
-                e.status().map(|s| s.to_string()).unwrap_or_default()
-            )
+        .map_err(|e| Message::EdsmUnavailable {
+            status: e.status().map_or(0, |s| s.as_u16()),
         })?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await

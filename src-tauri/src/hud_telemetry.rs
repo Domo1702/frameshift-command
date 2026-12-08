@@ -1070,7 +1070,11 @@ impl Production {
     }
 
     #[cfg(feature = "desktop")]
-    pub fn adaptive_override(&mut self, mode: Option<HudMode>, now: i64) -> Result<()> {
+    pub fn adaptive_override(
+        &mut self,
+        mode: Option<HudMode>,
+        now: i64,
+    ) -> crate::error::CommandResult<()> {
         self.adaptive_tick =
             u64::try_from(self.adaptive_origin.elapsed().as_millis()).unwrap_or(u64::MAX);
         self.adaptive.temporary(mode, self.adaptive_tick)?;

@@ -89,6 +89,12 @@
       "availableCargo": "Verfügbare Fracht: {{capacity}} t · Schiffspad: {{pad}}",
       "savedRoutes": "Routen ( {{length}} )",
       "crRecordedEstimate": "{{commodity}} : {{system}} → {{system3}} · {{value4}} Cr (aufzeichnete Schätzung)"
+    },
+    "tab": {
+      "buy": "Kaufen",
+      "sell": "Verkaufen",
+      "tradeRoutes": "Handelsrouten",
+      "myCargo": "Meine Fracht"
     }
   },
   "carrierCountdown": {
@@ -173,6 +179,11 @@
     },
     "label": {
       "copyDestination": "Kopie des Ziels"
+    },
+    "tab": {
+      "overview": "Übersicht",
+      "services": "Dienste",
+      "jumpHistory": "Sprungverlauf"
     }
   },
   "carrierOverlay": {

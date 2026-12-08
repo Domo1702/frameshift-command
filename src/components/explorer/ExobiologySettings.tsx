@@ -67,7 +67,7 @@ export function ExobiologySettings({
     try {
       await clearExobiologyCache();
       client.setQueriesData({ queryKey: ['exobiology-community'] }, () => null);
-      setNotice('Canonn cache cleared. Local journal observations are retained.');
+      setNotice(l10n('exobiologySettings.message.cacheCleared'));
     } catch (e) {
       setError(String(e));
     } finally {
@@ -79,10 +79,10 @@ export function ExobiologySettings({
       <h3>{l10n('exobiologySettings.heading.exobiologyIntelligence')}</h3>
       <Note>{l10n('exobiologySettings.text.preferencesApplyCommander')}</Note>
       {entriesOf({
-        enabled: 'Enable exobiology intelligence',
-        community: 'Include community reports',
-        predictions: 'Environmental predictions',
-        autoRefresh: 'Automatically refresh community data on arrival',
+        enabled: l10n('exobiologySettings.label.enabled'),
+        community: l10n('exobiologySettings.label.community'),
+        predictions: l10n('exobiologySettings.label.predictions'),
+        autoRefresh: l10n('exobiologySettings.label.autoRefresh'),
       }).map(([key, label]) => (
         <label className="ex-checkbox" key={key}>
           <input
@@ -122,16 +122,20 @@ export function ExobiologySettings({
           {community.loading
             ? l10n('exobiologySettings.text.loadingCanonnReports')
             : community.data
-              ? l10n('exobiologySettings.text.canonnBodies', {
-                  value:
-                    community.data.classification === 'CACHED'
-                      ? 'cached reports'
-                      : 'reports loaded',
-                  length: communityBodies(community.data).length,
-                  value3:
-                    community.data.warning || 'Community sightings; not personal discoveries.',
-                })
-              : community.message || l10n('exobiologySettings.text.noCommunityReports')}
+              ? l10n(
+                  community.data.classification === 'CACHED'
+                    ? 'exobiologySettings.text.canonnCached'
+                    : 'exobiologySettings.text.canonnLoaded',
+                  {
+                    count: communityBodies(community.data).length,
+                    // WHY: the provider's own caveat is English text from the desktop backend.
+                    warning:
+                      community.data.warning || l10n('exobiologySettings.text.communityWarning'),
+                  },
+                )
+              : community.message
+                ? l10n(community.message)
+                : l10n('exobiologySettings.text.noCommunityReports')}
         </p>
         {community.error && <p role="alert">{community.error}</p>}
         <button
