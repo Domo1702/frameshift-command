@@ -120,7 +120,8 @@ test('mission filters, record disclosure and stop planner remain usable in the p
   await expect(page.locator('.missions-count')).toContainText('1 shown');
   await expect(page.locator('.missions-table')).toContainText('450,000 Cr');
   await page.getByText('Journal record', { exact: true }).click();
-  await expect(page.locator('.mission-evidence')).toContainText('Mission 1');
+  await expect(page.locator('.mission-evidence')).toContainText('Simulated');
+  await expect(page.locator('.mission-evidence')).not.toContainText('Mission 1');
   await page.getByLabel('Include history').check();
   await expect(page.locator('.missions-count')).toContainText('2 shown');
   await page.getByPlaceholder('Search missions…').fill('courier');

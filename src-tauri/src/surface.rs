@@ -1,3 +1,4 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
@@ -51,7 +52,7 @@ pub fn publish(app: &tauri::AppHandle) {
 }
 #[tauri::command]
 pub fn get_surface_state(runtime: State<Runtime>) -> crate::error::CommandResult<Value> {
-    (payload(&runtime)).map_err(crate::error::AppError::from)
+    (payload(&runtime)).map_err(AppError::from)
 }
 #[tauri::command]
 pub fn set_exobiology_target(
@@ -62,7 +63,10 @@ pub fn set_exobiology_target(
 ) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; select the species again".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedSelectSpecies,
+        ));
     }
     {
         let db = runtime.state_db();
@@ -76,7 +80,10 @@ pub fn set_exobiology_target(
             .as_ref()
             .is_some_and(|id| !c.explorer.organics.contains_key(id))
         {
-            return Err("Select a journal-recorded organism first".into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                crate::localization::LocalizedMessage::SurfaceSelectOrganism,
+            ));
         }
     }
     let db = runtime.disk.lock().map_err(|_| "Preferences lock failed")?;
@@ -101,13 +108,19 @@ pub fn set_surface_target(
 ) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; select the location again".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedSelectLocation,
+        ));
     }
     {
         let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if !db.state.commanders.contains_key(&commander_id) {
-            return Err("Select an imported Commander first".into());
+            return Err(AppError::localized(
+                ErrorCode::NotFound,
+                crate::localization::LocalizedMessage::CommanderSelectImported,
+            ));
         }
     }
     if let Some(t) = &target {
@@ -209,7 +222,7 @@ pub async fn surface_window(
             _ => return Err("Unknown window action".into()),
         }
         .map_err(|e| e.to_string()))
-        .map_err(crate::error::AppError::from);
+        .map_err(AppError::from);
     }
     if action != "open" {
         return Ok(());

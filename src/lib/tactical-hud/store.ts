@@ -18,6 +18,7 @@ import type { Production } from './production';
 import { serialQueue } from '../serial-queue';
 import { vrSlots, type VrStatus } from './vr';
 import { localization } from '../../localization/session';
+import { tCopy, type HudError } from './copy';
 
 export type NativeStatus = {
   process: string;
@@ -76,7 +77,7 @@ type State = {
   production: Production | null;
   /** The renderer's last report. `status.emergency` is the one Emergency hide flag. */
   status: NativeStatus;
-  error: string | null;
+  error: HudError | null;
   busy: boolean;
   vrCalibration: number;
   update: (change: (config: Config) => Config) => void;
@@ -142,7 +143,7 @@ export const useHud = create<State>((set, get) => ({
       set({ status: await command<NativeStatus>('tactical_hud_action', { action }) });
       return true;
     } catch (error) {
-      set({ error: typeof error === 'string' ? error : 'Tactical HUD runtime action failed.' });
+      set({ error: typeof error === 'string' ? { reported: error } : { key: 'actionFailed' } });
       return false;
     } finally {
       if (action !== 'hide') set({ busy: false });
@@ -160,9 +161,8 @@ export async function saveHudSettings(change: (config: Config) => Config) {
       command('set_preference', { key: preferenceKey, value: next }),
     );
   } catch {
-    const message = 'The Tactical HUD preference could not be saved.';
-    useHud.setState({ error: message });
-    throw Error(message);
+    useHud.setState({ error: { key: 'preferenceNotSaved' } });
+    throw Error('The Tactical HUD preference could not be saved.');
   }
 }
 
@@ -183,7 +183,7 @@ function loadPreferences() {
     () =>
       useHud.setState({
         ready: true,
-        error: 'Saved HUD settings could not be read. Defaults are in use.',
+        error: { key: 'settingsUnreadable' },
       }),
   ));
 }
@@ -225,7 +225,9 @@ function payload(state: State) {
       config.vr.target === 'desktop'
         ? fixture
         : fixture.map((card) =>
-            card.id === 'demo' ? card : { ...card, title: `DEMO · ${card.title}` },
+            card.id === 'demo'
+              ? card
+              : { ...card, title: tCopy('demoHud.text.demoPrefix', { value: card.title }) },
           ),
   };
 }
@@ -291,7 +293,7 @@ export function useTacticalHudRuntime() {
         return refresh();
       })
       .catch(() => {
-        if (mounted) useHud.setState({ error: 'Production telemetry is unavailable.' });
+        if (mounted) useHud.setState({ error: { key: 'telemetryUnavailable' } });
       });
     function sync() {
       const state = useHud.getState();
@@ -346,9 +348,7 @@ export function useTacticalHudRuntime() {
         next.now !== prev.now ||
         next.production !== prev.production
       ) {
-        void sync().catch(() =>
-          useHud.setState({ error: 'Tactical HUD state did not reach the desktop runtime.' }),
-        );
+        void sync().catch(() => useHud.setState({ error: { key: 'stateNotDelivered' } }));
       }
     });
     void sync().catch(() => undefined);
@@ -362,7 +362,7 @@ export function useTacticalHudRuntime() {
         if (status.productionRevision > (useHud.getState().production?.revision ?? -1))
           await refresh();
       } catch {
-        if (mounted) useHud.setState({ error: 'Tactical HUD status unavailable.' });
+        if (mounted) useHud.setState({ error: { key: 'statusUnavailable' } });
       } finally {
         polling = false;
       }

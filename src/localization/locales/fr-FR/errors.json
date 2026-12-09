@@ -1,14 +1,224 @@
 {
   "languageSave": "Impossible d’enregistrer vos paramètres de langue.",
   "language": {
-    "unavailable": "Les paramètres linguistiques inaccessibles",
-    "mainWindow": "Changer les paramètres de langage à partir de la fenêtre principale",
-    "unsupported": "Choisissez une langue soutenue"
+    "unavailable": "Les paramètres de langue sont indisponibles",
+    "mainWindow": "Modifiez les paramètres de langue depuis la fenêtre principale",
+    "unsupported": "Choisissez une langue prise en charge"
   },
   "native": {
     "startupRecovery": "FrameShift Command n’a pas pu démarrer. Consultez la procédure de récupération de la base de données dans le fichier README.",
     "renderingStopped": "FrameShift Command — affichage interrompu. Fermez puis rouvrez l’application.",
-    "hudRuntimeMissing": "L’exécutable du HUD manque dans cette version de FrameShift.",
-    "hudCompositionLost": "La surface d’affichage est devenue indisponible."
+    "hudRuntimeMissing": "L’exécutable du HUD tactique manque dans cette version de FrameShift.",
+    "hudCompositionLost": "Le moteur de rendu a perdu la surface de composition."
+  },
+  "commander": {
+    "selectRecorded": "Sélectionnez un commandant enregistré",
+    "selectImported": "Sélectionnez d’abord un commandant importé",
+    "notFound": "Commandant introuvable",
+    "chooseLive": "Choisissez un commandant en direct.",
+    "chooseLiveMining": "Choisissez un commandant en direct pour modifier les informations de minage.",
+    "changedReloadCombat": "Le commandant a changé ; rechargez le renseignement de combat",
+    "changedRefreshMining": "Le commandant actif a changé. Actualisez l’inspecteur de minage et réessayez.",
+    "changedRefreshInspector": "Le commandant actif a changé. Actualisez l’inspecteur et réessayez."
+  },
+  "profile": {
+    "changedRetry": "Le mode de profil a changé ; réessayez",
+    "changedRetrySelected": "Le mode du commandant a changé ; réessayez dans le profil sélectionné",
+    "changedSavePlan": "Le mode du commandant a changé ; enregistrez de nouveau le plan",
+    "changedSaveAgain": "Le mode de profil a changé ; enregistrez de nouveau",
+    "changedSelectSpecies": "Le mode de profil a changé ; sélectionnez de nouveau l’espèce",
+    "changedSelectLocation": "Le mode de profil a changé ; sélectionnez de nouveau l’emplacement"
+  },
+  "journal": {
+    "chooseDirectory": "Choisissez un dossier de journal existant",
+    "directoryMissing": "Le dossier du journal n’existe pas. Choisissez votre dossier Elite Dangerous dans « Parties enregistrées »."
+  },
+  "backup": {
+    "sqliteFile": "Utilisez un fichier de sauvegarde .sqlite",
+    "fileName": "Choisissez un nom pour le fichier de sauvegarde",
+    "folder": "Choisissez un dossier pour la sauvegarde",
+    "folderMissing": "Le dossier de sauvegarde n’existe pas",
+    "journalFolder": "Les sauvegardes ne peuvent pas être écrites dans le dossier du journal du jeu"
+  },
+  "canonn": {
+    "replay": "Les recherches communautaires d’exobiologie sont désactivées pendant la relecture",
+    "consent": "Activez d’abord les recherches Canonn en lecture seule dans les paramètres d’exobiologie",
+    "systemChanged": "Le système d’exobiologie a changé ; utilisez la position actuelle",
+    "communityDisabled": "Les renseignements communautaires d’exobiologie sont désactivés",
+    "noCache": "Aucune donnée Canonn en cache ; les données du journal restent disponibles",
+    "throttled": "Actualisation Canonn limitée ; réessayez dans un instant",
+    "offline": "La recherche Canonn a expiré ou Canonn est hors ligne ; les données du journal restent disponibles",
+    "rateLimit": "Limite de requêtes Canonn atteinte ; réessayez dans {{seconds}} s",
+    "unavailable": "Canonn est indisponible (HTTP {{status}})",
+    "noBodies": "Canonn n’a aucun catalogue de corps célestes pour ce système"
+  },
+  "edsm": {
+    "consent": "Activez les recherches de systèmes EDSM dans les paramètres",
+    "consentSystemName": "Activez les recherches de systèmes EDSM dans les paramètres. Le nom du système recherché est alors envoyé à EDSM.",
+    "routeReplay": "Les recherches d’itinéraire sont désactivées pendant la relecture",
+    "routeNoCache": "Aucun rapport d’itinéraire EDSM récent en cache ; connectez la surveillance du journal pour l’actualiser",
+    "routeThrottled": "Les vérifications d’itinéraire EDSM sont limitées ; réessayez dans un instant",
+    "routeUnreachable": "Impossible de joindre le service d’itinéraire EDSM",
+    "routeUnavailable": "Le service d’itinéraire EDSM est indisponible",
+    "galaxyReplay": "Les recherches galactiques externes sont désactivées pendant la relecture",
+    "throttled": "Les requêtes EDSM sont limitées. Attendez deux secondes avant de réessayer.",
+    "stateChanged": "Le consentement galactique ou l’état de la relecture a changé",
+    "radius": "Choisissez un rayon de 1 à 100 al",
+    "systemName": "Saisissez un nom de système valide",
+    "unreachable": "Impossible de joindre EDSM. Les données locales du journal restent disponibles.",
+    "unavailable": "EDSM est indisponible (HTTP {{status}})"
+  },
+  "markets": {
+    "replay": "Les recherches de marché externes sont désactivées pendant la relecture",
+    "consent": "Activez Spansh dans les paramètres ou donnez votre consentement à EDData dans Marchandises. Seuls les filtres de recherche sont envoyés.",
+    "throttled": "Les recherches de marché sont limitées. Attendez deux secondes.",
+    "stateChangedFallback": "Le consentement du marché ou l’état de la relecture a changé avant le repli sur un autre fournisseur",
+    "stateChanged": "Le consentement du marché ou l’état de la relecture a changé",
+    "chooseCommodity": "Choisissez une marchandise dans le catalogue"
+  },
+  "search": {
+    "replay": "Les recherches externes sont désactivées pendant la relecture simulée",
+    "consent": "Activez les recherches de proximité Spansh dans les paramètres. Seuls le système de référence et les filtres de recherche sont partagés.",
+    "stateChanged": "Le consentement de recherche ou l’état de la relecture a changé",
+    "radius": "Choisissez un rayon de 100, 250, 500, 1 000 ou 5 000 al",
+    "preEngineered": "Les récompenses pré-modifiées ne font pas partie du stock d’équipement vérifié des stations",
+    "noOutfittingIdentity": "Aucun identifiant d’équipement vérifié pour ce module",
+    "noRingHotspot": "Aucun point chaud d’anneau répertorié pour cette marchandise ; utilisez les anneaux candidats",
+    "noPlanetaryComposition": "Aucune recherche de composition planétaire répertoriée pour ce matériau",
+    "chooseRawMaterial": "Choisissez un matériau brut du catalogue",
+    "securitySystemsOnly": "La recherche par sécurité n’est possible qu’en mode Systèmes",
+    "permitSystemsOnly": "La recherche par permis n’est possible qu’en mode Systèmes",
+    "factionStateSystemsOnly": "La recherche par état de faction n’est possible qu’en mode Systèmes",
+    "traderSubtypeStations": "La recherche par type de négociant nécessite le mode Stations et services",
+    "hgeState": "L’état ne correspond pas à cette règle HGE"
+  },
+  "provider": {
+    "http": "{{provider}} a renvoyé HTTP {{status}}"
+  },
+  "navigation": {
+    "networkReplay": "Les recherches réseau sont désactivées pendant la relecture",
+    "networkConsent": "Activez d’abord le consentement Spansh et l’accès réseau de la navigation",
+    "lookupBusy": "Une autre recherche est en cours ; annulez-la ou patientez",
+    "routeSize": "Un itinéraire doit compter de 2 à 2 000 systèmes, système de départ compris",
+    "carrierJumps": "Le plan d’un porte-vaisseaux doit indiquer chaque saut prévu",
+    "carrierRange": "La portée du porte-vaisseaux ne peut pas dépasser 500 al ; la faisabilité réelle dépend toujours du carburant, de la charge et des permis",
+    "routeLimit": "Conservez au plus 20 itinéraires enregistrés ; exportez ou supprimez un itinéraire plus ancien",
+    "waypointLimit": "Conservez au plus 10 000 points de passage dans les itinéraires enregistrés ; exportez d’abord les plans plus anciens",
+    "pauseBeforeReplace": "Mettez en pause l’itinéraire actif avant de le remplacer",
+    "routeNotFound": "Itinéraire introuvable",
+    "legExceedsRange": "Une étape du porte-vaisseaux dépasse sa portée configurée. Corrigez d’abord le plan",
+    "reviewImported": "Vérifiez la portée, le carburant, les permis et les possibilités de repli du plan importé avant de l’activer",
+    "otherCarrier": "Ce plan appartient à un autre porte-vaisseaux",
+    "otherShip": "Passez au vaisseau du plan ou dupliquez le plan pour le vaisseau actuel",
+    "routeName": "Saisissez un nom d’itinéraire de 120 caractères au maximum",
+    "cancelOrPause": "Annulez ou mettez d’abord cet itinéraire en pause",
+    "sparseReverse": "Des points de passage à neutrons espacés ne peuvent pas être inversés sans risque. Recalculez l’itinéraire avec un outil externe",
+    "shortcutFormat": "Utilisez Ctrl+Alt suivi d’une lettre majuscule ou d’un chiffre pour chaque raccourci",
+    "shortcutDistinct": "Choisissez des raccourcis différents pour masquer/afficher et pour copier",
+    "unlockHud": "Déverrouillez d’abord le HUD de navigation"
+  },
+  "carrier": {
+    "unlockOverlay": "Déverrouillez d’abord l’affichage du porte-vaisseaux dans les paramètres du porte-vaisseaux"
+  },
+  "combat": {
+    "profileName": "Saisissez un nom de profil",
+    "profileLimit": "Supprimez un profil enregistré avant d’en ajouter un autre",
+    "missionCount": "Saisissez un décompte valide, tel qu’affiché en jeu, pour une mission de combat active",
+    "profileNotFound": "Profil de combat introuvable",
+    "missionNotFound": "Mission de combat introuvable"
+  },
+  "mining": {
+    "profileSize": "Le profil dépasse 16 Kio.",
+    "profileVersion": "Un profil de minage en version 1 est attendu.",
+    "profileInvalid": "Profil de minage non valide.",
+    "profileSettings": "Nom, version ou paramètres du profil de minage non valides.",
+    "thresholds": "Les seuils de minerais doivent être uniques et croissants, entre 0 et 100.",
+    "profileExists": "Un profil avec cet identifiant existe déjà.",
+    "profileLimit": "Conservez au plus 32 profils de minage.",
+    "profileUnknown": "Profil de minage inconnu.",
+    "builtInProfile": "Les profils intégrés peuvent seulement être rétablis à leurs valeurs par défaut.",
+    "controlUnavailable": "Cette commande n’est pas disponible pour l’état de cette sortie ou pour ce vaisseau.",
+    "noOpenTrip": "Aucune sortie de minage en cours."
+  },
+  "expedition": {
+    "name": "Saisissez un nom d’expédition de 1 à 80 caractères.",
+    "waypointLimit": "Conservez au plus 50 points de passage en surface.",
+    "bodyRequired": "Un corps planétaire identifié dans le journal est requis.",
+    "actionUnavailable": "Cette action d’expédition n’est pas disponible dans l’état actuel.",
+    "coordinates": "Saisissez une latitude et une longitude valides.",
+    "startFirst": "Commencez d’abord une expédition.",
+    "noOpenTrip": "Aucune expédition en cours.",
+    "recordResolved": "Cet enregistrement a déjà été résolu."
+  },
+  "surface": {
+    "selectOrganism": "Sélectionnez d’abord un organisme enregistré dans le journal"
+  },
+  "hud": {
+    "enableFirst": "Activez le HUD tactique expérimental avant de le démarrer",
+    "temporaryLayout": "Choisissez une disposition d’affichage temporaire pendant que le mode HUD est activé"
+  },
+  "elitehub": {
+    "keyInvalid": "Clé EliteHub non valide",
+    "keyRemove": "Impossible de supprimer la clé EliteHub",
+    "keyStore": "Impossible d’enregistrer la clé EliteHub",
+    "keyRead": "Impossible de lire l’identifiant EliteHub",
+    "replay": "Les requêtes communautaires EliteHub sont désactivées pendant la relecture",
+    "consent": "Activez d’abord le renseignement Powerplay et les données communautaires dans les paramètres",
+    "commanderChanged": "Le commandant a changé ; requête abandonnée",
+    "systemChanged": "Le système actuel a changé ; requête abandonnée",
+    "legacy": "EliteHub fournit la galaxie en direct, pas le Powerplay Legacy",
+    "searchInProgress": "Une recherche EliteHub identique est déjà en cours",
+    "cacheCleared": "Le cache Powerplay a été vidé ; requête abandonnée",
+    "offline": "EliteHub est hors ligne ou n’a pas répondu à temps",
+    "noExactMatch": "EliteHub ne connaît pas exactement ce nom de système. Utilisez son nom complet tel qu’enregistré.",
+    "keyRejected": "EliteHub a refusé la clé API facultative. Supprimez-la pour un accès anonyme ou remplacez-la dans les paramètres.",
+    "usageLimit": "Limite d’utilisation EliteHub atteinte ; actualisation suspendue",
+    "rejected": "Erreur GraphQL EliteHub ; requête, schéma ou quota d’utilisation refusé. Les observations en cache restent disponibles.",
+    "noCache": "Aucun rapport EliteHub en cache pour cette recherche",
+    "unavailable": "Le service EliteHub est indisponible",
+    "paused": "Actualisation EliteHub suspendue jusqu’à {{until}}"
+  },
+  "ai": {
+    "consent": "Donnez d’abord votre consentement au partage avec l’IA à la demande dans les paramètres",
+    "questionLength": "Posez une question de 1 à 4000 caractères",
+    "configureKey": "Configurez d’abord votre clé API dans les paramètres",
+    "connection": "La connexion à OpenAI a échoué ou a expiré",
+    "http": "OpenAI a renvoyé HTTP {{status}}. Vérifiez l’accès au modèle, la clé API et le solde du compte.",
+    "noAnswer": "Le modèle n’a renvoyé aucune réponse textuelle",
+    "toolLimit": "Limite d’appels d’outils de l’IA atteinte. Précisez votre question."
+  },
+  "credentials": {
+    "unavailable": "Le stockage des identifiants du système est indisponible",
+    "store": "Impossible d’enregistrer l’identifiant dans le stockage des identifiants du système",
+    "remove": "Impossible de supprimer l’identifiant"
+  },
+  "voice": {
+    "sampleText": "Le texte d’exemple doit contenir de 1 à 350 caractères de texte brut",
+    "sampleVoice": "La voix d’exemple est indisponible",
+    "languageUnavailable": "Les annonces ne sont pas disponibles dans la langue vocale sélectionnée",
+    "installSupertonic": "Installez ou vérifiez Supertonic dans la bibliothèque de voix",
+    "packBusy": "Attendez la fin de l’opération en cours sur le pack ou annulez-la",
+    "operationRunning": "Une opération sur un pack de voix est déjà en cours",
+    "assignBeforeRemove": "Attribuez d’autres voix à toutes les catégories avant de supprimer ce pack",
+    "storageAbsolute": "Sélectionnez un chemin de stockage local absolu",
+    "storageJunctions": "Le stockage des voix ne peut pas contenir de jonctions ni de liens symboliques",
+    "storageSymlinks": "Le stockage des voix ne peut pas contenir de liens symboliques",
+    "storageLocal": "Utilisez un disque local pour le stockage des voix",
+    "storageNotOwned": "Ce dossier n’appartient pas à la bibliothèque de voix. Choisissez un autre dossier.",
+    "userFiles": "Le pack contient des fichiers gérés par l’utilisateur ; supprimez-les ou déplacez-les d’abord manuellement"
+  },
+  "spansh": {
+    "unreachable": "Impossible de joindre Spansh ; les données locales du journal restent disponibles",
+    "unavailable": "Spansh est indisponible (HTTP {{status}})",
+    "paused": "Spansh a demandé à FrameShift Command de ralentir ; les requêtes reprendront dans environ {{seconds}} s"
+  },
+  "storage": {
+    "settingsLoad": "Les paramètres n'ont pas pu être chargés : {{error}}",
+    "settingsMigrate": "Les paramètres n'ont pas pu être transférés dans la base de données : {{error}}",
+    "settingsSave": "Les paramètres n'ont pas pu être enregistrés : {{error}}",
+    "voicePreferences": "Impossible d'enregistrer les préférences vocales : {{error}}",
+    "notificationsSave": "L'historique ou les paramètres des notifications n'ont pas pu être enregistrés : {{error}}",
+    "notificationsLoad": "Impossible de charger l'historique des notifications : {{error}}",
+    "voiceAnnouncement": "Annonce vocale : {{error}}"
   }
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Footprints, Search } from 'lucide-react';
 import type { ExplorerIndex } from '../../lib/explorer';
 import {
@@ -15,6 +15,26 @@ import {
 import { StudioModal } from '../studio/StudioModal';
 import { ExplorerPanel, Fact, Note, Status, CopyText, BodyArt } from './ExplorerShared';
 import { PriorDiscovery } from './PriorDiscovery';
+import { useGameText } from '../../localization/use-game-text';
+import { useExplorerText } from '../../lib/use-explorer-text';
+import { keysOf } from '../../lib/closed-sets';
+import { formatTime } from '../../lib/utils';
+import { english } from '../../localization/catalogues';
+
+type BodyFact = keyof typeof english.exploration.explorationTerms.bodyFact;
+const bodyTabs = ['overview', 'composition', 'signals', 'exploration'] as const;
+const bodyFilters = [
+  'allBodies',
+  'stars',
+  'planets',
+  'moons',
+  'landable',
+  'atmospheres',
+  'rings',
+  'biologicalSignals',
+  'geologicalSignals',
+  'highValue',
+] as const;
 export function BodyDetails({
   body,
   index,
@@ -28,10 +48,37 @@ export function BodyDetails({
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
   const termLocale = useGameTermLocale();
-  const [tab, setTab] = useState('Overview');
+  const { starClass } = useGameText();
+  const text = useExplorerText();
+  const [tab, setTab] = useState<(typeof bodyTabs)[number]>('overview');
+  const notRecorded = l10n('explorationTerms.value.notRecorded');
+  const overview = {
+    system: body.system,
+    distanceFromArrival: known(body.DistanceFromArrivalLS, ' Ls'),
+    radius: known(body.Radius == null ? undefined : body.Radius / 1000, ' km'),
+    earthMasses: known(body.MassEM),
+    gravity: known(body.SurfaceGravity == null ? undefined : body.SurfaceGravity / 9.80665, ' G'),
+    surfaceTemperature: known(body.SurfaceTemperature, ' K'),
+    atmosphere:
+      gameLabel(termLocale, 'atmosphere', body.AtmosphereType, body.Atmosphere) || undefined,
+    pressure: known(
+      body.SurfacePressure == null ? undefined : body.SurfacePressure / 101325,
+      ' atm',
+    ),
+    volcanism: gameLabel(termLocale, 'volcanism', body.Volcanism) || undefined,
+    terraforming:
+      gameLabel(
+        termLocale,
+        'terraformState',
+        body.TerraformState === '' ? 'NotTerraformable' : body.TerraformState,
+      ) || undefined,
+    firstFootfall: l10n('common:status.unknown'),
+  } satisfies Record<BodyFact, ReactNode>;
   return (
     <StudioModal
-      title={l10n('bodyDetails.title.bodyDetails', { value: body.body || `Body ${body.BodyID}` })}
+      title={l10n('bodyDetails.title.bodyDetails', {
+        value: body.body || l10n('bodyDetails.heading.body', { BodyID: body.BodyID }),
+      })}
       onClose={onClose}
       wide
       actions={
@@ -52,7 +99,7 @@ export function BodyDetails({
             <h2>{body.body || l10n('bodyDetails.heading.body', { BodyID: body.BodyID })}</h2>
             <p>
               {gameLabel(termLocale, 'planetClass', body.PlanetClass) ||
-                gameLabel(termLocale, 'starClass', body.StarType) ||
+                starClass(body.StarType) ||
                 l10n('bodyDetails.text.unknownBodyClass')}
             </p>
             <Status kind={body.Landable ? 'good' : 'info'}>
@@ -63,65 +110,43 @@ export function BodyDetails({
           </div>
         </div>
         <nav className="ex-tabs" aria-label={l10n('bodyDetails.accessible.bodyDetailViews')}>
-          {['Overview', 'Composition', 'Signals', 'Exploration'].map((t) => (
+          {bodyTabs.map((t) => (
             <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-              {t}
+              {l10n(`explorationTerms.bodyTab.${t}`)}
             </button>
           ))}
         </nav>
-        {tab === 'Overview' && (
+        {tab === 'overview' && (
           <div className="ex-facts-grid">
-            {Object.entries({
-              System: body.system,
-              'Body ID': known(body.BodyID),
-              'Distance from arrival': known(body.DistanceFromArrivalLS, ' Ls'),
-              Radius: known(body.Radius == null ? undefined : body.Radius / 1000, ' km'),
-              'Earth masses': known(body.MassEM),
-              Gravity: known(
-                body.SurfaceGravity == null ? undefined : body.SurfaceGravity / 9.80665,
-                ' G',
-              ),
-              'Surface temperature': known(body.SurfaceTemperature, ' K'),
-              Atmosphere:
-                gameLabel(termLocale, 'atmosphere', body.AtmosphereType, body.Atmosphere) ||
-                undefined,
-              Pressure: known(
-                body.SurfacePressure == null ? undefined : body.SurfacePressure / 101325,
-                ' atm',
-              ),
-              Volcanism: gameLabel(termLocale, 'volcanism', body.Volcanism) || undefined,
-              Terraforming:
-                gameLabel(
-                  termLocale,
-                  'terraformState',
-                  body.TerraformState === '' ? 'NotTerraformable' : body.TerraformState,
-                ) || undefined,
-              'First footfall': 'Unknown',
-            }).map(([label, value]) => (
-              <Fact key={label} label={label} value={value} />
+            {keysOf(overview).map((key) => (
+              <Fact
+                key={key}
+                label={l10n(`explorationTerms.bodyFact.${key}`)}
+                value={overview[key]}
+              />
             ))}
           </div>
         )}
-        {tab === 'Composition' && (
+        {tab === 'composition' && (
           <>
             <h3>{l10n('bodyDetails.heading.solidComposition')}</h3>
             {Object.entries(body.Composition ?? {}).map(([label, value]) => (
               <Fact
                 key={label}
-                label={label}
+                label={text.composition(label)}
                 value={known(typeof value === 'number' ? value * 100 : undefined, '%')}
               />
             ))}
             <h3>{l10n('bodyDetails.heading.atmosphericComposition')}</h3>
             {(body.AtmosphereComposition ?? []).map((r) => (
-              <Fact key={r.Name} label={r.Name} value={known(r.Percent, '%')} />
+              <Fact key={r.Name} label={text.gas(r.Name)} value={known(r.Percent, '%')} />
             ))}
             {!body.Composition && !body.AtmosphereComposition && (
               <Note>{l10n('bodyDetails.text.noCompositionRecorded')}</Note>
             )}
           </>
         )}
-        {tab === 'Signals' && (
+        {tab === 'signals' && (
           <>
             <Fact
               label={l10n('bodyDetails.label.biologicalSignals')}
@@ -133,16 +158,19 @@ export function BodyDetails({
             />
             {predictOrganics(body, bodyOrganics(index, body), index).map((r) => (
               <article className="ex-organic" key={r.id}>
-                <strong>{r.species || r.genus}</strong>
+                <strong>
+                  {text.named(r.species) ||
+                    gameLabel(termLocale, 'genus', r.genus, text.named(r.genus) || undefined)}
+                </strong>
                 <Status kind={r.classification === 'CONFIRMED' ? 'good' : 'info'}>
-                  {r.classification}
+                  {text.classification(r.classification)}
                 </Status>
-                <p>{r.evidence}</p>
+                <p>{text.evidence(r)}</p>
               </article>
             ))}
           </>
         )}
-        {tab === 'Exploration' && (
+        {tab === 'exploration' && (
           <>
             <Fact
               label={l10n('bodyDetails.label.priorDiscovery')}
@@ -150,11 +178,11 @@ export function BodyDetails({
             />
             <Fact
               label={l10n('bodyDetails.label.personallyScanned')}
-              value={body.scanned_at || 'Not recorded'}
+              value={body.scanned_at ? formatTime(body.scanned_at) : notRecorded}
             />
             <Fact
               label={l10n('bodyDetails.label.personallyMapped')}
-              value={body.mapped_at || 'Not recorded'}
+              value={body.mapped_at ? formatTime(body.mapped_at) : notRecorded}
             />
             <Fact
               label={l10n('bodyDetails.label.standardBaseEstimate')}
@@ -165,12 +193,13 @@ export function BodyDetails({
         )}
         <Note>
           {l10n('bodyDetails.text.journalConfirmedObserved')}{' '}
-          {body.body_evidence?.observed_at ||
-            body.mapping_evidence?.observed_at ||
-            body.signal_evidence?.observed_at ||
-            l10n('common:status.unknown')}{' '}
+          {formatTime(
+            body.body_evidence?.observed_at ||
+              body.mapping_evidence?.observed_at ||
+              body.signal_evidence?.observed_at,
+          )}{' '}
           {l10n('bodyDetails.text.retrieved')}
-          {body.body_evidence?.retrieved_at || l10n('common:status.unknown')}
+          {formatTime(body.body_evidence?.retrieved_at)}
           {l10n('bodyDetails.text.thematicArtworkActual')}
         </Note>
       </div>
@@ -188,22 +217,23 @@ export function ExplorerBodies({
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
   const termLocale = useGameTermLocale();
+  const { starClass } = useGameText();
   const [query, setQuery] = useState(''),
-    [filter, setFilter] = useState('All bodies'),
+    [filter, setFilter] = useState<(typeof bodyFilters)[number]>('allBodies'),
     [page, setPage] = useState(0);
   const filtered = bodies.filter(
     (b) =>
       (!query || text(b.body).toLowerCase().includes(query.toLowerCase())) &&
-      (filter === 'All bodies' ||
-        (filter === 'Stars' && b.StarType) ||
-        (filter === 'Planets' && b.PlanetClass) ||
-        (filter === 'Moons' && b.Parents?.some((p) => p.Planet != null)) ||
-        (filter === 'Landable' && b.Landable) ||
-        (filter === 'Atmospheres' && b.AtmosphereType && b.AtmosphereType !== 'None') ||
-        (filter === 'Rings' && b.Rings?.length) ||
-        (filter === 'Biological signals' && (biologicalSignals(b) ?? 0) > 0) ||
-        (filter === 'Geological signals' && (biologicalSignals(b, 'geological') ?? 0) > 0) ||
-        (filter === 'High value' && (bodyEstimate(b) ?? 0) >= 100000)),
+      (filter === 'allBodies' ||
+        (filter === 'stars' && b.StarType) ||
+        (filter === 'planets' && b.PlanetClass) ||
+        (filter === 'moons' && b.Parents?.some((p) => p.Planet != null)) ||
+        (filter === 'landable' && b.Landable) ||
+        (filter === 'atmospheres' && b.AtmosphereType && b.AtmosphereType !== 'None') ||
+        (filter === 'rings' && b.Rings?.length) ||
+        (filter === 'biologicalSignals' && (biologicalSignals(b) ?? 0) > 0) ||
+        (filter === 'geologicalSignals' && (biologicalSignals(b, 'geological') ?? 0) > 0) ||
+        (filter === 'highValue' && (bodyEstimate(b) ?? 0) >= 100000)),
   );
   const p = Math.min(page, Math.max(0, Math.ceil(filtered.length / 20) - 1));
   return (
@@ -231,23 +261,15 @@ export function ExplorerBodies({
           <select
             value={filter}
             onChange={(e) => {
-              setFilter(e.target.value);
+              const next = bodyFilters.find((f) => f === e.target.value);
+              if (next) setFilter(next);
               setPage(0);
             }}
           >
-            {[
-              'All bodies',
-              'Stars',
-              'Planets',
-              'Moons',
-              'Landable',
-              'Atmospheres',
-              'Rings',
-              'Biological signals',
-              'Geological signals',
-              'High value',
-            ].map((f) => (
-              <option key={f}>{f}</option>
+            {bodyFilters.map((f) => (
+              <option key={f} value={f}>
+                {l10n(`explorationTerms.bodyFilter.${f}`)}
+              </option>
             ))}
           </select>
         </label>
@@ -256,17 +278,19 @@ export function ExplorerBodies({
         <table className="ex-body-table">
           <thead>
             <tr>
-              {[
-                'Body',
-                'Type',
-                'Arrival',
-                'Scan state',
-                'Bio',
-                'Atmosphere / gravity',
-                'Base est.',
-                'Actions',
-              ].map((t) => (
-                <th key={t}>{t}</th>
+              {(
+                [
+                  'body',
+                  'type',
+                  'arrival',
+                  'scanState',
+                  'bio',
+                  'atmosphereGravity',
+                  'baseEstimate',
+                  'actions',
+                ] as const
+              ).map((column) => (
+                <th key={column}>{l10n(`explorerBodies.column.${column}`)}</th>
               ))}
             </tr>
           </thead>
@@ -282,7 +306,7 @@ export function ExplorerBodies({
                 </td>
                 <td>
                   {gameLabel(termLocale, 'planetClass', b.PlanetClass) ||
-                    gameLabel(termLocale, 'starClass', b.StarType) ||
+                    starClass(b.StarType) ||
                     l10n('common:status.unknown')}
                 </td>
                 <td>{known(b.DistanceFromArrivalLS, ' Ls')}</td>
@@ -297,7 +321,8 @@ export function ExplorerBodies({
                 </td>
                 <td>{known(biologicalSignals(b))}</td>
                 <td>
-                  {b.Atmosphere || b.AtmosphereType || l10n('common:status.unknown')}
+                  {gameLabel(termLocale, 'atmosphere', b.AtmosphereType, b.Atmosphere) ||
+                    l10n('common:status.unknown')}
                   <small>
                     {known(b.SurfaceGravity == null ? undefined : b.SurfaceGravity / 9.80665, ' G')}
                   </small>

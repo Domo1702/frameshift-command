@@ -1,22 +1,32 @@
 import { useTranslation } from 'react-i18next';
+import { localizedErrorText } from '../lib/localized-text';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Plug, RefreshCw, Wifi } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
+import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
+import { powerplayVoice } from '../lib/powerplay-voice';
 import { hudVoice } from '../lib/hud-voice';
 import type { Page } from '../lib/types';
+import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import {
   EliteIntelClient,
   eliteIntelDefaultAddress,
   eliteIntelPages,
+  eliteIntelLanguage,
   eliteIntelPreference,
+  eliteIntelSpeechReady,
+  isEliteIntelSpeechRequest,
   type EliteIntelConfig,
 } from '../lib/elite-intel';
+import { translator } from '../localization/i18n';
+import { useLocalization } from '../localization/session';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { IntelligenceConsole } from './tactical-hud/IntelligenceConsole';
@@ -31,9 +41,33 @@ export const eliteIntel = new EliteIntelClient({
   },
   findHge: requestHgeSearch,
   shipBuilds: shipBuildVoice,
+  engineering: engineeringVoice,
   routes: routeVoice,
+  powerplay: powerplayVoice,
+  speechFinished: (id, outcome) => {
+    if (desktop)
+      void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
+  },
   hud: hudVoice,
+  labels: {
+    translate: (key) => {
+      const [namespace, path] = key.split(':');
+      const text: unknown = translator.engine.getResource(
+        translator.engine.language,
+        namespace,
+        path,
+      );
+      return typeof text === 'string' ? text : undefined;
+    },
+    onChange: (listener) => {
+      translator.engine.on('languageChanged', listener);
+      return () => translator.engine.off('languageChanged', listener);
+    },
+  },
 });
+function speechUnavailable() {
+  useApp.getState().setError('Elite Intel speech is unavailable.');
+}
 
 // Mount only in App, never in overlay windows or just while Settings is open.
 export function EliteIntelRuntime({ page }: { page: Page }) {
@@ -43,6 +77,32 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
     void eliteIntel.start();
     return () => eliteIntel.stop();
   }, []);
+  useEffect(() => {
+    if (!desktop) return;
+    let active = true;
+    // The speech worker hands its lines here, because only this window holds the Elite Intel socket.
+    const unsubscribe = listen<unknown>('elite-intel-speech', ({ payload }) => {
+      if (!active || !isEliteIntelSpeechRequest(payload)) return;
+      if (payload.kind === 'announce') eliteIntel.announce(payload);
+      else eliteIntel.cancelAnnouncement(payload.id);
+    });
+    void unsubscribe.catch(speechUnavailable);
+    return () => {
+      active = false;
+      void unsubscribe.then(
+        (stop) => stop(),
+        // WHY: listening never started, so there is nothing to stop; that failure was reported when it happened.
+        () => undefined,
+      );
+    };
+  }, []);
+  const speechReady = eliteIntelSpeechReady(
+    useSyncExternalStore(eliteIntel.subscribe, eliteIntel.getSnapshot),
+  );
+  useEffect(() => {
+    if (desktop)
+      void command('voice_elite_intel_ready', { ready: speechReady }).catch(speechUnavailable);
+  }, [speechReady]);
   return null;
 }
 
@@ -56,8 +116,16 @@ const phaseLabels = {
   reconnecting: 'Reconnecting',
   error: 'Connection needs attention',
 };
+const speechTestKeys = {
+  untested: 'eliteIntelSettings.speech.test.untested',
+  waiting: 'eliteIntelSettings.speech.test.waiting',
+  accepted: 'eliteIntelSettings.speech.test.accepted',
+  refused: 'eliteIntelSettings.speech.test.refused',
+  unavailable: 'eliteIntelSettings.speech.test.unavailable',
+} as const;
 export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteIntelClient }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
+  const { applicationLocale } = useLocalization();
   const state = useSyncExternalStore(client.subscribe, client.getSnapshot);
   const [address, setAddress] = useState(state.config.address);
   const [busy, setBusy] = useState(false);
@@ -74,7 +142,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
     try {
       await client.configure(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save connection settings.');
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -129,7 +197,48 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
         />
         {l10n('eliteIntelSettings.text.reconnectAutomaticallyWhile')}
       </label>
-      <p className="subtle">{l10n('eliteIntelSettings.text.pageCommandsKeep')}</p>
+      <p className="subtle">
+        {l10n('eliteIntelSettings.text.pageCommandsKeep')}{' '}
+        {l10n('eliteIntelSettings.speech.explanation')}
+      </p>
+      <label className="elite-intel-enable">
+        <input
+          type="checkbox"
+          checked={state.config.hudSpeech}
+          disabled={disabled || !state.config.enabled}
+          onChange={(event) => void save({ ...state.config, hudSpeech: event.target.checked })}
+        />
+        {l10n('eliteIntelSettings.speech.speakThrough')}
+      </label>
+      {state.config.hudSpeech && (
+        <div>
+          <p className="subtle" role="status">
+            {state.phase !== 'connected'
+              ? l10n('eliteIntelSettings.speech.untilConnected')
+              : state.speechLifecycle
+                ? l10n(speechTestKeys[state.speechTestStatus])
+                : l10n('eliteIntelSettings.speech.notOffered')}
+          </p>
+          <Button
+            variant="outline"
+            disabled={
+              disabled || !eliteIntelSpeechReady(state) || state.speechTestStatus === 'waiting'
+            }
+            onClick={() => {
+              const line = {
+                text: l10n('eliteIntelSettings.speech.testLine'),
+                lang: eliteIntelLanguage(applicationLocale),
+              };
+              if (!client.testSpeech(line))
+                setError(l10n('eliteIntelSettings.speech.testUnavailable'));
+              else setError('');
+            }}
+          >
+            {l10n('eliteIntelSettings.speech.testAction')}
+          </Button>
+          <p className="subtle">{l10n('eliteIntelSettings.speech.historyHint')}</p>
+        </div>
+      )}
       {state.lastOpened && (
         <p className="subtle">
           {l10n('eliteIntelSettings.text.lastPageOpened')}

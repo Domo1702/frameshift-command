@@ -8,6 +8,10 @@ import { csv, known, organicName, type ExplorerIndex } from '../../lib/explorer'
 import { exportCsv } from '../../lib/explorer-workspace';
 import { StudioModal } from '../studio/StudioModal';
 import { CopyText, Note, Status } from './ExplorerShared';
+import { useExplorerText } from '../../lib/use-explorer-text';
+import { formatTime } from '../../lib/utils';
+
+const historyTabs = ['history', 'checklist', 'sales'] as const;
 /** One table row: an observation, a checklist organism or a sale, as the table, filters and export show it. */
 type HistoryRow = {
   id: string;
@@ -84,6 +88,7 @@ export function ExplorerHistory({
   onClose: () => void;
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
+  const text = useExplorerText();
   // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
   const history = useQuery({
     queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
@@ -92,14 +97,14 @@ export function ExplorerHistory({
     placeholderData: (previous) => previous,
   });
   const historyRows = useMemo(() => (history.data ?? []).map(observationRow), [history.data]);
-  const [tab, setTab] = useState('History'),
+  const [tab, setTab] = useState<(typeof historyTabs)[number]>('history'),
     [search, setSearch] = useState(''),
     [category, setCategory] = useState('All categories'),
     [date, setDate] = useState(''),
     [page, setPage] = useState(0);
   const checklist = useMemo(() => [...index.organics.values()].flat().map(organicRow), [index]);
   const sales = useMemo(() => index.sales.map(saleRow), [index]);
-  const rows = (tab === 'Checklist' ? checklist : tab === 'Sales' ? sales : historyRows).filter(
+  const rows = (tab === 'checklist' ? checklist : tab === 'sales' ? sales : historyRows).filter(
     (r) =>
       (category === 'All categories' || r.event === category) &&
       (!date || r.timestamp.startsWith(date)) &&
@@ -147,7 +152,7 @@ export function ExplorerHistory({
     >
       <div className="explorer-operations">
         <nav className="ex-tabs" aria-label={l10n('explorerHistory.accessible.historyViews')}>
-          {['History', 'Checklist', 'Sales'].map((t) => (
+          {historyTabs.map((t) => (
             <button
               key={t}
               aria-pressed={tab === t}
@@ -157,7 +162,7 @@ export function ExplorerHistory({
                 setPage(0);
               }}
             >
-              {t}
+              {l10n(`explorationTerms.historyTab.${t}`)}
             </button>
           ))}
         </nav>
@@ -182,7 +187,7 @@ export function ExplorerHistory({
               onChange={(e) => setDate(e.target.value)}
             />
           </label>
-          {tab === 'History' && (
+          {tab === 'history' && (
             <label>
               {l10n('explorerHistory.text.category')}
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -190,13 +195,15 @@ export function ExplorerHistory({
                   {l10n('explorerHistory.option.allCategories')}
                 </option>
                 {[...new Set(historyRows.map((r) => r.event))].sort().map((e) => (
-                  <option key={e}>{e}</option>
+                  <option key={e} value={e}>
+                    {text.event(e)}
+                  </option>
                 ))}
               </select>
             </label>
           )}
         </div>
-        {tab === 'History' && history.isError && (
+        {tab === 'history' && history.isError && (
           <Note>
             {l10n('explorerHistory.message.historyCouldNot', { value: String(history.error) })}
           </Note>
@@ -216,21 +223,23 @@ export function ExplorerHistory({
             <tbody>
               {rows.slice(p * 30, p * 30 + 30).map((r) => (
                 <tr key={r.id}>
-                  <td>{r.timestamp}</td>
+                  <td>{formatTime(r.timestamp)}</td>
                   <td>
                     {r.system || l10n('explorerHistory.text.notSupplied')}
                     <small>{r.body || ''}</small>
                   </td>
                   <td>
-                    {r.title}
-                    {r.species && <small>{r.species}</small>}
-                    {r.name && <small>{r.name}</small>}
-                    {r.region && (
+                    {r.event ? text.event(r.event) : r.title}
+                    {text.named(r.species) && <small>{text.named(r.species)}</small>}
+                    {text.named(r.name) && <small>{text.named(r.name)}</small>}
+                    {text.named(r.region) && (
                       <small>
-                        {l10n('explorerHistory.message.recordedCodexRegion', { region: r.region })}
+                        {l10n('explorerHistory.message.recordedCodexRegion', {
+                          region: text.named(r.region),
+                        })}
                       </small>
                     )}
-                    {tab === 'Sales' && <strong>{known(r.total, ' Cr')}</strong>}
+                    {tab === 'sales' && <strong>{known(r.total, ' Cr')}</strong>}
                   </td>
                   <td>
                     <Status kind="good">{l10n('explorerHistory.text.journalConfirmed')}</Status>

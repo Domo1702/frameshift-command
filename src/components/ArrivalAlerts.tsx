@@ -6,7 +6,7 @@ import { queuedSpansh } from '../lib/spansh-queue';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { systemScope } from '../lib/system-workspace';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import { notificationSystemKey, emitNotification } from '../lib/notifications';
 import { miningBodyNotifications } from '../lib/mining-notifications';
 

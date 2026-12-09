@@ -1,25 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Check, Wrench } from 'lucide-react';
-import {
-  catalog,
-  moduleById,
-  componentName,
-  engineeringName,
-  journalSymbol,
-} from '../../lib/catalog';
+import { catalog, moduleById, journalSymbol } from '../../lib/catalog';
 import {
   compatible,
   engineered,
   engineeringRequirements,
   progressionBudget,
-  validateBuild,
+  validateBuildMessages,
   type Assignment,
   type Build,
   type Slot,
 } from '../../lib/builder';
+import { localizedErrorText } from '../../lib/localized-text';
+import { useStudioText } from '../../lib/use-studio-text';
 import { engineerReference } from '../../lib/engineers';
 import { accessStatus, engineerObservation } from '../../lib/engineer-planner';
+import { useEngineeringCopy } from '../../lib/use-engineering-copy';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import { formatNumber } from '../../lib/utils';
 import type { Commander } from '../../lib/types';
@@ -46,7 +43,10 @@ export function ModuleConfiguration({
   apply: () => void;
   cancel: () => void;
 }) {
-  const { t: l10n } = useTranslation(['commander', 'common']);
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
+  const studio = useStudioText();
+  const engineeringCopy = useEngineeringCopy();
+  const moduleNames = studio.moduleNames;
   const [selectedEngineer, setSelectedEngineer] = useState('');
   const candidates = useMemo(
     () =>
@@ -71,12 +71,12 @@ export function ModuleConfiguration({
   try {
     if (assignment) requirements = engineeringRequirements(assignment);
   } catch (e) {
-    issue = String(e);
+    issue = localizedErrorText(i18n, e);
   }
   const preview = { ...build, modules: { ...build.modules } };
   if (assignment) preview.modules[slot.id] = assignment;
   else delete preview.modules[slot.id];
-  const errors = validateBuild(preview);
+  const errors = validateBuildMessages(preview).map(studio.message);
   const modeled = module && assignment ? engineered(module, assignment) : undefined;
   return (
     <StudioModal
@@ -98,12 +98,16 @@ export function ModuleConfiguration({
       }
     >
       <h3 className="cyan">
-        {slot.name}
-        {l10n('moduleConfiguration.heading.class')}
-        {slot.size}{' '}
         {module
-          ? `— ${module.class}${module.rating} ${module.name}`
-          : l10n('moduleConfiguration.heading.emptySlot')}
+          ? l10n('moduleConfiguration.heading.slotModule', {
+              slot: studio.slot(slot),
+              size: slot.size,
+              module: `${module.class}${module.rating} ${studio.moduleName(module)}`,
+            })
+          : l10n('moduleConfiguration.heading.slotEmpty', {
+              slot: studio.slot(slot),
+              size: slot.size,
+            })}
       </h3>
       <label>
         {l10n('moduleConfiguration.text.compatibleModule')}
@@ -120,8 +124,9 @@ export function ModuleConfiguration({
           {candidates.map((m) => (
             <option key={m.id} value={m.id}>
               {m.class}
-              {m.rating} {m.name}
-              {m.mount ? ` (${m.mount})` : ''} · {formatNumber(m.cost)} Cr
+              {m.rating} {studio.moduleName(m)}
+              {moduleNames.mount(m.mount) ? ` (${moduleNames.mount(m.mount)})` : ''} ·{' '}
+              {formatNumber(m.cost)} Cr
             </option>
           ))}
         </select>
@@ -143,7 +148,7 @@ export function ModuleConfiguration({
           {c?.stored_modules.map((m, i) =>
             candidates.some((v) => v.symbol.toLowerCase() === journalSymbol(m.Name)) ? (
               <option key={i} value={i}>
-                {componentName(m)} ·{' '}
+                {moduleNames.label(m)} ·{' '}
                 {m.StarSystem || l10n('moduleConfiguration.option.unknownLocation')}
                 {m.EngineerModifications
                   ? l10n('moduleConfiguration.option.observedEngineeringRetained')
@@ -162,10 +167,10 @@ export function ModuleConfiguration({
           )}
           <div className="studio-module-base">
             {[
-              ['Base Mass', `${formatNumber(module.mass)} t`],
-              ['Base Power', `${formatNumber(module.power)} MW`],
-              ['Base Cost', `${formatNumber(module.cost)} Cr`],
-              ['Class / Rating', `${module.class}${module.rating}`],
+              [l10n('moduleConfiguration.base.mass'), `${formatNumber(module.mass)} t`],
+              [l10n('moduleConfiguration.base.power'), `${formatNumber(module.power)} MW`],
+              [l10n('moduleConfiguration.base.cost'), `${formatNumber(module.cost)} Cr`],
+              [l10n('fleetView.text.classRating'), `${module.class}${module.rating}`],
             ].map(([k, v]) => (
               <div key={k}>
                 <small>{k}</small>
@@ -216,7 +221,7 @@ export function ModuleConfiguration({
               <option value="">{l10n('moduleConfiguration.option.unengineered')}</option>
               {Object.keys(blueprints).map((key) => (
                 <option key={key} value={key}>
-                  {engineeringName(key)}
+                  {studio.blueprint(key)}
                 </option>
               ))}
             </select>
@@ -310,7 +315,7 @@ export function ModuleConfiguration({
               <option value="">{l10n('moduleConfiguration.option.none')}</option>
               {(catalog.engineeringModules[module.group]?.specials ?? []).map((key: string) => (
                 <option key={key} value={key}>
-                  {catalog.specials[key]?.name ?? key}
+                  {studio.experimental(key)}
                 </option>
               ))}
             </select>
@@ -346,7 +351,7 @@ export function ModuleConfiguration({
                     </span>
                     <span>{l10n('moduleConfiguration.message.maxG', { max })}</span>
                     <small>
-                      {accessStatus(c, name)}
+                      {engineeringCopy.progress(accessStatus(c, name))}
                       {observed?.Rank != null
                         ? l10n('moduleConfiguration.text.reputationG', { Rank: observed.Rank })
                         : ''}
@@ -387,7 +392,7 @@ export function ModuleConfiguration({
                   .filter((k) => typeof module[k] === 'number')
                   .map((k) => (
                     <tr key={k}>
-                      <td>{k}</td>
+                      <td>{l10n(`moduleConfiguration.stat.${k}`)}</td>
                       <td>{formatNumber(module[k])}</td>
                       <td>{formatNumber(modeled?.[k])}</td>
                     </tr>

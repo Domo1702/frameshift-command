@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { useEffect, useState } from 'react';
 import {
   Ship,
@@ -31,9 +32,19 @@ import type { Commander } from '../lib/types';
 import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
 import { formatNumber } from '../lib/utils';
+import { stationServiceText } from '../lib/station-services';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { localizedErrorText, localizedText, type CatalogueKey } from '../lib/localized-text';
+import { spelledOut } from '../localization/game-text';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
-const carrierTabs = ['Overview', 'Services', 'Jump history'];
+const carrierTabs = ['Overview', 'Services', 'Jump history'] as const;
+/** The tab buttons' names; the tabs themselves stay English, as Elite Intel opens them by id. */
+const carrierTabLabels = {
+  Overview: 'fleetCarrier.tab.overview',
+  Services: 'fleetCarrier.tab.services',
+  'Jump history': 'fleetCarrier.tab.jumpHistory',
+} as const;
 
 const serviceIcons: Record<string, typeof Ship> = {
   Repair: Wrench,
@@ -44,6 +55,21 @@ const serviceIcons: Record<string, typeof Ship> = {
   Commodities: ShoppingCart,
   Exploration: BookOpen,
 };
+/** {@link serviceStatus}'s states, which also name the tiles' styles, in words. */
+const serviceStates: Record<string, CatalogueKey> = {
+  Active: 'commander:shipTerms.carrier.state.active',
+  Suspended: 'commander:shipTerms.carrier.state.suspended',
+  'Not installed': 'commander:shipTerms.carrier.state.notInstalled',
+  Unknown: 'common:status.unknown',
+};
+/** The journal's docking access settings (`squadronfriends`) in words. */
+const dockingAccess: Record<string, CatalogueKey> = {
+  all: 'commander:shipTerms.carrier.dockingAccess.all',
+  none: 'commander:shipTerms.carrier.dockingAccess.none',
+  friends: 'commander:shipTerms.carrier.dockingAccess.friends',
+  squadron: 'commander:shipTerms.carrier.dockingAccess.squadron',
+  squadronfriends: 'commander:shipTerms.carrier.dockingAccess.squadronFriends',
+};
 function ServiceTiles({
   carrier,
   compact = false,
@@ -53,25 +79,33 @@ function ServiceTiles({
   compact?: boolean;
   full?: boolean;
 }) {
+  const { i18n } = useTranslation();
   const services = compact
-    ? carrierServices.filter((s) => ['Repair', 'Refuel', 'Rearm', 'Commodities'].includes(s.role))
+    ? carrierServices.filter((role) => ['Repair', 'Refuel', 'Rearm', 'Commodities'].includes(role))
     : full
       ? carrierServices
       : carrierServices.slice(0, 6);
   return (
     <div className={`carrier-services ${compact ? 'compact' : ''}`}>
-      {services.map(({ role, name }) => {
+      {services.map((role) => {
         const Icon = serviceIcons[role] ?? CircleHelp,
           state = serviceStatus(carrier?.services[role]);
+        const stateKey = serviceStates[state];
+        // WHY: a carrier tile has room for one short word; the carrier's market is its Commodities service.
+        const name =
+          role === 'Commodities'
+            ? localizedText(i18n, { key: 'commander:shipTerms.carrier.service.market' })
+            : stationServiceText(i18n, role);
+        const stateText = stateKey ? localizedText(i18n, { key: stateKey }) : state;
         return (
           <div
             className={`carrier-service state-${state.toLowerCase().replaceAll(' ', '-')}`}
             key={role}
-            title={`${name}: ${state}`}
+            title={`${name}: ${stateText}`}
           >
             <Icon aria-hidden="true" size={compact ? 22 : 28} />
             <span>{name}</span>
-            <small>{state}</small>
+            <small>{stateText}</small>
           </div>
         );
       })}
@@ -138,7 +172,7 @@ function OverlaySettings({
   settings: CarrierSettings;
   configure: (s: CarrierSettings) => Promise<void>;
 }) {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const [error, setError] = useState('');
   const update = (patch: Partial<CarrierSettings>) => void configure({ ...settings, ...patch });
   return (
@@ -222,16 +256,24 @@ function OverlaySettings({
         onClick={() =>
           void carrierAction('recover')
             .then(() => setError(''))
-            .catch((e) => setError(String(e)))
+            .catch((e) => setError(localizedErrorText(i18n, e)))
         }
       >
         <UnlockKeyhole size={16} />
         {l10n('overlaySettings.action.unlockRecenterOverlay')}
       </button>
-      <button onClick={() => void carrierAction('top-right').catch((e) => setError(String(e)))}>
+      <button
+        onClick={() =>
+          void carrierAction('top-right').catch((e) => setError(localizedErrorText(i18n, e)))
+        }
+      >
         {l10n('overlaySettings.action.topRight')}
       </button>
-      <button onClick={() => void carrierAction('bottom-right').catch((e) => setError(String(e)))}>
+      <button
+        onClick={() =>
+          void carrierAction('bottom-right').catch((e) => setError(localizedErrorText(i18n, e)))
+        }
+      >
         {l10n('overlaySettings.action.bottomRight')}
       </button>
       <p>{l10n('overlaySettings.text.dragOverlayHeader')}</p>
@@ -249,6 +291,7 @@ export function FleetCarrier({
   settingsRequest?: number;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const format = useDisplayFormat();
   const view = useCarrierView();
   const carrier = ownedCarrier(c?.carrier);
   const [tab, setTab] = useState('Overview'),
@@ -262,7 +305,17 @@ export function FleetCarrier({
   const count = (v: unknown, unit: string) =>
     typeof v === 'number' && Number.isFinite(v) && v >= 0
       ? `${formatNumber(v)} ${unit}`
-      : 'Unknown';
+      : l10n('common:status.unknown');
+  const termLocale = useGameTermLocale();
+  const { i18n } = useTranslation();
+  const accessText = (value?: string | null) => {
+    const key = value ? dockingAccess[value.toLowerCase()] : undefined;
+    return key
+      ? localizedText(i18n, { key })
+      : value
+        ? spelledOut(value)
+        : l10n('common:status.unknown');
+  };
   useRoutedTab('Fleet Carrier', tabId(tab), (id) => {
     const next = carrierTabs.find((t) => tabId(t) === id);
     if (next) setTab(next);
@@ -282,7 +335,7 @@ export function FleetCarrier({
       <nav aria-label={l10n('fleetCarrier.accessible.carrierViews')} className="carrier-tabs">
         {carrierTabs.map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-            {name}
+            {l10n(carrierTabLabels[name])}
           </button>
         ))}
       </nav>
@@ -333,7 +386,7 @@ export function FleetCarrier({
                 <div className="carrier-panel">
                   <Fuel size={28} />
                   <div>
-                    <span>Tritium</span>
+                    <span>{gameLabel(termLocale, 'commodity', 'Tritium')}</span>
                     <strong>{count(carrier.stats?.FuelLevel, 't')}</strong>
                   </div>
                 </div>
@@ -348,7 +401,7 @@ export function FleetCarrier({
                   <DoorOpen size={28} />
                   <div>
                     <span>{l10n('fleetCarrier.text.dockingAccess')}</span>
-                    <strong>{carrier.stats?.DockingAccess ?? l10n('common:status.unknown')}</strong>
+                    <strong>{accessText(carrier.stats?.DockingAccess)}</strong>
                   </div>
                 </div>
               </aside>
@@ -364,7 +417,7 @@ export function FleetCarrier({
               <p className="carrier-note">
                 {l10n('fleetCarrier.text.lastRecordedStatus')}{' '}
                 {carrier.updated
-                  ? new Date(carrier.updated).toLocaleString()
+                  ? format.timestamp(carrier.updated)
                   : l10n('fleetCarrier.text.updateTimeUnknown')}
               </p>
             </section>
@@ -376,7 +429,7 @@ export function FleetCarrier({
                 {carrier.history.length ? (
                   carrier.history.map((row, i) => (
                     <div key={`${row.timestamp}:${i}`}>
-                      <time>{new Date(row.timestamp ?? '').toLocaleString()}</time>
+                      <time>{format.timestamp(row.timestamp)}</time>
                       <strong>
                         {row.destination ?? l10n('fleetCarrier.text.destinationUnknown')}
                       </strong>
@@ -423,12 +476,12 @@ export function FleetCarrier({
   );
 }
 export function CarrierOverlay() {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const view = useCarrierView(),
     { carrier, settings } = view;
   const [error, setError] = useState('');
   const action = (name: 'settings' | 'drag') =>
-    void carrierAction(name).catch((e) => setError(String(e)));
+    void carrierAction(name).catch((e) => setError(localizedErrorText(i18n, e)));
   return (
     <section
       className="carrier-floating"

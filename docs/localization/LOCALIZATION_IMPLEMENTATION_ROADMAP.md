@@ -59,16 +59,17 @@ for executed checks and the coverage exceptions that carry into later phases.
 
 ## L4 · Additional language packs
 
-All five additional Preview packs cover the English resource schema. Their
-readiness remains Preview while native-speaker review and broader platform
-acceptance are open. The L5 handoff includes translated notification and
+All five additional packs cover the English resource schema. They are
+`readiness: "available"` and ship without native-speaker review (user
+decision, 2026-12-09); the language setting says so and wording problems are
+fixed as commanders report them. Broader platform acceptance remains open. The L5 handoff includes translated notification and
 overlay templates and an inventory of remaining runtime work.
 [Phase L4 report](LOCALIZATION_PHASE_L4_REPORT.md)
 
 - **Objective and scope.** Stage German, French, Spanish, Russian and Brazilian Portuguese for application UI, help and later overlay/voice surfaces.
 - **Dependencies and modules.** English schema, terminology coverage and validation available locally. Resources, translator packet and content reviewers. Full automated CI tooling lands in L8, with a temporary local validation gate from L1/L4.
 - **Tasks and risks.** Commission/review translations, test plurals, expansion and placeholders, flag unsupported terms and incomplete items. Prototype the Linux Unicode fix before claiming native HUD readiness.
-- **Tests and acceptance.** Each pack passes schema, format and core UI review, runs offline and has tracked per-language status. Native and spoken readiness depend on L5–L7. No unreviewed output marked production-ready.
+- **Tests and acceptance.** Each pack passes schema, format and core UI review, runs offline and has tracked per-language status. Native and spoken readiness depend on L5–L7. Unreviewed translations may be marked available only by the user's decision, as they were on 2026-12-09.
 - **Rollback and deliverable.** Remove an unapproved locale from exposure while retaining the stored preference and English fallback. Deliver reviewed staged packs and progress.
 
 ## L5 · Overlays and notifications

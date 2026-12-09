@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import { ArrowLeft, ArrowRight, Compass, Copy, Settings2, X } from 'lucide-react';
 import { useNavigationHud, type HudSettings } from '../lib/navigation-overlay';
 import { emptyNavigation, routeTotals, scheduleStatus } from '../lib/navigation-plan';

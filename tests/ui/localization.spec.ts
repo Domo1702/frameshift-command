@@ -14,16 +14,24 @@ test('changes and persists the interface language across browser preview windows
   await overlay.goto('/?view=surface-tracker');
   await expect(overlay.getByRole('heading', { name: 'Surface Tracker' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose manually', exact: true }).selectOption('de-DE');
-  await expect(page.getByRole('heading', { name: 'Sprache und Stimme' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sprache & Stimme' })).toBeVisible();
+  await expect(
+    page.getByText(
+      'Muttersprachliche Prüfung ausstehend. Bitte melden Sie Probleme mit Formulierungen.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByText('Übersetzungsvorschau', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Einstellungen', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
-  await expect(page.getByRole('button', { name: 'Übersicht', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(page.locator('.connection-state')).toHaveText('Browser-Vorschau');
   await expect(page.locator('.credits')).toHaveText('Unbekannt Cr');
   await expect(overlay.getByRole('heading', { name: 'Oberflächen-Tracker' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Sprachausgabe', exact: true }).selectOption('en-GB');
+  await page
+    .getByRole('combobox', { name: 'Sprache der Sprachausgabe', exact: true })
+    .selectOption('en-GB');
   await expect(page.getByText('Sprache für Ansagen: English')).toBeVisible();
   await overlay.close();
   const reopened = await context.newPage();
@@ -67,7 +75,7 @@ test('switches material names while preserving selected identities and the trade
   await page.getByRole('button', { name: 'Trade planner', exact: true }).click();
   const planner = page.locator('.panel').filter({
     has: page.getByRole('heading', {
-      name: /^(Material Trade Planner|Planification de l’échange de matériaux)$/,
+      name: /^(Material Trade Planner|Planificateur d'échange de matériaux)$/,
     }),
   });
   const give = planner.getByRole('combobox', { name: /^(Give|Céder)$/ });

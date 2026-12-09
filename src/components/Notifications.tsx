@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
 import {
   gameLabel,
   miningGameLabel,
@@ -7,8 +8,7 @@ import {
 import { englishLocale, isLocale } from '../localization/locale-registry';
 import { messageText, readLocalizedMessage } from '../localization/messages';
 import { renderNotificationCopy } from '../lib/notification-copy';
-import { formatters } from '../localization/formatters';
-import { isOneOf } from '../lib/closed-sets';
+import { hasKey, isOneOf } from '../lib/closed-sets';
 import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
 import { explorerIndex } from '../lib/explorer';
@@ -74,6 +74,7 @@ import {
   remainingSignalTime,
   notificationDescription,
 } from '../lib/notification-presentation';
+import { localizedErrorText } from '../lib/localized-text';
 
 const names = {
   exobiology: 'Exobiology',
@@ -98,16 +99,28 @@ const icons = {
   navigation: Compass,
 };
 const verification = {
-  predicted: 'Predicted',
-  community: 'Community reported',
-  journal: 'Journal confirmed',
-  unknown: 'Unverified',
-  test: 'Test notification',
-};
+  predicted: 'notificationDetails.verification.predicted',
+  community: 'notificationDetails.verification.community',
+  journal: 'notificationDetails.verification.journal',
+  unknown: 'notificationDetails.verification.unknown',
+  test: 'notificationDetails.verification.test',
+} as const;
 const verificationLabel = (event: NotificationEvent) =>
   event.miningFindings && new Set(event.miningFindings.map((f) => f.source)).size > 1
-    ? 'Mixed evidence · see resources'
+    ? 'notificationDetails.verification.mixed'
     : verification[event.verification];
+type NotificationKey = import('i18next').ParseKeys<'notifications'>;
+/** The English source names emitters store with each record; a source not listed here is shown as stored. */
+const sourceLabels = {
+  'Live journal': 'notificationDetails.source.liveJournal',
+  Journal: 'notificationDetails.source.journal',
+  'Faction conditions': 'notificationDetails.source.factionConditions',
+  'Navigation guidance': 'notificationDetails.source.navigationGuidance',
+  'Settings test': 'notificationDetails.source.settingsTest',
+  'Live journal + Spansh community report': 'notificationDetails.source.journalAndSpansh',
+  'Spansh community report': 'notificationDetails.source.spanshReport',
+  'Canonn community sighting': 'notificationDetails.source.canonnSighting',
+} as const satisfies Record<string, NotificationKey>;
 function noticeIcon(event: NotificationEvent) {
   if (event.category !== 'exobiology') return icons[event.category];
   if (
@@ -160,7 +173,7 @@ function MiningFindings({
               ? l10n('miningFindings.text.pristineReserves')
               : l10n('miningFindings.text.reserveGradeUnknown')}
             {!overlay &&
-              ` · ${f.source === 'journal' ? 'Journal confirmed' : 'Community reported'}`}
+              ` · ${l10n(f.source === 'journal' ? verification.journal : verification.community)}`}
           </small>
         </span>
       ))}
@@ -189,9 +202,9 @@ function SampleCollectionCard({
 }) {
   const { t: l10n } = useTranslation('notifications');
   const base = event.estimatedValue?.basis === 'organic' ? event.estimatedValue.credits : undefined;
-  const termLocale = useGameTermLocale();
   const { title } = useNoticeCopy(event);
-  const value = (n?: number) => formatters(termLocale).credits(n);
+  const format = useDisplayFormat();
+  const value = (n?: number) => format.credits(n);
   return (
     <section
       role="status"
@@ -295,6 +308,7 @@ export function NotificationCard({
   const { t: l10n } = useTranslation('notifications');
   const { title, detail } = useNoticeCopy(event);
   const termLocale = useGameTermLocale();
+  const format = useDisplayFormat();
   const distanceLs = event.bodyDetails?.distanceLs;
   const knownDistance = Number.isFinite(distanceLs) ? distanceLs : undefined;
   if (overlay && event.scanSpecies)
@@ -320,12 +334,13 @@ export function NotificationCard({
             {l10n('notificationCard.message.body', { body: event.scanSpecies.body })}
           </p>
           <ul className={event.scanSpecies.species.length > 8 ? 'scan-species-columns' : undefined}>
-            {(event.scanSpecies.species.length
-              ? event.scanSpecies.species
-              : ['Species unknown']
-            ).map((name) => (
-              <li key={name}>{gameLabel(termLocale, 'species', name, name)}</li>
-            ))}
+            {event.scanSpecies.species.length ? (
+              event.scanSpecies.species.map((name) => (
+                <li key={name}>{gameLabel(termLocale, 'species', name, name)}</li>
+              ))
+            ) : (
+              <li>{l10n('notificationCard.text.speciesUnknown')}</li>
+            )}
           </ul>
           <span className="notification-evidence">
             {event.scanSpecies.species.length
@@ -368,8 +383,12 @@ export function NotificationCard({
         <p>{detail ?? notificationDescription(event)}</p>
         <MiningFindings event={event} compact={overlay} overlay={overlay} />
         <HgeTime event={event} />
-        {event.bodyDetails?.type && <p>{event.bodyDetails.type}</p>}
-        {knownDistance != null && <p>{formatters(termLocale).decimal(knownDistance)} Ls</p>}
+        {event.bodyDetails?.type && (
+          <p>
+            {gameLabel(termLocale, 'planetClass', event.bodyDetails.type, event.bodyDetails.type)}
+          </p>
+        )}
+        {knownDistance != null && <p>{format.decimal(knownDistance)} Ls</p>}
         {event.bodyDetails?.terraformable && (
           <p>
             {l10n('notificationCard.text.terraformable')}
@@ -382,7 +401,7 @@ export function NotificationCard({
         {event.estimatedValue && (
           <p className="notification-value">
             {l10n('notificationCard.text.estimatedBaseValue')}
-            {formatters(termLocale).integer(event.estimatedValue.credits)} Cr{' '}
+            {format.integer(event.estimatedValue.credits)} Cr{' '}
             <small>{l10n('notificationCard.text.bonusesExcluded')}</small>
           </p>
         )}
@@ -414,7 +433,7 @@ export function NotificationsHost({
   demo: boolean;
   watching: boolean;
 }) {
-  const { t: l10n } = useTranslation('notifications');
+  const { t: l10n, i18n } = useTranslation('notifications');
   const revision = useNotifications((s) => s.revision),
     ready = useNotifications((s) => s.ready),
     overlay = useNotifications((s) => s.overlay);
@@ -428,6 +447,16 @@ export function NotificationsHost({
     [displayed, setDisplayed] = useState<NotificationCurrent | null>(null),
     [leaving, setLeaving] = useState(false),
     [detail, setDetail] = useState<NotificationEvent | null>(null);
+  const reportOverlayError = useEffectEvent((e: unknown) =>
+    useNotifications.setState({
+      error: l10n('notificationsHost.message.overlayError', { error: localizedErrorText(i18n, e) }),
+    }),
+  );
+  const reportSoundError = useEffectEvent((e: unknown) =>
+    useNotifications.setState({
+      error: l10n('notificationsHost.message.soundError', { error: localizedErrorText(i18n, e) }),
+    }),
+  );
   // Each change shows the current in-app notice, or lets the shown one leave (the effect below removes it).
   const [shownRevision, setShownRevision] = useState<number>();
   if (shownRevision !== revision) {
@@ -489,7 +518,7 @@ export function NotificationsHost({
             manager.advance(Date.now(), visible, fresh.gameAvailable, true);
           })
           .catch((error) => {
-            useNotifications.setState({ error: `Game overlay: ${String(error)}` });
+            reportOverlayError(error);
             manager.advance(Date.now(), visible, false, true);
           })
           .finally(() => {
@@ -528,17 +557,14 @@ export function NotificationsHost({
         })
         .catch((e) => {
           manager.overlayFailed(id);
-          useNotifications.setState({ error: `Game overlay: ${String(e)}` });
+          reportOverlayError(e);
         });
     }
     if (current && !current.awaitingGame && manager.settings.sound && !sounded.current.has(id)) {
       sounded.current.add(id);
       const oldest = sounded.current.values().next();
       if (sounded.current.size > 1000 && !oldest.done) sounded.current.delete(oldest.value);
-      if (desktop)
-        void notificationBeep(id).catch((e) =>
-          useNotifications.setState({ error: `Notification sound: ${String(e)}` }),
-        );
+      if (desktop) void notificationBeep(id).catch((e) => reportSoundError(e));
     }
     if (current?.surfaces.app && !current.awaitingGame) return;
     // The card plays its leave animation, then goes.
@@ -582,6 +608,9 @@ export function NotificationsHost({
 }
 function NotificationDetails({ event, close }: { event: NotificationEvent; close: () => void }) {
   const { t: l10n } = useTranslation('notifications');
+  const format = useDisplayFormat();
+  const sourceLabel = (source: string) =>
+    hasKey(sourceLabels, source) ? l10n(sourceLabels[source]) : source;
   const { title, detail } = useNoticeCopy(event);
   return (
     <StudioModal title={l10n('notificationDetails.title.discoveryDetails')} onClose={close}>
@@ -590,13 +619,13 @@ function NotificationDetails({ event, close }: { event: NotificationEvent; close
       <p>{detail ?? event.description}</p>
       <MiningFindings event={event} />
       <p>
-        {verificationLabel(event)} · {event.source}
+        {l10n(verificationLabel(event))} · {sourceLabel(event.source)}
       </p>
-      <p>{new Date(event.timestamp).toLocaleString()}</p>
+      <p>{format.timestamp(event.timestamp)}</p>
       {event.estimatedValue && (
         <p>
           {l10n('notificationDetails.message.baseEstimate', {
-            value: event.estimatedValue.credits.toLocaleString(),
+            value: format.decimal(event.estimatedValue.credits),
           })}
         </p>
       )}
@@ -660,21 +689,22 @@ export async function openNotification(event: NotificationEvent): Promise<boolea
 const discoveryPanels = [
   {
     category: 'mining',
-    name: 'Mining',
+    name: 'events.categoryMining',
     page: 'Mining',
-    action: 'Open Mining',
+    pageName: 'navigation:pages.mining',
   },
   {
     category: 'hge',
-    name: 'HGE',
+    // An abbreviation every language keeps.
+    name: null,
     page: 'HGE Finder',
-    action: 'Open HGE Finder',
+    pageName: 'navigation:pages.hgeFinder',
   },
   {
     category: 'exobiology',
-    name: 'Exobiology',
+    name: 'events.categoryExobiology',
     page: 'Explorer',
-    action: 'Open Explorer',
+    pageName: 'navigation:pages.explorer',
   },
 ] as const;
 
@@ -688,6 +718,7 @@ function DiscoveryEntry({
   openDetails: (record: NotificationRecord) => void;
 }) {
   const { t: l10n } = useTranslation('notifications');
+  const format = useDisplayFormat();
   const { title, detail } = useNoticeCopy(r);
   return (
     <article
@@ -721,11 +752,11 @@ function DiscoveryEntry({
         {r.estimatedValue && (
           <span className="notification-history-value">
             {l10n('discoveryEntry.message.estimatedBase', {
-              value: r.estimatedValue.credits.toLocaleString(),
+              value: format.decimal(r.estimatedValue.credits),
             })}
           </span>
         )}
-        <small>{new Date(r.timestamp).toLocaleTimeString()}</small>
+        <small>{format.timeOfDay(r.timestamp)}</small>
       </button>
       <div className="notification-history-actions">
         <button
@@ -747,7 +778,7 @@ function DiscoveryEntry({
 }
 
 export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
-  const { t: l10n } = useTranslation('notifications');
+  const { t: l10n } = useTranslation(['notifications', 'navigation']);
   useNotifications((s) => s.revision);
   const scope = systemScope(c, demo),
     [detail, setDetail] = useState<NotificationRecord | null>(null);
@@ -793,7 +824,8 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
         </small>
       </header>
       <div className="discovery-panels">
-        {discoveryPanels.map((panel) => {
+        {discoveryPanels.map((item) => {
+          const panel = { ...item, name: item.name ? l10n(item.name) : 'HGE' };
           const entries = records.filter(
               (r) =>
                 r.category === panel.category &&
@@ -862,7 +894,7 @@ export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean })
               </div>
               <footer>
                 <button onClick={() => useApp.getState().setPage(panel.page)}>
-                  {panel.action}
+                  {l10n('recentDiscoveries.action.openPage', { page: l10n(panel.pageName) })}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </footer>

@@ -68,9 +68,12 @@ pub fn source(system: &str, address: &str) -> Result<String> {
     }
     Ok(url.to_string())
 }
-pub fn normalize(data: &Value, system: &str, address: &str) -> Result<Value> {
+pub fn normalize(data: &Value, system: &str, address: &str) -> crate::error::CommandResult<Value> {
     if data.get("error").is_some() {
-        return Err("Canonn has no body catalogue for this system".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CanonnNoBodies,
+        ));
     }
     let s = &data["system"];
     let name = s["name"].as_str().ok_or("Unknown Canonn response schema")?;
@@ -138,6 +141,7 @@ pub fn normalize(data: &Value, system: &str, address: &str) -> Result<Value> {
 }
 
 pub use crate::http::FetchError;
+use crate::localization::LocalizedMessage as Message;
 pub fn retry_delay(header: &str, now: i64) -> i64 {
     header
         .parse::<i64>()
@@ -151,18 +155,17 @@ pub fn retry_delay(header: &str, now: i64) -> i64 {
         .clamp(5, 604800)
 }
 pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderResult, FetchError> {
-    let failure = |message: String| FetchError {
-        message,
-        retry_after: None,
-    };
+    let failure = |message: String| FetchError::new(message, None);
     let url = source(system, address).map_err(failure)?;
     let client = crate::http::client("exobiology lookup", std::time::Duration::from_secs(18))
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|e| failure(e.to_string()))?;
-    let mut response = client.get(&url).send().await.map_err(|_| {
-        failure("Canonn lookup timed out or is offline; journal data remains available".into())
-    })?;
+    let mut response = client
+        .get(&url)
+        .send()
+        .await
+        .map_err(|_| FetchError::localized(Message::CanonnOffline, None))?;
     if response.status().as_u16() == 429 {
         let seconds = retry_delay(
             response
@@ -172,16 +175,20 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
                 .unwrap_or(""),
             Utc::now().timestamp(),
         );
-        return Err(FetchError {
-            message: format!("Canonn rate limit; retry after {seconds} seconds"),
-            retry_after: Some(seconds),
-        });
+        return Err(FetchError::localized(
+            Message::CanonnRateLimit {
+                seconds: u32::try_from(seconds).unwrap_or(u32::MAX),
+            },
+            Some(seconds),
+        ));
     }
     if !response.status().is_success() {
-        return Err(failure(format!(
-            "Canonn unavailable ({})",
-            response.status()
-        )));
+        return Err(FetchError::localized(
+            Message::CanonnUnavailable {
+                status: response.status().as_u16(),
+            },
+            None,
+        ));
     }
     let bytes = crate::http::read_capped(&mut response, 5_000_000)
         .await
@@ -193,7 +200,7 @@ pub async fn fetch(system: &str, address: &str) -> std::result::Result<ProviderR
         })?;
     let raw: Value =
         serde_json::from_slice(&bytes).map_err(|_| failure("Invalid Canonn JSON".into()))?;
-    let data = normalize(&raw, system, address).map_err(failure)?;
+    let data = normalize(&raw, system, address).map_err(|e| FetchError::from_error(e, None))?;
     Ok(ProviderResult { provider:"Canonn".into(), retrieved_at:Utc::now().to_rfc3339(),
         expires_at:(Utc::now()+Duration::hours(6)).to_rfc3339(), classification: crate::state::Classification::CommunityReported,
         source_id:url, data, warning:Some("Canonn sightings and Spansh physical data may be incomplete. Retrieval time is not discovery time. No first-footfall inference.".into()) })

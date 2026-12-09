@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromKeys, isOneOf, keysOf } from './closed-sets';
+import { fromKeys, hasKey, isOneOf, keysOf } from './closed-sets';
 
 describe('isOneOf', () => {
   it('accepts only the listed values, compared exactly', () => {
@@ -21,5 +21,14 @@ describe('fromKeys', () => {
 describe('keysOf', () => {
   it("lists an object literal's keys", () => {
     expect(keysOf({ a: 1, b: 2 })).toEqual(['a', 'b']);
+  });
+});
+
+describe('hasKey', () => {
+  it("accepts only the table's own keys", () => {
+    const table = { raw: 1, encoded: 2 };
+    expect(hasKey(table, 'raw')).toBe(true);
+    expect(hasKey(table, 'Raw')).toBe(false);
+    expect(hasKey(table, 'toString')).toBe(false);
   });
 });

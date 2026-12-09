@@ -3,132 +3,349 @@
     "title": {
       "currentBody": "Corpo atual",
       "trackedSpecies": "Espécies rastreadas",
-      "surfaceTrackerSampling": "Surface Tracker e Sampling",
-      "exobiologyAssistant": "Assistência Exobiológica",
-      "openCompactNative": "Compatível com tracker nativo",
-      "nativeWindowsApp": "Native Windows aplicativo exigido",
-      "biologicalSurvey": "Pesquisa Biológica ( {{length}} )",
-      "biologicalEvidence": "Evidência biológica"
+      "surfaceTrackerSampling": "Rastreador de superfície e amostragem",
+      "exobiologyAssistant": "Assistente de exobiologia",
+      "openCompactNative": "Abrir rastreador nativo compacto",
+      "nativeWindowsApp": "É necessário o aplicativo nativo para Windows",
+      "biologicalSurvey": "Levantamento biológico ({{length}})",
+      "biologicalEvidence": "Evidências biológicas"
     },
     "text": {
       "selectedBody": "Corpo selecionado",
       "unknownClass": "Classe desconhecida",
-      "possibilitiesNarrowAfter": "Possibilidades estreitas após DSS e identificação de espécies. * Incomplete subtotal ou gama de referência gênero. valores básicos excluem bônus de descoberta e não são recolhidos créditos.",
-      "genusSignalsAlone": "Os sinais de gênero sozinhos não identificam uma espécie.Só ScanOrganic pode avançar na amostragem.",
-      "thematicIllustrationSurface": "Ilustração temática · mapa de superfície não disponível",
-      "selectBodyInspect": "Escolha um corpo para inspeccionar evidências biológicas registadas.",
-      "partialUnknown": "Parcial / desconhecida",
-      "analysed": "Análise",
-      "progress": "Em progresso",
-      "noScanorganicObservation": "Nenhuma observação ScanOrganic para este corpo celeste. Descubra uma espécie com o amostro em jogo."
+      "possibilitiesNarrowAfter": "As possibilidades se reduzem após o DSS e a identificação da espécie. * Subtotal incompleto ou faixa de referência do gênero. Os valores base excluem bônus de descoberta e não são créditos recebidos.",
+      "genusSignalsAlone": "Sinais de gênero sozinhos não identificam uma espécie. Só uma amostra genética avança a amostragem.",
+      "thematicIllustrationSurface": "Ilustração temática · mapa de superfície indisponível",
+      "selectBodyInspect": "Selecione um corpo para inspecionar as evidências biológicas registradas.",
+      "partialUnknown": "Parcial / desconhecido",
+      "analysed": "Analisado",
+      "progress": "Em andamento",
+      "noScanorganicObservation": "Nenhuma amostra orgânica registrada para este corpo. Descubra uma espécie com o amostrador do jogo.",
+      "noEstimate": "Sem estimativa"
     },
     "accessible": {
       "exobiologyBody": "Exobiologia do corpo"
     },
     "option": {
-      "selectRecordedBody": "Escolha um corpo registrado",
+      "selectRecordedBody": "Selecione um corpo registrado",
       "body": "Corpo {{BodyID}}"
     },
     "heading": {
       "noBodySelected": "Nenhum corpo selecionado",
-      "noJournalRecorded": "Não existem espécies registadas"
+      "noJournalRecorded": "Nenhuma espécie registrada no diário"
     },
     "label": {
       "atmosphere": "Atmosfera",
       "gravity": "Gravidade",
-      "surfaceTemperature": "Temperatura de superfície",
+      "surfaceTemperature": "Temperatura da superfície",
       "biologicalSignals": "Sinais biológicos",
-      "surveyEvidence": "Investigação de evidências",
-      "possibleBodyBase": "Possível base corporal",
-      "sampleProgress": "Sample Progresso",
-      "baseEstimate": "Estimação Base"
+      "surveyEvidence": "Evidências do levantamento",
+      "possibleBodyBase": "Base possível do corpo",
+      "sampleProgress": "Progresso das amostras",
+      "baseEstimate": "Estimativa base"
     },
     "action": {
-      "openBodyDetails": "Detalhes do Corpo Aberto",
+      "openBodyDetails": "Abrir detalhes do corpo",
       "showPredictions": "Mostrar previsões",
       "surfaceTracker": "Rastreador de superfície",
       "evidence": "Evidência",
-      "inspectSampling": "Inspecção de amostra",
-      "trackSpecies": "Espécies de rastreio",
-      "openSurfaceTracker": "Avaliação de Surface Tracker",
-      "popOutTracker": "Apresentação Pop-Out Tracker",
-      "track": "Trilha"
+      "inspectSampling": "Inspecionar amostragem",
+      "trackSpecies": "Acompanhar espécies",
+      "openSurfaceTracker": "Abrir Rastreador de superfície",
+      "popOutTracker": "Destacar rastreador",
+      "track": "Acompanhar"
     },
     "message": {
-      "model": "Modelo {{model}} · base {{value2}}",
-      "journal": "Jornal · {{value}}",
-      "modelWithModel": "Modelo {{model}} .Não há probabilidade, variante ou bônus de primeira descoberta concluído.Código Regional completa não está disponível sem um conjunto de dados de limites licenciados."
+      "journal": "Diário · {{value}}"
     }
   },
   "compass": {
     "text": {
-      "waitingForFresh": "Aguardando uma posição de superfície fresca no corpo de amostragem.",
-      "distancesFollowSpherical": "Distâncias seguem o modelo de superfície esférica. confirmar terreno e amostra elegibilidade no jogo."
+      "waitingForFresh": "Aguardando uma posição de superfície recente no corpo de amostragem.",
+      "distancesFollowSpherical": "As distâncias seguem o modelo de superfície esférica. Confirme o terreno e a elegibilidade da amostra no jogo."
+    },
+    "marker": {
+      "waypoint": "P{{index}}"
     }
   },
   "exobiologyIntelligence": {
     "heading": {
-      "exobiologyIntelligence": "Inteligência Exobiológica",
-      "biologicalCompass": "Compasse Biológico",
-      "surfaceWaypoints": "Ponto de superfície",
+      "exobiologyIntelligence": "Inteligência de exobiologia",
+      "biologicalCompass": "Bússola biológica",
+      "surfaceWaypoints": "Pontos de passagem na superfície",
       "organicRecords": "Registros orgânicos",
-      "vistaGenomicsSales": "Vista Genômica Vendas",
+      "vistaGenomicsSales": "Vendas à Vista Genomics",
       "isolatedReplay": "Reprodução isolada"
     },
     "accessible": {
-      "exobiologyIntelligenceViews": "Exobiologia Inteligência",
-      "exobiologyPresets": "Exobiologia Precisa"
+      "exobiologyIntelligenceViews": "Visões da Inteligência de exobiologia",
+      "exobiologyPresets": "Predefinições de exobiologia"
     },
     "text": {
-      "connectLiveCommander": "Conecte um comandante ao vivo para ver pesquisas registradas ou iniciar uma expedição.",
-      "waitingForJournal": "Aguardando relatórios de jornais sobre corpos celestiais no sistema atual.",
+      "connectLiveCommander": "Conecte um comandante ao vivo para ver levantamentos registrados ou iniciar uma expedição.",
+      "waitingForJournal": "Aguardando relatórios do diário sobre corpos do sistema atual.",
       "signalsUnreported": "Sinais não relatados",
-      "unknownSpecies": "Espécies desconhecidas",
-      "analysisObserved": " • Análise observada",
-      "referenceValuesSpacing": "Valores de referência e espaços do catálogo de factos EDDI em conjunto. Dataset EDDI-facts-2026-10-23.",
-      "sample": "Amostras ",
-      "coordinateUnavailable": "Coordenação não disponível",
-      "at": " em",
-      "firstLoggedEligibility": "A elegibilidade inicialmente ligada permanece indeterminada até que a Vista Genomics registue um pagamento.",
-      "stationUnreported": "Estação não reportada",
-      "speciesUnreported": "Espécies não relatadas",
-      "base": " A base",
-      "bonus": " O Bônus",
-      "uniqueRecordedMatch": "Único jogo registrado",
+      "unknownSpecies": "Espécie desconhecida",
+      "analysisObserved": " · Análise observada",
+      "referenceValuesSpacing": "Valores de referência e distâncias do catálogo de fatos EDDI incluído. Conjunto de dados EDDI-facts-2026-10-23.",
+      "coordinateUnavailable": "Coordenada indisponível",
+      "firstLoggedEligibility": "A elegibilidade de primeiro registro continua não verificada até a Vista Genomics registrar um pagamento.",
+      "stationUnreported": "Estação não relatada",
+      "speciesUnreported": "Espécie não relatada",
+      "uniqueRecordedMatch": "Correspondência única registrada",
       "attributionUnresolved": "Atribuição não resolvida",
-      "footSrvEligibility": "On-foot e SRV elegibilidade estão em Visibilidade. posição do painel e visibilidade estão no editor de layout.",
-      "reconciliationHistory": "História da Reconciliação"
+      "footSrvEligibility": "A elegibilidade a pé e no SRV fica em Visibilidade. A posição e a visibilidade do painel ficam no editor de layout.",
+      "reconciliationHistory": "Histórico de conciliação",
+      "idle": "Inativa",
+      "unreported": "Não relatado",
+      "yes": "Sim",
+      "no": "Não",
+      "observedAt": "Observada em {{time}}",
+      "awaitingObservation": "Aguardando uma observação recente",
+      "mappedInJournal": "Mapeado segundo o diário",
+      "journalHistory": "Histórico do diário",
+      "journalObservation": "Observação do diário",
+      "headingOver": "{{heading}} por {{distance}}",
+      "sampleBearing": "{{distance}} no rumo {{bearing}}",
+      "bodyNumber": "Corpo {{id}}",
+      "biologicalSignalCount_one": "{{count}} sinal biológico",
+      "biologicalSignalCount_many": "{{count}} sinais biológicos",
+      "biologicalSignalCount_other": "{{count}} sinais biológicos",
+      "sampleCoordinate": "Amostra {{index}} · {{coordinate}}",
+      "waypointDistance": "{{name}} · {{distance}} a {{bearing}}",
+      "saleLine": "{{species}} · {{base}} de base · {{bonus}} de bônus · {{attribution}}"
     },
     "action": {
-      "openHudLayout": "Abrir HUD editor de layout",
-      "useCurrentPosition": "Use a posição atual",
-      "saveWaypoint": "Saudação do Waypoint",
-      "mark": "Marca ",
-      "startExpedition": "Começa a expedição",
-      "renameExpedition": "Renome da expedição",
-      "pauseExpedition": "Expedição de Pausa",
-      "resumeExpedition": "Resumo da expedição",
-      "awaitVistaSale": "Acompanhe a venda",
-      "completeExpedition": "Expedição completa",
-      "export": "Exportação ",
-      "exportRedactedDiagnostics": "Diagnóstico de Exportação",
-      "loadReplay": "Reprodução Load",
+      "openHudLayout": "Abrir editor de layout do HUD",
+      "useCurrentPosition": "Usar posição atual",
+      "saveWaypoint": "Salvar ponto de passagem",
+      "startExpedition": "Iniciar expedição",
+      "renameExpedition": "Renomear expedição",
+      "pauseExpedition": "Pausar expedição",
+      "resumeExpedition": "Retomar expedição",
+      "awaitVistaSale": "Aguardar venda à Vista",
+      "completeExpedition": "Concluir expedição",
+      "exportRedactedDiagnostics": "Exportar diagnóstico anonimizado",
+      "loadReplay": "Carregar reprodução",
       "previousEvent": "Evento anterior",
-      "nextEvent": "Próximo evento"
+      "nextEvent": "Próximo evento",
+      "markStatus": "Marcar como {{status}}",
+      "exportFormat": "Exportar {{format}}"
     },
     "label": {
-      "searchBiologicalReference": "Pesquisa de referência biológica",
+      "searchBiologicalReference": "Buscar na referência biológica",
       "genus": "Gênero",
-      "waypointName": "Nome do Waypoint",
-      "waypointLatitude": "Caminho de latitude",
-      "waypointLongitude": "A longitude do caminho",
+      "waypointName": "Nome do ponto de passagem",
+      "waypointLatitude": "Latitude do ponto de passagem",
+      "waypointLongitude": "Longitude do ponto de passagem",
       "expeditionName": "Nome da expedição",
-      "viewExpedition": "Veja a expedição",
-      "distanceUnits": "Unidades de Distância",
-      "exobiologyReplayScenario": "Escenário de Reprodução Exobiológica"
+      "viewExpedition": "Ver expedição",
+      "distanceUnits": "Unidades de distância",
+      "exobiologyReplayScenario": "Cenário de reprodução de exobiologia"
     },
     "option": {
-      "allGenera": "Todas as gerações"
+      "allGenera": "Todos os gêneros"
+    },
+    "message": {
+      "saved": "Salvo."
+    },
+    "format": {
+      "duration": "{{hours}} h e {{minutes}} min"
+    },
+    "tab": {
+      "overview": "Visão geral",
+      "survey": "Levantamento",
+      "catalogue": "Catálogo",
+      "navigation": "Navegação",
+      "ledger": "Registro",
+      "expeditions": "Expedições",
+      "preferences": "Preferências",
+      "diagnostics": "Diagnóstico"
+    },
+    "expedition": {
+      "active": "Ativa",
+      "paused": "Pausada",
+      "interrupted": "Interrompida",
+      "awaitingSale": "Aguardando venda",
+      "completed": "Concluída"
+    },
+    "sample": {
+      "identified": "Identificada",
+      "sampling": "Amostragem",
+      "analysed": "Análise concluída",
+      "interrupted": "Interrompida",
+      "abandoned": "Abandonada",
+      "unknownProgress": "Progresso das amostras não confirmado"
+    },
+    "separation": {
+      "moreSeparation": "Separação adicional necessária",
+      "outsideRecorded": "Fora dos raios das amostras registradas",
+      "nearBoundary": "Perto do limite de referência",
+      "unknown": "Separação não confirmada"
+    },
+    "record": {
+      "unsold": "não vendido",
+      "uncertain": "incerto",
+      "lost": "perdido",
+      "sold": "vendido"
+    },
+    "audit": {
+      "deathObserved": "Morte observada",
+      "manualReconciliation": "Conciliação manual"
+    },
+    "distanceUnit": {
+      "metric": "Metros e quilômetros",
+      "kilometres": "Quilômetros"
+    },
+    "scenario": {
+      "chain": "Amostragem atravessando o antimeridiano",
+      "sale": "Venda à Vista Genomics",
+      "loss": "Morte e inventário incerto",
+      "partial": "Eventos de amostragem parciais e duplicados"
+    },
+    "preset": {
+      "balanced": "Equilibrado",
+      "minimalSampling": "Amostragem mínima",
+      "surfaceNavigation": "Navegação na superfície",
+      "expeditionSurvey": "Levantamento de expedição"
+    },
+    "preference": {
+      "guidance": "Calcular a separação das amostras",
+      "heading": "Exibir rumos de saída estimados",
+      "estimates": "Mostrar estimativas biológicas",
+      "notices": "Mostrar notificações de exobiologia",
+      "conditionalBonus": "Mostrar estimativa condicional de primeiro registro",
+      "showEnvironment": "Mostrar leituras ambientais no HUD",
+      "northUp": "Manter o norte no topo da bússola",
+      "marginM": "Margem mínima de separação (m)",
+      "freshnessSeconds": "Idade máxima da posição (segundos)",
+      "historyLimit": "Expedições concluídas mantidas"
+    },
+    "reading": {
+      "species": "Espécie",
+      "variant": "Variante",
+      "progress": "Progresso",
+      "state": "Estado",
+      "lastObservation": "Última observação",
+      "wasLogged": "Indicador WasLogged do diário",
+      "separation": "Separação",
+      "referenceSpacing": "Distância de referência",
+      "nearestSample": "Amostra registrada mais próxima",
+      "remainingRadial": "Separação radial restante",
+      "guidanceMargin": "Margem de orientação",
+      "headingEstimate": "Rumo estimado",
+      "sample": "Amostra {{index}}",
+      "expedition": "Expedição",
+      "system": "Sistema",
+      "body": "Corpo",
+      "surfacePosition": "Posição na superfície",
+      "biologicalSignals": "Sinais biológicos",
+      "expeditionAnalyses": "Análises da expedição",
+      "unsoldBaseEstimate": "Estimativa base não vendida",
+      "vistaRecorded": "Base e bônus registrados pela Vista Genomics",
+      "analysedSpecies": "Espécies analisadas",
+      "atmosphereAtSurvey": "Atmosfera no levantamento",
+      "mapping": "Mapeamento",
+      "reportedGenera": "Gêneros relatados",
+      "basePayoutReference": "Referência de pagamento base",
+      "sampleSpacing": "Distância entre amostras",
+      "referenceEnvironments": "Ambientes de referência",
+      "position": "Posição",
+      "planetaryRadius": "Raio planetário",
+      "trueHeading": "Rumo verdadeiro",
+      "positionObserved": "Posição observada",
+      "conditionalBonus": "Estimativa adicional condicional de primeiro registro",
+      "uncertainRecords": "Registros incertos",
+      "reconciledLosses": "Perdas conciliadas manualmente",
+      "unknownBasePrices": "Preços base desconhecidos",
+      "recordedSaleBase": "Base de venda registrada",
+      "recordedBonuses": "Bônus registrados",
+      "saleLinesNeedingReconciliation": "Linhas de venda a conciliar",
+      "analysisRecorded": "Análise registrada",
+      "referenceBase": "Base de referência",
+      "evidence": "Evidência",
+      "started": "Iniciada",
+      "elapsed": "Decorrido",
+      "tracked": "Registrado",
+      "systemsVisited": "Sistemas visitados",
+      "bodiesSurveyed": "Corpos pesquisados",
+      "speciesIdentified": "Espécies identificadas",
+      "completedAnalyses": "Análises concluídas",
+      "biologicalSignalsRecorded": "Sinais biológicos registrados",
+      "interruptedChains": "Séries interrompidas",
+      "attributedSaleBase": "Base de venda atribuída",
+      "attributedBonuses": "Bônus atribuídos",
+      "lastBiologicalObservation": "Última observação biológica",
+      "ignoredEvents": "Eventos ignorados ou duplicados",
+      "samplesWithoutCoordinates": "Amostras sem coordenadas",
+      "storedLedgerEntries": "Entradas do registro salvas",
+      "simulatedEvent": "Evento simulado",
+      "recordedSales": "Vendas registradas"
+    },
+    "export": {
+      "name": "Nome",
+      "recordsUnresolved": "Registros com inventário não resolvido",
+      "attributedRecordedBase": "Base registrada atribuída",
+      "attributedRecordedBonuses": "Bônus registrados atribuídos",
+      "commanderSetting": "Configuração do comandante",
+      "playerJournal": "Diário do jogador",
+      "signalReports": "Relatórios de sinais do diário",
+      "eddiEstimate": "Estimativa · referência EDDI incluída",
+      "unresolvedLedger": "Registro não resolvido",
+      "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Estimativa base {{value}}",
+    "predictionNote": "Nenhuma probabilidade, variante ou bônus de primeira descoberta é inferido. A completude regional do Códex não está disponível sem um conjunto de dados de limites licenciado.",
+    "surveyStage": {
+      "fss": "Varredura de espectro completo",
+      "dss": "Varredura de superfície detalhada",
+      "identified": "Espécie identificada",
+      "community": "Relato da comunidade",
+      "unsurveyed": "Não pesquisado"
+    }
+  },
+  "speciesEvidence": {
+    "landable": "Pousável: {{planetClass}}; {{atmosphere}}",
+    "dssGenusMatches": "O gênero do DSS confere; espécie ainda não confirmada",
+    "signalsPresent": "Sinais biológicos presentes; gênero/espécie não confirmados",
+    "noSurvey": "Ainda sem levantamento biológico; apenas candidato por condições ambientais",
+    "auditedConditions": "Condições auditadas específicas da espécie para o corpo, a atmosfera e o ambiente",
+    "regionMatches": "As condições regionais conferem com {{region}} (grade aproximada)",
+    "pressureMatches": "A pressão da superfície está dentro dos limites da espécie",
+    "gravityMatches": "A gravidade está dentro dos limites da espécie",
+    "compositionMatches": "A composição atmosférica registrada confere",
+    "starVariantPossible": "Uma variante elegível dependente da estrela continua possível; cor não confirmada",
+    "materialVariantPossible": "Uma variante dependente de materiais continua possível; cor não confirmada",
+    "speciesIdentified": "Espécie identificada em {{date}}",
+    "speciesIdentifiedUndated": "Espécie identificada (data indisponível)",
+    "samplesComplete": "Três amostras analisadas; estimativa base, não uma venda confirmada",
+    "samplingIncomplete": "Amostragem incompleta",
+    "genusOnly": "O DSS identifica um gênero, não sua espécie nem seu pagamento.",
+    "communityReported": "Já relatado neste corpo; obtido em {{date}}",
+    "communityReportedUndated": "Já relatado neste corpo; data de obtenção indisponível",
+    "communityUnconfirmed": "Não confirmado por este comandante; status de descoberta/primeiro passo não verificado",
+    "noGeneticPayout": "Nenhum pagamento de amostragem genética suportado para esta entrada do Códex",
+    "genusSupporting": "O DSS confirma apenas este gênero; a espécie se baseia nas evidências indicadas separadamente.",
+    "source": "Fonte: {{source}}",
+    "noProbability": "Nenhuma variante ou probabilidade de ocorrência inferida",
+    "signalsUnidentified": "Sinais biológicos registrados; gênero e espécie ainda não identificados",
+    "insufficient": "Evidências biológicas registradas insuficientes",
+    "missing": {
+      "gravity": "Gravidade indisponível",
+      "surfacePressure": "Pressão da superfície indisponível",
+      "surfaceTemperature": "Temperatura da superfície indisponível",
+      "arrivalDistance": "Distância do ponto de chegada indisponível",
+      "nebulaDistance": "Distância da nebulosa indisponível",
+      "atmosphereComposition": "Composição atmosférica indisponível",
+      "systemStars": "Classes estelares do sistema indisponíveis",
+      "systemAddress": "Endereço do sistema indisponível",
+      "temperatureAdvisory": "Fora da faixa de temperatura publicada; possibilidade provisória ao estilo OD",
+      "galacticRegion": "Região galáctica indisponível",
+      "volcanism": "Vulcanismo indisponível",
+      "parentStar": "Classe da estrela-mãe indisponível",
+      "surfaceMaterials": "Composição de materiais da superfície indisponível"
     }
   }
 }

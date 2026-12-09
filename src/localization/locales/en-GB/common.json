@@ -106,7 +106,7 @@
     "message": {
       "matches": "{{length}} matches",
       "showing": "Showing {{value}}–{{value2}} of {{length}}",
-      "revision": "{{source}} · Revision {{value2}} · Retrieved{{value3}}{{retrieved}}."
+      "catalogueSource": "Ship and module data from Coriolis (EDCD), retrieved {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,8 +191,15 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nObserved: {{value}}\nRetrieved: {{value4}}",
+      "observedRetrieved": "{{provider}}\nObserved: {{value}}\nRetrieved: {{value4}}",
       "noObservationAvailable": "No observation available"
+    },
+    "classification": {
+      "simulated": "Simulated",
+      "confirmed": "Confirmed at event time",
+      "cached": "Cached journal",
+      "community": "Community reported",
+      "unknown": "Unknown"
     }
   },
   "currentSystem": {
@@ -260,5 +267,88 @@
     "text": {
       "noSnapshotRecorded": "No snapshot recorded."
     }
+  },
+  "stationServices": {
+    "label": {
+      "repair": "Repair",
+      "refuel": "Refuel",
+      "rearm": "Rearm",
+      "outfitting": "Outfitting",
+      "shipyard": "Shipyard",
+      "commodities": "Commodities Market",
+      "missions": "Mission Board",
+      "contacts": "Contacts",
+      "exploration": "Universal Cartographics",
+      "genomics": "Vista Genomics",
+      "facilitator": "Interstellar Factors",
+      "blackMarket": "Black Market",
+      "searchRescue": "Search and Rescue",
+      "crewLounge": "Crew Lounge",
+      "materialTrader": "Material Trader",
+      "materialTraderUnknown": "Material Trader — type unknown",
+      "rawTrader": "Raw Material Trader",
+      "manufacturedTrader": "Manufactured Material Trader",
+      "encodedTrader": "Encoded Material Trader",
+      "techBroker": "Technology Broker",
+      "techBrokerUnknown": "Technology Broker — type unknown",
+      "humanBroker": "Human Technology Broker",
+      "guardianBroker": "Guardian Technology Broker",
+      "traders": "Traders",
+      "engineer": "Engineer",
+      "livery": "Livery",
+      "shop": "Shop",
+      "socialSpace": "Social space",
+      "bartender": "Bartender",
+      "powerplay": "Powerplay contact",
+      "redemptionOffice": "Redemption office",
+      "carrierManagement": "Carrier management",
+      "carrierFuel": "Tritium depot",
+      "colonisation": "System colonisation",
+      "docking": "Docking",
+      "dockingComputer": "Docking computer",
+      "stationOperations": "Station operations",
+      "flightControl": "Flight control",
+      "stationMenu": "Station menu",
+      "generatedMissions": "Generated missions",
+      "docksideMissions": "Dockside missions",
+      "tuning": "Tuning",
+      "workshop": "Workshop",
+      "carrierVendor": "Carrier vendor",
+      "colonisationContribution": "Colonisation contribution",
+      "squadronBank": "Squadron bank",
+      "refinery": "Refinery",
+      "modulePacks": "Module packs",
+      "initiatives": "Initiatives"
+    }
+  },
+  "routeKnowledge": {
+    "label": {
+      "replay": "Replay · no lookup",
+      "off": "EDSM off",
+      "known": "Known to EDSM",
+      "unreported": "No EDSM record",
+      "pending": "Checking EDSM…",
+      "unavailable": "EDSM unavailable"
+    },
+    "description": {
+      "replay": "External route checks are disabled during replay.",
+      "off": "Enable EDSM system lookups in Settings to check plotted destinations.",
+      "known": "Community system record found. This does not establish that every body was explored. Checked {{checked}}.",
+      "unreported": "No matching community record returned. Potential discovery opportunity; previous visits by other players remain unknown. Checked {{checked}}.",
+      "pending": "Checking community records in the background. Discovery status is not yet known.",
+      "unavailable": "No current, matching EDSM result is available. This is not evidence of an undiscovered system."
+    }
+  },
+  "format": {
+    "notObserved": "Not observed",
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "minutes": "{{minutes}}m",
+    "days": "{{days}}d"
+  },
+  "units": {
+    "lightYears": "{{value}} LY",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} t",
+    "megabytes": "{{value}} MB"
   }
 }

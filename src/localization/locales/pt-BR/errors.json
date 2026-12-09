@@ -1,14 +1,224 @@
 {
   "languageSave": "Não foi possível salvar as configurações de idioma.",
   "language": {
-    "unavailable": "Instalações de língua não disponíveis",
-    "mainWindow": "Mude as configurações de idioma da janela principal",
-    "unsupported": "Escolha uma língua suportada"
+    "unavailable": "As configurações de idioma não estão disponíveis",
+    "mainWindow": "Altere as configurações de idioma na janela principal",
+    "unsupported": "Escolha um idioma compatível"
   },
   "native": {
     "startupRecovery": "Não foi possível iniciar o FrameShift Command. Consulte as instruções de recuperação do banco de dados no arquivo README.",
     "renderingStopped": "FrameShift Command — a renderização parou. Feche e abra o aplicativo novamente.",
-    "hudRuntimeMissing": "O executável do HUD está ausente nesta compilação do FrameShift.",
+    "hudRuntimeMissing": "O executável do HUD tático está ausente nesta compilação do FrameShift.",
     "hudCompositionLost": "A superfície de composição não está mais disponível."
+  },
+  "commander": {
+    "selectRecorded": "Selecione um comandante registrado",
+    "selectImported": "Selecione primeiro um comandante importado",
+    "notFound": "Comandante não encontrado",
+    "chooseLive": "Escolha um comandante ao vivo.",
+    "chooseLiveMining": "Escolha um comandante ao vivo para editar as informações de mineração.",
+    "changedReloadCombat": "O comandante mudou; recarregue a inteligência de combate",
+    "changedRefreshMining": "O comandante ativo mudou. Atualize o inspetor de mineração e tente novamente.",
+    "changedRefreshInspector": "O comandante ativo mudou. Atualize o inspetor e tente novamente."
+  },
+  "profile": {
+    "changedRetry": "O modo de perfil mudou; tente novamente",
+    "changedRetrySelected": "O modo do comandante mudou; tente novamente no perfil selecionado",
+    "changedSavePlan": "O modo do comandante mudou; salve o plano novamente",
+    "changedSaveAgain": "O modo de perfil mudou; salve novamente",
+    "changedSelectSpecies": "O modo de perfil mudou; selecione a espécie novamente",
+    "changedSelectLocation": "O modo de perfil mudou; selecione o local novamente"
+  },
+  "journal": {
+    "chooseDirectory": "Escolha uma pasta de diário existente",
+    "directoryMissing": "A pasta do diário não existe. Escolha a sua pasta do Elite Dangerous em “Jogos Salvos”."
+  },
+  "backup": {
+    "sqliteFile": "Use um arquivo de backup .sqlite",
+    "fileName": "Escolha um nome para o arquivo de backup",
+    "folder": "Escolha uma pasta para o backup",
+    "folderMissing": "A pasta do backup não existe",
+    "journalFolder": "Os backups não podem ser gravados na pasta do diário do jogo"
+  },
+  "canonn": {
+    "replay": "As consultas de exobiologia da comunidade ficam desativadas durante a reprodução",
+    "consent": "Ative primeiro as consultas somente leitura ao Canonn nas configurações de exobiologia",
+    "systemChanged": "O sistema de exobiologia mudou; use a localização atual",
+    "communityDisabled": "As informações de exobiologia da comunidade estão desativadas",
+    "noCache": "Não há dados do Canonn em cache; os dados do diário continuam disponíveis",
+    "throttled": "Atualização do Canonn limitada; tente novamente em instantes",
+    "offline": "A consulta ao Canonn expirou ou o Canonn está fora do ar; os dados do diário continuam disponíveis",
+    "rateLimit": "Limite de solicitações do Canonn atingido; tente novamente em {{seconds}} s",
+    "unavailable": "O Canonn não está disponível (HTTP {{status}})",
+    "noBodies": "O Canonn não tem catálogo de corpos para este sistema"
+  },
+  "edsm": {
+    "consent": "Ative as consultas de sistemas do EDSM nas Configurações",
+    "consentSystemName": "Ative as consultas de sistemas do EDSM nas Configurações. Isso envia ao EDSM o nome do sistema consultado.",
+    "routeReplay": "As consultas de rota ficam desativadas durante a reprodução",
+    "routeNoCache": "Não há relatório de rota recente do EDSM em cache; conecte o monitoramento do diário para atualizá-lo",
+    "routeThrottled": "As verificações de rota do EDSM estão limitadas; tente novamente em instantes",
+    "routeUnreachable": "Não foi possível acessar o serviço de rotas do EDSM",
+    "routeUnavailable": "O serviço de rotas do EDSM não está disponível",
+    "galaxyReplay": "As consultas externas à galáxia ficam desativadas durante a reprodução",
+    "throttled": "As solicitações ao EDSM estão limitadas. Aguarde dois segundos antes de tentar novamente.",
+    "stateChanged": "O consentimento para a galáxia ou o estado da reprodução mudou",
+    "radius": "Escolha um raio de 1 a 100 al",
+    "systemName": "Digite um nome de sistema válido",
+    "unreachable": "Não foi possível acessar o EDSM. Os dados locais do diário continuam disponíveis.",
+    "unavailable": "O EDSM não está disponível (HTTP {{status}})"
+  },
+  "markets": {
+    "replay": "As buscas externas de mercado ficam desativadas durante a reprodução",
+    "consent": "Ative o Spansh nas Configurações ou dê consentimento ao EDData em Mercadorias. Apenas os filtros de busca são enviados.",
+    "throttled": "As buscas de mercado estão limitadas. Aguarde dois segundos.",
+    "stateChangedFallback": "O consentimento de mercado ou o estado da reprodução mudou antes da troca de provedor",
+    "stateChanged": "O consentimento de mercado ou o estado da reprodução mudou",
+    "chooseCommodity": "Escolha uma mercadoria do catálogo"
+  },
+  "search": {
+    "replay": "As buscas externas ficam desativadas durante a reprodução simulada",
+    "consent": "Ative as buscas por proximidade do Spansh nas Configurações. Apenas o sistema de referência e os filtros de busca são compartilhados.",
+    "stateChanged": "O consentimento de busca ou o estado da reprodução mudou",
+    "radius": "Escolha um raio de 100, 250, 500, 1.000 ou 5.000 al",
+    "preEngineered": "Recompensas pré-modificadas não fazem parte do estoque verificado de equipamentos das estações",
+    "noOutfittingIdentity": "Não há identificação de equipamento verificada para este módulo",
+    "noRingHotspot": "Não há ponto quente de anel indexado para esta mercadoria; use os anéis candidatos",
+    "noPlanetaryComposition": "Este material não tem busca indexada por composição planetária",
+    "chooseRawMaterial": "Escolha um material bruto do catálogo",
+    "securitySystemsOnly": "A busca por segurança só está disponível no modo Sistemas",
+    "permitSystemsOnly": "A busca por permissão só está disponível no modo Sistemas",
+    "factionStateSystemsOnly": "A busca por estado de facção só está disponível no modo Sistemas",
+    "traderSubtypeStations": "A busca por tipo de comerciante requer o modo Estações e serviços",
+    "hgeState": "O estado não corresponde a esta regra de HGE"
+  },
+  "provider": {
+    "http": "{{provider}} retornou HTTP {{status}}"
+  },
+  "navigation": {
+    "networkReplay": "As consultas de rede ficam desativadas durante a reprodução",
+    "networkConsent": "Ative primeiro o consentimento do Spansh e o acesso à rede da Navegação",
+    "lookupBusy": "Outra consulta está em andamento; cancele-a ou aguarde",
+    "routeSize": "As rotas precisam ter de 2 a 2.000 sistemas, incluindo o de origem",
+    "carrierJumps": "Os planos do Porta-Frota precisam listar cada salto planejado",
+    "carrierRange": "O alcance do Porta-Frota deve ser de no máximo 500 al; a viabilidade real ainda depende de combustível, carga e permissões",
+    "routeLimit": "Mantenha no máximo 20 rotas salvas; exporte ou exclua uma rota mais antiga",
+    "waypointLimit": "Mantenha no máximo 10.000 pontos de rota entre as rotas salvas; exporte primeiro os planos mais antigos",
+    "pauseBeforeReplace": "Pause a rota ativa antes de substituí-la",
+    "routeNotFound": "Rota não encontrada",
+    "legExceedsRange": "Um trecho do Porta-Frota excede o alcance configurado. Corrija o plano primeiro",
+    "reviewImported": "Revise o alcance, o combustível, as permissões e as rotas de fuga do plano importado antes de ativá-lo",
+    "otherCarrier": "Este plano pertence a outro Porta-Frota",
+    "otherShip": "Troque para a nave do plano ou duplique o plano para a nave atual",
+    "routeName": "Digite um nome de rota com até 120 caracteres",
+    "cancelOrPause": "Cancele ou pause esta rota primeiro",
+    "sparseReverse": "Pontos de rota de nêutrons espaçados não podem ser invertidos com segurança. Recalcule a rota em uma ferramenta externa",
+    "shortcutFormat": "Use Ctrl+Alt mais uma letra maiúscula ou um dígito para cada atalho",
+    "shortcutDistinct": "Escolha atalhos diferentes para ocultar/mostrar e para copiar",
+    "unlockHud": "Desbloqueie primeiro o HUD de navegação"
+  },
+  "carrier": {
+    "unlockOverlay": "Desbloqueie primeiro a sobreposição do Porta-Frota nas configurações do Porta-Frota"
+  },
+  "combat": {
+    "profileName": "Digite um nome de perfil",
+    "profileLimit": "Remova um perfil salvo antes de adicionar outro",
+    "missionCount": "Digite uma contagem válida, como mostrada no jogo, para uma missão de combate ativa",
+    "profileNotFound": "Perfil de combate não encontrado",
+    "missionNotFound": "Missão de combate não encontrada"
+  },
+  "mining": {
+    "profileSize": "O perfil excede 16 KiB.",
+    "profileVersion": "É esperado um perfil de mineração da versão 1.",
+    "profileInvalid": "Perfil de mineração inválido.",
+    "profileSettings": "Nome, versão ou configurações do perfil de mineração inválidos.",
+    "thresholds": "Os limites de minerais devem ser únicos e estar em ordem entre 0 e 100.",
+    "profileExists": "Já existe um perfil com este ID.",
+    "profileLimit": "Mantenha no máximo 32 perfis de mineração.",
+    "profileUnknown": "Perfil de mineração desconhecido.",
+    "builtInProfile": "Perfis integrados só podem ser restaurados para os valores padrão.",
+    "controlUnavailable": "Esse controle não está disponível para o estado desta viagem ou para esta nave.",
+    "noOpenTrip": "Nenhuma viagem de mineração em aberto."
+  },
+  "expedition": {
+    "name": "Digite um nome de expedição com 1 a 80 caracteres.",
+    "waypointLimit": "Mantenha no máximo 50 pontos de rota na superfície.",
+    "bodyRequired": "É necessário um corpo planetário identificado no diário.",
+    "actionUnavailable": "Esta ação de expedição não está disponível no estado atual.",
+    "coordinates": "Digite uma latitude e uma longitude válidas.",
+    "startFirst": "Inicie uma expedição primeiro.",
+    "noOpenTrip": "Nenhuma expedição em aberto.",
+    "recordResolved": "O registro já foi resolvido."
+  },
+  "surface": {
+    "selectOrganism": "Selecione primeiro um organismo registrado no diário"
+  },
+  "hud": {
+    "enableFirst": "Ative o HUD tático experimental antes de iniciá-lo",
+    "temporaryLayout": "Escolha um layout de exibição temporário enquanto o modo HUD estiver ativado"
+  },
+  "elitehub": {
+    "keyInvalid": "Chave do EliteHub inválida",
+    "keyRemove": "Não foi possível remover a chave do EliteHub",
+    "keyStore": "Não foi possível salvar a chave do EliteHub",
+    "keyRead": "Não foi possível ler a credencial do EliteHub",
+    "replay": "As consultas à comunidade do EliteHub ficam desativadas durante a reprodução",
+    "consent": "Ative primeiro a inteligência de Powerplay e os dados da comunidade nas Configurações",
+    "commanderChanged": "O comandante mudou; solicitação descartada",
+    "systemChanged": "O sistema atual mudou; solicitação descartada",
+    "legacy": "O EliteHub fornece a galáxia ao vivo, não o Powerplay do modo Legacy",
+    "searchInProgress": "Uma busca idêntica no EliteHub já está em andamento",
+    "cacheCleared": "O cache do Powerplay foi limpo; solicitação descartada",
+    "offline": "O EliteHub está fora do ar ou não respondeu a tempo",
+    "noExactMatch": "O EliteHub não tem correspondência exata para este nome de sistema. Use o nome completo registrado.",
+    "keyRejected": "O EliteHub recusou a chave de API opcional. Remova-a para usar o acesso anônimo ou substitua-a nas Configurações.",
+    "usageLimit": "Limite de uso do EliteHub atingido; atualização pausada",
+    "rejected": "Erro de GraphQL do EliteHub; consulta, esquema ou cota de uso recusados. As observações em cache continuam disponíveis.",
+    "noCache": "Não há relatórios do EliteHub em cache para esta busca",
+    "unavailable": "O serviço do EliteHub não está disponível",
+    "paused": "Atualização do EliteHub pausada até {{until}}"
+  },
+  "ai": {
+    "consent": "Dê primeiro o consentimento para compartilhar dados com a IA sob demanda nas Configurações",
+    "questionLength": "Faça uma pergunta de 1 a 4000 caracteres",
+    "configureKey": "Configure primeiro sua chave de API nas Configurações",
+    "connection": "A conexão com a OpenAI falhou ou expirou",
+    "http": "A OpenAI retornou HTTP {{status}}. Verifique o acesso ao modelo, a chave de API e o saldo da conta.",
+    "noAnswer": "O modelo não retornou nenhuma resposta em texto",
+    "toolLimit": "Limite de chamadas de ferramentas da IA atingido. Seja mais específico na pergunta."
+  },
+  "credentials": {
+    "unavailable": "O armazenamento de credenciais do sistema não está disponível",
+    "store": "Não foi possível salvar a credencial no armazenamento de credenciais do sistema",
+    "remove": "Não foi possível remover a credencial"
+  },
+  "voice": {
+    "sampleText": "O texto de exemplo deve ter de 1 a 350 caracteres de texto simples",
+    "sampleVoice": "A voz de exemplo não está disponível",
+    "languageUnavailable": "Os avisos não estão disponíveis no idioma de voz selecionado",
+    "installSupertonic": "Instale ou verifique o Supertonic na biblioteca de vozes",
+    "packBusy": "Aguarde a operação atual do pacote terminar ou cancele-a",
+    "operationRunning": "Uma operação de pacote de vozes já está em andamento",
+    "assignBeforeRemove": "Atribua outras vozes a todas as categorias antes de remover este pacote",
+    "storageAbsolute": "Selecione um caminho de armazenamento local absoluto",
+    "storageJunctions": "O armazenamento de vozes não pode conter junções nem links simbólicos",
+    "storageSymlinks": "O armazenamento de vozes não pode conter links simbólicos",
+    "storageLocal": "Use um disco local para o armazenamento de vozes",
+    "storageNotOwned": "Esta pasta não pertence à biblioteca de vozes. Escolha outra pasta.",
+    "userFiles": "O pacote contém arquivos gerenciados pelo usuário; remova-os ou mova-os manualmente primeiro"
+  },
+  "spansh": {
+    "unreachable": "Não foi possível acessar o Spansh; os registros locais do diário continuam disponíveis",
+    "unavailable": "O Spansh não está disponível (HTTP {{status}})",
+    "paused": "O Spansh pediu ao FrameShift Command que reduza o ritmo; as solicitações serão retomadas em cerca de {{seconds}} s"
+  },
+  "storage": {
+    "settingsLoad": "Não foi possível carregar as configurações: {{error}}",
+    "settingsMigrate": "Não foi possível mover as configurações para o banco de dados: {{error}}",
+    "settingsSave": "Não foi possível salvar as configurações: {{error}}",
+    "voicePreferences": "Não foi possível salvar as preferências de voz: {{error}}",
+    "notificationsSave": "Não foi possível salvar o histórico ou as configurações de notificações: {{error}}",
+    "notificationsLoad": "Não foi possível carregar o histórico de notificações: {{error}}",
+    "voiceAnnouncement": "Anúncio por voz: {{error}}"
   }
 }

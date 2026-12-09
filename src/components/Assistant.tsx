@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { desktop } from '../lib/bridge';
-import { errorText } from '../lib/utils';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { ViewHeading } from './Inventory';
 import { evaluate, proposalDraft, type Build } from '../lib/builder';
 import { formatNumber } from '../lib/utils';
+import { shipName } from '../lib/catalog';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 type Message = { role: 'user' | 'assistant'; content: string; drafts?: Build[] };
 export function Assistant({
   c,
@@ -29,7 +31,8 @@ export function Assistant({
   demo: boolean;
   applyDraft: (build: Build) => void;
 }) {
-  const { t: l10n } = useTranslation('common');
+  const { t: l10n, i18n } = useTranslation('common');
+  const termLocale = useGameTermLocale();
   const requestVersion = useRef(0);
   const [question, setQuestion] = useState(initialQuestion),
     [messages, setMessages] = useState<Message[]>([]),
@@ -68,7 +71,7 @@ export function Assistant({
       const drafts = (answer.proposals ?? []).slice(0, 3).map(proposalDraft);
       setMessages((m) => [...m, { role: 'assistant', content: answer.text, drafts }]);
     } catch (e) {
-      if (version === requestVersion.current) setError(errorText(e));
+      if (version === requestVersion.current) setError(localizedErrorText(i18n, e));
     } finally {
       if (version === requestVersion.current) setBusy(false);
     }
@@ -132,7 +135,7 @@ export function Assistant({
                     <h3>{b.name}</h3>
                     <p>
                       {l10n('assistant.message.starterDraft', {
-                        ship: b.ship,
+                        ship: gameLabel(termLocale, 'ship', b.ship, shipName(b.ship)),
                         value2: formatNumber(stats.cost),
                         value3: ' ',
                         value4: formatNumber(stats.range),
@@ -149,9 +152,10 @@ export function Assistant({
                     {stats.power > stats.availablePower && (
                       <p className="orange">{l10n('assistant.text.powerDemandExceeds')}</p>
                     )}
-                    {stats.errors.map((e) => (
-                      <p key={e} className="error-line">
-                        {e}
+                    {/* Findings are derived on each render and never reordered; two can read alike, so their place keys them. */}
+                    {stats.messages.errors.map((e, i) => (
+                      <p key={i} className="error-line">
+                        {localizedText(i18n, e)}
                       </p>
                     ))}
                     <p className="subtle">{l10n('assistant.text.reviewEquipmentEngineer')}</p>

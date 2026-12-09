@@ -6,12 +6,18 @@ import {
   pinnedBlueprintLabel,
 } from '../lib/engineer-services';
 import { engineerKey } from '../lib/engineers';
+import { engineeringName } from '../lib/catalog';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import type { EngineerPins } from '../lib/use-engineer-pins';
 import { useState } from 'react';
 import { Button } from './ui/button';
 
+/** The blueprint a pin names: `frame shift drive:FSD_LongRange` pins `FSD_LongRange`; older pins name it alone. */
+const blueprintOf = (pin: string) => pin.slice(pin.indexOf(':') + 1);
+
 export function EngineerServices({ name }: { name: string }) {
   const { t: l10n } = useTranslation('engineering');
+  const copy = useEngineeringCopy();
   const services = engineerServices(name);
   return (
     <section
@@ -27,7 +33,7 @@ export function EngineerServices({ name }: { name: string }) {
         <ul className="engineer-service-tags">
           {services.map((s) => (
             <li key={s.name}>
-              <span>{s.name}</span>
+              <span>{copy.type(s.name)}</span>
               {s.grade != null && <strong>G{s.grade}</strong>}
             </li>
           ))}
@@ -49,6 +55,7 @@ export function EngineerPinnedBlueprint({
   reference?: boolean;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
   const [manual, setManual] = useState(false),
     [note, setNote] = useState('');
   const value = records.pins[engineerKey(name)] ?? '';
@@ -57,18 +64,32 @@ export function EngineerPinnedBlueprint({
     ? engineerServices(name).map((s) => ({ id: `personal:${s.name}`, label: s.name }))
     : engineerBlueprints(name).map((b) => ({
         id: b.id,
-        label: `${b.module} — ${b.name} (G${b.grade})`,
+        label: `${copy.type(b.module)} — ${copy.blueprint(b.blueprint, b.name)} (G${b.grade})`,
       }));
   const known = choices.some((b) => b.id === value);
-  const label = personal ? 'Saved upgrade (manual)' : 'Pinned blueprint (manual)';
+  // The pin's label as `pinnedBlueprintLabel` gives it, with the module type and blueprint in the display language.
+  const pinLabel = (pin: string) => {
+    if (pin.startsWith('manual:') || pin.startsWith('personal:')) return pinnedBlueprintLabel(pin);
+    const match = engineerBlueprints(name).find((b) => b.id === pin);
+    return match
+      ? `${copy.type(match.module)} — ${copy.blueprint(match.blueprint, match.name)}`
+      : l10n('engineerPinnedBlueprint.text.moduleNotRecorded', {
+          blueprint: copy.blueprint(blueprintOf(pin), engineeringName(blueprintOf(pin))),
+        });
+  };
+  const label = personal
+    ? l10n('engineerPinnedBlueprint.text.savedManual')
+    : l10n('engineerPinnedBlueprint.text.pinnedManual');
   return (
     <div className="engineer-pin-record">
       <label className="field">
         {label}
         <select
           aria-label={l10n('engineerPinnedBlueprint.accessible.for', {
-            value: reference ? 'Reference ' : '',
-            value2: personal ? 'Saved upgrade' : 'Pinned blueprint',
+            value: reference ? l10n('engineerPinnedBlueprint.text.reference') : '',
+            value2: personal
+              ? l10n('engineerPinnedBlueprint.text.savedUpgrade')
+              : l10n('engineerPinnedBlueprint.text.pinnedBlueprint'),
             name,
           })}
           disabled={!records.ready || records.saving}
@@ -84,7 +105,7 @@ export function EngineerPinnedBlueprint({
           }}
         >
           <option value="">{l10n('engineerPinnedBlueprint.option.noneRecorded')}</option>
-          {value && !known && <option value={value}>{pinnedBlueprintLabel(value, name)}</option>}
+          {value && !known && <option value={value}>{pinLabel(value)}</option>}
           {choices.map((b) => (
             <option key={b.id} value={b.id}>
               {b.label}
@@ -108,7 +129,7 @@ export function EngineerPinnedBlueprint({
         >
           <input
             aria-label={l10n('engineerPinnedBlueprint.accessible.manualBlueprintFor', {
-              value: reference ? 'Reference ' : '',
+              value: reference ? l10n('engineerPinnedBlueprint.text.reference') : '',
               name,
             })}
             value={note}
@@ -134,7 +155,7 @@ export function EngineerPinnedBlueprint({
               : l10n('engineerPinnedBlueprint.text.pinned')}
             :
           </strong>{' '}
-          {pinnedBlueprintLabel(value, name)}
+          {pinLabel(value)}
         </p>
       )}
     </div>

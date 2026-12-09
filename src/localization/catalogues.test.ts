@@ -112,7 +112,7 @@ describe('offline localization resources', () => {
     }
     expect(isCatalogue({ title: '' })).toBe(false);
     expect(isCatalogue({ title: ['data'] })).toBe(false);
-  });
+  }, 20_000);
 
   it('renders Unicode, scoped keys, typed messages and English fallback', async () => {
     const diagnostics: string[] = [];

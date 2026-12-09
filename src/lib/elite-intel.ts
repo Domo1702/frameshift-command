@@ -1,4 +1,10 @@
 import type { Page } from './types';
+import {
+  isClientLanguage,
+  voiceGameNames,
+  type ClientLanguage,
+  type VoiceGameNames,
+} from './voice-game-names';
 import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
 import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
@@ -6,7 +12,11 @@ import type { RouteVoice } from './route-voice';
 import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 import type { HudVoice, HudVoiceAction } from './hud-voice';
+import type { EngineeringVoice } from './engineering-voice';
+import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
+import type { AlertDestination } from './alert-destination';
+import type { Refusal } from './build-parts';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -17,96 +27,209 @@ type HgeSearch = (
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
-/** A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives. */
-export type EliteIntelTab = { id: string; label: string };
+/**
+ * A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives, `label` its English label, and
+ * `labelKey` the translation of the name its button shows, as for a page.
+ */
+export type EliteIntelTab = { id: string; label: string; labelKey?: string };
 export type EliteIntelPage = {
   id: string;
+  /** The English label, and the one sent when the page's name has no translation. */
   label: string;
+  /**
+   * The translation of the name FrameShift shows for the page, so Elite Intel names it as the commander sees it.
+   */
+  labelKey?: string;
   page: Page;
   tabs?: readonly EliteIntelTab[];
 };
 export const eliteIntelPages: readonly EliteIntelPage[] = [
-  { id: 'dashboard', label: 'Dashboard', page: 'Dashboard' },
-  { id: 'system-search', label: 'System Search', page: 'Live Galaxy' },
-  { id: 'hge-finder', label: 'HGE Finder', page: 'HGE Finder' },
-  { id: 'missions', label: 'Missions', page: 'Missions' },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    labelKey: 'navigation:pages.dashboard',
+    page: 'Dashboard',
+  },
+  {
+    id: 'system-search',
+    label: 'System Search',
+    labelKey: 'navigation:pages.systemSearch',
+    page: 'Live Galaxy',
+  },
+  {
+    id: 'hge-finder',
+    label: 'HGE Finder',
+    labelKey: 'navigation:pages.hgeFinder',
+    page: 'HGE Finder',
+  },
+  { id: 'missions', label: 'Missions', labelKey: 'navigation:pages.missions', page: 'Missions' },
   {
     id: 'materials',
     label: 'Materials',
+    labelKey: 'navigation:pages.materials',
     page: 'Materials',
     tabs: [
-      { id: 'raw', label: 'Raw' },
-      { id: 'manufactured', label: 'Manufactured' },
-      { id: 'encoded', label: 'Encoded' },
-      { id: 'trade-planner', label: 'Trade planner' },
+      { id: 'raw', label: 'Raw', labelKey: 'engineering:materials.tab.raw' },
+      {
+        id: 'manufactured',
+        label: 'Manufactured',
+        labelKey: 'engineering:materials.tab.manufactured',
+      },
+      { id: 'encoded', label: 'Encoded', labelKey: 'engineering:materials.tab.encoded' },
+      {
+        id: 'trade-planner',
+        label: 'Trade planner',
+        labelKey: 'engineering:materials.action.tradePlanner',
+      },
     ],
   },
   {
     id: 'commodities',
     label: 'Commodities',
+    labelKey: 'navigation:pages.commodities',
     page: 'Commodities',
     tabs: [
-      { id: 'buy', label: 'Buy' },
-      { id: 'sell', label: 'Sell' },
-      { id: 'trade-routes', label: 'Trade Routes' },
-      { id: 'my-cargo', label: 'My Cargo' },
+      { id: 'buy', label: 'Buy', labelKey: 'trade:commodities.tab.buy' },
+      { id: 'sell', label: 'Sell', labelKey: 'trade:commodities.tab.sell' },
+      { id: 'trade-routes', label: 'Trade Routes', labelKey: 'trade:commodities.tab.tradeRoutes' },
+      { id: 'my-cargo', label: 'My Cargo', labelKey: 'trade:commodities.tab.myCargo' },
     ],
   },
   {
     id: 'engineering',
     label: 'Engineering',
+    labelKey: 'navigation:pages.engineering',
     page: 'Engineers',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'engineering-planner', label: 'Engineering Planner' },
-      { id: 'unlock-tree', label: 'Unlock Tree' },
-      { id: 'pinned-blueprints', label: 'Pinned Blueprints' },
+      {
+        id: 'overview',
+        label: 'Overview',
+        labelKey: 'engineering:engineeringWorkbench.tab.overview',
+      },
+      {
+        id: 'engineering-planner',
+        label: 'Engineering Planner',
+        labelKey: 'engineering:engineeringWorkbench.tab.engineeringPlanner',
+      },
+      {
+        id: 'unlock-tree',
+        label: 'Unlock Tree',
+        labelKey: 'engineering:engineeringWorkbench.tab.unlockTree',
+      },
+      {
+        id: 'pinned-blueprints',
+        label: 'Pinned Blueprints',
+        labelKey: 'engineering:engineeringWorkbench.tab.pinnedBlueprints',
+      },
     ],
   },
   {
     id: 'ships-builds',
     label: 'Ships & Builds',
+    labelKey: 'navigation:pages.shipsBuilds',
     page: 'Ships & Builds',
     tabs: [
-      { id: 'my-fleet', label: 'My Fleet' },
-      { id: 'stored-modules', label: 'Stored Modules' },
-      { id: 'build-planner', label: 'Build Planner' },
-      { id: 'saved-builds', label: 'Saved Builds' },
+      { id: 'my-fleet', label: 'My Fleet', labelKey: 'commander:shipStudio.tab.myFleet' },
+      {
+        id: 'stored-modules',
+        label: 'Stored Modules',
+        labelKey: 'commander:shipStudio.tab.storedModules',
+      },
+      {
+        id: 'build-planner',
+        label: 'Build Planner',
+        labelKey: 'commander:shipStudio.tab.buildPlanner',
+      },
+      {
+        id: 'saved-builds',
+        label: 'Saved Builds',
+        labelKey: 'commander:shipStudio.tab.savedBuilds',
+      },
     ],
   },
-  { id: 'mining', label: 'Mining', page: 'Mining' },
-  { id: 'combat-operations', label: 'Combat Operations', page: 'Combat Operations' },
-  { id: 'navigation', label: 'Route Planner', page: 'Navigation' },
+  { id: 'mining', label: 'Mining', labelKey: 'navigation:pages.mining', page: 'Mining' },
+  {
+    id: 'combat-operations',
+    label: 'Combat Operations',
+    labelKey: 'navigation:pages.combatOperations',
+    page: 'Combat Operations',
+  },
+  {
+    id: 'navigation',
+    label: 'Route Planner',
+    labelKey: 'navigation:navigationWorkspace.heading.routePlanner',
+    page: 'Navigation',
+  },
   {
     id: 'explorer',
     label: 'Explorer',
+    labelKey: 'navigation:pages.explorer',
     page: 'Explorer',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'active-route', label: 'Active Route' },
-      { id: 'system-bodies', label: 'System & Bodies' },
-      { id: 'exobiology', label: 'Exobiology' },
+      {
+        id: 'overview',
+        label: 'Overview',
+        labelKey: 'exploration:explorerOperations.tab.overview',
+      },
+      {
+        id: 'active-route',
+        label: 'Active Route',
+        labelKey: 'exploration:explorerOperations.tab.activeRoute',
+      },
+      {
+        id: 'system-bodies',
+        label: 'System & Bodies',
+        labelKey: 'exploration:explorerOperations.tab.systemBodies',
+      },
+      {
+        id: 'exobiology',
+        label: 'Exobiology',
+        labelKey: 'exploration:explorerOperations.tab.exobiology',
+      },
     ],
   },
-  { id: 'powerplay', label: 'Powerplay', page: 'Powerplay' },
+  {
+    id: 'powerplay',
+    label: 'Powerplay',
+    labelKey: 'navigation:pages.powerplay',
+    page: 'Powerplay',
+  },
   {
     id: 'fleet-carrier',
     label: 'Fleet Carrier',
+    labelKey: 'navigation:pages.fleetCarrier',
     page: 'Fleet Carrier',
     tabs: [
-      { id: 'overview', label: 'Overview' },
-      { id: 'services', label: 'Services' },
-      { id: 'jump-history', label: 'Jump history' },
+      { id: 'overview', label: 'Overview', labelKey: 'trade:fleetCarrier.tab.overview' },
+      { id: 'services', label: 'Services', labelKey: 'trade:fleetCarrier.tab.services' },
+      { id: 'jump-history', label: 'Jump history', labelKey: 'trade:fleetCarrier.tab.jumpHistory' },
     ],
   },
-  { id: 'ai-search', label: 'AI Search', page: 'AI Search' },
-  { id: 'market-alerts', label: 'Market Alerts', page: 'Market Alerts' },
-  { id: 'galaxy-map', label: 'Galaxy Map', page: 'Galaxy Map' },
+  { id: 'ai-search', label: 'AI Search', labelKey: 'navigation:pages.aiSearch', page: 'AI Search' },
+  {
+    id: 'market-alerts',
+    label: 'Market Alerts',
+    labelKey: 'navigation:pages.marketAlerts',
+    page: 'Market Alerts',
+  },
+  {
+    id: 'galaxy-map',
+    label: 'Galaxy Map',
+    labelKey: 'navigation:pages.galaxyMap',
+    page: 'Galaxy Map',
+  },
   {
     id: 'settings',
     label: 'Settings',
+    labelKey: 'navigation:settings',
     page: 'Settings',
-    tabs: [{ id: 'tactical-hud', label: 'Tactical HUD' }],
+    tabs: [
+      {
+        id: 'tactical-hud',
+        label: 'Tactical HUD',
+        labelKey: 'overlay:tacticalHudSettings.heading.tacticalHud',
+      },
+    ],
   },
 ];
 /** The search Elite Intel may run on the HGE Finder page; declared at registration with its materials. */
@@ -116,6 +239,10 @@ export const eliteIntelHgeTimeoutMs = 25000;
 /** The saved ship builds Elite Intel may list, and the parts one of them still needs; declared at registration. */
 export const eliteIntelListBuildsTool = 'frameshift_list_builds';
 export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
+/** What a saved build still needs engineered, and who can do it; declared at registration. */
+export const eliteIntelBuildEngineeringTool = 'frameshift_build_engineering';
+export const eliteIntelFindEngineerTool = 'frameshift_find_engineer';
+export const eliteIntelPowerTargetsTool = 'frameshift_list_power_targets';
 /** The saved routes Elite Intel may list, read and ask FrameShift to track; declared at registration. */
 export const eliteIntelListRoutesTool = 'frameshift_list_routes';
 export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
@@ -123,19 +250,18 @@ export const eliteIntelTrackRouteTool = 'frameshift_track_route';
 /** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
 export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
-const routeTools: readonly string[] = [
-  eliteIntelListRoutesTool,
-  eliteIntelRouteWaypointsTool,
-  eliteIntelTrackRouteTool,
-];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = {
   enabled: boolean;
   address: string;
   autoReconnect: boolean;
-  /** The "Speak through Elite Intel" switch. The stored name predates speech beyond Tactical HUD alerts. */
-  hudSpeech?: true;
+  /**
+   * The "Speak through Elite Intel" switch, on unless the commander turned it off: with both apps running, the
+   * other choice is two voices talking over each other. A saved setting without it (older builds, where off was
+   * the default) counts as on. The stored name predates speech beyond Tactical HUD alerts.
+   */
+  hudSpeech: boolean;
 };
 /** A line FrameShift's speech worker hands Elite Intel (`docs/ELITE-INTEL.md`, "Speech"). */
 export type EliteIntelAnnouncement = Extract<EliteIntelSpeechRequest, { kind: 'announce' }>;
@@ -159,13 +285,15 @@ export type EliteIntelState = {
   speechTestStatus: 'untested' | 'waiting' | 'accepted' | 'refused' | 'unavailable';
 };
 /**
- * The fixed line the speech test sends. Its `lang` is the language of this sentence, written here; it is not
- * `SCRIPT_LANGUAGE`, which describes the announcement scripts in Rust. Localising the test means changing both here.
+ * The `lang` Elite Intel reads a line in, for a FrameShift locale (docs/ELITE-INTEL.md, "Language"): the language
+ * part, except Brazilian Portuguese, which Elite Intel tells apart from European Portuguese. The speech worker's
+ * twin is `elite_intel_language` in `speech_elite_intel.rs`.
  */
-const speechTestLine = { text: 'FrameShift speech test.', lang: 'en' } as const;
+export const eliteIntelLanguage = (locale: string) =>
+  locale === 'pt-BR' ? 'pt-BR' : locale.split('-')[0];
 /** Whether FrameShift's speech should go to Elite Intel now. */
 export const eliteIntelSpeechReady = (state: EliteIntelState) =>
-  state.phase === 'connected' && state.speechLifecycle && state.config.hudSpeech === true;
+  state.phase === 'connected' && state.speechLifecycle && state.config.hudSpeech;
 type Socket = Pick<
   WebSocket,
   'readyState' | 'onopen' | 'onmessage' | 'onerror' | 'onclose' | 'send' | 'close'
@@ -197,6 +325,29 @@ type HgePending = {
   timer: ReturnType<typeof setTimeout>;
   abort: AbortController;
 };
+/** Refuses the tool call being handled. */
+type Fail = (code: string, message: string) => void;
+/** Runs one declared tool for call `id`, refusing it through `fail`. */
+type ToolHandler = (id: string, args: unknown, fail: Fail) => void;
+/** What a voice tool answers: its data, marked `ok`, or a refusal FrameShift passes on as it is. */
+type VoiceOutcome = { ok: true } | Refusal;
+/** The error a tool answers with when its lookup itself fails; it never carries the failure's own text. */
+type LookupFailure = { code: string; message: string };
+/** The page, and the tab of it, a tool shows while it answers. */
+type Showing = { page: Page; tab?: string };
+type BuildArguments = { buildId: string; shipId?: number; language?: ClientLanguage };
+
+const savedBuildsFailure: LookupFailure = {
+  code: 'lookup_failed',
+  message: 'FrameShift could not read its saved builds.',
+};
+const routesFailure: LookupFailure = {
+  code: 'lookup_failed',
+  message: 'FrameShift could not read or track its saved routes.',
+};
+const savedBuildsPage: Showing = { page: 'Ships & Builds', tab: 'saved-builds' };
+const buildArgumentsHelp =
+  'Supply a build id from the list, and optionally the ShipID to compare with and a client language.';
 export function validateEliteIntelAddress(value: string): string {
   if (typeof value !== 'string' || value.length > 256)
     throw Error('Enter a valid local WebSocket address.');
@@ -225,9 +376,72 @@ const defaultConfig = (): EliteIntelConfig => ({
   enabled: false,
   address: eliteIntelDefaultAddress,
   autoReconnect: true,
+  hudSpeech: true,
 });
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
+/** `{}`, the arguments of a tool that takes none. */
+const noArguments = (args: unknown) => object(args) && Object.keys(args).length === 0;
+/**
+ * The `{buildId, shipId?, language?}` the build-parts and build-engineering tools take, or undefined when they are
+ * malformed: a build id of 1 to 128 characters, a whole-number ShipID of 0 or more, a client language, nothing else.
+ */
+function buildArguments(args: unknown): BuildArguments | undefined {
+  if (
+    !object(args) ||
+    Object.keys(args).some((k) => !['buildId', 'shipId', 'language'].includes(k))
+  )
+    return undefined;
+  const { buildId, shipId, language } = args;
+  if (typeof buildId !== 'string' || !buildId.length || buildId.length > 128) return undefined;
+  if ('shipId' in args && (typeof shipId !== 'number' || !Number.isInteger(shipId) || shipId < 0))
+    return undefined;
+  if ('language' in args && !isClientLanguage(language)) return undefined;
+  return {
+    buildId,
+    ...(typeof shipId === 'number' ? { shipId } : {}),
+    ...(isClientLanguage(language) ? { language } : {}),
+  };
+}
+/** The route id the waypoint and tracking tools take (`{id}`, 1 to 128 characters), or undefined when malformed. */
+function routeArgument(args: unknown): string | undefined {
+  if (!object(args) || Object.keys(args).some((k) => k !== 'id')) return undefined;
+  return typeof args.id === 'string' && args.id.length > 0 && args.id.length <= 128
+    ? args.id
+    : undefined;
+}
+/**
+ * The page, and tab of it, a `frameshift_open_page` call asks for: one advertised `page` and, optionally, one `tab`
+ * advertised for it, nothing else. The refusal to answer with when it is not.
+ */
+function pageRequest(
+  args: unknown,
+): { destination: EliteIntelPage; tab: EliteIntelTab | undefined } | Refusal {
+  if (
+    !object(args) ||
+    typeof args.page !== 'string' ||
+    ('tab' in args && typeof args.tab !== 'string') ||
+    Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
+  )
+    return {
+      ok: false,
+      code: 'invalid_arguments',
+      message:
+        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
+    };
+  const destination = eliteIntelPages.find((p) => p.id === args.page);
+  if (!destination)
+    return { ok: false, code: 'unsupported_page', message: 'The requested page is unavailable.' };
+  if (typeof args.tab !== 'string') return { destination, tab: undefined };
+  const tab = destination.tabs?.find((t) => t.id === args.tab);
+  if (!tab)
+    return {
+      ok: false,
+      code: 'unsupported_tab',
+      message: 'The requested tab is unavailable on that page.',
+    };
+  return { destination, tab };
+}
 /** Checks a speech request from the speech worker (the `elite-intel-speech` event) before it is trusted. */
 export function isEliteIntelSpeechRequest(value: unknown): value is EliteIntelSpeechRequest {
   if (!object(value) || typeof value.id !== 'string') return false;
@@ -252,6 +466,8 @@ export class EliteIntelClient {
   };
   private listeners = new Set<() => void>();
   private running = false;
+  /** Stops listening for a change of FrameShift's display language. */
+  private unlabel?: () => void;
   private lifecycle = 0;
   private epoch = 0;
   private socket: Socket | null = null;
@@ -283,12 +499,25 @@ export class EliteIntelClient {
        * Answers the ship-build tools from the saved builds. Without it, they are not declared to Elite Intel.
        */
       shipBuilds?: ShipBuildVoice;
+      /** Answers the build-engineering tool. Without it, the tool is not declared to Elite Intel. */
+      engineering?: EngineeringVoice;
       /** Answers the route tools from the saved routes. Without it, they are not declared to Elite Intel. */
       routes?: RouteVoice;
+      /** Answers the Powerplay targets tool. Without it, the tool is not declared to Elite Intel. */
+      powerplay?: PowerplayVoice;
       /** Tells the speech worker how a line it handed over ended. */
       speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
       /** Turns the Tactical HUD on or off. Without it, the HUD tool is not declared to Elite Intel. */
       hud?: HudVoice;
+      /**
+       * Page names in FrameShift's display language, and word of a change to it, so Elite Intel names a page as
+       * the commander sees it. `translate` answers nothing for a key it cannot translate. Without it, the English
+       * labels are registered.
+       */
+      labels?: {
+        translate: (key: string) => string | undefined;
+        onChange: (listener: () => void) => () => void;
+      };
       createSocket?: (address: string) => Socket;
     },
   ) {}
@@ -306,6 +535,7 @@ export class EliteIntelClient {
   async start() {
     if (this.running) return;
     this.running = true;
+    this.unlabel = this.deps.labels?.onChange(() => this.relabel());
     const lifecycle = ++this.lifecycle;
     this.update({ phase: 'loading', loaded: false, detail: 'Loading connection settings…' });
     try {
@@ -318,7 +548,7 @@ export class EliteIntelClient {
         );
         config.enabled = raw.enabled === true;
         config.autoReconnect = raw.autoReconnect !== false;
-        if (raw.hudSpeech === true) config.hudSpeech = true;
+        config.hudSpeech = raw.hudSpeech !== false;
       }
       this.paused = false;
       this.update({
@@ -339,6 +569,8 @@ export class EliteIntelClient {
     }
   }
   stop() {
+    this.unlabel?.();
+    this.unlabel = undefined;
     this.running = false;
     this.lifecycle++;
     this.teardown();
@@ -376,7 +608,7 @@ export class EliteIntelClient {
       enabled: input.enabled === true,
       address: validateEliteIntelAddress(input.address),
       autoReconnect: input.autoReconnect === true,
-      ...(input.hudSpeech === true ? { hudSpeech: true as const } : {}),
+      hudSpeech: input.hudSpeech !== false,
     };
     const previous = this.state.config;
     const lifecycle = this.lifecycle;
@@ -456,20 +688,7 @@ export class EliteIntelClient {
         phase: 'registering',
         detail: 'Connected to the socket. Waiting for Elite Intel registration…',
       });
-      if (
-        !this.send({
-          version: 1,
-          type: 'integration.register',
-          client: 'frameshift-command',
-          pages: eliteIntelPages.map(({ id, label, tabs }) =>
-            tabs
-              ? { id, label, tabs: tabs.map((t) => ({ id: t.id, label: t.label })) }
-              : { id, label },
-          ),
-          ...(this.tools().length ? { tools: this.tools() } : {}),
-        })
-      )
-        return;
+      if (!this.send(this.registration())) return;
       this.watchdog = setTimeout(() => {
         if (!current()) return;
         this.paused = true;
@@ -508,6 +727,39 @@ export class EliteIntelClient {
       this.open();
     }, delay);
   }
+  /** The registration, with each page named in FrameShift's display language when it has a translation. */
+  private registration() {
+    return {
+      version: 1,
+      type: 'integration.register',
+      client: 'frameshift-command',
+      pages: eliteIntelPages.map((page) => {
+        const label = this.pageLabel(page);
+        return page.tabs
+          ? {
+              id: page.id,
+              label,
+              tabs: page.tabs.map((t) => ({ id: t.id, label: this.pageLabel(t) })),
+            }
+          : { id: page.id, label };
+      }),
+      ...(this.tools().length ? { tools: this.tools() } : {}),
+    };
+  }
+  private pageLabel(page: EliteIntelPage | EliteIntelTab) {
+    const translated = page.labelKey
+      ? this.deps.labels?.translate(page.labelKey)?.trim()
+      : undefined;
+    return translated || page.label;
+  }
+  /**
+   * FrameShift's display language changed: registers again on the same connection, so Elite Intel names the pages
+   * in it. Elite Intel takes a registration again as a quiet replacement (docs/ELITE-INTEL.md).
+   */
+  private relabel() {
+    if (this.state.phase === 'connected' || this.state.phase === 'registering')
+      this.send(this.registration());
+  }
   private send(value: unknown) {
     if (
       !this.running ||
@@ -544,13 +796,31 @@ export class EliteIntelClient {
     if (sent) this.unfinished.add(line.id);
     else this.deps.speechFinished?.(line.id, 'undelivered');
   }
+  /**
+   * Tells Elite Intel where the alert just shown points, so "take me there" can plot a route to it. Not spoken and
+   * not answered; nothing is sent, or kept for later, unless Elite Intel has accepted the registration.
+   */
+  alertDestination(destination: AlertDestination) {
+    if (this.state.phase !== 'connected') return false;
+    return this.send({
+      version: 1,
+      type: 'alert_destination',
+      source: 'frameshift-command',
+      fid: destination.fid,
+      system: destination.system,
+      address: destination.address,
+    });
+  }
   /** Withdraws a line that went stale. Elite Intel still reports it finished. */
   cancelAnnouncement(id: string) {
     if (this.unfinished.has(id))
       this.send({ version: 1, type: 'announce_cancel', id, source: 'frameshift-command' });
   }
-  /** Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. */
-  testSpeech() {
+  /**
+   * Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. `line.lang` is the
+   * language `line.text` is written in.
+   */
+  testSpeech(line: { text: string; lang: string }) {
     if (!eliteIntelSpeechReady(this.state)) return false;
     const id = `test-${this.epoch}-${++this.speechTests}`;
     const sent = this.send({
@@ -558,7 +828,8 @@ export class EliteIntelClient {
       type: 'announce',
       id,
       source: 'frameshift-command',
-      ...speechTestLine,
+      text: line.text,
+      lang: line.lang,
     });
     if (!sent) return false;
     this.speechTestPending.set(
@@ -626,30 +897,16 @@ export class EliteIntelClient {
       value.client === 'frameshift-command' &&
       this.state.phase === 'registering'
     ) {
-      if (value.version !== 1 || value.ok !== true) {
-        this.paused = true;
-        this.teardown();
-        this.update({
-          phase: 'error',
-          detail:
-            'Elite Intel rejected protocol version 1 registration. Check that its integration extension is enabled.',
-        });
-        return;
-      }
-      clearTimeout(this.watchdog);
-      this.watchdog = undefined;
-      this.attempts = 0;
-      this.update({
-        phase: 'connected',
-        detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
-        speechLifecycle: value.speechLifecycle === true,
-      });
+      this.registered(value);
       return;
     }
-    if (value.type !== 'tool_call' || value.target !== 'frameshift-command') return;
+    if (value.type === 'tool_call' && value.target === 'frameshift-command') this.call(value);
+  }
+  /** Runs a tool call addressed to FrameShift, or refuses it; a call without a usable id is ignored. */
+  private call(value: Record<string, unknown>) {
     const id = value.id;
     if (typeof id !== 'string' || !id.length || id.length > 128 || /[\x00-\x1f]/.test(id)) return;
-    const fail = (code: string, message: string) => this.send(this.result(id, code, message));
+    const fail: Fail = (code, message) => this.send(this.result(id, code, message));
     if (this.state.phase !== 'connected') {
       fail('not_ready', 'FrameShift registration is not complete.');
       return;
@@ -658,56 +915,52 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    const { findHge, shipBuilds, routes, hud } = this.deps;
-    if (value.tool === eliteIntelHgeTool && findHge) {
-      this.findHge(id, value.arguments, fail, findHge);
-      return;
-    }
-    if (
-      (value.tool === eliteIntelListBuildsTool || value.tool === eliteIntelBuildPartsTool) &&
-      shipBuilds
-    ) {
-      this.shipBuildCall(id, value.tool, value.arguments, fail, shipBuilds);
-      return;
-    }
-    if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
-      this.routeCall(id, value.tool, value.arguments, fail, routes);
-      return;
-    }
-    if (value.tool === eliteIntelTacticalHudTool && hud) {
-      this.hudCall(id, value.arguments, fail, hud);
-      return;
-    }
-    if (value.tool !== 'frameshift_open_page') {
+    const handle: ToolHandler | undefined =
+      value.tool === 'frameshift_open_page'
+        ? (...call) => this.openPage(...call)
+        : typeof value.tool === 'string'
+          ? this.toolHandlers().get(value.tool)
+          : undefined;
+    if (!handle) {
       fail('unknown_tool', 'Only the tools FrameShift registered are supported.');
       return;
     }
-    const args = value.arguments;
-    if (
-      !object(args) ||
-      typeof args.page !== 'string' ||
-      ('tab' in args && typeof args.tab !== 'string') ||
-      Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
-    ) {
-      fail(
-        'invalid_arguments',
-        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
-      );
+    handle(id, value.arguments, fail);
+  }
+  /** Elite Intel answered the registration: connected, or stopped for good when it refused it. */
+  private registered(value: Record<string, unknown>) {
+    if (value.version !== 1 || value.ok !== true) {
+      this.paused = true;
+      this.teardown();
+      this.update({
+        phase: 'error',
+        detail:
+          'Elite Intel rejected protocol version 1 registration. Check that its integration extension is enabled.',
+      });
       return;
     }
-    const destination = eliteIntelPages.find((p) => p.id === args.page);
-    if (!destination) {
-      fail('unsupported_page', 'The requested page is unavailable.');
+    clearTimeout(this.watchdog);
+    this.watchdog = undefined;
+    this.attempts = 0;
+    this.update({
+      phase: 'connected',
+      detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
+      speechLifecycle: value.speechLifecycle === true,
+    });
+  }
+  /**
+   * Opens an advertised page, and a tab of it when one is asked, then answers once it is on screen. One opening at a
+   * time; a repeated id answers as the first did.
+   */
+  private openPage(id: string, args: unknown, fail: Fail) {
+    // WHY: longer than most: the cache entry, the pending opening and its timer are one request's state, set up
+    // and settled together; split, each part would hand them back and forth.
+    const request = pageRequest(args);
+    if ('ok' in request) {
+      fail(request.code, request.message);
       return;
     }
-    let tab: EliteIntelTab | undefined;
-    if (typeof args.tab === 'string') {
-      tab = destination.tabs?.find((t) => t.id === args.tab);
-      if (!tab) {
-        fail('unsupported_tab', 'The requested tab is unavailable on that page.');
-        return;
-      }
-    }
+    const { destination, tab } = request;
     const fingerprint = tab ? `${destination.id}/${tab.id}` : destination.id;
     const cached = this.cache.get(id);
     if (cached) {
@@ -759,22 +1012,18 @@ export class EliteIntelClient {
    * Opens the HGE Finder and runs the search there, then answers with the systems it shows, in its order. One
    * search at a time; a repeated id while it runs is ignored.
    */
-  private findHge(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    search: HgeSearch,
-  ) {
+  private findHge(id: string, args: unknown, fail: Fail, search: HgeSearch) {
     if (
       !object(args) ||
       typeof args.material !== 'string' ||
       ('radius' in args &&
         (typeof args.radius !== 'number' || !Number.isFinite(args.radius) || args.radius <= 0)) ||
-      Object.keys(args).some((k) => k !== 'material' && k !== 'radius')
+      ('language' in args && !isClientLanguage(args.language)) ||
+      Object.keys(args).some((k) => k !== 'material' && k !== 'radius' && k !== 'language')
     ) {
       fail(
         'invalid_arguments',
-        'Supply a registered material, and optionally a radius in light years.',
+        'Supply a registered material, and optionally a radius in light years and a client language.',
       );
       return;
     }
@@ -798,7 +1047,8 @@ export class EliteIntelClient {
     }, eliteIntelHgeTimeoutMs);
     this.hgePending = { id, timer, abort };
     const radius = typeof args.radius === 'number' ? coveringRadius(args.radius) : undefined;
-    const settle = (outcome: HgeVoiceOutcome) => {
+    const naming = voiceGameNames(isClientLanguage(args.language) ? args.language : undefined);
+    const settle = (outcome: HgeVoiceOutcome, names?: VoiceGameNames) => {
       if (this.hgePending?.id !== id) return;
       clearTimeout(timer);
       this.hgePending = undefined;
@@ -814,6 +1064,7 @@ export class EliteIntelClient {
         ok: true,
         data: {
           material: outcome.material,
+          materialName: names?.('material', outcome.material, outcome.material) ?? outcome.material,
           reference: outcome.reference,
           radius: outcome.radius,
           systems: outcome.systems.slice(0, maxHgeSystems),
@@ -822,8 +1073,9 @@ export class EliteIntelClient {
     };
     try {
       this.deps.navigate('HGE Finder');
-      search(material, radius, abort.signal).then(settle, () =>
-        settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
+      search(material, radius, abort.signal).then(
+        (outcome) => naming.then((names) => settle(outcome, names)),
+        () => settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
       );
     } catch {
       settle({
@@ -835,27 +1087,97 @@ export class EliteIntelClient {
   }
   /** The tools beyond page opening that this FrameShift can run, as declared at registration. */
   private tools() {
-    return [
-      ...(this.deps.findHge
-        ? [{ name: eliteIntelHgeTool, materials: [...hgeVoiceMaterials] }]
-        : []),
-      ...(this.deps.shipBuilds
-        ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
-        : []),
-      ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
-      ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
-    ];
+    return [...this.toolHandlers().keys()].map((name) =>
+      name === eliteIntelHgeTool ? { name, materials: [...hgeVoiceMaterials] } : { name },
+    );
+  }
+  /**
+   * The handler of each tool beyond page opening, by name, in the order they are declared. A tool is there only when
+   * FrameShift was given what answers it.
+   */
+  private toolHandlers(): ReadonlyMap<string, ToolHandler> {
+    const { findHge, shipBuilds, engineering, routes, powerplay, hud } = this.deps;
+    const handlers = new Map<string, ToolHandler>();
+    if (findHge)
+      handlers.set(eliteIntelHgeTool, (id, args, fail) => this.findHge(id, args, fail, findHge));
+    if (shipBuilds) {
+      handlers.set(eliteIntelListBuildsTool, (id, args, fail) =>
+        this.listBuilds(id, args, fail, shipBuilds),
+      );
+      handlers.set(eliteIntelBuildPartsTool, (id, args, fail) =>
+        this.buildParts(id, args, fail, shipBuilds),
+      );
+    }
+    if (engineering) {
+      handlers.set(eliteIntelBuildEngineeringTool, (id, args, fail) =>
+        this.buildEngineering(id, args, fail, engineering),
+      );
+      handlers.set(eliteIntelFindEngineerTool, (id, args, fail) =>
+        this.findEngineer(id, args, fail, engineering),
+      );
+    }
+    if (routes) {
+      handlers.set(eliteIntelListRoutesTool, (id, args, fail) =>
+        this.listRoutes(id, args, fail, routes),
+      );
+      handlers.set(eliteIntelRouteWaypointsTool, (id, args, fail) =>
+        this.routeById(id, args, fail, (routeId) => routes.waypoints(routeId)),
+      );
+      handlers.set(eliteIntelTrackRouteTool, (id, args, fail) =>
+        this.routeById(id, args, fail, (routeId) => routes.track(routeId)),
+      );
+    }
+    if (powerplay)
+      handlers.set(eliteIntelPowerTargetsTool, (id, args, fail) =>
+        this.powerTargets(id, args, fail, powerplay),
+      );
+    if (hud)
+      handlers.set(eliteIntelTacticalHudTool, (id, args, fail) =>
+        this.tacticalHud(id, args, fail, hud),
+      );
+    return handlers;
+  }
+  /**
+   * Answers call `id` with what `outcome` settles to: its data, or its refusal as it is. A lookup that fails answers
+   * `failure`, never the error's own text. `showing`, when given, is opened while the answer is worked out. An answer
+   * that settles after the connection changed is dropped: the call came over a connection that is gone, and the new
+   * one never asked.
+   */
+  private answer(
+    id: string,
+    outcome: Promise<VoiceOutcome>,
+    failure: LookupFailure,
+    showing?: Showing,
+  ) {
+    const epoch = this.epoch;
+    if (showing) {
+      try {
+        if (showing.tab) this.deps.navigate(showing.page, showing.tab);
+        else this.deps.navigate(showing.page);
+      } catch {
+        // WHY: The answer does not depend on the page.
+      }
+    }
+    const reply = (result: Result) => {
+      if (epoch === this.epoch) this.send(result);
+    };
+    outcome.then(
+      (answered) => {
+        if (!answered.ok) {
+          reply(this.result(id, answered.code, answered.message));
+          return;
+        }
+        const { ok, ...data } = answered;
+        reply({ version: 1, type: 'tool_result', id, source: 'frameshift-command', ok, data });
+      },
+      () => reply(this.result(id, failure.code, failure.message)),
+    );
   }
   /**
    * Turns the whole Tactical HUD on or off, as the Enable Tactical HUD switch does. No page opens: the commander is
    * in the game, and the HUD is what they look at.
    */
-  private hudCall(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: HudVoice,
-  ) {
+  private tacticalHud(id: string, args: unknown, fail: Fail, voice: HudVoice) {
     if (
       !object(args) ||
       Object.keys(args).some((k) => k !== 'action') ||
@@ -864,135 +1186,121 @@ export class EliteIntelClient {
       fail('invalid_arguments', 'Supply an action of hide or show.');
       return;
     }
-    voice(args.action).then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('hud_failed', 'FrameShift could not change the Tactical HUD.'),
-    );
+    this.answer(id, voice(args.action), {
+      code: 'hud_failed',
+      message: 'FrameShift could not change the Tactical HUD.',
+    });
   }
-  /**
-   * Lists the saved routes, reads one, or tracks one as the Track or Restart button does, showing the Route Planner
-   * meanwhile.
-   * Elite Intel never sends a route here.
-   */
-  private routeCall(
-    id: string,
-    tool: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: RouteVoice,
-  ) {
-    const list = tool === eliteIntelListRoutesTool;
-    if (
-      !object(args) ||
-      Object.keys(args).some((k) => k !== 'id') ||
-      (list ? 'id' in args : typeof args.id !== 'string' || !args.id.length || args.id.length > 128)
-    ) {
-      fail('invalid_arguments', list ? 'Supply no arguments.' : 'Supply a route id from the list.');
+  /** Lists the saved routes, showing the Route Planner meanwhile. Elite Intel never sends a route here. */
+  private listRoutes(id: string, args: unknown, fail: Fail, voice: RouteVoice) {
+    if (!noArguments(args)) {
+      fail('invalid_arguments', 'Supply no arguments.');
       return;
     }
-    // Checked above: a string id for every tool but the list.
-    const routeId = String(args.id);
-    const answer = list
-      ? voice.list()
-      : tool === eliteIntelRouteWaypointsTool
-        ? voice.waypoints(routeId)
-        : voice.track(routeId);
-    try {
-      this.deps.navigate('Navigation');
-    } catch {
-      // WHY: The answer does not depend on the page.
-    }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read or track its saved routes.'),
-    );
+    this.answer(id, voice.list(), routesFailure, { page: 'Navigation' });
   }
   /**
-   * Lists the saved builds, or what one still needs, and shows Saved Builds while doing so. The build is not
-   * loaded into the planner: that would replace a draft the commander may not have saved.
+   * Reads one saved route, or tracks it as the Track or Restart button does (`run`), showing the Route Planner
+   * meanwhile.
    */
-  private shipBuildCall(
+  private routeById(
     id: string,
-    tool: string,
     args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: ShipBuildVoice,
+    fail: Fail,
+    run: (routeId: string) => Promise<VoiceOutcome>,
   ) {
-    const list = tool === eliteIntelListBuildsTool;
-    const allowed = list ? ['hull'] : ['buildId', 'shipId'];
+    const routeId = routeArgument(args);
+    if (routeId === undefined) {
+      fail('invalid_arguments', 'Supply a route id from the list.');
+      return;
+    }
+    this.answer(id, run(routeId), routesFailure, { page: 'Navigation' });
+  }
+  /**
+   * Lists the saved builds, showing Saved Builds meanwhile. No build is loaded into the planner: that would replace a
+   * draft the commander may not have saved.
+   */
+  private listBuilds(id: string, args: unknown, fail: Fail, voice: ShipBuildVoice) {
     if (
       !object(args) ||
-      Object.keys(args).some((k) => !allowed.includes(k)) ||
-      ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64)) ||
-      (!list &&
-        (typeof args.buildId !== 'string' || !args.buildId.length || args.buildId.length > 128)) ||
-      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0))
+      Object.keys(args).some((k) => k !== 'hull') ||
+      ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64))
+    ) {
+      fail('invalid_arguments', 'Supply only an optional hull.');
+      return;
+    }
+    const hull = typeof args.hull === 'string' ? args.hull : undefined;
+    this.answer(id, voice.list(hull), savedBuildsFailure, savedBuildsPage);
+  }
+  /** What a saved build still needs, showing Saved Builds meanwhile, as {@link listBuilds} does. */
+  private buildParts(id: string, args: unknown, fail: Fail, voice: ShipBuildVoice) {
+    const build = buildArguments(args);
+    if (!build) {
+      fail('invalid_arguments', buildArgumentsHelp);
+      return;
+    }
+    const parts = voice.parts(build.buildId, build.shipId, build.language);
+    this.answer(id, parts, savedBuildsFailure, savedBuildsPage);
+  }
+  /**
+   * What a saved build still needs engineered, shown on the Engineering Planner while answering. Nothing is created
+   * or pinned there: the commander did not ask FrameShift to plan, only Elite Intel to fly.
+   */
+  private buildEngineering(id: string, args: unknown, fail: Fail, voice: EngineeringVoice) {
+    const build = buildArguments(args);
+    if (!build) {
+      fail('invalid_arguments', buildArgumentsHelp);
+      return;
+    }
+    const engineering = voice.engineering(build.buildId, build.shipId, build.language);
+    this.answer(id, engineering, savedBuildsFailure, {
+      page: 'Engineers',
+      tab: 'engineering-planner',
+    });
+  }
+  /**
+   * Who can engineer a module the commander has fitted, shown on Engineering's Overview while answering. Elite Intel
+   * names the module by its journal symbol.
+   */
+  private findEngineer(id: string, args: unknown, fail: Fail, voice: EngineeringVoice) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => !['symbol', 'grade', 'language'].includes(k)) ||
+      typeof args.symbol !== 'string' ||
+      !/^[A-Za-z0-9_]{1,128}$/.test(args.symbol) ||
+      ('grade' in args &&
+        (!Number.isInteger(args.grade) || Number(args.grade) < 1 || Number(args.grade) > 5)) ||
+      ('language' in args && !isClientLanguage(args.language))
     ) {
       fail(
         'invalid_arguments',
-        list
-          ? 'Supply only an optional hull.'
-          : 'Supply a build id from the list, and optionally the ShipID to compare with.',
+        'Supply a module journal symbol, and optionally a grade from 1 to 5 and a client language.',
       );
       return;
     }
-    // Checked above: an optional text hull, a text build id, and an optional whole-number ShipID.
-    const answer = list
-      ? voice.list(typeof args.hull === 'string' ? args.hull : undefined)
-      : voice.parts(
-          String(args.buildId),
-          typeof args.shipId === 'number' ? args.shipId : undefined,
-        );
-    try {
-      this.deps.navigate('Ships & Builds', 'saved-builds');
-    } catch {
-      // WHY: The answer does not depend on the page.
+    const found = voice.findEngineer(
+      args.symbol,
+      typeof args.grade === 'number' ? args.grade : undefined,
+      isClientLanguage(args.language) ? args.language : undefined,
+    );
+    this.answer(
+      id,
+      found,
+      { code: 'lookup_failed', message: 'FrameShift could not read its engineers.' },
+      { page: 'Engineers', tab: 'overview' },
+    );
+  }
+  /** Lists the saved Powerplay targets. Takes `{}`; opens the Powerplay page and changes nothing. */
+  private powerTargets(id: string, args: unknown, fail: Fail, voice: PowerplayVoice) {
+    if (!noArguments(args)) {
+      fail('invalid_arguments', 'The Powerplay targets tool takes no arguments.');
+      return;
     }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
+    this.answer(
+      id,
+      voice.targets(),
+      { code: 'lookup_failed', message: 'FrameShift could not read its targets.' },
+      { page: 'Powerplay' },
     );
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
@@ -1003,6 +1311,8 @@ export class EliteIntelClient {
       clearTimeout(this.pending.timer);
       this.pending = undefined;
     }
+    const label = this.pageLabel(destination);
+    const tabLabel = tab && this.pageLabel(tab);
     const result: Result = {
       version: 1,
       type: 'tool_result',
@@ -1010,12 +1320,12 @@ export class EliteIntelClient {
       source: 'frameshift-command',
       ok: true,
       data: tab
-        ? { page: destination.id, label: destination.label, tab: tab.id, tabLabel: tab.label }
-        : { page: destination.id, label: destination.label },
+        ? { page: destination.id, label, tab: tab.id, tabLabel }
+        : { page: destination.id, label },
     };
     const cached = this.cache.get(id);
     if (cached) cached.result = result;
-    this.update({ lastOpened: tab ? `${destination.label} · ${tab.label}` : destination.label });
+    this.update({ lastOpened: tabLabel ? `${label} · ${tabLabel}` : label });
     this.send(result);
   }
   /** The page now on screen, and the tab id it shows when it reports one (see `useRoutedTab`). */

@@ -1,3 +1,4 @@
+use crate::localization::LocalizedMessage as Message;
 use crate::{
     ai,
     db::{Database, Result},
@@ -34,6 +35,8 @@ pub struct Runtime {
     pub status: Mutex<Connection>,
     pub database_path: PathBuf,
     pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
+    /// Names learned from the journal, per locale, for Elite Intel's answers.
+    pub learned_names: Mutex<crate::journal_terminology::LearnedNames>,
 }
 impl Runtime {
     pub(crate) fn state_db(&self) -> Arc<Mutex<Database>> {
@@ -106,6 +109,10 @@ pub struct Connection {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub message: Option<String>,
+    /// The error in `message`, for the display language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub presentation: Option<Message>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub last_sync: Option<String>,
@@ -135,9 +142,10 @@ impl Connection {
         self.last_sync = Some(Utc::now().to_rfc3339());
         self
     }
-    fn error(message: impl std::fmt::Display) -> Self {
+    fn error(error: crate::error::AppError) -> Self {
         Self {
-            message: Some(message.to_string()),
+            message: Some(error.message),
+            presentation: error.presentation,
             ..Self::new(ConnectionStatus::Error)
         }
     }
@@ -166,10 +174,13 @@ fn connection(app: &tauri::AppHandle, value: Connection) {
     }
     publish(app);
 }
-fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
-    let directory = directory
-        .canonicalize()
-        .map_err(|_| "Choose an existing journal directory")?;
+fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandResult<()> {
+    let directory = directory.canonicalize().map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::JournalChooseDirectory,
+        )
+    })?;
     journal::journal_files(&directory)?;
     let runtime = app.state::<Runtime>();
     runtime.stop();
@@ -203,12 +214,12 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             }) {
                 Ok(w) => w,
                 Err(e) => {
-                    connection(&app, Connection::error(&e));
+                    connection(&app, Connection::error(e.to_string().into()));
                     return;
                 }
             };
         if let Err(e) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
-            connection(&app, Connection::error(&e));
+            connection(&app, Connection::error(e.to_string().into()));
             return;
         }
         let mut hud_session = 0;
@@ -222,7 +233,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                              changed: Option<&[PathBuf]>,
                              idle_poll: bool,
                              active_file: Option<&Path>|
-         -> Result<(bool, Option<String>)> {
+         -> crate::error::CommandResult<(bool, Option<String>)> {
             if flag.load(Ordering::SeqCst) {
                 return Ok((false, None));
             }
@@ -319,7 +330,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
             Ok((added > 0 || snapshots, warning))
         };
         if let Err(e) = scan_once(true, None, false, None) {
-            connection(&app, Connection::error(&e));
+            connection(&app, Connection::error(e));
             return;
         }
         if flag.load(Ordering::SeqCst) {
@@ -441,7 +452,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> Result<()> {
                 }
                 Ok(_) => {}
                 Err(e) => {
-                    connection(&app, Connection::error(&e).in_directory(&directory));
+                    connection(&app, Connection::error(e).in_directory(&directory));
                     watching_failed = true;
                 }
             }
@@ -470,7 +481,7 @@ fn detect_directory() -> Option<String> {
 }
 #[tauri::command]
 fn connect_journal(app: tauri::AppHandle, directory: String) -> crate::error::CommandResult<()> {
-    (connect(&app, PathBuf::from(directory))).map_err(crate::error::AppError::from)
+    connect(&app, PathBuf::from(directory))
 }
 #[tauri::command]
 fn disconnect_journal(app: tauri::AppHandle) {
@@ -487,12 +498,49 @@ fn explorer_history(
     let db = app.state::<Runtime>().state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&commander) {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::NotFound,
-            "Select a recorded Commander",
+            Message::CommanderSelectRecorded,
         ));
     }
     Ok(db.explorer_history(&commander)?)
+}
+/// The module and material names the game wrote in the journals of one client language (`locale`, a FrameShift
+/// locale id), so a voice answer names game things as the game does.
+#[tauri::command]
+async fn journal_learned_names(
+    app: tauri::AppHandle,
+    locale: String,
+) -> crate::error::CommandResult<Vec<crate::journal_terminology::LearnedGameName>> {
+    use crate::error::{AppError, ErrorCode};
+    let Some(locale) = crate::localization::journal_term_locale(&locale) else {
+        return Err(AppError::new(ErrorCode::InvalidInput, "Unknown locale"));
+    };
+    // WHY: a cache miss reads every naming event in the journal history; that waits on the database lock and the
+    // disk, so it runs off the async runtime's threads.
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = app.state::<Runtime>();
+        let replay = runtime.simulated.load(Ordering::SeqCst);
+        let db = if replay {
+            runtime.replay.clone()
+        } else {
+            runtime.disk.clone()
+        };
+        let db = db.lock().map_err(|_| "Database lock failed")?;
+        let mut cache = runtime
+            .learned_names
+            .lock()
+            .map_err(|_| "Learned names lock failed")?;
+        cache.read(&db, replay, locale).map_err(|error| {
+            tracing::warn!(%error, "Could not read names learned from the journal");
+            AppError::new(ErrorCode::Storage, "Could not read journal names")
+        })
+    })
+    .await
+    .map_err(|error| {
+        tracing::error!(%error, "The journal names task failed");
+        AppError::new(ErrorCode::Internal, "Could not read journal names")
+    })?
 }
 #[tauri::command]
 fn journal_game_terms(
@@ -525,7 +573,10 @@ fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandR
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&id) {
-        return Err("Commander not found".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CommanderNotFound,
+        ));
     }
     // Selected display profile is separate from ingestion attribution.
     db.set_pref("selected_commander", &json!(id))?;
@@ -589,12 +640,18 @@ fn set_explorer_workspace(
         return Err("Invalid Explorer preferences or size limit exceeded".into());
     }
     if (mode == "replay") != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Commander mode changed; save the plan again".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::StateChanged,
+            Message::ProfileChangedSavePlan,
+        ));
     }
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(id) && id != "unassigned" {
-        return Err("Unknown Explorer Commander".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CommanderNotFound,
+        ));
     }
     drop(db);
     runtime
@@ -625,19 +682,33 @@ fn diagnostics(runtime: State<Runtime>) -> crate::error::CommandResult<crate::db
 fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::CommandResult<()> {
     let target = PathBuf::from(path);
     if target.extension().and_then(|x| x.to_str()) != Some("sqlite") {
-        return Err("Use a .sqlite backup file".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::BackupSqliteFile,
+        ));
     }
     // Compare real locations, so `..` segments and links cannot slip a backup into a journal folder.
     if target.file_name().is_none() {
-        return Err("Choose a backup file name".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::BackupFileName,
+        ));
     }
     let folder = match target.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent,
-        _ => return Err("Choose a folder for the backup".into()),
+        _ => {
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::InvalidInput,
+                Message::BackupFolder,
+            ))
+        }
     };
-    let folder = folder
-        .canonicalize()
-        .map_err(|_| "The backup folder does not exist")?;
+    let folder = folder.canonicalize().map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::BackupFolderMissing,
+        )
+    })?;
     let connected = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         db.get_pref("journal_directory")?
@@ -649,7 +720,10 @@ fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::Command
         .filter_map(|dir| dir.canonicalize().ok());
     for journals in journal_folders {
         if folder.starts_with(&journals) {
-            return Err("Backups cannot be written into the game journal directory".into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Refused,
+                Message::BackupJournalFolder,
+            ));
         }
     }
     let db = runtime.state_db();
@@ -696,38 +770,43 @@ fn exobiology_access(
     address: &str,
 ) -> crate::error::CommandResult<()> {
     if runtime.simulated.load(Ordering::SeqCst) || !scope.starts_with("live:") {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::ReplayActive,
-            "Community exobiology lookups are disabled during replay",
+            Message::CanonnReplay,
         ));
     }
     if db.get_pref("exobiology_canonn_opt_in")? != Some(json!(true)) {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::ConsentRequired,
-            "Enable Canonn read-only lookups in Exobiology settings first",
+            Message::CanonnConsent,
         ));
     }
     let c = db
         .state
         .commanders
         .get(scope.trim_start_matches("live:"))
-        .ok_or("Unknown Commander")?;
+        .ok_or_else(|| {
+            crate::error::AppError::localized(
+                crate::error::ErrorCode::NotFound,
+                Message::CommanderNotFound,
+            )
+        })?;
     if c.system_name()
         .is_none_or(|s| !s.eq_ignore_ascii_case(system))
         || (!address.is_empty() && c.explorer.current_system != address)
     {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::StateChanged,
-            "Exobiology system changed; use the current location",
+            Message::CanonnSystemChanged,
         ));
     }
     let prefs = db
         .get_pref(&format!("explorer_workspace:{scope}"))?
         .unwrap_or(json!({}));
     if prefs["intelligence"]["enabled"] == false || prefs["intelligence"]["community"] == false {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::ConsentRequired,
-            "Community exobiology intelligence is disabled",
+            Message::CanonnCommunityDisabled,
         ));
     }
     Ok(())
@@ -766,9 +845,9 @@ async fn query_exobiology(
                     stale.then(|| "Offline/automatic refresh disabled; stale Canonn cache".into()),
                 )
             })
-            .ok_or(crate::error::AppError::new(
+            .ok_or(crate::error::AppError::localized(
                 crate::error::ErrorCode::Unavailable,
-                "No cached Canonn data; journal evidence remains available",
+                Message::CanonnNoCache,
             ));
     }
     {
@@ -789,9 +868,9 @@ async fn query_exobiology(
                         )),
                     )
                 })
-                .ok_or(crate::error::AppError::new(
+                .ok_or(crate::error::AppError::localized(
                     crate::error::ErrorCode::Throttled,
-                    "Canonn refresh throttled; retry shortly",
+                    Message::CanonnThrottled,
                 ));
         }
         db.set_pref("exobiology_canonn_retry_after", &json!(now + 5))?;
@@ -818,10 +897,7 @@ async fn query_exobiology(
                         Some(format!("{}; showing stale community cache", error.message)),
                     )
                 })
-                .ok_or(crate::error::AppError::new(
-                    crate::error::ErrorCode::Unavailable,
-                    error.message,
-                ))
+                .ok_or_else(|| error.into_error(crate::error::ErrorCode::Unavailable))
         }
     }
 }
@@ -852,15 +928,15 @@ async fn query_route_systems(
     );
     let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err(crate::error::AppError::new(
+            return Err(crate::error::AppError::localized(
                 crate::error::ErrorCode::ReplayActive,
-                "Route lookups are disabled during replay",
+                Message::EdsmRouteReplay,
             ));
         }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
-            return Err(crate::error::AppError::new(
+            return Err(crate::error::AppError::localized(
                 crate::error::ErrorCode::ConsentRequired,
-                "Enable EDSM system lookups in Settings",
+                Message::EdsmConsent,
             ));
         }
         Ok(())
@@ -876,10 +952,10 @@ async fn query_route_systems(
             return Ok(provider_cache::as_cached(report, None));
         }
         if cache_only {
-            return Err(
-                "No current cached EDSM route report; connect the journal watcher to refresh"
-                    .into(),
-            );
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Unavailable,
+                Message::EdsmRouteNoCache,
+            ));
         }
         if !provider_cache::try_start(&db, "route_edsm_last_request", THROTTLE, Utc::now())? {
             return cached
@@ -889,9 +965,9 @@ async fn query_route_systems(
                         Some("EDSM route checks are throttled; showing the last report".into()),
                     )
                 })
-                .ok_or(crate::error::AppError::new(
+                .ok_or(crate::error::AppError::localized(
                     crate::error::ErrorCode::Throttled,
-                    "EDSM route checks are throttled; retry shortly",
+                    Message::EdsmRouteThrottled,
                 ));
         }
         cached
@@ -912,10 +988,10 @@ async fn query_route_systems(
                 );
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(crate::error::AppError::new(
-                crate::error::ErrorCode::Unavailable,
-                error,
-            )),
+            .ok_or(crate::error::AppError {
+                code: crate::error::ErrorCode::Unavailable,
+                ..error
+            }),
     }
 }
 #[tauri::command]
@@ -932,13 +1008,16 @@ async fn query_galaxy(
     let key = format!("EDSM:{kind}:{system}:{radius}");
     let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err(crate::error::AppError::new(
+            return Err(crate::error::AppError::localized(
                 crate::error::ErrorCode::ReplayActive,
-                "External galaxy lookups are disabled during replay",
+                Message::EdsmGalaxyReplay,
             ));
         }
         if db.get_pref("external_opt_in")? != Some(json!(true)) {
-            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable EDSM system lookups in Settings. This sends the queried system name to EDSM."));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::EdsmConsentSystemName,
+            ));
         }
         Ok(())
     };
@@ -963,9 +1042,9 @@ async fn query_galaxy(
                         Some("Refresh throttled; showing cached community data.".into()),
                     )
                 })
-                .ok_or(crate::error::AppError::new(
+                .ok_or(crate::error::AppError::localized(
                     crate::error::ErrorCode::Throttled,
-                    "EDSM requests are throttled. Wait two seconds before retrying.",
+                    Message::EdsmThrottled,
                 ));
         }
         cached
@@ -973,9 +1052,9 @@ async fn query_galaxy(
     let response = providers::edsm(&kind, &system, radius).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
-        crate::error::AppError::new(
+        crate::error::AppError::localized(
             crate::error::ErrorCode::StateChanged,
-            "Galaxy consent or replay state changed",
+            Message::EdsmStateChanged,
         )
     })?;
     match response {
@@ -988,10 +1067,10 @@ async fn query_galaxy(
                 let warning = format!("{error} Showing stale cache; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(crate::error::AppError::new(
-                crate::error::ErrorCode::Unavailable,
-                error,
-            )),
+            .ok_or(crate::error::AppError {
+                code: crate::error::ErrorCode::Unavailable,
+                ..error
+            }),
     }
 }
 #[tauri::command]
@@ -1002,9 +1081,9 @@ async fn query_markets(
 ) -> crate::error::CommandResult<ProviderResult> {
     crate::markets::validate(&search)?;
     if runtime.simulated.load(Ordering::SeqCst) {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::ReplayActive,
-            "External market searches are disabled during replay",
+            Message::MarketsReplay,
         ));
     }
     let key = format!(
@@ -1050,7 +1129,10 @@ async fn query_markets(
             }
         }
         if providers.is_empty() {
-            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable Spansh in Settings or grant EDData consent in Commodities. Only search filters are sent."));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::MarketsConsent,
+            ));
         }
         if !provider_cache::try_start(&db, "market_last_request", THROTTLE, Utc::now())? {
             return cached
@@ -1060,9 +1142,9 @@ async fn query_markets(
                         Some("Market refresh throttled; cached observations shown".into()),
                     )
                 })
-                .ok_or(crate::error::AppError::new(
+                .ok_or(crate::error::AppError::localized(
                     crate::error::ErrorCode::Throttled,
-                    "Market searches are throttled. Wait two seconds.",
+                    Message::MarketsThrottled,
                 ));
         }
         (cached, providers)
@@ -1072,9 +1154,9 @@ async fn query_markets(
         {
             let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
             if !allowed(&db, &provider)? {
-                return Err(crate::error::AppError::new(
+                return Err(crate::error::AppError::localized(
                     crate::error::ErrorCode::StateChanged,
-                    "Market consent or replay state changed before provider fallback",
+                    Message::MarketsStateChangedFallback,
                 ));
             }
         }
@@ -1089,9 +1171,9 @@ async fn query_markets(
                 }
                 let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
                 if !allowed(&db, &provider)? {
-                    return Err(crate::error::AppError::new(
+                    return Err(crate::error::AppError::localized(
                         crate::error::ErrorCode::StateChanged,
-                        "Market consent or replay state changed",
+                        Message::MarketsStateChanged,
                     ));
                 }
                 provider_cache::store(&db, &key, &result)?;
@@ -1108,9 +1190,9 @@ async fn query_markets(
     };
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     if !allowed(&db, &c.provider)? {
-        return Err(crate::error::AppError::new(
+        return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::StateChanged,
-            "Market consent or replay state changed",
+            Message::MarketsStateChanged,
         ));
     }
     let warning = format!(
@@ -1132,13 +1214,16 @@ async fn query_spansh(
     );
     let allowed = |db: &Database| -> crate::error::CommandResult<()> {
         if runtime.simulated.load(Ordering::SeqCst) {
-            return Err(crate::error::AppError::new(
+            return Err(crate::error::AppError::localized(
                 crate::error::ErrorCode::ReplayActive,
-                "External searches are disabled during simulated replay",
+                Message::SearchReplay,
             ));
         }
         if db.get_pref("spansh_opt_in")? != Some(json!(true)) {
-            return Err(crate::error::AppError::new(crate::error::ErrorCode::ConsentRequired, "Enable Spansh nearby searches in Settings. Only reference system and search filters are shared."));
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::SearchConsent,
+            ));
         }
         Ok(())
     };
@@ -1159,9 +1244,9 @@ async fn query_spansh(
     let response = providers::spansh(&search).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
-        crate::error::AppError::new(
+        crate::error::AppError::localized(
             crate::error::ErrorCode::StateChanged,
-            "Search consent or replay state changed",
+            Message::SearchStateChanged,
         )
     })?;
     match response {
@@ -1174,10 +1259,10 @@ async fn query_spansh(
                 let warning = format!("{error}. Stale cache shown; retrieved {}", c.retrieved_at);
                 provider_cache::as_cached(c, Some(warning))
             })
-            .ok_or(crate::error::AppError::new(
-                crate::error::ErrorCode::Unavailable,
-                error,
-            )),
+            .ok_or(crate::error::AppError {
+                code: crate::error::ErrorCode::Unavailable,
+                ..error
+            }),
     }
 }
 #[tauri::command]
@@ -1229,7 +1314,7 @@ fn list_builds(
 }
 #[tauri::command]
 fn set_api_key(key: String) -> crate::error::CommandResult<()> {
-    (ai::save_key(&key)).map_err(crate::error::AppError::from)
+    ai::save_key(&key)
 }
 #[tauri::command]
 fn api_key_configured() -> bool {
@@ -1245,7 +1330,10 @@ async fn ask_ai(
     let commander = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("ai_opt_in")? != Some(json!(true)) {
-            return Err("Enable on-demand AI sharing consent in Settings first".into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::AiConsent,
+            ));
         }
         drop(db);
         let active = runtime.state_db();
@@ -1254,7 +1342,12 @@ async fn ask_ai(
             .commanders
             .get(&commander_id)
             .cloned()
-            .ok_or("Select an imported commander first")?
+            .ok_or_else(|| {
+                crate::error::AppError::localized(
+                    crate::error::ErrorCode::NotFound,
+                    Message::CommanderSelectImported,
+                )
+            })?
     };
     let (builds, reports) = {
         let active = runtime.state_db();
@@ -1299,8 +1392,7 @@ async fn ask_ai(
             .collect();
         (builds, reports)
     };
-    (ai::ask(question, model, commander, builds, reports).await)
-        .map_err(crate::error::AppError::from)
+    ai::ask(question, model, commander, builds, reports).await
 }
 #[tauri::command]
 fn get_build_info(app: tauri::AppHandle) -> Value {
@@ -1400,6 +1492,7 @@ pub fn run() {
                 status: Mutex::new(Connection::default()),
                 database_path,
                 publication: Mutex::new(Default::default()),
+                learned_names: Mutex::new(Default::default()),
             });
             #[cfg(windows)]
             if let Some(window) = app.get_webview_window("main") {
@@ -1412,7 +1505,7 @@ pub fn run() {
             crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
-                    connection(app.handle(), Connection::error(&e));
+                    connection(app.handle(), Connection::error(e));
                 }
             }
             Ok(())
@@ -1454,6 +1547,8 @@ pub fn run() {
             crate::voice::voice_refresh,
             crate::voice::voice_test,
             crate::voice::voice_sample,
+            crate::voice::voice_elite_intel_ready,
+            crate::voice::voice_elite_intel_finished,
             crate::voice_library_desktop::voice_library_status,
             crate::voice_library_desktop::voice_library_install,
             crate::voice_library_desktop::voice_library_cancel,
@@ -1484,6 +1579,7 @@ pub fn run() {
             get_preference,
             set_preference,
             journal_game_terms,
+            journal_learned_names,
             crate::localization_desktop::get_localization,
             crate::localization_desktop::set_localization,
             set_explorer_workspace,

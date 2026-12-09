@@ -675,7 +675,7 @@ fn export_navigation_action_vectors() {
             let result = apply_action(&mut c, &parsed, AT);
             json!({"name":name,"before":before,"request":request,"at":AT,
                 "after": result.as_ref().ok().map(|_| serde_json::to_value(&c.navigation).unwrap()),
-                "error": result.err()})
+                "error": result.err().map(|e| e.message)})
         })
         .collect();
     let dir = std::path::Path::new(env!("TS_RS_EXPORT_DIR"));

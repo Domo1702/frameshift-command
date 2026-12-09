@@ -1,25 +1,25 @@
 {
   "commandSystem": {
     "text": {
-      "stationArtwork": "Станция искусства",
-      "systemOverview": "Системный обзор",
-      "allegiance": "Аллегиенты ",
+      "stationArtwork": "Изображение станции",
+      "systemOverview": "Обзор системы",
+      "allegiance": "Принадлежность ",
       "security": "Безопасность",
       "awaitingSystemTelemetry": "Ожидание телеметрии системы",
       "connectJournals": "Подключите журналы, чтобы определить своё местоположение.",
-      "simulatedReplay": " · Имитация записи",
-      "flightUnknown": "В полете / неизвестный",
-      "stationTypeUnknown": "Тип станции неизвестный",
-      "noServicesListed": "Никаких услуг, перечисленных в этом записке",
-      "servicesNotRecorded": "Услуги не зарегистрированы"
+      "simulatedReplay": " · воспроизведение симуляции",
+      "flightUnknown": "В полёте / неизвестно",
+      "stationTypeUnknown": "Тип станции неизвестен",
+      "noServicesListed": "В этой записи нет списка услуг",
+      "servicesNotRecorded": "Услуги не записаны"
     },
     "accessible": {
-      "systemDetails": "Системные детали",
+      "systemDetails": "Сведения о системе",
       "currentStation": "Текущая станция"
     },
     "title": {
-      "journalObservation": "Обзор журнала: {{value}} {{value2}}",
-      "stationObservation": "Обзор станции: {{value}}"
+      "journalObservation": "Наблюдение из журнала: {{value}}{{value2}}",
+      "stationObservation": "Наблюдение станции: {{value}}"
     },
     "heading": {
       "services": "Услуги"
@@ -32,119 +32,131 @@
       "coordinates": "Координаты"
     },
     "message": {
-      "lsArrivalStar": "{{value}} Ls от звезды прибытия",
-      "factionInfluence": "Факционное влияние ( {{length}} )"
+      "lsArrivalStar": "{{value}} св. с от звезды прибытия",
+      "factionInfluence": "Влияние фракций ({{length}})"
     }
   },
   "commandTraders": {
     "title": {
-      "retrieved": "{{value}} · Обновлено {{value2}} . {{value3}}",
+      "retrieved": "{{value}} · получено {{value2}}. {{value3}}",
       "stationUpdated": "{{name}} · {{system_name}} · Станция обновлена {{value}}"
     },
     "accessible": {
-      "traderCategory": "Категория трейдеры"
+      "traderCategory": "Тип торговца"
     },
     "text": {
       "nearestLocations": "Ближайшие места",
       "locationUnknown": "Местоположение неизвестно",
-      "ly": " · 100 LY",
-      "noMatchingCommunity": "Нет соответствующих сообщественных отчетов в пределах 100 LY.",
-      "communitySearchesDisabled": "Объединенные поисковые системы не могут воспроизводиться.",
-      "enableSpanshSearches": "Включите Spansh поисков, чтобы найти близлежащих трейдеров.",
-      "searchReportedTraders": "Поиск трейдеров вблизи позиции журнала."
+      "ly": " · 100 св. лет",
+      "noMatchingCommunity": "Нет подходящих отчётов сообщества в пределах 100 св. лет.",
+      "communitySearchesDisabled": "Поиск по данным сообщества отключён при воспроизведении.",
+      "enableSpanshSearches": "Включите поиск через Spansh, чтобы найти ближайших торговцев.",
+      "searchReportedTraders": "Поиск известных торговцев рядом с вашей позицией по журналу.",
+      "communityNote": "Отчёты сообщества могут быть неполными. Даты наблюдений относятся к исходным записям; получение данных не подтверждает текущую доступность."
     },
     "action": {
       "searching": "Поиск…",
-      "findNearest": "Найти ближе",
-      "viewAllTraders": "Смотреть все трейдеры "
+      "findNearest": "Найти ближайших",
+      "viewAllTraders": "Все торговцы "
     }
   },
   "consoleArtworkStatus": {
     "title": {
-      "thematicIllustrationNot": "Тематическая иллюстрация, а не точная изображение этого места.Искусство остается стабильным до тех пор, пока местоположение не изменится."
+      "thematicIllustrationNot": "Тематическая иллюстрация, а не точное изображение этого места. Иллюстрация не меняется, пока не сменится местоположение."
     },
     "text": {
-      "oneAiGenerated": "Один из 10 искусственных произведений {{kind}} {{value}}"
+      "systemArtwork": "Одна из 10 иллюстраций системы, созданных ИИ (меняется при прибытии в систему)",
+      "stationArtwork": "Одна из 10 иллюстраций станции, созданных ИИ (сменяются)",
+      "refreshUnavailable": "Обновление снимка недоступно"
     },
     "accessible": {
-      "refreshJournalSnapshot": "Обновление {{kind}} дневник сноуборд"
+      "refreshSystemSnapshot": "Обновить снимок системы из журнала",
+      "refreshStationSnapshot": "Обновить снимок станции из журнала"
     }
   },
   "consoleSystemCounts": {
     "title": {
-      "totalBodiesJournal": "Общие тела с журнального раскрытия сканируются. обернутые тела и станции считают записанные наблюдения, а не полную системную цензуру."
+      "totalBodiesJournal": "Общее число тел — по сканированию системы из журнала. Тела с кольцами и станции считаются по записанным наблюдениям, это не полная перепись системы."
     },
     "text": {
-      "bodiesObserved": "НЕБЕСНЫЕ ТЕЛА: {{bodies}}",
-      "bodiesUnknown": "НЕБЕСНЫЕ ТЕЛА НЕИЗВЕСТНЫ",
-      "ringedObserved": "{{ringed}} Объявлен",
-      "ringedUnknown": "Неизвестный",
-      "stationsObserved": "{{stations}} Зарегистрированные станции",
-      "stationsUnknown": "Станции неизвестные"
+      "bodiesObserved": "ТЕЛ: {{bodies}}",
+      "bodiesUnknown": "ЧИСЛО ТЕЛ НЕИЗВЕСТНО",
+      "ringedObserved": "С КОЛЬЦАМИ: {{ringed}}",
+      "ringedUnknown": "ТЕЛА С КОЛЬЦАМИ НЕИЗВЕСТНЫ",
+      "stationsObserved": "СТАНЦИЙ ЗАМЕЧЕНО: {{stations}}",
+      "stationsUnknown": "СТАНЦИИ НЕИЗВЕСТНЫ"
     }
   },
   "consoleSystem": {
     "title": {
       "coordinates": "{{value}} · {{value2}} · Координаты {{position}}",
-      "recordedGalacticCoordinates": "Запись галактических координатов"
+      "recordedGalacticCoordinates": "Записанные галактические координаты"
     },
     "accessible": {
-      "decorativeSystemSchematic": "Декоративная схема",
-      "systemDetails": "Системные детали",
-      "openLiveGalaxy": "Открытая живая галактика",
+      "decorativeSystemSchematic": "Декоративная схема системы",
+      "systemDetails": "Сведения о системе",
+      "openLiveGalaxy": "Открыть живую галактику",
       "starSystem": "Добавить систему {{name}} в избранное",
       "unstarSystem": "Удалить систему {{name}} из избранного"
     },
     "text": {
-      "systemUnknown": "Система неизвестна",
-      "schematic": "Схематический",
-      "simulatedJournal": "Симулированный журнал",
+      "systemUnknown": "СИСТЕМА НЕИЗВЕСТНА",
+      "schematic": "Схема",
+      "simulatedJournal": "Журнал симуляции",
       "journal": "Журнал"
     },
     "heading": {
-      "awaitingSystemTelemetry": "Система ожидания телеметрии"
+      "awaitingSystemTelemetry": "Ожидание телеметрии системы"
     },
     "action": {
-      "viewSystemDetails": "Просмотр системных деталей "
+      "viewSystemDetails": "Сведения о системе "
+    },
+    "label": {
+      "allegiance": "Принадлежность",
+      "government": "Правительство",
+      "security": "Безопасность",
+      "economy": "Экономика",
+      "population": "Население",
+      "controllingFaction": "Правящая фракция"
     }
   },
   "dashboard": {
     "text": {
-      "dashboard": "Дашборд",
-      "shipInformationConsole": "Корабль информационной консоли",
-      "spacing": "Пространство",
-      "showUnlistedStation": "Показать несанкционированные станции",
+      "dashboard": "ПАНЕЛЬ",
+      "shipInformationConsole": "Информационная консоль корабля",
+      "spacing": "Интервалы",
+      "showUnlistedStation": "Показывать неуказанные услуги станции",
       "availableDemand": "Доступно по требованию",
-      "optionalConfigureSettings": "Опциональное · конфигурирование в настройках"
+      "optionalConfigureSettings": "Необязательно · настраивается в настройках"
     },
     "action": {
-      "explorerRoute": "Экспертный маршрут ",
-      "waypoints": " Уайппойнт",
-      "done": "Доно",
+      "explorerRoute": "Маршрут исследователя · ",
+      "waypoints": " путевых точек",
+      "done": "Готово",
       "customize": "Настроить",
-      "saveLayout": "Скачать Layout",
-      "loadSaved": "Загрузка спасена",
-      "resetDefault": "Реставрация дефолта",
-      "exportPreviousLayout": "Экспорт предыдущего расписания"
+      "saveLayout": "Сохранить макет",
+      "loadSaved": "Загрузить сохранённый",
+      "resetDefault": "Сбросить по умолчанию",
+      "exportPreviousLayout": "Экспортировать предыдущий макет"
     },
     "accessible": {
-      "dashboardPreferences": "Преференции Dashboard",
-      "dashboardSpacing": "Дашборд пространство",
-      "aiQuickSearch": "Быстрый поиск",
-      "openAiSearch": "Открыть поиск",
-      "assistantSuggestions": "Помощник предложения"
+      "dashboardPreferences": "Настройки панели",
+      "dashboardSpacing": "Интервалы панели",
+      "aiQuickSearch": "Быстрый поиск с ИИ",
+      "openAiSearch": "Открыть поиск с ИИ",
+      "assistantSuggestions": "Подсказки помощника"
     },
     "option": {
       "compact": "Компактный",
-      "comfortable": "Комфортный"
+      "comfortable": "Свободный"
     },
     "title": {
-      "commanderShip": "Командир / корабль",
-      "currentSystem": "Система текущего",
-      "aiSearchAssistant": "Ассистент / Assistant"
+      "commanderShip": "КОМАНДИР / КОРАБЛЬ",
+      "currentSystem": "ТЕКУЩАЯ СИСТЕМА",
+      "aiSearchAssistant": "ПОИСК С ИИ / ПОМОЩНИК"
     },
     "placeholder": {
-      "askAboutSystems": "Спросите о системах, услугах, инженерии…"
+      "askAboutSystems": "Спросите о системах, услугах, модификациях…"
     }
   },
   "dashboardMissions": {
@@ -153,70 +165,110 @@
     },
     "text": {
       "mission": "Миссия",
-      "destinationUnknown": "Достоинство неизвестно",
+      "destinationUnknown": "Пункт назначения неизвестен",
       "cr": "{{value}} Cr",
-      "rewardUnknown": "Награды неизвестные"
+      "rewardUnknown": "Награда неизвестна"
     },
     "action": {
-      "openMissions": "Открытые миссии "
+      "openMissions": "Открыть миссии "
     }
   },
   "stationServiceTile": {
     "title": {
-      "open": "Открыто {{page}}",
-      "notListedAvailable": "Не перечислены в имеющихся наблюдениях; доступность неизвестна"
+      "open": "Открыть {{page}}",
+      "notListedAvailable": "Нет в доступном наблюдении, наличие неизвестно"
     },
     "text": {
-      "notListed": "Не перечислены"
+      "notListed": "Не указано"
     }
   },
   "dockedLocation": {
     "title": {
-      "currentLocationNot": "Официальное местоположение – не подтвержденное",
-      "currentLocationFoot": "Местоположение - на ногах",
-      "stationDockedAt": "Станция, подтвержденная в",
-      "stationTypeEdsm": "Тип станции из сообщества EDSM",
+      "currentLocationNot": "ТЕКУЩЕЕ МЕСТОПОЛОЖЕНИЕ — НЕ В ДОКЕ",
+      "currentLocationFoot": "ТЕКУЩЕЕ МЕСТОПОЛОЖЕНИЕ — ПЕШКОМ",
+      "stationDockedAt": "СТЫКОВКА СО СТАНЦИЕЙ",
+      "stationTypeEdsm": "Тип станции по отчёту сообщества EDSM",
       "stationTypeJournal": "Тип станции из журнала"
     },
     "text": {
-      "noCurrentDocked": "{{StarSystem}} · Нет текущего наблюдения за докованной станцией",
-      "awaitingLocationTelemetry": "Телеметрия местоположения ожидания",
-      "starport": "{{value}} Старпорт",
-      "arrivalStar": "Звезда прибытия",
-      "ls": "{{arrivalDistance}} Лс",
-      "stationState": "Государственная станция",
-      "landingPads": "Ландинг пады",
+      "noCurrentDocked": "{{StarSystem}} · Нет текущего наблюдения станции стыковки",
+      "awaitingLocationTelemetry": "Ожидание телеметрии местоположения",
+      "arrivalStar": "От звезды прибытия",
+      "ls": "{{arrivalDistance}} св. с",
+      "stationState": "Состояние станции",
+      "landingPads": "Посадочные площадки",
       "transport": "Транспорт",
       "taxiArrival": "Прибытие такси",
-      "simulatedRecord": "Симулированный рекорд",
-      "journalConfirmed": "Журнал подтверждает",
-      "communityReported": "Сообщество сообщается",
-      "servicesUnknown": "Услуги неизвестные",
-      "noTraderService": "Никакого трейдера не зарегистрировано",
-      "noVerifiedService": "Нет проверенного списка услуг.Оборудование не выделяется по типу станции.",
-      "noServicesListed": "Никаких услуг, перечисленных в этом наблюдении.",
-      "checkingOptedStation": "Проверка отчетов о оптовых станциях…",
-      "communityDataUnavailable": "Объединенные данные недоступны · журнал сохраняется",
+      "simulatedRecord": "Запись симуляции",
+      "journalConfirmed": "Подтверждено журналом",
+      "communityReported": "Данные сообщества",
+      "servicesUnknown": "Услуги неизвестны",
+      "noTraderService": "Торговцы не записаны",
+      "noVerifiedService": "Проверенного списка услуг нет. Услуги не выводятся из типа станции.",
+      "noServicesListed": "В этом наблюдении услуги не указаны.",
+      "checkingOptedStation": "Проверка отчётов о станциях (с вашего согласия)…",
+      "communityDataUnavailable": "Данные сообщества недоступны · данные журнала сохранены",
       "thematic": "Тематика",
       "surface": "поверхность",
       "orbital": "орбитальный",
-      "location": "Местоположение",
-      "illustration": "иллюстрация"
+      "location": "местоположение",
+      "illustration": "иллюстрация",
+      "faction": "Фракция",
+      "allegiance": "Принадлежность",
+      "government": "Правительство",
+      "economy": "Экономика",
+      "onBody": "На поверхности: {{body}}",
+      "orbitingBody": "На орбите: {{body}}"
     },
     "accessible": {
-      "stationServices": "Службы станции",
-      "availableTradersServices": "Доступные трейдеры и услуги",
+      "stationServices": "Услуги станции",
+      "availableTradersServices": "Доступные торговцы и услуги",
       "starStation": "Добавить станцию {{StationName}} в избранное",
       "unstarStation": "Удалить станцию {{StationName}} из избранного"
     },
     "heading": {
-      "stationServices": "Службы станции",
-      "availableTradersServices": "Доступные трейдеры и услуги"
+      "stationServices": "Услуги станции",
+      "availableTradersServices": "Доступные торговцы и услуги"
     },
     "message": {
       "journal": "Журнал · {{value}}",
-      "servicesRecorded": "Услуги зарегистрированы {{value}}",
-      "edsmCommunityReported": "EDSM Сообщество · {{value}} {{value2}}"
+      "servicesRecorded": "Услуги записаны {{value}}",
+      "edsmCommunityReported": "EDSM · данные сообщества ·{{value}}{{value2}}"
     }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Показывать снаряжение",
+      "activity": "Показывать активность",
+      "cargo": "Показывать груз",
+      "history": "Показывать историю"
+    },
+    "missionType": {
+      "massacre": "Миссия на уничтожение",
+      "assassination": "Миссия по устранению",
+      "courier": "Курьерская миссия",
+      "delivery": "Миссия по доставке",
+      "collect": "Миссия по поиску груза",
+      "mining": "Миссия по добыче",
+      "salvage": "Миссия по сбору обломков",
+      "passenger": "Пассажирская миссия",
+      "donation": "Миссия пожертвования",
+      "rescue": "Спасательная миссия",
+      "scan": "Миссия по сканированию",
+      "onFoot": "Пешая миссия"
+    },
+    "mission": {
+      "deadlineUnknown": "Срок неизвестен",
+      "deadlineElapsed": "Указанный срок истёк",
+      "remaining": "Осталось {{time}}",
+      "noMissions": "Активных миссий не записано",
+      "noMissionsDetail": "Принятые миссии появляются из событий журнала."
+    },
+    "report": {
+      "staleCache": "Устаревший кеш",
+      "cachedReport": "Кешированный отчёт",
+      "communityReport": "Отчёт сообщества"
+    },
+    "shipUnavailable": "Корабль недоступен"
   }
 }

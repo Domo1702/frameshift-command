@@ -3,7 +3,8 @@ import { useQueries } from '@tanstack/react-query';
 import { hgeRules, matchingFactions } from './intelligence';
 import { queuedSpansh } from './spansh-queue';
 import type { Commander, ProviderResult } from './types';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 import { useApp } from './store';
 import { normalizeSearchRadius, compareNearbyReports } from './search-preferences';
 import { currentSignals, isHighGradeSignal } from './signals';
@@ -138,7 +139,7 @@ export function useHgeCandidates(
         result: q.data,
         queried: eligible && q.isSuccess,
         loading: eligible && q.isFetching,
-        error: eligible && q.error ? errorText(q.error) : undefined,
+        error: eligible && q.error ? localizedErrorText(translator.engine, q.error) : undefined,
       };
     }),
   };

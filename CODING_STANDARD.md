@@ -236,7 +236,8 @@ function handle(item: Item): void {
 - **Modules:** named exports over default exports; `import type` for type-only imports; no circular imports.
 - **Prefer plain functions** and data over classes when there is no state to encapsulate.
 - **Framework code (React or equivalent):** components render, hooks hold stateful logic, plain modules hold domain
-  logic. Server state (fetched data) is managed by one established mechanism (here TanStack React Query), not by ad hoc
+  logic. A hook lives in its own `use-*.ts` module, not exported from a component file (`ARCHITECTURE.md` says
+  where). Server state (fetched data) is managed by one established mechanism (here TanStack React Query), not by ad hoc
   `useEffect` plus `useState`.
   Effects have complete dependency lists and cleanup. Do not store derived data in state. Lists have stable, meaningful
   keys. Never inject unsanitized strings as HTML (`innerHTML`, `dangerouslySetInnerHTML`).
@@ -253,9 +254,11 @@ function handle(item: Item): void {
 - **Generated code is never edited by hand.** Review it only for staleness (does regenerating change it?).
 - **The front end validates what it receives** at the API client boundary, even from its own back end, so contract
   drift fails loudly in one place.
-- **Consistent error contract.** The back end returns one documented error shape with a stable machine-readable code;
-  the front end maps codes to user-facing messages in one place. Internal details (stack traces, SQL, file paths) never
-  cross the boundary.
+- **Consistent error contract.** The back end returns one documented error shape with a stable machine-readable code
+  and, for a failure the user can act on, a catalogue key with its values; the front end turns any caught error into
+  user-facing text in one place (here `localizedErrorText`), in the current language when the error is shown, never
+  when it is created. Other text the back end explains to the user crosses as a typed reason code, not as prose.
+  Internal details (stack traces, SQL, file paths) never cross the boundary.
 - **Consistent value conventions.** Timestamps, IDs, enums, money, and null/absent handling follow one convention on
   both sides. Serialization casing is configured once, not patched per field.
 - **Versioning.** Changes to payloads and endpoints follow the API & Compatibility rules below.

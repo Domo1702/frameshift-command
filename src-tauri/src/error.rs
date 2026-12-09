@@ -1,6 +1,12 @@
-//! The error every Tauri command returns: a stable code the front end can act on, and the message it shows
-//! (CODING_STANDARD.md, "Consistent error contract"). Modules keep using `crate::db::Result` with string
-//! messages; a plain message becomes `internal` until its module classifies it.
+//! The error every Tauri command returns: a stable code the front end and integrations can act on, the English
+//! message, and for a failure the commander can act on its `LocalizedMessage`, the domain-level presentation the
+//! front end shows in the display language (CODING_STANDARD.md, "Consistent error contract").
+//!
+//! The model is mixed. Logic modules that report something the commander can act on return `CommandResult` and
+//! build the error with `AppError::localized(code, message)`. Modules that only report diagnostics keep
+//! `crate::db::Result` with English text, which becomes `internal` at the command boundary unless the caller gives
+//! it a code with `Classify::code`. Nothing turns an `AppError` back into plain text implicitly: a caller that
+//! keeps only the English message says so with `.map_err(|e| e.message)` and a `// WHY:`.
 
 use serde::Serialize;
 
@@ -35,7 +41,7 @@ pub enum ErrorCode {
 #[ts(export)]
 pub struct AppError {
     pub code: ErrorCode,
-    /// What the commander sees.
+    /// The English message, for logs and as the fallback when `presentation` is absent; screens show `presentation`.
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -51,17 +57,14 @@ impl AppError {
         }
     }
 
-    #[cfg(feature = "desktop")]
+    /// A user-facing error the front end shows in the display language; `message` keeps its English text.
     pub(crate) fn localized(
         code: ErrorCode,
         presentation: crate::localization::LocalizedMessage,
     ) -> Self {
-        let message = presentation
-            .english_error()
-            .expect("localized command errors have English fallback text");
         Self {
             code,
-            message: message.into(),
+            message: presentation.english_error(),
             presentation: Some(presentation),
         }
     }
@@ -86,17 +89,28 @@ impl From<&str> for AppError {
     }
 }
 
+/// A localized message from a module that has not classified its errors yet.
+impl From<crate::localization::LocalizedMessage> for AppError {
+    fn from(presentation: crate::localization::LocalizedMessage) -> Self {
+        Self::localized(ErrorCode::Internal, presentation)
+    }
+}
+
 /// What every Tauri command returns.
 pub type CommandResult<T> = Result<T, AppError>;
 
-/// Gives a module's string error its code: `navigation::action(..).code(ErrorCode::Refused)?`.
+/// Gives a module's error its code: `navigation::action(..).code(ErrorCode::Refused)?`. A localized error keeps
+/// its presentation.
 pub trait Classify<T> {
     fn code(self, code: ErrorCode) -> CommandResult<T>;
 }
 
-impl<T, E: Into<String>> Classify<T> for Result<T, E> {
+impl<T, E: Into<AppError>> Classify<T> for Result<T, E> {
     fn code(self, code: ErrorCode) -> CommandResult<T> {
-        self.map_err(|message| AppError::new(code, message))
+        self.map_err(|error| AppError {
+            code,
+            ..error.into()
+        })
     }
 }
 
@@ -115,5 +129,30 @@ mod tests {
             ErrorCode::Internal
         );
         assert_eq!(error.to_string(), "Enable Spansh in Settings");
+    }
+
+    #[test]
+    fn localized_errors_carry_english_text_and_keep_their_presentation_when_classified() {
+        use crate::localization::LocalizedMessage;
+        let error = AppError::localized(
+            ErrorCode::InvalidInput,
+            LocalizedMessage::LanguageUnsupported,
+        );
+        assert_eq!(error.message, "Choose a supported language");
+        let value = serde_json::to_value(&error).unwrap();
+        assert_eq!(
+            value["presentation"]["messageKey"],
+            "errors:language.unsupported"
+        );
+        let classified: CommandResult<()> = Err::<(), _>(error.clone()).code(ErrorCode::Refused);
+        let classified = classified.unwrap_err();
+        assert_eq!(classified.code, ErrorCode::Refused);
+        assert_eq!(classified.presentation, error.presentation);
+        assert_eq!(
+            Err::<(), _>("Database unavailable")
+                .code(ErrorCode::Storage)
+                .unwrap_err(),
+            AppError::new(ErrorCode::Storage, "Database unavailable")
+        );
     }
 }

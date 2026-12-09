@@ -5,22 +5,45 @@ import type { Commander } from '../../lib/types';
 import { profile } from '../../lib/powerplay';
 import { systemScope } from '../../lib/system-workspace';
 import { formatNumber, formatTime } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   sourceDisagreement,
   journalPowerSystem,
+  type SourceDisagreement,
   vaultRows,
   vaultSearch,
+  type VaultReportNote,
   type VaultSearch,
 } from '../../lib/powerplay-intelligence';
+import { localizedErrorText } from '../../lib/localized-text';
 import { usePowerplayIntelligence } from '../../lib/use-powerplay-intelligence';
 import { usePowerWorkspace, updatePowerWorkspace } from '../../lib/powerplay-workspace';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
 import { PowerplaySettings } from './PowerplaySettings';
+import { usePowerplayText } from '../../lib/use-powerplay-text';
 import { CopyText } from '../explorer/ExplorerShared';
-import { useNow } from '../records';
+import { useNow } from '../../lib/use-now';
 import './powerplay-intelligence.css';
 export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolean }) {
-  const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
+  const format = useDisplayFormat();
+  const { state } = usePowerplayText();
+  const unavailable = l10n('common:status.unavailable');
+  const lightYears = (n: number | null | undefined) =>
+    n != null ? l10n('powerplayOperations.text.ly', { value: format.fixed(n, 1) }) : unavailable;
+  const disagreement = (d: SourceDisagreement) =>
+    d.field === 'power'
+      ? l10n('powerplayIntelligence.message.powerDisagreement', d)
+      : l10n('powerplayIntelligence.message.stateDisagreement', {
+          journal: state(d.journal),
+          community: state(d.community),
+        });
+  const noteText = (note: VaultReportNote) =>
+    note.code === 'refreshFailed'
+      ? l10n('powerplayIntelligence.message.refreshFailed', {
+          error: localizedErrorText(i18n, note.error),
+        })
+      : l10n(`powerplayIntelligence.note.${note.code}`);
   // The 24-hour freshness label needs only minute precision.
   const now = useNow(60_000);
   const scope = systemScope(c, demo),
@@ -98,15 +121,27 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
       <PPPanel title={l10n('powerplayIntelligence.title.commanderPowerplayStatus')}>
         <PPFacts
           rows={[
-            ['Commander', c?.name ? `CMDR ${c.name}` : 'Unavailable'],
             [
-              'Pledged Power',
-              profile(c).power ?? (profile(c).pledge_known ? 'Not pledged' : 'Unavailable'),
+              l10n('powerplayIntelligence.fact.commander'),
+              c?.name ? l10n('powerplayOperations.text.cmdr', { name: c.name }) : unavailable,
             ],
-            ['Rank', profile(c).rank ?? 'Unavailable'],
-            ['Merits', profile(c).merits != null ? formatNumber(profile(c).merits) : 'Unavailable'],
-            ['Current system', current || 'Unavailable'],
-            ['Latest journal update', formatTime(profile(c).evidence?.observed_at)],
+            [
+              l10n('powerplayIntelligence.fact.pledgedPower'),
+              profile(c).power ??
+                (profile(c).pledge_known
+                  ? l10n('powerplayOperations.text.notPledged')
+                  : unavailable),
+            ],
+            [l10n('powerplayIntelligence.fact.rank'), profile(c).rank ?? unavailable],
+            [
+              l10n('powerplayIntelligence.fact.merits'),
+              profile(c).merits != null ? formatNumber(profile(c).merits) : unavailable,
+            ],
+            [l10n('powerplayIntelligence.fact.currentSystem'), current || unavailable],
+            [
+              l10n('powerplayIntelligence.fact.latestJournalUpdate'),
+              formatTime(profile(c).evidence?.observed_at),
+            ],
           ]}
         />
       </PPPanel>
@@ -171,7 +206,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           >
             {['', 'Stronghold', 'Fortified', 'Exploited', 'Unoccupied'].map((s) => (
               <option key={s} value={s}>
-                {s || l10n('powerplayIntelligence.option.allStates')}
+                {state(s) ?? l10n('powerplayIntelligence.option.allStates')}
               </option>
             ))}
           </select>
@@ -185,7 +220,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           >
             {[100, 250, 500, 1000, 5000].map((n) => (
               <option key={n} value={n}>
-                {n.toLocaleString()} LY
+                {l10n('powerplayOperations.text.ly', { value: format.integer(n) })}
               </option>
             ))}
           </select>
@@ -249,7 +284,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           {error}
         </p>
       )}
-      {report?.warning && <p className="pp-note">{report.warning}</p>}
+      {report?.note && <p className="pp-note">{noteText(report.note)}</p>}
       <div className="pp-vault-layout">
         <PPPanel
           title={l10n('powerplayIntelligence.title.powerplaySystemReports')}
@@ -274,15 +309,17 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
             <table>
               <thead>
                 <tr>
-                  {[
-                    'System / Copy',
-                    'Power / State',
-                    'Control',
-                    'Vulnerability',
-                    'Distance',
-                    'Updated / Source',
-                  ].map((s) => (
-                    <th key={s}>{s}</th>
+                  {(
+                    [
+                      'systemCopy',
+                      'powerState',
+                      'control',
+                      'vulnerability',
+                      'distance',
+                      'updatedSource',
+                    ] as const
+                  ).map((column) => (
+                    <th key={column}>{l10n(`powerplayIntelligence.column.${column}`)}</th>
                   ))}
                 </tr>
               </thead>
@@ -307,18 +344,16 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                       />
                     </td>
                     <td>
-                      {r.power ?? l10n('powerplayIntelligence.text.unavailable')}
-                      <small>{r.state ?? l10n('powerplayIntelligence.text.unavailable')}</small>
+                      {r.power ?? unavailable}
+                      <small>{state(r.state) ?? unavailable}</small>
                     </td>
                     <td>
                       {r.control_progress != null
-                        ? `${(r.control_progress * 100).toFixed(1)}%`
-                        : l10n('powerplayIntelligence.text.unavailable')}
+                        ? format.ratio(r.control_progress, 1)
+                        : unavailable}
                     </td>
-                    <td>{l10n('powerplayIntelligence.text.unavailable')}</td>
-                    <td>
-                      {r.distance?.toFixed(1) ?? l10n('powerplayIntelligence.text.unavailable')} LY
-                    </td>
+                    <td>{unavailable}</td>
+                    <td>{lightYears(r.distance)}</td>
                     <td>
                       <small>{formatTime(r.observed_at)}</small>
                       <small>
@@ -368,27 +403,41 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
               </PPBadge>
               <PPFacts
                 rows={[
-                  ['Controlling Power', row.power ?? 'Unavailable'],
-                  ['State', row.state ?? 'Unavailable'],
+                  [l10n('powerplayIntelligence.fact.controllingPower'), row.power ?? unavailable],
+                  [l10n('powerplayIntelligence.fact.state'), state(row.state) ?? unavailable],
                   [
-                    'Control tier progress',
+                    l10n('powerplayIntelligence.fact.controlTierProgress'),
                     row.control_progress != null
-                      ? `${(row.control_progress * 100).toFixed(2)}%`
-                      : 'Unavailable',
+                      ? format.ratio(row.control_progress, 2)
+                      : unavailable,
                   ],
-                  ['Reinforcement', row.reinforcement ?? 'Unavailable'],
-                  ['Undermining', row.undermining ?? 'Unavailable'],
-                  ['Vulnerability', 'Unavailable'],
-                  ['Coordinates', row.coords?.join(', ') ?? 'Unavailable'],
-                  ['Distance from reference', `${row.distance?.toFixed(1) ?? 'Unavailable'} LY`],
-                  ['Source ID', row.source_uuid],
-                  ['Provider system updated', formatTime(row.observed_at)],
-                  ['Retrieved', formatTime(row.evidence.retrieved_at)],
                   [
-                    'Freshness',
+                    l10n('powerplayIntelligence.fact.reinforcement'),
+                    row.reinforcement ?? unavailable,
+                  ],
+                  [l10n('powerplayIntelligence.fact.undermining'), row.undermining ?? unavailable],
+                  [l10n('powerplayIntelligence.fact.vulnerability'), unavailable],
+                  [
+                    l10n('powerplayIntelligence.fact.coordinates'),
+                    row.coords?.join(', ') ?? unavailable,
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.distanceFromReference'),
+                    lightYears(row.distance),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.providerSystemUpdated'),
+                    formatTime(row.observed_at),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.retrieved'),
+                    formatTime(row.evidence.retrieved_at),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.freshness'),
                     Date.parse(row.observed_at) < now - 86400000
-                      ? 'Older than 24 hours / general system timestamp'
-                      : 'General system timestamp; Powerplay observation time unavailable',
+                      ? l10n('powerplayIntelligence.text.olderThanDay')
+                      : l10n('powerplayIntelligence.text.generalTimestamp'),
                   ],
                 ]}
               />
@@ -419,7 +468,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                   <h4>{l10n('powerplayIntelligence.heading.reportedAcquisitionConflicts')}</h4>
                   {Object.entries(row.conflicts).map(([p, v]) => (
                     <p key={p}>
-                      {p}: {(v * 100).toFixed(1)}%
+                      {p}: {format.ratio(v, 1)}
                     </p>
                   ))}
                 </>
@@ -429,8 +478,8 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
               {discrepancy.length > 0 && (
                 <div className="pp-discrepancy" role="status">
                   <strong>{l10n('powerplayIntelligence.text.sourcesDisagree')}</strong>
-                  {discrepancy.map((s) => (
-                    <p key={s}>{s}</p>
+                  {discrepancy.map((d) => (
+                    <p key={d.field}>{disagreement(d)}</p>
                   ))}
                   <small>
                     {l10n('powerplayIntelligence.message.journal', {
@@ -452,10 +501,16 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
       <PPPanel title={l10n('powerplayIntelligence.title.currentSystemLocal')}>
         <PPFacts
           rows={[
-            ['System', current || 'Unavailable'],
-            ['Controlling Power', currentLocal?.power ?? 'Unavailable'],
-            ['Powerplay state', currentLocal?.state ?? 'Unavailable'],
-            ['Observed', formatTime(currentLocal?.observed_at)],
+            [l10n('powerplayIntelligence.fact.system'), current || unavailable],
+            [
+              l10n('powerplayIntelligence.fact.controllingPower'),
+              currentLocal?.power ?? unavailable,
+            ],
+            [
+              l10n('powerplayIntelligence.fact.powerplayState'),
+              state(currentLocal?.state) ?? unavailable,
+            ],
+            [l10n('powerplayIntelligence.fact.observed'), formatTime(currentLocal?.observed_at)],
           ]}
         />
         <p>{l10n('powerplayIntelligence.text.localJournalEvidence')}</p>
@@ -469,17 +524,26 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
             </PPBadge>
             <PPFacts
               rows={[
-                ['Power', currentCommunity.power ?? 'Unavailable'],
-                ['State', currentCommunity.state ?? 'Unavailable'],
-                ['Provider system updated', formatTime(currentCommunity.observed_at)],
-                ['Retrieved', formatTime(currentCommunity.evidence.retrieved_at)],
+                [l10n('powerplayIntelligence.fact.power'), currentCommunity.power ?? unavailable],
+                [
+                  l10n('powerplayIntelligence.fact.state'),
+                  state(currentCommunity.state) ?? unavailable,
+                ],
+                [
+                  l10n('powerplayIntelligence.fact.providerSystemUpdated'),
+                  formatTime(currentCommunity.observed_at),
+                ],
+                [
+                  l10n('powerplayIntelligence.fact.retrieved'),
+                  formatTime(currentCommunity.evidence.retrieved_at),
+                ],
               ]}
             />
             {sourceDisagreement(currentLocal, currentCommunity).length > 0 && (
               <div className="pp-discrepancy">
                 <strong>{l10n('powerplayIntelligence.text.currentSystemSources')}</strong>
-                {sourceDisagreement(currentLocal, currentCommunity).map((s) => (
-                  <p key={s}>{s}</p>
+                {sourceDisagreement(currentLocal, currentCommunity).map((d) => (
+                  <p key={d.field}>{disagreement(d)}</p>
                 ))}
               </div>
             )}

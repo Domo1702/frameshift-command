@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { CommandError } from '../lib/command-error';
+import type { ParseKeys } from 'i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
 import {
   useEffect,
@@ -51,19 +53,26 @@ import {
   type HgeVoiceOutcome,
   type HgeVoiceRequest,
 } from '../lib/hge-voice-search';
-import { signalRemaining } from '../lib/signals';
-import { confirmedSignals, useNow } from './records';
-import { CandidateSystemName } from './Nearby';
+import { signalSecondsLeft } from '../lib/signals';
+import { confirmedSignals } from './records';
+import { useNow } from '../lib/use-now';
+import { CandidateSystemName } from './CandidateSystemName';
+import { isRawToken } from '../localization/game-text';
+import { useGameText } from '../localization/use-game-text';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { StudioModal } from './studio/StudioModal';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import './hge-operations.css';
 
-const sortLabels: Record<HgeSort, string> = {
-  nearby: 'Nearby & recent',
-  distance: 'Distance',
-  age: 'Observation age',
+const sortLabels: Record<HgeSort, ParseKeys<'exploration'>> = {
+  nearby: 'hgeOperations.option.sortNearby',
+  distance: 'hgeOperations.option.sortDistance',
+  age: 'hgeOperations.option.sortAge',
 };
+/** A provider answer this screen cannot read; Elite Intel still gets the English message. */
+class UnrecognisedReport extends Error {}
 
 type Detail =
   { kind: 'signal'; signal: Signal } | { kind: 'candidate'; row: SpanshRow; search: HgeSearch };
@@ -77,7 +86,22 @@ export function HgeOperations({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common']);
+  const termLocale = useGameTermLocale();
+  const materialLabel = (material: string) => gameLabel(termLocale, 'material', material, material);
+  const allegianceLabel = (allegiance: string) =>
+    gameLabel(termLocale, 'allegiance', allegiance, allegiance);
+  const { factionState, classification } = useGameText();
+  const states = (f?: { state?: string | null; active_states?: string[] | null }) =>
+    (f?.active_states?.length ? f.active_states : [f?.state])
+      .map((state) => factionState(state))
+      .filter(Boolean)
+      .join(', ');
+  /** The faction a signal names; the journal's `$faction_…;` token when it has no name is not one. */
+  const spawningFaction = (s: Signal) =>
+    [s.SpawningFaction_Localised, s.SpawningFaction].find(
+      (name): name is string => !!name?.trim() && !isRawToken(name),
+    );
   const scope = systemScope(c, demo);
   const saved = useHgeWorkspace((s) => s.entries[scope]);
   const filters = saved?.filters ?? defaultHgeFilters();
@@ -85,6 +109,15 @@ export function HgeOperations({
   const includeExpired = saved?.includeExpired ?? false;
   const last = saved?.last;
   const now = useNow();
+  /** How long a signal has left, in words. */
+  const lifetime = (s: Pick<Signal, 'evidence'>) => {
+    const seconds = signalSecondsLeft(s, now);
+    if (seconds === null) return l10n('hgeOperations.text.lifetimeUnknown');
+    if (seconds === 0) return l10n('common:signalRows.text.expired');
+    return l10n('hgeOperations.text.timeLeft', {
+      time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+    });
+  };
   const radius = useApp((s) => normalizeSearchRadius(s.searchRadii.hge));
   const discovery = useApp((s) => s.discoveryRequest);
   const requestedMaterial = useApp((s) => s.hgeMaterial);
@@ -236,7 +269,7 @@ export function HgeOperations({
         return;
       }
       if (report.provider !== 'Spansh' || !Array.isArray(report.data.results))
-        throw Error('Unrecognized HGE report; results were not displayed.');
+        throw new UnrecognisedReport('Unrecognized HGE report; results were not displayed.');
       update({ last: { query, report } });
       setPage(0);
       answer({
@@ -250,8 +283,19 @@ export function HgeOperations({
         })),
       });
     } catch (e) {
-      answer({ ok: false, code: 'search_failed', message: errorText(e) });
-      if (contextRef.current === ticket && generation.current === serial) setError(errorText(e));
+      // WHY: Elite Intel logs this, and its support bundles are read in English, so a translated backend error
+      // goes over as the backend's own English.
+      answer({
+        ok: false,
+        code: 'search_failed',
+        message: e instanceof CommandError ? e.message : localizedErrorText(i18n, e),
+      });
+      if (contextRef.current === ticket && generation.current === serial)
+        setError(
+          e instanceof UnrecognisedReport
+            ? l10n('hgeOperations.message.unrecognisedReport')
+            : localizedErrorText(i18n, e),
+        );
     } finally {
       if (generation.current === serial) setPending('');
     }
@@ -331,21 +375,18 @@ export function HgeOperations({
                   </div>
                   <div className="hge-signal-facts">
                     <span>
-                      {l10n('hgeOperations.text.threat')}
-                      {s.ThreatLevel ?? l10n('hgeOperations.text.unknown')}
+                      {s.ThreatLevel == null
+                        ? l10n('hgeOperations.message.threatUnknown')
+                        : l10n('hgeOperations.message.threat', { level: s.ThreatLevel })}
                     </span>
                     <span>
                       <Clock3 size={14} />
-                      {signalRemaining(s, now) === 'No expiry reported'
-                        ? l10n('hgeOperations.text.lifetimeUnknown')
-                        : signalRemaining(s, now)}
+                      {lifetime(s)}
                     </span>
                   </div>
                   <small>
-                    {s.SpawningFaction_Localised ||
-                      s.SpawningFaction ||
-                      l10n('hgeOperations.text.factionUnknown')}{' '}
-                    · {formatTime(s.evidence?.observed_at)}
+                    {spawningFaction(s) || l10n('hgeOperations.text.factionUnknown')} ·{' '}
+                    {formatTime(s.evidence?.observed_at)}
                   </small>
                   <p>
                     <Info size={13} />
@@ -399,7 +440,9 @@ export function HgeOperations({
               }}
             >
               {hgeRules.map((r) => (
-                <option key={r.material}>{r.material}</option>
+                <option key={r.material} value={r.material}>
+                  {materialLabel(r.material)}
+                </option>
               ))}
             </select>
           </label>
@@ -438,7 +481,9 @@ export function HgeOperations({
               onChange={(e) => filter({ state: e.target.value })}
             >
               {rule.states.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {factionState(s)}
+                </option>
               ))}
             </select>
           </label>
@@ -478,7 +523,7 @@ export function HgeOperations({
                 : filters.reference.trim()
                   ? l10n('hgeOperations.text.manualReference', { reference })
                   : l10n('hgeOperations.text.followingJournal', {
-                      value: reference || 'location unknown',
+                      value: reference || l10n('hgeOperations.text.locationUnknown'),
                     })}
           </p>
         </div>
@@ -506,7 +551,7 @@ export function HgeOperations({
             >
               {keysOf(sortLabels).map((key) => (
                 <option key={key} value={key}>
-                  {sortLabels[key]}
+                  {l10n(sortLabels[key])}
                 </option>
               ))}
             </select>
@@ -514,8 +559,7 @@ export function HgeOperations({
         </header>
         {error && (
           <p className="hge-error" role="alert">
-            {error}
-            {last ? l10n('hgeOperations.text.previousSavedResults') : ''}
+            {last ? l10n('hgeOperations.message.searchFailed', { error }) : error}
           </p>
         )}
         {changed && !busy && (
@@ -533,12 +577,13 @@ export function HgeOperations({
         ) : last ? (
           <>
             <p className="hge-result-context">
-              {l10n('hgeOperations.text.reference')}
-              <strong>{last.query.system}</strong> · {formatNumber(last.query.radius)}
-              {l10n('hgeOperations.text.ly')}
-              {last.query.material} · {last.query.state}
-              {l10n('hgeOperations.text.providerPage')}
-              {last.query.page + 1}
+              {l10n('hgeOperations.message.searchContext', {
+                system: last.query.system,
+                radius: formatNumber(last.query.radius),
+                material: materialLabel(last.query.material),
+                state: factionState(last.query.state),
+                page: last.query.page + 1,
+              })}
             </p>
             <div className="hge-candidate-grid">
               {visible.map((r) => {
@@ -553,7 +598,9 @@ export function HgeOperations({
                     <div className="hge-card-title">
                       <Radar size={28} />
                       <h3>{r.name}</h3>
-                      <strong>{formatNumber(r.distance)} LY</strong>
+                      <strong>
+                        {l10n('systemSearch.text.ly', { value: formatNumber(r.distance) })}
+                      </strong>
                       <span className="hge-badge">{l10n('hgeOperations.text.predicted')}</span>
                     </div>
                     <div className="hge-candidate-body">
@@ -562,18 +609,20 @@ export function HgeOperations({
                         {matching.length > 1 ? ` + ${matching.length - 1}` : ''}
                       </span>
                       <p>
-                        {f?.allegiance || l10n('hgeOperations.text.allegianceUnknown')} ·{' '}
-                        {(f?.active_states?.length
-                          ? f.active_states
-                          : [f?.state || 'State unknown']
-                        ).join(', ')}
+                        {f?.allegiance
+                          ? allegianceLabel(f.allegiance)
+                          : l10n('hgeOperations.text.allegianceUnknown')}{' '}
+                        · {states(f) || l10n('hgeOperations.text.stateUnknown')}
                       </p>
                       <small>
-                        {last.report.provider} · {observationAge(r.updated_at, now)} ·{' '}
-                        {reportStatus(last.report, now)}
+                        {last.report.provider} ·{' '}
+                        {localizedText(i18n, observationAge(r.updated_at, now))} ·{' '}
+                        {localizedText(i18n, reportStatus(last.report, now))}
                       </small>
                       <p className="hge-material">
-                        {l10n('hgeOperations.message.candidate', { material: last.query.material })}
+                        {l10n('hgeOperations.message.candidate', {
+                          material: materialLabel(last.query.material),
+                        })}
                       </p>
                     </div>
                     <footer>
@@ -654,7 +703,7 @@ export function HgeOperations({
             </div>
             <p className="hge-source">
               <Database size={13} />
-              {last.report.provider} · {reportStatus(last.report, now)}
+              {last.report.provider} · {localizedText(i18n, reportStatus(last.report, now))}
               {l10n('hgeOperations.text.retrieved')} {formatTime(last.report.retrieved_at)}
               {last.report.warning && ` · ${last.report.warning}`}
             </p>
@@ -719,31 +768,43 @@ export function HgeOperations({
               </h3>
               <Facts
                 items={[
-                  ['Selected material', detail.search.query.material],
-                  ['Reference', detail.search.query.system],
-                  ['Distance', `${formatNumber(detail.row.distance)} LY`],
-                  ['Population', formatNumber(detail.row.population)],
                   [
-                    'Permit',
+                    l10n('hgeOperations.label.selectedMaterial'),
+                    materialLabel(detail.search.query.material),
+                  ],
+                  [l10n('hgeOperations.label.reference'), detail.search.query.system],
+                  [
+                    l10n('hgeOperations.label.distance'),
+                    l10n('systemSearch.text.ly', { value: formatNumber(detail.row.distance) }),
+                  ],
+                  [l10n('hgeOperations.label.population'), formatNumber(detail.row.population)],
+                  [
+                    l10n('hgeOperations.label.permit'),
                     detail.row.needs_permit == null
-                      ? 'Unknown'
+                      ? l10n('common:status.unknown')
                       : detail.row.needs_permit
-                        ? 'Required'
-                        : 'No permit reported',
+                        ? l10n('hgeOperations.text.permitRequired')
+                        : l10n('hgeOperations.text.noPermitReported'),
                   ],
-                  ['Source', detail.search.report.provider],
+                  [l10n('hgeOperations.label.source'), detail.search.report.provider],
                   [
-                    'Classification',
-                    `${detail.search.report.classification} · ${reportStatus(detail.search.report, now)}`,
+                    l10n('hgeOperations.label.classification'),
+                    `${classification(detail.search.report.classification)} · ${localizedText(i18n, reportStatus(detail.search.report, now))}`,
                   ],
                   [
-                    'Observed',
+                    l10n('hgeOperations.label.observed'),
                     validObservation(detail.row.updated_at, now)
                       ? formatTime(detail.row.updated_at)
-                      : 'Unknown',
+                      : l10n('common:status.unknown'),
                   ],
-                  ['Retrieved', formatTime(detail.search.report.retrieved_at)],
-                  ['Cache expires', formatTime(detail.search.report.expires_at)],
+                  [
+                    l10n('hgeOperations.label.retrieved'),
+                    formatTime(detail.search.report.retrieved_at),
+                  ],
+                  [
+                    l10n('hgeOperations.label.cacheExpires'),
+                    formatTime(detail.search.report.expires_at),
+                  ],
                 ]}
               />
               <h4>{l10n('hgeOperations.heading.matchingFactionConditions')}</h4>
@@ -755,10 +816,8 @@ export function HgeOperations({
                 <div className="hge-faction-detail" key={i}>
                   <strong>{f.name || l10n('hgeOperations.text.factionNameNot')}</strong>
                   <p>
-                    {f.allegiance || l10n('common:status.unknown')} ·{' '}
-                    {(f.active_states?.length ? f.active_states : [f.state || 'Unknown']).join(
-                      ', ',
-                    )}
+                    {f.allegiance ? allegianceLabel(f.allegiance) : l10n('common:status.unknown')} ·{' '}
+                    {states(f) || l10n('common:status.unknown')}
                   </p>
                   {f.influence != null && (
                     <small>
@@ -777,27 +836,36 @@ export function HgeOperations({
               <h3>{l10n('hgeOperations.heading.highGradeEmissions')}</h3>
               <Facts
                 items={[
-                  ['System', detail.signal.system],
-                  ['Threat', detail.signal.ThreatLevel ?? 'Unknown'],
+                  [l10n('hgeOperations.label.system'), detail.signal.system],
                   [
-                    'Spawning faction',
-                    detail.signal.SpawningFaction_Localised ||
-                      detail.signal.SpawningFaction ||
-                      'Unknown',
+                    l10n('hgeOperations.label.threat'),
+                    detail.signal.ThreatLevel ?? l10n('common:status.unknown'),
                   ],
                   [
-                    'Lifetime',
-                    signalRemaining(detail.signal, now) === 'No expiry reported'
-                      ? 'Lifetime unknown'
-                      : signalRemaining(detail.signal, now),
+                    l10n('hgeOperations.label.spawningFaction'),
+                    spawningFaction(detail.signal) || l10n('common:status.unknown'),
                   ],
-                  ['Observed', formatTime(detail.signal.evidence?.observed_at)],
-                  ['Expires', formatTime(detail.signal.evidence?.expires_at)],
+                  [l10n('hgeOperations.label.lifetime'), lifetime(detail.signal)],
                   [
-                    'Source',
-                    demo ? 'Simulated replay' : detail.signal.evidence?.provider || 'Unknown',
+                    l10n('hgeOperations.label.observed'),
+                    formatTime(detail.signal.evidence?.observed_at),
                   ],
-                  ['Classification', detail.signal.evidence?.classification || 'Unknown'],
+                  [
+                    l10n('hgeOperations.label.expires'),
+                    formatTime(detail.signal.evidence?.expires_at),
+                  ],
+                  [
+                    l10n('hgeOperations.label.source'),
+                    demo
+                      ? l10n('hgeOperations.text.simulatedReplay')
+                      : detail.signal.evidence?.provider === 'Journal'
+                        ? l10n('sourceNote.text.journal')
+                        : detail.signal.evidence?.provider || l10n('common:status.unknown'),
+                  ],
+                  [
+                    l10n('hgeOperations.label.classification'),
+                    classification(detail.signal.evidence?.classification),
+                  ],
                 ]}
               />
               <p className="hge-note">

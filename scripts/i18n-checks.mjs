@@ -145,12 +145,11 @@ function speechProviders() {
   if (expected.size)
     issues.push('Expected speech synthesis, playback or test implementation missing');
   const worker = read(rust + 'voice.rs').split(/#\[cfg\(test\)\]\s*mod\s+/)[0];
-  if (
-    !worker.includes('crate::speech_local::LocalSpeech::new') ||
-    /elite-intel-speech|\bfn (?:deliver|set_elite_intel_ready)\(/.test(worker) ||
-    !/#\[cfg\(test\)\]\s*mod speech_elite_intel;/.test(read(rust + 'lib.rs'))
-  )
+  if (!worker.includes('crate::speech_local::LocalSpeech::new'))
     issues.push('Announcement worker must use local Supertonic');
+  // WHY: with both apps running, a line that does not go to Elite Intel is spoken over Elite Intel's own speech.
+  if (!worker.includes('"elite-intel-speech"') || !/\bfn voice_elite_intel_ready\(/.test(worker))
+    issues.push('Announcement worker must hand lines to Elite Intel while it is connected');
   const assets = readdirSync(join(root, 'data/voices'));
   const pack = JSON.parse(read('data/voices/supertonic-v1.json'));
   const active = [
@@ -168,8 +167,8 @@ function speechProviders() {
     !pack.id.startsWith('supertonic-') ||
     /kokoro/i.test(JSON.stringify(pack)) ||
     assets.some((name) => /kokoro/i.test(name)) ||
-    /kokoro|elite-intel-speech|\bvoice_elite_intel_\w+\b/i.test(active)
+    /kokoro/i.test(active)
   )
-    issues.push('Retired speech runtime or routing found in active configuration');
+    issues.push('Retired speech runtime found in active configuration');
   return issues;
 }

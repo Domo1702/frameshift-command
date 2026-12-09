@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { hasKey } from '../lib/closed-sets';
 import { useGameTermLocale } from '../localization/terminology/presentation';
+import { useModuleNames } from '../lib/use-module-names';
 import { findGameTerm, searchGameTerms } from '../localization/terminology/resolve';
 import { termSearchText } from '../localization/terminology/identity';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
@@ -9,18 +12,20 @@ import {
   catalog,
   componentName,
   componentSize,
-  componentSizeLabel,
   componentType,
   moduleById,
   hasOutfittingIdentity,
   type Module,
 } from '../lib/catalog';
+import { englishLocale } from '../localization/locale-registry';
 import type { Commander, ProviderResult } from '../lib/types';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
-import { Empty, useNow } from './records';
+import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 import { useStudioNavigation } from '../lib/studio-navigation';
 import { stationIntel, type StationIntel } from '../lib/system-intelligence';
 import { systemScope, useSystemWorkspace } from '../lib/system-workspace';
@@ -31,13 +36,16 @@ const modules = catalog.modules.map((module) => ({
   type: componentType(module),
   size: String(componentSize(module) ?? 'unknown'),
 }));
-const types = [...new Set(modules.map((m) => m.type))].sort((a, b) => a.localeCompare(b));
-const categoryLabels: Record<string, string> = {
-  'Frame shift drives (FSD)': 'Frame Shift Drives',
-  'Cargo racks': 'Cargo Racks',
-  'Armour / bulkheads': 'Armour / Bulkheads',
-  'Unknown type': 'Unknown Category',
-};
+/** Each module type (the filter's value, in English) with a module of that type, to name the type by. */
+const typeModules = new Map(modules.map((m) => [m.type, m.module]));
+const types = [...typeModules.keys()].sort((a, b) => a.localeCompare(b));
+/** The categories this screen names itself rather than by a module. */
+const categoryLabels = {
+  'Frame shift drives (FSD)': 'commander:componentCategory.frameShiftDrives',
+  'Cargo racks': 'commander:componentCategory.cargoRacks',
+  'Armour / bulkheads': 'commander:componentCategory.armour',
+  'Unknown type': 'commander:componentCategory.unknown',
+} as const;
 const sizes = [...new Set(modules.map((m) => m.size))].sort(
   (a, b) => Number(a) - Number(b) || a.localeCompare(b),
 );
@@ -63,13 +71,36 @@ export function Components({
   initialModuleId?: string;
   onStation?: (station: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation('common');
+  const { t: l10n } = useTranslation(['common', 'commander']);
+  const format = useDisplayFormat();
   const termLocale = useGameTermLocale();
+  const moduleNames = useModuleNames();
+  const moduleName = moduleNames.label;
+  const typeLabel = (type: string) =>
+    hasKey(categoryLabels, type)
+      ? l10n(categoryLabels[type])
+      : moduleNames.name({ symbol: typeModules.get(type)?.symbol ?? '', name: type });
+  // English keeps the catalogue's order; another language lists the categories by their names there.
+  const typeOptions =
+    termLocale === englishLocale
+      ? types
+      : [...types].sort((a, b) => typeLabel(a).localeCompare(typeLabel(b), termLocale));
+  const sizeLabel = (s: string) =>
+    s === 'hull'
+      ? l10n('commander:componentSize.hull')
+      : s === 'unknown'
+        ? l10n('commander:storedModulesView.option.unknownSize')
+        : s === '0'
+          ? l10n('commander:componentSize.utility')
+          : s;
   const scope = systemScope(c, demo);
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
   // A module another screen opened this one for shows on its own, with no other filters.
   const initialModule = moduleById.get(initialModuleId ?? '');
-  const [query, setQuery] = useState(initialModule?.symbol ?? saved?.query ?? '');
+  // The module's name fills the search, never its symbol, which the search still matches.
+  const [query, setQuery] = useState(
+    (initialModule && moduleName(initialModule)) ?? saved?.query ?? '',
+  );
   const [exactId, setExactId] = useState<string | undefined>(initialModuleId ?? saved?.exactId);
   const [modulePage, setModulePage] = useState(0);
   const studioRequest = useStudioNavigation((s) => s.request);
@@ -82,7 +113,7 @@ export function Components({
   if (forThisScreen && studioRequest !== shownRequest) {
     setShownRequest(studioRequest);
     const module = moduleById.get(studioRequest.moduleId ?? '');
-    if (module) setQuery(module.symbol);
+    if (module) setQuery(moduleName(module));
   }
   useEffect(() => {
     if (forThisScreen) useStudioNavigation.setState({ request: undefined });
@@ -95,7 +126,7 @@ export function Components({
     setShownInitial(initialModuleId);
     if (initialModule) {
       setExactId(initialModule.id);
-      setQuery(initialModule.symbol);
+      setQuery(moduleName(initialModule));
       setType('All types');
       setSize('all');
       setRating('all');
@@ -123,9 +154,9 @@ export function Components({
       (type === 'All types' || m.type === type) &&
       (size === 'all' || m.size === size) &&
       (rating === 'all' || m.module.rating === rating) &&
-      (termSearchText([componentName(m.module), m.module.name, m.module.symbol].join(' ')).includes(
-        q,
-      ) ||
+      (termSearchText(
+        [componentName(m.module), moduleName(m.module), m.module.name, m.module.symbol].join(' '),
+      ).includes(q) ||
         matchingModuleIds.has(findGameTerm('module', m.module.edID ?? m.module.id)?.id ?? '')),
   );
   const origin =
@@ -147,9 +178,9 @@ export function Components({
     >
       {!integrated && (
         <ViewHeading
-          eyebrow="VERSIONED GAME CATALOG"
+          eyebrow={l10n('commander:outfittingCatalogue.eyebrow')}
           title={l10n('components.title.components')}
-          detail={`${catalog.modules.length} cataloged modules. Filter by category and size, then find reported sellers near your journal position.`}
+          detail={l10n('commander:outfittingCatalogue.detail', { length: catalog.modules.length })}
         />
       )}
       <Panel
@@ -182,9 +213,9 @@ export function Components({
               onChange={(e) => setType(e.target.value)}
             >
               <option value="All types">{l10n('components.option.allCategories')}</option>
-              {types.map((t) => (
+              {typeOptions.map((t) => (
                 <option key={t} value={t}>
-                  {categoryLabels[t] ?? t}
+                  {typeLabel(t)}
                 </option>
               ))}
             </select>
@@ -199,7 +230,7 @@ export function Components({
               <option value="all">{l10n('components.option.allSizes')}</option>
               {sizes.map((s) => (
                 <option key={s} value={s}>
-                  {componentSizeLabel(s === 'hull' ? 'hull' : s === 'unknown' ? null : Number(s))}
+                  {sizeLabel(s)}
                 </option>
               ))}
             </select>
@@ -285,8 +316,8 @@ export function Components({
           />
         ) : (
           <Empty
-            text="No components match these filters"
-            detail="Clear filters to see the complete catalog."
+            text={l10n('commander:outfittingCatalogue.emptyTitle')}
+            detail={l10n('commander:outfittingCatalogue.emptyDetail')}
           />
         )}
         <div className="button-row">
@@ -316,11 +347,8 @@ export function Components({
           <summary>{l10n('components.text.catalogueReportDetails')}</summary>
           <p className="subtle">{l10n('components.text.baseCataloguePrices')}</p>
           <p className="subtle">
-            {l10n('components.message.revision', {
-              source: catalog.source,
-              value2: catalog.version.slice(0, 8),
-              value3: ' ',
-              retrieved: catalog.retrieved,
+            {l10n('components.message.catalogueSource', {
+              retrieved: format.date(catalog.retrieved),
             })}
           </p>
         </details>
@@ -347,7 +375,8 @@ function ComponentTable({
   pad?: 'Any' | 'S' | 'M' | 'L';
   onStation?: (station: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation('common');
+  const { t: l10n, i18n } = useTranslation(['common', 'commander']);
+  const moduleName = useModuleNames().label;
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [details, setDetails] = useState<{ module: Module; result: ProviderResult }>();
@@ -391,7 +420,7 @@ function ComponentTable({
       const more = !data?.results.length && (page + 1) * 50 < (data?.count ?? 0) && page < 19;
       update(module.id, { result, nextPage: more ? page + 1 : undefined });
     } catch (e) {
-      if (generation.current === ticket) update(module.id, { error: errorText(e) });
+      if (generation.current === ticket) update(module.id, { error: localizedErrorText(i18n, e) });
     } finally {
       if (generation.current === ticket) setBusy(null);
     }
@@ -404,7 +433,7 @@ function ComponentTable({
     } catch {
       if (generation.current === ticket)
         update(module.id, {
-          error: 'Clipboard unavailable. Select the system name and copy it manually.',
+          error: l10n('commander:outfittingCatalogue.clipboardUnavailable'),
         });
     }
   }
@@ -447,7 +476,7 @@ function ComponentTable({
               return (
                 <tr key={module.id} data-module-id={module.id}>
                   <td>
-                    <strong title={module.symbol}>{componentName(module)}</strong>
+                    <strong>{moduleName(module)}</strong>
                     <span className="component-compact-details subtle">
                       {formatNumber(module.mass)} t · {formatNumber(module.power)} MW
                       <br />
@@ -484,7 +513,7 @@ function ComponentTable({
                                 size="sm"
                                 variant="outline"
                                 aria-label={l10n('componentTable.accessible.copySystemFor', {
-                                  module: componentName(module),
+                                  module: moduleName(module),
                                 })}
                                 onClick={() => void copy(module, seller.system_name ?? '')}
                               >
@@ -609,7 +638,7 @@ function ComponentTable({
           onClose={() => setDetails(undefined)}
           actions={<Button onClick={() => setDetails(undefined)}>{l10n('actions.close')}</Button>}
         >
-          <h3>{componentName(details.module)}</h3>
+          <h3>{moduleName(details.module)}</h3>
           <p>{l10n('componentTable.message.reportedExactVariant', { origin, radius })}</p>
           {spanshRows(details.result).map((seller) => (
             <article

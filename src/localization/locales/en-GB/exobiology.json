@@ -14,13 +14,14 @@
       "selectedBody": "Selected body",
       "unknownClass": "Unknown class",
       "possibilitiesNarrowAfter": "Possibilities narrow after DSS and species identification. * Incomplete subtotal or genus reference range. Base values exclude discovery bonuses and are not collected credits.",
-      "genusSignalsAlone": "Genus signals alone do not identify a species. Only ScanOrganic can advance sampling.",
+      "genusSignalsAlone": "Genus signals alone do not identify a species. Only a genetic sample can advance sampling.",
       "thematicIllustrationSurface": "Thematic illustration · surface map unavailable",
       "selectBodyInspect": "Select a body to inspect recorded biological evidence.",
       "partialUnknown": "Partial / unknown",
       "analysed": "Analysed",
       "progress": "In progress",
-      "noScanorganicObservation": "No ScanOrganic observation for this body. Discover a species with the in-game sampler."
+      "noScanorganicObservation": "No organic sample recorded for this body. Discover a species with the in-game sampler.",
+      "noEstimate": "No estimate"
     },
     "accessible": {
       "exobiologyBody": "Exobiology body"
@@ -55,15 +56,16 @@
       "track": "Track"
     },
     "message": {
-      "model": "Model {{model}} · base {{value2}}",
-      "journal": "Journal · {{value}}",
-      "modelWithModel": "Model {{model}}. No probability, variant or first-discovery bonus is inferred. Regional Codex completeness is unavailable without a licensed boundaries dataset."
+      "journal": "Journal · {{value}}"
     }
   },
   "compass": {
     "text": {
       "waitingForFresh": "Waiting for a fresh surface position on the sampling body.",
       "distancesFollowSpherical": "Distances follow the spherical surface model. Confirm terrain and sample eligibility in the game."
+    },
+    "marker": {
+      "waypoint": "W{{index}}"
     }
   },
   "exobiologyIntelligence": {
@@ -86,35 +88,48 @@
       "unknownSpecies": "Unknown species",
       "analysisObserved": " · Analysis observed",
       "referenceValuesSpacing": "Reference values and spacing from the bundled EDDI facts catalogue. Dataset EDDI-facts-2026-10-23.",
-      "sample": "Sample ",
       "coordinateUnavailable": "Coordinate unavailable",
-      "at": " at",
       "firstLoggedEligibility": "First-logged eligibility remains unverified until Vista Genomics records a payment.",
       "stationUnreported": "Station unreported",
       "speciesUnreported": "Species unreported",
-      "base": " base ·",
-      "bonus": " bonus ·",
       "uniqueRecordedMatch": "Unique recorded match",
       "attributionUnresolved": "Attribution unresolved",
       "footSrvEligibility": "On-foot and SRV eligibility are in Visibility. Panel position and visibility are in the Layout editor.",
-      "reconciliationHistory": "Reconciliation history"
+      "reconciliationHistory": "Reconciliation history",
+      "idle": "Idle",
+      "unreported": "Unreported",
+      "yes": "Yes",
+      "no": "No",
+      "observedAt": "Observed {{time}}",
+      "awaitingObservation": "Awaiting a fresh observation",
+      "mappedInJournal": "Mapped in journal",
+      "journalHistory": "Journal history",
+      "journalObservation": "Journal observation",
+      "headingOver": "{{heading}} over {{distance}}",
+      "sampleBearing": "{{distance}} at bearing {{bearing}}",
+      "bodyNumber": "Body {{id}}",
+      "biologicalSignalCount_one": "{{count}} biological signal",
+      "biologicalSignalCount_other": "{{count}} biological signals",
+      "sampleCoordinate": "Sample {{index}} · {{coordinate}}",
+      "waypointDistance": "{{name}} · {{distance}} at {{bearing}}",
+      "saleLine": "{{species}} · {{base}} base · {{bonus}} bonus · {{attribution}}"
     },
     "action": {
       "openHudLayout": "Open HUD layout editor",
       "useCurrentPosition": "Use current position",
       "saveWaypoint": "Save waypoint",
-      "mark": "Mark ",
       "startExpedition": "Start expedition",
       "renameExpedition": "Rename expedition",
       "pauseExpedition": "Pause expedition",
       "resumeExpedition": "Resume expedition",
       "awaitVistaSale": "Await Vista sale",
       "completeExpedition": "Complete expedition",
-      "export": "Export ",
       "exportRedactedDiagnostics": "Export redacted diagnostics",
       "loadReplay": "Load replay",
       "previousEvent": "Previous event",
-      "nextEvent": "Next event"
+      "nextEvent": "Next event",
+      "markStatus": "Mark {{status}}",
+      "exportFormat": "Export {{format}}"
     },
     "label": {
       "searchBiologicalReference": "Search biological reference",
@@ -129,6 +144,207 @@
     },
     "option": {
       "allGenera": "All genera"
+    },
+    "message": {
+      "saved": "Saved."
+    },
+    "format": {
+      "duration": "{{hours}} h {{minutes}} min"
+    },
+    "tab": {
+      "overview": "Overview",
+      "survey": "Survey",
+      "catalogue": "Catalogue",
+      "navigation": "Navigation",
+      "ledger": "Ledger",
+      "expeditions": "Expeditions",
+      "preferences": "Preferences",
+      "diagnostics": "Diagnostics"
+    },
+    "expedition": {
+      "active": "Active",
+      "paused": "Paused",
+      "interrupted": "Interrupted",
+      "awaitingSale": "Awaiting sale",
+      "completed": "Completed"
+    },
+    "sample": {
+      "identified": "Identified",
+      "sampling": "Sampling",
+      "analysed": "Analysis complete",
+      "interrupted": "Interrupted",
+      "abandoned": "Abandoned",
+      "unknownProgress": "Sample progress unconfirmed"
+    },
+    "separation": {
+      "moreSeparation": "Additional separation required",
+      "outsideRecorded": "Outside recorded sample ranges",
+      "nearBoundary": "Near the reference boundary",
+      "unknown": "Separation unconfirmed"
+    },
+    "record": {
+      "unsold": "unsold",
+      "uncertain": "uncertain",
+      "lost": "lost",
+      "sold": "sold"
+    },
+    "audit": {
+      "deathObserved": "Death observed",
+      "manualReconciliation": "Manual reconciliation"
+    },
+    "distanceUnit": {
+      "metric": "Metres and kilometres",
+      "kilometres": "Kilometres"
+    },
+    "scenario": {
+      "chain": "Sampling across the antimeridian",
+      "sale": "Vista Genomics sale",
+      "loss": "Death and uncertain inventory",
+      "partial": "Partial and duplicate sampling events"
+    },
+    "preset": {
+      "balanced": "Balanced",
+      "minimalSampling": "Minimal Sampling",
+      "surfaceNavigation": "Surface Navigation",
+      "expeditionSurvey": "Expedition Survey"
+    },
+    "preference": {
+      "guidance": "Calculate sample separation",
+      "heading": "Display estimated exit headings",
+      "estimates": "Show biological estimates",
+      "notices": "Show Exobiology notifications",
+      "conditionalBonus": "Show conditional first-logged estimate",
+      "showEnvironment": "Show environmental HUD readings",
+      "northUp": "Keep north at the top of the compass",
+      "marginM": "Minimum separation margin (m)",
+      "freshnessSeconds": "Maximum position age (seconds)",
+      "historyLimit": "Completed expeditions retained"
+    },
+    "reading": {
+      "species": "Species",
+      "variant": "Variant",
+      "progress": "Progress",
+      "state": "State",
+      "lastObservation": "Last observation",
+      "wasLogged": "Journal WasLogged flag",
+      "separation": "Separation",
+      "referenceSpacing": "Reference spacing",
+      "nearestSample": "Nearest recorded sample",
+      "remainingRadial": "Remaining radial separation",
+      "guidanceMargin": "Guidance margin",
+      "headingEstimate": "Heading estimate",
+      "sample": "Sample {{index}}",
+      "expedition": "Expedition",
+      "system": "System",
+      "body": "Body",
+      "surfacePosition": "Surface position",
+      "biologicalSignals": "Biological signals",
+      "expeditionAnalyses": "Expedition analyses",
+      "unsoldBaseEstimate": "Unsold base estimate",
+      "vistaRecorded": "Vista Genomics recorded base and bonuses",
+      "analysedSpecies": "Analysed species",
+      "atmosphereAtSurvey": "Atmosphere at survey",
+      "mapping": "Mapping",
+      "reportedGenera": "Reported genera",
+      "basePayoutReference": "Base payout reference",
+      "sampleSpacing": "Sample spacing",
+      "referenceEnvironments": "Reference environments",
+      "position": "Position",
+      "planetaryRadius": "Planetary radius",
+      "trueHeading": "True heading",
+      "positionObserved": "Position observed",
+      "conditionalBonus": "Conditional additional first-logged estimate",
+      "uncertainRecords": "Uncertain records",
+      "reconciledLosses": "Manually reconciled losses",
+      "unknownBasePrices": "Unknown base prices",
+      "recordedSaleBase": "Recorded sale base",
+      "recordedBonuses": "Recorded bonuses",
+      "saleLinesNeedingReconciliation": "Sale lines needing reconciliation",
+      "analysisRecorded": "Analysis recorded",
+      "referenceBase": "Reference base",
+      "evidence": "Evidence",
+      "started": "Started",
+      "elapsed": "Elapsed",
+      "tracked": "Tracked",
+      "systemsVisited": "Systems visited",
+      "bodiesSurveyed": "Bodies surveyed",
+      "speciesIdentified": "Species identified",
+      "completedAnalyses": "Completed analyses",
+      "biologicalSignalsRecorded": "Biological signals recorded",
+      "interruptedChains": "Interrupted chains",
+      "attributedSaleBase": "Attributed sale base",
+      "attributedBonuses": "Attributed bonuses",
+      "lastBiologicalObservation": "Last biological observation",
+      "ignoredEvents": "Ignored or duplicate events",
+      "samplesWithoutCoordinates": "Samples without coordinates",
+      "storedLedgerEntries": "Stored ledger entries",
+      "simulatedEvent": "Simulated event",
+      "recordedSales": "Recorded sales"
+    },
+    "export": {
+      "name": "Name",
+      "recordsUnresolved": "Records with unresolved inventory",
+      "attributedRecordedBase": "Attributed recorded base",
+      "attributedRecordedBonuses": "Attributed recorded bonuses",
+      "commanderSetting": "Commander setting",
+      "playerJournal": "Player Journal",
+      "signalReports": "Journal signal reports",
+      "eddiEstimate": "Estimate · bundled EDDI reference",
+      "unresolvedLedger": "Unresolved ledger",
+      "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Base estimate {{value}}",
+    "predictionNote": "No probability, variant or first-discovery bonus is inferred. Regional Codex completeness is unavailable without a licensed boundaries dataset.",
+    "surveyStage": {
+      "fss": "Full spectrum scan",
+      "dss": "Detailed surface scan",
+      "identified": "Species identified",
+      "community": "Community report",
+      "unsurveyed": "Unsurveyed"
+    }
+  },
+  "speciesEvidence": {
+    "landable": "Landable {{planetClass}}; {{atmosphere}}",
+    "dssGenusMatches": "DSS genus matches; species still unconfirmed",
+    "signalsPresent": "Biological signals present; genus/species unconfirmed",
+    "noSurvey": "No biological survey yet; environmental candidate only",
+    "auditedConditions": "Audited species-specific body, atmosphere and environmental conditions",
+    "regionMatches": "Regional conditions match {{region}} (approximate raster)",
+    "pressureMatches": "Surface pressure matches species limits",
+    "gravityMatches": "Gravity matches species limits",
+    "compositionMatches": "Recorded atmospheric composition matches",
+    "starVariantPossible": "An eligible star-dependent variant remains possible; colour unconfirmed",
+    "materialVariantPossible": "A material-dependent variant remains possible; colour unconfirmed",
+    "speciesIdentified": "Species identified {{date}}",
+    "speciesIdentifiedUndated": "Species identified (date unavailable)",
+    "samplesComplete": "Three samples analysed; base estimate, not a confirmed sale",
+    "samplingIncomplete": "Sampling incomplete",
+    "genusOnly": "DSS identifies a genus, not its species or payout.",
+    "communityReported": "Previously reported on this body; retrieved {{date}}",
+    "communityReportedUndated": "Previously reported on this body; retrieved date unavailable",
+    "communityUnconfirmed": "Not confirmed by this Commander; discovery/first-footfall status unverified",
+    "noGeneticPayout": "No supported genetic-sampling payout for this Codex entry",
+    "genusSupporting": "DSS confirms this genus only; the species uses the separately labelled evidence.",
+    "source": "Source: {{source}}",
+    "noProbability": "No variant or occurrence probability inferred",
+    "signalsUnidentified": "Biological signals recorded; genus and species not yet identified",
+    "insufficient": "Insufficient recorded biological evidence",
+    "missing": {
+      "gravity": "Gravity unavailable",
+      "surfacePressure": "Surface pressure unavailable",
+      "surfaceTemperature": "Surface temperature unavailable",
+      "arrivalDistance": "Arrival distance unavailable",
+      "nebulaDistance": "Nebula distance unavailable",
+      "atmosphereComposition": "Atmospheric composition unavailable",
+      "systemStars": "System star classes unavailable",
+      "systemAddress": "System address unavailable",
+      "temperatureAdvisory": "Outside published temperature band; tentative OD-style possibility",
+      "galacticRegion": "Galactic region unavailable",
+      "volcanism": "Volcanism unavailable",
+      "parentStar": "Parent star class unavailable",
+      "surfaceMaterials": "Surface material composition unavailable"
     }
   }
 }

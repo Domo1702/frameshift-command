@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { useSyncExternalStore } from 'react';
 import { Download, RefreshCw, X } from 'lucide-react';
 import { appUpdates } from '../lib/updates';
@@ -84,6 +85,7 @@ export function UpdateBanner() {
 }
 export function UpdateSettings() {
   const { t: l10n } = useTranslation('settings');
+  const format = useDisplayFormat();
   const state = useUpdates();
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
   return (
@@ -133,7 +135,7 @@ export function UpdateSettings() {
       {state.checkedAt && (
         <p className="subtle">
           {l10n('updateSettings.message.lastChecked', {
-            value: new Date(state.checkedAt).toLocaleString(),
+            value: format.timestamp(state.checkedAt),
           })}
         </p>
       )}

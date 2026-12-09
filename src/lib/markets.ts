@@ -1,6 +1,7 @@
 import catalog from '../../data/commodities.json';
 import rareCatalog from '../../data/rare-commodities.json';
 import type { Commander, ProviderResult } from './types';
+import type { CatalogueText } from './localized-text';
 import { command } from './bridge';
 import { currentStation } from './station-location';
 import { catalog as shipCatalog, shipCatalogKey } from './catalog';
@@ -57,6 +58,8 @@ export type MarketRow = {
   source: string;
   coordinates?: (number | null)[];
   permit?: boolean | null;
+  /** The system's address (id64) as digits, when the provider gave it. */
+  systemAddress?: string | null;
 };
 export type MarketReport = ProviderResult & {
   search?: MarketQuery;
@@ -77,15 +80,19 @@ export function observationAge(stamp: string | null, now = Date.now()): number |
   const age = now - Date.parse(stamp);
   return Number.isFinite(age) && age >= -60000 ? Math.max(0, age) : null;
 }
-export function ageLabel(stamp: string | null, now = Date.now()) {
+/** How old a market observation is, in minutes, hours or days, for the screen to word. */
+export function ageLabel(stamp: string | null, now = Date.now()): CatalogueText {
   const age = observationAge(stamp, now);
-  if (age == null) return 'Unknown';
+  if (age == null) return { key: 'common:status.unknown' };
   const minutes = Math.floor(age / 60000);
   return minutes < 60
-    ? `${minutes}m`
+    ? { key: 'common:format.minutes', values: { minutes } }
     : minutes < 1440
-      ? `${Math.floor(minutes / 60)}h ${minutes % 60}m`
-      : `${Math.floor(minutes / 1440)}d`;
+      ? {
+          key: 'common:format.hoursMinutes',
+          values: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
+        }
+      : { key: 'common:format.days', values: { days: Math.floor(minutes / 1440) } };
 }
 export function filterMarkets(
   rows: MarketRow[],
@@ -404,6 +411,9 @@ export type MarketAlert = {
   enabled: boolean;
   interval: number;
   lastChecked?: string;
+  /** How many reported markets matched at the last check. */
+  lastMatches?: number;
+  /** The English summary earlier versions saved instead of {@link lastMatches}; the next check removes it. */
   lastMatch?: string;
   lastSignature?: string;
   error?: string;

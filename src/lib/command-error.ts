@@ -21,7 +21,11 @@ const everyCode: Exclude<ErrorCode, (typeof errorCodes)[number]> extends never ?
   true;
 void everyCode;
 
-/** A command the backend could not carry out: what kind of failure (`code`) and what to show (`message`). */
+/**
+ * A command the backend could not carry out: what kind of failure (`code`), the backend's English text (`message`,
+ * for logs, bug reports and partners that read English) and, when the backend sends one, what to show
+ * (`presentation`). A screen shows it through `localizedErrorText`.
+ */
 export class CommandError extends Error {
   constructor(
     readonly code: ErrorCode,
@@ -30,10 +34,6 @@ export class CommandError extends Error {
   ) {
     super(message);
     this.name = 'CommandError';
-  }
-  // WHY: screens show errors with String(e) or `${e}`; the message alone keeps their wording as before.
-  override toString() {
-    return this.message;
   }
 }
 

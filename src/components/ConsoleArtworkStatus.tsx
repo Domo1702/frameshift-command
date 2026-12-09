@@ -15,7 +15,7 @@ export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
       const snapshot = await refreshSnapshot();
       useApp.setState({ snapshot });
     } catch {
-      setError('Snapshot refresh unavailable');
+      setError(l10n('consoleArtworkStatus.text.refreshUnavailable'));
     } finally {
       setBusy(false);
     }
@@ -27,13 +27,16 @@ export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
     >
       <span>
         {error ||
-          l10n('consoleArtworkStatus.text.oneAiGenerated', {
-            kind,
-            value: kind === 'system' ? ' (rotates on system arrival)' : ' (rotates)',
-          })}
+          (kind === 'system'
+            ? l10n('consoleArtworkStatus.text.systemArtwork')
+            : l10n('consoleArtworkStatus.text.stationArtwork'))}
       </span>
       <button
-        aria-label={l10n('consoleArtworkStatus.accessible.refreshJournalSnapshot', { kind })}
+        aria-label={
+          kind === 'system'
+            ? l10n('consoleArtworkStatus.accessible.refreshSystemSnapshot')
+            : l10n('consoleArtworkStatus.accessible.refreshStationSnapshot')
+        }
         disabled={busy}
         onClick={() => void refresh()}
       >

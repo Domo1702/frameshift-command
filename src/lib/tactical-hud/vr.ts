@@ -37,12 +37,12 @@ export type VrStatus = {
   uploads: number;
 };
 export const vrFields = [
-  ['yaw', 'Horizontal angle', -65, 65, 1, '°'],
-  ['pitch', 'Vertical angle', -48, 48, 1, '°'],
-  ['distance', 'Viewing distance', 1.2, 3.5, 0.1, ' m'],
-  ['angle', 'Angular width', 6, 22, 1, '°'],
-  ['roll', 'Panel roll', -15, 15, 1, '°'],
-  ['opacity', 'Opacity', 0.3, 1, 0.05, ''],
+  ['yaw', -65, 65, 1, '°'],
+  ['pitch', -48, 48, 1, '°'],
+  ['distance', 1.2, 3.5, 0.1, ' m'],
+  ['angle', 6, 22, 1, '°'],
+  ['roll', -15, 15, 1, '°'],
+  ['opacity', 0.3, 1, 0.05, ''],
 ] as const;
 const positions = {
   left: [-32, -4, 16, true],
@@ -76,7 +76,7 @@ export function readVrLayout(value: unknown): VrLayout {
     const panel = layout.panels[slot];
     const saved = record(panels?.[slot]);
     if (typeof saved?.enabled === 'boolean') panel.enabled = saved.enabled;
-    for (const [field, , lo, hi] of vrFields)
+    for (const [field, lo, hi] of vrFields)
       panel[field] = bounded(saved?.[field], panel[field], lo, hi);
   }
   return layout;

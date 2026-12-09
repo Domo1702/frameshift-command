@@ -1,3 +1,4 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{
     db::{Database, Result},
     hud_notifications::{Announcement, Preferences},
@@ -926,7 +927,7 @@ pub fn tactical_hud_sync(
         inner.frame_revision = inner.frame_revision.wrapping_add(1);
         inner.status()
     }))
-    .map_err(crate::error::AppError::from)
+    .map_err(AppError::from)
 }
 #[tauri::command]
 pub fn tactical_hud_status(
@@ -943,7 +944,7 @@ pub fn tactical_hud_status(
 pub fn tactical_hud_production(
     runtime: State<'_, HudRuntime>,
 ) -> crate::error::CommandResult<View> {
-    (runtime.with(|inner| inner.production.latest(now_ms()))).map_err(crate::error::AppError::from)
+    (runtime.with(|inner| inner.production.latest(now_ms()))).map_err(AppError::from)
 }
 
 #[tauri::command]
@@ -954,7 +955,7 @@ pub fn tactical_hud_adaptive_override(
     let runtime = app.state::<HudRuntime>();
     let view = runtime.with(|inner| {
         inner.production.adaptive_override(mode, now_ms())?;
-        Ok::<_, String>(inner.production.latest(now_ms()))
+        Ok::<_, crate::error::AppError>(inner.production.latest(now_ms()))
     })??;
     emit(&app, view.clone());
     Ok(view)
@@ -968,7 +969,7 @@ pub fn tactical_hud_adaptive_replay(
     settings: crate::hud_adaptive::AdaptiveHudSettings,
 ) -> crate::error::CommandResult<crate::hud_telemetry::ReplayFrame> {
     crate::hud_telemetry::replay_with_adaptive(&scenario, cursor, mode, settings)
-        .map_err(crate::error::AppError::from)
+        .map_err(AppError::from)
 }
 
 #[tauri::command]
@@ -995,7 +996,10 @@ pub fn tactical_hud_combat_control(
 ) -> crate::error::CommandResult<crate::combat_intel::CombatIntelligenceView> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if demo != runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
-        return Err("Commander mode changed; retry in the selected profile".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedRetrySelected,
+        ));
     }
     let database = if demo { &runtime.replay } else { &runtime.disk };
     let mut db = database.lock().map_err(|_| "Database lock failed")?;
@@ -1009,7 +1013,10 @@ pub fn tactical_hud_combat_control(
         .or(next.active.as_ref())
         != Some(&scope)
     {
-        return Err("Commander changed; reload Combat Intelligence".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::CommanderChangedReloadCombat,
+        ));
     }
     let commander = next
         .commanders
@@ -1051,8 +1058,7 @@ pub fn tactical_hud_mining_replay(
     scenario: Option<String>,
     cursor: usize,
 ) -> crate::error::CommandResult<Value> {
-    (crate::mining_intel::replay(scenario.as_deref().unwrap_or("laser"), cursor))
-        .map_err(crate::error::AppError::from)
+    crate::mining_intel::replay(scenario.as_deref().unwrap_or("laser"), cursor)
 }
 
 #[tauri::command]
@@ -1064,7 +1070,10 @@ pub fn tactical_hud_mining_control(
 ) -> crate::error::CommandResult<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
-        return Err("Choose a live Commander to edit mining intelligence.".into());
+        return Err(AppError::localized(
+            ErrorCode::Refused,
+            crate::localization::LocalizedMessage::CommanderChooseLiveMining,
+        ));
     }
     let mut db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
@@ -1072,9 +1081,17 @@ pub fn tactical_hud_mining_control(
         .active
         .as_ref()
         .and_then(|id| next.commanders.get_mut(id))
-        .ok_or("Select an imported Commander.")?;
+        .ok_or_else(|| {
+            AppError::localized(
+                ErrorCode::NotFound,
+                crate::localization::LocalizedMessage::CommanderSelectImported,
+            )
+        })?;
     if crate::mining_intel::commander_scope(commander) != scope {
-        return Err("The active Commander changed. Refresh the mining inspector and retry.".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::CommanderChangedRefreshMining,
+        ));
     }
     let now = now_ms();
     crate::mining_intel::control(commander, &action, payload, now)?;
@@ -1131,7 +1148,7 @@ pub fn tactical_hud_exobiology_replay(
     scenario: String,
     cursor: usize,
 ) -> crate::error::CommandResult<Value> {
-    (crate::hud_exobiology::replay(&scenario, cursor)).map_err(crate::error::AppError::from)
+    crate::hud_exobiology::replay(&scenario, cursor)
 }
 
 #[tauri::command]
@@ -1143,7 +1160,10 @@ pub fn tactical_hud_exobiology_control(
 ) -> crate::error::CommandResult<Value> {
     let runtime = app.state::<crate::desktop::Runtime>();
     if runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
-        return Err("Choose a live Commander.".into());
+        return Err(AppError::localized(
+            ErrorCode::Refused,
+            crate::localization::LocalizedMessage::CommanderChooseLive,
+        ));
     }
     let mut db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
@@ -1151,9 +1171,17 @@ pub fn tactical_hud_exobiology_control(
         .active
         .as_ref()
         .and_then(|id| next.commanders.get_mut(id))
-        .ok_or("Select an imported Commander.")?;
+        .ok_or_else(|| {
+            AppError::localized(
+                ErrorCode::NotFound,
+                crate::localization::LocalizedMessage::CommanderSelectImported,
+            )
+        })?;
     if crate::hud_exobiology::scope(c) != scope {
-        return Err("The active Commander changed. Refresh the inspector and retry.".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::CommanderChangedRefreshInspector,
+        ));
     }
     let now = now_ms();
     crate::hud_exobiology::control(c, &action, payload, now)?;
@@ -1227,14 +1255,14 @@ pub fn tactical_hud_export(
                 "telemetry":inner.production.diagnostics_export()
             })
         })
-        .map_err(crate::error::AppError::from)
+        .map_err(AppError::from)
 }
 #[tauri::command]
 pub fn tactical_hud_replay(
     scenario: String,
     cursor: usize,
 ) -> crate::error::CommandResult<crate::hud_telemetry::ReplayFrame> {
-    (crate::hud_telemetry::replay(&scenario, cursor)).map_err(crate::error::AppError::from)
+    (crate::hud_telemetry::replay(&scenario, cursor)).map_err(AppError::from)
 }
 #[tauri::command]
 pub fn tactical_hud_notice(
@@ -1266,7 +1294,7 @@ pub fn tactical_hud_action(
     if matches!(action.as_str(), "hide" | "stop" | "test" | "restart") {
         crate::voice::cancel_hud(&app, None);
     }
-    let (status, view) = runtime.with(|inner| -> Result<_> {
+    let (status, view) = runtime.with(|inner| -> crate::error::CommandResult<_> {
         match action.as_str() {
             "hide" => {
                 inner.status.emergency = true;
@@ -1286,7 +1314,10 @@ pub fn tactical_hud_action(
             }
             "start" | "test" | "restart" => {
                 if !inner.frame.as_ref().is_some_and(|frame| frame.enabled) {
-                    return Err("Enable the experimental Tactical HUD before starting it".into());
+                    return Err(AppError::localized(
+                        ErrorCode::Refused,
+                        crate::localization::LocalizedMessage::HudEnableFirst,
+                    ));
                 }
                 let mode = match action.as_str() {
                     "test" => Run::Test,

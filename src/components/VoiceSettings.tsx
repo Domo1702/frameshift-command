@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { fromKeys } from '../lib/closed-sets';
 import { useEffect, useState } from 'react';
 import { Volume2, Square, RefreshCw } from 'lucide-react';
 import { desktop } from '../lib/bridge';
@@ -9,7 +10,6 @@ import {
   useVoice,
   voiceAction,
   voiceCategories,
-  voiceCategoryLabels as labels,
   type VoiceCategory,
   type VoiceSettings,
 } from '../lib/voice';
@@ -17,41 +17,25 @@ import './voice-settings.css';
 import { VoiceLibrary, type VoiceSection } from './VoiceLibrary';
 import { loadLibrary, withVoiceAssignment, type LibraryStatus } from '../lib/voice-library';
 
-const styles: Record<VoiceCategory, string> = {
-  hge: 'Calm, authoritative',
-  exobiology: 'Scientific, clear',
-  mining: 'Confident, informative',
-  other: 'Neutral ship computer',
-};
-const options: Record<VoiceCategory, [string, string][]> = {
-  hge: [
-    ['hgeConfirmed', 'Confirmed HGEs'],
-    ['hgePredicted', 'Predicted HGE opportunities'],
-    ['hgeExpiring', 'Expiring confirmed signals'],
-  ],
-  exobiology: [
-    ['bioSignals', 'Biological signals'],
-    ['bioSpecies', 'Speak supported species names'],
-    ['bioSamples', 'Genetic samples'],
-    ['bioAnalysis', 'Completed analysis'],
-    ['bioHighValue', 'High-value findings'],
-  ],
-  mining: [
-    ['miningConfirmed', 'Confirmed hotspots'],
-    ['miningPristine', 'Confirmed pristine reserves'],
-    ['miningCommunity', 'Community-reported prospects'],
-    ['miningOperations', 'Live mining cockpit alerts (opt-in)'],
-  ],
-  other: [
-    ['powerplayImportant', 'Important confirmed Powerplay events'],
-    ['combatOperations', 'Combat cockpit alerts (opt-in)'],
-    ['navigationAnnouncements', 'Navigation guidance (opt-in)'],
-  ],
-};
+/** The settings sections, by the id each is stored under. */
+const sectionKeys = {
+  General: 'general',
+  'Voice Assignments': 'assignments',
+  'Voice Library': 'library',
+  Advanced: 'advanced',
+} as const satisfies Record<Exclude<VoiceSection, 'Setup'>, string>;
+/** The announcement types each category offers, by the option id each is stored under. */
+const options = {
+  hge: ['hgeConfirmed', 'hgePredicted', 'hgeExpiring'],
+  exobiology: ['bioSignals', 'bioSpecies', 'bioSamples', 'bioAnalysis', 'bioHighValue'],
+  mining: ['miningConfirmed', 'miningPristine', 'miningCommunity', 'miningOperations'],
+  other: ['powerplayImportant', 'combatOperations', 'navigationAnnouncements'],
+} as const satisfies Record<VoiceCategory, readonly string[]>;
 export function VoiceSettingsPanel() {
   const { t: l10n } = useTranslation('settings');
   const { speechImplemented, speechLocale } = useLocalization();
   const [section, setSection] = useState<VoiceSection>('General');
+  const labels = fromKeys(voiceCategories, (c) => l10n(`settingsTerms.voiceCategory.${c}`));
   const [library, setLibrary] = useState<LibraryStatus | null>(null);
   // WHY: the first screen depends on whether the voices are installed, so nothing is shown until that is known.
   const [libraryChecked, setLibraryChecked] = useState(false);
@@ -110,7 +94,7 @@ export function VoiceSettingsPanel() {
     );
   const s = status.settings;
   const runtimeUpdateRequired = library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB';
-  const automatic = 'Automatic',
+  const automatic = l10n('settingsTerms.voice.automatic'),
     noVoices = !status.catalog.voices.length || !speechImplemented || runtimeUpdateRequired;
   const patch = (p: Partial<VoiceSettings>) => configureVoice({ ...s, ...p });
   const profile = (category: VoiceCategory, p: Partial<VoiceSettings['profiles'][VoiceCategory]>) =>
@@ -126,7 +110,7 @@ export function VoiceSettingsPanel() {
           ['General', 'Voice Assignments', 'Voice Library', 'Advanced'] satisfies VoiceSection[]
         ).map((name) => (
           <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>
-            {name}
+            {l10n(`settingsTerms.voiceSection.${sectionKeys[name]}`)}
           </button>
         ))}
       </div>
@@ -244,7 +228,11 @@ export function VoiceSettingsPanel() {
       {section === 'Voice Assignments' && (
         <div className="voice-profiles">
           {voiceCategories.map((category) => {
-            const preferred = category === 'exobiology' ? 'Female' : 'Male',
+            const preferred = l10n(
+                category === 'exobiology'
+                  ? 'settingsTerms.voiceOption.female'
+                  : 'settingsTerms.voiceOption.male',
+              ),
               effective = status.profiles[category],
               p = s.profiles[category];
             return (
@@ -263,12 +251,11 @@ export function VoiceSettingsPanel() {
                       patch({ categories: { ...s.categories, [category]: e.target.checked } })
                     }
                   />
-                  {l10n('voiceSettingsPanel.text.announce')}
-                  {labels[category]}
+                  {l10n('voiceSettingsPanel.message.announce', { category: labels[category] })}
                 </label>
                 <p className="subtle">
                   {l10n('voiceSettingsPanel.message.voiceCharacterDepends', {
-                    value: styles[category],
+                    value: l10n(`voiceSettingsPanel.style.${category}`),
                   })}
                 </p>
                 <label>
@@ -342,7 +329,7 @@ export function VoiceSettingsPanel() {
                   </label>
                 </div>
                 <div className="voice-types">
-                  {options[category].map(([key, label]) => (
+                  {options[category].map((key) => (
                     <label className="check" key={key}>
                       <input
                         type="checkbox"
@@ -351,7 +338,7 @@ export function VoiceSettingsPanel() {
                           patch({ options: { ...s.options, [key]: e.target.checked } })
                         }
                       />
-                      {label}
+                      {l10n(`voiceSettingsPanel.voiceOption.${key}`)}
                     </label>
                   ))}
                 </div>
@@ -360,9 +347,7 @@ export function VoiceSettingsPanel() {
                   disabled={noVoices}
                 >
                   <Volume2 size={14} />
-                  {l10n('voiceSettingsPanel.action.preview')}
-                  {labels[category]}
-                  {l10n('voiceSettingsPanel.action.voice')}
+                  {l10n('voiceSettingsPanel.message.previewVoice', { category: labels[category] })}
                 </button>
               </fieldset>
             );
@@ -387,9 +372,19 @@ export function VoiceSettingsPanel() {
         {pending
           ? l10n('voiceSettingsPanel.text.savingVoicePreferences')
           : status.active
-            ? `${status.active.test ? 'Voice preview' : 'Speaking'} · ${status.active.voice}`
+            ? l10n(
+                status.active.test ? 'settingsTerms.voice.preview' : 'settingsTerms.voice.speaking',
+                {
+                  // The voice's name, never its id (`supertonic:F1`).
+                  voice:
+                    status.catalog.voices.find((v) => v.id === status.active?.voice)?.name ??
+                    l10n('settingsTerms.voice.selectedVoice'),
+                },
+              )
             : l10n('voiceSettingsPanel.text.queued', {
-                value: s.enabled ? 'Ready' : 'Automatic voice off',
+                value: s.enabled
+                  ? l10n('settingsTerms.voice.ready')
+                  : l10n('settingsTerms.voice.voiceOff'),
                 queued: status.queued,
               })}
       </p>

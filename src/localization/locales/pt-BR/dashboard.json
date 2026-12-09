@@ -1,16 +1,16 @@
 {
   "commandSystem": {
     "text": {
-      "stationArtwork": "Estação Artwork",
+      "stationArtwork": "Arte da estação",
       "systemOverview": "Visão geral do sistema",
-      "allegiance": "ALEGIÃO ",
+      "allegiance": "Lealdade ",
       "security": "Segurança",
       "awaitingSystemTelemetry": "Aguardando a telemetria do sistema",
-      "connectJournals": "Conecte os diários para determinar sua localização.",
+      "connectJournals": "Conecte os diários para estabelecer sua localização.",
       "simulatedReplay": " · Reprodução simulada",
       "flightUnknown": "Em voo / desconhecido",
       "stationTypeUnknown": "Tipo de estação desconhecido",
-      "noServicesListed": "Nenhum serviço incluído neste registro",
+      "noServicesListed": "Nenhum serviço listado neste registro",
       "servicesNotRecorded": "Serviços não registrados"
     },
     "accessible": {
@@ -18,14 +18,14 @@
       "currentStation": "Estação atual"
     },
     "title": {
-      "journalObservation": "Observação do Jornal: {{value}} {{value2}}",
-      "stationObservation": "Observação da Estação: {{value}}"
+      "journalObservation": "Observação do diário: {{value}}{{value2}}",
+      "stationObservation": "Observação da estação: {{value}}"
     },
     "heading": {
       "services": "Serviços"
     },
     "label": {
-      "faction": "Facção dominante",
+      "faction": "Facção controladora",
       "government": "Governo",
       "economy": "Economia",
       "population": "População",
@@ -33,54 +33,58 @@
     },
     "message": {
       "lsArrivalStar": "{{value}} Ls da estrela de chegada",
-      "factionInfluence": "Influência da Facção ( {{length}} )"
+      "factionInfluence": "Influência das facções ({{length}})"
     }
   },
   "commandTraders": {
     "title": {
-      "retrieved": "{{value}} · Retrieved {{value2}} . {{value3}}",
+      "retrieved": "{{value}} · Obtido em {{value2}}. {{value3}}",
       "stationUpdated": "{{name}} · {{system_name}} · Estação atualizada {{value}}"
     },
     "accessible": {
-      "traderCategory": "Categoria Trader"
+      "traderCategory": "Categoria de comerciante"
     },
     "text": {
-      "nearestLocations": "Localizações mais próximas",
+      "nearestLocations": "Locais mais próximos",
       "locationUnknown": "Localização desconhecida",
       "ly": " · 100 LY",
-      "noMatchingCommunity": "Nenhum relatório comunitário correspondente dentro de 100 LY .",
-      "communitySearchesDisabled": "As pesquisas comunitárias são desativadas na reprodução.",
-      "enableSpanshSearches": "Faça Spansh pesquisas para encontrar comerciantes próximos.",
-      "searchReportedTraders": "Busque os comerciantes em particular perto da sua posição de jornal."
+      "noMatchingCommunity": "Nenhum relatório da comunidade correspondente em até 100 LY.",
+      "communitySearchesDisabled": "As buscas na comunidade ficam desativadas na reprodução.",
+      "enableSpanshSearches": "Ative as buscas no Spansh para encontrar comerciantes próximos.",
+      "searchReportedTraders": "Busque comerciantes relatados perto da sua posição no diário.",
+      "communityNote": "Os relatórios da comunidade podem estar incompletos. As datas de observação pertencem aos registros de origem; a obtenção não confirma a disponibilidade atual."
     },
     "action": {
       "searching": "Buscando…",
-      "findNearest": "Encontre o mais próximo",
-      "viewAllTraders": "Veja todos os traders "
+      "findNearest": "Encontrar o mais próximo",
+      "viewAllTraders": "Ver todos os comerciantes "
     }
   },
   "consoleArtworkStatus": {
     "title": {
-      "thematicIllustrationNot": "Ilustração temática, não uma descrição exata desta localização.A arte permanece estável até que a localização mude."
+      "thematicIllustrationNot": "Ilustração temática, não uma representação exata deste local. A arte permanece a mesma até o local mudar."
     },
     "text": {
-      "oneAiGenerated": "Uma das 10 obras de arte geradas pela IA {{kind}} {{value}}"
+      "systemArtwork": "Uma de 10 ilustrações de sistema geradas por IA (muda ao chegar a um sistema)",
+      "stationArtwork": "Uma de 10 ilustrações de estação geradas por IA (em rodízio)",
+      "refreshUnavailable": "Atualização do instantâneo indisponível"
     },
     "accessible": {
-      "refreshJournalSnapshot": "Revisão {{kind}} jornal snapshot"
+      "refreshSystemSnapshot": "Atualizar o instantâneo do sistema a partir do diário",
+      "refreshStationSnapshot": "Atualizar o instantâneo da estação a partir do diário"
     }
   },
   "consoleSystemCounts": {
     "title": {
-      "totalBodiesJournal": "Os corpos e estações redundantes contam observações registradas, não uma censura completa do sistema."
+      "totalBodiesJournal": "Total de corpos de um escaneamento de descoberta do diário. Corpos com anéis e estações contam observações registradas, não um censo completo do sistema."
     },
     "text": {
-      "bodiesObserved": "{{bodies}} CORPOS CELESTES",
-      "bodiesUnknown": "CORPOS CELESTES DESCONHECIDOS",
-      "ringedObserved": "{{ringed}} RINGED OBSERVADO",
-      "ringedUnknown": "Desconhecidos",
-      "stationsObserved": "{{stations}} Estações observadas",
-      "stationsUnknown": "Estações desconhecidas"
+      "bodiesObserved": "{{bodies}} CORPOS",
+      "bodiesUnknown": "CORPOS DESCONHECIDOS",
+      "ringedObserved": "{{ringed}} COM ANÉIS OBSERVADOS",
+      "ringedUnknown": "COM ANÉIS DESCONHECIDOS",
+      "stationsObserved": "{{stations}} ESTAÇÕES OBSERVADAS",
+      "stationsUnknown": "ESTAÇÕES DESCONHECIDAS"
     }
   },
   "consoleSystem": {
@@ -89,59 +93,67 @@
       "recordedGalacticCoordinates": "Coordenadas galácticas registradas"
     },
     "accessible": {
-      "decorativeSystemSchematic": "Sistema decorativo esquemático",
+      "decorativeSystemSchematic": "Esquema decorativo do sistema",
       "systemDetails": "Detalhes do sistema",
-      "openLiveGalaxy": "Galáxias ao vivo",
+      "openLiveGalaxy": "Abrir Galáxia ao vivo",
       "starSystem": "Adicionar o sistema {{name}} aos favoritos",
       "unstarSystem": "Remover o sistema {{name}} dos favoritos"
     },
     "text": {
-      "systemUnknown": "Sistema desconhecido",
-      "schematic": "Esquemática",
-      "simulatedJournal": "Diário Simulado",
-      "journal": "Jornal"
+      "systemUnknown": "SISTEMA DESCONHECIDO",
+      "schematic": "Esquema",
+      "simulatedJournal": "Diário simulado",
+      "journal": "Diário"
     },
     "heading": {
-      "awaitingSystemTelemetry": "Telemetria do sistema de espera"
+      "awaitingSystemTelemetry": "Aguardando telemetria do sistema"
     },
     "action": {
-      "viewSystemDetails": "Ver Detalhes do Sistema "
+      "viewSystemDetails": "Ver detalhes do sistema "
+    },
+    "label": {
+      "allegiance": "Lealdade",
+      "government": "Governo",
+      "security": "Segurança",
+      "economy": "Economia",
+      "population": "População",
+      "controllingFaction": "Facção controladora"
     }
   },
   "dashboard": {
     "text": {
       "dashboard": "PAINEL",
-      "shipInformationConsole": "Console de Informação Naval",
-      "spacing": "Espaço",
+      "shipInformationConsole": "Console de informações da nave",
+      "spacing": "Espaçamento",
       "showUnlistedStation": "Mostrar serviços de estação não listados",
-      "availableDemand": "Disponível em demanda",
-      "optionalConfigureSettings": "Opcional · Configuração em Settings"
+      "availableDemand": "Disponível sob demanda",
+      "optionalConfigureSettings": "Opcional · configure em Configurações"
     },
     "action": {
-      "explorerRoute": "Rota de Explorador ",
-      "waypoints": " Ponto do waypoint",
-      "done": "Dona",
+      "explorerRoute": "Rota de explorador · ",
+      "waypoints": " pontos de passagem",
+      "done": "Concluir",
       "customize": "Personalizar",
-      "saveLayout": "Salva o layout",
-      "loadSaved": "Carga Salvação",
-      "resetDefault": "Recuperação de default",
-      "exportPreviousLayout": "Exportação de layout anterior"
+      "saveLayout": "Salvar layout",
+      "loadSaved": "Carregar salvo",
+      "resetDefault": "Restaurar padrão",
+      "exportPreviousLayout": "Exportar layout anterior"
     },
     "accessible": {
-      "dashboardPreferences": "Preferências do Dashboard",
-      "dashboardSpacing": "Espaço Dashboard",
-      "aiQuickSearch": "Pesquisa rápida",
-      "openAiSearch": "Abre a busca",
-      "assistantSuggestions": "Auxiliar sugestões"
+      "dashboardPreferences": "Preferências do painel",
+      "dashboardSpacing": "Espaçamento do painel",
+      "aiQuickSearch": "Busca rápida com IA",
+      "openAiSearch": "Abrir busca com IA",
+      "assistantSuggestions": "Sugestões do assistente"
     },
     "option": {
       "compact": "Compacto",
       "comfortable": "Confortável"
     },
     "title": {
-      "commanderShip": "Comandante / Navio",
-      "currentSystem": "Sistema de corrente",
-      "aiSearchAssistant": "Procurando / Assistente"
+      "commanderShip": "COMANDANTE / NAVE",
+      "currentSystem": "SISTEMA ATUAL",
+      "aiSearchAssistant": "BUSCA COM IA / ASSISTENTE"
     },
     "placeholder": {
       "askAboutSystems": "Pergunte sobre sistemas, serviços, engenharia…"
@@ -155,16 +167,16 @@
       "mission": "Missão",
       "destinationUnknown": "Destino desconhecido",
       "cr": "{{value}} Cr",
-      "rewardUnknown": "A recompensa desconhecida"
+      "rewardUnknown": "Recompensa desconhecida"
     },
     "action": {
-      "openMissions": "Missões abertas "
+      "openMissions": "Abrir Missões "
     }
   },
   "stationServiceTile": {
     "title": {
-      "open": "Abertura {{page}}",
-      "notListedAvailable": "Não listado na observação disponível; disponibilidade é desconhecida"
+      "open": "Abrir {{page}}",
+      "notListedAvailable": "Não listado na observação disponível; a disponibilidade é desconhecida"
     },
     "text": {
       "notListed": "Não listado"
@@ -172,51 +184,91 @@
   },
   "dockedLocation": {
     "title": {
-      "currentLocationNot": "Localização - Não comprovada",
-      "currentLocationFoot": "Localização - em pé",
-      "stationDockedAt": "Estação aprovada em",
-      "stationTypeEdsm": "Tipo de estação do relatório da comunidade EDSM",
-      "stationTypeJournal": "Tipo de estação do jornal"
+      "currentLocationNot": "LOCAL ATUAL — NÃO ATRACADO",
+      "currentLocationFoot": "LOCAL ATUAL — A PÉ",
+      "stationDockedAt": "ESTAÇÃO ONDE ESTÁ ATRACADO",
+      "stationTypeEdsm": "Tipo de estação pelo relatório da comunidade EDSM",
+      "stationTypeJournal": "Tipo de estação pelo diário"
     },
     "text": {
-      "noCurrentDocked": "{{StarSystem}} · Não existem observações atuais de estação dotada",
-      "awaitingLocationTelemetry": "Telemetria de localização",
-      "starport": "Porto espacial {{value}}",
-      "arrivalStar": "A Estrela da chegada",
+      "noCurrentDocked": "{{StarSystem}} · Nenhuma observação atual de estação atracada",
+      "awaitingLocationTelemetry": "Aguardando telemetria de localização",
+      "arrivalStar": "Da estrela de chegada",
       "ls": "{{arrivalDistance}} Ls",
-      "stationState": "Estação Estado",
-      "landingPads": "Padrões de Landing",
+      "stationState": "Estado da estação",
+      "landingPads": "Plataformas de pouso",
       "transport": "Transporte",
-      "taxiArrival": "Taxi chegando",
-      "simulatedRecord": "Recorde simulado",
-      "journalConfirmed": "Jornal confirmado",
-      "communityReported": "Comunidade reportada",
+      "taxiArrival": "Chegada de táxi",
+      "simulatedRecord": "Registro simulado",
+      "journalConfirmed": "Confirmado pelo diário",
+      "communityReported": "Relatado pela comunidade",
       "servicesUnknown": "Serviços desconhecidos",
-      "noTraderService": "Nenhuma transação registrada",
-      "noVerifiedService": "Não há lista de serviços verificados disponíveis.As instalações não são derivadas do tipo da estação.",
-      "noServicesListed": "Nenhum serviço incluído nesta observação.",
-      "checkingOptedStation": "Verificação de relatórios opted-in…",
-      "communityDataUnavailable": "Dados comunitários não disponíveis · Diário retido",
+      "noTraderService": "Nenhum serviço de comerciante registrado",
+      "noVerifiedService": "Nenhuma lista de serviços verificada disponível. As instalações não são deduzidas do tipo de estação.",
+      "noServicesListed": "Nenhum serviço listado nesta observação.",
+      "checkingOptedStation": "Verificando relatórios de estação autorizados…",
+      "communityDataUnavailable": "Dados da comunidade indisponíveis · diário mantido",
       "thematic": "Temática",
       "surface": "superfície",
-      "orbital": "órbita",
-      "location": "Localização",
-      "illustration": "Ilustração"
+      "orbital": "orbital",
+      "location": "local",
+      "illustration": "ilustração",
+      "faction": "Facção",
+      "allegiance": "Afiliação",
+      "government": "Governo",
+      "economy": "Economia",
+      "onBody": "Em {{body}}",
+      "orbitingBody": "Em órbita de {{body}}"
     },
     "accessible": {
-      "stationServices": "Serviços de Estação",
-      "availableTradersServices": "Os comerciantes e serviços disponíveis",
+      "stationServices": "Serviços da estação",
+      "availableTradersServices": "Comerciantes e serviços disponíveis",
       "starStation": "Adicionar a estação {{StationName}} aos favoritos",
       "unstarStation": "Remover a estação {{StationName}} dos favoritos"
     },
     "heading": {
-      "stationServices": "Serviços de Estação",
-      "availableTradersServices": "Comércio e Serviços Disponíveis"
+      "stationServices": "Serviços da estação",
+      "availableTradersServices": "Comerciantes e serviços disponíveis"
     },
     "message": {
-      "journal": "Jornal · {{value}}",
-      "servicesRecorded": "Serviços registados {{value}}",
-      "edsmCommunityReported": "EDSM Comunidade Relatada · {{value}} {{value2}}"
+      "journal": "Diário · {{value}}",
+      "servicesRecorded": "Serviços registrados {{value}}",
+      "edsmCommunityReported": "Relatado pela comunidade EDSM ·{{value}}{{value2}}"
     }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Mostrar equipamento",
+      "activity": "Mostrar atividade",
+      "cargo": "Mostrar carga",
+      "history": "Mostrar histórico"
+    },
+    "missionType": {
+      "massacre": "Missão de massacre",
+      "assassination": "Missão de assassinato",
+      "courier": "Missão de entrega de mensagens",
+      "delivery": "Missão de entrega",
+      "collect": "Missão de obtenção",
+      "mining": "Missão de mineração",
+      "salvage": "Missão de recuperação",
+      "passenger": "Missão de passageiros",
+      "donation": "Missão de doação",
+      "rescue": "Missão de resgate",
+      "scan": "Missão de varredura",
+      "onFoot": "Missão a pé"
+    },
+    "mission": {
+      "deadlineUnknown": "Prazo desconhecido",
+      "deadlineElapsed": "Prazo informado expirado",
+      "remaining": "Restam {{time}}",
+      "noMissions": "Nenhuma missão ativa registrada",
+      "noMissionsDetail": "As missões aceitas aparecem a partir dos eventos do diário."
+    },
+    "report": {
+      "staleCache": "Cache desatualizado",
+      "cachedReport": "Relatório em cache",
+      "communityReport": "Relatório da comunidade"
+    },
+    "shipUnavailable": "Nave indisponível"
   }
 }

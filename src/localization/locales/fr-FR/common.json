@@ -5,252 +5,259 @@
     "apply": "Appliquer",
     "close": "Fermer",
     "remove": "Supprimer",
-    "refresh": "Réfrigérer",
-    "copy": "Copie",
-    "search": "Recherche",
+    "refresh": "Actualiser",
+    "copy": "Copier",
+    "search": "Rechercher",
     "next": "Suivant",
-    "export": "Exportation",
+    "export": "Exporter",
     "delete": "Supprimer",
     "confirm": "Confirmer",
-    "import": "Importation",
-    "reset": "Rétablir"
+    "import": "Importer",
+    "reset": "Réinitialiser"
   },
   "status": {
     "loading": "Chargement…",
     "enabled": "Activé",
     "disabled": "Désactivé",
     "unknown": "Inconnu",
-    "unavailable": "Inaccessible"
+    "unavailable": "Indisponible"
   },
   "assistant": {
     "title": {
-      "aiSearch": "Qui cherche",
+      "aiSearch": "Recherche IA",
       "commandAssistant": "Assistant de commande"
     },
     "text": {
       "aiRequestsRequire": "Les demandes d'IA nécessitent l'application de bureau Windows.",
-      "importCommanderBefore": "Importer un commandant avant de demander des enregistrements locaux.",
-      "enableDemandCommander": "Permettre le partage de données sur demande dans les paramètres.",
-      "storeOpenaiApi": "Gardez une clé API OpenAI dans les paramètres pour activer l'assistant.",
-      "commanderContextSimulated": "Le contexte du commandant est simulé.Toute réponse concerne les enregistrements simulés.",
-      "askAboutRecorded": "Demandez votre flotte enregistrée, accès à l'ingénierie, matériaux, missions acceptées ou points chauds observés.",
-      "frameshiftCommand": "Commande de Framech",
-      "powerDemandExceeds": "La demande d’énergie dépasse la production de l’usine.",
-      "reviewEquipmentEngineer": "Examiner l'équipement, l'accès de l'ingénieur et les stocks avant l'achat. L'application ouvre un projet édifiable; l'inventaire et les stocks sauvés ne changent que par leurs propres actions explicites.",
-      "consultingRecordedEvidence": "Consulter les preuves enregistrées…"
+      "importCommanderBefore": "Importez un commandant avant de poser des questions sur les données locales.",
+      "enableDemandCommander": "Activez le partage à la demande des données du commandant dans les Paramètres.",
+      "storeOpenaiApi": "Enregistrez une clé API OpenAI dans les Paramètres pour activer l'assistant.",
+      "commanderContextSimulated": "Le contexte du commandant est simulé. Toute réponse porte sur des données simulées.",
+      "askAboutRecorded": "Posez vos questions sur votre flotte enregistrée, vos accès aux ingénieurs, vos matériaux, vos missions acceptées ou les points chauds observés.",
+      "frameshiftCommand": "FRAMESHIFT COMMAND",
+      "powerDemandExceeds": "La consommation d'énergie dépasse la production du générateur installé.",
+      "reviewEquipmentEngineer": "Vérifiez l'équipement, l'accès aux ingénieurs et les stocks avant l'achat. Appliquer ouvre un brouillon modifiable ; l'inventaire et les configurations enregistrées ne changent que par leurs propres actions explicites.",
+      "consultingRecordedEvidence": "Consultation des données enregistrées…"
     },
     "heading": {
-      "nextMoveInformed": "Votre prochaine étape, informée."
+      "nextMoveInformed": "Votre prochain coup, en connaissance de cause."
     },
     "action": {
-      "applyDraftPlanner": "Appliquer un projet à Planner"
+      "applyDraftPlanner": "Appliquer le brouillon au planificateur"
     },
     "placeholder": {
-      "askQuestionAbout": "Demandez une question à propos de votre commandant…"
+      "askQuestionAbout": "Posez une question sur votre commandant…"
     },
     "accessible": {
-      "aiQuestion": "Question à",
-      "sendAiQuestion": "Envoyer la question"
+      "aiQuestion": "Question à l'IA",
+      "sendAiQuestion": "Envoyer la question à l'IA"
     },
     "message": {
-      "starterDraft": "Projet de démarrage · {{ship}} · {{value2}} Cr coût du catalogue · {{value3}} {{value4}} LY saut modélisé · {{value5}} {{value6}} t charge",
+      "starterDraft": "Brouillon de départ · {{ship}} · coût catalogue {{value2}} Cr ·{{value3}}{{value4}} LY de saut modélisé ·{{value5}}{{value6}} t de cargaison",
       "mwPower": "{{value}} / {{value2}} MW de puissance",
-      "sentOnlySubmit": "Envoyé uniquement lorsque vous soumettez. {{model}} · OpenAI Réponses API · L'utilisation de l'API peut entraîner des frais. Les clés restent dans votre magasin d'accréditation du système."
+      "sentOnlySubmit": "Envoyé uniquement lorsque vous validez. {{model}} · API OpenAI Responses · L'utilisation de l'API peut être facturée. Les clés restent dans le gestionnaire d'identifiants de votre système. Toute modification de configuration nécessite votre vérification manuelle."
     }
   },
   "components": {
     "accessible": {
-      "outfittingCatalogue": "Catégorie d’excellence",
-      "componentCategory": "Catégorie composante",
-      "componentModuleSize": "La taille du module",
-      "componentRating": "Les composants de la notation"
+      "outfittingCatalogue": "Catalogue d'équipement",
+      "componentCategory": "Catégorie de composant",
+      "componentModuleSize": "Taille du module de composant",
+      "componentRating": "Classe de composant"
     },
     "title": {
-      "components": "Les composants",
-      "outfittingCatalogue": "Catégorie d’exécution",
-      "componentDatabase": "Base de données composante"
+      "components": "Composants",
+      "outfittingCatalogue": "Catalogue d'équipement",
+      "componentDatabase": "Base de données des composants"
     },
     "placeholder": {
-      "searchModules": "Les modules de recherche…",
-      "searchComponentsSymbols": "Composants de recherche ou symboles…"
+      "searchModules": "Rechercher des modules…",
+      "searchComponentsSymbols": "Rechercher des composants ou symboles…"
     },
     "text": {
       "category": "Catégorie",
       "size": "Taille",
-      "rating": "Référence",
-      "simulatedReference": "Les références simulaires",
+      "rating": "Classe",
+      "simulatedReference": "Référence simulée",
       "reference": "Référence",
       "unknownPosition": "Position inconnue",
-      "within": "À l'intérieur ",
+      "within": "Dans un rayon de ",
       "ly": " LY ·",
       "selectedSearchReference": "Référence de recherche sélectionnée",
-      "currentJournalLocation": "Lieu du journal actuel",
-      "largeLandingPad": "Un grand atterrissage seulement",
-      "sellerSearchesDisabled": "Les recherches des vendeurs sont désactivées pendant la reproduction simulée.",
-      "enableAllowSpansh": "Activer « Permettre Spansh recherches à proximité » dans les paramètres pour trouver des vendeurs.",
-      "recordJournalLocation": "Enregistrez une localisation du journal avant de rechercher des vendeurs proches.",
+      "currentJournalLocation": "Position actuelle du journal",
+      "largeLandingPad": "Grande plateforme d'atterrissage uniquement",
+      "sellerSearchesDisabled": "Les recherches de vendeurs sont désactivées pendant le rejeu simulé.",
+      "enableAllowSpansh": "Activez « Autoriser les recherches de proximité Spansh » dans les Paramètres pour trouver des vendeurs.",
+      "recordJournalLocation": "Enregistrez une position dans le journal avant de rechercher des vendeurs à proximité.",
       "catalogueReportDetails": "Catalogue et détails du rapport",
-      "baseCataloguePrices": "Prix du catalogue de base · Spansh rapports peuvent changer; vérifier les stocks et l'accès dans le jeu."
+      "baseCataloguePrices": "Prix catalogue de base · les rapports Spansh peuvent évoluer ; vérifiez le stock et l'accès en jeu."
     },
     "option": {
       "allCategories": "Toutes les catégories",
       "allSizes": "Toutes les tailles",
-      "allRatings": "Toutes les notations"
+      "allRatings": "Toutes les classes"
     },
     "action": {
-      "clearFilters": "Filtres clairs",
-      "previousModules": "Les modules précédents",
-      "nextModules": "Les modules suivants",
-      "sellerReportPage": "Recherche Suivant {{pageSize}} Reports"
+      "clearFilters": "Effacer les filtres",
+      "previousModules": "Modules précédents",
+      "nextModules": "Modules suivants",
+      "sellerReportPage": "Rechercher les {{pageSize}} rapports suivants"
     },
     "message": {
-      "matches": "{{length}} matchs",
-      "showing": "Afficher {{value}} – {{value2}} sur {{length}}",
-      "revision": "{{source}} · Révision {{value2}} · Retrieved {{value3}} {{retrieved}} ."
+      "matches": "{{length}} résultats",
+      "showing": "Affichage de {{value}}–{{value2}} sur {{length}}",
+      "catalogueSource": "Données des vaisseaux et modules de Coriolis (EDCD), récupérées le {{retrieved}}."
     }
   },
   "componentTable": {
     "text": {
       "module": "Module",
-      "classRating": "Classement / Rating",
-      "mass": "La masse",
-      "powerDraw": "Le Power Draw",
+      "classRating": "Taille / classe",
+      "mass": "Masse",
+      "powerDraw": "Consommation d'énergie",
       "baseCost": "Coût de base",
-      "nearestReportedSeller": "Le vendeur le plus proche",
+      "nearestReportedSeller": "Vendeur signalé le plus proche",
       "crBase": " Cr base",
-      "preEngineeredReward": "Récompenses pré-ingéniées",
-      "rewardAvailabilityNot": "La disponibilité de récompenses n’est pas un stock",
-      "noVerifiedOutfitting": "Aucune identité non confirmée",
-      "pad": "Le pad",
+      "preEngineeredReward": "Récompense pré-modifiée",
+      "rewardAvailabilityNot": "La disponibilité en récompense ne reflète pas le stock des stations",
+      "noVerifiedOutfitting": "Aucune identité d'équipement vérifiée",
+      "pad": "Plateforme",
       "ls": " Ls ·",
       "station": "Station",
-      "noExactVariant": "Aucune variante précise dans les premiers rapports de station {{value}}.",
-      "searchLimitReached": "La limite de recherche a été atteinte; aucune variante exacte dans 1000 rapports.",
-      "noExactStock": "Aucun rapport de stock précis n'a été trouvé dans {{radius}} LY .",
-      "staleReport": "Le rapport de Stale",
-      "cachedReport": "Rapport caché",
+      "noExactVariant": "Aucune variante exacte dans les {{value}} premiers rapports de station.",
+      "searchLimitReached": "Limite de recherche atteinte ; aucune variante exacte dans 1 000 rapports.",
+      "noExactStock": "Aucun rapport de stock exact trouvé dans un rayon de {{radius}} LY.",
+      "staleReport": "Rapport obsolète",
+      "cachedReport": "Rapport en cache",
       "communityReport": "Rapport communautaire",
-      "sourceDetails": "• Détails de source",
+      "sourceDetails": "· détails de la source",
       "spansh": "Spansh ·",
-      "staleCache": "Le cache",
-      "retrieved": "· Retrait ",
-      "availabilityStationAccess": "La disponibilité et l'accès aux stations nécessitent un contrôle dans le jeu.",
+      "staleCache": "Cache obsolète",
+      "retrieved": "· Récupéré ",
+      "availabilityStationAccess": "La disponibilité et l'accès à la station doivent être vérifiés en jeu.",
       "systemCopied": "Système copié"
     },
     "action": {
-      "searching": "Rechercher…",
-      "searchNextReports": "Retrouvez les 50 prochains rapports",
-      "refreshNearest": "Réfrigérer le plus proche",
-      "findNearest": "Trouvez le plus proche",
-      "copied": "Copier",
-      "stationDetails": "Détails de station",
+      "searching": "Recherche…",
+      "searchNextReports": "Rechercher les 50 rapports suivants",
+      "refreshNearest": "Actualiser le plus proche",
+      "findNearest": "Trouver le plus proche",
+      "copied": "Copié",
+      "stationDetails": "Détails de la station",
       "viewSellerReports": "Voir les rapports des vendeurs",
-      "copySystem": "Système de copie"
+      "copySystem": "Copier le système"
     },
     "accessible": {
-      "copySystemFor": "Système de copie pour {{module}}"
+      "copySystemFor": "Copier le système pour {{module}}"
     },
     "title": {
-      "outfittingSellerReports": "Les rapports des vendeurs"
+      "outfittingSellerReports": "Rapports des vendeurs d'équipement"
     },
     "message": {
-      "stockReported": "Stock rapporte {{value}}",
-      "reportedExactVariant": "Variante précise rapportée · Réservation {{origin}} · Dans {{radius}} LY . Disponibilité n'est pas garantie.",
-      "ly": "{{system_name}} · {{value2}} LY · {{value3}} {{value4}} S",
-      "observation": "Observation {{value}} · {{provider}} {{value3}} retrievu {{value4}}"
+      "stockReported": "Stock signalé {{value}}",
+      "reportedExactVariant": "Variante exacte signalée · Référence {{origin}} · Dans un rayon de {{radius}} LY. Disponibilité non garantie.",
+      "ly": "{{system_name}} · {{value2}} LY ·{{value3}}{{value4}} Ls",
+      "observation": "Observation {{value}} · {{provider}}{{value3}}récupéré {{value4}}"
     }
   },
   "discoveryWindow": {
     "accessible": {
-      "currentSystemDiscoveries": "Découverte du système actuel",
-      "resizeCurrentSystem": "Récupérer les découvertes du système actuel",
-      "resetDiscoveriesHeight": "Récupérer la hauteur des découvertes"
+      "currentSystemDiscoveries": "Découvertes du système actuel",
+      "resizeCurrentSystem": "Redimensionner les découvertes du système actuel",
+      "resetDiscoveriesHeight": "Réinitialiser la hauteur des découvertes"
     },
     "title": {
-      "dragUpDown": "Téléchargez ou descendez.Téléchargez les clés de reprise; Le changement se déplace plus rapidement.Come/End sélectionnez minimum/maximum.",
-      "resetAutomaticHeight": "Retour à la hauteur automatique"
+      "dragUpDown": "Faites glisser vers le haut ou le bas. Les flèches redimensionnent ; Maj accélère. Début/Fin choisissent le minimum/maximum.",
+      "resetAutomaticHeight": "Rétablir la hauteur automatique"
     },
     "text": {
-      "dragResize": "Déplacer pour résister"
+      "dragResize": "Faire glisser pour redimensionner"
     }
   },
   "source": {
     "text": {
-      "cachedCommunityData": "Données communautaires cachées",
-      "communityReported": "Communautés entreprises"
+      "cachedCommunityData": "Données communautaires en cache",
+      "communityReported": "Signalé par la communauté"
     },
     "message": {
       "retrieved": "{{provider}} · Récupéré {{value2}}",
-      "cacheExpiry": "Cache expiration {{value}}"
+      "cacheExpiry": "Expiration du cache {{value}}"
     }
   },
   "empty": {
     "action": {
-      "open": "Ouvert "
+      "open": "Ouvrir "
     }
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}} Observé: {{value}} Réduit: {{value4}}",
+      "observedRetrieved": "{{provider}}\nObservé : {{value}}\nRécupéré : {{value4}}",
       "noObservationAvailable": "Aucune observation disponible"
+    },
+    "classification": {
+      "simulated": "Simulé",
+      "confirmed": "Confirmé au moment de l’événement",
+      "cached": "Journal en cache",
+      "community": "Signalé par la communauté",
+      "unknown": "Inconnu"
     }
   },
   "currentSystem": {
     "text": {
-      "currentStarSystem": "Système étoile actuel",
-      "lastKnownStation": "La dernière station connue",
+      "currentStarSystem": "SYSTÈME STELLAIRE ACTUEL",
+      "lastKnownStation": "DERNIÈRE STATION CONNUE",
       "flightUnknown": "En vol / inconnu",
-      "factionInfluenceSystem": "Influence de faction et détails du système",
-      "factionInfluence": "Influence de faction",
-      "noFactionSnapshot": "Aucun snapshot de faction n'a été enregistré.",
+      "factionInfluenceSystem": "Influence des factions et détails du système",
+      "factionInfluence": "INFLUENCE DES FACTIONS",
+      "noFactionSnapshot": "Aucun instantané des factions enregistré.",
       "economy": "Économie",
       "population": "Population",
       "coordinates": "Coordonnées",
-      "controllingFaction": "Contrôle de la faction"
+      "controllingFaction": "Faction dominante"
     }
   },
   "currentShip": {
     "text": {
-      "journalJumpRange": "Journal de Jump Range",
-      "shipId": "L’identité du navire",
+      "journalJumpRange": "Portée de saut (journal)",
+      "shipId": "ID du vaisseau",
       "recordedModules": "Modules enregistrés",
-      "loadoutNotRecorded": "Loadout n'est pas enregistré"
+      "loadoutNotRecorded": "Configuration non enregistrée"
     }
   },
   "materialsSummary": {
     "title": {
-      "replenishCapacityOnly": "Remplir à {{percent}} % de capacité. seuls les stocks enregistrés sont évalués; les quantités manquantes restent inconnues.",
+      "replenishCapacityOnly": "Réapprovisionner jusqu'à {{percent}} % de la capacité. Seuls les stocks enregistrés sont évalués ; les quantités manquantes restent inconnues.",
       "capacityTarget": "Capacité : {{value}} · Objectif : {{value2}}"
     },
     "accessible": {
-      "dashboardMaterialType": "Type de matériel Dashboard",
-      "replenishmentThresholdPercent": "Pourcentage de délai de remplissage",
+      "dashboardMaterialType": "Type de matériau du tableau de bord",
+      "replenishmentThresholdPercent": "Seuil de réapprovisionnement (%)",
       "grade": "Grade {{grade}}",
       "gradeUnknown": "Grade inconnu"
     },
     "text": {
-      "replenishBelow": "Répéter ci-dessous",
-      "capacity": "% Capacité",
-      "lowStockOnly": "Bas stock uniquement",
-      "material": "Matériel",
-      "owned": "Propriétaire",
-      "topUp": "Le Top Up",
+      "replenishBelow": "Réapprovisionner sous",
+      "capacity": "% de capacité",
+      "lowStockOnly": "Stock bas uniquement",
+      "material": "Matériau",
+      "owned": "Possédé",
+      "topUp": "Compléter",
       "targetUnknown": "Objectif inconnu",
       "target": "Objectif {{target}}",
-      "get": "Résultat : {{value}}",
+      "get": "Obtenir {{value}}",
       "stocked": "Stocké",
-      "recordHas": "Le record a",
-      "recordsHave": "Les records ont",
-      "unknownQuantitiesCapacities": " quantités ou capacités inconnues. désactivez les stocks bas uniquement pour les voir."
+      "recordHas": "enregistrement a",
+      "recordsHave": "enregistrements ont",
+      "unknownQuantitiesCapacities": " des quantités ou capacités inconnues. Désactivez « Stock bas uniquement » pour les voir."
     },
     "message": {
-      "materialsBelowTarget": "{{lowCount}} {{value2}} matériaux en dessous de l'objectif"
+      "materialsBelowTarget": "{{lowCount}} matériaux {{value2}} sous l'objectif"
     }
   },
   "signalRows": {
     "text": {
       "factionUnknown": "Faction inconnue",
-      "threat": " • La menace",
+      "threat": " · Menace",
       "unknown": "inconnu",
       "expiryUnknown": "Expiration inconnue",
       "expired": "Expiré"
@@ -258,7 +265,90 @@
   },
   "recordDisclosure": {
     "text": {
-      "noSnapshotRecorded": "Aucun snapshot n’a été enregistré."
+      "noSnapshotRecorded": "Aucun instantané enregistré."
     }
+  },
+  "stationServices": {
+    "label": {
+      "repair": "Réparation",
+      "refuel": "Ravitaillement",
+      "rearm": "Réarmement",
+      "outfitting": "Équipement",
+      "shipyard": "Chantier naval",
+      "commodities": "Marché des marchandises",
+      "missions": "Tableau des missions",
+      "contacts": "Contacts",
+      "exploration": "Universal Cartographics",
+      "genomics": "Vista Genomics",
+      "facilitator": "Interstellar Factors",
+      "blackMarket": "Marché noir",
+      "searchRescue": "Recherche et sauvetage",
+      "crewLounge": "Salon de l'équipage",
+      "materialTrader": "Négociant de matériaux",
+      "materialTraderUnknown": "Négociant de matériaux – type inconnu",
+      "rawTrader": "Négociant de matériaux bruts",
+      "manufacturedTrader": "Négociant de matériaux manufacturés",
+      "encodedTrader": "Négociant de données encodées",
+      "techBroker": "Courtier en technologie",
+      "techBrokerUnknown": "Courtier en technologie – type inconnu",
+      "humanBroker": "Courtier en technologie humaine",
+      "guardianBroker": "Courtier en technologie gardienne",
+      "traders": "Négociants",
+      "engineer": "Ingénieur",
+      "livery": "Livrées",
+      "shop": "Boutique",
+      "socialSpace": "Espace social",
+      "bartender": "Barman",
+      "powerplay": "Contact Powerplay",
+      "redemptionOffice": "Bureau de remboursement",
+      "carrierManagement": "Gestion du porte-vaisseaux",
+      "carrierFuel": "Dépôt de tritium",
+      "colonisation": "Colonisation de système",
+      "docking": "Amarrage",
+      "dockingComputer": "Ordinateur d'appontage",
+      "stationOperations": "Opérations de la station",
+      "flightControl": "Contrôle de vol",
+      "stationMenu": "Menu de la station",
+      "generatedMissions": "Missions générées",
+      "docksideMissions": "Missions à quai",
+      "tuning": "Réglages",
+      "workshop": "Atelier",
+      "carrierVendor": "Vendeur du porte-vaisseaux",
+      "colonisationContribution": "Contribution à la colonisation",
+      "squadronBank": "Banque d'escadron",
+      "refinery": "Raffinage",
+      "modulePacks": "Packs de modules",
+      "initiatives": "Initiatives locales"
+    }
+  },
+  "routeKnowledge": {
+    "label": {
+      "replay": "Relecture · aucune recherche",
+      "off": "EDSM désactivé",
+      "known": "Connu dans EDSM",
+      "unreported": "Aucune fiche EDSM",
+      "pending": "Vérification EDSM…",
+      "unavailable": "EDSM indisponible"
+    },
+    "description": {
+      "replay": "Les vérifications d'itinéraire externes sont désactivées pendant la relecture.",
+      "off": "Activez les recherches de systèmes EDSM dans les Paramètres pour vérifier les destinations tracées.",
+      "known": "Fiche communautaire du système trouvée. Cela ne prouve pas que chaque corps a été exploré. Vérifié le {{checked}}.",
+      "unreported": "Aucune fiche communautaire correspondante. Découverte possible ; les visites précédentes d'autres joueurs restent inconnues. Vérifié le {{checked}}.",
+      "pending": "Vérification des fiches communautaires en arrière-plan. Le statut de découverte est encore inconnu.",
+      "unavailable": "Aucun résultat EDSM récent et correspondant. Ce n'est pas la preuve d'un système non découvert."
+    }
+  },
+  "format": {
+    "notObserved": "Non observé",
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "days": "{{days}} j"
+  },
+  "units": {
+    "lightYears": "{{value}} LY",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} t",
+    "megabytes": "{{value}} Mo"
   }
 }

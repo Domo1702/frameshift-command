@@ -1,5 +1,5 @@
 import type { i18n } from 'i18next';
-import { formatters } from '../localization/formatters';
+import { displayFormat } from '../localization/formatters';
 import type { LocaleId } from '../localization/locale-registry';
 import copy from '../localization/locales/en-GB/notifications.json';
 import { record } from './source-row';
@@ -35,7 +35,7 @@ export function renderNotificationCopy(data: unknown, engine: i18n, locale: Loca
     for (const [, name] of source.matchAll(/{{([A-Za-z]\w*)}}/g)) {
       const item = input && Object.hasOwn(input, name) ? input[name] : undefined;
       if (typeof item === 'number' && Number.isFinite(item)) {
-        values[name] = formatters(locale).decimal(item);
+        values[name] = displayFormat(locale).decimal(item);
       } else if (typeof item === 'string' && item.length <= 800) {
         values[name] = item;
       } else {

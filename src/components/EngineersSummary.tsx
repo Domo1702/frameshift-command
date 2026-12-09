@@ -4,7 +4,8 @@ import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
-import { engineerSpecialties } from '../lib/engineers';
+import { engineerSpecialtyCodes } from '../lib/engineers';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { Empty } from './records';
 export function EngineersSummary({ c, compact = false }: { c?: Commander; compact?: boolean }) {
   const { t: l10n } = useTranslation('engineering');
@@ -26,7 +27,7 @@ export function EngineersSummary({ c, compact = false }: { c?: Commander; compac
               e={item}
               distance={distance}
               system={system}
-              band={group.label}
+              band={l10n(`engineerDistance.band.${group.band}`)}
             />
           )),
         )}
@@ -35,8 +36,12 @@ export function EngineersSummary({ c, compact = false }: { c?: Commander; compac
   return (
     <div className="engineer-summary">
       {groups.map((group) => (
-        <section className="engineer-distance-group" key={group.label} aria-label={group.label}>
-          <h3 className="engineer-group-heading">{group.label}</h3>
+        <section
+          className="engineer-distance-group"
+          key={group.label}
+          aria-label={l10n(`engineerDistance.band.${group.band}`)}
+        >
+          <h3 className="engineer-group-heading">{l10n(`engineerDistance.band.${group.band}`)}</h3>
           {group.rows.map(({ item, distance, system }) => (
             <EngineerSummaryEntry
               key={item.EngineerID ?? item.Engineer}
@@ -62,7 +67,9 @@ function EngineerSummaryEntry({
   system: string | undefined;
   band?: string;
 }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
+  const rank = e.Rank ?? l10n('common:status.unknown');
   return (
     <article
       className="engineer-summary-entry"
@@ -74,16 +81,15 @@ function EngineerSummaryEntry({
         <EngineerPortrait name={e.Engineer} />
         <div className="engineer-summary-name">
           <strong>{e.Engineer}</strong>
-          <small
-            title={l10n('engineerSummaryEntry.title.accessGrade', { value: e.Rank ?? 'unknown' })}
-          >
-            {engineerSpecialties(e.Engineer) ||
-              l10n('engineerSummaryEntry.text.accessGrade', { value: e.Rank ?? 'unknown' })}
+          <small title={l10n('engineerSummaryEntry.title.accessGrade', { value: rank })}>
+            {engineerSpecialtyCodes(e.Engineer)
+              .map((code) => l10n(`engineerReference.specialty.${code}`))
+              .join(', ') || l10n('engineerSummaryEntry.text.accessGrade', { value: rank })}
           </small>
           <EngineerDistance distance={distance} system={system} />
           {band && <small className="engineer-summary-band">{band}</small>}
           <span className={`evidence ${e.Progress === 'Unlocked' ? 'confirmed' : ''}`}>
-            {e.Progress}
+            {e.Progress && copy.progress(e.Progress)}
           </span>
         </div>
       </div>

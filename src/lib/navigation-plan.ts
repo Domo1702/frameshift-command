@@ -1,4 +1,6 @@
 import { record } from './source-row';
+import type { english } from '../localization/catalogues';
+import { LocalizedError } from './localized-text';
 import type { NavigationTelemetry } from './generated/NavigationTelemetry';
 import type { NavigationLogEntry } from './generated/NavigationLogEntry';
 import type { NavigationNotice } from './generated/NavigationNotice';
@@ -7,6 +9,14 @@ import type { Route } from './generated/Route';
 import type { RouteKind } from './generated/RouteKind';
 import type { Waypoint } from './generated/Waypoint';
 export type { Waypoint };
+type NavigationKey = import('i18next').ParseKeys<'navigation'>;
+/** A key in the navigation catalogue and the values its template names. */
+export type NavigationMessage = { key: NavigationKey; values?: Record<string, number | string> };
+/** A route or import the app refuses, for a reason in the navigation catalogue's `routePlan.error`. */
+const refuse = (
+  reason: keyof (typeof english)['navigation']['routePlan']['error'],
+  values?: Record<string, number | string>,
+) => new LocalizedError(`navigation:routePlan.error.${reason}`, values);
 /** The kinds of route a commander can plan; `unknown` only appears for a route saved by another version. */
 export type NavigationKind = Exclude<RouteKind, 'unknown'>;
 /** A saved route, as the backend stores and sends it (generated from Rust). */
@@ -71,7 +81,7 @@ const numeric = (v: unknown, max = 200000): v is number =>
 const label = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[\x00-\x1f\x7f]/.test(v);
 export function validatePlan(value: unknown): RoutePlan {
-  if (!value || typeof value !== 'object') throw Error('Expected a route object');
+  if (!value || typeof value !== 'object') throw refuse('objectExpected');
   // WHY: a route is read in its own shape and then checked field by field below, waypoints included.
   const r = value as RoutePlan;
   if (
@@ -80,36 +90,44 @@ export function validatePlan(value: unknown): RoutePlan {
     !['carrier', 'neutron', 'galaxy'].includes(r.kind) ||
     !['jumps', 'waypoints'].includes(r.granularity)
   )
-    throw Error('Invalid route name, source, type or detail level');
+    throw refuse('invalidHeader');
   if (!Array.isArray(r.waypoints) || r.waypoints.length < 2 || r.waypoints.length > 2000)
-    throw Error('Include 2–2,000 systems, starting with the origin');
-  if (r.kind === 'carrier' && r.granularity !== 'jumps')
-    throw Error('Carrier plans must list every planned jump');
+    throw refuse('systemCount', {
+      min: 2,
+      max: 2000,
+    });
+  if (r.kind === 'carrier' && r.granularity !== 'jumps') throw refuse('carrierJumps');
   if (r.range != null && (!numeric(r.range, r.kind === 'carrier' ? 500 : 10000) || r.range === 0))
-    throw Error('Invalid jump range');
+    throw refuse('jumpRange');
   const waypoints = r.waypoints.map((w, i) => {
     if (!w || !label(w.system, 200) || (w.address != null && !/^\d{1,20}$/.test(w.address)))
-      throw Error(`Invalid system at row ${i + 1}`);
+      throw refuse('invalidSystem', {
+        row: i + 1,
+      });
     if (
       w.coords != null &&
       (!Array.isArray(w.coords) ||
         w.coords.length !== 3 ||
         w.coords.some((x) => typeof x !== 'number' || !Number.isFinite(x) || Math.abs(x) > 200000))
     )
-      throw Error(`Invalid coordinates at row ${i + 1}`);
+      throw refuse('invalidCoordinates', {
+        row: i + 1,
+      });
     if (
       (w.distance != null && !numeric(w.distance)) ||
       (w.fuel != null && !numeric(w.fuel)) ||
       (w.jumps != null && (!Number.isInteger(w.jumps) || w.jumps < 1 || w.jumps > 100000))
     )
-      throw Error(`Invalid distance, fuel or jumps at row ${i + 1}`);
+      throw refuse('invalidLeg', {
+        row: i + 1,
+      });
     if (
       (w.neutron != null && typeof w.neutron !== 'boolean') ||
       (w.refuel != null && typeof w.refuel !== 'boolean') ||
       (w.icy_ring != null && typeof w.icy_ring !== 'boolean') ||
       (w.pristine != null && typeof w.pristine !== 'boolean')
     )
-      throw Error('Neutron, refuel, icy ring and pristine flags must be booleans');
+      throw refuse('invalidFlags');
     return {
       system: w.system.trim(),
       address: w.address,
@@ -127,7 +145,7 @@ export function validatePlan(value: unknown): RoutePlan {
     waypoints.some((w) => w.fuel != null) &&
     (!label(r.fuel_basis, 300) || !Number.isFinite(Date.parse(r.source_at)))
   )
-    throw Error('Fuel estimates require a dated source and calculation basis');
+    throw refuse('fuelBasis');
   return {
     id: crypto.randomUUID(),
     name: r.name.trim(),
@@ -150,16 +168,16 @@ export function exportPlan(r: RoutePlan) {
   return JSON.stringify({ format: 'frameshift-navigation', version: 1, route: r }, null, 2);
 }
 export function importPlan(text: string) {
-  if (text.length > 2_000_000) throw Error('Import exceeds 2 MB');
+  if (text.length > 2_000_000) throw refuse('tooLarge', { size: '2 MB' });
   let v: unknown;
   try {
     v = JSON.parse(text);
   } catch {
-    throw Error('Choose a FrameShift Navigation JSON file');
+    throw refuse('notFrameShift');
   }
   const data = record(v);
   if (data?.format !== 'frameshift-navigation' || data.version !== 1)
-    throw Error('Unsupported navigation format or version');
+    throw refuse('unsupportedVersion');
   return { ...validatePlan(data.route), reviewed: false };
 }
 export function distance(a: Waypoint, b: Waypoint): number | null {
@@ -208,7 +226,20 @@ export function tritiumBudget(
     transfer: required != null && tank != null ? Math.max(0, required + reserve - tank) : null,
   };
 }
-export function scheduleStatus(n: NavigationState, r: RoutePlan | undefined, now = Date.now()) {
+/**
+ * The tracked carrier route's departure. `label` is the English line kept for notification records; screens render
+ * `message`. `departure` carries the countdown and UTC time when the departure is still ahead.
+ */
+export function scheduleStatus(
+  n: NavigationState,
+  r: RoutePlan | undefined,
+  now = Date.now(),
+): {
+  label: string;
+  message: NavigationMessage;
+  seconds: number | null;
+  departure?: { countdown: string; time: string };
+} | null {
   const schedule = n.telemetry?.schedule;
   if (
     !r ||
@@ -219,14 +250,28 @@ export function scheduleStatus(n: NavigationState, r: RoutePlan | undefined, now
   )
     return null;
   const time = Date.parse(schedule.departure ?? '');
-  if (!Number.isFinite(time)) return { label: 'Scheduled · departure time unknown', seconds: null };
+  if (!Number.isFinite(time))
+    return {
+      label: 'Scheduled · departure time unknown',
+      message: { key: 'schedule.unknownDeparture' },
+      seconds: null,
+    };
   const seconds = Math.ceil((time - now) / 1000);
+  if (seconds <= 0)
+    return {
+      label: 'Pending verification · scheduled departure has passed',
+      message: { key: 'schedule.departurePassed' },
+      seconds: 0,
+    };
+  const departure = {
+    countdown: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+    time: new Date(time).toISOString().slice(11, 16),
+  };
   return {
-    label:
-      seconds > 0
-        ? `Departure in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} · UTC ${new Date(time).toISOString().slice(11, 16)}`
-        : 'Pending verification · scheduled departure has passed',
-    seconds: Math.max(0, seconds),
+    label: `Departure in ${departure.countdown} · UTC ${departure.time}`,
+    message: { key: 'schedule.departureIn', values: departure },
+    seconds,
+    departure,
   };
 }
 export function manualPlan(

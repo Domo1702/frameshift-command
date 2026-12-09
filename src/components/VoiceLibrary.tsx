@@ -1,15 +1,18 @@
 import { speechPreviewSample } from '../localization/catalogues';
+import { fromKeys, isOneOf, keysOf } from '../lib/closed-sets';
 import { useLocalization } from '../localization/session';
 import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { command } from '../lib/bridge';
 import type { CommandName } from '../lib/generated/commands';
+import type { TFunction } from 'i18next';
+import { localizedErrorText } from '../lib/localized-text';
 import {
   configureVoice,
   voiceCategories,
-  voiceCategoryLabels,
   type VoiceStatus,
   type VoiceCategory,
 } from '../lib/voice';
@@ -25,15 +28,53 @@ import {
  */
 export type VoiceSection = 'Setup' | 'General' | 'Voice Assignments' | 'Voice Library' | 'Advanced';
 /** The recommended (default) voice per category, by name: `HGE: Draven, rate +3 · Exobiology: Emma · ...`. */
-function recommendedSummary(status: VoiceStatus) {
+function recommendedSummary(status: VoiceStatus, l10n: TFunction<'settings'>) {
   return voiceCategories
     .map((c) => {
       const { voice, rate } = status.defaultProfiles[c];
-      const name = status.catalog.voices.find((v) => v.id === voice)?.name.split(' · ')[0] ?? voice;
-      return `${voiceCategoryLabels[c]}: ${name}${rate ? `, rate ${rate > 0 ? '+' : ''}${rate}` : ''}`;
+      const values = {
+        category: l10n(`settingsTerms.voiceCategory.${c}`),
+        voice:
+          status.catalog.voices.find((v) => v.id === voice)?.name.split(' · ')[0] ??
+          l10n('settingsTerms.voice.selectedVoice'),
+        rate: `${rate > 0 ? '+' : ''}${rate}`,
+      };
+      return rate
+        ? l10n('settingsTerms.voice.recommendedRate', values)
+        : l10n('settingsTerms.voice.recommended', values);
     })
     .join(' · ');
 }
+/** The voice catalogue's filter values (`Male`, `installed`), by their catalogue word. */
+const filterOptions = {
+  gender: [
+    ['Male', 'male'],
+    ['Female', 'female'],
+  ],
+  language: [
+    ['English', 'english'],
+    ['Multilingual', 'multilingual'],
+  ],
+  accent: [
+    ['American', 'american'],
+    ['British', 'british'],
+  ],
+  availability: [
+    ['installed', 'installed'],
+    ['download', null],
+  ],
+} as const;
+type OptionWord = Exclude<(typeof filterOptions)[keyof typeof filterOptions][number][1], null>;
+const optionWords: Readonly<Record<string, OptionWord>> = Object.fromEntries(
+  Object.values(filterOptions)
+    .flat()
+    .flatMap(([value, key]) => (key ? [[value, key]] : [])),
+);
+/** The backend's install phases, by their catalogue word; any other phase reads as work in progress. */
+const phaseKeys: Readonly<Record<string, 'downloading' | 'verifying'>> = {
+  Downloading: 'downloading',
+  'Verifying and extracting': 'verifying',
+};
 export function VoiceLibrary({
   library,
   status,
@@ -47,8 +88,9 @@ export function VoiceLibrary({
   refresh: () => Promise<void>;
   speechImplemented: boolean;
 }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const { speechLocale } = useLocalization();
+  const libraryError = readLocalizedMessage(library?.errorPresentation);
   const sampleDefault = isLocale(speechLocale) ? speechPreviewSample(speechLocale) : '';
   const speechAvailable =
     speechImplemented && !(library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB');
@@ -65,7 +107,7 @@ export function VoiceLibrary({
       await command(name, args);
       await refresh();
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setPending(false);
     }
@@ -128,7 +170,7 @@ export function VoiceLibrary({
                   await action('voice_library_install', {
                     archives: Array.isArray(files) ? files : [files],
                   });
-              })().catch((e) => setError(String(e)))
+              })().catch((e) => setError(localizedErrorText(i18n, e)))
             }
           >
             {l10n(
@@ -162,7 +204,9 @@ export function VoiceLibrary({
       </div>
       {library.progress && library.progress.phase !== 'Installed' && (
         <div role="status">
-          <span>{library.progress.phase}</span>
+          <span>
+            {l10n(`settingsTerms.voicePhase.${phaseKeys[library.progress.phase] ?? 'working'}`)}
+          </span>
           <progress
             aria-label={l10n('voiceLibrary.accessible.voicePackProgress')}
             value={library.progress.done}
@@ -170,7 +214,13 @@ export function VoiceLibrary({
           />
         </div>
       )}
-      {library.error && <p className="error-text">{library.error}</p>}
+      {library.error && (
+        <p className="error-text">
+          {libraryError && isLocale(i18n.language)
+            ? messageText(i18n, i18n.language, libraryError)
+            : library.error}
+        </p>
+      )}
       <details className="subtle">
         <summary>{l10n('voiceLibrary.text.importDetailsSources')}</summary>
         <p>
@@ -209,24 +259,16 @@ export function VoiceLibrary({
             ) && (
               <div className="voice-pack">
                 <h3>{l10n('voiceLibrary.heading.recommendedCategoryVoices')}</h3>
-                <p>{recommendedSummary(status)}.</p>
+                <p>{recommendedSummary(status, l10n)}.</p>
                 <button
                   onClick={() => {
                     const recommended = status.defaultProfiles;
                     configureVoice({
                       ...status.settings,
-                      profiles: Object.fromEntries(
-                        voiceCategories.map((c) => [
-                          c,
-                          {
-                            ...withVoiceAssignment(
-                              status.settings.profiles[c],
-                              recommended[c].voice,
-                            ),
-                            rate: recommended[c].rate,
-                          },
-                        ]),
-                      ) as VoiceStatus['settings']['profiles'],
+                      profiles: fromKeys(voiceCategories, (c) => ({
+                        ...withVoiceAssignment(status.settings.profiles[c], recommended[c].voice),
+                        rate: recommended[c].rate,
+                      })),
                     });
                     void action('voice_library_configure', {
                       settings: { ...library.settings, recommendationsDismissed: true },
@@ -264,23 +306,20 @@ export function VoiceLibrary({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            {Object.entries({
-              gender: ['Male', 'Female'],
-              language: ['English', 'Multilingual'],
-              accent: ['American', 'British'],
-              availability: ['installed', 'download'],
-            }).map(([key, options]) => (
+            {keysOf(filterOptions).map((key) => (
               <label key={key}>
-                {key}
+                {l10n(`settingsTerms.voiceFilter.${key}`)}
                 <select
-                  aria-label={l10n('voiceLibrary.accessible.voiceFilter', { key })}
+                  aria-label={l10n(`settingsTerms.voiceFilterAccessible.${key}`)}
                   value={filters[key] ?? ''}
                   onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                 >
                   <option value="">{l10n('voiceLibrary.option.all')}</option>
-                  {options.map((v) => (
-                    <option key={v} value={v}>
-                      {v === 'download' ? l10n('voiceLibrary.option.availableDownload') : v}
+                  {filterOptions[key].map(([value, word]) => (
+                    <option key={value} value={value}>
+                      {word
+                        ? l10n(`settingsTerms.voiceOption.${word}`)
+                        : l10n('voiceLibrary.option.availableDownload')}
                     </option>
                   ))}
                 </select>
@@ -291,11 +330,13 @@ export function VoiceLibrary({
               <select
                 aria-label={l10n('voiceLibrary.accessible.libraryAssignmentCategory')}
                 value={category}
-                onChange={(e) => setCategory(e.target.value as VoiceCategory)}
+                onChange={(e) => {
+                  if (isOneOf(voiceCategories, e.target.value)) setCategory(e.target.value);
+                }}
               >
                 {voiceCategories.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {l10n(`settingsTerms.voiceCategory.${c}`)}
                   </option>
                 ))}
               </select>
@@ -313,7 +354,14 @@ export function VoiceLibrary({
                 <div>
                   <strong>{v.name}</strong>
                   <p>
-                    {v.provider} · {v.language} · {v.accent} · {v.gender}
+                    {[v.provider, v.language, v.accent, v.gender]
+                      .filter(Boolean)
+                      .map((word) =>
+                        Object.hasOwn(optionWords, word)
+                          ? l10n(`settingsTerms.voiceOption.${optionWords[word]}`)
+                          : word,
+                      )
+                      .join(' · ')}
                   </p>
                   <small>
                     {v.installed
@@ -337,7 +385,9 @@ export function VoiceLibrary({
                     <span className="sr-only"> · {v.name}</span>
                   </button>
                   <button disabled={!v.installed} onClick={() => assign(v.id)}>
-                    {l10n('voiceLibrary.message.assign', { category })}
+                    {l10n('voiceLibrary.message.assign', {
+                      category: l10n(`settingsTerms.voiceCategory.${category}`),
+                    })}
                   </button>
                 </div>
               </article>
@@ -354,16 +404,9 @@ export function VoiceLibrary({
             <div className="voice-general">
               {(['threads', 'timeoutSeconds', 'cacheMb'] as const).map((key) => (
                 <label key={key}>
-                  {
-                    {
-                      threads: 'CPU threads',
-                      timeoutSeconds: 'Generation timeout (seconds)',
-                      cacheMb: 'Maximum audio cache (MiB)',
-                    }[key]
-                  }
+                  {l10n(`settingsTerms.voiceEngine.${key}`)}
                   <input
                     type="number"
-                    aria-label={key}
                     min={key === 'threads' ? 1 : key === 'timeoutSeconds' ? 3 : 0}
                     max={key === 'threads' ? 4 : key === 'timeoutSeconds' ? 15 : 512}
                     value={library.settings[key]}
@@ -400,7 +443,7 @@ export function VoiceLibrary({
                         folder,
                         settings: library.settings,
                       });
-                  })().catch((e) => setError(String(e)))
+                  })().catch((e) => setError(localizedErrorText(i18n, e)))
                 }
               >
                 {l10n('voiceLibrary.action.chooseModelStorage')}

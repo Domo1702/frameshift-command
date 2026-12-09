@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { command, desktop } from './bridge';
 import type { NavigationSettings, RoutePlan } from './navigation-plan';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export type HudSettings = {
   visible: boolean;
   locked: boolean;
@@ -57,16 +59,16 @@ export function useNavigationHud() {
     if (desktop) {
       void listen<HudView>('navigation-state', (e) => accept(e.payload))
         .then((off) => (disposed ? off() : stops.push(off)))
-        .catch((e) => setError(String(e)));
+        .catch((e) => setError(localizedErrorText(translator.engine, e)));
       void listen<string>('navigation-hotkey-error', (e) => {
         if (!disposed) setError(e.payload);
       })
         .then((off) => (disposed ? off() : stops.push(off)))
-        .catch((e) => setError(String(e)));
+        .catch((e) => setError(localizedErrorText(translator.engine, e)));
       void command<HudView>('get_navigation_overlay')
         .then(accept)
         .catch((e) => {
-          if (!disposed) setError(String(e));
+          if (!disposed) setError(localizedErrorText(translator.engine, e));
         });
     }
     return () => {
@@ -80,7 +82,7 @@ export function useNavigationHud() {
       setView(v);
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(translator.engine, e));
     }
   }
   async function action(action: string) {
@@ -88,7 +90,7 @@ export function useNavigationHud() {
       await command('navigation_overlay_action', { action });
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(translator.engine, e));
     }
   }
   return { view, error, configure, action };

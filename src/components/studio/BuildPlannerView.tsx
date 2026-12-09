@@ -14,8 +14,10 @@ import {
   Boxes,
   type LucideIcon,
 } from 'lucide-react';
-import { catalog, moduleById, engineeringName } from '../../lib/catalog';
+import { catalog, moduleById } from '../../lib/catalog';
 import { evaluate, optimizeJumpFit, slotsFor, preset, type Build } from '../../lib/builder';
+import { localizedErrorText } from '../../lib/localized-text';
+import { useStudioText } from '../../lib/use-studio-text';
 import { defense } from '../../lib/defense';
 import { formatNumber } from '../../lib/utils';
 import { useApp } from '../../lib/store';
@@ -24,6 +26,18 @@ import type { Commander } from '../../lib/types';
 import { ShipArtwork } from './ShipArtwork';
 import { MaterialRequirements } from './MaterialRequirements';
 import { Button } from '../ui/button';
+
+/** The starter fits, by the role `preset` takes (kept in English), with their names in the catalogue. */
+const presets = [
+  ['Combat', 'buildPlannerView.preset.combat'],
+  ['Exploration', 'buildPlannerView.preset.exploration'],
+  ['Trading', 'buildPlannerView.preset.trading'],
+  ['Laser mining', 'buildPlannerView.preset.laserMining'],
+  ['Core mining', 'buildPlannerView.preset.coreMining'],
+  ['Material farming', 'buildPlannerView.preset.materialFarming'],
+  ['AX combat', 'buildPlannerView.preset.axCombat'],
+  ['General-purpose', 'buildPlannerView.preset.generalPurpose'],
+] as const;
 
 export function BuildPlannerView({
   build,
@@ -54,7 +68,8 @@ export function BuildPlannerView({
   onError: (s: string) => void;
   selectedSlot?: string;
 }) {
-  const { t: l10n } = useTranslation(['commander', 'common']);
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
+  const studio = useStudioText();
   const stats = useMemo(() => evaluate(build), [build]),
     defenses = defense(build),
     slots = useMemo(() => slotsFor(build.ship), [build.ship]);
@@ -62,11 +77,19 @@ export function BuildPlannerView({
     [minimumCargo, setMinimumCargo] = useState(0),
     [proposal, setProposal] = useState<{ base: string; build: Build } | null>(null);
   const candidate = proposal?.base === JSON.stringify(build) ? proposal.build : undefined;
+  const slotName = (id: string) => {
+    const slot = slots.find((s) => s.id === id);
+    return slot ? studio.slot(slot) : undefined;
+  };
+  const moduleName = (id: string) => {
+    const module = moduleById.get(id);
+    return module ? studio.moduleName(module) : '';
+  };
   const groups = [
-    ['Core Internals', slots.filter((s) => s.category === 'standard')],
-    ['Optional Internals', slots.filter((s) => s.category === 'internal')],
-    ['Hardpoints', slots.filter((s) => s.category === 'hardpoints' && s.size > 0)],
-    ['Utility Mounts', slots.filter((s) => s.category === 'hardpoints' && s.size === 0)],
+    ['slotGroup.core', slots.filter((s) => s.category === 'standard')],
+    ['slotGroup.optional', slots.filter((s) => s.category === 'internal')],
+    ['slotGroup.hardpoints', slots.filter((s) => s.category === 'hardpoints' && s.size > 0)],
+    ['slotGroup.utility', slots.filter((s) => s.category === 'hardpoints' && s.size === 0)],
   ] as const;
   return (
     <>
@@ -97,7 +120,9 @@ export function BuildPlannerView({
                 importWarnings: [],
                 recordedSource: undefined,
                 id: crypto.randomUUID(),
-                name: `${catalog.ships[e.target.value].properties.name} draft`,
+                name: l10n('buildPlannerView.text.draftName', {
+                  name: catalog.ships[e.target.value].properties.name,
+                }),
               };
               replace(b);
             }}
@@ -135,17 +160,10 @@ export function BuildPlannerView({
             }}
           >
             <option value="">{l10n('buildPlannerView.option.custom')}</option>
-            {[
-              'Combat',
-              'Exploration',
-              'Trading',
-              'Laser mining',
-              'Core mining',
-              'Material farming',
-              'AX combat',
-              'General-purpose',
-            ].map((s) => (
-              <option key={s}>{s}</option>
+            {presets.map(([role, label]) => (
+              <option key={role} value={role}>
+                {l10n(label)}
+              </option>
             ))}
           </select>
         </label>
@@ -173,26 +191,32 @@ export function BuildPlannerView({
           [
             [
               Shield,
-              'Shield Estimate',
-              defenses.shield == null ? 'NOT MODELLED' : `${formatNumber(defenses.shield)} MJ`,
+              l10n('buildStats.shieldEstimate'),
+              defenses.shield == null
+                ? l10n('moduleConfiguration.text.notModelled')
+                : `${formatNumber(defenses.shield)} MJ`,
             ],
             [
               Shield,
-              'Hull Integrity Model',
-              defenses.hull == null ? 'NOT MODELLED' : formatNumber(defenses.hull),
+              l10n('buildStats.hullIntegrityModel'),
+              defenses.hull == null
+                ? l10n('moduleConfiguration.text.notModelled')
+                : formatNumber(defenses.hull),
             ],
-            [Weight, 'Dry Mass', `${formatNumber(stats.mass)} t`],
+            [Weight, l10n('buildStats.dryMass'), `${formatNumber(stats.mass)} t`],
             [
               Zap,
-              'Power Usage',
+              l10n('buildStats.powerUsage'),
               `${formatNumber(stats.power)} / ${formatNumber(stats.availablePower)} MW`,
             ],
             [
               Gauge,
-              'Single Jump Estimate',
-              stats.range == null ? 'Incomplete / unsupported' : `${formatNumber(stats.range)} LY`,
+              l10n('buildStats.singleJumpEstimate'),
+              stats.range == null
+                ? l10n('buildStats.incompleteUnsupported')
+                : `${formatNumber(stats.range)} LY`,
             ],
-            [Banknote, 'Base Purchase Cost', `${formatNumber(stats.cost)} Cr`],
+            [Banknote, l10n('buildStats.basePurchaseCost'), `${formatNumber(stats.cost)} Cr`],
           ] satisfies [LucideIcon, string, string][]
         ).map(([I, label, value]) => {
           return (
@@ -215,9 +239,9 @@ export function BuildPlannerView({
           {groups.map(([name, rows]) => (
             <details key={name} open>
               <summary>
-                {name} ({rows.filter((s) => build.modules[s.id]).length}/{rows.length})
+                {l10n(name)} ({rows.filter((s) => build.modules[s.id]).length}/{rows.length})
               </summary>
-              {name === 'Core Internals' && (
+              {name === 'slotGroup.core' && (
                 <label className="studio-bulkhead">
                   {l10n('buildPlannerView.text.bulkheads')}
                   <select
@@ -225,9 +249,9 @@ export function BuildPlannerView({
                     value={build.bulkhead ?? 0}
                     onChange={(e) => edit({ ...build, bulkhead: Number(e.target.value) })}
                   >
-                    {catalog.ships[build.ship].bulkheads.map((b, i) => (
+                    {catalog.ships[build.ship].bulkheads.map((_, i) => (
                       <option key={i} value={i}>
-                        {b.name}
+                        {studio.bulkhead(build.ship, i)}
                       </option>
                     ))}
                   </select>
@@ -240,22 +264,32 @@ export function BuildPlannerView({
                   <button
                     key={s.id}
                     className={`studio-slot-row ${selectedSlot === s.id ? 'selected' : ''}`}
-                    aria-label={l10n('buildPlannerView.accessible.configure', { name: s.name })}
+                    aria-label={l10n('buildPlannerView.accessible.configure', {
+                      name: studio.slot(s),
+                    })}
                     onClick={() => openSlot(s.id)}
                   >
                     <span className="studio-slot-class">
                       {m ? `${m.class}${m.rating}` : s.size || 'U'}
                     </span>
                     <span>
-                      <strong>{m?.name || l10n('buildPlannerView.text.emptySlot')}</strong>
+                      <strong>
+                        {(m && studio.moduleName(m)) || l10n('buildPlannerView.text.emptySlot')}
+                      </strong>
                       <small>
-                        {l10n('buildPlannerView.message.size', {
-                          name: s.name,
-                          size: s.size,
-                          value3: a
-                            ? ` · ${a.enabled ? 'Enabled' : 'Disabled'} · P${a.priority}`
-                            : '',
-                        })}
+                        {a
+                          ? l10n('buildPlannerView.message.sizeFitted', {
+                              name: studio.slot(s),
+                              size: s.size,
+                              state: a.enabled
+                                ? l10n('common:status.enabled')
+                                : l10n('common:status.disabled'),
+                              priority: a.priority,
+                            })
+                          : l10n('buildPlannerView.message.size', {
+                              name: studio.slot(s),
+                              size: s.size,
+                            })}
                       </small>
                     </span>
                     <span className={a?.blueprint ? 'orange' : 'cyan'}>
@@ -318,14 +352,15 @@ export function BuildPlannerView({
                   value4: formatNumber(stats.ladenMass),
                 })}
               </p>
-              {stats.errors.map((e) => (
-                <p className="error-line" key={e}>
-                  {e}
+              {/* Findings are derived on each render and never reordered; two can read alike, so their place keys them. */}
+              {stats.messages.errors.map((e, i) => (
+                <p className="error-line" key={i}>
+                  {studio.message(e)}
                 </p>
               ))}
-              {stats.warnings.map((w) => (
-                <p className="studio-caption" key={w}>
-                  {w}
+              {stats.messages.warnings.map((w, i) => (
+                <p className="studio-caption" key={i}>
+                  {studio.message(w)}
                 </p>
               ))}
               {stats.power > stats.availablePower && (
@@ -356,8 +391,7 @@ export function BuildPlannerView({
                   .filter(([, a]) => a.blueprint)
                   .map(([id, a]) => (
                     <p key={id}>
-                      {slots.find((s) => s.id === id)?.name} · {engineeringName(a.blueprint)} G
-                      {a.grade}
+                      {slotName(id)} · {studio.blueprint(a.blueprint)} G{a.grade}
                     </p>
                   ))}
               </details>
@@ -394,12 +428,9 @@ export function BuildPlannerView({
                   try {
                     const next = optimizeJumpFit(build, budget, minimumCargo);
                     setProposal(next ? { base: JSON.stringify(build), build: next } : null);
-                    if (!next)
-                      onError(
-                        'No feasible fit meets these constraints. Complete the other slots or revise the budget.',
-                      );
+                    if (!next) onError(l10n('buildPlannerView.error.noFeasibleFit'));
                   } catch (e) {
-                    onError(String(e));
+                    onError(localizedErrorText(i18n, e));
                   }
                 }}
               >
@@ -422,7 +453,7 @@ export function BuildPlannerView({
                     })}
                   </p>
                   {['core:0', 'core:2'].map((key) => (
-                    <p key={key}>{moduleById.get(candidate.modules[key].moduleId)?.name}</p>
+                    <p key={key}>{moduleName(candidate.modules[key].moduleId)}</p>
                   ))}
                   <Button
                     onClick={() => {

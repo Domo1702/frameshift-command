@@ -12,7 +12,7 @@ Branch: `feature/dashboard-redesign-preview`. Based on production 0.2.7. This pr
 
 ## Main files
 
-`src/components/Dashboard.tsx`, `CommandOverview.tsx`, `CurrentShipBanner.tsx`, `PredictedHgeCandidates.tsx`, `NearbyMiningSpots.tsx`, `Nearby.tsx`, `records.tsx`, `src/dashboard.css` and its import in `src/main.tsx` implement the presentation. `src/lib/store.ts` migrates dashboard layouts. `src-tauri/src/state.rs` and `src/lib/bridge.ts` capture station services and matching observation metadata in native journals and browser replay respectively.
+`src/components/Dashboard.tsx`, `CommandOverview.tsx`, `CurrentShipBanner.tsx`, `PredictedHgeCandidates.tsx`, `NearbyMiningSpots.tsx`, `CandidateSystemName.tsx`, `records.tsx`, `src/dashboard.css` and its import in `src/main.tsx` implement the presentation. `src/lib/store.ts` migrates dashboard layouts. `src-tauri/src/state.rs` and `src/lib/bridge.ts` capture station services and matching observation metadata in native journals and browser replay respectively.
 
 The layout storage schema is version 4; the application remains 0.2.7. Existing and saved layouts retain custom order, sizes and hidden choices while the old Current System widget splits into four widgets. Hiding that old widget also hides its new parts. Optional legacy widgets remain available in Customize. Resetting the layout selects the new seven-widget default; existing users may retain optional widgets they previously displayed. Profile switching, replay storage, provider consent, search radii, alerts and updater settings are preserved.
 

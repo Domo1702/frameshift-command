@@ -5,6 +5,7 @@ import { settingsStorage } from './settings-storage';
 import { hgeRules, matchingFactions } from './intelligence';
 import { compareNearbyReports, type SearchRadius } from './search-preferences';
 import type { ProviderResult } from './types';
+import type { CatalogueText } from './localized-text';
 
 export type HgeFilters = {
   material: string;
@@ -110,22 +111,32 @@ export function validObservation(value: unknown, now: number) {
   const stamp = typeof value === 'string' ? Date.parse(value) : NaN;
   return Number.isFinite(stamp) && stamp <= now + 300000 ? stamp : 0;
 }
-export function observationAge(value: unknown, now: number) {
+/** How long ago a candidate was observed, for the screen to word. */
+export function observationAge(value: unknown, now: number): CatalogueText {
   const stamp = validObservation(value, now);
-  if (!stamp) return 'Observation age unknown';
+  if (!stamp) return { key: 'exploration:hgeTerms.observationAge.unknown' };
   const minutes = Math.max(0, Math.floor((now - stamp) / 60000));
   return minutes < 1
-    ? 'Observed just now'
+    ? { key: 'exploration:hgeTerms.observationAge.justNow' }
     : minutes < 60
-      ? `Observed ${minutes}m ago`
+      ? { key: 'exploration:hgeTerms.observationAge.minutes', values: { minutes } }
       : minutes < 1440
-        ? `Observed ${Math.floor(minutes / 60)}h ago`
-        : `Observed ${Math.floor(minutes / 1440)}d ago`;
+        ? {
+            key: 'exploration:hgeTerms.observationAge.hours',
+            values: { hours: Math.floor(minutes / 60) },
+          }
+        : {
+            key: 'exploration:hgeTerms.observationAge.days',
+            values: { days: Math.floor(minutes / 1440) },
+          };
 }
-export function reportStatus(report: ProviderResult, now: number) {
-  if (Date.parse(report.expires_at) <= now) return 'Stale cache';
-  if (/cached/i.test(report.classification)) return 'Cached report';
+/** How current a search report is, for the screen to word. */
+export function reportStatus(report: ProviderResult, now: number): CatalogueText {
+  if (Date.parse(report.expires_at) <= now)
+    return { key: 'exploration:hgeTerms.reportStatus.stale' };
+  if (/cached/i.test(report.classification))
+    return { key: 'exploration:hgeTerms.reportStatus.cached' };
   return report.classification === 'COMMUNITY_REPORTED'
-    ? 'Community report'
-    : 'Source classification unknown';
+    ? { key: 'exploration:hgeTerms.reportStatus.community' }
+    : { key: 'exploration:hgeTerms.reportStatus.unknown' };
 }

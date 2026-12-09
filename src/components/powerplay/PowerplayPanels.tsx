@@ -5,8 +5,10 @@ import { ExternalLink, Flag, Shield } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { desktop } from '../../lib/bridge';
 import { formatNumber, formatTime } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   freshness,
+  freshnessKeys,
   powerMeta,
   powerKey,
   powerplayReference,
@@ -19,8 +21,11 @@ import { catalog, moduleBySymbol } from '../../lib/catalog';
 import { openSystemSearch } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
 import { openCommodities } from '../../lib/market-workspace';
-import { CandidateSystemName } from '../Nearby';
+import { CandidateSystemName } from '../CandidateSystemName';
 import { savePowerTarget, usePowerWorkspace } from '../../lib/powerplay-workspace';
+import { useGameText } from '../../localization/use-game-text';
+import { usePowerplayText } from '../../lib/use-powerplay-text';
+import { localizedErrorText } from '../../lib/localized-text';
 export function PPPanel({
   title,
   children,
@@ -63,6 +68,7 @@ export function PPBadge({ children, tone = 'cyan' }: { children: ReactNode; tone
 }
 export function PPSource({ row }: { row: PowerSystem }) {
   const { t: l10n } = useTranslation('powerplay');
+  const { classification } = useGameText();
   return (
     <div className="pp-source">
       <PPBadge tone={freshness(row) === 'This cycle' ? 'cyan' : 'amber'}>
@@ -70,10 +76,10 @@ export function PPSource({ row }: { row: PowerSystem }) {
           ? l10n('pPSource.text.journalConfirmed')
           : row.evidence.classification === 'CACHED'
             ? l10n('pPSource.text.cachedJournalObservation')
-            : row.evidence.classification}
+            : classification(row.evidence.classification)}
       </PPBadge>
       <span>
-        {formatTime(row.observed_at)} · {freshness(row)}
+        {formatTime(row.observed_at)} · {l10n(freshnessKeys[freshness(row)])}
       </span>
     </div>
   );
@@ -90,6 +96,8 @@ export function PowerSystemDetails({
   onExpand?: () => void;
 }) {
   const { t: l10n } = useTranslation('powerplay');
+  const { state } = usePowerplayText();
+  const format = useDisplayFormat();
   const saved = usePowerWorkspace((s) => s.entries[scope]?.targets.some((t) => t.id === row.id));
   return (
     <div className="pp-system-details">
@@ -97,39 +105,42 @@ export function PowerSystemDetails({
         <div>
           <h3>{row.name}</h3>
           <p>{row.power ?? l10n('powerSystemDetails.text.controllingPowerUnknown')}</p>
-          <PPBadge>{row.state ?? l10n('powerSystemDetails.text.stateUnknown')}</PPBadge>
-          {row.distance != null && <span>{formatNumber(row.distance)} LY</span>}
+          <PPBadge>{state(row.state) ?? l10n('powerSystemDetails.text.stateUnknown')}</PPBadge>
+          {row.distance != null && (
+            <span>
+              {l10n('powerplayOperations.text.ly', { value: formatNumber(row.distance) })}
+            </span>
+          )}
         </div>
       </div>
       <PPSource row={row} />
       <PPFacts
         rows={(
           [
-            ['Controlling power', row.power],
-            ['Powers in range', row.powers.join(', ') || 'Unknown'],
-            ['State', row.state],
-            ['Controlling faction', row.faction],
-            ['Coordinates', row.coords?.map((n) => formatNumber(n)).join(' / ')],
-            ['Population', row.population != null ? formatNumber(row.population) : null],
+            ['controllingPower', row.power, true],
+            ['powersInRange', row.powers.join(', ') || null, true],
+            ['state', state(row.state), true],
+            ['controllingFaction', row.faction, false],
+            ['coordinates', row.coords?.map((n) => formatNumber(n)).join(' / '), true],
+            ['population', row.population != null ? formatNumber(row.population) : null, true],
             [
-              'Observed control progress',
+              'observedControlProgress',
               row.control_progress != null
-                ? `${formatNumber(row.control_progress * 100)}% (journal fraction)`
-                : 'Unknown',
+                ? l10n('powerSystemDetails.message.controlProgress', {
+                    percent: format.ratio(row.control_progress),
+                  })
+                : null,
+              false,
             ],
-            ['Reinforcement (observed)', formatNumber(row.reinforcement)],
-            ['Undermining (observed)', formatNumber(row.undermining)],
-          ] satisfies [string, ReactNode][]
-        ).filter(
-          ([key]) =>
-            expanded ||
-            [
-              'Controlling faction',
-              'Observed control progress',
-              'Reinforcement (observed)',
-              'Undermining (observed)',
-            ].includes(key),
-        )}
+            ['reinforcementObserved', formatNumber(row.reinforcement), false],
+            ['underminingObserved', formatNumber(row.undermining), false],
+          ] as const
+        )
+          .filter(([, , expandedOnly]) => expanded || !expandedOnly)
+          .map(([key, value]): [string, ReactNode] => [
+            l10n(`powerSystemDetails.label.${key}`),
+            value,
+          ])}
       />
       {!!Object.keys(row.conflicts).length && (
         <div className="pp-conflicts">
@@ -137,7 +148,7 @@ export function PowerSystemDetails({
           {Object.entries(row.conflicts).map(([power, fraction]) => (
             <div key={power}>
               <span>{power}</span>
-              <strong>{formatNumber(fraction * 100)}%</strong>
+              <strong>{format.ratio(fraction)}</strong>
             </div>
           ))}
         </div>
@@ -224,10 +235,7 @@ export function PowerRewards({ c }: { c?: Commander }) {
             <Shield />
             <div>
               <h3>{meta.module}</h3>
-              <p>
-                {l10n('powerRewards.text.signatureModuleLoyalty')}
-                {meta.rank}
-              </p>
+              <p>{l10n('powerRewards.message.signatureModuleRank', { rank: meta.rank })}</p>
             </div>
             <PPBadge tone={eligible ? 'green' : 'amber'}>
               {eligible === undefined
@@ -282,7 +290,8 @@ type HistoryFilter = {
   page: number;
 };
 export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?: boolean }) {
-  const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
+  const text = usePowerplayText();
   const p = profile(c);
   const [filters, setFilters] = useState<HistoryFilter>({
     system: '',
@@ -321,7 +330,7 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
         if (!cancelled) setResult(r);
       })
       .catch((e) => {
-        if (!cancelled) setError(String(e));
+        if (!cancelled) setError(localizedErrorText(i18n, e));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -329,7 +338,7 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
     return () => {
       cancelled = true;
     };
-  }, [fetching, commanderId, revision, filters]);
+  }, [fetching, commanderId, revision, filters, i18n]);
   const recent = (c?.powerplay ?? emptyPowerplay).recent;
   const local = useMemo(
     () =>
@@ -388,7 +397,9 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
                 'PowerplayVoucher',
                 'PowerplaySalary',
               ].map((e) => (
-                <option key={e}>{e}</option>
+                <option key={e} value={e}>
+                  {text.event(e)}
+                </option>
               ))}
             </select>
           </label>
@@ -447,15 +458,15 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
                 <td>{formatTime(r.timestamp)}</td>
                 <td>
                   <strong>{r.system ?? l10n('powerHistory.text.unattributed')}</strong>
-                  <span title={r.detail}>{r.event}</span>
-                  {expanded && <small title={r.detail}>{r.detail}</small>}
+                  <span title={text.detail(r) || undefined}>{text.event(r.event)}</span>
+                  {expanded && text.detail(r) && <small>{text.detail(r)}</small>}
                   {expanded && (
                     <small>
-                      Power: {r.power ?? l10n('common:status.unknown')}
-                      {l10n('powerHistory.text.contextLocation')}{' '}
-                      {r.location_context ?? l10n('common:status.unknown')}
-                      {l10n('powerHistory.text.total')}
-                      {formatNumber(r.total)}
+                      {l10n('powerHistory.message.activityContext', {
+                        power: r.power ?? l10n('common:status.unknown'),
+                        location: r.location_context ?? l10n('common:status.unknown'),
+                        total: formatNumber(r.total),
+                      })}
                     </small>
                   )}
                 </td>

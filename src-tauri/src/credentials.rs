@@ -1,7 +1,7 @@
 //! Where the app keeps service credentials: the operating system's credential store, under one service name per
 //! build. Preview and stable builds stay separate (AGENTS.md: Preview uses the combined Preview identity).
 
-use crate::db::Result;
+use crate::error::CommandResult as Result;
 
 const SERVICE: &str = if cfg!(feature = "preview") {
     "com.frameshift.command.preview"
@@ -11,8 +11,12 @@ const SERVICE: &str = if cfg!(feature = "preview") {
 
 /// The credential stored for `account` (for example "OpenAI") under this build's service name.
 pub fn entry(account: &str) -> Result<keyring::Entry> {
-    keyring::Entry::new(SERVICE, account)
-        .map_err(|_| "System credential storage is unavailable".into())
+    keyring::Entry::new(SERVICE, account).map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::CredentialsUnavailable,
+        )
+    })
 }
 
 /// The Preview OpenAI key used to live under the retired per-feature identity.

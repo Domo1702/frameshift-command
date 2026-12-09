@@ -78,12 +78,12 @@ fn library_paths(vdf: &str) -> Vec<PathBuf> {
         })
         .collect()
 }
-pub fn journal_files(dir: &Path) -> Result<Vec<PathBuf>> {
+pub fn journal_files(dir: &Path) -> crate::error::CommandResult<Vec<PathBuf>> {
     if !dir.is_dir() {
-        return Err(
-            "Journal directory does not exist. Choose your Elite Dangerous Saved Games folder."
-                .into(),
-        );
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            crate::localization::LocalizedMessage::JournalDirectoryMissing,
+        ));
     }
     let mut files = Vec::new();
     for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
@@ -123,7 +123,7 @@ fn journal_name_order(path: &Path) -> Option<(NaiveDateTime, u32)> {
 }
 
 #[cfg(any(feature = "desktop", test))]
-pub(crate) fn active_journals(dir: &Path) -> Result<Vec<PathBuf>> {
+pub(crate) fn active_journals(dir: &Path) -> crate::error::CommandResult<Vec<PathBuf>> {
     let mut files = journal_files(dir)?;
     files.sort_by_cached_key(|path| journal_name_order(path));
     // WHY: the previous writer can still flush its closing events after the new journal exists.
@@ -301,7 +301,7 @@ fn journal_line(reader: &mut impl BufRead) -> std::io::Result<(u64, bool, Option
         }
     }
 }
-pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
+pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> crate::error::CommandResult<usize> {
     let mut total = 0;
     for file in journal_files(dir)? {
         total += import_file(db, &file, historical)?;
@@ -310,7 +310,11 @@ pub fn scan(db: &mut Database, dir: &Path, historical: bool) -> Result<usize> {
 }
 /// Read only files named by the watcher, in journal order. Initial import and
 /// periodic recovery still use `scan`, including missed events and late history.
-pub fn scan_changed(db: &mut Database, dir: &Path, paths: &[PathBuf]) -> Result<usize> {
+pub fn scan_changed(
+    db: &mut Database,
+    dir: &Path,
+    paths: &[PathBuf],
+) -> crate::error::CommandResult<usize> {
     scan_changed_with_sample(db, dir, paths, None).map(|batch| batch.added)
 }
 
@@ -319,7 +323,7 @@ pub(crate) fn scan_changed_with_sample(
     dir: &Path,
     paths: &[PathBuf],
     active: Option<&Path>,
-) -> Result<JournalBatch> {
+) -> crate::error::CommandResult<JournalBatch> {
     if paths.is_empty() || paths.iter().any(|path| path == dir) {
         return scan(db, dir, false).map(|added| JournalBatch {
             added,

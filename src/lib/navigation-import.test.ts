@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { importNavigationFile } from './navigation-import';
+import { englishText } from './localized-text';
 import { exportPlan, manualPlan, navigationDefaults, routeTotals } from './navigation-plan';
 const fixture = (file: string) => readFileSync(`tests/fixtures/navigation/${file}`, 'utf8');
 const at = '2026-11-02T12:00:00Z';
@@ -45,7 +46,7 @@ describe('local Spansh Navigation import', () => {
       });
       expect(plan.source_at).toBe(at);
       expect(plan.fuel_basis).toContain('calculation date unknown');
-      expect(warnings.join(' ')).toContain('not current tank');
+      expect(warnings.map(englishText).join(' ')).toContain('not current tank');
     });
   }
   it('preserves quoted system names, escaped quotes, BOM, CRLF and repeated waypoints', () => {
@@ -134,9 +135,9 @@ describe('local Spansh Navigation import', () => {
   });
   it('tells a CSV importer that Elite Intel needs the JSON file', () => {
     const csv = importNavigationFile(fixture('spansh-carrier.csv'), 'carrier', at);
-    expect(csv.warnings.join(' ')).toContain('Elite Intel cannot fly');
+    expect(csv.warnings.map(englishText).join(' ')).toContain('Elite Intel cannot fly');
     const json = importNavigationFile(fixture('spansh-carrier.json'), 'carrier', at);
-    expect(json.warnings.join(' ')).not.toContain('Elite Intel');
+    expect(json.warnings.map(englishText).join(' ')).not.toContain('Elite Intel');
   });
   it.each([
     '',

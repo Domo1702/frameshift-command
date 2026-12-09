@@ -131,24 +131,34 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
   }
 });
 
-test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD switch', async ({
+test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switch, build engineering, finding an engineer and Powerplay targets', async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const server = await eliteIntelServer();
   try {
     await page.goto('/');
     await connect(page, server.address);
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    const engineeringTab = (name: string) =>
+      page
+        .getByRole('navigation', { name: 'Engineers sections' })
+        .getByRole('button', { name, exact: true });
     server.send({
       ...openPage('settings', 'hud-settings'),
       arguments: { page: 'settings', tab: 'tactical-hud' },
     });
-    await expect(page.getByRole('heading', { name: 'Tactical HUD', exact: true })).toBeVisible();
     await expect
       .poll(() => server.messages.find((m) => m.id === 'hud-settings'))
       .toMatchObject({
         ok: true,
         data: { tab: 'tactical-hud' },
       });
+    // WHY: the answer shows the tab was opened. The tab's code is loaded on first use, and the dev server compiles it
+    // then; on a busy machine that takes longer than an assertion's usual wait, so the heading gets the time it needs.
+    await expect(page.getByRole('heading', { name: 'Tactical HUD', exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
     server.send({ ...openPage('settings', 'hud-write'), tool: 'frameshift_hud_control' });
     await expect
       .poll(() => server.messages.find((m) => m.id === 'hud-write'))
@@ -160,6 +170,52 @@ test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD sw
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_tactical_hud');
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_build_engineering');
+    server.send({
+      ...openPage('engineering', 'build-engineering'),
+      tool: 'frameshift_build_engineering',
+      arguments: { buildId: 'no-such-build', language: 'de' },
+    });
+    // The preview's replay is simulated, so the tool refuses; it still shows the Engineering Planner.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'build-engineering'))
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(nav.getByRole('button', { name: 'Engineers', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(engineeringTab('Engineering Planner')).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_find_engineer');
+    server.send({
+      ...openPage('engineering', 'find-engineer'),
+      tool: 'frameshift_find_engineer',
+      arguments: { symbol: 'Int_Hyperdrive_Size5_Class5', grade: 5 },
+    });
+    // Simulated replay again: refused, with Engineering's Overview shown.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'find-engineer'))
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(engineeringTab('Overview')).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_list_power_targets');
+    server.send({
+      ...openPage('powerplay', 'power-targets'),
+      tool: 'frameshift_list_power_targets',
+      arguments: {},
+    });
+    // Simulated replay: refused, with the Powerplay page shown.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'power-targets'))
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(nav.getByRole('button', { name: 'Powerplay', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     server.send({
       ...openPage('settings', 'hud-hide'),
       tool: 'frameshift_tactical_hud',
@@ -171,9 +227,14 @@ test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD sw
       .toMatchObject({ ok: false, error: { code: 'not_ready' } });
 
     const panel = await settings(page);
-    await expect(panel.getByRole('checkbox', { name: 'Speak through Elite Intel' })).toHaveCount(0);
-    await expect(panel.getByRole('button', { name: 'Test Elite Intel speech' })).toHaveCount(0);
-    expect(server.messages.filter((m) => m.type === 'announce')).toHaveLength(0);
+    await expect(panel.getByRole('checkbox', { name: 'Speak through Elite Intel' })).toBeChecked();
+    await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
+    await expect(panel.getByText('Elite Intel accepted the test line for speech.')).toBeVisible();
+    expect(server.messages.find((m) => m.type === 'announce')).toMatchObject({
+      source: 'frameshift-command',
+      text: 'FrameShift speech test.',
+      lang: 'en',
+    });
 
     await panel.getByText('Local Tactical HUD action console').click();
     await panel

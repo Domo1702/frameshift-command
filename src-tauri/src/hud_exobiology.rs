@@ -2,14 +2,16 @@
 use crate::companion::Status;
 use crate::status_flags::{any_set, flags, flags2, is_set};
 use crate::{
-    db::Result,
+    error::{AppError, CommandResult, ErrorCode},
     journal_fields::{event_name, timestamp_ms},
     journal_fields::{label, text},
+    localization::LocalizedMessage as Message,
     state::Commander,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use ts_rs::TS;
 
 const COORDINATE_WINDOW: i64 = 4_000;
 const MAX_CHAINS: usize = 300;
@@ -217,13 +219,40 @@ impl Chain {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
-enum Balance {
+#[ts(export, rename = "ExobiologyBalance")]
+pub enum Balance {
     Unsold,
     Sold,
     Uncertain,
     Lost,
+}
+
+/// One row of the reconciliation history. The screens name `event` through
+/// `exobiology:exobiologyIntelligence.audit.<event>`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, TS)]
+#[serde(tag = "event", rename_all = "camelCase")]
+#[ts(export, rename = "ExobiologyAuditRow")]
+pub enum AuditRow {
+    /// A death made `affected` unsold records uncertain; `source` is the `Died` record.
+    // WHY: rows saved before the history was typed name their event in English.
+    #[serde(alias = "Death observed")]
+    DeathObserved {
+        #[ts(type = "number")]
+        at: i64,
+        #[ts(type = "number")]
+        affected: u64,
+        source: String,
+    },
+    /// The commander settled an uncertain `record` as `status`.
+    #[serde(alias = "Manual reconciliation")]
+    ManualReconciliation {
+        #[ts(type = "number")]
+        at: i64,
+        record: String,
+        status: Balance,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -360,7 +389,7 @@ pub struct ExoHud {
     base_sales: u64,
     bonuses: u64,
     incomplete_sales: u64,
-    audit: VecDeque<Value>,
+    audit: VecDeque<AuditRow>,
     trip: Option<Trip>,
     trips: VecDeque<Trip>,
     floor: i64,
@@ -868,9 +897,11 @@ impl ExoHud {
                     entry.status = Balance::Uncertain;
                     affected += 1;
                 }
-                self.audit.push_front(
-                    json!({"at":at,"event":"Death observed","affected":affected,"source":id}),
-                );
+                self.audit.push_front(AuditRow::DeathObserved {
+                    at,
+                    affected,
+                    source: id,
+                });
                 self.audit.truncate(200);
             }
             _ => {}
@@ -1246,8 +1277,8 @@ pub struct ExobiologyView {
     pub incomplete_sales: u64,
     pub last_sale: Option<SaleRef>,
     pub last_analysis: Option<String>,
-    /// The newest "Death observed" audit row (audit rows are still untyped JSON).
-    pub last_loss: Option<Value>,
+    /// The newest death in the reconciliation history.
+    pub last_loss: Option<AuditRow>,
     /// Only with `detail`: settings, bodies, chains, ledger and diagnostics for the settings screen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub details: Option<Value>,
@@ -1500,21 +1531,24 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> ExobiologyView {
         last_loss: state
             .audit
             .iter()
-            .find(|row| row["event"] == "Death observed")
+            .find(|row| matches!(row, AuditRow::DeathObserved { .. }))
             .cloned(),
         details,
     }
 }
 
-fn valid_name(value: &Value) -> Result<String> {
+fn valid_name(value: &Value) -> CommandResult<String> {
     let label = value.as_str().unwrap_or_default().trim();
     if label.is_empty() || label.chars().count() > 80 || label.chars().any(|c| c.is_control()) {
-        return Err("Enter an expedition name between 1 and 80 characters.".into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            Message::ExpeditionName,
+        ));
     }
     Ok(label.to_owned())
 }
 
-pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result<()> {
+pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> CommandResult<()> {
     let waypoint_body = if action == "addWaypoint" {
         active_body(c)
     } else {
@@ -1536,12 +1570,19 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
         }
         "addWaypoint" => {
             if state.waypoints.len() >= 50 {
-                return Err("Keep up to 50 surface waypoints.".into());
+                return Err(AppError::localized(
+                    ErrorCode::Refused,
+                    Message::ExpeditionWaypointLimit,
+                ));
             }
-            let body = waypoint_body.ok_or("A journal-resolved planetary body is required.")?;
+            let body = waypoint_body.ok_or_else(|| {
+                AppError::localized(ErrorCode::Refused, Message::ExpeditionBodyRequired)
+            })?;
             let name = valid_name(&data["name"])?;
             let point = point(data["latitude"].as_f64(), data["longitude"].as_f64(), now)
-                .ok_or("Enter valid latitude and longitude.")?;
+                .ok_or_else(|| {
+                    AppError::localized(ErrorCode::InvalidInput, Message::ExpeditionCoordinates)
+                })?;
             state.waypoints.push(Waypoint {
                 id: format!("waypoint-{now}"),
                 name,
@@ -1577,11 +1618,15 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
             state
                 .trip
                 .as_mut()
-                .ok_or("Start an expedition first.")?
+                .ok_or_else(|| {
+                    AppError::localized(ErrorCode::Refused, Message::ExpeditionStartFirst)
+                })?
                 .name = valid_name(&data)?
         }
         "pause" | "resume" | "awaitSale" | "complete" => {
-            let trip = state.trip.as_mut().ok_or("No open expedition.")?;
+            let trip = state.trip.as_mut().ok_or_else(|| {
+                AppError::localized(ErrorCode::NotFound, Message::ExpeditionNoOpenTrip)
+            })?;
             let next = match (action, trip.status) {
                 ("pause", TripStatus::Active) => TripStatus::Paused,
                 (
@@ -1594,9 +1639,10 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
                 ) => TripStatus::AwaitingSale,
                 ("complete", _) => TripStatus::Completed,
                 _ => {
-                    return Err(
-                        "This expedition action is unavailable in the current state.".into(),
-                    )
+                    return Err(AppError::localized(
+                        ErrorCode::Refused,
+                        Message::ExpeditionActionUnavailable,
+                    ))
                 }
             };
             trip.change(next, now);
@@ -1613,7 +1659,9 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
                 .ledger
                 .get_mut(id)
                 .filter(|entry| entry.status == Balance::Uncertain)
-                .ok_or("The record is no longer unresolved.")?;
+                .ok_or_else(|| {
+                    AppError::localized(ErrorCode::StateChanged, Message::ExpeditionRecordResolved)
+                })?;
             let after = match data["status"].as_str() {
                 Some("lost") => Balance::Lost,
                 Some("unsold") => Balance::Unsold,
@@ -1621,9 +1669,11 @@ pub fn control(c: &mut Commander, action: &str, data: Value, now: i64) -> Result
                 _ => return Err("Choose a reconciliation outcome.".into()),
             };
             record.status = after;
-            state.audit.push_front(
-                json!({"at":now,"event":"Manual reconciliation","record":id,"status":after}),
-            );
+            state.audit.push_front(AuditRow::ManualReconciliation {
+                at: now,
+                record: id.into(),
+                status: after,
+            });
             state.audit.truncate(200);
         }
         _ => return Err("Unknown or unavailable Exobiology action.".into()),
@@ -1644,7 +1694,7 @@ fn fixture_event(base: i64, offset: i64, mut event: Value) -> Value {
     event
 }
 
-pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
+pub fn replay(scenario: &str, cursor: usize) -> CommandResult<Value> {
     let (state, now, count) = replay_state(scenario, cursor)?;
     let mut out = state
         .active
@@ -1672,7 +1722,7 @@ pub fn replay(scenario: &str, cursor: usize) -> Result<Value> {
 pub(crate) fn replay_state(
     scenario: &str,
     cursor: usize,
-) -> Result<(crate::state::GalaxyState, i64, usize)> {
+) -> CommandResult<(crate::state::GalaxyState, i64, usize)> {
     let base = 1_767_268_800_000;
     let species = |stage: &str| {
         json!({"event":"ScanOrganic","ScanType":stage,"SystemAddress":42,"Body":3,
@@ -1835,6 +1885,36 @@ mod tests {
         assert_eq!(loss["inventory"]["uncertain"], 1);
         assert!(loss["inventory"]["baseEstimate"].is_null());
         assert_eq!(loss["trip"]["status"], "interrupted");
+        assert_eq!(loss["lastLoss"]["event"], "deathObserved");
+        assert_eq!(loss["details"]["audit"][0]["event"], "deathObserved");
+    }
+
+    #[test]
+    fn reconciliation_history_saved_in_english_reads_as_codes() {
+        let saved = json!([
+            {"at":2,"event":"Manual reconciliation","record":"r1","status":"lost"},
+            {"at":1,"event":"Death observed","affected":3,"source":"j:9"}
+        ]);
+        let rows: Vec<AuditRow> = serde_json::from_value(saved).unwrap();
+        assert_eq!(
+            rows,
+            [
+                AuditRow::ManualReconciliation {
+                    at: 2,
+                    record: "r1".into(),
+                    status: Balance::Lost,
+                },
+                AuditRow::DeathObserved {
+                    at: 1,
+                    affected: 3,
+                    source: "j:9".into(),
+                },
+            ]
+        );
+        assert_eq!(
+            serde_json::to_value(&rows[1]).unwrap(),
+            json!({"event":"deathObserved","at":1,"affected":3,"source":"j:9"})
+        );
     }
 
     #[test]

@@ -8,7 +8,6 @@ import {
   localIntelligence,
   localIntelligenceIndex,
   mergeIntelligence,
-  sourceDescription,
   stationIntel,
   stationMatches,
   systemArtwork,
@@ -145,6 +144,9 @@ describe('system intelligence evidence boundaries', () => {
         [0, 0, 0],
       ),
     ).toHaveLength(1);
+    const unclaimed = systemIntel({ name: 'Sol', Powers: [] })!;
+    expect(unclaimed.powers).toEqual([]);
+    expect(unclaimed.facts['Power presence']?.value).toBe('');
   });
   it('rejects cross-system station and detail joins and never borrows missing source dates', () => {
     expect(stationIntel({ name: 'Wrong Port', system_name: 'Sirius' }, 'Sol')).toBeNull();
@@ -194,7 +196,7 @@ describe('system intelligence evidence boundaries', () => {
         serviceMatch: 'any',
       }),
     ).toBe(true);
-    expect(sourceDescription(raw.origin)).toContain('2024-01-01');
+    expect(raw.origin.observed).toContain('2024-01-01');
   });
   it('prefers matching journal facts without overwriting community provenance on other fields', () => {
     const journal = systemIntel({

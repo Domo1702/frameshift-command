@@ -3,6 +3,7 @@ import { catalog, moduleById } from './catalog';
 import { evaluate, newBuild, preset, progressionBudget, optimizeJumpFit } from './builder';
 import { exportSlef, importSlef } from './slef';
 import { defense, shieldAtMass } from './defense';
+import { LocalizedError } from './localized-text';
 describe('Progression, constrained fitting and loadout exchange', () => {
   it('budgets all grades and permits explicitly completed grades', () => {
     expect(progressionBudget(5, 3)).toEqual({ '1': 0, '2': 0, '3': 0, '4': 4, '5': 5 });
@@ -51,11 +52,29 @@ describe('Progression, constrained fitting and loadout exchange', () => {
       Priority: 0,
     });
     const imported = importSlef(raw)[0];
-    expect(imported.importWarnings?.join()).toContain('UnknownSlot');
+    expect(imported.importWarnings).toEqual([
+      'Unsupported assignment: UnknownSlot / unknown_module',
+    ]);
     expect(evaluate(imported).range).toBeNull();
     expect(() => exportSlef(imported)).toThrow('incomplete');
     raw[0].data.Modules.push({ ...raw[0].data.Modules[1] });
     expect(() => importSlef(raw)).toThrow('Duplicate');
+  });
+  it('refuses a loadout whose build fails its checks with catalogue text', () => {
+    const raw = exportSlef(preset(newBuild(), 'Trading'));
+    const drive = raw[0].data.Modules.find((m) => m.Slot === 'frameshiftdrive');
+    if (drive) drive.Priority = 9;
+    let refused: unknown;
+    try {
+      importSlef(raw);
+    } catch (e) {
+      refused = e;
+    }
+    expect(refused).toBeInstanceOf(LocalizedError);
+    expect((refused as LocalizedError).text.key).toBe('commander:buildFile.error.failedChecks');
+    expect((refused as LocalizedError).message).toMatch(
+      /^Build does not pass its checks: Invalid power priority in /,
+    );
   });
   it('imports planned fuel and cargo only as finite non-negative numbers', () => {
     const build = { ...preset(newBuild(), 'Trading'), fuel: 8, cargo: 64 };

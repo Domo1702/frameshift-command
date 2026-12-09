@@ -37,6 +37,7 @@ mod explorer_tests;
 #[cfg(any(feature = "desktop", test))]
 mod game_clock;
 mod http;
+#[cfg(any(test, feature = "desktop"))]
 mod hud_adaptive;
 mod hud_exobiology;
 mod inventory;
@@ -87,7 +88,7 @@ mod signals;
 #[cfg(feature = "desktop")]
 mod snapshot_stream;
 mod spansh_gate;
-#[cfg(test)]
+#[cfg(any(feature = "desktop", test))]
 mod speech_elite_intel;
 #[cfg(feature = "desktop")]
 mod speech_local;

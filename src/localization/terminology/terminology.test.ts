@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { terminologyCoverage, validateTerminology } from './coverage';
 import { identity, termSearchText } from './identity';
-import { organicGameLabel } from './presentation';
+import { miningGameLabel, organicGameLabel } from './presentation';
 import {
   findGameTerm,
   resolveGameTerm,
@@ -46,7 +46,7 @@ describe('canonical terminology', () => {
     expect(resolveGameTerm('commodity', '$Next_Resource_Name;', 'pt-BR')).toMatchObject({
       canonicalId: null,
       rawId: '$Next_Resource_Name;',
-      label: 'Next Resource',
+      label: 'Next resource',
       status: 'unknown',
     });
     expect(resolveGameTerm('commodity', 'Gold', 'de-DE').status).toBe('english');
@@ -124,4 +124,22 @@ describe('canonical terminology', () => {
     expect(organicGameLabel('en-GB', organic, terms)).toBe('Bacterium Aurasus');
     expect(organic.Variant_Localised).toBe('Unattributed captured variant');
   });
+});
+
+it("names FrameShift's Void Opal mining id as the game's Opal commodity, leaving English as given", () => {
+  expect(miningGameLabel('de-DE', 'voidopal', 'x')).toBe('Leerenopal');
+  expect(miningGameLabel('en-GB', 'voidopal', 'Void Opals')).toBe('Void Opals');
+});
+
+it('names compound journal star types and translates them, keeping the spectral letters', () => {
+  expect(resolveGameTerm('starClass', 'K_OrangeGiant', 'en-GB').label).toBe('Orange giant (K)');
+  expect(resolveGameTerm('starClass', 'DAB', 'de-DE').label).toBe('Weißer Zwerg (DAB)');
+  expect(resolveGameTerm('starClass', 'SupermassiveBlackHole', 'fr-FR').label).toBe(
+    'Trou noir supermassif',
+  );
+  expect(resolveGameTerm('starClass', 'Neutron Star', 'ru-RU').label).toBe('Нейтронная звезда');
+  expect(resolveGameTerm('starClass', 'K', 'de-DE').label).toBe('K');
+  for (const id of ['TTS', 'AeBe', 'W', 'WNC', 'CHd', 'MS', 'S', 'DX', 'M_RedSuperGiant'])
+    for (const locale of ['de-DE', 'fr-FR', 'es-ES', 'ru-RU', 'pt-BR'] as const)
+      expect(resolveGameTerm('starClass', id, locale).status, id + locale).toBe('resource');
 });

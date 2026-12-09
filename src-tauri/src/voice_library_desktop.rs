@@ -1,3 +1,4 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{desktop::Runtime, voice::VoiceRuntime, voice_library::*};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::Ordering};
@@ -43,7 +44,7 @@ fn persist(
         .lock()
         .map_err(|_| "Database lock failed")?
         .set_pref(PREF, &json!({"root":root,"settings":settings})))
-    .map_err(crate::error::AppError::from)
+    .map_err(AppError::from)
 }
 #[tauri::command]
 pub fn voice_library_configure(
@@ -58,7 +59,10 @@ pub fn voice_library_configure(
         .lock()
         .map_err(|_| "Voice library lock failed")?;
     if l.busy {
-        return Err("Wait for or cancel the current pack operation".into());
+        return Err(AppError::localized(
+            ErrorCode::Refused,
+            crate::localization::LocalizedMessage::VoicePackBusy,
+        ));
     }
     let root = folder
         .filter(|f| !f.trim().is_empty())
@@ -96,7 +100,10 @@ pub fn voice_library_install(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
         l.error = None;
@@ -132,7 +139,10 @@ pub async fn voice_library_maintain(
                     .is_some_and(|v| migrated_voice(v).starts_with(VOICE_PREFIX))
             })
         }) {
-            return Err("Assign other voices to all categories before removing this pack".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceAssignBeforeRemove,
+            ));
         }
     }
     crate::voice::voice_stop(runtime.clone())?;
@@ -143,7 +153,10 @@ pub async fn voice_library_maintain(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
     }
@@ -174,5 +187,5 @@ pub async fn voice_library_maintain(
     .await
     .map_err(|e| e.to_string())?;
     crate::voice::voice_refresh(app.state::<VoiceRuntime>())?;
-    (result).map_err(crate::error::AppError::from)
+    result
 }

@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Elite Intel can open FrameShift pages, including Tactical HUD settings, and use the paired route, HGE and ship-build tools. The local Tactical HUD action console is available independently. FrameShift’s own announcements use Supertonic. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
@@ -134,7 +134,7 @@ Registration also declares the High Grade Emissions search, with every material 
 }
 ```
 
-`material` is one of the declared materials, matched without regard to letter case. `radius` is optional, in light years. The HGE Finder offers only 100, 250, 500, 1000 and 5000 LY, so FrameShift searches the smallest that covers `radius` (200 → 250), or 5000 when none does. Without `radius`, the page keeps its own setting.
+`material` is one of the declared materials, matched without regard to letter case. The declared materials stay English in every language, because they are the values Elite Intel's assistant picks from. `language` is optional: the game client's language ([Languages](#languages)), which `materialName` in the answer is in. `radius` is optional, in light years. The HGE Finder offers only 100, 250, 500, 1000 and 5000 LY, so FrameShift searches the smallest that covers `radius` (200 → 250), or 5000 when none does. Without `radius`, the page keeps its own setting.
 
 FrameShift opens the HGE Finder and fills in the form as the user would: the material, its first suggested state, the radius, and the reference system cleared so it follows the journal. Then it runs the page's own search, so the page shows **Searching…** and then the results, exactly as if they were entered by hand. It answers with the rows the page shows, in the page's order and its current sort, at most 50:
 
@@ -147,6 +147,7 @@ FrameShift opens the HGE Finder and fills in the form as the user would: the mat
   "ok": true,
   "data": {
     "material": "Pharmaceutical Isolators",
+    "materialName": "Pharmazeutische Isolatoren",
     "reference": "Sol",
     "radius": 250,
     "systems": [
@@ -157,14 +158,14 @@ FrameShift opens the HGE Finder and fills in the form as the user would: the mat
 }
 ```
 
-`radius` is the radius actually searched. Elite Intel cuts the list back to the range the user named, numbers it in this order on its HUD overlay, and plots a route to a system when the user names its number.
+`material` is the declared (English) name. `materialName` names it in the `language` asked, English without one ([Languages](#languages)). `radius` is the radius actually searched. Elite Intel cuts the list back to the range the user named, numbers it in this order on its HUD overlay, and plots a route to a system when the user names its number.
 
 The search's own errors:
 
 | code | when |
 | --- | --- |
 | `unsupported_material` | not a declared material |
-| `invalid_arguments` | anything but `material` and a positive `radius` |
+| `invalid_arguments` | anything but `material`, a positive `radius` and a `language` from [Languages](#languages) |
 | `busy` | another HGE search is still running |
 | `searches_disabled` | Spansh searches are off in Settings |
 | `location_unknown` | the current system is not known yet |
@@ -189,13 +190,13 @@ Both read the commander the game is running (the snapshot's active commander) an
 
 `fid` is the game account, the commander key without FrameShift's `:Live` or `:Legacy` suffix. Elite Intel refuses a list for another account. `shipId` is the journal ShipID of the ship the build was made from (`recordedSource.ShipID`), left out for a build that began as an empty hull.
 
-`frameshift_build_parts` takes `buildId` and an optional `shipId`, the ship to compare with. It answers:
+`frameshift_build_parts` takes `buildId`, an optional `shipId`, the ship to compare with, and an optional `language`, the game client's ([Languages](#languages)), which part names are in. It answers:
 
 ```json
 { "fid": "F1234567", "parts": {
     "build": { "id": "<build id>", "name": "Core mining", "hull": "anaconda" },
     "hullOwned": true,
-    "toBuy": [ { "slot": "core:2", "symbol": "Int_Hyperdrive_Size6_Class5", "name": "Frame shift drive",
+    "toBuy": [ { "slot": "core:2", "symbol": "Int_Hyperdrive_Size6_Class5", "name": "Frame Shift Drive",
                  "size": 6, "rating": "A", "cost": 16179531, "kind": "standard" } ],
     "inStorage": [ { "symbol": "Int_Refinery_Size4_Class5", "name": "Refinery", "system": "Borann" } ],
     "engineeringOnly": 3 } }
@@ -205,6 +206,7 @@ Both read the commander the game is running (the snapshot's active commander) an
 - A stored or fitted module counts once. A hot stored module is no substitute.
 - `engineeringOnly` counts fitted modules that have the right base but not the blueprint or grade the build asks for.
 - With no `shipId`, nothing counts as fitted.
+- Each part's `name` is in `language`, English without one ([Languages](#languages)). It names the module's kind, as the game does; `size` and `rating` say the rest.
 
 Errors: `invalid_arguments`, `simulated` (replay data), `not_ready` (no snapshot yet), `no_commander`, `unknown_build`, `build_needs_review` (the build fails the schema check), `unknown_ship`, `hull_mismatch`, `loadout_unknown` (no recorded loadout for that ship) and `lookup_failed`. On `hull_mismatch` or `unknown_ship`, Elite Intel asks again without a ship.
 
@@ -244,7 +246,73 @@ The tools are wired in `src/lib/route-voice.ts`.
 
 ## Speech
 
-FrameShift generates its own announcements locally with Supertonic. Current builds do not subscribe to the previous speech bridge or send `announce` requests to Elite Intel, even if an older peer advertises `speechLifecycle` or a stored preference still contains `hudSpeech`. The integration socket continues to carry the tool requests and results documented here. [Local voice setup](local-ai-voices.md)
+With **Speak through Elite Intel** on, FrameShift's spoken announcements (discoveries, mining, exobiology, Tactical HUD alerts) are voiced by Elite Intel, in the active ship's voice, through its own speech queue. The switch is on by default, because with both apps running the alternative is two voices talking over each other. It is stored as `hudSpeech` in `elite_intel_integration_v1`; only a saved `false` turns it off, so a setting saved by an older build, where off was the default and was stored as nothing, now counts as on. FrameShift still decides what is said and when: its scheduler (`voice_core.rs`) keeps priority, expiry, spacing and the checks that drop a line made stale by a jump, a Commander change or a replay. It hands Elite Intel one line at a time and sends the next only when Elite Intel reports the current one finished.
+
+When Elite Intel is not connected, or does not offer the speech lifecycle below, the same lines go to FrameShift's local speech engine. A line already handed to Elite Intel is never replayed locally. Tactical HUD alerts follow the Tactical HUD notification choices alone while Elite Intel speaks them. Spoken locally, they also need Voice Announcements on, its Other category on and, with "important only", an urgent priority (`speaks_hud_alert` in `voice_core.rs`); alerts queued for Elite Intel that fail those checks are dropped when Elite Intel stops being ready.
+
+### Lifecycle flag
+
+Elite Intel offers the lifecycle by adding `speechLifecycle` to its registration acknowledgement:
+
+```json
+{ "version": 1, "type": "integration.registered", "client": "frameshift-command", "ok": true, "speechLifecycle": true }
+```
+
+Without it FrameShift speaks locally and sends no announcements.
+
+### Announce
+
+```json
+{ "version": 1, "type": "announce", "id": "sp-41", "source": "frameshift-command",
+  "text": "Biological signals detected.", "lang": "en", "critical": false }
+```
+
+- `text` is spoken word for word. No language model sees it, and nothing rewords or translates it.
+- `lang` is the language `text` is written in: `en`, `ru`, `uk`, `de`, `fr`, `es`, `pt`, `pt-BR` or `it`. Elite Intel reads the line in that language whatever the commander's own language is. Without `lang` it reads it in the commander's language. Another value is refused with `unsupported_language`.
+- `critical: true` makes the line mission-critical. It cannot be interrupted by the commander's voice. It interrupts Elite Intel speech in progress and drops queued speech that could be interrupted (VEGA's answers among them), exactly as the commander's voice does, unless a mission-critical line is playing; then it waits for that line. Critical lines are exempt from the rate limit. Without `critical` the line is ordinary system speech, which the commander's voice can interrupt.
+- `id` is required for the lifecycle; a line without one gets no `announce_finished`.
+
+The existing rules still apply: control characters become spaces, at most 300 characters, and at most 5 accepted non-critical lines in any 10 seconds. Elite Intel answers at once with `announce_result`, which means accepted and queued, not heard:
+
+```json
+{ "version": 1, "type": "announce_result", "id": "sp-41", "ok": true }
+```
+
+Refusals carry `error.code`: `not_registered`, `empty_text`, `text_too_long`, `rate_limited` or `unsupported_language`. FrameShift drops a refused line and moves on.
+
+### Finished
+
+Once an accepted line has left the speech queue, whether spoken to the end, interrupted or cancelled, Elite Intel sends one:
+
+```json
+{ "version": 1, "type": "announce_finished", "id": "sp-41", "ok": true }
+```
+
+`ok` is `false` only when speech failed (no speech engine running, or synthesis failed). FrameShift does not tell an interrupted line from a finished one, because it replays neither.
+
+### Cancel
+
+FrameShift withdraws a line that went stale before it was heard:
+
+```json
+{ "version": 1, "type": "announce_cancel", "id": "sp-41", "source": "frameshift-command" }
+```
+
+A queued line is dropped and a playing one stops. A critical line cannot be cancelled. An unknown or finished `id` is ignored. Elite Intel still sends `announce_finished` for a cancelled line. When the FrameShift connection closes, Elite Intel cancels its unfinished lines the same way.
+
+### Limits on FrameShift's side
+
+FrameShift waits at most 25 seconds (its existing speaking limit) for `announce_finished`, counted from sending, then cancels the line and moves on. A line that waits behind a long VEGA answer can therefore be dropped; it would be stale by then. If the socket drops while a line is unfinished, FrameShift records it as cancelled (it may have been heard, so it is not replayed) and speaks the next line locally. The main window reports each line's end to the speech worker as finished, failed, disconnected or undelivered (`EliteIntelLineOutcome` in `speech_elite_intel.rs`). Undelivered means nothing was sent, because Elite Intel had stopped being ready by the time the line reached the main window, for example in the moment after a disconnect; the worker then treats Elite Intel as not ready and speaks that line locally, so it is not lost. A line the worker could not hand to the main window at all counts as failed, because it may have arrived, and is never spoken in both places.
+
+Tactical HUD `Critical` alerts are sent with `critical: true`. Everything else is ordinary speech.
+
+### Language
+
+Every line goes to Elite Intel in FrameShift's speech language (Settings → Language & Voice), rendered from the same translated scripts the local voice speaks, and `lang` names that language: `en`, `de`, `fr`, `es` or `ru`, and `pt-BR` for Brazilian Portuguese, which Elite Intel tells apart from European Portuguese. The worker's mapping is `elite_intel_language` in `src-tauri/src/speech_elite_intel.rs`. The speech test's sentence is in the application language and carries that language beside it (`eliteIntelLanguage` in `src/lib/elite-intel.ts`).
+
+### Where it lives
+
+The scheduler and the choice between Elite Intel and local speech are in `src-tauri/src/voice.rs`; the Elite Intel side of it is `speech_elite_intel.rs`. The main window carries lines to the socket and reports `announce_finished` back (`src/lib/elite-intel.ts`, `src/components/EliteIntelIntegration.tsx`).
 
 ## Tactical HUD
 
@@ -267,6 +335,111 @@ If the HUD switches but the setting cannot be written, the answer still reports 
 Errors: `invalid_arguments`, `not_ready` (the browser preview, or settings still loading), `hud_failed` (the HUD could not be switched) and `emergency_hidden` (turning it on saved the setting, but an Emergency hide could not be cleared and still keeps the HUD off screen; the commander releases it with **Resume when eligible** on the Tactical HUD page).
 
 The tool is wired in `src/lib/hud-voice.ts`.
+
+## Build engineering
+
+Registration also declares `{ "name": "frameshift_build_engineering" }`. Elite Intel offers its engineering commands only when it is declared with the two ship-build tools, since the build is picked from their list. It is the step after the build's parts: what engineering is still to do, and who can do it. Elite Intel plots the route, sets the reminder and keeps the plan on its overlay.
+
+```json
+{ "tool": "frameshift_build_engineering", "arguments": { "buildId": "<build id>", "shipId": 12, "language": "de" } }
+```
+
+`buildId`, `shipId` and `language` are as for `frameshift_build_parts`. It reads the running commander's **saved** build and opens Engineering on its Engineering Planner tab. It changes nothing: no goal is created and no blueprint pinned. It answers:
+
+```json
+{ "fid": "F1234567", "engineering": {
+    "build": { "id": "<build id>", "name": "Core mining", "hull": "anaconda" },
+    "modules": [ { "slot": "core:2", "journalSlot": "frameshiftdrive", "symbol": "Int_Hyperdrive_Size5_Class5",
+                   "name": "Frame Shift Drive", "blueprint": "FSD_LongRange", "blueprintName": "Increased Range",
+                   "grade": 5, "experimental": "special_fsd_heavy", "experimentalName": "Mass manager",
+                   "fittedBlueprint": "FSD_LongRange", "fittedGrade": 3,
+                   "engineer": { "name": "Felicity Farseer", "system": "Deciat", "address": "6681123623626",
+                                 "station": "Farseer Inc", "access": "unlocked", "rank": 5, "maxGrade": 5,
+                                 "distance": 92.4 } } ],
+    "materials": [ { "symbol": "dataminedwake", "name": "Datamined Wake Exceptions", "category": "encoded",
+                     "grade": 5, "required": 9, "owned": 4, "missing": 5 } ],
+    "trades": [ { "category": "encoded", "from": "scandatabanks", "fromName": "Classified Scan Fragment",
+                  "give": 36, "to": "dataminedwake", "toName": "Datamined Wake Exceptions", "get": 5 } ] } }
+```
+
+- `modules` holds each engineered module of the build not yet engineered as asked on the compared ship: the same base module in that slot, the same blueprint, at least the grade, and the experimental effect when one is asked, leaves it out. With no `shipId`, every engineered module is listed. `journalSlot` is the slot as the journal names it, lower case, which Elite Intel matches `EngineerCraft` on. `experimental` is there only while it is still to apply. `fittedBlueprint` and `fittedGrade` describe the engineering now on the same base module in that slot.
+- `engineer` is the planner's pick (`buildEngineerPlan`'s rule): offers that module up to the grade and works that blueprint, unlocked first, then nearest. Absent when none can. `address` is the engineer's system address as digits, absent when FrameShift does not know it. `access` is the `EngineerProgress` state in lower case, `unknown` without a record. `rank` is the workshop grade the commander has unlocked with them, absent when the journal has not given one. `maxGrade` is the grade that engineer offers for the module. `distance` is light years from the current system, absent when unknown.
+- `materials` is the shortfall across every listed module: the blueprint grades above the fitted one on the same blueprint (all planned grades otherwise), plus the experimental. A module past the 64 listed is not counted. Only short materials, and those whose count is unknown (`owned` and `missing` then absent). `category` is `raw`, `manufactured`, `encoded` or `other`.
+- `trades` suggests at most one trade per short material, from a same-category material the plan does not need, held in enough quantity, fewest given up; a source is not spent twice. A material short by more than 1,000, or by an unknown count, gets no trade.
+- At most 64 modules, 64 materials and 16 trades are sent, the limits Elite Intel keeps.
+- Names are in `language` ([Languages](#languages)): modules and materials as for build parts, blueprints from EDDI, experimental effects in English (no source translates them yet).
+
+Errors are the build-parts ones. The logic is `buildEngineering` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
+
+## Find an engineer
+
+Registration also declares `{ "name": "frameshift_find_engineer" }`. Elite Intel asks it who can engineer a module fitted on the commander's ship ("who can engineer my FSD to grade 5?"). Elite Intel matches what the commander said against the fitted modules and sends that module's journal symbol, so no list of module names crosses the socket.
+
+```json
+{ "tool": "frameshift_find_engineer", "arguments": { "symbol": "Int_Hyperdrive_Size5_Class5", "grade": 5, "language": "de" } }
+```
+
+`symbol` is a journal module symbol: letters, digits and `_` (`[A-Za-z0-9_]`), any case, 1 to 128 characters. `grade` is optional, an integer from 1 to 5. `language` is as for the other tools. It opens Engineering on its Overview tab and changes nothing. It answers:
+
+```json
+{ "fid": "F1234567",
+  "module": { "symbol": "Int_Hyperdrive_Size5_Class5", "name": "Frameshift-Antrieb" },
+  "engineers": [ { "name": "Felicity Farseer", "system": "Deciat", "address": "6681123623626", "station": "Farseer Inc",
+                   "access": "unlocked", "rank": 5, "maxGrade": 5, "distance": 92.4 } ] }
+```
+
+- `engineers` are the ship engineers whose services include the module's kind at `grade` or above (any grade without one), unlocked first, then nearest, at most 12. Each has the build-engineering `engineer` fields; `maxGrade` is the grade that engineer offers for this module. An empty list means none offers it at that grade.
+- `module.name` is the module in `language`, as for build parts.
+
+Errors: `unknown_module` when no catalog module has that symbol, `not_engineerable` when no engineer works on that module at all, and the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` and `invalid_arguments`. The logic is `findEngineers` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
+
+## Powerplay targets
+
+Registration also declares `{ "name": "frameshift_list_power_targets" }`. Elite Intel asks it for the commander's saved Powerplay targets ("show my Powerplay targets"), numbers them on its overlay, and plots a route to one by number. It takes no arguments: `arguments` is `{}`, as Elite Intel always sends it. It opens the Powerplay page and changes nothing. It answers:
+
+```json
+{ "fid": "F1234567", "count": 2,
+  "targets": [ { "system": "Diaguandri", "address": "670417429889", "priority": "high", "type": "acquisition",
+                 "distance": 18.7 } ] }
+```
+
+- Every saved target is listed, whatever the Targets view filters: highest priority first, then nearest to the commander's system, then by name. The page sorts by its own filters from its reference system, so the two orders can differ; a voice list must not leave out a target a forgotten page filter hides.
+- `count` is every saved target; `targets` holds the first 50.
+- `address` is the system's address (id64) as digits, or null for a target saved without one. `priority` is `high`, `normal` or `low`. `type` is what the target was saved for, `acquisition`, `reinforcement`, `undermining` or `defence`, or null when it was saved from an unfiltered list. `distance` is light years from the commander's system, one decimal, or null when either position is unknown.
+- `system` and the position `distance` is measured to come from FrameShift's journal record of that system when it has one, else from the record saved with the target. Dates are not compared: a field the journal's record has replaces the saved one, and a field it lacks keeps the saved value.
+- The note is the commander's own text and is not sent. Nor are the system's power and state: Elite Intel shows neither.
+
+Errors: the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` (also when the saved targets cannot be loaded) and `invalid_arguments` (`arguments` missing, not an object, or with any field). The logic is `voicePowerTargets` in `src/lib/powerplay-voice.ts`.
+
+## Take me there
+
+When a market alert's pop-up shows a station in another system, FrameShift tells Elite Intel which system it is, so the commander can say "take me there" and Elite Intel plots the route. The game can only plot to a system; the station is picked on the left panel once there. The message is not spoken and gets no reply:
+
+```json
+{ "version": 1, "type": "alert_destination", "source": "frameshift-command", "fid": "F1234567",
+  "system": "Diaguandri", "address": "670417429889" }
+```
+
+- `fid` is the game account, as for the other tools. `system` is the market row's system name, trimmed.
+- `address` is the system's address (id64) as digits, a string because a JavaScript number loses digits past 2^53. It comes from the market search: Spansh's `system_id64`, EDData's `systemAddress`. A row without one sends nothing.
+- A system name over 64 characters, or an address that is not 1 to 19 digits (Elite Intel reads it as a 64-bit number), sends nothing.
+- It is sent only when the pop-up is shown (Market Alerts on, the alert enabled, a new match), only for a system other than the commander's, by address or by name, and only while Elite Intel has accepted the registration. Nothing is kept to send later.
+- Elite Intel holds the last destination for two minutes and ignores one from an unregistered connection, for another commander, or with a name or address it cannot use.
+
+The destination is `alertDestination` in `src/lib/alert-destination.ts`. `checkMarketAlert` (`src/components/MarketAlerts.tsx`) sends it with `EliteIntelClient.alertDestination`.
+
+## Languages
+
+A tool that answers names of game things takes an optional `language`: the game client's language, which Elite Intel reads from the journal header. It is one of `en`, `fr`, `de`, `es`, `ru` and `pt-BR`, the languages the game ships in. Another value is `invalid_arguments`. Without it, FrameShift answers in English. Today `frameshift_find_hge`, `frameshift_build_parts`, `frameshift_build_engineering` and `frameshift_find_engineer` take it.
+
+A module or material is named, in this order:
+
+1. the name the game itself wrote in journals of that language (`ModuleBuy`, `ModuleSell`, `ModuleStore`, `ModuleRetrieve`, `ModuleSwap`, `FetchRemoteModule`, `StoredModules`, `MassModuleStore`, `MaterialCollected`, `MaterialDiscarded`), the newest one; a name the game left as its own `$...;` token is not a name
+2. EDDI's translation (`src/localization/terminology/eddi.json`; modules by their kind, through EDDI's `ModuleDefinitions.cs`)
+3. the game's English name (FDevIDs)
+4. FrameShift's catalog name
+
+The journal names are `learned` in `src-tauri/src/journal_terminology.rs`, read through the `journal_learned_names` command (`learnedNames`, which checks the answer); when they cannot be read, the other three name it. The order is `voiceGameNames` in `src/lib/voice-game-names.ts`. FrameShift's own words, the page labels, are in FrameShift's display language instead ([Advertised pages](#advertised-pages)). Names the commander chose (builds, routes) and proper nouns (systems, stations, engineers) are never translated.
 
 ## Advertised pages
 
@@ -303,7 +476,7 @@ Tabs Elite Intel can open:
 | `fleet-carrier` | `overview`, `services`, `jump-history` |
 | `settings` | `tactical-hud` |
 
-Use registration as the authoritative list. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
+Use registration as the authoritative list. A page's label is its name in FrameShift's display language, as the sidebar shows it (`labelKey` in `eliteIntelPages`), or English where it has no translation; Route Planner keeps its heading's name. A tab's label is the name its button shows, the same way (`labelKey` on the tab); the test `names every advertised page and tab by a key the English catalogue has` holds every page and tab to one. When the display language changes, FrameShift registers again on the same connection with the new labels, and Elite Intel takes that as a quiet replacement. Display labels may differ from internal/legacy sidebar names. Hidden legacy routes, and tabs not listed here, are not public commands.
 
 ### Making a page's tabs openable
 
@@ -311,16 +484,16 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
-- The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting.
+- The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting. A tool answer that is ready only after the connection dropped is not sent, not even on the new connection.
 - Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, saved routes and the Tactical HUD switch. The adapters behind the tools have their own tests (`ship-build-voice`, `route-voice`, `hud-voice`). Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

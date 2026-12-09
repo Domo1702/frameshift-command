@@ -18,7 +18,8 @@ export const alerts = {
 } as const satisfies Record<string, readonly [Priority, string, string]>;
 export type AlertId = keyof typeof alerts;
 const isAlertId = (name: string): name is AlertId => Object.hasOwn(alerts, name);
-export type Notice = { id: AlertId; detail: string; at: number; until: number };
+/** `detail` is the English text; `samples` is the count an `organic` detail reports. */
+export type Notice = { id: AlertId; detail: string; at: number; until: number; samples?: number };
 export type Simulation = {
   seq: number;
   at: number;
@@ -143,10 +144,16 @@ export function applyFixture(state: Simulation, input: unknown, config: Config):
     recent: expectedActivity[type] ?? state.recent,
     notices: state.notices.filter((notice) => notice.until > at),
   };
-  const send = (id: AlertId, detail: string = alerts[id][2]) => {
+  const send = (id: AlertId, detail: string = alerts[id][2], samples?: number) => {
     next.recent = expectedActivity[type] ?? 'notifications';
     if (!config.priorities[alerts[id][0]] || next.notices.some((item) => item.id === id)) return;
-    const item = { id, detail, at, until: at + config.notificationSeconds * 1000 };
+    const item: Notice = {
+      id,
+      detail,
+      at,
+      until: at + config.notificationSeconds * 1000,
+      ...(samples === undefined ? {} : { samples }),
+    };
     next = {
       ...next,
       notices: [...next.notices, item].slice(-24),
@@ -169,7 +176,7 @@ export function applyFixture(state: Simulation, input: unknown, config: Config):
       break;
     case 'sample':
       next.samples = (state.samples % 3) + 1;
-      send('organic', next.samples + ' of 3 samples recorded');
+      send('organic', next.samples + ' of 3 samples recorded', next.samples);
       break;
     case 'navigate':
       next.latitude = state.latitude + 0.014;

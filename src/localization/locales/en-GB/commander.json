@@ -69,7 +69,8 @@
       "importedSlefLoadouts": "Imported SLEF loadouts",
       "buildNotesRole": "Build Notes & Role",
       "roleLocalLabel": "Role (local label)",
-      "notes": "Notes"
+      "notes": "Notes",
+      "copyName": "{{name}} copy"
     },
     "accessible": {
       "shipsBuildsViews": "Ships & Builds views",
@@ -77,11 +78,39 @@
       "importedLoadout": "Imported loadout",
       "buildRole": "Build role",
       "buildNotes": "Build notes"
+    },
+    "tab": {
+      "myFleet": "My Fleet",
+      "storedModules": "Stored Modules",
+      "buildPlanner": "Build Planner",
+      "savedBuilds": "Saved Builds"
+    },
+    "confirm": {
+      "replaceDraftTitle": "Replace Unsaved Draft?",
+      "replaceDraftDetail": "This will replace your current local draft and pending module edits. Saved builds and journal records are unchanged.",
+      "replaceSavedTitle": "Replace Saved Build?",
+      "replaceSavedDetail": "Replace the saved plan “{{name}}” with this draft?",
+      "replaceModuleTitle": "Replace Draft Module?",
+      "replaceModuleDetail": "Replace this draft slot with the stored module’s catalog base fitting?",
+      "deleteSavedTitle": "Delete Saved Build?",
+      "deleteSavedDetail": "Delete “{{name}}” from the local saved library? This cannot be undone. The working draft and journal records are retained."
+    },
+    "error": {
+      "fileTooLarge": "Build file too large"
+    },
+    "message": {
+      "imported": "Imported as a local draft. Review warnings and save to keep it.",
+      "buildSaved": "Build saved locally. Your actual ship and recorded inventory are unchanged.",
+      "noCompatibleBase": "No compatible base fitting for this draft slot.",
+      "storedModuleCopied": "Stored module catalog base fit copied to the draft; recorded engineering and actual storage are unchanged.",
+      "buildDeleted": "Saved build deleted.",
+      "moduleApplied": "Module configuration applied to this draft."
     }
   },
   "shipModelCanvas": {
     "accessible": {
-      "shipViewerDrag": "Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets."
+      "shipViewerDrag": "Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets.",
+      "rotatableModel": "Rotatable ship model"
     }
   },
   "shipVisualContent": {
@@ -150,7 +179,8 @@
       "maximumFullFit": "Maximum full-fit cost (Cr)",
       "minimumCargoCapacity": "Minimum cargo capacity (t)",
       "current": "Current: ",
-      "ly": "{{value}} LY"
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} draft"
     },
     "accessible": {
       "buildHull": "Build hull",
@@ -179,12 +209,26 @@
       "buildLayout": "Build Layout"
     },
     "message": {
-      "size": "{{name}} · size {{size}}{{value3}}",
+      "size": "{{name}} · size {{size}}",
       "localPlanningWorkspace": "{{name}} · local planning workspace",
       "plannedModules": "{{length}} planned modules",
       "capacity": "Capacity {{cargoCapacity}} t cargo / {{fuelCapacity}} t fuel · Laden mass{{value3}}{{value4}} t",
       "priority": "Priority {{priority}}",
-      "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr"
+      "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · size {{size}} · {{state}} · P{{priority}}"
+    },
+    "preset": {
+      "combat": "Combat",
+      "exploration": "Exploration",
+      "trading": "Trading",
+      "laserMining": "Laser mining",
+      "coreMining": "Core mining",
+      "materialFarming": "Material farming",
+      "axCombat": "AX combat",
+      "generalPurpose": "General-purpose"
+    },
+    "error": {
+      "noFeasibleFit": "No feasible fit meets these constraints. Complete the other slots or revise the budget."
     }
   },
   "fleetView": {
@@ -215,7 +259,8 @@
       "notRecorded": "Not recorded",
       "disabled": "Disabled",
       "enabled": "Enabled",
-      "noRecordedLoadout": "No recorded loadout. This is not evidence of an empty ship."
+      "noRecordedLoadout": "No recorded loadout. This is not evidence of an empty ship.",
+      "recordedDraftName": "{{name}} recorded draft"
     },
     "action": {
       "viewShipModel": "View Ship Model",
@@ -231,6 +276,33 @@
       "shipTypeZ": "Ship type (A–Z)",
       "nameZ": "Name (A–Z)",
       "lastObservation": "Last observation"
+    },
+    "detail": {
+      "shipName": "Ship Name",
+      "shipId": "Ship ID",
+      "currentSystem": "Current System",
+      "lastSystem": "Last System",
+      "station": "Station (recorded)",
+      "lastObserved": "Last Observed",
+      "rebuyValue": "Rebuy Value",
+      "provenance": "Provenance"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · recorded max",
+      "jumpRangeLive": "{{range}} LY · live fuel/cargo",
+      "engineeredModules": "{{engineered}} / {{total}} recorded modules",
+      "currentJournal": "Current ship · journal",
+      "storedRecorded": "Stored / last recorded"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Cached journal loadout",
+      "verified": "Verified at event time",
+      "storedShip": "Stored ship; cached or unknown loadout",
+      "changed": "Changed since last Loadout; cached"
+    },
+    "error": {
+      "unsupportedHull": "This hull is not supported by the bundled catalog.",
+      "noRecordedLoadout": "No recorded loadout is available for this ship."
     }
   },
   "moduleConfiguration": {
@@ -269,10 +341,10 @@
       "findWhereBuy": "Find Where To Buy"
     },
     "heading": {
-      "class": " · class ",
-      "emptySlot": "— Empty slot",
       "availableEngineersFor": "Available Engineers For This Blueprint & Grade",
-      "requiredMaterials": "Required Materials"
+      "requiredMaterials": "Required Materials",
+      "slotModule": "{{slot}} · class {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · class {{size}} — Empty slot"
     },
     "accessible": {
       "compatibleModule": "Compatible module",
@@ -295,6 +367,18 @@
     },
     "message": {
       "maxG": "Max G{{max}}"
+    },
+    "base": {
+      "mass": "Base Mass",
+      "power": "Base Power",
+      "cost": "Base Cost"
+    },
+    "stat": {
+      "mass": "mass",
+      "power": "power",
+      "pgen": "pgen",
+      "optmass": "optmass",
+      "maxfuel": "maxfuel"
     }
   },
   "savedBuildsView": {
@@ -325,7 +409,9 @@
       "difference": "Difference",
       "notModelledIncomplete": "NOT MODELLED / incomplete",
       "unknownNotModelled": "Unknown / not modelled",
-      "emptyComparison": "Choose second build"
+      "emptyComparison": "Choose second build",
+      "catalogCurrent": "Current",
+      "catalogOlder": "Older catalogue"
     },
     "accessible": {
       "searchSavedBuilds": "Search saved builds",
@@ -397,9 +483,9 @@
       "noStoredModules": "No stored modules match these filters.",
       "noStoredModule": "No stored module snapshot recorded.",
       "planTransferInformational": "Plan Transfer is informational. Arrange any transfer inside Elite Dangerous. Reusing a module copies its catalog base fit only; actual inventory, location and recorded engineering remain unchanged.",
-      "compatibleSlot": "Compatible slot in ",
       "noCompatibleSlot": "No compatible slot in the current draft. Select an appropriate hull in Build Planner first.",
-      "compatibilityUnavailableFor": "Compatibility unavailable for this module."
+      "compatibilityUnavailableFor": "Compatibility unavailable for this module.",
+      "compatibleSlotIn": "Compatible slot in {{build}}"
     },
     "accessible": {
       "storedModuleType": "Stored module type",
@@ -438,12 +524,316 @@
     "message": {
       "storedModulesEstimates": "{{length}} of {{length2}} stored modules · estimates from the recorded snapshot",
       "compatibleCatalogHulls": "Compatible catalog hulls ({{length}})",
-      "destinationSlot": "{{name}} · class {{size}}"
+      "destinationSlot": "{{name}} · class {{size}}",
+      "copied": "Module information copied.",
+      "clipboardUnavailable": "Clipboard unavailable."
+    },
+    "summary": {
+      "total": "Total Stored Modules",
+      "knownSystems_one": "{{count}} known system",
+      "knownSystems_other": "{{count}} known systems",
+      "engineered": "Engineered Modules",
+      "recordedEngineering": "Recorded engineering",
+      "locations": "Storage Locations",
+      "knownInSnapshot": "Known systems in snapshot",
+      "fastestTransfer": "Fastest Transfer",
+      "recordedEstimate": "Recorded estimate"
+    },
+    "detail": {
+      "noneOrUnknown": "None / unknown",
+      "grade": "Grade",
+      "experimental": "Experimental",
+      "notRecorded": "Not recorded",
+      "system": "System",
+      "station": "Station",
+      "source": "Source",
+      "journalSnapshot": "Journal snapshot",
+      "observed": "Observed"
+    },
+    "information": {
+      "systemUnknown": "System unknown",
+      "engineeringUnknown": "Engineering unknown / unengineered"
     }
   },
   "studioModal": {
     "accessible": {
       "close": "Close {{title}}"
+    }
+  },
+  "shipModel": {
+    "error": {
+      "storageUnavailable": "Local model storage is unavailable.",
+      "saveFailed": "Could not save the model locally.",
+      "interrupted": "Local model storage was interrupted.",
+      "wrongFormat": "Choose a GLB or STL file.",
+      "tooLarge": "Choose a model smaller than 25 MB.",
+      "notGlb": "This is not a valid GLB 2.0 file.",
+      "incompleteGlb": "The GLB file is incomplete.",
+      "externalResources": "Use a self-contained GLB with embedded textures and buffers.",
+      "requiredExtensions": "Export an uncompressed GLB without required extensions.",
+      "tooDetailed": "This mesh is too detailed. Use fewer than 400,000 triangles.",
+      "tooManyTriangles": "Use a mesh with fewer than 400,000 triangles.",
+      "noGeometry": "The model has no usable geometry.",
+      "webglUnavailable": "3D rendering is unavailable on this device.",
+      "openFailed": "Could not open this 3D model.",
+      "readFailed": "Could not read the file.",
+      "removeFailed": "Could not remove the saved model."
+    },
+    "message": {
+      "savedForHull": "Saved for this hull.",
+      "openedNotSaved": "Model opened, but local storage could not save it.",
+      "opening": "Opening model…",
+      "removed": "Removed saved model for this hull."
+    }
+  },
+  "buildFile": {
+    "error": {
+      "invalid": "Invalid build file",
+      "unsupportedSchema": "Unsupported FrameShift build schema",
+      "invalidMetadata": "Invalid build metadata: {{field}}",
+      "invalidWarnings": "Invalid import warnings",
+      "malformedModule": "Malformed module assignment",
+      "failedChecks": "Build does not pass its checks: {{problems}}"
+    }
+  },
+  "buildPlanner": {
+    "error": {
+      "invalidRollBudget": "Invalid remaining roll budget",
+      "recipeUnavailable": "Recipe unavailable",
+      "experimentalUnavailable": "Experimental recipe unavailable",
+      "invalidBudget": "Enter a positive budget and nonnegative cargo requirement",
+      "noCoreSlots": "This hull has no frame shift drive or power plant slot",
+      "invalidProposal": "Invalid draft proposal",
+      "unsupportedProposal": "Unsupported draft proposal"
+    }
+  },
+  "slef": {
+    "error": {
+      "incompleteAssignments": "Resolve incomplete imported assignments before exporting SLEF",
+      "loadoutCount": "Expected {{min}}–{{max}} SLEF loadouts",
+      "invalidEnvelope": "Invalid SLEF envelope",
+      "unsupportedHull": "Unsupported hull: {{hull}}",
+      "moduleFields": "SLEF modules require Slot and Item",
+      "duplicateSlot": "Duplicate SLEF slot: {{slot}}",
+      "invalidEngineering": "Invalid SLEF Engineering fields"
+    }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Armour",
+      "powerPlant": "Power plant",
+      "thrusters": "Thrusters",
+      "frameShiftDrive": "Frame shift drive",
+      "lifeSupport": "Life support",
+      "powerDistributor": "Power distributor",
+      "sensors": "Sensors",
+      "fuelTank": "Fuel tank",
+      "cargoHatch": "Cargo hatch"
+    },
+    "hardpoint": "Hardpoint {{number}}",
+    "utilityMount": "Utility mount {{number}}",
+    "miningHardpoint": "Mining hardpoint {{number}}",
+    "sizedHardpoint": {
+      "small": "Small hardpoint {{number}}",
+      "medium": "Medium hardpoint {{number}}",
+      "large": "Large hardpoint {{number}}",
+      "huge": "Huge hardpoint {{number}}"
+    },
+    "optionalInternal": "Optional internal {{number}}",
+    "optionalInternalClass": "Optional internal {{number}} (class {{size}})",
+    "militaryInternal": "Military internal {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Planetary approach suite",
+      "military": "Military",
+      "cargo": "Cargo",
+      "limpets": "Limpets",
+      "fighter": "Fighter",
+      "cargoCompartment": "Cargo compartment",
+      "militaryCompartment1": "Military compartment 1",
+      "militaryCompartment2": "Military compartment 2"
+    },
+    "unknown": "Unknown slot",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Core Internals",
+    "optional": "Optional Internals",
+    "hardpoints": "Hardpoints",
+    "utility": "Utility Mounts"
+  },
+  "moduleType": {
+    "armour": "Armour / bulkheads",
+    "frameShiftDrives": "Frame shift drives (FSD)",
+    "cargoRacks": "Cargo racks",
+    "unknown": "Unknown type"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Frame Shift Drives",
+    "cargoRacks": "Cargo Racks",
+    "armour": "Armour / Bulkheads",
+    "unknown": "Unknown Category"
+  },
+  "componentSize": {
+    "hull": "Hull-specific",
+    "utility": "0 (utility)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "VERSIONED GAME CATALOG",
+    "detail": "{{length}} cataloged modules. Filter by category and size, then find reported sellers near your journal position.",
+    "emptyTitle": "No components match these filters",
+    "emptyDetail": "Clear filters to see the complete catalog.",
+    "clipboardUnavailable": "Clipboard unavailable. Select the system name and copy it manually."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Unrecognised Power Plant",
+      "thrusters": "Unrecognised Thrusters",
+      "frameShiftDrive": "Unrecognised Frame Shift Drive",
+      "lifeSupport": "Unrecognised Life Support",
+      "powerDistributor": "Unrecognised Power Distributor",
+      "sensors": "Unrecognised Sensors",
+      "fuelTank": "Unrecognised Fuel Tank",
+      "module": "missing module"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Shield Estimate",
+    "hullIntegrityModel": "Hull Integrity Model",
+    "dryMass": "Dry Mass",
+    "powerUsage": "Power Usage",
+    "powerDraw": "Power Draw",
+    "singleJumpEstimate": "Single Jump Estimate",
+    "basePurchaseCost": "Base Purchase Cost",
+    "baseBuildCost": "Base Build Cost",
+    "incompleteUnsupported": "Incomplete / unsupported"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "Ship is not in the versioned catalog",
+      "unknownBulkhead": "Unknown bulkhead",
+      "incompatibleModule": "Incompatible or unknown module in {{slot}}",
+      "onlyOneShield": "Only one shield can be installed",
+      "fighterHangar": "Fighter hangar eligibility has not been validated for this ship",
+      "unsupportedBlueprint": "Unsupported blueprint or grade in {{slot}}",
+      "unsupportedExperimental": "Unsupported experimental effect in {{slot}}",
+      "invalidPriority": "Invalid power priority in {{slot}}",
+      "invalidRolls": "Invalid roll count in {{slot}}",
+      "invalidQuality": "Invalid engineering quality in {{slot}}",
+      "invalidProgression": "Invalid progression budget in {{slot}}",
+      "invalidLoad": "Cargo and fuel must be finite and nonnegative",
+      "cargoExceedsCapacity": "Cargo exceeds fitted capacity",
+      "fuelExceedsCapacity": "Fuel exceeds fitted capacity",
+      "onlyOneGuardianBooster": "Only one Guardian frame shift drive booster can be installed",
+      "onlyOneDockingComputer": "Only one docking computer can be installed",
+      "onlyOneSupercruiseAssist": "Only one supercruise assist can be installed",
+      "onlyOneSurfaceScanner": "Only one detailed surface scanner can be installed",
+      "moduleInUnknownSlot": "A module is fitted to a slot this ship does not have"
+    },
+    "warning": {
+      "recipeUnavailable": "An engineering recipe or remaining roll budget is unavailable.",
+      "experimentalNotModelled": "Experimental effects are included in the material plan; their statistic changes are not modeled.",
+      "incompleteCore": "Incomplete core internals: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "Cargo hatch power setting is not modeled",
+      "armourNotModelled": "Armour assignment or engineering not modeled: {{item}}",
+      "unsupportedAssignment": "Unsupported assignment: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Unsupported engineering: {{slot}}",
+      "partialQuality": "Partial engineering quality preserved for {{slot}}; calculations require full grade quality",
+      "incompleteObservedEngineering": "Incomplete observed engineering for {{slot}}; copied catalog base fitting only.",
+      "loadoutChanged": "Recorded loadout changed after its snapshot; review before planning.",
+      "observedEngineering": "Observed engineering is retained with the imported loadout; draft statistics use the supported target-grade model, not exact observed modifier values."
+    },
+    "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Internal module",
+      "hardpoint": "Hardpoint module",
+      "unknown": "Unknown component"
+    },
+    "cosmetic": {
+      "paintJob": "Paint job",
+      "decal": "Decal",
+      "nameplate": "Nameplate",
+      "idPlate": "ID plate",
+      "bobblehead": "Bobblehead",
+      "stringLights": "String lights",
+      "weaponColour": "Weapon colour",
+      "weaponColourNamed": "Weapon colour: {{colour}}",
+      "engineColour": "Engine colour",
+      "engineColourNamed": "Engine colour: {{colour}}",
+      "voicePack": "Voice pack",
+      "voicePackNamed": "Voice pack: {{name}}",
+      "shipKit": "Ship kit",
+      "shipKitSpoiler": "Ship kit: spoiler",
+      "shipKitWings": "Ship kit: wings",
+      "shipKitTail": "Ship kit: tail",
+      "shipKitBumper": "Ship kit: bumper"
+    },
+    "colour": {
+      "red": "red",
+      "orange": "orange",
+      "yellow": "yellow",
+      "green": "green",
+      "cyan": "cyan",
+      "blue": "blue",
+      "purple": "purple",
+      "pink": "pink",
+      "white": "white",
+      "black": "black"
+    },
+    "slot": {
+      "paintJob": "Paint job",
+      "weaponColour": "Weapon colour",
+      "engineColour": "Engine colour",
+      "voicePack": "Voice pack",
+      "stringLights": "String lights",
+      "shipKitSpoiler": "Ship kit: spoiler",
+      "shipKitWings": "Ship kit: wings",
+      "shipKitTail": "Ship kit: tail",
+      "shipKitBumper": "Ship kit: bumper",
+      "dataLinkScanner": "Data link scanner",
+      "compositionScanner": "Composition scanner",
+      "discoveryScanner": "Discovery scanner",
+      "planetaryApproachSuite": "Planetary approach suite",
+      "cockpit": "Cockpit",
+      "colonisationSuite": "Colonisation suite",
+      "decal": "Decal {{number}}",
+      "nameplate": "Nameplate {{number}}",
+      "idPlate": "ID plate {{number}}",
+      "bobblehead": "Bobblehead {{number}}"
+    },
+    "carrier": {
+      "state": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "notInstalled": "Not installed"
+      },
+      "service": {
+        "market": "Market"
+      },
+      "dockingAccess": {
+        "all": "Everyone",
+        "none": "No one",
+        "friends": "Friends",
+        "squadron": "Squadron members",
+        "squadronFriends": "Squadron and friends"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "Under repairs",
+        "damaged": "Damaged",
+        "construction": "Under construction",
+        "underAttack": "Under attack"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Data",
+        "components": "Components"
+      }
     }
   }
 }

@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { command, desktop } from './bridge';
 import { serialQueue } from './serial-queue';
+import { failureText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 /**
  * Where the persisted UI stores keep their settings (maintainer decision D5): the desktop app's SQLite database,
@@ -23,8 +25,10 @@ const writes = serialQueue();
 
 /** The last settings save or load failure, for the app to show. */
 export const useSettingsStorage = create<{ error: string }>(() => ({ error: '' }));
-const report = (what: string, e: unknown) =>
-  useSettingsStorage.setState({ error: `Settings could not be ${what}: ${String(e)}` });
+const report = (failure: 'settingsLoad' | 'settingsMigrate' | 'settingsSave', e: unknown) =>
+  useSettingsStorage.setState({
+    error: failureText(translator.engine, `errors:storage.${failure}`, e),
+  });
 
 /**
  * Reads every persisted store's settings from SQLite before the first render, so stores hydrate synchronously from
@@ -41,7 +45,7 @@ export async function loadSettings(): Promise<void> {
       } catch (e) {
         // WHY: without the database, the old WebView copy is the best available; it is kept for a later migration.
         if (legacy !== null) cache.set(name, legacy);
-        report('loaded', e);
+        report('settingsLoad', e);
         return;
       }
       if (stored != null) {
@@ -56,7 +60,7 @@ export async function loadSettings(): Promise<void> {
         await command('set_preference', { key: key(name), value });
         localStorage.removeItem(name);
       } catch (e) {
-        report('moved to the database', e);
+        report('settingsMigrate', e);
       }
     }),
   );
@@ -72,13 +76,13 @@ export const settingsStorage: StateStorage = {
     void writes
       .run(name, () => command('set_preference', { key: key(name), value: parsed }))
       .then(() => useSettingsStorage.setState({ error: '' }))
-      .catch((e) => report('saved', e));
+      .catch((e) => report('settingsSave', e));
   },
   removeItem: (name) => {
     if (!desktop) return localStorage.removeItem(name);
     cache.delete(name);
     void writes
       .run(name, () => command('set_preference', { key: key(name), value: null }))
-      .catch((e) => report('saved', e));
+      .catch((e) => report('settingsSave', e));
   },
 };

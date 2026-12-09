@@ -10,6 +10,7 @@ import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
 import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import {
   engineerBlueprints,
   engineerServices,
@@ -18,7 +19,12 @@ import {
 } from '../lib/engineer-services';
 import { useEngineerPins, engineerPinPreference } from '../lib/use-engineer-pins';
 import type { Build } from '../lib/builder';
-import { formatNumber, formatTime, humanize } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { journalSymbol } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { missionNameText } from '../lib/mission-names';
+import type { MissionStatus } from '../lib/generated/MissionStatus';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { Empty, Provenance } from './records';
@@ -77,6 +83,7 @@ function EngineersOverview({
   records: ReturnType<typeof useEngineerPins>;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const copy = useEngineeringCopy();
   const [query, setQuery] = useState('');
   const rows = Object.values(c?.engineers ?? {}).filter((e) =>
     [e.Engineer, ...engineerServices(e.Engineer).map((s) => s.name)]
@@ -87,9 +94,13 @@ function EngineersOverview({
   return (
     <>
       <ViewHeading
-        eyebrow="ENGINEERING PROGRESSION"
+        eyebrow={l10n('engineersOverview.text.eyebrow')}
         title={l10n('engineersOverview.title.engineers')}
-        detail={`Nearest first · ${c?.system?.StarSystem ? `from ${c.system.StarSystem}` : 'current position unavailable'}. Distances are straight-line LY.`}
+        detail={
+          c?.system?.StarSystem
+            ? l10n('engineersOverview.text.nearestFrom', { system: c.system.StarSystem })
+            : l10n('engineersOverview.text.nearestUnknown')
+        }
       />
       <Panel title={l10n('engineersOverview.title.commanderProgress')} icon={Shield}>
         <SearchInput
@@ -128,10 +139,12 @@ function EngineersOverview({
                 className="engineer-distance-group"
                 key={group.label}
                 aria-label={l10n('engineersOverview.accessible.progress', {
-                  label: String(group.label),
+                  label: l10n(`engineerDistance.band.${group.band}`),
                 })}
               >
-                <h3 className="engineer-group-heading">{group.label}</h3>
+                <h3 className="engineer-group-heading">
+                  {l10n(`engineerDistance.band.${group.band}`)}
+                </h3>
                 <div className="engineer-grid">
                   {group.rows.map(({ item: e, distance, system }) => {
                     const blueprints = engineerBlueprints(e.Engineer);
@@ -149,7 +162,7 @@ function EngineersOverview({
                             <h3>{e.Engineer}</h3>
                             <EngineerDistance distance={distance} system={system} />
                             <span className={e.Progress === 'Unlocked' ? 'cyan' : 'orange'}>
-                              {e.Progress}
+                              {e.Progress && copy.progress(e.Progress)}
                             </span>
                           </div>
                         </div>
@@ -179,7 +192,8 @@ function EngineersOverview({
                           <ul className="simple-list">
                             {blueprints.map((b) => (
                               <li key={b.id}>
-                                {b.module} — {b.name} <strong>G{b.grade}</strong>
+                                {copy.type(b.module)} — {copy.blueprint(b.blueprint, b.name)}{' '}
+                                <strong>G{b.grade}</strong>
                               </li>
                             ))}
                           </ul>
@@ -194,8 +208,8 @@ function EngineersOverview({
           </div>
         ) : (
           <Empty
-            text="No matching engineer progress"
-            detail="EngineerProgress records establish access. Missing history is labeled unknown."
+            text={l10n('engineersOverview.text.noMatch')}
+            detail={l10n('engineersOverview.text.noMatchDetail')}
           />
         )}
       </Panel>
@@ -207,7 +221,8 @@ function EngineersOverview({
   );
 }
 export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; enabled: boolean }) {
-  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const { t: l10n, i18n } = useTranslation(['engineering', 'common']);
+  const termLocale = useGameTermLocale();
   const [query, setQuery] = useState(''),
     [showHistory, setShowHistory] = useState(false),
     [group, setGroup] = useState('Destination');
@@ -220,8 +235,8 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
   for (const m of missions) {
     const key =
       group === 'Destination'
-        ? (m.DestinationSystem ?? 'Unknown destination')
-        : (m.LocalisedName ?? humanize(m.Name));
+        ? (m.DestinationSystem ?? l10n('missions.groupBy.unknownDestination'))
+        : missionNameText(i18n, m) || l10n('missions.text.mission');
     groups.set(key, [...(groups.get(key) ?? []), m]);
   }
   return (
@@ -253,7 +268,15 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
             onChange={setQuery}
             placeholder={l10n('missions.placeholder.searchMissions')}
           />
-          <Tabs values={['Destination', 'Type']} value={group} onChange={setGroup} />
+          <Tabs
+            values={['Destination', 'Type']}
+            labels={{
+              Destination: l10n('missions.text.destination'),
+              Type: l10n('missions.groupBy.type'),
+            }}
+            value={group}
+            onChange={setGroup}
+          />
           <label className="check">
             <input
               type="checkbox"
@@ -282,29 +305,34 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
                 <tbody>
                   {rows.map((m) => (
                     <tr key={m.MissionID}>
-                      <td data-label="Mission">
-                        <strong>{m.LocalisedName || humanize(m.Name)}</strong>
-                        <small>{m.Commodity ? `${m.Count ?? '?'} ${m.Commodity}` : ''}</small>
+                      <td data-label={l10n('missions.text.mission')}>
+                        <strong>{missionNameText(i18n, m) || l10n('missions.text.mission')}</strong>
+                        <small>
+                          {m.Commodity
+                            ? `${m.Count ?? '?'} ${missionCommodity(termLocale, m.Commodity, m.Commodity_Localised)}`
+                            : ''}
+                        </small>
                         <details className="mission-evidence">
                           <summary>{l10n('missions.text.journalRecord')}</summary>
-                          <small>{l10n('missions.message.missionId', { id: m.MissionID })}</small>
                           <Provenance evidence={m.evidence} demo={demo} />
                         </details>
                       </td>
-                      <td data-label="Faction">{m.Faction || l10n('common:status.unknown')}</td>
-                      <td data-label="Destination">
+                      <td data-label={l10n('missions.text.faction')}>
+                        {m.Faction || l10n('common:status.unknown')}
+                      </td>
+                      <td data-label={l10n('missions.text.destination')}>
                         {m.DestinationSystem || l10n('common:status.unknown')}
                         <small>{m.DestinationStation}</small>
                       </td>
-                      <td data-label="Reward">
+                      <td data-label={l10n('missions.text.reward')}>
                         {typeof m.Reward === 'number'
                           ? l10n('missions.text.cr', { value: formatNumber(m.Reward) })
                           : l10n('common:status.unknown')}
                       </td>
-                      <td data-label="Deadline">{formatTime(m.Expiry)}</td>
-                      <td data-label="Status">
+                      <td data-label={l10n('missions.text.expiry')}>{formatTime(m.Expiry)}</td>
+                      <td data-label={l10n('missions.text.status')}>
                         <span className={`mission-status ${m.status === 'Active' ? 'active' : ''}`}>
-                          {m.status}
+                          {l10n(missionStatusLabels[m.status ?? 'Unknown'])}
                         </span>
                         {m.Expiry && Date.parse(m.Expiry) < Date.now() && m.status === 'Active' && (
                           <small className="orange">
@@ -338,6 +366,23 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
       <p className="missions-footnote">{l10n('missions.text.missionBoardOffers')}</p>
     </div>
   );
+}
+const missionStatusLabels = {
+  Active: 'missions.status.active',
+  'Not in latest active snapshot': 'missions.status.notInSnapshot',
+  Completed: 'missions.status.completed',
+  Failed: 'missions.status.failed',
+  Abandoned: 'missions.status.abandoned',
+  Unknown: 'missions.status.unknown',
+} as const satisfies Record<MissionStatus, string>;
+/** A mission's goods: the game's words, else the commodity's name, else its symbol spelled out. */
+function missionCommodity(
+  locale: ReturnType<typeof useGameTermLocale>,
+  symbol: string,
+  localised?: string,
+) {
+  if (localised?.trim() && !/^\$|;$/.test(localised.trim())) return localised;
+  return gameLabel(locale, 'commodity', symbol, spelledOut(journalSymbol(symbol)));
 }
 export function ViewHeading({
   eyebrow,
@@ -384,10 +429,13 @@ export function SearchInput({
 }
 export function Tabs({
   values,
+  labels = {},
   value,
   onChange,
 }: {
   values: string[];
+  /** The words each value is shown as, where the value itself is an id. */
+  labels?: Readonly<Record<string, string>>;
   value: string;
   onChange: (s: string) => void;
 }) {
@@ -400,10 +448,9 @@ export function Tabs({
           aria-pressed={v === value}
           className={v === value ? 'active' : ''}
         >
-          {v}
+          {labels[v] ?? v}
         </button>
       ))}
     </div>
   );
 }
-export { RecordDisclosure } from './ui/RecordDisclosure';

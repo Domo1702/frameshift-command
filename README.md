@@ -2,7 +2,7 @@
 
 FrameShift Command is a local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-The **FrameShift 2.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection supports its existing page, route, build, HGE and HUD tools. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
+The **FrameShift 2.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection opens pages and answers route, ship build, engineering, engineer, Powerplay target, HGE and Tactical HUD tools; while it is connected, Elite Intel voices FrameShift's announcements by default. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
 
 ## FrameShift 2.0 Preview installers
 
@@ -17,18 +17,18 @@ On the build PC, the verified copies are in `.tools/preview/delivery/Localizatio
 
 **Stable v1.0.1** is available through the public release channel. [Stable Windows download](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
 
-## Preview languages
+## Languages
 
 | Language | Native name | Interface | Overlays | Notifications | Supertonic |
 | --- | --- | --- | --- | --- | --- |
 | English | English | Master pack | Windows tested | Windows and browser tested | English, Windows playback tested |
-| German | Deutsch | Preview pack | Windows tested | Browser fixtures | German, Windows playback tested |
-| French | Français | Preview pack | Windows tested | Browser fixtures | French, Windows playback tested |
-| Spanish | Español | Preview pack | Windows tested | Browser fixtures | Spanish, Windows playback tested |
-| Russian | Русский | Preview pack | Windows tested | Browser fixtures | Russian, Windows playback tested |
-| Brazilian Portuguese | Português (Brasil) | Preview pack | Windows tested | Browser fixtures | Portuguese, Windows playback tested |
+| German | Deutsch | Translated, review pending | Windows tested | Browser fixtures | German, Windows playback tested |
+| French | Français | Translated, review pending | Windows tested | Browser fixtures | French, Windows playback tested |
+| Spanish | Español | Translated, review pending | Windows tested | Browser fixtures | Spanish, Windows playback tested |
+| Russian | Русский | Translated, review pending | Windows tested | Browser fixtures | Russian, Windows playback tested |
+| Brazilian Portuguese | Português (Brasil) | Translated, review pending | Windows tested | Browser fixtures | Portuguese, Windows playback tested |
 
-Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. UK and Brazilian accent review and native-speaker review of the additional packs are pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
+Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. The five translations are available in every build without native-speaker review; please report wording problems so they can be fixed. UK and Brazilian accent review is pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
 
 For the x64 Preview, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
 

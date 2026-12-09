@@ -1,6 +1,6 @@
 # FrameShift English master pack
 
-`src/localization/locales/en-GB/` is the authoritative catalogue for English and the fallback for Preview. The registry continues to control availability. The five Preview packs retain their L1 keys and omit namespaces they have yet to cover.
+`src/localization/locales/en-GB/` is the authoritative catalogue for English and the per-key fallback for every other language. The registry's `readiness` controls availability: the five translations are `available` and cover every namespace.
 
 ## Ownership
 
@@ -31,6 +31,6 @@ The runtime uses typed lookup keys inferred from the English resources. Use a co
 
 ## Editing the master
 
-Start with English and choose a shared key only if the task and grammar match. Register a new feature namespace in `catalogues.ts` before using it. Update the pack and its callers together if the placeholder contract changes. When deleting a key, check TS/TSX/Rust references, preview translations and the extracted-but-deferred list. Run `npm run check`, `npm test -- src/localization` and `npm run localization:audit`. An unsupported or unreviewed Preview translation uses English.
+Start with English and choose a shared key only if the task and grammar match. Register a new feature namespace in `catalogues.ts` before using it. Update the pack and its callers together if the placeholder contract changes. When deleting a key, check TS/TSX/Rust references, the five translations and the extracted-but-deferred list. Run `npm run check`, `npm test -- src/localization` and `npm run localization:audit`. A locale whose readiness is `preview` displays only in Preview builds; elsewhere it uses English.
 
 The [string inventory](LOCALIZATION_STRING_INVENTORY.md) identifies source groups. The [hardcoded string report](LOCALIZATION_HARDCODED_STRING_REPORT.md) lists the remaining candidates and open runtime integrations.

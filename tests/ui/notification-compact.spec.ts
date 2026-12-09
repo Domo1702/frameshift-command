@@ -13,8 +13,8 @@ test('repaints a compact notification in place as the locale changes', async ({ 
   await expect(card).toContainText('Pristine mining hotspots confirmed');
   await card.evaluate((element) => element.setAttribute('data-observed-card', 'same'));
   for (const [locale, title] of [
-    ['fr-FR', 'Zone de minage détectée'],
-    ['ru-RU', 'Обнаружена зона добычи'],
+    ['fr-FR', 'Point chaud de minage détecté'],
+    ['ru-RU', 'Обнаружена горячая точка добычи'],
   ] as const) {
     await page.evaluate(async (locale) => {
       const { localization } = await import('/src/localization/session.ts');

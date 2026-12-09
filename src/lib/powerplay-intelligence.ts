@@ -1,6 +1,9 @@
 import type { Commander } from './types';
 import type { PowerSystem } from './powerplay';
+import type { PowerplayReportNote } from './generated/PowerplayReportNote';
 import { coordinates, distance } from './routes';
+import { CommandError, commandError } from './command-error';
+import { record } from './source-row';
 export type VaultSystem = PowerSystem & {
   address: string;
   source_uuid: string;
@@ -25,8 +28,45 @@ export type VaultReport = {
   reference: VaultSystem;
   rows: VaultSystem[];
   page: { hasNextPage: boolean; endCursor?: string };
-  warning: string;
+  note: VaultReportNote | undefined;
 };
+/**
+ * What the commander should know about where a report came from. A failed refresh keeps its failure, from the
+ * backend or from the request itself, for the screen to put into words.
+ */
+export type VaultReportNote =
+  | Exclude<PowerplayReportNote, { code: 'refreshFailed' }>
+  | { readonly code: 'refreshFailed'; readonly error: unknown };
+/** A report as `query_powerplay_intelligence` sends it, before its note is read. */
+export type SentVaultReport = Omit<VaultReport, 'note'> & { note?: unknown };
+/**
+ * The report with its note read. Reports cached by earlier versions carried an English `warning` instead; the
+ * backend replaces it, and a note this version does not know is left out rather than shown.
+ */
+export function vaultReport(sent: SentVaultReport): VaultReport {
+  return { ...sent, note: reportNote(sent.note) };
+}
+function reportNote(value: unknown): VaultReportNote | undefined {
+  const note = record(value);
+  switch (note?.code) {
+    case 'providerPaging':
+    case 'cached':
+    case 'refreshPaused':
+      return { code: note.code };
+    case 'refreshFailed':
+      return { code: 'refreshFailed', error: commandError(note.error) };
+  }
+}
+/**
+ * When EliteHub pacing lets a refresh run again (milliseconds since the epoch), read from the backend's
+ * `errors:elitehub.paused`; undefined for any other failure.
+ */
+export function refreshPausedUntil(e: unknown): number | undefined {
+  if (!(e instanceof CommandError) || e.presentation?.messageKey !== 'errors:elitehub.paused')
+    return undefined;
+  const until = Date.parse(e.presentation.arguments.until);
+  return Number.isFinite(until) ? until : undefined;
+}
 export type PowerIntelligencePrefs = {
   enabled: boolean;
   community: boolean;
@@ -88,22 +128,20 @@ export function vaultRows(report: VaultReport | undefined, search: VaultSearch, 
           : (a.distance ?? Infinity) - (b.distance ?? Infinity),
     );
 }
+/** A field on which the journal and the community report name different values. */
+export type SourceDisagreement = { field: 'power' | 'state'; journal: string; community: string };
 export function sourceDisagreement(
   local: PowerSystem | undefined,
   community: PowerSystem | undefined,
-) {
+): SourceDisagreement[] {
   if (!local || !community) return [];
-  return (['power', 'state'] as const)
-    .filter((k) => local[k] != null && community[k] != null && local[k] !== community[k])
-    .map(
-      (k) =>
-        `${k === 'power' ? 'Controlling Power' : 'State'}: journal “${local[k]}”, community “${community[k]}”`,
-    );
-}
-export function opportunityReason(r: PowerSystem): string | undefined {
-  if (Object.keys(r.conflicts).length)
-    return 'Provider reports acquisition conflicts; inspect each reported fraction. No objective score is calculated.';
-  return undefined;
+  return (['power', 'state'] as const).flatMap((field) => {
+    const journal = local[field],
+      reported = community[field];
+    return journal != null && reported != null && journal !== reported
+      ? [{ field, journal, community: reported }]
+      : [];
+  });
 }
 export type PowerNotice = {
   scope: string;

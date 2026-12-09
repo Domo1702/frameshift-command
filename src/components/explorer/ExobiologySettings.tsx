@@ -17,6 +17,7 @@ import { Note } from './ExplorerShared';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import { communityBodies } from '../../lib/exobiology-intelligence';
 import { useConsent } from '../../lib/consent';
+import { localizedErrorText } from '../../lib/localized-text';
 
 const entriesOf = <T extends object>(labels: T) =>
   keysOf(labels).map((key) => [key, labels[key]] as const);
@@ -28,7 +29,7 @@ export function ExobiologySettings({
   commander?: Commander;
   replay?: boolean;
 }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const snapshot = useApp((s) => s.snapshot),
     selected = useApp((s) => s.selected);
   const c = commander ?? snapshot?.state.commanders[selected || snapshot.state.active || ''];
@@ -42,13 +43,13 @@ export function ExobiologySettings({
     [notice, setNotice] = useState('');
   const consent = useConsent('exobiology_canonn_opt_in');
   useEffect(() => {
-    void loadExplorerWorkspace(scope).catch((e) => setError(String(e)));
-  }, [scope]);
+    void loadExplorerWorkspace(scope).catch((e) => setError(localizedErrorText(i18n, e)));
+  }, [scope, i18n]);
   function update(patch: Partial<IntelligencePreferences>) {
     useExplorerWorkspace
       .getState()
       .update(scope, { intelligence: intelligencePreferences({ ...prefs, ...patch }) });
-    void saveExplorerWorkspace(scope).catch((e) => setError(String(e)));
+    void saveExplorerWorkspace(scope).catch((e) => setError(localizedErrorText(i18n, e)));
   }
   async function provider(enabled: boolean) {
     setBusy(true);
@@ -56,7 +57,7 @@ export function ExobiologySettings({
     try {
       await consent.set(enabled);
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -67,22 +68,32 @@ export function ExobiologySettings({
     try {
       await clearExobiologyCache();
       client.setQueriesData({ queryKey: ['exobiology-community'] }, () => null);
-      setNotice('Canonn cache cleared. Local journal observations are retained.');
+      setNotice(l10n('exobiologySettings.message.cacheCleared'));
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
   }
+  const reportStatus = (data: NonNullable<typeof community.data>) => {
+    const values = {
+      count: communityBodies(data).length,
+      // WHY: the provider's own caveat is English text from the desktop backend.
+      warning: data.warning || l10n('exobiologySettings.text.communityWarning'),
+    };
+    return data.classification === 'CACHED'
+      ? l10n('exobiologySettings.text.canonnCached', values)
+      : l10n('exobiologySettings.text.canonnLoaded', values);
+  };
   return (
     <div className="ex-intelligence-settings">
       <h3>{l10n('exobiologySettings.heading.exobiologyIntelligence')}</h3>
       <Note>{l10n('exobiologySettings.text.preferencesApplyCommander')}</Note>
       {entriesOf({
-        enabled: 'Enable exobiology intelligence',
-        community: 'Include community reports',
-        predictions: 'Environmental predictions',
-        autoRefresh: 'Automatically refresh community data on arrival',
+        enabled: l10n('exobiologySettings.label.enabled'),
+        community: l10n('exobiologySettings.label.community'),
+        predictions: l10n('exobiologySettings.label.predictions'),
+        autoRefresh: l10n('exobiologySettings.label.autoRefresh'),
       }).map(([key, label]) => (
         <label className="ex-checkbox" key={key}>
           <input
@@ -122,16 +133,10 @@ export function ExobiologySettings({
           {community.loading
             ? l10n('exobiologySettings.text.loadingCanonnReports')
             : community.data
-              ? l10n('exobiologySettings.text.canonnBodies', {
-                  value:
-                    community.data.classification === 'CACHED'
-                      ? 'cached reports'
-                      : 'reports loaded',
-                  length: communityBodies(community.data).length,
-                  value3:
-                    community.data.warning || 'Community sightings; not personal discoveries.',
-                })
-              : community.message || l10n('exobiologySettings.text.noCommunityReports')}
+              ? reportStatus(community.data)
+              : community.message
+                ? l10n(community.message)
+                : l10n('exobiologySettings.text.noCommunityReports')}
         </p>
         {community.error && <p role="alert">{community.error}</p>}
         <button

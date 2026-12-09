@@ -58,3 +58,32 @@ it('expands actual docking services and returns to compact undocked state withou
   expect(screen.queryByText('Actual Port')).toBeNull();
   useApp.getState().setShowUnavailableServices(false);
 });
+it('names station types, states, economies and services in words, never as journal identifiers', () => {
+  const c = { ...commander(), companion: {} as Companion };
+  const station = {
+    StationName: 'Crater Port',
+    StationType: 'CraterOutpost',
+    StationState: 'UnderRepairs',
+    StationAllegiance: 'PilotsFederation',
+    StationEconomy: '$economy_HighTech;',
+    StationServices: ['refuel', 'socialspace', 'somefutureservice'],
+  };
+  const identity = {
+    StarSystem: c.system!.StarSystem ?? '',
+    SystemAddress: c.system!.SystemAddress ?? 0,
+  };
+  c.companion.StationLocation = { ...station, ...identity, Docked: true, evidence: env };
+  c.system = { ...c.system, ...station, Docked: true, station_evidence: env };
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DockedLocation c={c} demo={false} externalEnabled={false} />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText('Surface Outpost')).toBeVisible();
+  expect(screen.getByText('Under repairs')).toBeVisible();
+  expect(screen.getByText('Pilots Federation')).toBeVisible();
+  expect(screen.getByText('Social space')).toBeVisible();
+  // A service FrameShift cannot name is still listed, spelled out from the journal's id.
+  expect(screen.getByText('Somefutureservice')).toBeVisible();
+  expect(screen.queryByText(/CraterOutpost|UnderRepairs|Socialspace|somefutureservice/)).toBeNull();
+});

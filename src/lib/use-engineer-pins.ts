@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { command } from './bridge';
 import { engineerKey } from './engineers';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export function engineerPinPreference(commanderId: string | undefined, demo: boolean) {
   return `engineer_plan:${demo ? 'simulated' : 'local'}:${commanderId ?? 'local'}`;
@@ -42,7 +43,7 @@ export function useEngineerPins(preference: string) {
         setReady(true);
       })
       .catch((e) => {
-        if (generation.current === ticket) setError(errorText(e));
+        if (generation.current === ticket) setError(localizedErrorText(translator.engine, e));
       });
     return () => {
       generation.current += 1;
@@ -66,7 +67,7 @@ export function useEngineerPins(preference: string) {
       }
       return false;
     } catch (e) {
-      if (generation.current === ticket) setError(errorText(e));
+      if (generation.current === ticket) setError(localizedErrorText(translator.engine, e));
       return false;
     } finally {
       if (generation.current === ticket) {

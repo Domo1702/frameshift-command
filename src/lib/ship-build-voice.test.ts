@@ -49,6 +49,43 @@ describe('ship builds for Elite Intel', () => {
       message: 'No saved build has that id.',
     });
   });
+  it('names the parts in the client language asked: the journal first, then EDDI', async () => {
+    const fit = (moduleId: string) => ({ moduleId, enabled: true, priority: 1 });
+    const fitted = {
+      ...saved('a'),
+      modules: {
+        'core:0': fit('standard:pp:py:int_powerplant_size8_class1'),
+        'core:2': fit('standard:fsd:Fo:int_hyperdrive_size6_class1'),
+      },
+    };
+    mocked.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === 'journal_learned_names'
+          ? [
+              {
+                category: 'module',
+                id: 'int_powerplant_size8_class1',
+                label: 'Kraftwerk (Journal)',
+              },
+            ]
+          : [fitted],
+      ),
+    );
+    const answer = await shipBuildVoice.parts('a', undefined, 'de');
+    expect(mocked).toHaveBeenCalledWith('journal_learned_names', { locale: 'de-DE' });
+    if (!('parts' in answer)) throw Error('expected parts');
+    const named = (symbol: string) =>
+      answer.parts.toBuy.find((part) => part.symbol.toLowerCase() === symbol)?.name;
+    expect(named('int_powerplant_size8_class1')).toBe('Kraftwerk (Journal)');
+    expect(named('int_hyperdrive_size6_class1')).toBe('Frameshiftantrieb');
+    const english = await shipBuildVoice.parts('a');
+    if (!('parts' in english)) throw Error('expected parts');
+    expect(
+      english.parts.toBuy.find(
+        (part) => part.symbol.toLowerCase() === 'int_hyperdrive_size6_class1',
+      )?.name,
+    ).toBe('Frame Shift Drive');
+  });
   it('gives the parts of a saved build for the running commander', async () => {
     mocked.mockResolvedValue([saved('a')]);
     const answer = await shipBuildVoice.parts('a');

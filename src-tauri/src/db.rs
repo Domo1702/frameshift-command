@@ -736,7 +736,8 @@ impl Database {
         )
     }
     fn upgrade_powerplay_projection(&mut self) -> Result<()> {
-        if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(1)) {
+        // Version 2: activity details are codes (`powerplay::ActivityDetail`), no longer English text.
+        if self.get_pref("powerplay_projection_version")? == Some(serde_json::json!(2)) {
             return Ok(());
         }
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
@@ -768,7 +769,7 @@ impl Database {
             }
         }
         let saved = persist_projection(&tx, self.saved.as_ref(), &next)?;
-        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','1')",[]).map_err(|e|e.to_string())?;
+        tx.execute("INSERT OR REPLACE INTO preferences(key,data) VALUES('powerplay_projection_version','2')",[]).map_err(|e|e.to_string())?;
         tx.commit().map_err(|e| e.to_string())?;
         self.saved = Some(saved);
         self.state = next;

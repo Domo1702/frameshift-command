@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ParseKeys } from 'i18next';
 import { useState, useEffect, useEffectEvent } from 'react';
 import { emitNotification, notificationSystemKey } from './notifications';
 import { communityBodies, communitySpecies, geneticGenera } from './exobiology-intelligence';
@@ -9,6 +10,8 @@ import { systemId } from './explorer';
 import type { Commander, ProviderResult } from './types';
 import type { IntelligencePreferences } from './exobiology-prefs';
 import { useConsent } from './consent';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export function useExobiologyCommunity(
   c: Commander | undefined,
   demo: boolean,
@@ -95,11 +98,23 @@ export function useExobiologyCommunity(
       });
       client.setQueryData(key, data);
     } catch (e) {
-      setError({ context, message: String(e) });
+      setError({ context, message: localizedErrorText(translator.engine, e) });
     } finally {
       setBusy(false);
     }
   }
+  /** Why community data is unavailable or limited, as a `settings` catalogue key. */
+  const message: ParseKeys<'settings'> | undefined = demo
+    ? 'exobiologySettings.message.replay'
+    : !desktop
+      ? 'exobiologySettings.message.desktopOnly'
+      : !consent.enabled
+        ? 'exobiologySettings.message.providerOff'
+        : !prefs.community
+          ? 'exobiologySettings.message.commanderOff'
+          : !watching
+            ? 'exobiologySettings.message.offline'
+            : undefined;
   return {
     data: allowed ? query.data : undefined,
     allowed,
@@ -107,19 +122,10 @@ export function useExobiologyCommunity(
     loading: (allowed && query.isFetching) || busy,
     refresh,
     error: allowed
-      ? (error.context === context ? error.message : '') || (query.error ? String(query.error) : '')
+      ? (error.context === context ? error.message : '') ||
+        (query.error ? localizedErrorText(translator.engine, query.error) : '')
       : '',
-    message: demo
-      ? 'Community lookups disabled during replay.'
-      : !desktop
-        ? 'Community lookups require the desktop Preview.'
-        : !consent.enabled
-          ? 'Canonn lookups are off. Enable the provider in Exobiology settings.'
-          : !prefs.community
-            ? 'Community lookups disabled for this Commander.'
-            : !watching
-              ? 'Offline: cached reports only.'
-              : '',
+    message,
   };
 }
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useNow } from './records';
+import type { TFunction } from 'i18next';
+import { useNow } from '../lib/use-now';
 import { useEffect, useRef, useState } from 'react';
 import {
   Compass,
@@ -34,20 +35,23 @@ import {
 } from '../lib/navigation-plan';
 import { NavigationOverlaySettings } from './NavigationOverlay';
 import { importNavigationFile, type NavigationImport } from '../lib/navigation-import';
+import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 import './navigation-simple.css';
+import { formatNumber } from '../lib/utils';
 
-const fmt = (n: number | null | undefined, unit = '') =>
-  n == null ? '—' : `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit}`;
+/** A distance in light years, or "—" when it is not known. */
+const lightYears = (l10n: TFunction<['navigation', 'common']>, n: number | null | undefined) =>
+  n == null ? '—' : l10n('common:units.lightYears', { value: formatNumber(n) });
 const routeStatus = (r: RoutePlan, active: boolean) =>
   active
     ? r.status === 'completed'
-      ? 'Completed'
-      : 'Tracking'
+      ? 'navigationWorkspace.status.completed'
+      : 'navigationWorkspace.status.tracking'
     : r.status === 'paused'
-      ? 'Paused'
+      ? 'navigationWorkspace.status.paused'
       : r.status === 'completed'
-        ? 'Completed'
-        : 'Saved';
+        ? 'navigationWorkspace.status.completed'
+        : 'navigationWorkspace.status.saved';
 export function NavigationWorkspace({
   c,
   demo,
@@ -57,7 +61,7 @@ export function NavigationWorkspace({
   demo: boolean;
   settingsRequest?: number;
 }) {
-  const { t: l10n } = useTranslation('navigation');
+  const { t: l10n, i18n } = useTranslation(['navigation', 'common']);
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [acting, setActing] = useState(false),
@@ -111,7 +115,7 @@ export function NavigationWorkspace({
       await navigationAction({ commanderId: c.id, demo, request });
       return true;
     } catch (e) {
-      if (scopeRef.current === owner) setError(String(e));
+      if (scopeRef.current === owner) setError(localizedErrorText(i18n, e));
       return false;
     } finally {
       if (scopeRef.current === owner) setActing(false);
@@ -121,10 +125,10 @@ export function NavigationWorkspace({
     const owner = scope;
     try {
       await navigator.clipboard.writeText(system);
-      if (scopeRef.current === owner) setMessage('System copied');
+      if (scopeRef.current === owner) setMessage(l10n('navigationWorkspace.message.systemCopied'));
     } catch {
       if (scopeRef.current === owner)
-        setError('Clipboard unavailable. Select the system name to copy it manually.');
+        setError(l10n('navigationWorkspace.message.clipboardUnavailable'));
     }
   }
   async function readFile(f?: File) {
@@ -136,18 +140,20 @@ export function NavigationWorkspace({
     setMessage('');
     setPending(null);
     try {
-      if (f.size > 2_000_000) throw Error('Import exceeds 2 MB');
+      if (f.size > 2_000_000)
+        throw new LocalizedError('navigation:routePlan.error.tooLarge', {
+          size: { key: 'common:units.megabytes', values: { value: 2 } },
+        });
       const text = await f.text();
       if (owner !== scopeRef.current || ticket !== generation.current) return;
       const result = importNavigationFile(text);
       if (result.chooseKind)
-        throw Error(
-          'This CSV does not identify the route type. Download the Spansh JSON file instead.',
-        );
+        throw new LocalizedError('navigation:navigationWorkspace.message.csvKindUnknown');
       result.plan.name = f.name.replace(/\.(json|csv)$/i, '').slice(0, 120) || result.plan.name;
       setPending({ scope: owner, result });
     } catch (e) {
-      if (owner === scopeRef.current && ticket === generation.current) setError(String(e));
+      if (owner === scopeRef.current && ticket === generation.current)
+        setError(localizedErrorText(i18n, e));
     } finally {
       if (owner === scopeRef.current && ticket === generation.current) setReading(false);
     }
@@ -167,8 +173,8 @@ export function NavigationWorkspace({
     setSelected(plan.id);
     if (track) {
       if ((await act({ action: 'track', value: plan.id })) && owner === scopeRef.current)
-        setMessage('Route saved and tracking');
-    } else setMessage('Route saved');
+        setMessage(l10n('navigationWorkspace.message.routeSavedTracking'));
+    } else setMessage(l10n('navigationWorkspace.message.routeSaved'));
   }
   const imported = pending?.scope === scope ? pending.result : null;
   const tracking = !!route && route.id === active?.id;
@@ -177,6 +183,7 @@ export function NavigationWorkspace({
   const total = route ? route.waypoints.length - 1 : 0,
     reached = route ? new Set(route.completed.map((x) => x.index)).size : 0;
   const totals = route ? routeTotals(route, n.settings) : null;
+  const schedule = tracking ? scheduleStatus(n, route, now) : null;
   return (
     <section
       className="nav-workspace nav-simple"
@@ -275,9 +282,10 @@ export function NavigationWorkspace({
                       {r.waypoints[0].system} → {r.waypoints.at(-1)?.system}
                     </span>
                     <small>
-                      {l10n('navigationWorkspace.message.stops', {
-                        value: r.waypoints.length - 1,
-                        r: routeStatus(r, r.id === active?.id),
+                      {l10n('navigationWorkspace.message.routeSummary', {
+                        count: r.waypoints.length - 1,
+                        displayCount: r.waypoints.length - 1,
+                        status: l10n(routeStatus(r, r.id === active?.id)),
                       })}
                     </small>
                   </button>
@@ -296,7 +304,12 @@ export function NavigationWorkspace({
               >
                 <header>
                   <h2>{l10n('navigationWorkspace.heading.importRoute')}</h2>
-                  <span>{imported.plan.waypoints.length - 1} stops</span>
+                  <span>
+                    {l10n('navigationWorkspace.message.stopCount', {
+                      count: imported.plan.waypoints.length - 1,
+                      displayCount: imported.plan.waypoints.length - 1,
+                    })}
+                  </span>
                 </header>
                 <label className="nav-simple-name">
                   {l10n('navigationWorkspace.text.routeName')}
@@ -318,11 +331,13 @@ export function NavigationWorkspace({
                   {imported.plan.waypoints.at(-1)?.system}
                 </p>
                 <p className="nav-note">
-                  {imported.plan.kind === 'carrier'
-                    ? l10n('navigationWorkspace.text.fleetCarrierJumps')
-                    : l10n('navigationWorkspace.text.shipWaypoints')}{' '}
-                  · {imported.format}
-                  {l10n('navigationWorkspace.text.currentRouteStays')}
+                  {l10n('navigationWorkspace.message.importSummary', {
+                    kind:
+                      imported.plan.kind === 'carrier'
+                        ? l10n('navigationWorkspace.text.fleetCarrierJumps')
+                        : l10n('navigationWorkspace.text.shipWaypoints'),
+                    format: imported.format,
+                  })}
                 </p>
                 <RouteRows
                   key={imported.plan.id}
@@ -332,8 +347,8 @@ export function NavigationWorkspace({
                 <details className="nav-file-details">
                   <summary>{l10n('navigationWorkspace.text.fileDetails')}</summary>
                   {imported.warnings.map((w) => (
-                    <p className="nav-note" key={w}>
-                      {w}
+                    <p className="nav-note" key={w.key}>
+                      {localizedText(i18n, w)}
                     </p>
                   ))}
                 </details>
@@ -375,7 +390,7 @@ export function NavigationWorkspace({
                         {route.waypoints.at(-1)?.system}
                       </p>
                     </div>
-                    <span className="nav-status">{routeStatus(route, tracking)}</span>
+                    <span className="nav-status">{l10n(routeStatus(route, tracking))}</span>
                   </header>
                   {active && !tracking && (
                     <button className="nav-show-active" onClick={() => setSelected(active.id)}>
@@ -439,7 +454,7 @@ export function NavigationWorkspace({
                     </span>
                     <small>
                       {l10n('navigationWorkspace.message.remaining', {
-                        value: fmt(totals?.distance, ' LY'),
+                        value: lightYears(l10n, totals?.distance),
                       })}
                     </small>
                   </div>
@@ -453,8 +468,10 @@ export function NavigationWorkspace({
                       {l10n('navigationWorkspace.text.progressUpdatesArrive')}
                     </p>
                   )}
-                  {tracking && scheduleStatus(n, route, now) && (
-                    <p className="nav-note">{scheduleStatus(n, route, now)?.label}</p>
+                  {tracking && schedule && (
+                    <p className="nav-note">
+                      {l10n(schedule.message.key, schedule.message.values ?? {})}
+                    </p>
                   )}
                   {route.kind !== 'carrier' &&
                     route.ship_id &&
@@ -523,7 +540,7 @@ export function RouteRows({
   plan: RoutePlan;
   onCopy: (name: string) => void;
 }) {
-  const { t: l10n } = useTranslation('navigation');
+  const { t: l10n } = useTranslation(['navigation', 'common']);
   const [limit, setLimit] = useState(50);
   return (
     <article
@@ -532,7 +549,12 @@ export function RouteRows({
     >
       <header>
         <h2>{l10n('routeRows.heading.routeStops')}</h2>
-        <span>{l10n('routeRows.message.systems', { length: r.waypoints.length })}</span>
+        <span>
+          {l10n('routeRows.message.systemCount', {
+            count: r.waypoints.length,
+            displayCount: r.waypoints.length,
+          })}
+        </span>
       </header>
       <div className="nav-route-list" role="list">
         {r.waypoints.slice(0, limit).map((w, i) => {
@@ -563,7 +585,7 @@ export function RouteRows({
                 </small>
               </div>
               <span className="nav-leg-distance">
-                {i ? fmt(distance(r.waypoints[i - 1], w), ' LY') : '—'}
+                {i ? lightYears(l10n, distance(r.waypoints[i - 1], w)) : '—'}
               </span>
               <button
                 aria-label={l10n('routeRows.accessible.copy', { system: w.system })}

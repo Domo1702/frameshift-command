@@ -13,6 +13,7 @@
     "speechLanguage": "Selected speech language: {{language}}",
     "preview": "Preview translation · native-speaker review pending",
     "pending": "Translation preview available only in Preview builds",
+    "reviewPending": "Native-speaker review pending. Please report wording problems.",
     "runtimeUpdateRequired": "Update the Supertonic runtime in Voice Library to use this speech language.",
     "runtimeUpdateAction": "Update Supertonic runtime",
     "runtimeImportAction": "Import Windows runtime archive",
@@ -97,6 +98,23 @@
     "message": {
       "eliteIntelMust": "Elite Intel must run on this computer. The default address is {{eliteIntelDefaultAddress}}.",
       "availablePages": "Available pages ({{length}})"
+    },
+    "speech": {
+      "explanation": "With speech on, FrameShift’s announcements and spoken Tactical HUD alerts are voiced by Elite Intel while it is connected, and by FrameShift’s own voice otherwise, so the two apps never talk at once.",
+      "speakThrough": "Speak through Elite Intel",
+      "untilConnected": "FrameShift speaks with its own voice until Elite Intel connects.",
+      "notOffered": "This Elite Intel does not offer FrameShift speech. FrameShift speaks with its own voice. Update Elite Intel to use its voice.",
+      "testAction": "Test Elite Intel speech",
+      "testLine": "FrameShift speech test.",
+      "testUnavailable": "Speech test is unavailable. Try again shortly.",
+      "historyHint": "Enable HUD notification history to review alerts when speech is unavailable.",
+      "test": {
+        "untested": "Elite Intel speaks FrameShift announcements in the ship’s voice.",
+        "waiting": "Waiting for Elite Intel to accept the test line.",
+        "accepted": "Elite Intel accepted the test line for speech.",
+        "refused": "Elite Intel refused the test line.",
+        "unavailable": "This connection did not acknowledge the test line."
+      }
     }
   },
   "settings": {
@@ -163,7 +181,6 @@
       "voicePackProgress": "Voice pack progress",
       "voiceSampleText": "Voice sample text",
       "searchVoices": "Search voices",
-      "voiceFilter": "Voice {{key}} filter",
       "libraryAssignmentCategory": "Library assignment category",
       "availableVoices": "Available voices"
     },
@@ -237,7 +254,6 @@
       "globalSpeechRate": "Global speech rate · ",
       "suppressRepeatedAnnouncements": "Suppress repeated announcements during this system visit",
       "onlyApplicationS": "Only this application's speech is routed. Windows, GoXLR, game and Discord settings remain unchanged. A missing selected device stops speech until you choose another output.",
-      "announce": "Announce ",
       "installedVoice": "Installed voice",
       "effective": "Effective:",
       "noCompatibleInstalled": "No compatible installed voice",
@@ -261,9 +277,7 @@
       "stopPlayback": "Stop Playback",
       "testAnnouncement": "Test announcement",
       "stopSpeaking": "Stop speaking",
-      "refreshVoicesOutputs": "Refresh voices & outputs",
-      "preview": "Preview ",
-      "voice": " voice"
+      "refreshVoicesOutputs": "Refresh voices & outputs"
     },
     "option": {
       "importantDiscoveriesSamples": "Important discoveries and samples",
@@ -277,7 +291,32 @@
     "message": {
       "preferred": "{{value}} · {{preferred}} preferred",
       "voiceCharacterDepends": "{{value}}. Voice character depends on the installed voice; rate does not change its gender.",
-      "prefer": "{{automatic}} · prefer {{value2}}"
+      "prefer": "{{automatic}} · prefer {{value2}}",
+      "announce": "Announce {{category}}",
+      "previewVoice": "Preview {{category}} voice"
+    },
+    "style": {
+      "hge": "Calm, authoritative",
+      "exobiology": "Scientific, clear",
+      "mining": "Confident, informative",
+      "other": "Neutral ship computer"
+    },
+    "voiceOption": {
+      "hgeConfirmed": "Confirmed HGEs",
+      "hgePredicted": "Predicted HGE opportunities",
+      "hgeExpiring": "Expiring confirmed signals",
+      "bioSignals": "Biological signals",
+      "bioSpecies": "Speak supported species names",
+      "bioSamples": "Genetic samples",
+      "bioAnalysis": "Completed analysis",
+      "bioHighValue": "High-value findings",
+      "miningConfirmed": "Confirmed hotspots",
+      "miningPristine": "Confirmed pristine reserves",
+      "miningCommunity": "Community-reported prospects",
+      "miningOperations": "Live mining cockpit alerts (opt-in)",
+      "powerplayImportant": "Important confirmed Powerplay events",
+      "combatOperations": "Combat cockpit alerts (opt-in)",
+      "navigationAnnouncements": "Navigation guidance (opt-in)"
     }
   },
   "exobiologySettings": {
@@ -290,8 +329,12 @@
       "allowCanonnRead": "Allow Canonn read-only system lookups",
       "offByDefault": "Off by default. Sends the current system name or address to Canonn. No Commander name, journal upload or credentials. Sightings are community reports; physical properties come from Spansh via Canonn. Six-hour cache, bounded requests and offline fallback.",
       "loadingCanonnReports": "Loading Canonn reports…",
-      "canonnBodies": "Canonn {{value}} · {{length}} bodies · {{value3}}",
-      "noCommunityReports": "No community reports loaded."
+      "noCommunityReports": "No community reports loaded.",
+      "canonnCached_one": "Canonn cached reports · {{count}} body · {{warning}}",
+      "canonnCached_other": "Canonn cached reports · {{count}} bodies · {{warning}}",
+      "canonnLoaded_one": "Canonn reports loaded · {{count}} body · {{warning}}",
+      "canonnLoaded_other": "Canonn reports loaded · {{count}} bodies · {{warning}}",
+      "communityWarning": "Community sightings; not personal discoveries."
     },
     "accessible": {
       "minimumExobiologyNotification": "Minimum exobiology notification value"
@@ -299,6 +342,20 @@
     "action": {
       "refreshCommunityData": "Refresh community data",
       "clearExobiologyCommunity": "Clear exobiology community cache"
+    },
+    "label": {
+      "enabled": "Enable exobiology intelligence",
+      "community": "Include community reports",
+      "predictions": "Environmental predictions",
+      "autoRefresh": "Automatically refresh community data on arrival"
+    },
+    "message": {
+      "cacheCleared": "Canonn cache cleared. Local journal observations are retained.",
+      "replay": "Community lookups disabled during replay.",
+      "desktopOnly": "Community lookups require the desktop Preview.",
+      "providerOff": "Canonn lookups are off. Enable the provider in Exobiology settings.",
+      "commanderOff": "Community lookups disabled for this Commander.",
+      "offline": "Offline: cached reports only."
     }
   },
   "powerplaySettings": {
@@ -319,7 +376,8 @@
       "vulnerabilityHistoricalChange": "Vulnerability and historical change feeds are unavailable in the verified schema. SSE is deferred; no background uploads or automatic Galaxy Map entry are implemented."
     },
     "option": {
-      "allPowers": "All Powers"
+      "allPowers": "All Powers",
+      "radius": "{{value}} LY"
     },
     "placeholder": {
       "keySecurelyStored": "Key securely stored",
@@ -329,6 +387,17 @@
       "storeElitehubKey": "Store EliteHub key securely",
       "removeElitehubKey": "Remove EliteHub key",
       "clearPowerplayCommunity": "Clear Powerplay community cache"
+    },
+    "label": {
+      "enableIntelligence": "Enable Powerplay Intelligence",
+      "enableCommunity": "Enable EliteHub community data",
+      "automaticRefresh": "Automatic Powerplay refresh"
+    },
+    "message": {
+      "keyRemoved": "EliteHub key removed; anonymous access available.",
+      "keyStored": "EliteHub key stored in your system credential store.",
+      "cacheCleared_one": "{{count}} cached search cleared. Local journal records, targets and provider backoff retained.",
+      "cacheCleared_other": "{{count}} cached searches cleared. Local journal records, targets and provider backoff retained."
     }
   },
   "categories": {
@@ -384,10 +453,72 @@
     }
   },
   "dialog": {
-    "selectJournal": "Select Elite Dangerous journal folder"
+    "selectJournal": "Select Elite Dangerous journal folder",
+    "exportBackup": "Export SQLite backup",
+    "backupFilter": "SQLite backup"
   },
   "notice": {
     "importStarted": "Import started. Your journal files remain read-only.",
-    "watcherDisconnected": "Journal watcher disconnected."
+    "watcherDisconnected": "Journal watcher disconnected.",
+    "replayLoaded": "Simulated replay loaded. Reconnect the journal folder to return to real records.",
+    "replayAdvanced": "Replay advanced: system, materials, and HGE observation updated.",
+    "apiKeyStored": "API key stored in your system credential store.",
+    "apiKeyRemoved": "Stored API key removed.",
+    "backupExported": "Consistent SQLite backup exported."
+  },
+  "settingsTerms": {
+    "voiceSection": {
+      "general": "General",
+      "assignments": "Voice Assignments",
+      "library": "Voice Library",
+      "advanced": "Advanced"
+    },
+    "voiceCategory": {
+      "hge": "HGE",
+      "exobiology": "Exobiology",
+      "mining": "Mining",
+      "other": "Other"
+    },
+    "voiceFilter": {
+      "gender": "Gender",
+      "language": "Language",
+      "accent": "Accent",
+      "availability": "Availability"
+    },
+    "voiceOption": {
+      "male": "Male",
+      "female": "Female",
+      "english": "English",
+      "multilingual": "Multilingual",
+      "american": "American",
+      "british": "British",
+      "installed": "Installed"
+    },
+    "voicePhase": {
+      "downloading": "Downloading",
+      "verifying": "Verifying and extracting",
+      "working": "Working"
+    },
+    "voice": {
+      "preview": "Voice preview · {{voice}}",
+      "speaking": "Speaking · {{voice}}",
+      "selectedVoice": "Selected voice",
+      "recommended": "{{category}}: {{voice}}",
+      "recommendedRate": "{{category}}: {{voice}}, rate {{rate}}",
+      "automatic": "Automatic",
+      "ready": "Ready",
+      "voiceOff": "Automatic voice off"
+    },
+    "voiceFilterAccessible": {
+      "gender": "Voice gender filter",
+      "language": "Voice language filter",
+      "accent": "Voice accent filter",
+      "availability": "Voice availability filter"
+    },
+    "voiceEngine": {
+      "threads": "CPU threads",
+      "timeoutSeconds": "Generation timeout (seconds)",
+      "cacheMb": "Maximum audio cache (MiB)"
+    }
   }
 }

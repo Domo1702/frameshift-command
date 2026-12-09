@@ -44,15 +44,38 @@ function decodeXml(value) {
   });
 }
 
-function readNames(family, culture) {
-  const file = family + (culture ? '.' + culture : '') + '.resx';
+/** A pinned source file's text, refused unless it is the Git blob the manifest names. */
+function readPinned(file) {
   const bytes = readFileSync(join(directory, file));
   const hash = createHash('sha1')
     .update('blob ' + bytes.length + '\0')
     .update(bytes)
     .digest('hex');
   if (hash !== manifest.blobs[file]) throw new Error('Unexpected Git blob for ' + file);
-  const xml = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+/**
+ * EDDI names modules by kind ("FrameShiftDrive"), not by size and class, so `ModuleDefinitions.cs` maps each journal
+ * symbol to its kind. Only kinds with a name are kept.
+ */
+function readModuleSymbols(names) {
+  const symbols = {};
+  for (const [, symbol, kind] of readPinned(manifest.moduleSymbols).matchAll(
+    /new\(\s*"([A-Za-z0-9_]+)",\s*"([^"]+)"/g,
+  )) {
+    const key = symbol.toLowerCase();
+    if (Object.hasOwn(symbols, key)) throw new Error('Duplicate module symbol ' + symbol);
+    const named = names.get(kind.toLowerCase());
+    if (named) symbols[key] = named.id;
+  }
+  if (!Object.keys(symbols).length) throw new Error('No module symbols read');
+  return Object.fromEntries(Object.entries(symbols).sort(sort));
+}
+
+function readNames(family, culture) {
+  const file = family + (culture ? '.' + culture : '') + '.resx';
+  const xml = readPinned(file);
   const tail = xml.split('</xsd:schema>');
   if (tail.length !== 2 || !tail[1].trim().endsWith('</root>')) {
     throw new Error('Unrecognised RESX structure in ' + file);
@@ -86,7 +109,7 @@ for (const [category, family] of Object.entries(manifest.categories).sort(sort))
   const entries = {};
   for (const [key, { id, text }] of [...baseline].sort(sort)) {
     if (available && !available.has(key)) continue;
-    if (category === 'planetClass' && id === 'None') continue;
+    if ((category === 'planetClass' || category === 'blueprint') && id === 'None') continue;
     const names = {};
     for (const [locale, translations] of Object.entries(localized)) {
       const name = translations.get(key)?.text;
@@ -94,7 +117,10 @@ for (const [category, family] of Object.entries(manifest.categories).sort(sort))
     }
     entries[id] = { english: text, names };
   }
-  categories[category] = { family, entries };
+  categories[category] =
+    category === 'module'
+      ? { family, entries, symbols: readModuleSymbols(baseline) }
+      : { family, entries };
 }
 const result = {
   schemaVersion: manifest.schemaVersion,

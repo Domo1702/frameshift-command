@@ -2,15 +2,11 @@ import { create } from 'zustand';
 import { command, desktop } from './bridge';
 import { serialQueue } from './serial-queue';
 import type { NotificationInput } from './notification-core';
+import { failureText, localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
-export const voiceCategoryLabels: Readonly<Record<VoiceCategory, string>> = {
-  hge: 'HGE',
-  exobiology: 'Exobiology',
-  mining: 'Mining',
-  other: 'Other',
-};
 export type VoiceProfile = { voice: string; fallbackVoice?: string; rate: number; volume: number };
 export type VoiceSettings = {
   enabled: boolean;
@@ -60,7 +56,7 @@ export async function loadVoiceStatus() {
     if (writes.pending()) status.settings = useVoice.getState().status?.settings ?? status.settings;
     useVoice.setState({ status });
   } catch (e) {
-    useVoice.setState({ error: String(e) });
+    useVoice.setState({ error: localizedErrorText(translator.engine, e) });
   }
 }
 export function configureVoice(settings: VoiceSettings) {
@@ -72,7 +68,9 @@ export function configureVoice(settings: VoiceSettings) {
     .then(
       () => {},
       (e) => {
-        useVoice.setState({ error: `Could not save voice preferences: ${String(e)}` });
+        useVoice.setState({
+          error: failureText(translator.engine, 'errors:storage.voicePreferences', e),
+        });
       },
     )
     .finally(() => {
@@ -90,7 +88,7 @@ export async function voiceAction(
     useVoice.setState({ error: '' });
     await loadVoiceStatus();
   } catch (e) {
-    useVoice.setState({ error: String(e) });
+    useVoice.setState({ error: localizedErrorText(translator.engine, e) });
   }
 }
 

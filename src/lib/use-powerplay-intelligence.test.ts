@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { powerIntelligenceDefaults } from './powerplay-intelligence';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { powerIntelligenceDefaults, vaultSearch } from './powerplay-intelligence';
+import type { Commander } from './types';
 
 // One mock function shared by every fresh copy of the module (each test reloads it: the preferences load once per
 // app session).
@@ -10,6 +12,10 @@ const saves = () => mocked.mock.calls.filter(([name]) => name === 'set_preferenc
 beforeEach(() => {
   vi.resetModules();
   mocked.mockReset();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
 });
 
 describe('Powerplay intelligence preferences', () => {
@@ -76,5 +82,62 @@ describe('Powerplay intelligence preferences', () => {
     expect(m.usePowerIntelligencePrefs.getState().error).toBe(
       'Settings were not saved: read-only database',
     );
+  });
+});
+
+describe('Powerplay intelligence refresh', () => {
+  // WHY: the hook reads only the commander's id and current system.
+  const commander = { id: 'QA', system: { StarSystem: 'Cubeo' } } as Commander;
+  const queries = () =>
+    mocked.mock.calls.filter(([name]) => name === 'query_powerplay_intelligence');
+  it('asks again once a paused refresh may run, at the time the backend sent', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
+    vi.setSystemTime(new Date('2026-12-09T09:59:00Z'));
+    const m = await fresh();
+    // The module copy the hook was loaded with, so that the hook recognises the error.
+    const { CommandError } = await import('./command-error');
+    const until = '2026-12-09T10:00:00+00:00';
+    const paused = new CommandError('throttled', `EliteHub refresh paused until ${until}`, {
+      messageKey: 'errors:elitehub.paused',
+      arguments: { until },
+    });
+    mocked.mockImplementation((name) =>
+      name === 'get_preference' ? Promise.resolve({ community: true }) : Promise.reject(paused),
+    );
+    const search = vaultSearch('Cubeo');
+    const { result } = renderHook(() => m.usePowerplayIntelligence(commander, false, search));
+    await vi.waitFor(() => expect(result.current.error).toBe(paused.message));
+    expect(queries()).toHaveLength(1);
+    mocked.mockImplementation(() =>
+      Promise.resolve({
+        classification: 'COMMUNITY_REPORTED',
+        rows: [],
+        note: { code: 'providerPaging' },
+      }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(55_000));
+    expect(queries()).toHaveLength(1);
+    await act(() => vi.advanceTimersByTimeAsync(6_000));
+    expect(queries()).toHaveLength(2);
+    expect(result.current.error).toBe('');
+    expect(result.current.report?.note).toEqual({ code: 'providerPaging' });
+  });
+  it('does not schedule a retry for a failure that is not a pause', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
+    mocked.mockImplementation((name) =>
+      name === 'get_preference'
+        ? Promise.resolve({ community: true })
+        : Promise.reject(new Error('EliteHub refresh paused until 2026-12-09T10:00:00+00:00')),
+    );
+    const m = await fresh();
+    const search = vaultSearch('Cubeo');
+    const { result } = renderHook(() => m.usePowerplayIntelligence(commander, false, search));
+    await vi.waitFor(() => expect(result.current.error).toContain('paused'));
+    await act(() => vi.advanceTimersByTimeAsync(120_000));
+    expect(queries()).toHaveLength(1);
   });
 });

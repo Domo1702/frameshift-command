@@ -4,6 +4,7 @@ import { materialBySymbol, normalize, type Material } from './catalog';
 import { coordinates, distance } from './routes';
 import { validLatitude, validLongitude, type SurfaceTarget } from './surface-navigation';
 import type { Commander } from './types';
+import { LocalizedError } from './localized-text';
 export type MaterialSource = {
   id: string;
   materials: string[];
@@ -101,7 +102,8 @@ export function sourceTarget(s: MaterialSource, materialId: string): SurfaceTarg
     : null;
 }
 export function validatePersonalSource(raw: unknown): MaterialSource {
-  if (!raw || typeof raw !== 'object') throw new Error('Invalid personal location');
+  if (!raw || typeof raw !== 'object')
+    throw new LocalizedError('engineering:personalLocation.error.invalid');
   // WHY: a saved personal location is read in its own shape and then checked field by field below.
   const s = raw as MaterialSource;
   if (
@@ -120,7 +122,7 @@ export function validatePersonalSource(raw: unknown): MaterialSource {
     typeof s.observedAt !== 'string' ||
     !Number.isFinite(Date.parse(s.observedAt))
   )
-    throw new Error('Enter a material, system, body, site name and valid coordinates');
+    throw new LocalizedError('engineering:personalLocation.error.incomplete');
   return {
     ...s,
     sourceType: 'Personal surface site',

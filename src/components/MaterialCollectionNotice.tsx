@@ -12,12 +12,14 @@ import {
   type MaterialPickup,
 } from '../lib/material-collection';
 import { materialArtwork } from '../lib/material-artwork';
+import { materialCategoryText } from '../lib/materials-inventory';
+import { localizedText } from '../lib/localized-text';
 import { Button } from './ui/button';
 import './material-collection.css';
 
 type RecentPickup = MaterialPickup & { expires: number };
 export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boolean }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n, i18n } = useTranslation('engineering');
   const termLocale = useGameTermLocale();
   const watching = useApp((s) => s.snapshot?.connection.status === 'Watching');
   const scope = JSON.stringify([
@@ -122,7 +124,7 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                       {label} <span>+{pickup.collected}</span>
                     </strong>
                     <small>
-                      {storage.category} ·{' '}
+                      {localizedText(i18n, materialCategoryText(storage.category))} ·{' '}
                       {storage.owned != null
                         ? l10n('materialCollectionNotice.text.stored', {
                             owned: storage.owned,
@@ -146,7 +148,7 @@ export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boo
                       {storage.percentFree == null
                         ? l10n('materialCollectionNotice.text.limitUnverified')
                         : storage.percentFree === 0
-                          ? 'FULL'
+                          ? l10n('materialTerms.storageFull')
                           : l10n('materialCollectionNotice.text.spaceLeft')}
                     </small>
                   </div>

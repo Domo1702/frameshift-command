@@ -250,14 +250,16 @@ describe('Explorer evidence and progress', () => {
     const basic = { PlanetClass: 'Icy body', MassEM: 0.190769, scanned_at: '2026-10-27T12:00:00Z' };
     expect(bodyEstimate(basic)).toBe(bodyEstimate({ ...basic, TerraformState: '' }));
     expect(bodyEstimate(basic)).toBeGreaterThan(0);
-    expect(bodyValueNote(basic)).toContain('lower bound');
+    expect(bodyValueNote(basic)).toBe('explorerSimpleOverview.valueNote.lowerBound');
     const belt = { body: 'Synthetic A Belt Cluster 1', scanned_at: basic.scanned_at };
     expect(bodyEstimate(belt)).toBe(0);
-    expect(bodyValueNote(belt)).toContain('do not earn');
+    expect(bodyValueNote(belt)).toBe('explorerSimpleOverview.valueNote.beltCluster');
     expect(
       bodyEstimate({ body: 'Synthetic A 1', signals: [{ Type: 'Biological', Count: 1 }] }),
     ).toBeUndefined();
-    expect(bodyValueNote({ body: 'Synthetic A 1' })).toContain('Awaiting a body Scan');
+    expect(bodyValueNote({ body: 'Synthetic A 1' })).toBe(
+      'explorerSimpleOverview.valueNote.awaitingScan',
+    );
     expect(genusValueRange('bacterial')).toEqual({ min: 1000000, max: 8418000 });
     expect(genusValueRange('unsupported')).toBeUndefined();
   });

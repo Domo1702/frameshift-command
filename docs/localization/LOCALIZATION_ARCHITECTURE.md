@@ -11,11 +11,12 @@ alongside original text. Preferences, rules and event IDs stay with their
 existing owners.
 [Overlay architecture](LOCALIZATION_OVERLAY_ARCHITECTURE.md) · [Notification architecture](LOCALIZATION_NOTIFICATION_ARCHITECTURE.md)
 
-## L4 Preview language packs
+## L4 language packs
 
 The five additional locales cover the 16 English namespaces in the shared
 offline bundle. Resource validation counts logical messages and the plural
-forms needed in each locale. Application readiness remains Preview, and
+forms needed in each locale. All five are available (`readiness: "available"`,
+2026-12-08) and ship without native-speaker review (user decision, 2026-12-09), and
 speech execution has its independent capability gate. Frontend and native
 runtime coverage remain tracked separately. [Language packs](LOCALIZATION_LANGUAGE_PACKS.md)
 

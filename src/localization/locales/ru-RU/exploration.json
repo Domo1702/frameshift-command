@@ -1,578 +1,631 @@
 {
   "explorerOperations": {
     "accessible": {
-      "explorerOperations": "Операции Explorer",
-      "explorerNotificationSettings": "Настройки Explorer Notification",
-      "explorerWorkspaceViews": "Просмотр рабочего пространства",
-      "explorerSelectedSystem": "Explorer выбранная система"
+      "explorerOperations": "Операции исследователя",
+      "explorerNotificationSettings": "Настройки уведомлений исследователя",
+      "explorerWorkspaceViews": "Представления рабочей области исследователя",
+      "explorerSelectedSystem": "Выбранная система исследователя"
     },
     "text": {
-      "explorer": "Эксперт",
-      "exobiology": " и экзобиологию",
-      "liveJournalIntelligence": "Жизненная журналистская интеллект, маршрутное отслеживание и биологические исследования.",
+      "explorer": "Исследователь",
+      "exobiology": " и экзобиология",
+      "liveJournalIntelligence": "Сводки из журнала в реальном времени, отслеживание маршрута и биологические исследования.",
       "unknownShip": "Неизвестный корабль",
       "unknownSystem": "Неизвестная система",
-      "simulatedReplay": "Симулированная репродукция",
-      "journalLive": "Журнал «Live»",
-      "journalOfflineCached": "Журнал · Offline / Cached",
+      "simulatedReplay": "Воспроизведение симуляции",
+      "journalLive": "Журнал · в реальном времени",
+      "journalOfflineCached": "Журнал · офлайн / из кэша",
       "recordedSystem": "Записанная система",
-      "fssCompletionRecorded": "FSS завершение записан",
-      "partialUnknownSurvey": "Частное / неизвестное исследование",
-      "discoveryAlertsUse": "Открытие предупреждений использует только новые живые доказательства. обновления маршрута и сообщения прибытия остаются молчащими; исторические импортные и репродуктивные сообщения не вызывают уведомлений.",
-      "journalConfirmedObservations": "Журнал подтвердил наблюдения и расчеты остаются отдельными. пропавшие опросы неизвестны. нет ввода в игру, журнальных загрузок или автоматического маршрутного сбора."
+      "fssCompletionRecorded": "Завершение FSS записано",
+      "partialUnknownSurvey": "Частичное / неизвестное исследование",
+      "discoveryAlertsUse": "Оповещения об открытиях срабатывают только на новые данные в реальном времени. Обновления маршрута и сообщения о прибытии не озвучиваются; исторический импорт и воспроизведение уведомлений не создают.",
+      "journalConfirmedObservations": "Подтверждённые журналом наблюдения и оценки хранятся раздельно. Непроведённые исследования помечаются как «Неизвестно». Никакого ввода в игру, выгрузки журналов или автоматической прокладки маршрута."
     },
     "heading": {
-      "explorerExobiology": "Экспресс & Экзобиология"
+      "explorerExobiology": "Исследователь и экзобиология"
     },
     "action": {
       "historyDiscoveries": "История и открытия",
-      "dismiss": "Дисмисс",
-      "openSystemSearch": "Открытая система поиска",
-      "openCurrentSystem": "Открытый текущий системный поиск",
-      "openGalaxyMap": "Открытая карта галактики",
-      "manageLocalDestinations": "Управление местными направлениями",
-      "engineeringMaterials": "Инженерные материалы"
+      "dismiss": "Скрыть",
+      "openSystemSearch": "Открыть поиск систем",
+      "openCurrentSystem": "Открыть поиск по текущей системе",
+      "openGalaxyMap": "Открыть карту галактики",
+      "manageLocalDestinations": "Управление сохранёнными пунктами назначения",
+      "engineeringMaterials": "Материалы для модификаций"
     },
     "option": {
       "currentSystem": "Текущая система",
-      "liveLocation": " • живая локация"
+      "liveLocation": " · Текущее местоположение"
     },
     "title": {
-      "explorerNotifications": "Объявления Explorer"
+      "explorerNotifications": "Уведомления исследователя"
     },
     "label": {
-      "copySystem": "Система копирования"
+      "copySystem": "Копировать систему",
+      "alertBiology": "Подтверждённые биологические сигналы",
+      "alertAnalysis": "Генетический анализ завершён",
+      "alertSampling": "Генетический образец записан",
+      "alertCodex": "Запись в Кодексе добавлена",
+      "alertValue": "Ценное отсканированное тело"
+    },
+    "tab": {
+      "overview": "Обзор",
+      "activeRoute": "Активный маршрут",
+      "systemBodies": "Система и тела",
+      "exobiology": "Экзобиология"
+    },
+    "message": {
+      "saveFailed": "Не удалось сохранить настройки исследования: {{error}}",
+      "loadFailed": "Не удалось загрузить настройки исследования: {{error}}"
     }
   },
   "hgeOperations": {
     "heading": {
-      "hgeFinder": "HGE Поиск",
-      "confirmedCurrentSystem": "Подтверждены в текущей системе",
-      "highGradeEmissions": "Высокие уровни выбросов",
-      "findCandidateSystems": "Найти системы кандидата",
-      "predictedCandidateSystems": "Предвиденные системы кандидатов",
-      "matchingFactionConditions": "Соответствующие условиям фракции"
+      "hgeFinder": "Поиск HGE",
+      "confirmedCurrentSystem": "Подтверждено в текущей системе",
+      "highGradeEmissions": "Высококачественные выбросы",
+      "findCandidateSystems": "Найти системы-кандидаты",
+      "predictedCandidateSystems": "Прогнозируемые системы-кандидаты",
+      "matchingFactionConditions": "Подходящие состояния фракций"
     },
     "text": {
-      "discoverLocalEmissions": "Открывайте местные выбросы. Найдите перспективные системы поблизости.",
+      "discoverLocalEmissions": "Обнаруживайте выбросы в текущей системе. Находите перспективные системы поблизости.",
       "locationUnknown": "Местоположение неизвестно",
-      "simulatedReplay": "Симулированная репродукция",
-      "currentJournalSystem": "Современная система журнала",
-      "connectLocalJournals": "Подключаем местные журналы",
-      "signal": "Сигнал",
-      "signals": "Сигналы",
-      "replay": " · Репродукция",
-      "includeExpiredObservations": "Включение истекших наблюдений",
-      "replayObservation": "Репродуктивное наблюдение",
-      "journalConfirmed": "Журнал подтвердил",
-      "sourceUnknown": "Источник неизвестный",
-      "threat": "Угроза ",
-      "unknown": "Неизвестный",
-      "lifetimeUnknown": "Жизнь неизвестная",
-      "factionUnknown": "Факция неизвестна",
-      "materialsUnknownUntil": "Материалы неизвестные до посещения",
-      "noConfirmedHge": "Нет подтвержденных HGE записанных в этой системе.",
-      "discoverSignalsGame": "Откройте сигналы в игре, чтобы популяризировать эту секцию.Незаписанные сигналы могут все еще существовать.",
-      "localObservationsShown": "Местные наблюдения, представленные здесь, относятся к текущей системе. прыжок очищает активный вид, а не исторические записи.",
+      "simulatedReplay": "Воспроизведение симуляции",
+      "currentJournalSystem": "Текущая система по журналу",
+      "connectLocalJournals": "Подключите локальные журналы",
+      "signal": "сигнал",
+      "signals": "сигн.",
+      "replay": " · Воспроизведение",
+      "includeExpiredObservations": "Включить истёкшие наблюдения",
+      "replayObservation": "Наблюдение из воспроизведения",
+      "journalConfirmed": "Подтверждено журналом",
+      "sourceUnknown": "Источник неизвестен",
+      "lifetimeUnknown": "Время жизни неизвестно",
+      "timeLeft": "Осталось {{time}}",
+      "factionUnknown": "Фракция неизвестна",
+      "materialsUnknownUntil": "Материалы неизвестны до посещения",
+      "noConfirmedHge": "В этой системе не записано подтверждённых HGE.",
+      "discoverSignalsGame": "Обнаруживайте сигналы в игре, чтобы заполнить этот раздел. Незаписанные сигналы всё равно могут существовать.",
+      "localObservationsShown": "Показанные здесь наблюдения относятся к текущей системе. Прыжок очищает текущий вид, но не историю записей.",
       "desiredMaterial": "Желаемый материал",
-      "referenceSystem": "Референтная система",
+      "referenceSystem": "Опорная система",
       "radius": "Радиус",
-      "suggestedState": "Предложенное государство",
+      "suggestedState": "Рекомендуемое состояние",
       "additionalFilters": "Дополнительные фильтры",
-      "excludePermitSystems": "Исключение разрешительных систем",
-      "simulatedReplayExternal": "Симулированное воспроизведение: отключены внешние поиски.",
-      "spanshSearchesOff": "Spansh поисковые запросы отключены. включить их в Настройки; сохранившиеся отчеты остаются доступными.",
-      "manualReference": "Ручная ссылка: {{reference}}",
-      "followingJournal": "Следующий журнал: {{value}}",
-      "sortBy": "Сорт по",
-      "previousSavedResults": " Предыдущие результаты остаются ниже.",
-      "searchingSupportedCommunity": "Поиск поддерживаемых сообщественных записей…",
-      "reference": "Отзывы →: ",
-      "ly": " LY · ",
-      "providerPage": " • Страница поставщика ",
-      "predicted": "Предвидены",
+      "excludePermitSystems": "Исключить системы с допуском",
+      "simulatedReplayExternal": "Воспроизведение симуляции: внешние поиски отключены.",
+      "spanshSearchesOff": "Поиск через Spansh отключён. Включите его в настройках; сохранённые отчёты остаются доступны.",
+      "manualReference": "Опорная система вручную: {{reference}}",
+      "followingJournal": "По журналу: {{value}}",
+      "sortBy": "Сортировать по",
+      "searchingSupportedCommunity": "Поиск в поддерживаемых базах сообщества…",
+      "predicted": "Прогноз",
       "factionNameNot": "Название фракции не сообщается",
-      "allegianceUnknown": "Неизвестная аллегия",
-      "noMatchingReported": "На этой странице провайдера не совпадают заявленные кандидаты. обзор сообщества неполный; попробуйте другую страницу или фильтр.",
-      "rows": "Руки {{value}} – {{value2}} из {{length}}",
-      "noRows": "Никаких рядов",
-      "sortingAppliesLoaded": "· Сортирование относится к этой загруженной странице (до 50 отчетов).",
-      "retrieved": " · Отзывы",
-      "chooseMaterialSearch": "Выберите материал и поиск конкретных кандидатов на фракцию. прогнозы не обнаруженный сигнал.",
-      "factionConditionsSuggest": "Факционные условия предлагают кандидатов; нет гарантии HGE или падения.",
+      "allegianceUnknown": "Принадлежность неизвестна",
+      "noMatchingReported": "На этой странице источника нет подходящих кандидатов. Охват данных сообщества неполный; попробуйте другую страницу или фильтр.",
+      "rows": "Строки {{value}}–{{value2}} из {{length}}",
+      "noRows": "Нет строк",
+      "sortingAppliesLoaded": "· Сортировка применяется к загруженной странице (до 50 отчётов).",
+      "retrieved": " · Получено",
+      "chooseMaterialSearch": "Выберите материал и найдите кандидатов по состояниям фракций из отчётов. Прогноз — это не обнаруженный сигнал.",
+      "factionConditionsSuggest": "Состояния фракций указывают на кандидатов; появление HGE и выпадение материалов не гарантированы.",
       "predictionRulesSources": "Правила прогнозирования и источники",
       "rules": "Правила ",
-      "newpEngineeringGuide": "Инженерный водитель NEWP",
-      "noneElectionConservative": "Ни один/избор является консервативным субсетом для капель лояльности; другие условия также могут их производить.",
-      "factionMatchOnly": "Факция совпадает только — никакого сигнала не обнаружено. Предсказание не гарантирует материалный спад.",
-      "materialsUnknownUntilVisitedExpiry": "Материалы неизвестны до посещения. истечение исчисляется из оригинального журнала наблюдения."
+      "newpEngineeringGuide": "Руководство по модификациям NEWP",
+      "noneElectionConservative": ". «Нет»/«Выборы» — консервативная выборка для материалов по принадлежности; их могут давать и другие состояния. Время наблюдения и время получения данных хранятся раздельно.",
+      "factionMatchOnly": "Только совпадение по фракции — сигнал не обнаружен. Прогноз не гарантирует выпадения материала.",
+      "materialsUnknownUntilVisitedExpiry": "Материалы неизвестны до посещения. Время исчезновения рассчитано по исходному наблюдению в журнале.",
+      "stateUnknown": "Состояние неизвестно",
+      "permitRequired": "Требуется",
+      "noPermitReported": "Разрешение не указано"
     },
     "accessible": {
-      "confirmedCurrentSystem": "Подтверждены в текущей системе",
-      "detailsForHge": "Подробнее о HGE сигнал {{value}}",
-      "findCandidateSystems": "Найти системы кандидата",
-      "hgeDesiredMaterial": "HGE Желаемый материал",
-      "predictedHgeCandidates": "Предполагается HGE Референтная система для кандидатов",
-      "useCurrentHge": "Используйте текущую систему HGE",
-      "hgeSuggestedState": "HGE Предложенное государство",
-      "sortHgeCandidates": "Сорт HGE кандидатов",
-      "viewDetailsFor": "Посмотреть подробности для {{name}}",
-      "previousHgeCards": "Предыдущая запись HGE карт",
-      "nextHgeCards": "HGE карты",
-      "predictedCandidates": "Прогнозировано HGE кандидатов"
+      "confirmedCurrentSystem": "Подтверждено в текущей системе",
+      "detailsForHge": "Подробности о сигнале HGE {{value}}",
+      "findCandidateSystems": "Найти системы-кандидаты",
+      "hgeDesiredMaterial": "Желаемый материал HGE",
+      "predictedHgeCandidates": "Опорная система для прогноза кандидатов HGE",
+      "useCurrentHge": "Использовать текущую систему для HGE",
+      "hgeSuggestedState": "Рекомендуемое состояние для HGE",
+      "sortHgeCandidates": "Сортировка кандидатов HGE",
+      "viewDetailsFor": "Подробности: {{name}}",
+      "previousHgeCards": "Предыдущие карточки HGE",
+      "nextHgeCards": "Следующие карточки HGE",
+      "predictedCandidates": "Прогнозируемые кандидаты HGE"
     },
     "placeholder": {
-      "systemName": "Системное название"
+      "systemName": "Название системы"
     },
     "title": {
-      "followCurrentJournal": "Следите за текущей системой журнала",
-      "hgeCandidateDetails": "HGE Подробности о кандидатах",
-      "hgeSignalDetails": "HGE Сигнал Подробности"
+      "followCurrentJournal": "Следовать за текущей системой из журнала",
+      "hgeCandidateDetails": "Подробности о кандидате HGE",
+      "hgeSignalDetails": "Подробности о сигнале HGE"
     },
     "action": {
       "searching": "Поиск…",
-      "viewDetails": "Смотреть детали",
-      "previousProviderPage": "Предыдущая страница Провайдер",
-      "nextProviderPage": "Следующая страница Провайдер",
-      "openSystemSearch": "Открытая система поиска"
+      "viewDetails": "Подробнее",
+      "previousProviderPage": "Предыдущая страница источника",
+      "nextProviderPage": "Следующая страница источника",
+      "openSystemSearch": "Открыть поиск систем"
     },
     "message": {
-      "filtersReferenceChanged": "Поиск для их применения; отображенные расстояния все еще используют {{value}} {{system}} .",
-      "candidate": "{{material}} кандидатов",
-      "indexedCandidateRecords": "{{value}} индексированных записей кандидатов; не проверенный счёт соответствующего назначения.",
-      "reportedInfluence": "Объявленное влияние: {{value}} {{value2}} %"
+      "filtersReferenceChanged": "Фильтры или опорная система изменены. Запустите поиск, чтобы применить их; показанные расстояния пока отсчитываются от{{value}}{{system}}.",
+      "candidate": "Кандидат: {{material}}",
+      "indexedCandidateRecords": "Записей-кандидатов в индексе: {{value}}; это не проверенное число подходящих пунктов назначения.",
+      "reportedInfluence": "Влияние по отчёту:{{value}}{{value2}}%",
+      "unrecognisedReport": "Нераспознанный отчёт о HGE; результаты не показаны.",
+      "threat": "Угроза {{level}}",
+      "threatUnknown": "Угроза неизвестна",
+      "searchContext": "Опорная система: {{system}} · {{radius}} св. лет · {{material}} · {{state}} · Страница источника {{page}}",
+      "searchFailed": "{{error}} Предыдущие сохранённые результаты остаются ниже."
     },
     "label": {
-      "predictedHgeCandidates": "Предвиденный HGE Кандидаты радиус",
-      "copySystem": "Система копирования"
+      "predictedHgeCandidates": "Радиус прогноза кандидатов HGE",
+      "copySystem": "Копировать систему",
+      "selectedMaterial": "Выбранный материал",
+      "reference": "Точка отсчёта",
+      "distance": "Расстояние",
+      "population": "Население",
+      "permit": "Разрешение",
+      "source": "Источник",
+      "classification": "Классификация",
+      "observed": "Наблюдение",
+      "retrieved": "Получено",
+      "cacheExpires": "Кэш истекает",
+      "system": "Система",
+      "threat": "Угроза",
+      "spawningFaction": "Фракция-источник",
+      "lifetime": "Время жизни",
+      "expires": "Истекает"
+    },
+    "option": {
+      "sortNearby": "Близость и свежесть",
+      "sortDistance": "Расстояние",
+      "sortAge": "Давность наблюдения"
     }
   },
   "candidateSystemName": {
     "accessible": {
-      "copySystem": "Система копирования {{name}}"
+      "copySystem": "Копировать систему {{name}}"
     },
     "title": {
       "copySystemName": "Копировать название системы для карты галактики"
     },
     "action": {
-      "copied": "Копирован"
+      "copied": "Скопировано"
     },
     "text": {
-      "systemNameCopied": "Системное название копировано",
-      "clipboardUnavailableSelect": "Выберите название системы и нажмите Ctrl+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "Внешние поиски отключены во время симулированного воспроизведения.",
-      "referenceSystem": "Референтная система",
-      "radiusLy": "Радиус ( LY )",
-      "traderCategory": "Категория трейдеры",
-      "factionState": "Факционное государство",
-      "desiredMaterial": "Желаемый материал",
-      "suggestedState": "Предложенное государство",
-      "commodity": "Продукты",
-      "requireLargePad": "Требуется большая пада",
-      "excludePlanetaryStations": "Выключить планетарные станции",
-      "excludePermitSystems": "Исключение разрешительных систем",
-      "predictionRules": "Правила прогнозирования ",
-      "newpEngineeringGuide": "Инженерный водитель NEWP",
-      "matchesIndicatePromising": "Матчи указывают на обещающие условия фракции, а не обнаруженный сигнал или гарантированный спад. Ни один/Выбор является консервативным субсетом для капель лояльности; другие условия также могут их производить.",
-      "maximumObservationAge": "Максимальный возраст наблюдения (часы)",
-      "cargoSellTonnes": "Загрузка для продажи (тонны)",
-      "nearbyMatchingReports": "Ближайшие сопоставленные отчеты ранжируются по расстоянию и источникам наблюдения возраста в пределах этой страницы.",
-      "systemDistance": "Система / расстояние",
-      "matchingFactionConditions": "Соответствующие условиям фракции",
-      "populationPermit": "Население / разрешение",
-      "recordUpdated": "Рекорд обновлен",
-      "stationSystem": "Станция / система",
-      "distanceArrival": "Расстояние / Прибытие",
-      "categoryPads": "Категория / Пады",
-      "systemRing": "Система / Кольцо",
-      "reportedHotspotComposition": "Готовое место / Композиция",
-      "signalObservation": "Сигнальное наблюдение",
-      "marketSystem": "Рынок / Система",
-      "priceDemand": "Цена / спрос",
-      "distancePads": "Расстояние / Pads",
-      "marketObservation": "Рыночное наблюдение",
-      "predictedCandidate": "Предвиденный кандидат",
-      "permitUnknown": "Допустить неизвестный",
-      "permitRequired": "Дозволение требуется",
-      "noPermitReported": "Никакого разрешения",
-      "landingUnknown": "Посадка неизвестна",
-      "planetary": "Планетарный",
-      "orbital": "Орбитальный",
-      "compositionUnknown": "Композиция неизвестна",
-      "demandBelowCargo": "Поиск ниже груза",
-      "crT": " Cr /т",
-      "nearbyMarketsRecent": "Ближайшие рынки с недавними наблюдениями предпочтительнее на этой странице. спрос, докинг доступ, разрешения и изменения цены на оптовые продажи должны быть проверены в игре. Перечисленный грузовый процент является оценкой; он исключает расходы на поездку и изменения цены."
-    },
-    "accessible": {
-      "referenceSystem": "{{title}} Референтная система",
-      "radius": "{{title}} радиус"
-    },
-    "placeholder": {
-      "systemName": "Системное название"
-    },
-    "action": {
-      "searching": "Поиск…",
-      "searchNearby": "Поиск вблизи",
-      "refreshResults": "Обновление результатов",
-      "previous": "Предыдущий"
-    },
-    "message": {
-      "enableSpanshNearby": "В настройках «Spansh близлежащих поисков» разрешено поисковое сообщество записей в пределах {{value}} {{value2}} LY .",
-      "commodities": "Открыто {{mineral}} в Продукты",
-      "reference": "Реферат: {{system}} · {{radius}} LY · {{value3}} {{value4}} индексированные матчи · Страница {{value5}} {{value6}} {{value7}}",
-      "ls": "{{value}} лс",
-      "demand": "Требования {{value}} т",
-      "listedGross": "Список грузовых {{value}} Cr",
-      "pads": "{{value}} лс · {{r}} падов"
-    },
-    "label": {
-      "radius": "{{title}} радиус"
+      "systemNameCopied": "Название системы скопировано",
+      "clipboardUnavailableSelect": "Буфер обмена недоступен. Выделите название системы и нажмите Ctrl+C."
     }
   },
   "predictedHgeCandidates": {
     "accessible": {
-      "hgeSearchControls": "HGE поисковые проверки",
-      "refreshHgeCandidates": "Обновление HGE кандидатов",
-      "predictedHgeCandidates": "Прогнозировано HGE кандидатов",
-      "hgeCandidateSystems": "HGE Кандидатские системы"
+      "hgeSearchControls": "Параметры поиска HGE",
+      "refreshHgeCandidates": "Обновить кандидатов HGE",
+      "predictedHgeCandidates": "Прогнозируемые кандидаты HGE",
+      "hgeCandidateSystems": "Системы-кандидаты HGE"
     },
     "title": {
-      "automaticScanWithin": "Автоматическое сканирование от {{value}} в пределах {{radius}} LY . Ближние системы, соответствующие последним датам записи, предпочтительнее.",
-      "unexpiredHgeWas": "Неожиданное HGE было замечено в этой системе во время текущего визита.",
-      "matchingCommunityFaction": "Соответствующие условиям фракции сообщества; активного местоположения HGE не подтверждено."
+      "automaticScanWithin": "Автоматический поиск от {{value}} в пределах {{radius}} св. лет. В приоритете ближайшие подходящие системы со свежими записями.",
+      "unexpiredHgeWas": "Во время текущего посещения в этой системе наблюдался ещё не исчезнувший HGE. Его материал по-прежнему лишь прогноз.",
+      "matchingCommunityFaction": "Состояния фракций по данным сообщества подходят; активный HGE не подтверждён."
     },
     "text": {
-      "searchRange": "Поиск Range",
+      "searchRange": "Радиус поиска",
       "material": "Материал",
       "system": "Система",
       "distance": "Расстояние",
-      "evidence": "Доказательства",
+      "evidence": "Основание",
       "action": "Действие",
-      "engineeringMaterial": "Инженерный материал",
-      "pinpointed": "Пинтонизирован",
-      "predicted": "Предвидены",
-      "replaySearchesOff": "Переиздание · Поиск",
-      "enableSpanshSearches": "Запустить Spansh поисков",
-      "awaitingJournalLocation": "Местоположение журнала",
+      "engineeringMaterial": "Материал для модификаций",
+      "pinpointed": "Точно определено",
+      "predicted": "Прогноз",
+      "replaySearchesOff": "Воспроизведение · поиск отключён",
+      "enableSpanshSearches": "Включите поиск через Spansh",
+      "awaitingJournalLocation": "Ожидание местоположения из журнала",
       "searching": "Поиск…",
       "searchUnavailable": "Поиск недоступен",
-      "noIndexedMatch": "Никаких индексированных матчей в пределах {{radius}} LY",
-      "noVerifiedMatch": "Нет проверенного матча в возвращенных отчетах",
-      "waitingSearch": "В ожидании поиска",
-      "factionMatchesPredict": "Факция совпадает с предсказанными материалами. Pinpointed идентифицирует активный журнал HGE; его содержание остается предсказанным.",
+      "noIndexedMatch": "В индексе нет совпадений в пределах {{radius}} св. лет",
+      "noVerifiedMatch": "В полученных отчётах нет проверенных совпадений",
+      "waitingSearch": "Ожидание поиска",
+      "factionMatchesPredict": "Совпадения по фракциям дают прогноз материалов. «Точно определено» означает активный HGE из журнала; его содержимое всё равно лишь прогноз.",
       "updatingCandidates": "Обновление кандидатов…"
     },
     "label": {
-      "dashboardHgeSearch": "Дашборд HGE радиус поиска"
+      "dashboardHgeSearch": "Радиус поиска HGE на панели"
     }
   },
   "systemSearch": {
     "heading": {
-      "systemSearch": "Системный поиск"
+      "systemSearch": "Поиск систем"
     },
     "text": {
-      "findSystemsStations": "Найдите системы, станции, услуги и местную разведку по всей галактике.",
-      "searchMode": "Модуль поиска",
-      "filterSavedDestinations": "Фильтр спасенных направлений",
-      "searchSystemsExact": "Поисковые системы (точное имя с EDSM )",
-      "referenceSystem": "Референтная система",
-      "searchRadius": "Поиск радиуса",
-      "allegiance": "Аллегиенты",
+      "findSystemsStations": "Ищите системы, станции, услуги и локальные сведения по всей галактике.",
+      "searchMode": "Режим поиска",
+      "filterSavedDestinations": "Фильтр сохранённых пунктов назначения",
+      "searchSystemsExact": "Поиск систем (точное название в EDSM)",
+      "referenceSystem": "Опорная система",
+      "searchRadius": "Радиус поиска",
+      "allegiance": "Принадлежность",
       "economy": "Экономика",
-      "services": "Сервис · ",
-      "all": "Всем",
-      "match": "Матч",
-      "landingPad": "Посадка пада",
-      "localSavedRecords": "Местные / сохранившиеся записи только",
-      "simulatedReplayExternal": "Симулированное воспроизведение · внешние поиски отключены. отображаются только записи и назначения этого воспроизведения.",
-      "providersOffJournal": "Журнал и сохранившиеся записи рабочего пространства остаются доступными вне сайта. Включить EDSM или Spansh в Настройки для поиска сообщества.",
-      "saved": "Спасен",
-      "page": "На странице",
-      "sortBy": "Сорт по",
-      "localNote": "Местная нота",
-      "ly": "{{value}} LY",
-      "cachedReport": "Скрытый доклад",
-      "knownRecord": "Известный рекорд",
-      "noRecordsMatch": "Поиск другой системы или настройка поддерживаемых фильтров.",
-      "searchingSupportedRecords": "Поиск поддерживаемых записей…",
-      "searchingSelectedDetails": "Поиск... Выбранные детали будут обновлены с новым результатом.",
-      "someIntelligenceUnavailable": "Некоторые сведения недоступны; известные записи сохраняются",
-      "closestKnownEngineer": "Самый близкий известный инженер",
-      "engineerDistanceUnavailable": "Инженерное расстояние недоступно",
-      "findReportedService": "Найти услугу",
-      "selectedSystemKnown": "В выбранной системе · известный отчет",
-      "noVerifiedLocal": "Нет проверенных местных результатов",
-      "selectSystemInspect": "Выберите систему для проверки его интеллекта.",
-      "copyForGalaxy": "Копирование для Galaxy Map",
-      "systemPowerPresence": "Присутствие системы мощности",
+      "services": "Услуги · ",
+      "all": "Все",
+      "match": "Совпадение",
+      "landingPad": "Посадочная площадка",
+      "localSavedRecords": "Только локальные / сохранённые записи",
+      "simulatedReplayExternal": "Воспроизведение симуляции · внешние поиски отключены. Показаны только записи и пункты назначения этого воспроизведения.",
+      "providersOffJournal": "Источники данных отключены. Записи журнала и сохранённые записи остаются доступны офлайн. Включите EDSM или Spansh в настройках для поиска в базах сообщества.",
+      "saved": "сохранено",
+      "page": "на странице",
+      "sortBy": "Сортировать по",
+      "localNote": "Личная заметка",
+      "ly": "{{value}} св. лет",
+      "cachedReport": "Отчёт из кэша",
+      "knownRecord": "Известная запись",
+      "noRecordsMatch": "Совпадений нет. Найдите другую систему или измените поддерживаемые фильтры.",
+      "searchingSupportedRecords": "Поиск по поддерживаемым записям…",
+      "searchingSelectedDetails": "Поиск… Подробности выбранного обновятся по новым результатам.",
+      "someIntelligenceUnavailable": "Часть сведений недоступна · известные записи сохранены",
+      "closestKnownEngineer": "Ближайший известный инженер",
+      "engineerDistanceUnavailable": "Расстояние до инженера недоступно",
+      "findReportedService": "Найти услугу по отчётам",
+      "selectedSystemKnown": "В выбранной системе · по известному отчёту",
+      "noVerifiedLocal": "Нет проверенного локального результата",
+      "selectSystemInspect": "Выберите систему, чтобы посмотреть сведения о ней.",
+      "copyForGalaxy": "Копировать для карты галактики",
+      "systemPowerPresence": "Присутствие держав в системе",
       "minimumPopulation": "Минимальное население",
       "maximumPopulation": "Максимальное население",
-      "permitRequirement": "Разрешение требований",
-      "factionState": "Факционное государство",
+      "permitRequirement": "Требование допуска",
+      "factionState": "Состояние фракции",
       "excludePlanetaryPorts": "Исключить планетарные порты (только известные записи)",
-      "powerPresenceUses": "Присутствие мощности использует Spansh или известные записи журнала; она отделена от вашего обещания командира. режим станции поддерживает станцию лояльности / экономики / правительства и системного населения; безопасность, разрешения и фракционно-государственные фильтры требуют режима системы. локальные и EDSM сферные фильтры применяются только к известным возвращенным записям. неизвестные значения не могут установить совпадение."
+      "powerPresenceUses": "Присутствие держав берётся из Spansh или известных записей журнала и не связано с вашей присягой. Режим «Станции» поддерживает принадлежность, экономику и правительство станции и население системы; фильтры безопасности, допуска и состояния фракции требуют режима «Системы». Локальные фильтры и фильтры сферы EDSM применяются только к известным полученным записям. Неизвестные значения не дают совпадения.",
+      "government": "Правительство",
+      "security": "Безопасность",
+      "economyUnknown": "Экономика неизвестна",
+      "securityUnknown": "Безопасность неизвестна",
+      "allegianceUnknown": "Принадлежность неизвестна"
     },
     "accessible": {
-      "systemSearchWorkflow": "Система поиска рабочего потока",
-      "searchSystems": "Системы поиска",
-      "systemSearchReference": "Система поисковой системы",
-      "systemSearchRadius": "Система поиска радиуса",
-      "systemAllegiance": "Система лояльности",
-      "systemEconomy": "Системная экономика",
-      "serviceMatching": "Услуги Matching",
-      "systemSearchLanding": "Система поиска Landing Pad",
-      "systemResultSort": "Системный результат",
-      "noteFor": "Запись для {{value}}",
-      "removeSaved": "Удаление спасен {{value}}",
-      "inspectSystem": "Инспекционная система {{name}}",
-      "previousResultRows": "Предыдущая статьяРезультаты",
-      "nextResultRows": "Следующая статьяРезультаты",
-      "refreshSelectedSystem": "Ремонт выбранной системы",
-      "systemPowerPresence": "Присутствие системы мощности",
-      "advanced": "Прогресс {{key}}",
+      "systemSearchWorkflow": "Процесс поиска систем",
+      "searchSystems": "Поиск систем",
+      "systemSearchReference": "Опорная система поиска систем",
+      "systemSearchRadius": "Радиус поиска систем",
+      "systemAllegiance": "Принадлежность системы",
+      "systemEconomy": "Экономика системы",
+      "serviceMatching": "Совпадение по услугам",
+      "systemSearchLanding": "Посадочная площадка для поиска систем",
+      "systemResultSort": "Сортировка результатов по системам",
+      "noteFor": "Заметка для {{value}}",
+      "removeSaved": "Удалить сохранённое: {{value}}",
+      "inspectSystem": "Открыть систему {{name}}",
+      "previousResultRows": "Предыдущие строки результатов",
+      "nextResultRows": "Следующие строки результатов",
+      "refreshSelectedSystem": "Обновить выбранную систему",
+      "systemPowerPresence": "Присутствие держав в системе",
+      "advanced": "Расширенный фильтр: {{key}}",
       "minimumPopulation": "Минимальное население",
       "maximumPopulation": "Максимальное население"
     },
     "placeholder": {
-      "shinrartaDezhraSol": "Шинрарта Дежра, Сол, ХИП 11241",
-      "systemName": "Системное название"
+      "shinrartaDezhraSol": "Shinrarta Dezhra, Sol, HIP 11241",
+      "systemName": "Название системы"
     },
     "option": {
-      "allServicesAt": "Все услуги на одной станции",
-      "anyServiceBounded": "Любой сервис · Ограниченная страница"
+      "allServicesAt": "ВСЕ услуги на одной станции",
+      "anyServiceBounded": "ЛЮБАЯ услуга · ограниченная страница",
+      "sortDistance": "Расстояние (ближайшие)",
+      "sortName": "Название (А–Я)",
+      "sortPopulation": "Население",
+      "modeSystems": "Системы",
+      "modeStations": "Станции и услуги",
+      "modeOutfitting": "Снаряжение",
+      "modeSaved": "Сохранённые пункты",
+      "any": "Любой",
+      "permitRequired": "Требуется",
+      "permitNotRequired": "Не требуется"
     },
     "title": {
-      "selectStationsServices": "Выберите станции и услуги для подтипов трейдеров",
-      "savedDestinations": "Спасенные направления",
+      "selectStationsServices": "Для подтипов торговцев выберите «Станции и услуги»",
+      "savedDestinations": "Сохранённые пункты назначения",
       "searchResults": "Результаты поиска",
-      "quickLinksNearby": "Быстрые ссылки / Помощь вблизи",
-      "bundledEngineerReference": "Бюндированная ссылка инженера; расстояние от выбранной системы",
-      "advancedSystemFilters": "Прогрессированные системы фильтров"
+      "quickLinksNearby": "Быстрые ссылки / ближайшая поддержка",
+      "bundledEngineerReference": "Встроенный справочник инженеров; расстояние от выбранной системы",
+      "advancedSystemFilters": "Расширенные фильтры систем"
     },
     "action": {
       "searching": "Поиск…",
-      "searchStations": "Поисковые станции",
-      "searchSystems": "Системы поиска",
-      "advancedFilters": "Передовые фильтры",
-      "resetSearchScope": "Остановить поисковый диапазон",
-      "clearFilters": "Чистые фильтры",
-      "return": "Возвращение к ",
+      "searchStations": "Искать станции",
+      "searchSystems": "Искать системы",
+      "advancedFilters": "Расширенные фильтры",
+      "resetSearchScope": "Сбросить область поиска",
+      "clearFilters": "Сбросить фильтры",
       "addRoute": "Добавить в маршрут",
-      "previous": "Предыдущая 50",
-      "next": "Следующая 50",
-      "openCommodities": "Открытые товары",
-      "systemBookmarked": "Система Bookmarked",
-      "bookmarkSystem": "Система Bookmark",
-      "applyFilters": "Применение фильтров"
+      "previous": "Предыдущие 50",
+      "next": "Следующие 50",
+      "openCommodities": "Открыть товары",
+      "systemBookmarked": "Система в закладках",
+      "bookmarkSystem": "Добавить в закладки",
+      "applyFilters": "Применить фильтры",
+      "returnTo": "Назад: {{page}}"
     },
     "message": {
-      "savedLocally": "{{system}} · Спасенно на местном уровне",
-      "rows": "Руки {{value}} – {{value2}}",
-      "noMatchingStation": "Никакой записи станций не совпадает для {{requestedStation}}; никаких деталей не уточняется.",
-      "reference": "Реферат: {{referenceUsed}} · {{coverage}} · {{matches}} индексированные записи кандидатов, а не перечень проверенных соответствующих направлений."
+      "savedLocally": "{{system}} · Сохранено локально",
+      "rows": "Строки {{value}}–{{value2}}",
+      "noMatchingStation": "Нет записи станции {{requestedStation}}; подробности не додумываются.",
+      "reference": "Опорная система: {{referenceUsed}} · {{coverage}} · записей-кандидатов в индексе: {{matches}}; это не число проверенных подходящих пунктов назначения.",
+      "referenceRequired": "Укажите опорную систему или подключите местоположение из журнала.",
+      "radiusRange": "Поиск систем поддерживает радиус 1–100 св. лет. У HGE и добычи свои радиусы.",
+      "populationRange": "Укажите допустимый диапазон населения.",
+      "exactMismatch": "Точный поиск вернул другую систему; результат отброшен.",
+      "spanshFallback": "Spansh недоступен; используется резервный поиск EDSM по сфере. {{error}}",
+      "noMatches": "В поддерживаемой области поиска нет подходящих записей. Неизвестные поля не удовлетворяют фильтрам.",
+      "destinationSaved": "Пункт назначения сохранён локально для этого командира.",
+      "stationSaved": "Станция сохранена локально."
+    },
+    "coverage": {
+      "local": "Только локальный журнал и сохранённые записи",
+      "edsmExact": "Точный поиск системы в EDSM",
+      "spanshSystems": "Страница Spansh {{page}}: до 50 отчётов о системах; фильтры и сортировка действуют в пределах страницы",
+      "spanshStations": "Страница Spansh {{page}}: до 50 отчётов о станциях; фильтры и сортировка действуют в пределах страницы",
+      "anyServices": "ЛЮБАЯ из услуг, в пределах страницы",
+      "edsmFallback": "Резервный поиск EDSM по сфере · фильтры применяются только к полученным известным записям",
+      "edsmSphere": "Записи EDSM по сфере · фильтры применяются только к полученным записям",
+      "edsmStations": "Только станции EDSM в опорной системе; для поиска станций поблизости нужен Spansh",
+      "replay": "Повтор: без внешних запросов",
+      "providersOff": "Источники отключены",
+      "referenceUnknown": "Координаты точки отсчёта недоступны",
+      "distanceUnverified": "Не удалось проверить расстояние/радиус",
+      "providerUnavailable": "Источник недоступен · только подходящие локальные и кэшированные записи"
     }
   },
   "bodyDetails": {
     "title": {
-      "bodyDetails": "Подробности о теле · {{value}}"
+      "bodyDetails": "Сведения о теле · {{value}}"
     },
     "action": {
-      "openExobiology": "Открытая экзобиология"
+      "openExobiology": "Открыть экзобиологию"
     },
     "heading": {
       "body": "Тело {{BodyID}}",
-      "solidComposition": "Солидный состав",
-      "atmosphericComposition": "Атмосферный состав"
+      "solidComposition": "Состав твёрдого вещества",
+      "atmosphericComposition": "Состав атмосферы"
     },
     "text": {
       "unknownBodyClass": "Неизвестный класс тела",
-      "landable": "Земледелие",
-      "landabilityUnknownUnavailable": "Посадка неизвестна / недоступна",
-      "noCompositionRecorded": "Никакой композиции не записывается. подробное сканирование в игре может добавить его.",
-      "estimatesExcludeDiscovery": "Оценки исключают бонусы открытия и корректировки, специфические для урегулирования. Тераформируемые тела принимают полный вклад в терраформирование. Неизвестные физические поля предотвращают оценку.",
-      "journalConfirmedObserved": "Журнал подтвержден · наблюдал",
-      "retrieved": "· восстанавливается ",
-      "thematicArtworkActual": "Тематические произведения искусства; фактическая площадка недоступна."
+      "landable": "Пригодно для посадки",
+      "landabilityUnknownUnavailable": "Пригодность для посадки неизвестна / нет данных",
+      "noCompositionRecorded": "Состав не записан. Подробное сканирование в игре может его добавить.",
+      "estimatesExcludeDiscovery": "Оценки не учитывают бонусы за открытие и поправки для поселений. Для пригодных к терраформированию тел учтена полная надбавка за терраформирование. Без известных физических параметров оценка невозможна.",
+      "journalConfirmedObserved": "Подтверждено журналом · наблюдалось",
+      "retrieved": "· получено ",
+      "thematicArtworkActual": ". Иллюстрация условная; реальный рельеф недоступен."
     },
     "accessible": {
-      "bodyDetailViews": "Детальные взгляды на тело"
+      "bodyDetailViews": "Разделы сведений о теле"
     },
     "label": {
       "biologicalSignals": "Биологические сигналы",
       "geologicalSignals": "Геологические сигналы",
-      "priorDiscovery": "Предыдущий Открытие",
-      "personallyScanned": "Лично сканированный",
-      "personallyMapped": "Лично картографированный",
-      "standardBaseEstimate": "Стандартная база оценки",
-      "copyBody": "Копирование тела"
+      "priorDiscovery": "Открыто ранее",
+      "personallyScanned": "Отсканировано лично",
+      "personallyMapped": "Картографировано лично",
+      "standardBaseEstimate": "Стандартная базовая оценка",
+      "copyBody": "Копировать тело"
     }
   },
   "explorerBodies": {
     "title": {
-      "systemBodies": "Системные тела ( {{length}} )",
-      "openExobiology": "Открытая экзобиология"
+      "systemBodies": "Тела системы ({{length}})",
+      "openExobiology": "Открыть экзобиологию"
     },
     "text": {
-      "personalJournalObservations": "Персональные наблюдения журнала",
-      "searchBodies": "Поисковые тела",
+      "personalJournalObservations": "Личные наблюдения из журнала",
+      "searchBodies": "Поиск тел",
       "bodyCategory": "Категория тела",
       "body": "Тело {{BodyID}}",
-      "mapped": "Карта",
+      "mapped": "Картографировано",
       "scanned": "Сканировано",
-      "signalOnly": "Сигнал только",
-      "noMatchingBody": "Сканирование в игре, чтобы добавить доказательства; незарегистрированная система неизвестна."
+      "signalOnly": "Только сигнал",
+      "noMatchingBody": "Подходящих наблюдений тел нет. Сканируйте в игре, чтобы добавить данные; незаписанная система — «Неизвестно»."
     },
     "accessible": {
-      "searchBodies": "Поисковые тела",
-      "openExobiologyFor": "Открытая экзобиология для {{body}}"
+      "searchBodies": "Поиск тел",
+      "openExobiologyFor": "Открыть экзобиологию для {{body}}"
     },
     "action": {
       "details": "Подробности",
-      "previous": "Предыдущий"
+      "previous": "Назад"
     },
     "message": {
-      "recordedBodies": "{{length}} зарегистрированные тела"
+      "recordedBodies": "Записано тел: {{length}}"
+    },
+    "column": {
+      "body": "Тело",
+      "type": "Тип",
+      "arrival": "От точки прибытия",
+      "scanState": "Состояние сканирования",
+      "bio": "Био",
+      "atmosphereGravity": "Атмосфера / гравитация",
+      "baseEstimate": "Базовая оценка",
+      "actions": "Действия"
     }
   },
   "explorerDiscoveryValue": {
     "title": {
-      "estimatedBasePayout": "Оценка базового платежа; открытие бонусов исключено. кредиты зарабатываются только после продажи данных.",
-      "insufficientIdentifiedDiscovery": "Недостаточно идентифицированных данных обнаружения для поддержаной оценки стоимости."
+      "estimatedBasePayout": "Оценка базовой выплаты без бонусов за открытие. Кредиты начисляются только после продажи данных.",
+      "insufficientIdentifiedDiscovery": "Недостаточно данных об открытиях для оценки стоимости."
     },
     "text": {
-      "estBaseCr": "Восточная база: {{value}} Cr",
-      "estimatedValueUnknown": "Оценка стоимости: неизвестная"
+      "estBaseCr": "База (оценка): {{value}} Cr",
+      "estimatedValueUnknown": "Оценка стоимости: неизвестно"
     }
   },
   "explorerEarningsStrip": {
     "accessible": {
-      "unsoldExplorationEstimates": "Неопроданные расследования"
+      "unsoldExplorationEstimates": "Оценка непроданных исследовательских данных"
     },
     "text": {
-      "base": "Базы",
-      "firstBonus": "Первый бонус *",
-      "unvalued": " · {{unknown}} не оценен",
-      "knownSubtotal": " · известный субтотал",
-      "replayEstimates": "Репродуктивные оценки",
-      "baseValues": "Базовые ценности",
-      "awaitingSale": "Ждать продажи",
+      "base": "База",
+      "firstBonus": "С бонусом первооткрывателя*",
+      "unvalued": " · без оценки: {{unknown}}",
+      "knownSubtotal": " · известная сумма",
+      "replayEstimates": "Оценки воспроизведения",
+      "baseValues": "Базовые стоимости",
+      "awaitingSale": "Ожидает продажи",
       "baseEstimate": "Базовая оценка",
-      "replayEstimateBasis": "Репродуктивная база оценки",
-      "estimateBasis": "Оцененная база",
-      "awaitingSaleEstimates": "Ожидаемые продажи · оценки",
-      "baseValuesAll": " · Базовые ценности · Все зарегистрированные системы",
-      "scansMappingCompleted": "Сканирование, картографирование и завершенные генетические анализы с момента последнего зарегистрированного продажи каждого типа данных или потери. Частные образцы и прогнозируемые виды исключаются. *С первым бонусом является условно-первый стул / первый стул сценарий: база плюс дополнительный 4× бонус (5× общий), предполагая каждый включенный анализ квалификации. Первый стул сам не рассматривается как подтвержденная допустимость. Другие бонусы исключаются. Частные продажи или пропавшие журналы могут оставлять эти оценки неполными; реальные прибыли подтверждаются при продаже."
+      "replayEstimateBasis": "Основа оценки воспроизведения",
+      "estimateBasis": "Основа оценки",
+      "awaitingSaleEstimates": "Ожидает продажи · оценки",
+      "baseValuesAll": " · Базовые стоимости · все записанные системы",
+      "scansMappingCompleted": "Сканирования, картографирование и завершённые генетические анализы с момента последней записанной продажи или потери данных каждого типа. Неполные образцы и прогнозируемые виды не учитываются. *«С бонусом первооткрывателя» — условный сценарий первой высадки / первой регистрации: база плюс дополнительный бонус ×4 (всего ×5), если каждый учтённый анализ подходит. Сама по себе первая высадка не считается подтверждённым правом на бонус. Прочие бонусы не учитываются. Частичные продажи или отсутствующие журналы могут сделать оценку неполной; фактический доход подтверждается при продаже.",
+      "estimatedCartographics": "Картография (оценка)",
+      "estimatedExobiology": "Экзобиология (оценка)",
+      "scannedBodies_one": "{{displayCount}} отсканированное / картографированное тело",
+      "scannedBodies_few": "{{displayCount}} отсканированных / картографированных тела",
+      "scannedBodies_many": "{{displayCount}} отсканированных / картографированных тел",
+      "scannedBodies_other": "{{displayCount}} отсканированного / картографированного тела",
+      "completedAnalyses_one": "{{displayCount}} завершённый анализ",
+      "completedAnalyses_few": "{{displayCount}} завершённых анализа",
+      "completedAnalyses_many": "{{displayCount}} завершённых анализов",
+      "completedAnalyses_other": "{{displayCount}} завершённого анализа"
     },
     "title": {
-      "potentialAdditionalBonus": "Потенциальный дополнительный бонус: {{value}} . Total включает базу. Предполагается, что каждый включенный анализ квалифицируется; допустимость неизвестна."
+      "potentialAdditionalBonus": "Возможный дополнительный бонус: {{value}}. Итог включает базу. Предполагается, что каждый учтённый анализ подходит; право на бонус не проверено."
     }
   },
   "explorerHistory": {
     "title": {
-      "explorationHistoryDiscoveries": "История и открытия"
+      "explorationHistoryDiscoveries": "История исследований и открытия"
     },
     "action": {
-      "exportFilteredCsv": "Экспорт фильтрован CSV",
-      "previous": "Предыдущий"
+      "exportFilteredCsv": "Экспорт отфильтрованного CSV",
+      "previous": "Назад"
     },
     "accessible": {
-      "historyViews": "Исторические взгляды",
-      "searchExplorationHistory": "История поисковых исследований",
-      "historyDate": "Дата истории"
+      "historyViews": "Разделы истории",
+      "searchExplorationHistory": "Поиск по истории исследований",
+      "historyDate": "Дата в истории"
     },
     "text": {
-      "searchSystemBody": "Поисковая система, тело, вид",
-      "recordedDate": "Записанная дата",
+      "searchSystemBody": "Поиск системы, тела, вида",
+      "recordedDate": "Дата записи",
       "category": "Категория",
-      "personalJournalObservations": "Новый к этому Командующему не означает нового глобального открытия. Регионная полнота недоступна; регионы отображаются только там, где событие журнала Codex предоставило одно.",
-      "notSupplied": "Не снабжен",
-      "journalConfirmed": "Журнал подтвердил",
-      "noMatchingRecorded": "Никакого совпадения с записанной историей."
+      "personalJournalObservations": "Только личные наблюдения из журнала. «Новое для этого командира» не означает нового открытия в галактике. Полнота по регионам недоступна; регион показан, только если его указало событие Codex в журнале.",
+      "notSupplied": "Не указано",
+      "journalConfirmed": "Подтверждено журналом",
+      "noMatchingRecorded": "Подходящих записей в истории нет."
     },
     "option": {
       "allCategories": "Все категории"
     },
     "message": {
-      "historyCouldNot": "История не может быть прочитана: {{value}}",
-      "recordedCodexRegion": "Регистрированный регион Кодекса: {{region}}",
-      "observations": "{{length}} наблюдений"
+      "historyCouldNot": "Не удалось прочитать историю: {{value}}",
+      "recordedCodexRegion": "Регион по записи кодекса: {{region}}",
+      "observations": "Наблюдений: {{length}}"
     },
     "label": {
-      "copySystem": "Система копирования"
+      "copySystem": "Копировать систему"
     }
   },
   "explorerRoute": {
     "title": {
-      "routeStops": "Проездные остановки ( {{length}} )",
-      "routeFile": "Маршрутные файлы",
-      "savedDestinations": "Спасенные направления",
+      "routeStops": "Остановки маршрута ({{length}})",
+      "routeFile": "Файл маршрута",
+      "savedDestinations": "Сохранённые пункты назначения",
       "routeOverview": "Обзор маршрута",
-      "selectedWaypoint": "Выбранный Waypoint"
+      "selectedWaypoint": "Выбранная путевая точка"
     },
     "accessible": {
-      "retryEdsmRoute": "Retry EDSM маршрутные проверки",
-      "routeMode": "Маршрутный режим",
+      "retryEdsmRoute": "Повторить проверку маршрута в EDSM",
+      "routeMode": "Режим маршрута",
       "importSpanshCsv": "Импорт Spansh CSV",
-      "manualDestinationSystem": "Ручная система назначения",
-      "schematicRouteProgress": "Схематический маршрут прогресса"
+      "manualDestinationSystem": "Система назначения (вручную)",
+      "schematicRouteProgress": "Схема прохождения маршрута"
     },
     "text": {
       "unknownStar": "Неизвестная звезда",
-      "current": "Текущее",
-      "visited": "Посетили",
-      "unvisited": "Невидимый",
-      "routeMode": "Маршрутный режим",
+      "current": "Текущая",
+      "visited": "Посещена",
+      "unvisited": "Не посещена",
+      "routeMode": "Режим маршрута",
       "routeSourceBehavior": "Источник маршрута и поведение",
-      "detectedReadOnly": "Открыто читать только с NavRoute.json. Заполнить или очистить маршрут в Elite Dangerous .",
-      "routeLocalPlan": "Этот маршрут является местным планом. он не был заложен в Elite Dangerous .",
-      "systemName": "Системное название",
-      "savedDestinationsNever": "Спасенные направления никогда не меняют маршрут игры.",
-      "journalDriven": "Журнал Движение",
+      "detectedReadOnly": "Прочитано из маршрута, проложенного в игре. Прокладывайте или сбрасывайте маршрут в Elite Dangerous.",
+      "routeLocalPlan": "Этот маршрут — локальный план. Он не проложен в Elite Dangerous.",
+      "systemName": "Название системы",
+      "savedDestinationsNever": "Сохранённые пункты назначения никогда не меняют маршрут в игре.",
+      "journalDriven": "По журналу",
       "currentSystem": "Текущая система",
-      "nextWaypoint": "Следующая статьяWaypoint",
-      "schematicIllustrationNot": "Схематическая иллюстрация, а не пространственная карта",
-      "noActiveGame": "Вставьте маршрут в Galaxy Map игры, импортируйте CSV или создайте спасенные направления.",
-      "navrouteSuppliesWaypoints": "NavRoute предоставляет waypoints, а не планета или каталог организмов. пропавшие данные неизвестны. ",
-      "selectWaypointInspect": "Выберите пункт маршрута, чтобы проверить его зафиксированные доказательства."
+      "nextWaypoint": "Следующая путевая точка",
+      "schematicIllustrationNot": "Схема · не пространственная карта",
+      "noActiveGame": "Активный маршрут в игре не найден. Проложите маршрут на карте галактики в игре, импортируйте CSV или создайте сохранённые пункты назначения.",
+      "selectWaypointInspect": "Выберите путевую точку, чтобы посмотреть записанные о ней данные.",
+      "columnSystemStar": "Система / звезда",
+      "columnVisit": "Посещение",
+      "columnCopy": "Копировать",
+      "noRouteDetected": "Маршрут не обнаружен",
+      "noRemainingWaypoint": "Путевых точек не осталось",
+      "currentLocation": "Текущее местоположение",
+      "arrivalRecorded": "Прибытие записано в журнале",
+      "notRecordedOnRoute": "На этом маршруте не отмечено",
+      "partialCoverage": "Частично отражено в вашем журнале",
+      "noObservations": "Неизвестно — нет наблюдений",
+      "arrivalStar": "Звезда прибытия",
+      "navrouteNote": "Проложенный маршрут содержит путевые точки, а не каталог планет или организмов. Отсутствующие данные считаются неизвестными. Наблюдение в журнале: {{observed}}."
     },
     "action": {
-      "previous": "Предыдущий",
+      "previous": "Назад",
       "importCsv": "Импорт CSV",
-      "exportRoute": "Экспортный маршрут",
-      "addDestination": "Добавить дестинацию",
-      "openSystemSearch": "Открытая система поиска",
-      "inspectKnownBodies": "Проверка известных тел",
-      "removeDestination": "Удаление дестинации"
+      "exportRoute": "Экспорт маршрута",
+      "addDestination": "Добавить пункт назначения",
+      "openSystemSearch": "Открыть поиск систем",
+      "inspectKnownBodies": "Показать известные тела",
+      "removeDestination": "Удалить пункт назначения"
     },
     "heading": {
-      "eliteDangerousPlotted": "Elite Dangerous Загруженный маршрут",
-      "localDestinationList": "Список местных направлений"
+      "eliteDangerousPlotted": "Маршрут, проложенный в Elite Dangerous",
+      "localDestinationList": "Локальный список пунктов назначения"
     },
     "label": {
-      "recordedArrivalsWaypoints": "Записанные прибытия / waypoints",
-      "remainingJumps": "Продолжение прыжков",
-      "routeDistanceRemaining": "Дальность осталась",
-      "finalDestination": "Окончательное место назначения",
-      "starClass": "Звездный класс",
-      "previousLeg": "Предыдущая нога",
-      "livePosition": "Из живого положения",
-      "visitStatus": "Визитный статус",
-      "knownPersonalBodies": "Известные личные тела",
+      "recordedArrivalsWaypoints": "Записанные прибытия / путевые точки",
+      "remainingJumps": "Осталось прыжков",
+      "routeDistanceRemaining": "Оставшееся расстояние маршрута",
+      "finalDestination": "Конечный пункт назначения",
+      "starClass": "Класс звезды",
+      "previousLeg": "Предыдущий отрезок",
+      "livePosition": "От текущего положения",
+      "visitStatus": "Статус посещения",
+      "knownPersonalBodies": "Известные по личным данным тела",
       "targetBody": "Целевое тело",
-      "priorDiscovery": "Предыдущий Открытие",
-      "arrivalStarDiscovery": "Прибытие звезды открытия",
-      "coverage": "Покрытие",
+      "priorDiscovery": "Открыто ранее",
+      "arrivalStarDiscovery": "Открытие звезды прибытия",
+      "coverage": "Охват",
       "copy": "Копировать",
-      "copySystem": "Система копирования"
+      "copySystem": "Копировать систему"
+    },
+    "message": {
+      "csvTooLarge": "CSV-файл больше 5 МБ. Разделите маршрут на файлы поменьше.",
+      "unexpectedQuote": "Неожиданная кавычка в CSV.",
+      "textAfterQuote": "Неожиданный текст после поля CSV в кавычках.",
+      "tooManyRows": "CSV содержит более 20 000 строк.",
+      "unterminatedQuote": "В CSV есть незакрытое поле в кавычках.",
+      "missingSystemColumn": "Нет столбца System Name. Используйте CSV из Spansh со столбцом System, System Name или Star System.",
+      "invalidSystemName": "Строка {{row}}: название системы отсутствует или недопустимо.",
+      "invalidCoordinates": "Строка {{row}}: координаты недопустимы или неполны.",
+      "noSystems": "В CSV нет систем маршрута."
+    },
+    "option": {
+      "inGameRoute": "Маршрут из игры",
+      "importedCsv": "Импортированный CSV",
+      "savedDestinations": "Сохранённые пункты назначения"
     }
   },
   "copyText": {
     "action": {
-      "copied": "Копирован"
+      "copied": "Скопировано",
+      "copy": "Копировать"
     }
   },
   "miniProgress": {
@@ -582,141 +635,234 @@
   },
   "systemCopy": {
     "accessible": {
-      "copySystem": "Система копирования {{value}}"
+      "copySystem": "Копировать систему {{value}}"
     },
     "title": {
-      "copied": "Копирован",
-      "copySystem": "Система копирования"
+      "copied": "Скопировано",
+      "copySystem": "Копировать систему"
     },
     "text": {
-      "copyFailed": "Копирование неудачно",
-      "copied": "Копирован {{value}}"
+      "copyFailed": "Не удалось скопировать",
+      "copied": "Скопировано: {{value}}"
     }
   },
   "explorerSimpleOverview": {
     "accessible": {
-      "simpleExplorerOverview": "Простый обзор Explorer",
-      "currentSystemSummary": "Совокупность текущей системы",
-      "currentSystemBody": "Текущий список систем",
-      "openBodyDetails": "Открытые детали тела {{body}}",
-      "routeSummary": "Расписание маршрута",
-      "retryEdsmRoute": "Retry EDSM маршрутные проверки",
-      "upcomingRouteSystems": "Следующие маршрутные системы",
-      "exobiologyFindingsSummary": "Экзобиологические выводы",
-      "exobiologyDataSettings": "Экзобиологические настройки данных",
-      "exobiologyFindingList": "Экзобиологический список",
-      "findings": "Найдено на {{body}}",
-      "findingsFor": "{{value}} найдено для {{body}}",
+      "simpleExplorerOverview": "Простой обзор исследователя",
+      "currentSystemSummary": "Сводка по текущей системе",
+      "currentSystemBody": "Список тел текущей системы",
+      "openBodyDetails": "Открыть сведения о теле {{body}}",
+      "routeSummary": "Сводка маршрута",
+      "retryEdsmRoute": "Повторить проверку маршрута в EDSM",
+      "upcomingRouteSystems": "Следующие системы маршрута",
+      "exobiologyFindingsSummary": "Сводка экзобиологических находок",
+      "exobiologyDataSettings": "Настройки данных экзобиологии",
+      "exobiologyFindingList": "Список экзобиологических находок",
+      "findings": "Находки на {{body}}",
       "possibleBodyBase": "Возможная базовая стоимость тела {{body}}",
-      "openSampling": "Открытый образцы {{body}} {{value}}"
+      "openSampling": "Открыть сбор образцов {{body}}{{value}}",
+      "expandFindings": "Развернуть находки: {{body}}",
+      "collapseFindings": "Свернуть находки: {{body}}"
     },
     "heading": {
       "currentSystem": "Текущая система",
-      "route": "Путешествие",
-      "exobiologyFindings": "Экзобиологические выводы"
+      "route": "Маршрут",
+      "exobiologyFindings": "Экзобиологические находки"
     },
     "text": {
-      "biological": " биологический ",
-      "body": "Тело",
-      "bodies": "тела",
-      "fssComplete": "FSS полный",
-      "surveyIncomplete": "Опрос неполный",
-      "dssMapped": " DSS картографированный",
-      "navBeacon": "Бейкон",
+      "fssComplete": "FSS завершён",
+      "surveyIncomplete": "Исследование не завершено",
+      "dssMapped": " картографировано (DSS)",
+      "navBeacon": "Навигационный маяк",
       "scanned": "Сканировано",
       "notScanned": "Не сканировано",
-      "scanNeeded": "Скенирование необходимо",
-      "noScanCredit": "Нет сканируемых кредитов",
-      "unvalued": "Неоцененный",
-      "noBodyObservations": "Пока нет наблюдений тела. сканировать систему, чтобы популяризировать этот список.",
-      "showingBiologicalTargets": "Показание биологических целей · {{length}} из {{length2}} тел",
-      "showingAllRecorded": "Показать все зарегистрированные тела",
-      "system": "Система",
-      "systems": "Системы",
-      "upcoming": "Предстоящий",
-      "scansRecorded": "Сканирование записано",
+      "scanNeeded": "Нужно сканирование",
+      "noScanCredit": "Нет выплаты за сканирование",
+      "unvalued": "Без оценки",
+      "noBodyObservations": "Наблюдений тел пока нет. Отсканируйте систему, чтобы заполнить список.",
+      "showingBiologicalTargets": "Показаны биологические цели · {{length}} из {{length2}} тел",
+      "showingAllRecorded": "Показаны все записанные тела",
+      "scansRecorded": "Сканирования записаны",
       "awaitingScan": "В ожидании сканирования",
       "planet": "Планета",
-      "arrivalStar": "Прибытие звезды",
-      "partial": " · Частный",
-      "noUpcomingWaypoints": "Откройте маршрутный планер, чтобы пересмотреть свой маршрут.",
-      "noActiveRoute": "Нет активного маршрута. Включите один в игру или импортируйте маршрут в планер.",
-      "greyEdsmKnown": "Синий: EDSM известный · Горячий красный: нет записей · Иконы: открытие журнала",
-      "importedCsvRoute": "Импортный маршрут CSV",
-      "savedDestinations": "Спасенные дестинации",
-      "gamePlottedRoute": "Ин-игровой маршрут",
+      "arrivalStar": "Звезда прибытия",
+      "partial": " · частично",
+      "noUpcomingWaypoints": "Следующих путевых точек нет. Откройте планировщик маршрута, чтобы проверить маршрут.",
+      "noActiveRoute": "Нет активного маршрута. Проложите его в игре или импортируйте в планировщике.",
+      "greyEdsmKnown": "Серый: известна EDSM · Красный: нет записи · Значки: открытие по журналу",
+      "importedCsvRoute": "Импортированный маршрут CSV",
+      "savedDestinations": "Сохранённые пункты назначения",
+      "gamePlottedRoute": "Маршрут, проложенный в игре",
       "currentSystem": "Текущая система",
-      "signal": "{{signals}} сигнал {{value}}",
-      "reportedSignal": "{{reportedSignals}} сообщается сигнал {{value}}",
-      "countUnknown": "Количество неизвестных",
-      "speciesInferred": "Виды введены",
-      "possibility": "возможность",
-      "possibilities": "Возможность",
+      "countUnknown": "Количество неизвестно",
       "bodyBase": "База тела ",
-      "speciesNotYet": "Виды, еще не идентифицированные",
-      "journalSpeciesIdentification": "Идентификация вида журнала",
-      "tentativeContextUnverified": "Попытка · контекст неизвестный",
-      "speciesUnconfirmed": "{{value}} · виды не подтверждены",
-      "canonnReportNot": "Canonn доклад · не подтвержден локально",
-      "biologicalSignalsRecorded": "{{value}} Биологические сигналы записаны",
-      "mCr": "{{value}} – {{value2}} М Cr",
-      "genusRange": "Гены ранг",
-      "noEstimate": "Никакой оценки",
-      "exobiologyIntelligenceDisabled": "Интелигентность Exobiology деактивирована для этого Commander. Open Explorer настройки, чтобы включить ее.",
-      "noBiologicalFindings": "Биологические сигналы, наблюдения и органические образцы популяризируют этот список.",
-      "incompleteEstimatePossibilities": "* Неполная оценка. возможности являются альтернативами, а не дополнительными сигналами или собранными кредитами.",
-      "loadingCommunityReports": "Доклад об общественном сообществе…",
-      "communityUnavailableSee": "Сообщество недоступно · Смотреть настройки данных",
-      "baseValues": "Базовые ценности"
+      "speciesNotYet": "Вид ещё не определён",
+      "journalSpeciesIdentification": "Вид определён по журналу",
+      "tentativeContextUnverified": "Предварительно · контекст не проверен",
+      "speciesUnconfirmed": "{{value}} · вид не подтверждён",
+      "canonnReportNot": "Отчёт Canonn · локально не подтверждён",
+      "biologicalSignalsRecorded": "Записано биологических сигналов: {{value}}",
+      "mCr": "{{value}}–{{value2}} млн Cr",
+      "genusRange": "Диапазон по роду",
+      "noEstimate": "Нет оценки",
+      "exobiologyIntelligenceDisabled": "Сведения по экзобиологии отключены для этого командира. Включите их в настройках исследователя.",
+      "noBiologicalFindings": "Биологических находок пока нет. Список заполняется биологическими сигналами, наблюдениями и органическими образцами.",
+      "incompleteEstimatePossibilities": "* Неполная оценка. Варианты — это альтернативы, а не дополнительные сигналы или полученные кредиты.",
+      "loadingCommunityReports": "Загрузка отчётов сообщества…",
+      "communityUnavailableSee": "Данные сообщества недоступны · см. настройки данных",
+      "baseValues": "Базовые стоимости",
+      "unknownSystem": "Неизвестная система",
+      "bodyNumber": "Тело {{id}}",
+      "starType": "Звезда {{starClass}}",
+      "beltCluster": "Скопление пояса астероидов",
+      "next": "ДАЛЕЕ",
+      "signalCount_one": "{{count}} сигнал",
+      "signalCount_few": "{{count}} сигнала",
+      "signalCount_many": "{{count}} сигналов",
+      "signalCount_other": "{{count}} сигнала",
+      "reportedSignalCount_one": "{{count}} сигнал (по отчётам)",
+      "reportedSignalCount_few": "{{count}} сигнала (по отчётам)",
+      "reportedSignalCount_many": "{{count}} сигналов (по отчётам)",
+      "reportedSignalCount_other": "{{count}} сигнала (по отчётам)",
+      "biologicalBodies_one": "{{count}} тело с биосигналами",
+      "biologicalBodies_few": "{{count}} тела с биосигналами",
+      "biologicalBodies_many": "{{count}} тел с биосигналами",
+      "biologicalBodies_other": "{{count}} тела с биосигналами",
+      "routeSystems_one": "{{count}} система",
+      "routeSystems_few": "{{count}} системы",
+      "routeSystems_many": "{{count}} систем",
+      "routeSystems_other": "{{count}} системы",
+      "upcomingSystems_one": "впереди: {{count}}",
+      "upcomingSystems_few": "впереди: {{count}}",
+      "upcomingSystems_many": "впереди: {{count}}",
+      "upcomingSystems_other": "впереди: {{count}}",
+      "speciesInferredCount_one": "выведено видов: {{count}}",
+      "speciesInferredCount_few": "выведено видов: {{count}}",
+      "speciesInferredCount_many": "выведено видов: {{count}}",
+      "speciesInferredCount_other": "выведено видов: {{count}}",
+      "possibilityCount_one": "{{count}} вариант",
+      "possibilityCount_few": "{{count}} варианта",
+      "possibilityCount_many": "{{count}} вариантов",
+      "possibilityCount_other": "{{count}} варианта",
+      "dssGenus": "род по DSS",
+      "fssConditions": "условия FSS"
     },
     "title": {
-      "arrivalCarto": "{{value}} · Прибытие {{value2}} · Карта {{value3}} · {{body}}",
-      "retryEdsmRoute": "Retry EDSM маршрутные проверки",
-      "knownPreviouslyDiscovered": "Известный: ранее обнаруженный. новый: неоткрытый, когда записанный. неизвестный: нет записанного флага открытия.",
-      "starClass": "Звездный класс {{value}}",
-      "baseCartographics": "{{system}} · Базовая картография {{value}} {{value3}}",
-      "knownSubtotalSome": "Известный субтотал; некоторые тела не имеют поддерживаемой оценки",
-      "recordedBaseEstimate": "Записанные базовые оценки",
-      "greyNamesKnown": "Синие имена: известные на EDSM . Горячие красные имена: нет записей EDSM, нет доказательств ни одного предыдущего посетителя. Иконы обнаружения описывают записанную планету или доказательства прибытия звезды.",
-      "exobiologyDataSettings": "Экзобиологические настройки данных",
-      "supportedBodyBase": "Поддерживается база тела. альтернативы не добавляются вместе. * Неполный субтональный или генный референтный диапазон; никаких бонусов открытия или собранных кредитов не предполагается.",
-      "referenceRewardRange": "Референтная награда распространяется по всем известным видам в этом жанре. не предсказание конкретного тела или собранные кредиты.",
-      "perSpeciesBase": "{{value}} · Базовая оценка по типу; кандидаты не получают кредитов"
+      "arrivalCarto": "{{value}} · Прибытие {{value2}} · Картография {{value3}} · {{body}}",
+      "retryEdsmRoute": "Повторить проверку маршрута в EDSM",
+      "knownPreviouslyDiscovered": "Известно: открыто ранее. Новое: не открыто на момент записи. Неизвестно: нет записанного признака открытия.",
+      "starClass": "Класс звезды {{value}}",
+      "baseCartographics": "{{system}} · Базовая стоимость картографии {{value}}",
+      "knownSubtotalSome": "Известная сумма; для некоторых тел нет оценки",
+      "recordedBaseEstimate": "Записанная базовая оценка",
+      "greyNamesKnown": "Серые названия: известны EDSM. Красные названия: нет записи в EDSM, что не доказывает отсутствие прежних посетителей. Значки открытия показывают записанные данные о планете или звезде прибытия.",
+      "exobiologyDataSettings": "Настройки данных экзобиологии",
+      "supportedBodyBase": "Диапазон базовой стоимости тела. Альтернативы не суммируются. * Неполная сумма или справочный диапазон по роду; бонусы за открытие и полученные кредиты не учитываются.",
+      "referenceRewardRange": "Справочный диапазон наград по известным видам этого рода. Это не прогноз для конкретного тела и не полученные кредиты.",
+      "perSpeciesBase": "{{value}} · Базовая оценка по видам; кандидаты — это ещё не полученные кредиты",
+      "starClassUnknown": "Класс звезды неизвестен",
+      "baseCartographicsPartial": "{{system}} · Базовая стоимость картографии {{value}} · частично"
     },
     "action": {
-      "viewAllBodies": " Смотреть все тела",
-      "openRoutePlanner": "Открытый маршрутный план ",
-      "sampling": "Шаблоны "
+      "viewAllBodies": " Показать все тела",
+      "openRoutePlanner": "Открыть планировщик маршрута ",
+      "sampling": "Сбор образцов "
+    },
+    "column": {
+      "body": "Тело",
+      "type": "Тип",
+      "bioSignals": "Биосигналы",
+      "survey": "Сканирование",
+      "arrivalLs": "От прибытия · Ls",
+      "cartoBaseCr": "Карто · база Cr",
+      "destination": "Цель",
+      "nextLeg": "Следующий отрезок",
+      "discovery": "Открытие",
+      "cartoBase": "Карто · база",
+      "species": "Вид",
+      "evidence": "Основание",
+      "samples": "Образцы",
+      "baseValue": "Базовая цена"
+    },
+    "status": {
+      "identified": "Определено",
+      "tentative": "Предварительно",
+      "speciesInferred": "Вид выведен",
+      "predicted": "Прогноз",
+      "community": "Сообщество",
+      "signalsOnly": "Только сигналы",
+      "unknown": "Неизвестно"
+    },
+    "stage": {
+      "fss": "FSS",
+      "dss": "DSS",
+      "identified": "Определено",
+      "community": "Сообщество",
+      "unsurveyed": "Не изучено"
+    },
+    "valueNote": {
+      "awaitingScan": "Ожидается событие Scan для тела; хонк или сообщение о биосигналах не содержит данных о массе и классе.",
+      "navBeacon": "Данные навигационного маяка не приносят личных кредитов за исследование.",
+      "beltCluster": "За скопления поясов астероидов «Универсальная картография» не платит.",
+      "starUnsupported": "Текущая оценка не поддерживает этот тип звезды или её массу.",
+      "bodyUnavailable": "Нет данных о массе или классе тела; нужно полное сканирование.",
+      "lowerBound": "Нижняя граница базовой цены: пригодность к терраформированию не записана, надбавка за терраформирование не учитывается. Бонусы за открытие не включены.",
+      "estimated": "Оценка стоимости сканирования/картографирования по записанным типу и массе тела. Бонусы за открытие не включены."
     }
   },
   "sourceNote": {
     "text": {
-      "observed": " · наблюдается "
+      "observed": " · Наблюдалось ",
+      "journal": "Журнал",
+      "simulated": "Симуляция",
+      "journalObservation": "Наблюдение из журнала",
+      "simulatedFixture": "Симулированные данные"
     },
     "message": {
-      "retrieved": "Обновлено {{value}}"
+      "retrieved": "Получено {{value}}",
+      "providerReport": "Отчёт {{provider}}",
+      "cached": "{{source}} · из кэша",
+      "stale": "{{source}} · устарело",
+      "description": "{{source}} · Наблюдение: {{observed}} · Получено: {{retrieved}}"
     }
   },
   "systemBanner": {
     "accessible": {
-      "bookmarkSystem": "Сохранить систему {{name}}",
+      "bookmarkSystem": "Добавить систему {{name}} в закладки",
       "savedSystem": "Система {{name}} сохранена"
     },
     "text": {
-      "illustrativeArtwork": "Илюстративное искусство"
+      "illustrativeArtwork": "Иллюстрация"
     },
     "message": {
-      "systemIntelligence": "{{value}} · Системная интеллект"
+      "systemIntelligence": "{{value}} · Сведения о системе"
+    },
+    "label": {
+      "distance": "Расстояние от точки отсчёта"
     }
   },
   "overview": {
     "title": {
-      "systemOverview": "Системный обзор",
-      "noObservationAvailable": "Никаких наблюдений нет"
+      "systemOverview": "Обзор системы",
+      "noObservationAvailable": "Нет наблюдений"
     },
     "text": {
       "yes": "Да",
-      "no": "Нет"
+      "no": "Нет",
+      "noneReported": "Не указано"
+    },
+    "label": {
+      "allegiance": "Принадлежность",
+      "government": "Правительство",
+      "primaryEconomy": "Основная экономика",
+      "secondaryEconomy": "Второстепенная экономика",
+      "security": "Безопасность",
+      "population": "Население",
+      "controllingFaction": "Контролирующая фракция",
+      "permitRequired": "Требуется разрешение",
+      "primaryStar": "Главная звезда",
+      "coordinates": "Координаты",
+      "powerPresence": "Присутствие держав"
     }
   },
   "stationsPanel": {
@@ -726,76 +872,94 @@
     "text": {
       "station": "Станция",
       "arrival": "Прибытие",
-      "typePads": "Тип / Пады",
+      "typePads": "Тип / площадки",
       "services": "Услуги",
       "details": "Подробности",
-      "ls": "{{value}} Лс",
-      "pad": "Пада ",
-      "noStationRecords": "Нет записей станций для этой системы. Включите EDSM или поиск станций и услуг для сообщества отчетов."
+      "ls": "{{value}} св. с",
+      "pad": "Площадка ",
+      "noStationRecords": "Нет записей станций для этой системы. Включите EDSM или найдите отчёты сообщества через «Станции и услуги»."
     },
     "accessible": {
       "stationsSelectedSystem": "Станции в выбранной системе",
-      "detailsFor": "Подробнее о {{name}}"
+      "detailsFor": "Подробности: {{name}}"
     },
     "message": {
-      "known": "{{length}} известный"
+      "known": "Известно: {{length}}"
     }
   },
   "factionsPanel": {
     "title": {
-      "localFactionsBgs": "Местные фракции (BGS)"
+      "localFactionsBgs": "Малые фракции (BGS)"
     },
     "text": {
-      "faction": "ФАЦИОН",
+      "faction": "Фракция",
       "influence": "Влияние",
-      "reportedState": "Сообщенное государство",
-      "noFactionObservations": "Никаких фракционных наблюдений для этой системы."
+      "reportedState": "Состояние по отчёту",
+      "noFactionObservations": "Для этой системы нет наблюдений фракций."
     },
     "accessible": {
-      "factionObservations": "Факционные наблюдения"
+      "factionObservations": "Наблюдения фракций"
     },
     "message": {
-      "known": "{{length}} известный"
+      "known": "Известно: {{length}}"
     }
   },
   "bodiesPanel": {
     "title": {
-      "bodiesExploration": "Тела & Исследование"
+      "bodiesExploration": "Тела и исследование"
     },
     "text": {
       "knownRecords": "Известные записи",
-      "journalSurveyBodies": " · Журнал опроса: {{surveyCount}} тел",
-      "completenessUnknown": "Полностью неизвестно",
-      "typeUnknown": "Тип неизвестный",
-      "ls": "{{value}} Лс",
-      "noRecordedBody": "Никаких телесных деталей не было.",
-      "firstKnownBodies": "Первые 100 известных тел показаны."
+      "journalSurveyBodies": " · Исследование по журналу: тел {{surveyCount}}",
+      "completenessUnknown": "; полнота неизвестна",
+      "typeUnknown": "Тип неизвестен",
+      "ls": "{{value}} св. с",
+      "noRecordedBody": "Нет записанных сведений о телах.",
+      "firstKnownBodies": "Показаны первые 100 известных тел."
+    },
+    "label": {
+      "stars": "Звёзды",
+      "planets": "Планеты",
+      "landable": "Посадка возможна",
+      "moons": "Спутники",
+      "rings": "Кольца"
     }
   },
   "details": {
     "text": {
       "yes": "Да",
       "no": "Нет"
+    },
+    "label": {
+      "stationType": "Тип станции",
+      "arrivalDistance": "Расстояние от точки прибытия",
+      "largestPad": "Крупнейшая площадка",
+      "economy": "Экономика",
+      "systemSecurity": "Безопасность системы",
+      "type": "Тип",
+      "landable": "Посадка возможна",
+      "gravity": "Гравитация",
+      "atmosphere": "Атмосфера"
     }
   },
   "stationDialog": {
     "title": {
-      "stationDetails": "Детали станции"
+      "stationDetails": "Сведения о станции"
     },
     "action": {
-      "openCommoditiesHere": "Открытые товары здесь",
-      "openOutfittingSearch": "Открытое поиск",
-      "addDestinationRoute": "Добавить место назначения / маршрут"
+      "openCommoditiesHere": "Открыть товары этой станции",
+      "openOutfittingSearch": "Открыть поиск снаряжения",
+      "addDestinationRoute": "Добавить пункт назначения / в маршрут"
     },
     "text": {
-      "illustrativeStationArtwork": "Илюстративная станция искусства",
-      "reportedUnavailable": "Объявлен недоступный",
-      "journalObservation": "Журнал наблюдения",
-      "communityReported": "Объединенные предприятия",
-      "notReportedUnknown": "Неизвестно · неизвестно"
+      "illustrativeStationArtwork": "Иллюстрация станции",
+      "reportedUnavailable": "По отчёту недоступно",
+      "journalObservation": "Наблюдение из журнала",
+      "communityReported": "По отчётам сообщества",
+      "notReportedUnknown": "Нет в отчётах · неизвестно"
     },
     "accessible": {
-      "saveStation": "Спасти станцию {{name}}"
+      "saveStation": "Сохранить станцию {{name}}"
     },
     "heading": {
       "availableServices": "Доступные услуги"
@@ -803,47 +967,203 @@
   },
   "factionDialog": {
     "title": {
-      "factionDetails": "Детали фракции"
+      "factionDetails": "Сведения о фракции"
     },
     "action": {
-      "checkHgePotential": "Проверьте HGE Потенциальный"
+      "checkHgePotential": "Проверить вероятность HGE"
     },
     "text": {
-      "controllingFaction": " · Контрольная фракция",
-      "factionConditionsCan": "Факционные условия могут поддерживать прогноз. они не подтверждают выброс или не гарантируют материал."
+      "controllingFaction": " · Контролирующая фракция",
+      "factionConditionsCan": "Состояния фракции могут подкреплять прогноз, но не подтверждают выброс и не гарантируют материал."
     }
   },
   "bodyDialog": {
     "title": {
-      "bodyDetails": "Детали тела"
+      "bodyDetails": "Сведения о теле"
     },
     "action": {
-      "openMining": "Открыто в шахте",
-      "engineeringMaterials": "Инженерные материалы"
+      "openMining": "Открыть в разделе «Добыча»",
+      "engineeringMaterials": "Материалы для модификаций"
     },
     "heading": {
-      "knownRings": "Знаменитые кольца"
+      "knownRings": "Известные кольца"
     },
     "text": {
-      "unnamedRing": "Неизвестный кольцо",
-      "typeUnknown": "Тип неизвестный",
-      "noRingObservations": "Никаких кольцовых наблюдений.",
-      "onlyKnownScan": "Показаны только известные сканировки или записи сообщества.Неопубликованные тела не перечисляются."
+      "unnamedRing": "Безымянное кольцо",
+      "typeUnknown": "Тип неизвестен",
+      "noRingObservations": "Нет наблюдений колец.",
+      "onlyKnownScan": "Показаны только известные сканирования или записи сообщества. Тела без отчётов не учитываются."
     }
   },
   "itineraryDialog": {
     "title": {
-      "localDestinationItinerary": "Местный маршрут назначения"
+      "localDestinationItinerary": "Локальный план пунктов назначения"
     },
     "action": {
-      "orderByTravel": "Заказ по расстоянию путешествия"
+      "orderByTravel": "Упорядочить по расстоянию"
     },
     "text": {
-      "localPlanningOnly": "Копируйте каждую систему в игру; это не устанавливает маршрут в игре.",
-      "noDestinationsAdded": "Добавлено нет назначений."
+      "localPlanningOnly": "Только локальное планирование. Копируйте каждую систему в игру; маршрут в игре это не задаёт. Не более 20 пунктов назначения.",
+      "noDestinationsAdded": "Пункты назначения не добавлены."
     },
     "accessible": {
-      "removeDestination": "Удалить место назначения {{value}}"
+      "removeDestination": "Удалить пункт назначения {{value}}"
+    },
+    "message": {
+      "ordered": "Упорядоченный маршрут: {{distance}} св. лет между известными координатами; отдельные прыжки не рассчитываются."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Нет",
+      "boom": "Бум",
+      "bust": "Спад",
+      "civilUnrest": "Гражданские беспорядки",
+      "civilWar": "Гражданская война",
+      "election": "Выборы",
+      "expansion": "Экспансия",
+      "famine": "Голод",
+      "investment": "Инвестиции",
+      "lockdown": "Изоляция",
+      "outbreak": "Эпидемия",
+      "retreat": "Отступление",
+      "war": "Война",
+      "civilLiberty": "Гражданские свободы",
+      "pirateAttack": "Нападение пиратов",
+      "blight": "Неурожай",
+      "drought": "Засуха",
+      "infrastructureFailure": "Отказ инфраструктуры",
+      "naturalDisaster": "Стихийное бедствие",
+      "publicHoliday": "Праздник",
+      "terrorism": "Терроризм",
+      "coldWar": "Холодная война",
+      "colonisation": "Колонизация",
+      "historicEvent": "Историческое событие",
+      "revolution": "Революция",
+      "technicalLeap": "Технологический скачок",
+      "tradeWar": "Торговая война"
+    },
+    "classification": {
+      "liveConfirmed": "Подтверждено журналом",
+      "communityReported": "Сообщено сообществом",
+      "predicted": "Прогноз",
+      "cached": "Из кэша",
+      "simulated": "Симуляция",
+      "localOnly": "Только локально",
+      "unknown": "Неизвестно",
+      "confirmed": "Подтверждено",
+      "possible": "Возможно"
+    },
+    "bodyType": {
+      "star": "Звезда",
+      "planet": "Планета"
+    },
+    "event": {
+      "location": "Местоположение",
+      "fsdJump": "Гиперпрыжок",
+      "carrierJump": "Прыжок носителя",
+      "navRoute": "Маршрут проложен",
+      "route": "Маршрут проложен",
+      "navRouteClear": "Маршрут сброшен",
+      "discoveryScan": "Сканирование обнаружения",
+      "fssDiscoveryScan": "Сканирование системы (гудок)",
+      "fssAllBodiesFound": "Все тела найдены",
+      "scan": "Тело просканировано",
+      "saaScanComplete": "Поверхность картографирована",
+      "saaSignalsFound": "Найдены сигналы на поверхности",
+      "fssBodySignals": "Обнаружены сигналы тела",
+      "scanOrganic": "Органический образец",
+      "codexEntry": "Запись в Кодексе",
+      "sellExplorationData": "Продажа данных исследования",
+      "multiSellExplorationData": "Продажа данных исследования",
+      "sellOrganicData": "Продажа органических данных",
+      "died": "Корабль уничтожен",
+      "resurrect": "Выкуп",
+      "approachBody": "Подлёт к телу",
+      "leaveBody": "Отлёт от тела",
+      "touchdown": "Посадка",
+      "liftoff": "Взлёт",
+      "disembark": "Высадка",
+      "embark": "Посадка на борт"
+    },
+    "historyTab": {
+      "history": "История",
+      "checklist": "Контрольный список",
+      "sales": "Продажи"
+    },
+    "bodyTab": {
+      "overview": "Обзор",
+      "composition": "Состав",
+      "signals": "Сигналы",
+      "exploration": "Исследование"
+    },
+    "bodyFilter": {
+      "allBodies": "Все тела",
+      "stars": "Звёзды",
+      "planets": "Планеты",
+      "moons": "Спутники",
+      "landable": "Доступные для посадки",
+      "atmospheres": "С атмосферой",
+      "rings": "Кольца",
+      "biologicalSignals": "Биологические сигналы",
+      "geologicalSignals": "Геологические сигналы",
+      "highValue": "Высокая ценность"
+    },
+    "bodyFact": {
+      "system": "Система",
+      "distanceFromArrival": "Расстояние от точки прибытия",
+      "radius": "Радиус",
+      "earthMasses": "Массы Земли",
+      "gravity": "Гравитация",
+      "surfaceTemperature": "Температура поверхности",
+      "atmosphere": "Атмосфера",
+      "pressure": "Давление",
+      "volcanism": "Вулканизм",
+      "terraforming": "Терраформирование",
+      "firstFootfall": "Первый шаг"
+    },
+    "composition": {
+      "ice": "Лёд",
+      "rock": "Порода",
+      "metal": "Металл"
+    },
+    "gas": {
+      "hydrogen": "Водород",
+      "helium": "Гелий",
+      "water": "Вода",
+      "ammonia": "Аммиак",
+      "methane": "Метан",
+      "nitrogen": "Азот",
+      "oxygen": "Кислород",
+      "neon": "Неон",
+      "argon": "Аргон",
+      "carbonDioxide": "Углекислый газ",
+      "sulphurDioxide": "Диоксид серы",
+      "silicates": "Силикаты",
+      "iron": "Железо"
+    },
+    "organicEvidence": {
+      "observed": "Органический образец записан {{date}}. Вид обнаружен; глобальное открытие и бонус неизвестны.",
+      "genusOnly": "Сканирование поверхности подтверждает только род. Вид и вариант неизвестны.",
+      "observedUndated": "Органический образец записан. Вид обнаружен; глобальное открытие и бонус неизвестны."
+    },
+    "value": {
+      "notRecorded": "Не записано"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Давность наблюдения неизвестна",
+      "justNow": "Зафиксировано только что",
+      "minutes": "Зафиксировано {{minutes}} мин назад",
+      "hours": "Зафиксировано {{hours}} ч назад",
+      "days": "Зафиксировано {{days}} д назад"
+    },
+    "reportStatus": {
+      "stale": "Устаревший кеш",
+      "cached": "Кешированный отчёт",
+      "community": "Отчёт сообщества",
+      "unknown": "Классификация источника неизвестна"
     }
   }
 }

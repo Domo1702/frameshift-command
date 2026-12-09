@@ -105,7 +105,8 @@
       "terraformable": "Terraformable",
       "landable": " · Landable",
       "estimatedBaseValue": "Estimated base value ",
-      "bonusesExcluded": "Bonuses excluded"
+      "bonusesExcluded": "Bonuses excluded",
+      "speciesUnknown": "Species unknown"
     },
     "action": {
       "openDetails": "Open details "
@@ -117,6 +118,10 @@
   "notificationsHost": {
     "accessible": {
       "discoveryNotifications": "Discovery notifications"
+    },
+    "message": {
+      "overlayError": "Game overlay: {{error}}",
+      "soundError": "Notification sound: {{error}}"
     }
   },
   "notificationDetails": {
@@ -128,6 +133,24 @@
     },
     "message": {
       "baseEstimate": "Base estimate: {{value}} Cr. Bonuses excluded."
+    },
+    "verification": {
+      "predicted": "Predicted",
+      "community": "Community reported",
+      "journal": "Journal confirmed",
+      "unknown": "Unverified",
+      "test": "Test notification",
+      "mixed": "Mixed evidence · see resources"
+    },
+    "source": {
+      "liveJournal": "Live journal",
+      "journal": "Journal",
+      "factionConditions": "Faction conditions",
+      "navigationGuidance": "Navigation guidance",
+      "settingsTest": "Settings test",
+      "journalAndSpansh": "Live journal + Spansh community report",
+      "spanshReport": "Spansh community report",
+      "canonnSighting": "Canonn community sighting"
     }
   },
   "discoveryEntry": {
@@ -161,6 +184,9 @@
     },
     "title": {
       "clearDiscoveriesFor": "Clear {{name}} discoveries for this visit"
+    },
+    "action": {
+      "openPage": "Open {{page}}"
     }
   },
   "notificationSettingsPanel": {
@@ -252,6 +278,7 @@
     "fuelLow": "LOW FUEL",
     "limpetsLow": "LOW LIMPETS",
     "reportedHull": "HULL DAMAGE REPORTED",
-    "bountyHigh": "HIGH-VALUE BOUNTY AWARDED"
+    "bountyHigh": "HIGH-VALUE BOUNTY AWARDED",
+    "departureIn": "Departure in {{countdown}} · UTC {{time}}"
   }
 }

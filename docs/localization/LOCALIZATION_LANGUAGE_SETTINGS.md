@@ -1,10 +1,11 @@
 # Language and Voice settings
 
-## L4 complete Preview resources
+## Language packs
 
-All five additional locale packs are bundled. The language controls show the
-native language names, and the Preview indicator reflects the current
-release gate while native-speaker review is pending. The speech selector
+All five additional locale packs are bundled and available. The language
+controls show the native language names, and a non-English language carries a
+note that native-speaker review is pending and asks for reports of wording
+problems. The speech selector
 shows the effective speech locale and the local Supertonic pack status.
 [Language packs](LOCALIZATION_LANGUAGE_PACKS.md)
 
@@ -49,7 +50,7 @@ Rust stores `localization_v1` in the existing SQLite `preferences` table and val
 
 On upgrade, default absent preferences to manual `en-GB` and effective English speech to preserve existing behavior. For a fresh app-data identity, default the application to **Follow operating system**. Capture whether that identity's database already exists before opening or creating it. Persist the initial locale policy through the existing preference API so subsequent launches keep the chosen default. Treat an existing database without a locale preference as an upgrade. Test first launch and restart with the production and Preview identities independently.
 
-Production continues to display the English master until each application translation is reviewed and marked available. Preview can display the bundled translation resources with per-key visual fallback. All six speech locales are implemented independently. A verified Windows pack from before L6 may need the runtime update listed in Voice Library. The user can import the original runtime archive or request its download. The existing model and style files are retained.
+Every build displays a translation whose registry readiness is `available`, with per-key visual fallback to the English master; a translation still marked `preview` displays only in Preview builds. All five translations are available. They ship without native-speaker review (user decision, 2026-12-09), so for a non-English language the setting shows "Native-speaker review pending. Please report wording problems." (`settings:language.reviewPending`). All six speech locales are implemented independently. A verified Windows pack from before L6 may need the runtime update listed in Voice Library. The user can import the original runtime archive or request its download. The existing model and style files are retained.
 
 Malformed or future versions resolve safely with a diagnostic and preserve stored data until an explicit valid edit. Leave existing keys and unrelated JSON fields intact. Preserve speech enablement, profiles, rates, levels, outputs, voice packs and storage roots. Reuse the existing legacy-to-Supertonic voice mappings where compatible. A removed provider choice stays inert in old persisted data for rollback, and legacy system-only assignments require explicit Supertonic reassignment. Keep production and Preview preference stores separate. `src-tauri/migrations/001_initial.sql`, `src-tauri/src/db.rs`, `src-tauri/src/desktop.rs`, `src-tauri/src/voice.rs`, `src-tauri/src/voice_library_desktop.rs`.
 

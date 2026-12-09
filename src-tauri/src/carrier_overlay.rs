@@ -158,7 +158,10 @@ pub async fn carrier_overlay_action(
         "drag" => {
             let s = settings(&app)?;
             if s["locked"] == true || s["clickThrough"] == true {
-                return Err("Unlock the carrier overlay in Fleet Carrier settings first".into());
+                return Err(crate::error::AppError::localized(
+                    crate::error::ErrorCode::Refused,
+                    crate::localization::LocalizedMessage::CarrierUnlockOverlay,
+                ));
             }
             app.get_webview_window(LABEL)
                 .ok_or("Carrier overlay unavailable")?

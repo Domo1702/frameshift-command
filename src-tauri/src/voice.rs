@@ -1,7 +1,7 @@
-#[cfg(test)]
-use crate::speech_elite_intel::{EliteIntelLineOutcome, EliteIntelSpeech, EliteIntelSpeechRequest};
+use crate::error::{AppError, ErrorCode};
 use crate::{
     desktop::Runtime,
+    speech_elite_intel::{EliteIntelLineOutcome, EliteIntelSpeech, EliteIntelSpeechRequest},
     speech_messages::{SpeechLocale, Utterance},
     voice_core::*,
 };
@@ -15,7 +15,7 @@ use std::{
     },
     time::Duration,
 };
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 const PREF: &str = "voice_announcements_v1";
 fn now() -> i64 {
     chrono::Utc::now().timestamp_millis()
@@ -33,9 +33,9 @@ struct Shared {
     results: VecDeque<Value>,
     claimed: VecDeque<String>,
     locale: Option<SpeechLocale>,
+    intel: EliteIntelSpeech,
 }
 /// How the line being spoken ended, as recorded in the speech results.
-#[cfg(test)]
 #[derive(Debug, PartialEq, Eq)]
 enum Ended {
     Completed,
@@ -45,7 +45,6 @@ enum Ended {
     SpeakLocally,
 }
 /// Which engine is speaking the current line.
-#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Route {
     Local,
@@ -56,10 +55,10 @@ struct Playing {
     job: Job,
     started: i64,
     generation: u64,
+    route: Route,
 }
 /// The engine that speaks a job: Elite Intel while it is ready, except for a voice sample, which is a local voice
 /// by definition; otherwise the local engine, if it has a voice.
-#[cfg(test)]
 fn route(elite_intel_ready: bool, job: &Job, catalog: &Catalog) -> Option<Route> {
     if elite_intel_ready && job.preview_voice.is_none() {
         return Some(Route::EliteIntel);
@@ -67,7 +66,6 @@ fn route(elite_intel_ready: bool, job: &Job, catalog: &Catalog) -> Option<Route>
     (!catalog.voices.is_empty()).then_some(Route::Local)
 }
 /// What Elite Intel's report on a line means for the speech results.
-#[cfg(test)]
 fn elite_intel_ended(outcome: EliteIntelLineOutcome, settings: &Settings, job: &Job) -> Ended {
     match outcome {
         EliteIntelLineOutcome::Finished => Ended::Completed,
@@ -95,6 +93,29 @@ fn interrupted(playing: &Playing, s: &Shared, time: i64) -> bool {
         || time - playing.started > MAX_PLAY_MS
         || (!job.test && !job.fresh(time, &s.scheduler.context))
         || s.scheduler.preempts(job, time)
+}
+/// Hands Elite Intel requests to the main window, which owns the socket. An announcement that cannot reach the
+/// window counts as failed at once, so the worker does not wait out the speaking limit for it.
+fn deliver(app: &tauri::AppHandle, inner: &Mutex<Shared>, outbox: Vec<EliteIntelSpeechRequest>) {
+    for request in outbox {
+        let Err(error) = app.emit_to("main", "elite-intel-speech", &request) else {
+            continue;
+        };
+        tracing::warn!(%error, "Could not hand speech to the Elite Intel connection");
+        // WHY: failed, not undelivered: the window may have received it, and a line Elite Intel may speak must
+        // never also be spoken locally.
+        if let EliteIntelSpeechRequest::Announce { id, .. } = &request {
+            // WHY: a poisoned lock means a holder panicked; the worker loop stops on its next turn, as it does on
+            // every poisoned lock, so the outcome has no one left to read it.
+            let Ok(mut s) = inner.lock() else {
+                tracing::error!(
+                    "Speech state lock poisoned; stopped handing speech to Elite Intel"
+                );
+                return;
+            };
+            s.intel.finished(id, EliteIntelLineOutcome::Failed);
+        }
+    }
 }
 pub struct VoiceRuntime {
     inner: Arc<Mutex<Shared>>,
@@ -197,9 +218,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
         results: VecDeque::new(),
         claimed: VecDeque::new(),
         locale: crate::localization_desktop::effective_speech_locale(app),
+        intel: EliteIntelSpeech::default(),
     }));
     let (tx, rx) = sync_channel(1);
     let inner = shared.clone();
+    let app_handle = app.clone();
     // WHY: one loop owns the provider (COM on Windows) and the line being spoken; splitting it would pass the
     // lock guard and the provider between functions on every turn.
     let worker = std::thread::Builder::new()
@@ -211,6 +234,9 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
             let mut last_tick = now();
             loop {
                 let time = now();
+                let mut outbox = Vec::new();
+                // A line that never reached Elite Intel, to be spoken locally this turn instead of the next one due.
+                let mut undelivered = None;
                 let Ok(mut s) = inner.lock() else { break };
                 if s.shutdown {
                     drop(s);
@@ -248,76 +274,140 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
                 if let Some(playing) = current.take_if(|p| interrupted(p, &s, time)) {
                     record(&mut s, &playing.job, "cancelled", None);
                     s.active = None;
-                    drop(s);
-                    if let Ok(p) = provider.as_mut() {
-                        let _ = p.cancel();
+                    match playing.route {
+                        Route::EliteIntel => outbox.extend(s.intel.cancel()),
+                        Route::Local => {
+                            drop(s);
+                            if let Ok(p) = provider.as_mut() {
+                                let _ = p.cancel();
+                            }
+                            let Ok(guard) = inner.lock() else { break };
+                            s = guard;
+                        }
                     }
-                    let Ok(guard) = inner.lock() else { break };
-                    s = guard;
                 }
                 if let Some(playing) = &current {
-                    let generation = playing.generation;
-                    drop(s);
-                    let speaking = provider.as_mut().map_err(|e| e.clone()).and_then(|p| p.speaking());
-                    let Ok(guard) = inner.lock() else { break };
-                    s = guard;
-                    if generation != s.generation {
-                        if let Some(playing) = current.take() {
-                            record(&mut s, &playing.job, "cancelled", None);
-                        }
-                        s.active = None;
-                        drop(s);
-                        if let Ok(p) = provider.as_mut() {
-                            let _ = p.cancel();
-                        }
-                        continue;
-                    } else if !matches!(speaking, Ok(true)) {
-                        if let Some(playing) = current.take() {
+                    let ended = match playing.route {
+                        Route::EliteIntel => s.intel.take_outcome().map(|outcome| {
+                            elite_intel_ended(outcome, &s.settings, &playing.job)
+                        }),
+                        Route::Local => {
+                            let generation = playing.generation;
+                            drop(s);
+                            let speaking =
+                                provider.as_mut().map_err(|e| e.clone()).and_then(|p| p.speaking());
+                            let Ok(guard) = inner.lock() else { break };
+                            s = guard;
+                            if generation != s.generation {
+                                if let Some(playing) = current.take() {
+                                    record(&mut s, &playing.job, "cancelled", None);
+                                }
+                                s.active = None;
+                                drop(s);
+                                if let Ok(p) = provider.as_mut() {
+                                    let _ = p.cancel();
+                                }
+                                deliver(&app_handle, &inner, outbox);
+                                continue;
+                            }
                             match speaking {
-                                Ok(_) => record(&mut s, &playing.job, "completed", None),
+                                Ok(true) => None,
+                                Ok(false) => Some(Ended::Completed),
                                 Err(error) => {
                                     s.error = Some(error.clone());
-                                    record(&mut s, &playing.job, "failed", Some(error));
+                                    Some(Ended::Failed(error))
                                 }
+                            }
+                        }
+                    };
+                    if let Some(ended) = ended {
+                        if let Some(playing) = current.take() {
+                            match ended {
+                                Ended::Completed => {
+                                    record(&mut s, &playing.job, "completed", None)
+                                }
+                                Ended::Cancelled(reason) => {
+                                    record(&mut s, &playing.job, "cancelled", Some(reason))
+                                }
+                                Ended::Failed(error) => {
+                                    record(&mut s, &playing.job, "failed", Some(error))
+                                }
+                                Ended::SpeakLocally => undelivered = Some(playing.job),
                             }
                         }
                         s.active = None;
                     }
                 }
                 if let Some(locale) = s.locale.filter(|_| current.is_none()) {
-                    if let Some(job) = s.scheduler.next(time) {
+                    if let Some(job) = undelivered.or_else(|| s.scheduler.next(time)) {
                         let generation = s.generation;
-                        s.error = None;
-                        let settings = s.settings.clone();
-                        let catalog = s.catalog.clone();
-                        drop(s);
-                        let result = provider.as_mut().map_err(|error| error.clone())
-                            .and_then(|p| play_job_in_locale(p.as_mut(), &job, &settings, &catalog, locale));
-                        let Ok(guard) = inner.lock() else { break };
-                        s = guard;
-                        if s.generation != generation {
-                            record(&mut s, &job, "cancelled", None);
-                            drop(s);
-                            if let Ok(p) = provider.as_mut() {
-                                let _ = p.cancel();
+                        match route(s.intel.ready(), &job, &s.catalog) {
+                            Some(Route::EliteIntel) => match job.script.text.render(locale.id) {
+                                Ok(text) => {
+                                    s.active = Some(json!({"id":job.id,"category":job.script.category,"text":text,"voice":"Elite Intel","locale":locale.id,"startedAt":time,"test":job.test}));
+                                    outbox.push(s.intel.announce(&job, text, locale));
+                                    record(&mut s, &job, "started", None);
+                                    current = Some(Playing {
+                                        job,
+                                        started: time,
+                                        generation,
+                                        route: Route::EliteIntel,
+                                    });
+                                }
+                                Err(error) => {
+                                    s.error = Some(error.clone());
+                                    record(&mut s, &job, "failed", Some(error));
+                                }
+                            },
+                            Some(Route::Local) => {
+                                s.error = None;
+                                let settings = s.settings.clone();
+                                let catalog = s.catalog.clone();
+                                drop(s);
+                                let result = provider.as_mut().map_err(|error| error.clone()).and_then(
+                                    |p| play_job_in_locale(p.as_mut(), &job, &settings, &catalog, locale),
+                                );
+                                let Ok(guard) = inner.lock() else { break };
+                                s = guard;
+                                if s.generation != generation {
+                                    record(&mut s, &job, "cancelled", None);
+                                    drop(s);
+                                    if let Ok(p) = provider.as_mut() {
+                                        let _ = p.cancel();
+                                    }
+                                    deliver(&app_handle, &inner, outbox);
+                                    continue;
+                                }
+                                match result {
+                                    Ok(playback) => {
+                                        s.warning = playback.warning;
+                                        s.active = Some(json!({"id":job.id,"category":job.script.category,"text":playback.text,"voice":playback.voice.name,"locale":locale.id,"startedAt":time,"test":job.test}));
+                                        record(&mut s, &job, "started", None);
+                                        current = Some(Playing {
+                                            job,
+                                            started: time,
+                                            generation,
+                                            route: Route::Local,
+                                        });
+                                    }
+                                    Err(error) => {
+                                        s.error = Some(error.clone());
+                                        record(&mut s, &job, "failed", Some(error));
+                                    }
+                                }
                             }
-                            continue;
-                        }
-                        match result {
-                            Ok(playback) => {
-                                s.warning = playback.warning;
-                                s.active = Some(json!({"id":job.id,"category":job.script.category,"text":playback.text,"voice":playback.voice.name,"locale":locale.id,"startedAt":time,"test":job.test}));
-                                record(&mut s, &job, "started", None);
-                                current = Some(Playing { job, started: time, generation });
-                            }
-                            Err(error) => {
-                                s.error = Some(error.clone());
-                                record(&mut s, &job, "failed", Some(error));
+                            None => {
+                                s.error = Some(
+                                    "No voice is available. Install the Supertonic voices in the Voice Library."
+                                        .into(),
+                                );
+                                record(&mut s, &job, "failed", Some("No available voice".into()));
                             }
                         }
                     }
                 }
                 drop(s);
+                deliver(&app_handle, &inner, outbox);
                 let _ = rx.recv_timeout(Duration::from_millis(if current.is_some() {
                     50
                 } else {
@@ -419,7 +509,7 @@ pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> crate::error::Comma
     sync_context(&app);
     let r = app.state::<VoiceRuntime>();
     let mut s = r.inner.lock().map_err(|_| "Speech lock failed")?;
-    if s.locale.is_none() || s.catalog.voices.is_empty() {
+    if s.locale.is_none() || (!s.intel.ready() && s.catalog.voices.is_empty()) {
         return Ok(false);
     }
     let settings = s.settings.clone();
@@ -441,7 +531,6 @@ pub fn voice_enqueue(app: tauri::AppHandle, event: Value) -> crate::error::Comma
 const HUD_JOB_PREFIX: &str = "hud:";
 /// Whether the local voice may speak a job. Tactical HUD alerts admitted for Elite Intel skipped the local speech
 /// settings, so spoken locally they must pass them.
-#[cfg(test)]
 fn local_speech_allows(settings: &Settings, job: &Job) -> bool {
     !job.id.starts_with(HUD_JOB_PREFIX) || speaks_hud_alert(settings, false, job.script.priority)
 }
@@ -456,7 +545,12 @@ pub(crate) fn hud_announcements(
     let Ok(mut state) = runtime.inner.lock() else {
         return;
     };
-    if !state.scheduler.context.live || state.locale.is_none() || state.catalog.voices.is_empty() {
+    // Ready means connected, offering the speech lifecycle and "Speak through Elite Intel" on.
+    let through_elite_intel = state.intel.ready();
+    if !state.scheduler.context.live
+        || state.locale.is_none()
+        || (!through_elite_intel && state.catalog.voices.is_empty())
+    {
         return;
     }
     let time = now();
@@ -468,7 +562,9 @@ pub(crate) fn hud_announcements(
             Priority::Success => 3,
             Priority::Information => 4,
         };
-        if notice.expires_at <= time || !speaks_hud_alert(&state.settings, false, priority) {
+        if notice.expires_at <= time
+            || !speaks_hud_alert(&state.settings, through_elite_intel, priority)
+        {
             continue;
         }
         let id = format!("{HUD_JOB_PREFIX}{}", notice.id);
@@ -500,6 +596,44 @@ pub(crate) fn hud_announcements(
     }
     drop(state);
     wake(&runtime);
+}
+
+/// The main window reports whether Elite Intel can take FrameShift's lines: connected, offering the speech
+/// lifecycle, and the commander's "Speak through Elite Intel" switch on.
+#[tauri::command]
+pub fn voice_elite_intel_ready(
+    runtime: State<VoiceRuntime>,
+    ready: bool,
+) -> crate::error::CommandResult<()> {
+    let mut guard = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
+    let s = &mut *guard;
+    s.intel.set_ready(ready);
+    if !ready {
+        // WHY: Tactical HUD alerts queued for Elite Intel skipped the local speech settings, so the ones those
+        // settings would not speak must not fall through to the local voice.
+        s.scheduler
+            .queue
+            .retain(|job| local_speech_allows(&s.settings, job));
+    }
+    drop(guard);
+    wake(&runtime);
+    Ok(())
+}
+/// The main window reports how a line handed to Elite Intel ended (`EliteIntelLineOutcome`).
+#[tauri::command]
+pub fn voice_elite_intel_finished(
+    runtime: State<VoiceRuntime>,
+    id: String,
+    outcome: EliteIntelLineOutcome,
+) -> crate::error::CommandResult<()> {
+    runtime
+        .inner
+        .lock()
+        .map_err(|_| "Speech lock failed")?
+        .intel
+        .finished(&id, outcome);
+    wake(&runtime);
+    Ok(())
 }
 
 pub fn set_speech_locale(app: &tauri::AppHandle, locale: Option<SpeechLocale>) {
@@ -566,7 +700,7 @@ pub fn voice_test(
     runtime: State<VoiceRuntime>,
     category: String,
 ) -> crate::error::CommandResult<()> {
-    (preview(&runtime, category, None, None)).map_err(crate::error::AppError::from)
+    preview(&runtime, category, None, None)
 }
 #[tauri::command]
 pub fn voice_sample(
@@ -580,7 +714,10 @@ pub fn voice_sample(
             c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
         })
     {
-        return Err("Sample text must contain 1–350 plain text characters".into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::VoiceSampleText,
+        ));
     }
     if !runtime
         .inner
@@ -591,22 +728,24 @@ pub fn voice_sample(
         .iter()
         .any(|v| v.id == voice)
     {
-        return Err("Sample voice is unavailable".into());
+        return Err(AppError::localized(
+            ErrorCode::NotFound,
+            crate::localization::LocalizedMessage::VoiceSampleVoice,
+        ));
     }
     let text = if text.is_empty() {
         Utterance::key("preview.customSample")
     } else {
         text.into()
     };
-    (preview(&runtime, "other".into(), Some(voice), Some(text)))
-        .map_err(crate::error::AppError::from)
+    preview(&runtime, "other".into(), Some(voice), Some(text))
 }
 fn preview(
     runtime: &VoiceRuntime,
     category: String,
     voice: Option<String>,
     sample: Option<Utterance>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     if !CATEGORIES.contains(&category.as_str()) {
         return Err("Unknown voice profile".into());
     }
@@ -618,21 +757,47 @@ fn preview(
     };
     let mut s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
     if s.locale.is_none() {
-        return Err("Announcements are unavailable in the selected speech language".into());
+        return Err(AppError::localized(
+            ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::VoiceLanguageUnavailable,
+        ));
     }
-    if s.catalog.voices.is_empty() {
-        return Err("Install or verify Supertonic in the voice library".into());
+    let job = test_job(
+        category,
+        sample.unwrap_or_else(|| Utterance::key(text)),
+        voice,
+        s.scheduler.context.clone(),
+        now(),
+    );
+    // The test is spoken the way the worker will route it, so it needs a local voice only when Elite Intel cannot
+    // speak it.
+    if route(s.intel.ready(), &job, &s.catalog).is_none() {
+        return Err(AppError::localized(
+            ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::VoiceInstallSupertonic,
+        ));
     }
     s.generation += 1;
     s.scheduler.queue.clear();
-    let time = now();
-    let context = s.scheduler.context.clone();
-    s.scheduler.push(Job {
+    s.scheduler.push(job);
+    drop(s);
+    wake(runtime);
+    Ok(())
+}
+/// The line a Test button or a voice sample queues: `voice` names the sample's voice.
+fn test_job(
+    category: String,
+    text: Utterance,
+    voice: Option<String>,
+    context: Context,
+    time: i64,
+) -> Job {
+    Job {
         id: format!("voice-test-{time}"),
         script: Script {
             category,
             kind: "manual-test".into(),
-            text: sample.unwrap_or_else(|| Utterance::key(text)),
+            text,
             priority: 1,
             repeat: String::new(),
             due: time,
@@ -643,10 +808,7 @@ fn preview(
         test: true,
         preview_voice: voice,
         protected: false,
-    });
-    drop(s);
-    wake(runtime);
-    Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -708,6 +870,7 @@ mod tests {
             results: VecDeque::new(),
             claimed: VecDeque::new(),
             locale: Some(SpeechLocale::english()),
+            intel: EliteIntelSpeech::default(),
         };
         let mut gameplay = job("hge:expiring", 1);
         gameplay.script.due = 10;
@@ -730,7 +893,8 @@ mod tests {
             &Playing {
                 job: gameplay.clone(),
                 started: 0,
-                generation: 4
+                generation: 4,
+                route: Route::Local,
             },
             &state,
             0
@@ -771,6 +935,32 @@ mod tests {
         assert_eq!(route(false, &line, &with_voice()), Some(Route::Local));
         assert_eq!(route(false, &line, &Catalog::default()), None);
         assert_eq!(route(true, &sample, &Catalog::default()), None);
+    }
+
+    #[test]
+    fn a_voice_test_needs_a_local_voice_only_when_elite_intel_cannot_speak_it() {
+        let test = test_job(
+            "hge".into(),
+            Utterance::key("preview.hge"),
+            None,
+            Context::default(),
+            0,
+        );
+        assert!(test.test);
+        assert_eq!(
+            route(true, &test, &Catalog::default()),
+            Some(Route::EliteIntel)
+        );
+        assert_eq!(route(false, &test, &Catalog::default()), None);
+        let sample = test_job(
+            "other".into(),
+            "Shields down".into(),
+            Some("supertonic:EMMA".into()),
+            Context::default(),
+            0,
+        );
+        assert_eq!(route(true, &sample, &Catalog::default()), None);
+        assert_eq!(route(true, &sample, &with_voice()), Some(Route::Local));
     }
 
     #[test]
@@ -839,7 +1029,9 @@ mod tests {
             route(intel.ready(), &first, &with_voice()),
             Some(Route::EliteIntel)
         );
-        let EliteIntelSpeechRequest::Announce { id, .. } = intel.announce(&first) else {
+        let EliteIntelSpeechRequest::Announce { id, .. } =
+            intel.announce(&first, "first".into(), SpeechLocale::english())
+        else {
             panic!("announce must build an announcement");
         };
         intel.finished(&id, EliteIntelLineOutcome::Disconnected);

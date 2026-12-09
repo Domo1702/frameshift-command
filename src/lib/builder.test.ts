@@ -9,6 +9,18 @@ import {
   preset,
   slotsFor,
 } from './builder';
+import { LocalizedError, localizedErrorText } from './localized-text';
+import { createTranslator } from '../localization/i18n';
+
+/** What `run` throws; fails the test when it returns. */
+function thrown(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (e) {
+    return e;
+  }
+  throw new Error('expected a throw');
+}
 describe('Ship constraints and calculations', () => {
   it('uses catalog core, optional, and utility slots', () => {
     const slots = slotsFor('python');
@@ -59,6 +71,25 @@ describe('Ship constraints and calculations', () => {
     const build = newBuild();
     build.modules['core:2'] = { moduleId: 'invalid', enabled: true, priority: 1 };
     expect(() => importBuild(build)).toThrow('unknown module');
+  });
+  it('refuses an imported build that fails its checks, naming every problem in catalogue text', async () => {
+    const build = newBuild();
+    build.modules['core:2'] = { moduleId: 'invalid', enabled: true, priority: 1 };
+    build.cargo = -1;
+    const refused = thrown(() => importBuild(build));
+    expect(refused).toBeInstanceOf(LocalizedError);
+    const { text, message } = refused as LocalizedError;
+    expect(text.key).toBe('commander:buildFile.error.failedChecks');
+    expect(message).toBe(
+      'Build does not pass its checks: Incompatible or unknown module in Frame shift drive, ' +
+        'Cargo and fuel must be finite and nonnegative',
+    );
+    const german = createTranslator(() => undefined);
+    await german.initialize('de-DE');
+    expect(localizedErrorText(german.engine, refused)).toBe(
+      'Die Konfiguration besteht die Prüfungen nicht: Inkompatibles oder unbekanntes Modul in ' +
+        'Frameshiftantrieb, Fracht und Treibstoff müssen endlich und nicht negativ sein',
+    );
   });
   it('calculates specified engineering recipe roll costs', () => {
     const b = preset(newBuild('python'), 'Trading');

@@ -7,6 +7,8 @@ import { miningBodyRows } from './mining';
 import { spanshRows } from './spansh';
 import { coordinates, distance } from './routes';
 import { isOneOf } from './closed-sets';
+import type { i18n } from 'i18next';
+import { localizedText, type CatalogueKey } from './localized-text';
 
 export type MiningMode = 'Asteroid Mining' | 'Rhino Surface Mining';
 export type MiningSearch = 'Reported Sites' | 'Prospect Locations';
@@ -140,9 +142,21 @@ const date = (v: unknown) =>
     ? v
     : undefined;
 export const reserveLevel = (v: unknown) =>
-  ['Pristine', 'Major', 'Common', 'Low', 'Depleted'].find(
+  (['Pristine', 'Major', 'Common', 'Low', 'Depleted'] as const).find(
     (s) => typeof v === 'string' && s.toLowerCase() === v.replace(/Resources$/i, '').toLowerCase(),
   );
+/** A reserve level (`Pristine`, `PristineResources`) in words in the display language; undefined for one not known. */
+export const reserveLevelText = (engine: i18n, v: unknown) => {
+  const level = reserveLevel(v);
+  return level ? localizedText(engine, { key: reserveLevelKeys[level] }) : undefined;
+};
+const reserveLevelKeys = {
+  Pristine: 'mining:reserveLevel.pristine',
+  Major: 'mining:reserveLevel.major',
+  Common: 'mining:reserveLevel.common',
+  Low: 'mining:reserveLevel.low',
+  Depleted: 'mining:reserveLevel.depleted',
+} as const satisfies Record<NonNullable<ReturnType<typeof reserveLevel>>, CatalogueKey>;
 const ringType = (v: unknown) =>
   ({
     eRingClass_Metalic: 'Metallic',
@@ -157,16 +171,15 @@ export function miningAge(row: MiningRow, now = Date.now()) {
     ? Math.max(0, (now - stamp) / 86400000)
     : null;
 }
-export function miningEvidence(row: MiningRow) {
-  if (row.prospect) return 'PROSPECT — SURVEY REQUIRED';
-  if (row.source === 'Simulated') return 'SIMULATED';
+/** What backs a row: a recorded scan, a community report, a prospect, and so on; `mining:miningEvidence.<kind>` names it. */
+export function miningEvidenceKind(
+  row: MiningRow,
+): 'prospect' | 'simulated' | 'stale' | 'journal' | 'community' | 'unknown' {
+  if (row.prospect) return 'prospect';
+  if (row.source === 'Simulated') return 'simulated';
   const age = miningAge(row);
-  if (age !== null && age > 30) return 'STALE REPORT';
-  return row.source === 'Journal'
-    ? 'JOURNAL CONFIRMED'
-    : row.source === 'Spansh'
-      ? 'COMMUNITY REPORTED'
-      : 'UNKNOWN';
+  if (age !== null && age > 30) return 'stale';
+  return row.source === 'Journal' ? 'journal' : row.source === 'Spansh' ? 'community' : 'unknown';
 }
 function localDistance(c: Commander, origin: string, system: string) {
   const point = (name: string) =>

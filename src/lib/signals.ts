@@ -5,7 +5,7 @@ type SignalNaming = Pick<
   Signal,
   'SignalName' | 'SignalName_Localised' | 'SignalType' | 'USSType' | 'USSType_Localised'
 >;
-import { humanize } from './utils';
+import { spelledOut } from '../localization/game-text';
 
 export function isHighGradeSignal(s: SignalNaming) {
   return (
@@ -32,7 +32,8 @@ export function signalName(s: SignalNaming): string {
     .replace(/^\$USS_Type_/i, '')
     .replace(/;$/, '')
     .toLowerCase();
-  return names[type] ?? humanize(s.SignalName || s.USSType || s.SignalType);
+  const symbol = s.SignalName || s.USSType || s.SignalType;
+  return names[type] ?? (symbol ? spelledOut(symbol) : 'Unknown');
 }
 export const isUssSignal = (s: SignalNaming) =>
   !!s.USSType ||
@@ -63,11 +64,9 @@ export function currentSignals(c: Commander | undefined, now: number, includeExp
     );
   });
 }
-export function signalRemaining(s: Pick<Signal, 'evidence'>, now: number) {
+/** Whole seconds until the signal's reported expiry (0 once expired); null when no expiry is reported. */
+export function signalSecondsLeft(s: Pick<Signal, 'evidence'>, now: number) {
   const expiry = Date.parse(s.evidence?.expires_at ?? '');
-  if (!Number.isFinite(expiry)) return 'No expiry reported';
-  const seconds = Math.max(0, Math.ceil((expiry - now) / 1000));
-  return seconds === 0
-    ? 'Expired'
-    : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} left`;
+  if (!Number.isFinite(expiry)) return null;
+  return Math.max(0, Math.ceil((expiry - now) / 1000));
 }

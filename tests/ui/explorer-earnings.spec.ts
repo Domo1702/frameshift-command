@@ -25,7 +25,7 @@ test('collected estimates update across systems and views; sales, loss and reloa
 }) => {
   await open(page);
   const before = await value(page, 'Estimated Cartographics').innerText();
-  await expect(strip(page)).toContainText('1 completed analyses');
+  await expect(strip(page)).toContainText('1 completed analysis');
   await tab(page, 'Exobiology').click();
   await expect(value(page, 'Estimated Cartographics')).toHaveText(before);
   await page.evaluate(() => {

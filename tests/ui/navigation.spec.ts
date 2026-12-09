@@ -43,7 +43,7 @@ test('replay changes system and material balances; layout and favorites persist'
   await page.getByRole('textbox', { name: 'Search materials' }).fill('iron');
   await expect(page.locator('.material-card')).toHaveCount(1);
   await expect(page.locator('.material-card')).toContainText('131');
-  await page.getByRole('button', { name: 'Favorite iron' }).click();
+  await page.getByRole('button', { name: 'Favorite Iron' }).click();
   await page
     .getByRole('navigation')
     .getByRole('button', { name: 'Dashboard', exact: true })
@@ -58,7 +58,7 @@ test('replay changes system and material balances; layout and favorites persist'
     .getByRole('navigation')
     .getByRole('button', { name: 'Materials', exact: true })
     .click();
-  await expect(page.getByRole('button', { name: 'Favorite iron' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Favorite Iron' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

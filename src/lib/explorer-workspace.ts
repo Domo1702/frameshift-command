@@ -7,6 +7,13 @@ import type { Observation } from './types';
 import { defaultIntelligencePreferences, type IntelligencePreferences } from './exobiology-prefs';
 import { serialQueue } from './serial-queue';
 export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
+/** The tab buttons' names (`exploration` namespace); the views themselves stay English, as Elite Intel opens them by id. */
+export const explorerTabLabels = {
+  Overview: 'explorerOperations.tab.overview',
+  'Active Route': 'explorerOperations.tab.activeRoute',
+  'System & Bodies': 'explorerOperations.tab.systemBodies',
+  Exobiology: 'explorerOperations.tab.exobiology',
+} as const satisfies Record<(typeof explorerViews)[number], string>;
 export type ExplorerView = (typeof explorerViews)[number];
 export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
 export type ExplorerSession = {

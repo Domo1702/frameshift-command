@@ -1,449 +1,840 @@
 {
   "commanderBanner": {
     "accessible": {
-      "currentShip": "El barco actual",
-      "commanderCredits": "Créditos del Comandante",
-      "openShipsBuilds": "Configuraciones de buques y buques abiertos"
+      "currentShip": "Nave actual",
+      "commanderCredits": "Créditos del comandante",
+      "openShipsBuilds": "Abrir Naves y configuraciones"
     },
     "title": {
-      "genericHelmetIllustration": "Ilustración de casco genérico, no su retrato de personaje en el juego",
-      "superpowerAssociatedPledged": "Superpotencia asociada con tu Poder prometido; separado de la lealtad del sistema o del cuadrón",
-      "recordedReputationCurrent": "Reputación registrada con la actual facción de control",
+      "genericHelmetIllustration": "Ilustración genérica de un casco, no el retrato de su personaje en el juego",
+      "superpowerAssociatedPledged": "Superpotencia asociada al Poder al que ha jurado lealtad; independiente de la lealtad del sistema o del escuadrón",
+      "recordedReputationCurrent": "Reputación registrada con la facción controladora actual",
       "recordedMainFuel": "Capacidad del tanque de combustible principal registrada",
-      "lastRecordedHull": "Última grabación del porcentaje de la salud de los hallazgos, no puntos de golpe de armadura",
-      "calculatedFittedMaximum": "Capacidad de escudo máxima fijada calculada; el escudo restante MJ no está expuesto por la telemetría del periódico",
-      "balanceReconcilesAt": "Balance reconcilia en LoadGame y actualiza con transacciones de crédito registradas",
-      "aiArtworkBased": "Artwork AI basado en la referencia real del buque; Elite Dangerous diseño de buque por Frontier Developments",
-      "fittedWeaponBurst": "Armas equipadas explotan DPS de los actuales modificadores de ingeniería o estadísticas de catálogo de base, antes de la resistencia al objetivo, el fallof de rango, las recargas y los límites del capacitor",
-      "calculatedMaximumShield": "Capacidad máxima de escudo calculada a partir de los módulos y valores de ingeniería registrados, sin mantener la salud del escudo"
+      "lastRecordedHull": "Último porcentaje registrado de integridad del casco, no puntos de vida del blindaje",
+      "calculatedFittedMaximum": "Capacidad máxima calculada del escudo equipado; la telemetría del diario no indica los MJ de escudo restantes",
+      "balanceReconcilesAt": "El saldo se ajusta en LoadGame y se actualiza con las transacciones de créditos registradas",
+      "aiArtworkBased": "Ilustración generada por IA basada en la nave real; diseño de la nave de Elite Dangerous por Frontier Developments",
+      "fittedWeaponBurst": "DPS en ráfaga de las armas equipadas, según los modificadores de ingeniería reales o las estadísticas base del catálogo, antes de resistencias del objetivo, caída por distancia, recargas y límites del capacitor",
+      "calculatedMaximumShield": "Capacidad máxima del escudo calculada a partir de los módulos equipados y los valores de ingeniería registrados, no el escudo restante"
     },
     "heading": {
       "cmdr": "CMDR {{value}}",
       "commanderUnknown": "Comandante desconocido"
     },
     "text": {
-      "powerAllegiance": "El poder de la alianza",
-      "power": "El poder",
-      "squadron": "Escadrón",
-      "balance": "Equilibrio",
+      "powerAllegiance": "Lealtad del Poder",
+      "power": "Poder",
+      "squadron": "Escuadrón",
+      "balance": "Saldo",
       "creditsUnknown": "Créditos desconocidos",
       "cr": "{{credits}} Cr",
-      "localRep": "Rep Local",
-      "noCurrentShip": "No se registran los barcos actuales",
+      "localRep": "Rep. local",
+      "noCurrentShip": "No hay nave actual registrada",
       "locationUnknown": "Ubicación desconocida",
       "rankUnknown": "Rango desconocido",
-      "jumpRange": "Rango de Jump",
-      "unavailable": "Inadecuado",
+      "jumpRange": "Alcance de salto",
+      "unavailable": "No disponible",
       "ly": "{{value}} LY",
       "max": " máx.",
       "cargoCapacity": "Capacidad de carga",
       "fuelCapacity": "Capacidad de combustible",
-      "hullIntegrity": "Hull Integridad",
-      "shieldStrength": "La fuerza del escudo",
+      "hullIntegrity": "Integridad del casco",
+      "shieldStrength": "Potencia del escudo",
       "mj": "{{value}} MJ",
-      "rebuyCost": "Custo de Rebuy",
-      "recordedFittedModules": "Modos registrados",
-      "loadoutDetailsUnavailable": "Descargar detalles inaccesibles",
-      "dpsBurst": "El DPS (Burst) ",
+      "rebuyCost": "Coste de recompra",
+      "recordedFittedModules": "Módulos equipados registrados",
+      "loadoutDetailsUnavailable": "Detalles de configuración no disponibles",
+      "dpsBurst": "DPS (ráfaga) · ",
       "cmdr": "CMDR {{value}}",
       "commanderUnknown": "Comandante desconocido",
-      "shipArtworkUnavailable": "Artículos de la nave no disponibles",
-      "awaitingShipTelemetry": "Telemetría del buque de espera",
-      "aiArtworkFrontier": "Artículo anteriorEl diseño del barco Frontier",
-      "artwork": "El arte · ",
-      "frontier": "Fronteras",
-      "shieldCapacity": "Capacidad de escudo",
-      "burstDps": "El DPS (Burst)"
+      "shipArtworkUnavailable": "Ilustración de la nave no disponible",
+      "awaitingShipTelemetry": "Esperando la telemetría de la nave",
+      "aiArtworkFrontier": "Ilustración IA · diseño de nave de Frontier",
+      "artwork": "Ilustración · ",
+      "frontier": "Frontier",
+      "shieldCapacity": "Capacidad del escudo",
+      "burstDps": "DPS (ráfaga)"
     },
     "action": {
-      "currentLoadout": "Equipamiento actual"
+      "currentLoadout": "Configuración actual"
     }
   },
   "shipStudio": {
     "heading": {
-      "shipsBuilds": "Configuraciones de buques y barcos"
+      "shipsBuilds": "Naves y configuraciones"
     },
     "text": {
-      "fleetManagementOutfitting": "Gestión de la flota, desempeño y planificación determinista de construcción.",
-      "simulatedReplayFleet": "Replaje simulado · flota, diseños y edificios salvos están aislados de los registros en vivo",
-      "importedSlefLoadouts": "Importación de SLEF cargas",
-      "buildNotesRole": "Construcción de notas y papel",
-      "roleLocalLabel": "Etiquetas locales (Local Label)",
-      "notes": "Notas"
+      "fleetManagementOutfitting": "Gestión de la flota, equipamiento y planificación determinista de configuraciones.",
+      "simulatedReplayFleet": "REPETICIÓN SIMULADA · la flota, los borradores y las configuraciones guardadas están aislados de los registros reales",
+      "importedSlefLoadouts": "Configuraciones SLEF importadas",
+      "buildNotesRole": "Notas y función de la configuración",
+      "roleLocalLabel": "Función (etiqueta local)",
+      "notes": "Notas",
+      "copyName": "{{name}} (copia)"
     },
     "accessible": {
-      "shipsBuildsViews": "Vistas de configuraciones de buques y barcos",
-      "importBuildFile": "Importación de archivos",
-      "importedLoadout": "Importación Loadout",
-      "buildRole": "Construcción de roles",
-      "buildNotes": "Construye notas"
+      "shipsBuildsViews": "Vistas de Naves y configuraciones",
+      "importBuildFile": "Importar archivo de configuración",
+      "importedLoadout": "Configuración importada",
+      "buildRole": "Función de la configuración",
+      "buildNotes": "Notas de la configuración"
+    },
+    "tab": {
+      "myFleet": "Mi flota",
+      "storedModules": "Módulos almacenados",
+      "buildPlanner": "Planificador de configuraciones",
+      "savedBuilds": "Configuraciones guardadas"
+    },
+    "confirm": {
+      "replaceDraftTitle": "¿Reemplazar el borrador sin guardar?",
+      "replaceDraftDetail": "Se reemplazarán tu borrador local actual y los cambios de módulos pendientes. Las configuraciones guardadas y los registros del diario no cambian.",
+      "replaceSavedTitle": "¿Reemplazar la configuración guardada?",
+      "replaceSavedDetail": "¿Reemplazar el plan guardado «{{name}}» por este borrador?",
+      "replaceModuleTitle": "¿Reemplazar el módulo del borrador?",
+      "replaceModuleDetail": "¿Reemplazar esta ranura del borrador por el equipamiento base de catálogo del módulo almacenado?",
+      "deleteSavedTitle": "¿Eliminar la configuración guardada?",
+      "deleteSavedDetail": "¿Eliminar «{{name}}» de la biblioteca local? No se puede deshacer. Se conservan el borrador actual y los registros del diario."
+    },
+    "error": {
+      "fileTooLarge": "Archivo de configuración demasiado grande"
+    },
+    "message": {
+      "imported": "Importado como borrador local. Revisa las advertencias y guárdalo para conservarlo.",
+      "buildSaved": "Configuración guardada localmente. Tu nave real y el inventario registrado no cambian.",
+      "noCompatibleBase": "No hay ningún equipamiento base compatible para esta ranura del borrador.",
+      "storedModuleCopied": "Equipamiento base de catálogo del módulo almacenado copiado al borrador; la ingeniería registrada y el almacén real no cambian.",
+      "buildDeleted": "Configuración guardada eliminada.",
+      "moduleApplied": "Configuración del módulo aplicada a este borrador."
     }
   },
   "shipModelCanvas": {
     "accessible": {
-      "shipViewerDrag": "Visor de barco. Drag para girar, girar para zoom. Arrotar las claves girar, más y menos zoom, Reset Home."
+      "shipViewerDrag": "Visor de la nave. Arrastre para girar y use la rueda para hacer zoom. Las flechas giran, más y menos hacen zoom, Inicio restablece la vista.",
+      "rotatableModel": "Modelo de nave giratorio"
     }
   },
   "shipVisualContent": {
     "alt": {
-      "hullIllustration": "{{name}} Ilustración de los huevos",
-      "shipPhoto": "{{name}} foto del barco"
+      "hullIllustration": "Ilustración del casco de {{name}}",
+      "shipPhoto": "Foto de la nave {{name}}"
     },
     "text": {
-      "noHullArtwork": "No hay obras de arte disponibles",
-      "shipPhoto": "Fotografía del barco · {{value}}",
-      "local": "{{value}} · hora local {{value2}}",
-      "dHullIllustration": "2D Ilustración",
-      "glbStlSaved": "GLB / STL · salvado por hull"
+      "noHullArtwork": "No hay ilustración del casco disponible",
+      "shipPhoto": "Foto de la nave · {{value}}",
+      "local": "{{value}} · local {{value2}}",
+      "dHullIllustration": "Ilustración 2D del casco",
+      "glbStlSaved": "GLB / STL · guardado por casco"
     },
     "accessible": {
-      "shipImageSlideshow": "Imagen de la nave Slideshow",
-      "showCurrentShip": "Mostrar el actual barco visual",
-      "showMatchingShip": "Mostrar fotos del barco",
-      "resumeShipSlideshow": "Descargar Slideshow Navidad",
-      "pauseShipSlideshow": "SiguienteSiguienteSiguienteSiguienteSiguiente Slideshow",
-      "zoomShip": "Zoom en el barco",
-      "zoomOutShip": "Zoom fuera del barco",
-      "importDModel": "Modelo 3D de importación para {{name}}"
+      "shipImageSlideshow": "Presentación de imágenes de la nave",
+      "showCurrentShip": "Mostrar imagen de la nave actual",
+      "showMatchingShip": "Mostrar foto de la nave correspondiente",
+      "resumeShipSlideshow": "Reanudar la presentación de la nave",
+      "pauseShipSlideshow": "Pausar la presentación de la nave",
+      "zoomShip": "Acercar la nave",
+      "zoomOutShip": "Alejar la nave",
+      "importDModel": "Importar modelo 3D de {{name}}"
     },
     "action": {
       "hull": "Casco",
-      "photo": "Fotografía",
-      "dModelViewer": "Modelos 3D y controles de espectadores ",
-      "pauseRotation": "Rotación de pausa",
-      "autoRotate": "El automóvil rotado",
-      "resetView": "Revisión de vista",
-      "replaceMesh": "Substitución de mesh",
-      "importDMesh": "Importaciones 3D",
-      "removeMesh": "Eliminar la mezcla"
+      "photo": "Foto",
+      "dModelViewer": "Modelo 3D y controles del visor ",
+      "pauseRotation": "Pausar rotación",
+      "autoRotate": "Rotación automática",
+      "resetView": "Restablecer vista",
+      "replaceMesh": "Sustituir malla",
+      "importDMesh": "Importar malla 3D",
+      "removeMesh": "Quitar malla"
     },
     "title": {
-      "alternatesEverySeconds": "Alteraciones cada 30 segundos"
+      "alternatesEverySeconds": "Alterna cada 30 segundos"
     },
     "message": {
-      "dragRotateScroll": "{{name}} · girar a girar, girar al zoom"
+      "dragRotateScroll": "{{name}} · arrastre para girar, rueda para hacer zoom"
     }
   },
   "buildPlannerView": {
     "text": {
-      "unsavedLocalDraft": "Proyecto Local Desarrollado",
-      "localDraft": "Proyecto Local",
-      "notFittedShip": " · No un barco equipado",
+      "unsavedLocalDraft": "Borrador local sin guardar",
+      "localDraft": "Borrador local",
+      "notFittedShip": " · no es una nave equipada",
       "hull": "Casco",
-      "buildName": "Construcción Nombre",
-      "starterFit": "Inicio Fit",
+      "buildName": "Nombre de la configuración",
+      "starterFit": "Configuración inicial",
       "bulkheads": "Mamparos",
-      "emptySlot": "Lugar vacío",
-      "selectSlotConfigure": "Seleccione un slot para configurar su módulo, ingeniería y prioridades.",
-      "buildValidationMaterial": "Construcción de Validación y Plan de Materiales",
-      "cargoLoadT": "Carga de carga (t)",
+      "emptySlot": "Ranura vacía",
+      "selectSlotConfigure": "Seleccione una ranura para configurar su módulo, ingeniería y prioridades.",
+      "buildValidationMaterial": "Validación de la configuración y plan de materiales",
+      "cargoLoadT": "Carga transportada (t)",
       "fuelLoadT": "Carga de combustible (t)",
-      "powerDemandExceeds": "La demanda de energía supera la capacidad disponible de la planta.",
-      "powerPrioritiesFull": "Prioridades de energía · Producción completa de la planta",
-      "mw": " El MW ",
-      "powered": "Potenciado",
+      "powerDemandExceeds": "La demanda de energía supera la potencia disponible del núcleo de energía.",
+      "powerPrioritiesFull": "Prioridades de energía · producción total del núcleo",
+      "mw": " MW · ",
+      "powered": "Con energía",
       "shed": "Sin alimentación",
-      "modelScopeFitted": "Model Scope & Fitted Ingeniería",
-      "unengineeredShieldBoosters": "Escudo no ingenierizado, amplificadores y adiciones de Guardian; bulkheads y fortalecimientos de hojas no ingenierizados. masa de ingeniería, potencia y FSD utilizan valores de grado objetivo completo. Efectos estadísticos experimentales, DPS de combate, resistencia, pips y termales NO son MODELADOS.",
-      "constrainedJumpFit": "Busca de Jump Fit",
-      "boundedFsdPower": "Busca limitada FSD / power-plane utilizando módulos de base compatibles, costo completo, carga mínima y potencia disponible.",
-      "maximumFullFit": "Costo máximo completo ( Cr )",
+      "modelScopeFitted": "Alcance del modelo e ingeniería equipada",
+      "unengineeredShieldBoosters": "Escudo, potenciadores y añadidos guardianes sin ingeniería; mamparos y refuerzos estructurales sin ingeniería. La masa, la energía y el FSD de la ingeniería usan los valores completos del grado objetivo. Los efectos experimentales en estadísticas, el DPS de combate, las resistencias, los pips y el calor NO SE MODELAN.",
+      "constrainedJumpFit": "Búsqueda de configuración de salto con restricciones",
+      "boundedFsdPower": "Búsqueda acotada de FSD / núcleo de energía con módulos base compatibles, coste total de la configuración, carga mínima y energía disponible. Las demás ranuras no cambian.",
+      "maximumFullFit": "Coste máximo de la configuración completa (Cr)",
       "minimumCargoCapacity": "Capacidad de carga mínima (t)",
-      "current": "Actualmente : ",
-      "ly": "{{value}} LY"
+      "current": "Actual: ",
+      "ly": "{{value}} LY",
+      "draftName": "{{name}} (borrador)"
     },
     "accessible": {
-      "buildHull": "Construye un holo",
-      "buildName": "Construcción Nombre",
-      "buildPreset": "Creación de Preset",
-      "buildBulkheads": "Construcción de bulkheads",
-      "configure": "Configuración {{name}}",
-      "cargoLoad": "Carga de carga",
+      "buildHull": "Casco de la configuración",
+      "buildName": "Nombre de la configuración",
+      "buildPreset": "Plantilla de configuración",
+      "buildBulkheads": "Mamparos de la configuración",
+      "configure": "Configurar {{name}}",
+      "cargoLoad": "Carga transportada",
       "fuelLoad": "Carga de combustible",
-      "maximumFullFit": "Costo máximo completo",
+      "maximumFullFit": "Coste máximo de la configuración completa",
       "minimumCargoCapacity": "Capacidad de carga mínima"
     },
     "option": {
-      "custom": "Personalizados"
+      "custom": "Personalizada"
     },
     "action": {
-      "duplicate": "Duplicado",
-      "findJumpFit": "Encuentra Jump Fit",
-      "applyCandidateDraft": "Solicitar a un candidato para el proyecto",
-      "discardCandidate": "Descargar el candidato",
-      "exportSlef": "Exportación SLEF",
-      "openCommoditiesMy": "Productos abiertos / Mi carga",
-      "openMining": "Minería abierta"
+      "duplicate": "Duplicar",
+      "findJumpFit": "Buscar configuración de salto",
+      "applyCandidateDraft": "Aplicar candidata al borrador",
+      "discardCandidate": "Descartar candidata",
+      "exportSlef": "Exportar SLEF",
+      "openCommoditiesMy": "Abrir Mercancías / Mi carga",
+      "openMining": "Abrir Minería"
     },
     "heading": {
-      "buildLayout": "Construye el layout"
+      "buildLayout": "Distribución de la configuración"
     },
     "message": {
-      "size": "{{name}} · tamaño {{size}} {{value3}}",
+      "size": "{{name}} · tamaño {{size}}",
       "localPlanningWorkspace": "{{name}} · espacio de trabajo de planificación local",
       "plannedModules": "{{length}} módulos planificados",
-      "capacity": "Capacidad {{cargoCapacity}} t carga / {{fuelCapacity}} t combustible · Masa de carga {{value3}} {{value4}} t",
+      "capacity": "Capacidad {{cargoCapacity}} t de carga / {{fuelCapacity}} t de combustible · Masa cargada{{value3}}{{value4}} t",
       "priority": "Prioridad {{priority}}",
-      "candidate": "Candidato: {{value}} LY · {{value2}} {{value3}} Cr"
+      "candidate": "Candidata: {{value}} LY ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · tamaño {{size}} · {{state}} · P{{priority}}"
+    },
+    "preset": {
+      "combat": "Combate",
+      "exploration": "Exploración",
+      "trading": "Comercio",
+      "laserMining": "Minería láser",
+      "coreMining": "Minería de núcleo",
+      "materialFarming": "Recolección de materiales",
+      "axCombat": "Combate AX",
+      "generalPurpose": "Polivalente"
+    },
+    "error": {
+      "noFeasibleFit": "Ninguna configuración posible cumple estas restricciones. Completa las demás ranuras o revisa el presupuesto."
     }
   },
   "fleetView": {
     "title": {
       "myFleet": "Mi flota",
-      "myFleetShips": "Mi flota · {{length}} barcos registrados",
-      "loadoutSummary": "{{value}} — Loadout Resumen",
-      "shipModel": "{{symbol}} - Modelo de barco"
+      "myFleetShips": "Mi flota · {{length}} naves registradas",
+      "loadoutSummary": "{{value}} — Resumen de la configuración",
+      "shipModel": "{{symbol}} — Modelo de nave"
     },
     "text": {
-      "noShipsRecorded": "Los eventos LoadGame, Loadout y StoredShips habitan su flota.",
-      "noCustomShip": "No se registra el nombre de la nave",
-      "loadoutStatusUnknown": "Loadout estado desconocido",
+      "noShipsRecorded": "No hay naves registradas. Los eventos LoadGame, Loadout y StoredShips rellenan su flota.",
+      "noCustomShip": "No hay nombre de nave personalizado registrado",
+      "loadoutStatusUnknown": "Estado de la configuración desconocido",
       "unnamedShip": "Nave sin nombre",
-      "currentShip": "El barco actual",
-      "recordedShip": "Los barcos registrados",
+      "currentShip": "Nave actual",
+      "recordedShip": "Nave registrada",
       "stationUnknown": "Estación desconocida",
       "modulesRecorded": "{{length}} módulos registrados",
-      "loadoutUnknown": "Loadout desconocido",
-      "recordedFittedModules": "Modulares registrados; ",
-      "freshnessUnknown": "Fresno desconocido",
-      "slot": "El slot",
-      "classRating": "Categoría / Rating",
-      "module": "Modulo",
+      "loadoutUnknown": "Configuración desconocida",
+      "recordedFittedModules": "Módulos equipados registrados · ",
+      "freshnessUnknown": "Antigüedad desconocida",
+      "slot": "Ranura",
+      "classRating": "Clase / Clasificación",
+      "module": "Módulo",
       "engineering": "Ingeniería",
       "state": "Estado",
-      "valueCr": "Valor ( Cr )",
+      "valueCr": "Valor (Cr)",
       "notRecorded": "No registrado",
       "disabled": "Desactivado",
       "enabled": "Activado",
-      "noRecordedLoadout": "No hay descarga registrada.Esto no es evidencia de un barco vacío."
+      "noRecordedLoadout": "No hay configuración registrada. Esto no indica que la nave esté vacía.",
+      "recordedDraftName": "{{name}} (borrador registrado)"
     },
     "action": {
-      "viewShipModel": "Ver el modelo de barco",
-      "viewLoadout": "Ver Loadout",
-      "createEmptyDraft": "Crea un proyecto vacío",
-      "createRecordedLoadout": "Creado de Loadout Recordado",
-      "storedModules": "Modulo de almacenamiento"
+      "viewShipModel": "Ver modelo de la nave",
+      "viewLoadout": "Ver configuración",
+      "createEmptyDraft": "Crear borrador vacío",
+      "createRecordedLoadout": "Crear desde la configuración registrada",
+      "storedModules": "Módulos almacenados"
     },
     "accessible": {
-      "fleetSort": "La flota es"
+      "fleetSort": "Orden de la flota"
     },
     "option": {
-      "shipTypeZ": "Tipo de barco (A y Z)",
-      "nameZ": "Nombre (A y Z)",
+      "shipTypeZ": "Tipo de nave (A–Z)",
+      "nameZ": "Nombre (A–Z)",
       "lastObservation": "Última observación"
+    },
+    "detail": {
+      "shipName": "Nombre de la nave",
+      "shipId": "ID de la nave",
+      "currentSystem": "Sistema actual",
+      "lastSystem": "Último sistema",
+      "station": "Estación (registrada)",
+      "lastObserved": "Última observación",
+      "rebuyValue": "Valor de recompra",
+      "provenance": "Procedencia"
+    },
+    "value": {
+      "jumpRangeRecorded": "{{range}} LY · máximo registrado",
+      "jumpRangeLive": "{{range}} LY · combustible/carga actuales",
+      "engineeredModules": "{{engineered}} / {{total}} módulos registrados",
+      "currentJournal": "Nave actual · diario",
+      "storedRecorded": "Almacenada / último registro"
+    },
+    "loadoutStatus": {
+      "cachedJournal": "Configuración del diario en caché",
+      "verified": "Verificada en el momento del evento",
+      "storedShip": "Nave almacenada; configuración en caché o desconocida",
+      "changed": "Cambiada desde el último Loadout; en caché"
+    },
+    "error": {
+      "unsupportedHull": "El catálogo incluido no admite este casco.",
+      "noRecordedLoadout": "No hay ninguna configuración registrada para esta nave."
     }
   },
   "moduleConfiguration": {
     "title": {
-      "moduleConfiguration": "Configuración de módulo"
+      "moduleConfiguration": "Configuración del módulo"
     },
     "text": {
-      "changesApplyLocal": "Los cambios se aplican únicamente a este proyecto local.",
-      "compatibleModule": "Modulo compatible",
-      "reuseRecordedStored": "Reutilizar el módulo almacenado registrado (sólo en base)",
-      "recordedExperimentalEffect": "El efecto experimental registrado ya está equipado. sus materiales se cuentan sólo si selecciona un efecto diferente.",
-      "powerPriority": "La prioridad del poder",
-      "moduleEnabled": "Modulo de habilitación",
-      "engineeringBlueprint": "Planificación de Ingeniería",
+      "changesApplyLocal": "Los cambios solo se aplican a este borrador local.",
+      "compatibleModule": "Módulo compatible",
+      "reuseRecordedStored": "Reutilizar módulo almacenado registrado (solo base, sin ingeniería)",
+      "recordedExperimentalEffect": "El efecto experimental registrado ya está aplicado. Sus materiales solo se cuentan si selecciona otro efecto.",
+      "powerPriority": "Prioridad de energía",
+      "moduleEnabled": "Módulo activado",
+      "engineeringBlueprint": "Plano de ingeniería",
       "targetGrade": "Grado objetivo",
-      "remainingRollsAt": "Rematando los roles en el grado de objetivo",
-      "remainingRolls": " Restos restantes",
-      "budgetsAssumeRemaining": "Los presupuestos asumirán los roles restantes, no garantizados resultados o acceso a ingenieros.",
-      "experimentalEffectMaterials": "Efecto experimental (sólo materiales)",
-      "homeUnknown": "Casa desconocida",
-      "reputationG": " · Reputación G {{Rank}}",
-      "noCatalogEngineer": "Ningún ingeniero de catálogo apoya este gráfico y grado.",
-      "engineeringPreviewSupported": "Ingeniería Preview · Modelo apoyado",
+      "remainingRollsAt": "Tiradas restantes en el grado objetivo",
+      "remainingRolls": " tiradas restantes",
+      "budgetsAssumeRemaining": "Los cálculos suponen las tiradas restantes, no resultados garantizados ni acceso a ingenieros. Cero indica un grado completado.",
+      "experimentalEffectMaterials": "Efecto experimental (solo materiales)",
+      "homeUnknown": "Base desconocida",
+      "reputationG": " · reputación G{{Rank}}",
+      "noCatalogEngineer": "Ningún ingeniero del catálogo ofrece este plano y grado.",
+      "engineeringPreviewSupported": "Vista previa de ingeniería · modelo compatible",
       "property": "Propiedad",
-      "catalogBase": "Base de Catálogo",
+      "catalogBase": "Base del catálogo",
       "targetGradeModel": "Modelo de grado objetivo",
-      "speedBoostRotation": "Velocidad, aumento, rotación, DPS, resistencia, termales y cambios estadísticos experimentales:",
-      "notModelled": "No modelado",
-      "fullTargetGrade": "Las estimaciones de nivel objetivo completo no son una reproducción exacta de un módulo parcialmente diseñado."
+      "speedBoostRotation": "Velocidad, impulso, rotación, DPS, resistencias, calor y cambios en estadísticas experimentales:",
+      "notModelled": "NO MODELADO",
+      "fullTargetGrade": ". Las estimaciones con el grado objetivo completo no reproducen exactamente un módulo con ingeniería parcial."
     },
     "action": {
-      "applyDraft": "Aplicar el proyecto",
-      "planAllGrades": "Plan todos los grados · G5 ingeniero reputación",
-      "useTargetGrade": "Utilizar el presupuesto de nivel objetivo solo",
-      "openEngineering": "Abierto en Ingeniería",
-      "findWhereBuy": "Encuentra dónde comprar"
+      "applyDraft": "Aplicar al borrador",
+      "planAllGrades": "Planificar todos los grados · reputación G5 con el ingeniero",
+      "useTargetGrade": "Usar solo el presupuesto del grado objetivo",
+      "openEngineering": "Abrir en Ingeniería",
+      "findWhereBuy": "Buscar dónde comprar"
     },
     "heading": {
-      "class": " · Clases ",
-      "emptySlot": "El espacio vacío",
-      "availableEngineersFor": "Ingenieros disponibles para este Blueprint & Grade",
-      "requiredMaterials": "Materiales necesarios"
+      "availableEngineersFor": "Ingenieros disponibles para este plano y grado",
+      "requiredMaterials": "Materiales necesarios",
+      "slotModule": "{{slot}} · clase {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · clase {{size}} — Ranura vacía"
     },
     "accessible": {
-      "compatibleModule": "Modulo compatible",
+      "compatibleModule": "Módulo compatible",
       "reuseStoredModule": "Reutilizar el módulo almacenado",
-      "powerPriority": "La prioridad del poder",
-      "moduleEnabled": "Modulo de habilitación",
-      "engineeringBlueprint": "Planificación de Ingeniería",
-      "engineeringGrade": "Grado de Ingeniería",
-      "rollsAtGrade": "Rolls en este grado",
-      "gRemainingRolls": "G {{g}} Restos restantes",
-      "experimentalEffect": "Efecto Experimental"
+      "powerPriority": "Prioridad de energía",
+      "moduleEnabled": "Módulo activado",
+      "engineeringBlueprint": "Plano de ingeniería",
+      "engineeringGrade": "Grado de ingeniería",
+      "rollsAtGrade": "Tiradas en este grado",
+      "gRemainingRolls": "Tiradas restantes en G{{g}}",
+      "experimentalEffect": "Efecto experimental"
     },
     "option": {
       "empty": "Vacío",
-      "chooseCompatibleRecorded": "Seleccione un módulo de grabación compatible…",
+      "chooseCompatibleRecorded": "Elija un módulo registrado compatible…",
       "unknownLocation": "Ubicación desconocida",
-      "observedEngineeringRetained": " · Ingeniería observada conservada en inventario, no aplicada",
-      "unengineered": "No Ingenieros",
+      "observedEngineeringRetained": " · ingeniería observada conservada en el inventario, no aplicada",
+      "unengineered": "Sin ingeniería",
       "none": "Ninguno"
     },
     "message": {
-      "maxG": "Máximo G {{max}}"
+      "maxG": "Máx. G{{max}}"
+    },
+    "base": {
+      "mass": "Masa base",
+      "power": "Energía base",
+      "cost": "Coste base"
+    },
+    "stat": {
+      "mass": "masa",
+      "power": "energía",
+      "pgen": "energía generada",
+      "optmass": "masa óptima",
+      "maxfuel": "combustible máx. por salto"
     }
   },
   "savedBuildsView": {
     "title": {
-      "savedBuildLibrary": "Salva la biblioteca construida",
-      "buildComparison": "Construye una comparación",
+      "savedBuildLibrary": "Biblioteca de configuraciones guardadas",
+      "buildComparison": "Comparación de configuraciones",
       "keyStatisticsComparison": "Comparativa de estadísticas clave",
-      "engineeringMaterialsMissing": "Materiales de ingeniería desaparecidos"
+      "engineeringMaterialsMissing": "Materiales de ingeniería que faltan"
     },
     "text": {
-      "savedPlansGrouped": "Planes salvos, agrupados por holios · naves no equipados en juego",
+      "savedPlansGrouped": "Planes guardados, agrupados por casco · no son naves equipadas en el juego",
       "hull": "Casco",
-      "sort": "Sorte",
-      "roleNotAssigned": "El papel no asignado",
+      "sort": "Ordenar",
+      "roleNotAssigned": "Función sin asignar",
       "updateTimeNot": "Tiempo de actualización no registrado",
-      "noSavedBuilds": "No hay edificios salvados que coincidan con esta biblioteca.",
-      "compareAgainst": "Comparación contra",
+      "noSavedBuilds": "Ninguna configuración guardada coincide con esta biblioteca.",
+      "compareAgainst": "Comparar con",
       "updated": "Actualizado",
       "catalog": "Catálogo",
       "owner": "Propietario",
       "currentCommander": "Comandante actual",
-      "unassignedLocal": "Local no nombrado",
+      "unassignedLocal": "Local sin asignar",
       "notes": "Notas",
-      "chooseSecondBuild": "Seleccione un segundo edificio para una comparación lateral.",
-      "saveDraftImport": "Salva un proyecto o importar un archivo apoyado para comenzar.",
-      "differencesShowRight": "Las diferencias muestran la derecha minus la izquierda.Masa, coste y potencia inferiores no son automáticamente mejores en diferentes roles.Estimados utilizan los modelos limitados existentes.",
-      "metric": "Metrico",
-      "difference": "Diferencias",
-      "notModelledIncomplete": "No Modelo / Incompleto",
+      "chooseSecondBuild": "Elija una segunda configuración para compararlas lado a lado.",
+      "saveDraftImport": "Guarde un borrador o importe un archivo compatible para empezar.",
+      "differencesShowRight": "Las diferencias muestran derecha menos izquierda. Menos masa, coste o energía no es automáticamente mejor en funciones distintas. Las estimaciones usan los modelos acotados existentes.",
+      "metric": "Métrica",
+      "difference": "Diferencia",
+      "notModelledIncomplete": "NO MODELADO / incompleto",
       "unknownNotModelled": "Desconocido / no modelado",
-      "emptyComparison": "Elegir la segunda construcción"
+      "emptyComparison": "Elegir segunda configuración",
+      "catalogCurrent": "Actual",
+      "catalogOlder": "Catálogo anterior"
     },
     "accessible": {
-      "searchSavedBuilds": "Buscar los edificios salvados",
-      "savedBuildHull": "El filtro de la construcción de hojas",
-      "sortSavedBuilds": "Sorte de edificios salvados",
-      "selectSavedBuild": "Seleccionado Edificio salvado {{name}}",
-      "duplicateSavedBuild": "Duplicado salvado construido {{name}}",
-      "compareBuild": "Comparación de construcciones"
+      "searchSavedBuilds": "Buscar configuraciones guardadas",
+      "savedBuildHull": "Filtro de casco de configuraciones guardadas",
+      "sortSavedBuilds": "Ordenar configuraciones guardadas",
+      "selectSavedBuild": "Seleccionar configuración guardada {{name}}",
+      "duplicateSavedBuild": "Duplicar configuración guardada {{name}}",
+      "compareBuild": "Comparar configuración"
     },
     "placeholder": {
-      "searchSavedBuilds": "Buscando los edificios salvos…"
+      "searchSavedBuilds": "Buscar configuraciones guardadas…"
     },
     "option": {
-      "allShips": "Todos los barcos",
+      "allShips": "Todas las naves",
       "lastUpdated": "Última actualización",
-      "nameZ": "Nombre (A y Z)",
-      "chooseAnotherSaved": "Elegir otro edificio salvado…"
+      "nameZ": "Nombre (A–Z)",
+      "chooseAnotherSaved": "Elegir otra configuración guardada…"
     },
     "action": {
-      "importFrameshiftJson": "Importación FrameShift JSON / SLEF",
-      "loadBuild": "Carga construida",
-      "duplicate": "Duplicado",
-      "exportFrameshiftJson": "Exportación FrameShift JSON",
-      "exportSlef": "Exportación SLEF",
-      "loadComparison": "Carga esta construcción"
+      "importFrameshiftJson": "Importar JSON / SLEF de FrameShift",
+      "loadBuild": "Cargar configuración",
+      "duplicate": "Duplicar",
+      "exportFrameshiftJson": "Exportar JSON de FrameShift",
+      "exportSlef": "Exportar SLEF",
+      "loadComparison": "Cargar esta configuración"
     },
     "heading": {
-      "compare": "Compare con",
-      "primaryBuild": "La construcción primaria"
+      "compare": "Comparar con",
+      "primaryBuild": "Configuración principal"
     },
     "message": {
-      "savedBuilds": "{{length}} Edificios salvados"
+      "savedBuilds": "{{length}} configuraciones guardadas"
     }
   },
   "artwork": {
     "alt": {
-      "artwork": "{{symbol}} obras de arte"
+      "artwork": "Ilustración de {{symbol}}"
     },
     "accessible": {
-      "neutralShipSilhouette": "SiguienteSiguienteSiguienteSiguienteNutral Ship Silhouette"
+      "neutralShipSilhouette": "Silueta neutra de nave"
     },
     "text": {
-      "shipArtworkUnavailable": "Artículos de la nave no disponibles"
+      "shipArtworkUnavailable": "Ilustración de la nave no disponible"
     }
   },
   "storedModulesView": {
     "title": {
-      "filterStoredModules": "Filtros de módulos almacenados",
-      "knownStoredModules": "Modos de almacenamiento conocidos",
-      "planTransferInformation": "Transferencia de Planes - Sólo Información",
+      "filterStoredModules": "Filtrar módulos almacenados",
+      "knownStoredModules": "Módulos almacenados conocidos",
+      "planTransferInformation": "Planificar transferencia — solo informativo",
       "storedModuleDetails": "Detalles del módulo almacenado"
     },
     "text": {
       "moduleType": "Tipo de módulo",
-      "size": "El tamaño",
-      "storageLocation": "Localización de almacenamiento",
+      "size": "Tamaño",
+      "storageLocation": "Ubicación de almacenamiento",
       "engineeringState": "Estado de ingeniería",
-      "module": "Modulo",
-      "classRating": "Categoría / Rating",
+      "module": "Módulo",
+      "classRating": "Clase / Clasificación",
       "engineering": "Ingeniería",
       "storedAt": "Almacenado en",
-      "transferCost": "Costo de Transferencia",
-      "transferTime": "Tiempo de Transferencia",
+      "transferCost": "Coste de transferencia",
+      "transferTime": "Tiempo de transferencia",
       "actions": "Acciones",
-      "recordedDetailsUnknown": "Noticias: Detalles desconocidos",
+      "recordedDetailsUnknown": "Registrado · detalles desconocidos",
       "noneRecorded": "Ninguno registrado",
       "stationUnknown": "Estación desconocida",
       "cr": "{{value}} Cr",
       "noStoredModules": "No hay módulos almacenados que coincidan con estos filtros.",
-      "noStoredModule": "No se ha registrado ningún snapshot de módulo almacenado.",
-      "planTransferInformational": "Transferencia de plan es informativa. Ordenar cualquier transferencia dentro de Elite Dangerous . Reutilizar un módulo copia su base de catálogo sólo se ajusta; el inventario real, la ubicación y la ingeniería registrada permanecen inalteradas.",
-      "compatibleSlot": "Compatible con el slot ",
-      "noCompatibleSlot": "No hay slot compatible en el diseño actual. Seleccione primero un agujero apropiado en Build Planner.",
-      "compatibilityUnavailableFor": "Compatibilidad no disponible para este módulo."
+      "noStoredModule": "No se ha registrado ninguna instantánea de módulos almacenados.",
+      "planTransferInformational": "«Planificar transferencia» es solo informativo. Realice cualquier transferencia dentro de Elite Dangerous. Reutilizar un módulo solo copia su configuración base del catálogo; el inventario real, la ubicación y la ingeniería registrada no cambian.",
+      "noCompatibleSlot": "No hay ninguna ranura compatible en el borrador actual. Seleccione primero un casco adecuado en el Planificador de configuraciones.",
+      "compatibilityUnavailableFor": "Compatibilidad no disponible para este módulo.",
+      "compatibleSlotIn": "Ranura compatible en {{build}}"
     },
     "accessible": {
       "storedModuleType": "Tipo de módulo almacenado",
-      "storedModuleSize": "El tamaño del módulo almacenado",
+      "storedModuleSize": "Tamaño del módulo almacenado",
       "storageLocation": "Ubicación de almacenamiento",
-      "storedEngineeringState": "El estado de ingeniería almacenado",
+      "storedEngineeringState": "Estado de ingeniería almacenado",
       "searchStoredModules": "Buscar módulos almacenados",
-      "sortStoredModules": "Modulo de almacenamiento",
-      "copy": "Copia {{m}}",
-      "storedModuleTarget": "Modulo de meta de slot"
+      "sortStoredModules": "Ordenar módulos almacenados",
+      "copy": "Copiar {{m}}",
+      "storedModuleTarget": "Ranura de destino del módulo almacenado"
     },
     "option": {
       "allTypes": "Todos los tipos",
       "allSizes": "Todos los tamaños",
-      "unknownSize": "El tamaño desconocido",
+      "unknownSize": "Tamaño desconocido",
       "class": "Clase {{s}}",
       "allLocations": "Todas las ubicaciones",
       "allStates": "Todos los estados",
-      "engineered": "Ingeniería",
+      "engineered": "Con ingeniería",
       "noEngineeringRecorded": "No hay ingeniería registrada",
-      "moduleTypeName": "Tipo de módulo / Nombre",
+      "moduleTypeName": "Tipo de módulo / nombre",
       "storageLocation": "Ubicación de almacenamiento",
-      "transferCost": "Costo de Transferencia",
+      "transferCost": "Coste de transferencia",
       "transferTime": "Tiempo de transferencia"
     },
     "placeholder": {
-      "searchModules": "Buscando módulos…"
+      "searchModules": "Buscar módulos…"
     },
     "action": {
-      "clearFilters": "Filtros claros",
-      "planTransfer": "Plan de Transferencia",
-      "copyModuleInformation": "Copia de la información del módulo",
-      "viewComponentSearch": "Ver la búsqueda de componentes",
-      "useBaseFit": "Usar Base Fit en el diseño de construcción"
+      "clearFilters": "Borrar filtros",
+      "planTransfer": "Planificar transferencia",
+      "copyModuleInformation": "Copiar información del módulo",
+      "viewComponentSearch": "Ver búsqueda de componentes",
+      "useBaseFit": "Usar configuración base en el borrador"
     },
     "message": {
-      "storedModulesEstimates": "{{length}} de {{length2}} módulos almacenados · estimaciones de la captura registrada",
-      "compatibleCatalogHulls": "Cortes de catálogo compatibles ( {{length}} )",
-      "destinationSlot": "{{name}} · clase {{size}}"
+      "storedModulesEstimates": "{{length}} de {{length2}} módulos almacenados · estimaciones según la instantánea registrada",
+      "compatibleCatalogHulls": "Cascos compatibles del catálogo ({{length}})",
+      "destinationSlot": "{{name}} · clase {{size}}",
+      "copied": "Información del módulo copiada.",
+      "clipboardUnavailable": "Portapapeles no disponible."
+    },
+    "summary": {
+      "total": "Módulos almacenados",
+      "knownSystems_one": "{{count}} sistema conocido",
+      "knownSystems_many": "{{count}} de sistemas conocidos",
+      "knownSystems_other": "{{count}} sistemas conocidos",
+      "engineered": "Módulos modificados",
+      "recordedEngineering": "Ingeniería registrada",
+      "locations": "Ubicaciones de almacén",
+      "knownInSnapshot": "Sistemas conocidos en la instantánea",
+      "fastestTransfer": "Transferencia más rápida",
+      "recordedEstimate": "Estimación registrada"
+    },
+    "detail": {
+      "noneOrUnknown": "Ninguna / desconocida",
+      "grade": "Grado",
+      "experimental": "Efecto experimental",
+      "notRecorded": "No registrado",
+      "system": "Sistema",
+      "station": "Estación",
+      "source": "Fuente",
+      "journalSnapshot": "Instantánea del diario",
+      "observed": "Observado"
+    },
+    "information": {
+      "systemUnknown": "Sistema desconocido",
+      "engineeringUnknown": "Ingeniería desconocida / sin ingeniería"
     }
   },
   "studioModal": {
     "accessible": {
-      "close": "Cerca de {{title}}"
+      "close": "Cerrar {{title}}"
+    }
+  },
+  "shipModel": {
+    "error": {
+      "storageUnavailable": "El almacenamiento local de modelos no está disponible.",
+      "saveFailed": "No se pudo guardar el modelo localmente.",
+      "interrupted": "Se interrumpió el almacenamiento local del modelo.",
+      "wrongFormat": "Elige un archivo GLB o STL.",
+      "tooLarge": "Elige un modelo de menos de 25 MB.",
+      "notGlb": "No es un archivo GLB 2.0 válido.",
+      "incompleteGlb": "El archivo GLB está incompleto.",
+      "externalResources": "Usa un GLB autónomo con texturas y búferes incrustados.",
+      "requiredExtensions": "Exporta un GLB sin comprimir y sin extensiones obligatorias.",
+      "tooDetailed": "Esta malla es demasiado detallada. Usa menos de 400.000 triángulos.",
+      "tooManyTriangles": "Usa una malla de menos de 400.000 triángulos.",
+      "noGeometry": "El modelo no tiene geometría utilizable.",
+      "webglUnavailable": "La representación 3D no está disponible en este dispositivo.",
+      "openFailed": "No se pudo abrir este modelo 3D.",
+      "readFailed": "No se pudo leer el archivo.",
+      "removeFailed": "No se pudo quitar el modelo guardado."
+    },
+    "message": {
+      "savedForHull": "Guardado para este casco.",
+      "openedNotSaved": "Modelo abierto, pero el almacenamiento local no pudo guardarlo.",
+      "opening": "Abriendo modelo…",
+      "removed": "Modelo guardado quitado para este casco."
+    }
+  },
+  "buildFile": {
+    "error": {
+      "invalid": "Archivo de configuración no válido",
+      "unsupportedSchema": "Esquema de configuración de FrameShift no compatible",
+      "invalidMetadata": "Metadatos de configuración no válidos: {{field}}",
+      "invalidWarnings": "Advertencias de importación no válidas",
+      "malformedModule": "Asignación de módulo mal formada",
+      "failedChecks": "La configuración no supera las comprobaciones: {{problems}}"
+    }
+  },
+  "buildPlanner": {
+    "error": {
+      "invalidRollBudget": "Presupuesto de tiradas restantes no válido",
+      "recipeUnavailable": "Receta no disponible",
+      "experimentalUnavailable": "Receta de efecto experimental no disponible",
+      "invalidBudget": "Introduce un presupuesto positivo y una necesidad de carga no negativa",
+      "noCoreSlots": "Este casco no tiene ranura para motor de salto ni núcleo de energía",
+      "invalidProposal": "Propuesta de borrador no válida",
+      "unsupportedProposal": "Propuesta de borrador no compatible"
+    }
+  },
+  "slef": {
+    "error": {
+      "incompleteAssignments": "Resuelve las asignaciones importadas incompletas antes de exportar a SLEF",
+      "loadoutCount": "Se esperaban entre {{min}} y {{max}} configuraciones SLEF",
+      "invalidEnvelope": "Estructura SLEF no válida",
+      "unsupportedHull": "Casco no compatible: {{hull}}",
+      "moduleFields": "Los módulos SLEF requieren Slot e Item",
+      "duplicateSlot": "Ranura SLEF duplicada: {{slot}}",
+      "invalidEngineering": "Campos Engineering de SLEF no válidos"
+    }
+  },
+  "shipSlot": {
+    "core": {
+      "armour": "Blindaje",
+      "powerPlant": "Núcleo de energía",
+      "thrusters": "Impulsores",
+      "frameShiftDrive": "Motor de salto",
+      "lifeSupport": "Soporte vital",
+      "powerDistributor": "Distribuidor de energía",
+      "sensors": "Sensores",
+      "fuelTank": "Tanque de combustible",
+      "cargoHatch": "Escotilla de carga"
+    },
+    "hardpoint": "Punto de armamento {{number}}",
+    "utilityMount": "Soporte de utilidad {{number}}",
+    "miningHardpoint": "Punto de armamento de minería {{number}}",
+    "sizedHardpoint": {
+      "small": "Punto de armamento pequeño {{number}}",
+      "medium": "Punto de armamento mediano {{number}}",
+      "large": "Punto de armamento grande {{number}}",
+      "huge": "Punto de armamento enorme {{number}}"
+    },
+    "optionalInternal": "Ranura opcional {{number}}",
+    "optionalInternalClass": "Ranura opcional {{number}} (clase {{size}})",
+    "militaryInternal": "Ranura militar {{number}}",
+    "compartment": {
+      "planetaryApproachSuite": "Equipo de aproximación planetaria",
+      "military": "Militar",
+      "cargo": "Carga",
+      "limpets": "Drones",
+      "fighter": "Caza",
+      "cargoCompartment": "Compartimento de carga",
+      "militaryCompartment1": "Compartimento militar 1",
+      "militaryCompartment2": "Compartimento militar 2"
+    },
+    "unknown": "Ranura desconocida",
+    "other": "{{name}}"
+  },
+  "slotGroup": {
+    "core": "Módulos principales",
+    "optional": "Módulos opcionales",
+    "hardpoints": "Armamento",
+    "utility": "Soportes de utilidad"
+  },
+  "moduleType": {
+    "armour": "Blindaje / mamparos",
+    "frameShiftDrives": "Motores de salto (FSD)",
+    "cargoRacks": "Bodegas de carga",
+    "unknown": "Tipo desconocido"
+  },
+  "componentCategory": {
+    "frameShiftDrives": "Motores de salto",
+    "cargoRacks": "Bodegas de carga",
+    "armour": "Blindaje / Mamparos",
+    "unknown": "Categoría desconocida"
+  },
+  "componentSize": {
+    "hull": "Específico del casco",
+    "utility": "0 (utilidad)"
+  },
+  "outfittingCatalogue": {
+    "eyebrow": "CATÁLOGO DEL JUEGO VERSIONADO",
+    "detail": "{{length}} módulos catalogados. Filtra por categoría y tamaño y luego busca vendedores informados cerca de tu posición del diario.",
+    "emptyTitle": "Ningún componente coincide con estos filtros",
+    "emptyDetail": "Restablece los filtros para ver el catálogo completo.",
+    "clipboardUnavailable": "Portapapeles no disponible. Selecciona el nombre del sistema y cópialo manualmente."
+  },
+  "studioModule": {
+    "unrecognised": {
+      "powerPlant": "Núcleo de energía no reconocido",
+      "thrusters": "Impulsores no reconocidos",
+      "frameShiftDrive": "Motor de salto no reconocido",
+      "lifeSupport": "Soporte vital no reconocido",
+      "powerDistributor": "Distribuidor de energía no reconocido",
+      "sensors": "Sensores no reconocidos",
+      "fuelTank": "Tanque de combustible no reconocido",
+      "module": "módulo faltante"
+    }
+  },
+  "buildStats": {
+    "shieldEstimate": "Estimación del escudo",
+    "hullIntegrityModel": "Modelo de integridad del casco",
+    "dryMass": "Masa en vacío",
+    "powerUsage": "Consumo de energía",
+    "powerDraw": "Demanda de energía",
+    "singleJumpEstimate": "Estimación de salto único",
+    "basePurchaseCost": "Coste de compra base",
+    "baseBuildCost": "Coste base de la configuración",
+    "incompleteUnsupported": "Incompleto / no compatible"
+  },
+  "buildCheck": {
+    "error": {
+      "unknownShip": "La nave no está en el catálogo versionado",
+      "unknownBulkhead": "Mamparo desconocido",
+      "incompatibleModule": "Módulo incompatible o desconocido en {{slot}}",
+      "onlyOneShield": "Solo se puede instalar un escudo",
+      "fighterHangar": "No se ha validado si esta nave admite un hangar de cazas",
+      "unsupportedBlueprint": "Plano o grado no compatible en {{slot}}",
+      "unsupportedExperimental": "Efecto experimental no compatible en {{slot}}",
+      "invalidPriority": "Prioridad de energía no válida en {{slot}}",
+      "invalidRolls": "Número de tiradas no válido en {{slot}}",
+      "invalidQuality": "Calidad de ingeniería no válida en {{slot}}",
+      "invalidProgression": "Presupuesto de progresión no válido en {{slot}}",
+      "invalidLoad": "La carga y el combustible deben ser finitos y no negativos",
+      "cargoExceedsCapacity": "La carga supera la capacidad instalada",
+      "fuelExceedsCapacity": "El combustible supera la capacidad instalada",
+      "onlyOneGuardianBooster": "Solo se puede instalar un potenciador FSD guardián",
+      "onlyOneDockingComputer": "Solo se puede instalar un ordenador de atraque",
+      "onlyOneSupercruiseAssist": "Solo se puede instalar un asistente de supercrucero",
+      "onlyOneSurfaceScanner": "Solo se puede instalar un escáner de superficie detallado",
+      "moduleInUnknownSlot": "Hay un módulo en una ranura que esta nave no tiene"
+    },
+    "warning": {
+      "recipeUnavailable": "No está disponible una receta de ingeniería o un presupuesto de tiradas restantes.",
+      "experimentalNotModelled": "Los efectos experimentales se incluyen en el plan de materiales; sus cambios en las estadísticas no se modelan.",
+      "incompleteCore": "Módulos principales incompletos: {{slots}}"
+    },
+    "importWarning": {
+      "cargoHatchPower": "No se modela el ajuste de energía de la escotilla de carga",
+      "armourNotModelled": "Asignación o ingeniería del blindaje no modelada: {{item}}",
+      "unsupportedAssignment": "Asignación no compatible: {{slot}} / {{item}}",
+      "unsupportedEngineering": "Ingeniería no compatible: {{slot}}",
+      "partialQuality": "Se conserva la calidad de ingeniería parcial para {{slot}}; los cálculos requieren la calidad completa del grado",
+      "incompleteObservedEngineering": "Ingeniería observada incompleta para {{slot}}; solo se copió el equipamiento base del catálogo.",
+      "loadoutChanged": "La configuración registrada cambió después de su instantánea; revísala antes de planificar.",
+      "observedEngineering": "La ingeniería observada se conserva con la configuración importada; las estadísticas del borrador usan el modelo de grado objetivo compatible, no los valores exactos de los modificadores observados."
+    },
+    "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Módulo interno",
+      "hardpoint": "Módulo de montura",
+      "unknown": "Componente desconocido"
+    },
+    "cosmetic": {
+      "paintJob": "Pintura",
+      "decal": "Calcomanía",
+      "nameplate": "Placa de nombre",
+      "idPlate": "Placa de identificación",
+      "bobblehead": "Muñeco cabezón",
+      "stringLights": "Guirnalda de luces",
+      "weaponColour": "Color de armas",
+      "weaponColourNamed": "Color de armas: {{colour}}",
+      "engineColour": "Color de motores",
+      "engineColourNamed": "Color de motores: {{colour}}",
+      "voicePack": "Paquete de voz",
+      "voicePackNamed": "Paquete de voz: {{name}}",
+      "shipKit": "Kit de nave",
+      "shipKitSpoiler": "Kit de nave: alerón",
+      "shipKitWings": "Kit de nave: alas",
+      "shipKitTail": "Kit de nave: cola",
+      "shipKitBumper": "Kit de nave: parachoques"
+    },
+    "colour": {
+      "red": "rojo",
+      "orange": "naranja",
+      "yellow": "amarillo",
+      "green": "verde",
+      "cyan": "cian",
+      "blue": "azul",
+      "purple": "morado",
+      "pink": "rosa",
+      "white": "blanco",
+      "black": "negro"
+    },
+    "slot": {
+      "paintJob": "Pintura",
+      "weaponColour": "Color de armas",
+      "engineColour": "Color de motores",
+      "voicePack": "Paquete de voz",
+      "stringLights": "Guirnalda de luces",
+      "shipKitSpoiler": "Kit de nave: alerón",
+      "shipKitWings": "Kit de nave: alas",
+      "shipKitTail": "Kit de nave: cola",
+      "shipKitBumper": "Kit de nave: parachoques",
+      "dataLinkScanner": "Escáner de enlace de datos",
+      "compositionScanner": "Escáner de composición",
+      "discoveryScanner": "Escáner de exploración",
+      "planetaryApproachSuite": "Equipo de aproximación planetaria",
+      "cockpit": "Cabina",
+      "colonisationSuite": "Módulo de colonización",
+      "decal": "Calcomanía {{number}}",
+      "nameplate": "Placa de nombre {{number}}",
+      "idPlate": "Placa de identificación {{number}}",
+      "bobblehead": "Muñeco cabezón {{number}}"
+    },
+    "carrier": {
+      "state": {
+        "active": "Activo",
+        "suspended": "Suspendido",
+        "notInstalled": "No instalado"
+      },
+      "service": {
+        "market": "Mercado"
+      },
+      "dockingAccess": {
+        "all": "Todos",
+        "none": "Nadie",
+        "friends": "Amigos",
+        "squadron": "Miembros del escuadrón",
+        "squadronFriends": "Escuadrón y amigos"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "En reparación",
+        "damaged": "Dañada",
+        "construction": "En construcción",
+        "underAttack": "Bajo ataque"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Datos",
+        "components": "Componentes"
+      }
     }
   }
 }

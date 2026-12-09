@@ -41,7 +41,22 @@
       "explorerNotifications": "Explorer Notifications"
     },
     "label": {
-      "copySystem": "Copy system"
+      "copySystem": "Copy system",
+      "alertBiology": "Confirmed biological signals",
+      "alertAnalysis": "Genetic analysis completed",
+      "alertSampling": "Genetic sample recorded",
+      "alertCodex": "Recorded Codex entry",
+      "alertValue": "High-value scanned body"
+    },
+    "tab": {
+      "overview": "Overview",
+      "activeRoute": "Active Route",
+      "systemBodies": "System & Bodies",
+      "exobiology": "Exobiology"
+    },
+    "message": {
+      "saveFailed": "Could not save Explorer preferences: {{error}}",
+      "loadFailed": "Could not load Explorer preferences: {{error}}"
     }
   },
   "hgeOperations": {
@@ -66,9 +81,8 @@
       "replayObservation": "Replay observation",
       "journalConfirmed": "Journal confirmed",
       "sourceUnknown": "Source unknown",
-      "threat": "Threat ",
-      "unknown": "unknown",
       "lifetimeUnknown": "Lifetime unknown",
+      "timeLeft": "{{time}} left",
       "factionUnknown": "Faction unknown",
       "materialsUnknownUntil": "Materials unknown until visited",
       "noConfirmedHge": "No confirmed HGE recorded in this system.",
@@ -85,11 +99,7 @@
       "manualReference": "Manual reference: {{reference}}",
       "followingJournal": "Following journal: {{value}}",
       "sortBy": "Sort by",
-      "previousSavedResults": " Previous saved results remain below.",
       "searchingSupportedCommunity": "Searching supported community records…",
-      "reference": "Reference: ",
-      "ly": " LY · ",
-      "providerPage": " · Provider page ",
       "predicted": "Predicted",
       "factionNameNot": "Faction name not reported",
       "allegianceUnknown": "Allegiance unknown",
@@ -105,7 +115,10 @@
       "newpEngineeringGuide": "NEWP engineering guide",
       "noneElectionConservative": ". None/Election is a conservative subset for allegiance drops; other conditions can also produce them. Source observation and retrieval times remain separate.",
       "factionMatchOnly": "Faction match only — no signal discovered. A prediction does not guarantee a material drop.",
-      "materialsUnknownUntilVisitedExpiry": "Materials unknown until visited. Expiry is calculated from the original journal observation."
+      "materialsUnknownUntilVisitedExpiry": "Materials unknown until visited. Expiry is calculated from the original journal observation.",
+      "stateUnknown": "State unknown",
+      "permitRequired": "Required",
+      "noPermitReported": "No permit reported"
     },
     "accessible": {
       "confirmedCurrentSystem": "Confirmed in current system",
@@ -140,11 +153,36 @@
       "filtersReferenceChanged": "Filters or reference changed. Search to apply them; displayed distances still use{{value}}{{system}}.",
       "candidate": "{{material}} candidate",
       "indexedCandidateRecords": "{{value}} indexed candidate records; not a verified matching-destination count.",
-      "reportedInfluence": "Reported influence:{{value}}{{value2}}%"
+      "reportedInfluence": "Reported influence:{{value}}{{value2}}%",
+      "unrecognisedReport": "Unrecognised HGE report; results were not displayed.",
+      "threat": "Threat {{level}}",
+      "threatUnknown": "Threat unknown",
+      "searchContext": "Reference: {{system}} · {{radius}} LY · {{material}} · {{state}} · Provider page {{page}}",
+      "searchFailed": "{{error}} Previous saved results remain below."
     },
     "label": {
       "predictedHgeCandidates": "Predicted HGE Candidates radius",
-      "copySystem": "Copy System"
+      "copySystem": "Copy System",
+      "selectedMaterial": "Selected material",
+      "reference": "Reference",
+      "distance": "Distance",
+      "population": "Population",
+      "permit": "Permit",
+      "source": "Source",
+      "classification": "Classification",
+      "observed": "Observed",
+      "retrieved": "Retrieved",
+      "cacheExpires": "Cache expires",
+      "system": "System",
+      "threat": "Threat",
+      "spawningFaction": "Spawning faction",
+      "lifetime": "Lifetime",
+      "expires": "Expires"
+    },
+    "option": {
+      "sortNearby": "Nearby & recent",
+      "sortDistance": "Distance",
+      "sortAge": "Observation age"
     }
   },
   "candidateSystemName": {
@@ -160,77 +198,6 @@
     "text": {
       "systemNameCopied": "System name copied",
       "clipboardUnavailableSelect": "Clipboard unavailable. Select the system name and press Ctrl+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "External searches are disabled during simulated replay.",
-      "referenceSystem": "Reference system",
-      "radiusLy": "Radius (LY)",
-      "traderCategory": "Trader category",
-      "factionState": "Faction state",
-      "desiredMaterial": "Desired material",
-      "suggestedState": "Suggested state",
-      "commodity": "Commodity",
-      "requireLargePad": "Require large pad",
-      "excludePlanetaryStations": "Exclude planetary stations",
-      "excludePermitSystems": "Exclude permit systems",
-      "predictionRules": "Prediction rules ",
-      "newpEngineeringGuide": "NEWP engineering guide",
-      "matchesIndicatePromising": ". Matches indicate promising faction conditions, not a discovered signal or guaranteed drop. None/Election is a conservative subset for allegiance drops; other conditions can also produce them.",
-      "maximumObservationAge": "Maximum observation age (hours)",
-      "cargoSellTonnes": "Cargo to sell (tonnes)",
-      "nearbyMatchingReports": "Nearby matching reports ranked by distance and source observation age within this page. Unknown dates remain unknown.",
-      "systemDistance": "System / distance",
-      "matchingFactionConditions": "Matching faction conditions",
-      "populationPermit": "Population / permit",
-      "recordUpdated": "Record updated",
-      "stationSystem": "Station / system",
-      "distanceArrival": "Distance / arrival",
-      "categoryPads": "Category / pads",
-      "systemRing": "System / ring",
-      "reportedHotspotComposition": "Reported hotspot / composition",
-      "signalObservation": "Signal observation",
-      "marketSystem": "Market / system",
-      "priceDemand": "Price / demand",
-      "distancePads": "Distance / pads",
-      "marketObservation": "Market observation",
-      "predictedCandidate": "Predicted candidate",
-      "permitUnknown": "Permit unknown",
-      "permitRequired": "Permit required",
-      "noPermitReported": "No permit reported",
-      "landingUnknown": "Landing unknown",
-      "planetary": "Planetary",
-      "orbital": "Orbital",
-      "compositionUnknown": "Composition unknown",
-      "demandBelowCargo": "Demand below cargo",
-      "crT": " Cr/t",
-      "nearbyMarketsRecent": "Nearby markets with recent observations are preferred on this page. Demand, docking access, permits and bulk-sale price changes must be checked in game. Listed gross is an estimate; it excludes travel costs and price changes."
-    },
-    "accessible": {
-      "referenceSystem": "{{title}} reference system",
-      "radius": "{{title}} radius"
-    },
-    "placeholder": {
-      "systemName": "System name"
-    },
-    "action": {
-      "searching": "Searching…",
-      "searchNearby": "Search nearby",
-      "refreshResults": "Refresh results",
-      "previous": "Previous"
-    },
-    "message": {
-      "enableSpanshNearby": "Enable “Spansh nearby searches” in Settings to search community records within{{value}}{{value2}} LY.",
-      "commodities": "Open {{mineral}} in Commodities",
-      "reference": "Reference: {{system}} · {{radius}} LY · {{value3}}{{value4}}indexed matches · Page {{value5}}{{value6}}{{value7}}",
-      "ls": "{{value}} ls",
-      "demand": "Demand {{value}} t",
-      "listedGross": "Listed gross {{value}} Cr",
-      "pads": "{{value}} ls · {{r}} pads"
-    },
-    "label": {
-      "radius": "{{title}} radius"
     }
   },
   "predictedHgeCandidates": {
@@ -314,7 +281,12 @@
       "permitRequirement": "Permit requirement",
       "factionState": "Faction state",
       "excludePlanetaryPorts": "Exclude planetary ports (known records only)",
-      "powerPresenceUses": "Power presence uses Spansh or known journal records; it is separate from your Commander pledge. Stations mode supports station allegiance/economy/government and system population; security, permits and faction-state filters require Systems mode. Local and EDSM sphere filters apply only to known returned records. Unknown values cannot establish a match."
+      "powerPresenceUses": "Power presence uses Spansh or known journal records; it is separate from your Commander pledge. Stations mode supports station allegiance/economy/government and system population; security, permits and faction-state filters require Systems mode. Local and EDSM sphere filters apply only to known returned records. Unknown values cannot establish a match.",
+      "government": "Government",
+      "security": "Security",
+      "economyUnknown": "Economy unknown",
+      "securityUnknown": "Security unknown",
+      "allegianceUnknown": "Allegiance unknown"
     },
     "accessible": {
       "systemSearchWorkflow": "System Search workflow",
@@ -343,7 +315,17 @@
     },
     "option": {
       "allServicesAt": "ALL services at one station",
-      "anyServiceBounded": "ANY service · bounded page"
+      "anyServiceBounded": "ANY service · bounded page",
+      "sortDistance": "Distance (nearest)",
+      "sortName": "Name (A–Z)",
+      "sortPopulation": "Population",
+      "modeSystems": "Systems",
+      "modeStations": "Stations & Services",
+      "modeOutfitting": "Outfitting",
+      "modeSaved": "Saved Destinations",
+      "any": "Any",
+      "permitRequired": "Required",
+      "permitNotRequired": "Not required"
     },
     "title": {
       "selectStationsServices": "Select Stations & Services for trader subtypes",
@@ -360,20 +342,43 @@
       "advancedFilters": "Advanced Filters",
       "resetSearchScope": "Reset search scope",
       "clearFilters": "Clear filters",
-      "return": "Return to ",
       "addRoute": "Add to Route",
       "previous": "Previous 50",
       "next": "Next 50",
       "openCommodities": "Open Commodities",
       "systemBookmarked": "System Bookmarked",
       "bookmarkSystem": "Bookmark System",
-      "applyFilters": "Apply Filters"
+      "applyFilters": "Apply Filters",
+      "returnTo": "Return to {{page}}"
     },
     "message": {
       "savedLocally": "{{system}} · Saved locally",
       "rows": "Rows {{value}}–{{value2}}",
       "noMatchingStation": "No matching station record for {{requestedStation}}; no details inferred.",
-      "reference": "Reference: {{referenceUsed}} · {{coverage}} · {{matches}} indexed candidate records, not a count of verified matching destinations."
+      "reference": "Reference: {{referenceUsed}} · {{coverage}} · {{matches}} indexed candidate records, not a count of verified matching destinations.",
+      "referenceRequired": "Enter a reference system or connect a journal location.",
+      "radiusRange": "System searches support 1–100 LY. HGE and Mining keep their own ranges.",
+      "populationRange": "Enter a valid population range.",
+      "exactMismatch": "The exact lookup returned a different system; the result was discarded.",
+      "spanshFallback": "Spansh unavailable; using the EDSM sphere fallback. {{error}}",
+      "noMatches": "No matching records in the supported search scope. Unknown fields do not satisfy requested filters.",
+      "destinationSaved": "Destination saved locally for this Commander.",
+      "stationSaved": "Station saved locally."
+    },
+    "coverage": {
+      "local": "Local journal and saved workspace records only",
+      "edsmExact": "Exact EDSM system lookup",
+      "spanshSystems": "Spansh page {{page}}: up to 50 system reports; filters and sorting apply within this page",
+      "spanshStations": "Spansh page {{page}}: up to 50 station reports; filters and sorting apply within this page",
+      "anyServices": "ANY services matched within page",
+      "edsmFallback": "EDSM sphere fallback · filters apply to returned known records only",
+      "edsmSphere": "EDSM sphere records · filters apply only to returned records",
+      "edsmStations": "EDSM stations in reference system only; nearby station search requires Spansh",
+      "replay": "Replay: no external requests",
+      "providersOff": "Providers disabled",
+      "referenceUnknown": "Reference coordinates unavailable",
+      "distanceUnverified": "Distance/radius could not be verified",
+      "providerUnavailable": "Provider unavailable · matching local / cached workspace records only"
     }
   },
   "bodyDetails": {
@@ -436,6 +441,16 @@
     },
     "message": {
       "recordedBodies": "{{length}} recorded bodies"
+    },
+    "column": {
+      "body": "Body",
+      "type": "Type",
+      "arrival": "Arrival",
+      "scanState": "Scan state",
+      "bio": "Bio",
+      "atmosphereGravity": "Atmosphere / gravity",
+      "baseEstimate": "Base est.",
+      "actions": "Actions"
     }
   },
   "explorerDiscoveryValue": {
@@ -465,7 +480,13 @@
       "estimateBasis": "Estimate basis",
       "awaitingSaleEstimates": "Awaiting sale · estimates",
       "baseValuesAll": " · Base values · All recorded systems",
-      "scansMappingCompleted": "Scans, mapping and completed genetic analyses since the latest recorded sale of each data type or loss. Partial samples and predicted species are excluded. *With first bonus is a conditional first-footfall / first-logged scenario: base plus an additional 4× bonus (5× total), assuming every included analysis qualifies. First footfall alone is not treated as confirmed eligibility. Other bonuses are excluded. Partial sales or missing journals can leave these estimates incomplete; actual earnings are confirmed when sold."
+      "scansMappingCompleted": "Scans, mapping and completed genetic analyses since the latest recorded sale of each data type or loss. Partial samples and predicted species are excluded. *With first bonus is a conditional first-footfall / first-logged scenario: base plus an additional 4× bonus (5× total), assuming every included analysis qualifies. First footfall alone is not treated as confirmed eligibility. Other bonuses are excluded. Partial sales or missing journals can leave these estimates incomplete; actual earnings are confirmed when sold.",
+      "estimatedCartographics": "Estimated Cartographics",
+      "estimatedExobiology": "Estimated Exobiology",
+      "scannedBodies_one": "{{displayCount}} scanned / mapped body",
+      "scannedBodies_other": "{{displayCount}} scanned / mapped bodies",
+      "completedAnalyses_one": "{{displayCount}} completed analysis",
+      "completedAnalyses_other": "{{displayCount}} completed analyses"
     },
     "title": {
       "potentialAdditionalBonus": "Potential additional bonus: {{value}}. Total includes base. Assumes every included analysis qualifies; eligibility unverified."
@@ -527,7 +548,7 @@
       "unvisited": "Unvisited",
       "routeMode": "Route mode",
       "routeSourceBehavior": "Route source & behavior",
-      "detectedReadOnly": "Detected read-only from NavRoute.json. Plot or clear the route in Elite Dangerous.",
+      "detectedReadOnly": "Read from the route plotted in the game. Plot or clear the route in Elite Dangerous.",
       "routeLocalPlan": "This route is a local plan. It has not been plotted in Elite Dangerous.",
       "systemName": "System name",
       "savedDestinationsNever": "Saved destinations never change the game's route.",
@@ -536,8 +557,19 @@
       "nextWaypoint": "Next waypoint",
       "schematicIllustrationNot": "Schematic illustration · not a spatial map",
       "noActiveGame": "No active in-game route detected. Plot a route in the game's Galaxy Map, import a CSV, or create saved destinations.",
-      "navrouteSuppliesWaypoints": "NavRoute supplies waypoints, not a planet or organism catalogue. Missing data is Unknown. Journal observed ",
-      "selectWaypointInspect": "Select a waypoint to inspect its recorded evidence."
+      "selectWaypointInspect": "Select a waypoint to inspect its recorded evidence.",
+      "columnSystemStar": "System / Star",
+      "columnVisit": "Visit",
+      "columnCopy": "Copy",
+      "noRouteDetected": "No route detected",
+      "noRemainingWaypoint": "No remaining waypoint",
+      "currentLocation": "Current location",
+      "arrivalRecorded": "Journal arrival recorded",
+      "notRecordedOnRoute": "Not recorded on this route",
+      "partialCoverage": "Partial personal journal coverage",
+      "noObservations": "Unknown — no observations",
+      "arrivalStar": "Arrival star",
+      "navrouteNote": "The plotted route supplies waypoints, not a planet or organism catalogue. Missing data is Unknown. Journal observed {{observed}}."
     },
     "action": {
       "previous": "Previous",
@@ -568,11 +600,28 @@
       "coverage": "Coverage",
       "copy": "Copy",
       "copySystem": "Copy system"
+    },
+    "message": {
+      "csvTooLarge": "CSV exceeds 5 MB. Split the route into smaller files.",
+      "unexpectedQuote": "Unexpected quote in CSV.",
+      "textAfterQuote": "Unexpected text after a quoted CSV field.",
+      "tooManyRows": "CSV contains more than 20,000 rows.",
+      "unterminatedQuote": "CSV contains an unterminated quoted field.",
+      "missingSystemColumn": "Missing System Name column. Use a Spansh CSV with System, System Name or Star System.",
+      "invalidSystemName": "Row {{row}}: missing or invalid system name.",
+      "invalidCoordinates": "Row {{row}}: invalid or incomplete coordinates.",
+      "noSystems": "CSV contains no route systems."
+    },
+    "option": {
+      "inGameRoute": "In-game Route",
+      "importedCsv": "Imported CSV",
+      "savedDestinations": "Saved Destinations"
     }
   },
   "copyText": {
     "action": {
-      "copied": "Copied"
+      "copied": "Copied",
+      "copy": "Copy"
     }
   },
   "miniProgress": {
@@ -606,9 +655,10 @@
       "exobiologyDataSettings": "Exobiology data settings",
       "exobiologyFindingList": "Exobiology finding list",
       "findings": "Findings on {{body}}",
-      "findingsFor": "{{value}} findings for {{body}}",
       "possibleBodyBase": "Possible body base value {{body}}",
-      "openSampling": "Open sampling {{body}}{{value}}"
+      "openSampling": "Open sampling {{body}}{{value}}",
+      "expandFindings": "Expand findings for {{body}}",
+      "collapseFindings": "Collapse findings for {{body}}"
     },
     "heading": {
       "currentSystem": "Current System",
@@ -616,9 +666,6 @@
       "exobiologyFindings": "Exobiology Findings"
     },
     "text": {
-      "biological": " biological ",
-      "body": "body",
-      "bodies": "bodies",
       "fssComplete": "FSS complete",
       "surveyIncomplete": "Survey incomplete",
       "dssMapped": " DSS mapped",
@@ -631,9 +678,6 @@
       "noBodyObservations": "No body observations yet. Scan the system to populate this list.",
       "showingBiologicalTargets": "Showing biological targets · {{length}} of {{length2}} bodies",
       "showingAllRecorded": "Showing all recorded bodies",
-      "system": "system",
-      "systems": "systems",
-      "upcoming": "upcoming",
       "scansRecorded": "Scans recorded",
       "awaitingScan": "Awaiting scan",
       "planet": "Planet",
@@ -646,12 +690,7 @@
       "savedDestinations": "Saved destinations",
       "gamePlottedRoute": "In-game plotted route",
       "currentSystem": "Current system",
-      "signal": "{{signals}} signal{{value}}",
-      "reportedSignal": "{{reportedSignals}} reported signal{{value}}",
       "countUnknown": "Count unknown",
-      "speciesInferred": "species inferred",
-      "possibility": "possibility",
-      "possibilities": "possibilities",
       "bodyBase": "Body base ",
       "speciesNotYet": "Species not yet identified",
       "journalSpeciesIdentification": "Journal species identification",
@@ -667,34 +706,106 @@
       "incompleteEstimatePossibilities": "* Incomplete estimate. Possibilities are alternatives, not extra signals or collected credits.",
       "loadingCommunityReports": "Loading community reports…",
       "communityUnavailableSee": "Community unavailable · see data settings",
-      "baseValues": "Base values"
+      "baseValues": "Base values",
+      "unknownSystem": "Unknown system",
+      "bodyNumber": "Body {{id}}",
+      "starType": "{{starClass}} star",
+      "beltCluster": "Asteroid belt cluster",
+      "next": "NEXT",
+      "signalCount_one": "{{count}} signal",
+      "signalCount_other": "{{count}} signals",
+      "reportedSignalCount_one": "{{count}} reported signal",
+      "reportedSignalCount_other": "{{count}} reported signals",
+      "biologicalBodies_one": "{{count}} biological body",
+      "biologicalBodies_other": "{{count}} biological bodies",
+      "routeSystems_one": "{{count}} system",
+      "routeSystems_other": "{{count}} systems",
+      "upcomingSystems_one": "{{count}} upcoming",
+      "upcomingSystems_other": "{{count}} upcoming",
+      "speciesInferredCount_one": "{{count}} species inferred",
+      "speciesInferredCount_other": "{{count}} species inferred",
+      "possibilityCount_one": "{{count}} possibility",
+      "possibilityCount_other": "{{count}} possibilities",
+      "dssGenus": "DSS genus",
+      "fssConditions": "FSS conditions"
     },
     "title": {
       "arrivalCarto": "{{value}} · Arrival {{value2}} · Carto {{value3}} · {{body}}",
       "retryEdsmRoute": "Retry EDSM route checks",
       "knownPreviouslyDiscovered": "Known: previously discovered. New: undiscovered when recorded. Unknown: no recorded discovery flag.",
       "starClass": "Star class {{value}}",
-      "baseCartographics": "{{system}} · Base Cartographics {{value}}{{value3}}",
+      "baseCartographics": "{{system}} · Base Cartographics {{value}}",
       "knownSubtotalSome": "Known subtotal; some bodies have no supported estimate",
       "recordedBaseEstimate": "Recorded base estimate",
       "greyNamesKnown": "Grey names: known to EDSM. Warm red names: no EDSM record, not proof of no previous visitors. Discovery icons describe recorded planet or arrival-star evidence.",
       "exobiologyDataSettings": "Exobiology data settings",
       "supportedBodyBase": "Supported body base range. Alternatives are not added together. * Incomplete subtotal or genus reference range; no discovery bonuses or collected credits assumed.",
       "referenceRewardRange": "Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.",
-      "perSpeciesBase": "{{value}} · Per-species base estimate; candidates are not collected credits"
+      "perSpeciesBase": "{{value}} · Per-species base estimate; candidates are not collected credits",
+      "starClassUnknown": "Star class unknown",
+      "baseCartographicsPartial": "{{system}} · Base Cartographics {{value}} · partial"
     },
     "action": {
       "viewAllBodies": " View all bodies",
       "openRoutePlanner": "Open route planner ",
       "sampling": "Sampling "
+    },
+    "column": {
+      "body": "Body",
+      "type": "Type",
+      "bioSignals": "Bio signals",
+      "survey": "Survey",
+      "arrivalLs": "Arrival · Ls",
+      "cartoBaseCr": "Carto · base Cr",
+      "destination": "Destination",
+      "nextLeg": "Next leg",
+      "discovery": "Discovery",
+      "cartoBase": "Carto · base",
+      "species": "Species",
+      "evidence": "Evidence",
+      "samples": "Samples",
+      "baseValue": "Base value"
+    },
+    "status": {
+      "identified": "Identified",
+      "tentative": "Tentative",
+      "speciesInferred": "Species inferred",
+      "predicted": "Predicted",
+      "community": "Community",
+      "signalsOnly": "Signals only",
+      "unknown": "Unknown"
+    },
+    "stage": {
+      "fss": "FSS",
+      "dss": "DSS",
+      "identified": "Identified",
+      "community": "Community",
+      "unsurveyed": "Unsurveyed"
+    },
+    "valueNote": {
+      "awaitingScan": "Awaiting a body Scan event; a honk or biological-signal report alone has no mass/class data.",
+      "navBeacon": "Nav beacon data does not earn personal exploration scan credit.",
+      "beltCluster": "Asteroid belt clusters do not earn a Cartographics payout.",
+      "starUnsupported": "This star type or its mass is not supported by the current estimate.",
+      "bodyUnavailable": "Body mass or class is unavailable; a full body scan is needed.",
+      "lowerBound": "Base lower bound: terraformability is not recorded, so no terraforming uplift is assumed. Discovery bonuses excluded.",
+      "estimated": "Estimated scan/mapping value from recorded body type and mass. Discovery bonuses excluded."
     }
   },
   "sourceNote": {
     "text": {
-      "observed": " · Observed "
+      "observed": " · Observed ",
+      "journal": "Journal",
+      "simulated": "Simulated",
+      "journalObservation": "Journal observation",
+      "simulatedFixture": "Simulated fixture"
     },
     "message": {
-      "retrieved": "Retrieved {{value}}"
+      "retrieved": "Retrieved {{value}}",
+      "providerReport": "{{provider}} report",
+      "cached": "{{source}} · cached",
+      "stale": "{{source}} · stale",
+      "description": "{{source}} · Observed: {{observed}} · Retrieved: {{retrieved}}"
     }
   },
   "systemBanner": {
@@ -707,6 +818,9 @@
     },
     "message": {
       "systemIntelligence": "{{value}} · System intelligence"
+    },
+    "label": {
+      "distance": "Distance from reference"
     }
   },
   "overview": {
@@ -716,7 +830,21 @@
     },
     "text": {
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "noneReported": "None reported"
+    },
+    "label": {
+      "allegiance": "Allegiance",
+      "government": "Government",
+      "primaryEconomy": "Primary economy",
+      "secondaryEconomy": "Secondary economy",
+      "security": "Security",
+      "population": "Population",
+      "controllingFaction": "Controlling faction",
+      "permitRequired": "Permit required",
+      "primaryStar": "Primary star",
+      "coordinates": "Coordinates",
+      "powerPresence": "Power presence"
     }
   },
   "stationsPanel": {
@@ -770,12 +898,30 @@
       "ls": "{{value}} Ls",
       "noRecordedBody": "No recorded body details.",
       "firstKnownBodies": "First 100 known bodies shown."
+    },
+    "label": {
+      "stars": "Stars",
+      "planets": "Planets",
+      "landable": "Landable",
+      "moons": "Moons",
+      "rings": "Rings"
     }
   },
   "details": {
     "text": {
       "yes": "Yes",
       "no": "No"
+    },
+    "label": {
+      "stationType": "Station type",
+      "arrivalDistance": "Arrival distance",
+      "largestPad": "Largest reported pad",
+      "economy": "Economy",
+      "systemSecurity": "System security",
+      "type": "Type",
+      "landable": "Landable",
+      "gravity": "Gravity",
+      "atmosphere": "Atmosphere"
     }
   },
   "stationDialog": {
@@ -844,6 +990,162 @@
     },
     "accessible": {
       "removeDestination": "Remove destination {{value}}"
+    },
+    "message": {
+      "ordered": "Ordered route: {{distance}} LY between known coordinates; individual jumps are not plotted."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "None",
+      "boom": "Boom",
+      "bust": "Bust",
+      "civilUnrest": "Civil unrest",
+      "civilWar": "Civil war",
+      "election": "Election",
+      "expansion": "Expansion",
+      "famine": "Famine",
+      "investment": "Investment",
+      "lockdown": "Lockdown",
+      "outbreak": "Outbreak",
+      "retreat": "Retreat",
+      "war": "War",
+      "civilLiberty": "Civil liberty",
+      "pirateAttack": "Pirate attack",
+      "blight": "Blight",
+      "drought": "Drought",
+      "infrastructureFailure": "Infrastructure failure",
+      "naturalDisaster": "Natural disaster",
+      "publicHoliday": "Public holiday",
+      "terrorism": "Terrorism",
+      "coldWar": "Cold war",
+      "colonisation": "Colonisation",
+      "historicEvent": "Historic event",
+      "revolution": "Revolution",
+      "technicalLeap": "Technological leap",
+      "tradeWar": "Trade war"
+    },
+    "classification": {
+      "liveConfirmed": "Journal confirmed",
+      "communityReported": "Community reported",
+      "predicted": "Predicted",
+      "cached": "Cached",
+      "simulated": "Simulated",
+      "localOnly": "Local only",
+      "unknown": "Unknown",
+      "confirmed": "Confirmed",
+      "possible": "Possible"
+    },
+    "bodyType": {
+      "star": "Star",
+      "planet": "Planet"
+    },
+    "event": {
+      "location": "Location reported",
+      "fsdJump": "Hyperspace jump",
+      "carrierJump": "Carrier jump",
+      "navRoute": "Route plotted",
+      "route": "Route plotted",
+      "navRouteClear": "Route cleared",
+      "discoveryScan": "Discovery scan",
+      "fssDiscoveryScan": "System scan (honk)",
+      "fssAllBodiesFound": "All bodies found",
+      "scan": "Body scanned",
+      "saaScanComplete": "Surface mapped",
+      "saaSignalsFound": "Surface signals found",
+      "fssBodySignals": "Body signals detected",
+      "scanOrganic": "Organic sample",
+      "codexEntry": "Codex entry",
+      "sellExplorationData": "Exploration data sold",
+      "multiSellExplorationData": "Exploration data sold",
+      "sellOrganicData": "Organic data sold",
+      "died": "Ship destroyed",
+      "resurrect": "Rebuy",
+      "approachBody": "Approaching a body",
+      "leaveBody": "Left a body",
+      "touchdown": "Touchdown",
+      "liftoff": "Liftoff",
+      "disembark": "Disembarked",
+      "embark": "Embarked"
+    },
+    "historyTab": {
+      "history": "History",
+      "checklist": "Checklist",
+      "sales": "Sales"
+    },
+    "bodyTab": {
+      "overview": "Overview",
+      "composition": "Composition",
+      "signals": "Signals",
+      "exploration": "Exploration"
+    },
+    "bodyFilter": {
+      "allBodies": "All bodies",
+      "stars": "Stars",
+      "planets": "Planets",
+      "moons": "Moons",
+      "landable": "Landable",
+      "atmospheres": "Atmospheres",
+      "rings": "Rings",
+      "biologicalSignals": "Biological signals",
+      "geologicalSignals": "Geological signals",
+      "highValue": "High value"
+    },
+    "bodyFact": {
+      "system": "System",
+      "distanceFromArrival": "Distance from arrival",
+      "radius": "Radius",
+      "earthMasses": "Earth masses",
+      "gravity": "Gravity",
+      "surfaceTemperature": "Surface temperature",
+      "atmosphere": "Atmosphere",
+      "pressure": "Pressure",
+      "volcanism": "Volcanism",
+      "terraforming": "Terraforming",
+      "firstFootfall": "First footfall"
+    },
+    "composition": {
+      "ice": "Ice",
+      "rock": "Rock",
+      "metal": "Metal"
+    },
+    "gas": {
+      "hydrogen": "Hydrogen",
+      "helium": "Helium",
+      "water": "Water",
+      "ammonia": "Ammonia",
+      "methane": "Methane",
+      "nitrogen": "Nitrogen",
+      "oxygen": "Oxygen",
+      "neon": "Neon",
+      "argon": "Argon",
+      "carbonDioxide": "Carbon dioxide",
+      "sulphurDioxide": "Sulphur dioxide",
+      "silicates": "Silicates",
+      "iron": "Iron"
+    },
+    "organicEvidence": {
+      "observed": "Organic sample recorded {{date}}. Species observed; global discovery and bonus unknown.",
+      "genusOnly": "The surface scan confirms the genus only. Species and variant unknown.",
+      "observedUndated": "Organic sample recorded. Species observed; global discovery and bonus unknown."
+    },
+    "value": {
+      "notRecorded": "Not recorded"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Observation age unknown",
+      "justNow": "Observed just now",
+      "minutes": "Observed {{minutes}}m ago",
+      "hours": "Observed {{hours}}h ago",
+      "days": "Observed {{days}}d ago"
+    },
+    "reportStatus": {
+      "stale": "Stale cache",
+      "cached": "Cached report",
+      "community": "Community report",
+      "unknown": "Source classification unknown"
     }
   }
 }

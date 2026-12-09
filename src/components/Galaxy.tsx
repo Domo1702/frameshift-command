@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Commander, ProviderResult } from '../lib/types';
 import { formatTime } from '../lib/utils';
-import { MiningWorkspace } from './OperationsCockpit';
+import { MiningWorkspace } from './operations/MiningWorkspace';
 import { HgeOperations } from './HgeOperations';
 import { systemScope } from '../lib/system-workspace';
 export function Source({ result }: { result: ProviderResult }) {

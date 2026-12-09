@@ -1,334 +1,453 @@
 {
   "powerplayOperations": {
     "accessible": {
-      "powerplayOperations": "Powerplay Operações",
-      "powerplayWorkspaceViews": "Powerplay visualizações de espaço de trabalho",
-      "powerplaySearchFilters": "Powerplay filtros de pesquisa",
-      "powerplaySystemName": "Powerplay Nome do sistema",
-      "powerplayReferenceSystem": "Powerplay Sistema de referência",
-      "useCurrentSystem": "Use o sistema atual como referência",
-      "powerplaySearchRadius": "Powerplay rádio de pesquisa",
-      "powerplayPowerFilter": "Powerplay filtro de energia",
-      "powerplayStateFilter": "Powerplay filtro de estado",
-      "powerplayEvidenceFreshness": "Powerplay evidência de frescura",
-      "powerplayTargetType": "Powerplay Tipo de alvo",
-      "powerplaySort": "Powerplay espécie",
-      "inspect": "Inspeção {{name}}",
-      "networkSystemSelection": "Seleção de sistemas de rede"
+      "powerplayOperations": "Operações de Powerplay",
+      "powerplayWorkspaceViews": "Visões da área de Powerplay",
+      "powerplaySearchFilters": "Filtros de busca do Powerplay",
+      "powerplaySystemName": "Nome do sistema no Powerplay",
+      "powerplayReferenceSystem": "Sistema de referência do Powerplay",
+      "useCurrentSystem": "Usar o sistema atual como referência",
+      "powerplaySearchRadius": "Raio de busca do Powerplay",
+      "powerplayPowerFilter": "Filtro de Poder do Powerplay",
+      "powerplayStateFilter": "Filtro de estado do Powerplay",
+      "powerplayEvidenceFreshness": "Atualidade das evidências do Powerplay",
+      "powerplayTargetType": "Tipo de alvo do Powerplay",
+      "powerplaySort": "Ordenação do Powerplay",
+      "inspect": "Inspecionar {{name}}",
+      "networkSystemSelection": "Seleção de sistema na rede"
     },
     "heading": {
       "powerplay": "POWERPLAY",
       "locationUnknown": "Localização desconhecida",
-      "noMatchingRecorded": "Nenhuma combinação de sistemas registados"
+      "noMatchingRecorded": "Nenhum sistema registrado correspondente"
     },
     "text": {
-      "commanderOperationsPledge": "Operações de comandante · compromisso, território e planejamento estratégico",
-      "simulatedReplay": "Reprodução Simulada",
-      "personalJournalIntelligence": "Jornal de Inteligência Personal",
+      "commanderOperationsPledge": "Operações do comandante · lealdade jurada, território e planejamento estratégico",
+      "simulatedReplay": "Reprodução simulada",
+      "personalJournalIntelligence": "Inteligência do diário pessoal",
       "cmdr": "CMDR {{name}}",
       "noCommanderSelected": "Nenhum comandante selecionado",
-      "loadingPowerplayWorkspace": "Carregando Powerplay espaço de trabalho…",
-      "journalObservation": "Jornal Observação",
-      "noPledgeEvidence": "Nenhuma prova promessa",
-      "affiliationUnknown": "Afiliados desconhecidos",
-      "personalPledgeIndependent": "Compromisso pessoal · independente do poder de controle do sistema",
+      "loadingPowerplayWorkspace": "Carregando a área de Powerplay…",
+      "journalObservation": "Observação do diário",
+      "noPledgeEvidence": "Nenhuma evidência de lealdade jurada",
+      "affiliationUnknown": "Afiliação desconhecida",
+      "personalPledgeIndependent": "Lealdade pessoal · independente do Poder que controla o sistema",
       "recordedLoyaltyRank": "Classificação de lealdade registrada",
-      "recordedMerits": "Os méritos registados",
-      "powerplayGuide": "Powerplay guia",
-      "rankInitialAssignments": "Rank 0 · inicial assignments gate. Assignment completion não é estabelecido por estes campos de diário.",
-      "nextRankReference": "Próximo Rango de Referência",
-      "referenceThresholdReached": "O ranking reportado no jornal permanece autorizado; os requisitos de início ou uma atualização posterior podem ainda estar pendentes.",
-      "rankProgressNeeds": "O progresso do ranking precisa de um equilíbrio de classificação e mérito suportado Powerplay 2.0. Legacy ou observações ausentes não são convertidas para as posições atuais.",
-      "observedMeritChanges": "Mudanças de valor observadas · Promessas atuais",
+      "recordedMerits": "Méritos registrados",
+      "powerplayGuide": "Guia de Powerplay ↗",
+      "rankInitialAssignments": "Classificação 0 · barreira das tarefas iniciais. Estes campos do diário não comprovam a conclusão das tarefas.",
+      "nextRankReference": "Limite de referência da próxima classificação",
+      "referenceThresholdReached": "Limite de referência atingido. A classificação informada pelo diário continua sendo a referência; requisitos iniciais ou uma atualização posterior ainda podem estar pendentes.",
+      "rankProgressNeeds": "O progresso de classificação exige uma classificação e um saldo de méritos suportados do Powerplay 2.0. Observações antigas ou ausentes não são convertidas para classificações atuais.",
+      "observedMeritChanges": "Mudanças de méritos observadas · lealdade atual",
       "observedSessionChanges": "Mudanças observadas na sessão",
-      "localSystemCoverage": "Sistema de cobertura local",
-      "nextScheduledTerritorial": "Próximo Planejado Tick Territorial · UTC",
-      "referenceSchedule": "Horário de Referência",
-      "noPowerplaySystem": "No Powerplay observação do sistema registrado. ligue o seu diário e visite um sistema.",
-      "searchSystems": "Sistemas de busca",
-      "referenceSystem": "Sistema de Referência",
-      "searchRadius": "Busca de rádio",
+      "localSystemCoverage": "Cobertura de sistemas locais",
+      "nextScheduledTerritorial": "Próximo tick territorial programado · UTC",
+      "referenceSchedule": "Programação de referência",
+      "noPowerplaySystem": "Nenhuma observação de sistema do Powerplay registrada. Conecte seu diário e visite um sistema.",
+      "searchSystems": "Buscar sistemas",
+      "referenceSystem": "Sistema de referência",
+      "searchRadius": "Raio da busca",
       "selectedPower": "Poder selecionado",
-      "controllingPower": "Controle do poder",
+      "controllingPower": "Poder controlador",
       "state": "Estado",
-      "evidenceFreshness": "Evidência fresca",
+      "evidenceFreshness": "Atualidade das evidências",
       "targetType": "Tipo de alvo",
-      "sort": "Sorte",
+      "sort": "Ordenar",
       "localObservations": "Observações locais",
       "system": "Sistema",
       "distance": "Distância",
-      "powerState": "Poder / Estado",
-      "userSavedTarget": "Objetivo Salvo do Usuário",
+      "powerState": "Poder / estado",
+      "userSavedTarget": "Alvo salvo pelo usuário",
       "ly": "{{value}} LY",
-      "unknownController": "Controle desconhecido",
-      "searchUsesAvailable": "Visite os sistemas para adicionar evidências, ajustar os filtros, ou verificar as metas salvas.",
-      "userSavedTargetPriorityNotes": "A prioridade e as notas são o seu plano.",
-      "selectRecordedSystem": "Selecione um sistema registrado para verificar suas evidências.",
-      "selectedNetworkSystem": "Sistema de rede selecionado; ",
-      "matchingObservations": " Compatível com observações",
-      "personalJournalFacts": "Os fatos pessoais, as regras de referência e os cenários hipotéticos permanecem separados.",
-      "powerManagementReward": "Gerenciamento de potência e reivindicações de recompensa ocorrem em Elite Dangerous . FrameShift não promete, falha ou deixa um poder para você.",
-      "localJournalObservations": "Observações do jornal local estão disponíveis offline e nunca são carregadas por este módulo. registros mais antigos mostram sua data de observação original. uma bandeira limitada semanal mostra evidências territoriais como estale, sem retomar os méritos pessoais.",
-      "elitehubVaultRead": "O EliteHub Vault apenas leitura GraphQL está disponível através da visão de Inteligência com consentimento separado. As visões mais antigas Sistemas, Targets e Estratégia continuam a usar suas observações de revista local. EDPowerPlay é uma referência mecânica pública, não uma fonte de dados integrada. Não são copiados endpoints, retratos, logos ou datas de galáxia não documentados.",
-      "rulesPp2Local": "Regras: pp2-local-2026-10-23.A progressão é um cálculo de referência; o ranking registado permanece autorizado.A lista de recompensas cobre apenas módulos de assinatura.",
-      "frontierJournalManual": "Manual de Diário Fronteiro (Legacy Schema Baseline)",
-      "edcdPowerplayEvent": "EDCD Powerplay 2.0 Auditoria do esquema de eventos",
-      "publicSupportRange": "Mecânica de Suporte Público",
-      "playerObservedRank": "Referência de progressão do ranking observado pelo jogador",
+      "unknownController": "Controlador desconhecido",
+      "searchUsesAvailable": "A busca usa as observações disponíveis. Visite sistemas para adicionar evidências, ajuste os filtros ou inspecione os alvos salvos.",
+      "userSavedTargetPriorityNotes": "Alvo salvo pelo usuário. A prioridade e as notas são o seu plano.",
+      "selectRecordedSystem": "Selecione um sistema registrado para inspecionar as evidências.",
+      "personalJournalFacts": "Fatos do diário pessoal, regras de referência e cenários hipotéticos ficam separados.",
+      "powerManagementReward": "A gestão do Poder e o resgate de recompensas acontecem no Elite Dangerous. O FrameShift não jura lealdade, deserta nem abandona um Poder por você.",
+      "localJournalObservations": "As observações do diário local ficam disponíveis offline e nunca são enviadas por este módulo. Registros mais antigos mostram a data original da observação. Um limite semanal marca evidências territoriais como desatualizadas sem zerar os méritos pessoais.",
+      "elitehubVaultRead": "O GraphQL somente leitura do EliteHub Vault está disponível na visão Inteligência, com consentimento separado. As visões antigas Sistemas, Alvos e Estratégia continuam usando as observações do seu diário local. O EDPowerPlay é uma referência pública de mecânicas, não uma fonte de dados integrada. Nenhum endpoint não documentado, retrato, logotipo ou conjunto de dados da galáxia é copiado.",
+      "rulesPp2Local": "Regras: pp2-local-2026-10-23. A progressão é um cálculo de referência; a classificação registrada continua sendo a referência. A lista de recompensas cobre apenas os módulos exclusivos.",
+      "frontierJournalManual": "Manual do diário da Frontier (base do esquema antigo)",
+      "edcdPowerplayEvent": "Auditoria do esquema de eventos do Powerplay 2.0 (EDCD)",
+      "publicSupportRange": "Mecânicas públicas de alcance de apoio",
+      "playerObservedRank": "Referência de progressão de classificação observada por jogadores",
       "limitedRewardReference": "Referência de recompensa limitada",
-      "observationColumn": "Observado"
+      "observationColumn": "Observado",
+      "notPledged": "Sem lealdade",
+      "pledgeUnknown": "Lealdade desconhecida"
     },
     "action": {
-      "retryLoad": "Retrato de carga",
-      "powerInformation": "Informação de poder",
-      "viewAllFilter": "Ver todos / Filtros",
+      "retryLoad": "Tentar carregar novamente",
+      "powerInformation": "Informações do Poder",
+      "viewAllFilter": "Ver todos / filtrar",
       "fullIntelligence": "Inteligência completa",
-      "searchTargets": "Objetivos de busca",
-      "searchSystems": "Sistemas de busca",
-      "openCommunityIntelligence": "Inteligência Comunitária Aberta",
-      "previous": "Anteriores",
-      "saveAsTarget": "Salve como alvo",
+      "searchTargets": "Buscar alvos",
+      "searchSystems": "Buscar sistemas",
+      "openCommunityIntelligence": "Abrir Inteligência da comunidade",
+      "previous": "Anterior",
+      "saveAsTarget": "Salvar como alvo",
       "sourcesCoverage": "Fontes e cobertura",
-      "refreshLocalView": "Refresca a visão local"
+      "refreshLocalView": "Atualizar visão local"
     },
     "title": {
-      "pledgedPower": "O Poder Planejado",
-      "cycleIdentifierUnavailable": "Ciclo de identificação não disponível",
-      "meritActivity": "Atividade Merit",
+      "pledgedPower": "Poder jurado",
+      "cycleIdentifierUnavailable": "Identificador do ciclo indisponível",
+      "meritActivity": "Atividade de méritos",
       "currentSystem": "Sistema atual",
-      "savedTargetsRetained": "Objetivos salvos são mantidos fora do raio de pesquisa",
-      "targetSystems": "Sistemas Objetivos",
+      "savedTargetsRetained": "Os alvos salvos são mantidos fora do raio de busca",
+      "targetSystems": "Sistemas-alvo",
       "systems": "Sistemas",
-      "targetDetails": "Detalhes Objetivos",
+      "targetDetails": "Detalhes do alvo",
       "systemIntelligence": "Inteligência do sistema",
-      "powerplayMeritHistory": "Powerplay História do mérito",
-      "powerplaySystemIntelligence": "Powerplay Inteligência do sistema",
-      "powerInformation": "Informação de poder",
-      "powerplaySourcesCoverage": "Powerplay Fontes e cobertura"
+      "powerplayMeritHistory": "Histórico de méritos do Powerplay",
+      "powerplaySystemIntelligence": "Inteligência de sistemas do Powerplay",
+      "powerInformation": "Informações do Poder",
+      "powerplaySourcesCoverage": "Fontes e cobertura do Powerplay"
     },
     "placeholder": {
-      "searchRecordedSystems": "Pesquisa de sistemas registados…"
+      "searchRecordedSystems": "Buscar sistemas registrados…"
     },
     "option": {
-      "pledgeAny": "Sua promessa / Qualquer",
-      "anyPower": "Qualquer poder",
-      "allRecordedStates": "Todos os estados registados",
-      "noRecordedSystems": "Nenhum sistema registado",
-      "ly": " · {{value}} LY"
+      "pledgeAny": "Seu Poder / qualquer",
+      "anyPower": "Qualquer Poder",
+      "allRecordedStates": "Todos os estados registrados",
+      "noRecordedSystems": "Nenhum sistema registrado",
+      "ly": " · {{value}} LY",
+      "freshnessAll": "Qualquer data",
+      "freshnessDay": "Últimas 24 horas",
+      "targetAll": "Todos",
+      "targetAcquisition": "Aquisição",
+      "targetReinforcement": "Reforço",
+      "targetUndermining": "Sabotagem",
+      "targetDefence": "Defesa",
+      "targetSaved": "Salvos",
+      "sortDistance": "Mais próximos primeiro",
+      "sortUpdated": "Última observação",
+      "sortName": "Nome"
     },
     "message": {
       "observed": "Observado {{value}}",
-      "rankObservation": "Observação de classificação: {{value}}",
-      "observedBalance": "Balanço observado: {{value}}",
-      "merits": "{{value}} méritos · {{value2}} {{value3}} restante",
-      "systems": "{{length}} Sistemas",
-      "available": "{{length}} disponível",
+      "rankObservation": "Classificação observada: {{value}}",
+      "observedBalance": "Saldo observado: {{value}}",
+      "merits": "{{value}} méritos ·{{value2}}{{value3}} restantes",
+      "systems": "{{length}} sistemas",
+      "available": "{{length}} disponíveis",
       "records": "{{length}} registros · {{length2}} alvos salvos",
-      "recordsHaveUnknown": "{{unknownDistances}} registros têm coordenadas desconhecidas e não podem passar um filtro de rádio."
+      "recordsHaveUnknown": "{{unknownDistances}} registros têm coordenadas desconhecidas e não podem passar por um filtro de raio.",
+      "chooseReference": "Escolha um sistema de referência com coordenadas registradas: sua localização atual ou um sistema do histórico do seu diário.",
+      "selectedNetworkSystem_one": "Sistema da rede selecionado · {{count}} observação correspondente",
+      "selectedNetworkSystem_other": "Sistema da rede selecionado · {{count}} observações correspondentes",
+      "selectedNetworkSystem_many": "Sistema da rede selecionado · {{count}} observações correspondentes",
+      "workspaceLoadFailed": "Não foi possível carregar o espaço de trabalho de Powerplay: {{error}}",
+      "workspaceSaveFailed": "Não foi possível salvar as alterações: {{error}}"
+    },
+    "tab": {
+      "myPower": "Minha potência",
+      "intelligence": "Inteligência",
+      "systems": "Sistemas",
+      "targets": "Alvos",
+      "strategy": "Estratégia"
+    },
+    "label": {
+      "recordedPledge": "Lealdade registrada",
+      "affiliatedSuperpower": "Superpotência afiliada",
+      "headquartersReference": "Sede (referência)",
+      "journalModel": "Modelo do diário",
+      "rank": "Patente",
+      "merits": "Méritos"
+    },
+    "reason": {
+      "reportedSystem": "Sistema registrado",
+      "alliedHolding": "Candidato pelas regras · sistema aliado observado",
+      "rivalHolding": "Candidato pelas regras · sistema rival observado",
+      "noSupport": "Candidato a investigar · sem apoio na cobertura observada",
+      "withinSupport": "Candidato pelas regras · dentro do alcance de apoio de um sistema aliado observado"
+    },
+    "provider": {
+      "personalJournal": "Observações do diário pessoal",
+      "galaxyWide": "Inteligência em toda a galáxia",
+      "galaxyUnavailable": "Esta visão usa observações locais do diário. Abra Inteligência para ver relatórios opcionais da comunidade do EliteHub Vault."
     }
   },
   "targetNotes": {
     "text": {
       "myPriority": "Minha prioridade",
-      "myTargetNotes": "Minhas notas alvo",
-      "notesSavedLocally": "As notas foram salvas localmente."
+      "myTargetNotes": "Minhas notas do alvo",
+      "notesSavedLocally": "Notas salvas localmente."
     },
     "accessible": {
-      "savedTargetPriority": "A prioridade do alvo",
-      "targetNotes": "Notas Objetivas"
+      "savedTargetPriority": "Prioridade do alvo salvo",
+      "targetNotes": "Notas do alvo"
     },
     "action": {
-      "saveNotes": "Salve notas",
-      "removeTarget": "Remover o alvo"
+      "saveNotes": "Salvar notas",
+      "removeTarget": "Remover alvo"
     },
     "message": {
-      "saved": "{{length}} / 500 · salvo {{value2}}"
+      "saved": "{{length}} / 500 · salvo em {{value2}}"
+    },
+    "option": {
+      "normal": "Normal",
+      "high": "Alta",
+      "low": "Baixa"
     }
   },
   "powerPortrait": {
     "accessible": {
-      "powerPortraitUnavailable": "Imagem de potência não disponível"
+      "powerPortraitUnavailable": "Retrato do Poder indisponível"
     },
     "alt": {
-      "portrait": "{{name}} retrato"
+      "portrait": "Retrato de {{name}}"
     }
   },
   "powerplayIntelligence": {
     "accessible": {
-      "powerplayIntelligence": "Powerplay 2.0 Inteligência",
-      "elitehubSearchFilters": "Filtros de busca EliteHub",
-      "referenceSystem": "Sistema de Referência",
+      "powerplayIntelligence": "Inteligência do Powerplay 2.0",
+      "elitehubSearchFilters": "Filtros de busca do EliteHub",
+      "referenceSystem": "Sistema de referência",
       "exactSystemName": "Nome exato do sistema (opcional)",
-      "controllingPower": "Controle de poder",
+      "controllingPower": "Poder controlador",
       "reportedState": "Estado relatado",
-      "searchRadius": "Busca de rádio",
+      "searchRadius": "Raio da busca",
       "vulnerability": "Vulnerabilidade",
-      "scrollableCommunitySystem": "Relatórios de sistema comunitário scrollable",
-      "inspectCommunity": "Comunidade de Inspecção {{name}}"
+      "scrollableCommunitySystem": "Relatórios roláveis de sistemas da comunidade",
+      "inspectCommunity": "Inspecionar {{name}} da comunidade"
     },
     "title": {
-      "commanderPowerplayStatus": "Comandante Powerplay estado",
+      "commanderPowerplayStatus": "Estado do comandante no Powerplay",
       "noVulnerabilityField": "Não há campo de vulnerabilidade no esquema EliteHub verificado",
-      "powerplaySystemReports": "Powerplay Relatórios de sistema",
-      "selectedSystemDetails": "Detalhes do sistema selecionados",
-      "currentSystemLocal": "Observação do Jornal Local · Observação do Jornal Local"
+      "powerplaySystemReports": "Relatórios de sistemas do Powerplay",
+      "selectedSystemDetails": "Detalhes do sistema selecionado",
+      "currentSystemLocal": "Sistema atual · observação do diário local"
     },
     "text": {
-      "powerplayIntelligenceSettings": " Powerplay Instalações de inteligência",
-      "referenceSystem": "Sistema de Referência",
+      "powerplayIntelligenceSettings": " Configurações da Inteligência do Powerplay",
+      "referenceSystem": "Sistema de referência",
       "exactSystemName": "Nome exato do sistema (opcional)",
-      "controllingPower": "Controle de poder",
+      "controllingPower": "Poder controlador",
       "reportedState": "Estado relatado",
-      "searchRadius": "Busca de rádio",
+      "searchRadius": "Raio da busca",
       "vulnerability": "Vulnerabilidade",
-      "replayLocalEvidence": "Replay · evidências locais apenas",
-      "intelligenceDisabled": "Inteligência deficiente",
-      "communityDataDisabled": "Dados comunitários desativados",
-      "loadingElitehubReports": "O relatório do EliteHub…",
-      "cachedCommunityReports": "Relatórios comunitários ocultos",
-      "communityReported": "Comunidade reportada",
-      "noCommunityReports": "Nenhum relatório comunitário carregado",
-      "retrievedCacheExpires": "Retrieved {{value}} · cache expira {{value2}}",
-      "enableCommunityData": "Permite que os dados da comunidade nas configurações acima busquem o EliteHub.",
-      "sortReports": "Relatórios Sorte",
-      "unavailable": "Não disponível",
-      "cached": "Cachado → ",
-      "elitehubVault": "Avaliações EliteHub Vault",
-      "loadingReports": "Relatórios de carregamento…",
-      "noMatchingReports": "Não existem relatórios de correspondência nesta página/radio do provedor. dados perdidos não significam não reivindicados.",
-      "noCommunityData": "Não há dados comunitários disponíveis. o status do seu jornal permanece disponível.",
-      "refreshingSelectedSystem": "Refrigerar o sistema selecionado…",
-      "noAcquisitionConflict": "Não há dados de conflito de aquisição neste resultado. refrescar os dados do sistema para uma pesquisa detalhada.",
-      "sourcesDisagree": "Fontes não concordam",
-      "noReliableVulnerability": "Não há recomendação de vulnerabilidade confiável disponível.Só o progresso de nível e o reforço / degradação não estabelecem um limiar de vulnerabilidade ou prioridade objectiva.",
-      "selectAvailableCommunity": "Selecione um relatório comunitário disponível para verificar.",
-      "localJournalEvidence": "As evidências do diário local permanecem autorizadas para o seu Comandante. os relatórios comunitários acima são observações separadas; nenhum controlador desaparecido é tratado como não reivindicado.",
-      "cachedElitehubVault": "Cachado · EliteHub Vault",
-      "communityReportedElitehub": "Comunidade Relatada · EliteHub Vault",
-      "currentSystemSources": "Fontes do sistema não concordam",
-      "noCommunityObservation": "Não há observação comunitária disponível para o sistema atual.",
-      "evidenceCached": "Cachado"
+      "replayLocalEvidence": "Reprodução · somente evidências locais",
+      "intelligenceDisabled": "Inteligência desativada",
+      "communityDataDisabled": "Dados da comunidade desativados",
+      "loadingElitehubReports": "Carregando relatórios do EliteHub…",
+      "cachedCommunityReports": "Relatórios da comunidade em cache",
+      "communityReported": "Relatado pela comunidade",
+      "noCommunityReports": "Nenhum relatório da comunidade carregado",
+      "retrievedCacheExpires": "Obtido em {{value}} · cache expira em {{value2}}",
+      "enableCommunityData": "Ative os dados da comunidade nas configurações acima para buscar no EliteHub.",
+      "sortReports": "Ordenar relatórios",
+      "cached": "Em cache · ",
+      "elitehubVault": "EliteHub Vault",
+      "loadingReports": "Carregando relatórios…",
+      "noMatchingReports": "Nenhum relatório correspondente nesta página/raio do provedor. Dados ausentes não significam território livre.",
+      "noCommunityData": "Nenhum dado da comunidade disponível. O estado do seu diário continua disponível.",
+      "refreshingSelectedSystem": "Atualizando o sistema selecionado…",
+      "noAcquisitionConflict": "Nenhum dado de conflito de aquisição neste resultado. Atualize os dados do sistema para uma consulta detalhada.",
+      "sourcesDisagree": "As fontes divergem",
+      "noReliableVulnerability": "Nenhuma recomendação de vulnerabilidade confiável disponível. O progresso de nível e o reforço/sabotagem, sozinhos, não estabelecem um limite de vulnerabilidade nem uma prioridade de objetivo.",
+      "selectAvailableCommunity": "Selecione um relatório da comunidade disponível para inspecioná-lo.",
+      "localJournalEvidence": "As evidências do diário local continuam sendo a referência para o seu comandante. Os relatórios da comunidade acima são observações separadas; um controlador ausente não é tratado como território livre.",
+      "cachedElitehubVault": "Em cache · EliteHub Vault",
+      "communityReportedElitehub": "Relatado pela comunidade · EliteHub Vault",
+      "currentSystemSources": "As fontes do sistema atual divergem",
+      "noCommunityObservation": "Nenhuma observação da comunidade disponível para o sistema atual.",
+      "evidenceCached": "Em cache",
+      "olderThanDay": "Mais de 24 horas / carimbo de data geral do sistema",
+      "generalTimestamp": "Carimbo de data geral do sistema; horário da observação de Powerplay indisponível"
     },
     "action": {
-      "useCurrentSystem": "Use o sistema atual",
-      "usePreferredFilters": "Use filtros preferidos",
-      "searchCommunitySystems": "Sistemas de busca comunitária",
-      "refreshReports": "Relatórios refrescados",
+      "useCurrentSystem": "Usar sistema atual",
+      "usePreferredFilters": "Usar filtros preferidos",
+      "searchCommunitySystems": "Buscar sistemas da comunidade",
+      "refreshReports": "Atualizar relatórios",
       "firstPage": "Primeira página",
-      "nextProviderPage": "Próximo Provedor Página",
-      "refreshSystemData": "Refrigerar os dados do sistema"
+      "nextProviderPage": "Próxima página do provedor",
+      "refreshSystemData": "Atualizar dados do sistema"
     },
     "placeholder": {
-      "fullNameLeave": "Nome completo, ou deixe branco para perto"
+      "fullNameLeave": "Nome completo, ou deixe em branco para sistemas próximos"
     },
     "option": {
-      "allPowers": "Todos os poderes",
-      "allStates": "Todos os Estados",
+      "allPowers": "Todos os Poderes",
+      "allStates": "Todos os estados",
       "distance": "Distância",
       "name": "Nome",
-      "lastReportedUpdate": "Última atualização"
+      "lastReportedUpdate": "Última atualização relatada"
     },
     "heading": {
-      "reportedAcquisitionConflicts": "Conflictos de aquisição relatados",
+      "reportedAcquisitionConflicts": "Conflitos de aquisição relatados",
       "strategicOpportunities": "Oportunidades estratégicas",
-      "currentSystemCommunity": "Sistema atual · Observação comunitária"
+      "currentSystemCommunity": "Sistema atual · observação da comunidade"
     },
     "message": {
-      "radiusReportsProvider": "{{length}} relatórios em rádio · páginas do fornecedor contêm até 25",
-      "journal": "Jornal {{value}} · comunidade {{value2}} {{value3}}"
+      "radiusReportsProvider": "{{length}} relatórios dentro do raio · as páginas do provedor têm até 25",
+      "journal": "Diário {{value}} · comunidade{{value2}}{{value3}}",
+      "powerDisagreement": "Poder controlador: diário “{{journal}}”, comunidade “{{community}}”",
+      "stateDisagreement": "Estado: diário “{{journal}}”, comunidade “{{community}}”",
+      "refreshFailed": "Falha ao atualizar; os relatórios obtidos anteriormente foram mantidos. {{error}}",
+      "settingsNotSaved": "As configurações não foram salvas: {{error}}"
     },
     "label": {
-      "copySystem": "Sistema de cópia",
-      "copyCoordinates": "Cópia de Coordenadas"
+      "copySystem": "Copiar sistema",
+      "copyCoordinates": "Copiar coordenadas"
+    },
+    "fact": {
+      "commander": "Comandante",
+      "pledgedPower": "Poder jurado",
+      "rank": "Patente",
+      "merits": "Méritos",
+      "currentSystem": "Sistema atual",
+      "latestJournalUpdate": "Última atualização do diário",
+      "controllingPower": "Poder controlador",
+      "state": "Estado",
+      "controlTierProgress": "Progresso do nível de controle",
+      "reinforcement": "Reforço",
+      "undermining": "Sabotagem",
+      "vulnerability": "Vulnerabilidade",
+      "coordinates": "Coordenadas",
+      "distanceFromReference": "Distância da referência",
+      "providerSystemUpdated": "Sistema atualizado pelo provedor",
+      "retrieved": "Obtido",
+      "freshness": "Atualidade",
+      "system": "Sistema",
+      "powerplayState": "Estado de Powerplay",
+      "observed": "Observado",
+      "power": "Poder"
+    },
+    "column": {
+      "systemCopy": "Sistema / Copiar",
+      "powerState": "Poder / Estado",
+      "control": "Controle",
+      "vulnerability": "Vulnerabilidade",
+      "distance": "Distância",
+      "updatedSource": "Atualizado / Fonte"
+    },
+    "note": {
+      "providerPaging": "25 relatórios por página, ordenados pela distância do provedor. O raio é aplicado a esses registros localmente. Controlador ou vulnerabilidade ausentes significam indisponível, não sem dono. updatedAt é um carimbo de data/hora geral do sistema.",
+      "cached": "Relatórios do EliteHub obtidos anteriormente; confira os horários de origem e de obtenção. Sem conexão ou com a atualização automática desativada, dados mais antigos podem aparecer.",
+      "refreshPaused": "Atualização pausada pelo limite de solicitações ou espera do provedor; mostrando relatórios em cache"
     }
   },
   "powerplayNetwork": {
     "title": {
-      "strategicNetworkObserved": "Rede Estratégica · cobertura observada",
-      "strategicAssessment": "Avaliação Estratégica"
+      "strategicNetworkObserved": "Rede estratégica · cobertura observada",
+      "strategicAssessment": "Avaliação estratégica"
     },
     "accessible": {
-      "zoomNetworkOut": "Zoom de rede",
-      "zoomNetwork": "Rede Zoom em",
-      "powerplaySupportNetwork": "Powerplay rede de suporte, layout esquemático",
-      "selectNetworkSystem": "Selecione sistema de rede {{name}}",
-      "modelledSupportScenario": "Sinais de suporte modelados"
+      "zoomNetworkOut": "Afastar zoom da rede",
+      "zoomNetwork": "Aproximar zoom da rede",
+      "powerplaySupportNetwork": "Rede de apoio do Powerplay, layout esquemático",
+      "selectNetworkSystem": "Selecionar sistema da rede {{name}}",
+      "modelledSupportScenario": "Cenário de apoio modelado"
     },
     "action": {
-      "resetView": "Visão de Reset"
+      "resetView": "Redefinir visão"
     },
     "text": {
-      "strongholdLy": "Forte · 30 LY",
+      "strongholdLy": "Fortaleza · 30 LY",
       "fortifiedLy": "Fortificado · 20 LY",
-      "exploited": "Explotado",
-      "observedSamePower": "Relações de suporte de mesma potência observadas, calculadas usando coordenadas tridimensionais",
-      "noCurrentCycle": "Não existem sistemas de ciclo corrente com coordenadas válidas na cobertura disponível.",
-      "schematicPositionsLinks": "Posições esquemáticas; links usam a distância 3D real. até 14 nódulos próximos e 180 links visíveis. observações de ciclo mais velho são excluídas. geografia é incompleta; um link de suporte ausente não prova que não existe suporte.",
-      "anchorDependent": "Anchor é dependente",
+      "exploited": "Explorado",
+      "observedSamePower": "Relações de apoio observadas entre sistemas do mesmo Poder, calculadas com coordenadas tridimensionais",
+      "noCurrentCycle": "Nenhum sistema do ciclo atual com coordenadas válidas na cobertura disponível.",
+      "schematicPositionsLinks": "Posições esquemáticas; as ligações usam a distância 3D real. Até 14 nós próximos e 180 ligações visíveis. Observações de ciclos anteriores são excluídas. A geografia é incompleta; a ausência de uma ligação de apoio não prova que não exista apoio.",
+      "anchorDependent": "Âncora → dependente",
       "distance": "Distância",
-      "range": "Rango",
-      "noSupportDependencies": "Não existem dependências de apoio estabelecidas para esta seleção.",
-      "modelledScenario": "Estratégia Modelo",
-      "headquartersCannotModelled": "A sede não pode ser modelada como um ancor de suporte removível.",
-      "chooseCurrentSupport": "Escolha um anchor de suporte atual para verificar um cenário de perda ou descida.",
-      "noLossAll": "Nenhuma perda de todo o apoio conhecido foi estabelecida. alternativas ancoras observadas podem permanecer.",
-      "selectSystemInspect": "Selecione um sistema para verificar sua rede registrada.",
-      "insufficientGeographicCoverage": "A cobertura geográfica insuficiente para uma previsão completa de cascade. Este modelo não prevê um sistema cairá, influência futura, pontuações de controle ou probabilidades de sucesso. Ancoros inobservidos e mudanças posteriores do ciclo podem alterar o resultado.",
-      "publicMechanicsReference": "Referência Mecânica Pública"
+      "range": "Alcance",
+      "noSupportDependencies": "Nenhuma dependência de apoio estabelecida para esta seleção.",
+      "modelledScenario": "Cenário modelado",
+      "headquartersCannotModelled": "A sede não pode ser modelada como uma âncora de apoio removível.",
+      "chooseCurrentSupport": "Escolha uma âncora de apoio atual para inspecionar um cenário de perda ou rebaixamento.",
+      "noLossAll": "Não foi estabelecida a perda de todo o apoio conhecido. Outras âncoras observadas podem continuar.",
+      "selectSystemInspect": "Selecione um sistema para inspecionar a rede registrada dele.",
+      "insufficientGeographicCoverage": "Cobertura geográfica insuficiente para uma previsão completa em cascata. Este modelo não prevê se um sistema cairá, influência futura, pontuações de controle nem probabilidades de sucesso. Âncoras não observadas e mudanças em ciclos posteriores podem alterar o resultado.",
+      "publicMechanicsReference": "Referência pública de mecânicas",
+      "notSupportAnchor": "Não é uma âncora de apoio observada"
     },
     "heading": {
-      "supportDependencies": "Suporte Dependência",
+      "supportDependencies": "Dependências de apoio",
       "potentialImpact": "Impacto potencial"
     },
     "message": {
-      "lySupportRange": "{{value}} LY · {{radius}} LY gama de suporte",
-      "hypothetical": "Hipotética · {{value}}",
-      "recordedDependentsLose": "{{length}} dependentes registados perdem todo o apoio observado neste cenário"
+      "lySupportRange": "{{value}} LY · alcance de apoio de {{radius}} LY",
+      "hypothetical": "Hipotético · {{value}}",
+      "recordedDependentsLose": "{{length}} dependentes registrados perdem todo o apoio observado neste cenário"
+    },
+    "option": {
+      "removeAnchor": "Remover a âncora selecionada",
+      "fortifyAnchor": "Mudar a âncora selecionada para Fortificado",
+      "exploitAnchor": "Mudar a âncora selecionada para Explorado"
+    },
+    "fact": {
+      "recordedPower": "Poder registrado",
+      "supportRange": "Alcance de apoio",
+      "observed": "Observado",
+      "freshness": "Atualidade",
+      "knownRelationships": "Relações conhecidas"
     }
   },
   "pPSource": {
     "text": {
-      "journalConfirmed": "Jornal confirmado",
-      "cachedJournalObservation": "Observação de jornal coberto"
+      "journalConfirmed": "Confirmado pelo diário",
+      "cachedJournalObservation": "Observação do diário em cache"
     }
   },
   "powerSystemDetails": {
     "text": {
-      "controllingPowerUnknown": "Controle de poder desconhecido",
+      "controllingPowerUnknown": "Poder controlador desconhecido",
       "stateUnknown": "Estado desconhecido",
-      "controlProgressRecorded": "O progresso de controle é o progresso de nível registado, não uma parte da influência galáctica. campos desaparecidos permanecem desconhecidos."
+      "controlProgressRecorded": "O progresso de controle é o progresso de nível registrado, não uma parcela da influência galáctica. Campos ausentes continuam desconhecidos."
     },
     "heading": {
-      "recordedAcquisitionProgress": "Progresso de aquisição registado"
+      "recordedAcquisitionProgress": "Progresso de aquisição registrado"
     },
     "action": {
-      "openSystemSearch": "Pesquisa do sistema aberto",
-      "savedTarget": "O alvo salvo",
-      "saveTarget": "Salvando o objetivo",
+      "openSystemSearch": "Abrir Busca de sistemas",
+      "savedTarget": "Alvo salvo",
+      "saveTarget": "Salvar alvo",
       "fullIntelligence": "Inteligência completa",
-      "openMining": "Mineração aberta",
-      "openCommodities": "Commodities abertos"
+      "openMining": "Abrir Mineração",
+      "openCommodities": "Abrir Mercadorias"
+    },
+    "label": {
+      "controllingPower": "Potência controladora",
+      "powersInRange": "Potências no alcance",
+      "state": "Estado",
+      "controllingFaction": "Facção controladora",
+      "coordinates": "Coordenadas",
+      "population": "População",
+      "observedControlProgress": "Progresso de controle observado",
+      "reinforcementObserved": "Reforço (observado)",
+      "underminingObserved": "Sabotagem (observada)"
+    },
+    "message": {
+      "controlProgress": "{{percent}} (fração do diário)"
     }
   },
   "powerRewards": {
     "title": {
-      "powerRewards": "Prêmio do Poder"
+      "powerRewards": "Recompensas do Poder"
     },
     "text": {
-      "rewardReference": "Reward Referência ",
-      "signatureModuleLoyalty": "Modulo de Assinatura · Classificação de Fidelidade ",
-      "eligibilityUnknown": "Eligibilidade desconhecida",
-      "eligiblePurchase": "Eligível para compra",
+      "rewardReference": "Referência de recompensas ",
+      "eligibilityUnknown": "Elegibilidade desconhecida",
+      "eligiblePurchase": "Disponível para compra",
       "rankRequirementNot": "Requisito de classificação ainda não observado",
-      "recordedFitted": "Registado em Figura: ",
+      "recordedFitted": "Registrado como instalado: ",
       "yes": "Sim",
       "notEstablished": "Não estabelecido",
-      "recordedStorage": "Registado em armazenamento: ",
-      "selectJournalConfirmed": "Selecione uma promessa confirmada no jornal para verificar o seu módulo de assinatura.",
-      "limitedReferenceList": "Lista de referência limitada. Outros benefícios de classificação e conteúdos de embalagem de cuidados não são catalogados aqui. A elegibilidade não prova propriedade, estoque ou uma recompensa reivindicada. Verifique a tela de recompensa no jogo."
+      "recordedStorage": "Registrado no armazenamento: ",
+      "selectJournalConfirmed": "Selecione uma lealdade confirmada pelo diário para inspecionar o módulo exclusivo dela.",
+      "limitedReferenceList": "Lista de referência limitada. Outros benefícios de classificação e o conteúdo dos pacotes de suprimentos não estão catalogados aqui. A elegibilidade não prova posse, estoque nem recompensa resgatada. Confira a tela de recompensas no jogo."
     },
     "action": {
-      "findOutfitting": "Encontre em Outfitting"
+      "findOutfitting": "Encontrar em Equipamento"
+    },
+    "message": {
+      "signatureModuleRank": "Módulo exclusivo · patente de lealdade {{rank}}"
     }
   },
   "powerHistory": {
@@ -337,40 +456,81 @@
       "activity": "Atividade",
       "power": "Poder",
       "from": "De",
-      "to": "Para o",
-      "currentRecordedSession": "Sessão atualmente registrada",
-      "loadingIndexedHistory": "A História Indicada…",
+      "to": "Até",
+      "currentRecordedSession": "Sessão registrada atual",
+      "loadingIndexedHistory": "Carregando histórico indexado…",
       "time": "Tempo",
-      "systemActivity": "Sistema / Atividade",
-      "meritChange": "Mudança de mérito",
+      "systemActivity": "Sistema / atividade",
+      "meritChange": "Variação de méritos",
       "evidence": "Evidência",
       "unattributed": "Não atribuído",
-      "contextLocation": " • Localização do contexto:",
-      "total": " • Total de: ",
-      "journalConfirmed": "Jornal confirmado",
-      "cachedJournal": "Jornal Cachado",
-      "noMatchingPowerplay": "Não foi registrada nenhuma atividade correspondente a Powerplay.",
-      "meritChangesReconcile": "Merit changes reconcil successive total balances.Os prêmios reportados são mantidos separadamente.A atribuição perdida não é atribuída a uma atividade estimada."
+      "journalConfirmed": "Confirmado pelo diário",
+      "cachedJournal": "Diário em cache",
+      "noMatchingPowerplay": "Nenhuma atividade de Powerplay correspondente registrada.",
+      "meritChangesReconcile": "As variações de méritos conciliam saldos totais sucessivos. Prêmios relatados são mantidos separadamente. A atribuição ausente não é associada a uma atividade presumida."
     },
     "accessible": {
-      "historySystem": "Sistema Histórico",
-      "historyActivity": "Atividade Histórica",
-      "historyPower": "Poder Histórico",
-      "historyDate": "História da data",
-      "toDate": "História até à data"
+      "historySystem": "Sistema do histórico",
+      "historyActivity": "Atividade do histórico",
+      "historyPower": "Poder do histórico",
+      "historyDate": "Histórico a partir da data",
+      "toDate": "Histórico até a data"
     },
     "option": {
       "allActivities": "Todas as atividades"
     },
     "action": {
-      "previous": "Anteriores"
+      "previous": "Anterior"
     },
     "message": {
       "reportedAward": "Prêmio relatado: {{value}}",
       "recordsPage_one": "{{count}} registro · página {{page}}",
       "recordsPage_many": "{{count}} registros · página {{page}}",
       "recordsPage_other": "{{count}} registros · página {{page}}",
-      "recordsPage_zero": "{{count}} registros · página {{page}}"
+      "recordsPage_zero": "{{count}} registros · página {{page}}",
+      "activityContext": "Potência: {{power}} · Local de contexto: {{location}} · Total: {{total}}"
+    }
+  },
+  "freshness": {
+    "thisCycle": "Este ciclo",
+    "beforeCurrentCycle": "Antes do ciclo atual",
+    "unknownDate": "Data desconhecida"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Bastião",
+      "fortified": "Fortificado",
+      "exploited": "Explorado",
+      "contested": "Contestado",
+      "unoccupied": "Desocupado",
+      "headquarters": "Sede",
+      "homeSystem": "Sede",
+      "prepared": "Preparado",
+      "inPrepareRadius": "No raio de preparação",
+      "controlled": "Controlado",
+      "turmoil": "Turbulência"
+    },
+    "event": {
+      "powerplay": "Status do Powerplay",
+      "powerplayMerits": "Méritos atualizados",
+      "powerplayRank": "Patente alcançada",
+      "powerplayJoin": "Juramento a uma potência",
+      "powerplayLeave": "Saída da potência",
+      "powerplayDefect": "Deserção para outra potência",
+      "powerplayCollect": "Coleta para a potência",
+      "powerplayDeliver": "Entrega à potência",
+      "powerplayVoucher": "Vales resgatados",
+      "powerplaySalary": "Salário recebido"
+    },
+    "detail": {
+      "reconciled": "Saldo de méritos conciliado; a atividade por trás dele é desconhecida.",
+      "otherPower": "A potência difere do seu juramento registrado; perfil inalterado.",
+      "quantity": "{{amount}} × {{kind}}; méritos não inferidos.",
+      "quantityUnknown": "Quantidade ou recurso desconhecido; méritos não inferidos."
+    },
+    "model": {
+      "powerplay2": "Powerplay atual (desde outubro de 2024)",
+      "legacy": "Powerplay anterior ou modo Legacy"
     }
   }
 }

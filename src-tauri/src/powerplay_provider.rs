@@ -3,6 +3,7 @@ use crate::db::Result;
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use ts_rs::TS;
 pub const ENDPOINT: &str = "https://vault.elitehub.eu/graphql";
 const FIELDS: &str = "id name systemAddress x y z updatedAt controllingPower { name } powerplayState powerplayStateControlProgress powerplayStateReinforcement powerplayStateUndermining";
 
@@ -33,11 +34,25 @@ impl Search {
     }
 }
 pub use crate::http::FetchError;
+use crate::localization::LocalizedMessage as Message;
+
+/// What the commander should know about where a Powerplay report came from. The screen puts it into words through
+/// `powerplay:powerplayIntelligence.note.<code>`.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(tag = "code", rename_all = "camelCase")]
+#[ts(export, rename = "PowerplayReportNote")]
+pub enum ReportNote {
+    /// A fresh report: one page in the provider's distance order, with the provider's gaps and timestamps.
+    ProviderPaging,
+    /// Reports retrieved earlier, shown because they are still fresh or automatic refresh is off.
+    Cached,
+    /// Reports retrieved earlier, shown while the provider's rate limit or backoff holds refresh back.
+    RefreshPaused,
+    /// Reports retrieved earlier, shown because this refresh failed with `error`.
+    RefreshFailed { error: crate::error::AppError },
+}
 fn error(message: &str) -> FetchError {
-    FetchError {
-        message: message.into(),
-        retry_after: Some(30),
-    }
+    FetchError::new(message, Some(30))
 }
 pub fn throttle_delay(retry: Option<&str>, reset: Option<&str>, now: i64) -> i64 {
     if let Some(retry) = retry {
@@ -118,12 +133,15 @@ pub fn normalize(raw: &Value, retrieved: &str) -> Result<Value> {
         "timestamp_note":"Provider system updatedAt; Powerplay-specific observation time unavailable","vulnerability":null}),
     )
 }
-pub fn graphql_data(raw: Value) -> Result<Value> {
+pub fn graphql_data(raw: Value) -> crate::error::CommandResult<Value> {
     if raw
         .get("errors")
         .is_some_and(|e| e.as_array().is_none_or(|a| !a.is_empty()))
     {
-        return Err("EliteHub GraphQL error; query/schema or usage allowance rejected. Cached observations remain available.".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            Message::ElitehubRejected,
+        ));
     }
     raw.get("data")
         .filter(|d| d.is_object())
@@ -145,15 +163,18 @@ async fn request(
     let mut res = req
         .send()
         .await
-        .map_err(|_| error("EliteHub is offline or timed out"))?;
+        .map_err(|_| FetchError::localized(Message::ElitehubOffline, Some(30)))?;
     let status = res.status().as_u16();
     if status == 401 || status == 403 {
-        return Err(FetchError{message:"EliteHub rejected the optional API key. Remove it to use anonymous access or replace it in Settings.".into(),retry_after: Some(300)});
+        return Err(FetchError::localized(
+            Message::ElitehubKeyRejected,
+            Some(300),
+        ));
     }
     if status == 429 {
-        return Err(FetchError {
-            message: "EliteHub usage limit reached; refresh paused".into(),
-            retry_after: Some(throttle_delay(
+        return Err(FetchError::localized(
+            Message::ElitehubUsageLimit,
+            Some(throttle_delay(
                 res.headers()
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok()),
@@ -162,14 +183,18 @@ async fn request(
                     .and_then(|v| v.to_str().ok()),
                 Utc::now().timestamp(),
             )),
-        });
+        ));
+    }
+    if status == 400 {
+        return Err(error(
+            "EliteHub query was rejected; schema or complexity allowance may have changed",
+        ));
     }
     if !res.status().is_success() {
-        return Err(error(if status == 400 {
-            "EliteHub query was rejected; schema or complexity allowance may have changed"
-        } else {
-            "EliteHub service unavailable"
-        }));
+        return Err(FetchError::localized(
+            Message::ElitehubUnavailable,
+            Some(30),
+        ));
     }
     let bytes = crate::http::read_capped(&mut res, 2_000_000)
         .await
@@ -181,16 +206,12 @@ async fn request(
         })?;
     let raw =
         serde_json::from_slice(&bytes).map_err(|_| error("Invalid EliteHub JSON response"))?;
-    graphql_data(raw).map_err(|s| FetchError {
-        message: s,
-        retry_after: Some(300),
-    })
+    graphql_data(raw).map_err(|e| FetchError::from_error(e, Some(300)))
 }
 pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Value, FetchError> {
-    search.validate().map_err(|s| FetchError {
-        message: s,
-        retry_after: Some(30),
-    })?;
+    search
+        .validate()
+        .map_err(|s| FetchError::new(s, Some(30)))?;
     let client = crate::http::client("Powerplay lookup", std::time::Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::none())
         .build()
@@ -211,8 +232,9 @@ pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Va
         .as_array()
         .ok_or_else(|| error("EliteHub system schema changed"))?;
     let Some(reference) = exact.first() else {
-        return Err(error(
-            "EliteHub has no exact match for this system name. Use its full recorded name.",
+        return Err(FetchError::localized(
+            Message::ElitehubNoExactMatch,
+            Some(30),
         ));
     };
     if !reference["name"]
@@ -276,7 +298,7 @@ pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Va
     };
     let normalized: Result<Vec<_>> = rows.iter().map(|r| normalize(r, &retrieved)).collect();
     Ok(
-        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError{message:s,retry_after: Some(300)})?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError{message:s,retry_after: Some(300)})?,"page":page,"warning":"25 reports per page, ordered by provider distance. Radius is applied to these records locally. Missing controller/vulnerability is unavailable, not unclaimed. updatedAt is a general system timestamp."}),
+        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError::new(s,Some(300)))?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError::new(s,Some(300)))?,"page":page,"note":ReportNote::ProviderPaging}),
     )
 }
 

@@ -25,6 +25,24 @@ export type OccurrenceRule = {
   disabled?: string;
   branches?: OccurrenceRule[];
 };
+/**
+ * Why a species rule could not be checked in full: an input the journal has not recorded, or the documented
+ * temperature advisory. The screen puts it into words through `exobiology:speciesEvidence.missing.<gap>`.
+ */
+export type ConditionGap =
+  | 'gravity'
+  | 'surfacePressure'
+  | 'surfaceTemperature'
+  | 'arrivalDistance'
+  | 'nebulaDistance'
+  | 'atmosphereComposition'
+  | 'systemStars'
+  | 'systemAddress'
+  | 'temperatureAdvisory'
+  | 'galacticRegion'
+  | 'volcanism'
+  | 'parentStar'
+  | 'surfaceMaterials';
 const norm = (v: unknown) =>
   typeof v === 'string'
     ? v
@@ -42,7 +60,7 @@ export function occurrenceConditions(
   body: BodyFacts,
   system: readonly BodyFacts[] = [],
 ) {
-  const missing: string[] = [];
+  const missing: ConditionGap[] = [];
   const fail = () => ({ excluded: true, missing });
   if (rule.disabled) return fail();
   if (rule.systemAddress != null && body.SystemAddress == null && body.system_address == null)
@@ -57,16 +75,16 @@ export function occurrenceConditions(
     return fail();
   if (rule.atmospheres?.length && !rule.atmospheres.some((v) => norm(v) === norm(body.Atmosphere)))
     return fail();
-  for (const [range, raw, scale, label] of [
-    [rule.gravity, body.SurfaceGravity, 9.80665, 'Gravity'],
-    [rule.pressure, body.SurfacePressure, 101325, 'Surface pressure'],
-    [rule.temperature, body.SurfaceTemperature, 1, 'Surface temperature'],
-    [rule.arrival, body.DistanceFromArrivalLS, 1, 'Arrival distance'],
-    [rule.nebula, body.DistanceToNebula, 1, 'Nebula distance'],
+  for (const [range, raw, scale, input] of [
+    [rule.gravity, body.SurfaceGravity, 9.80665, 'gravity'],
+    [rule.pressure, body.SurfacePressure, 101325, 'surfacePressure'],
+    [rule.temperature, body.SurfaceTemperature, 1, 'surfaceTemperature'],
+    [rule.arrival, body.DistanceFromArrivalLS, 1, 'arrivalDistance'],
+    [rule.nebula, body.DistanceToNebula, 1, 'nebulaDistance'],
   ] as const) {
     if (!range || (range.min == null && range.max == null)) continue;
     if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
-      missing.push(`${label} unavailable`);
+      missing.push(input);
       continue;
     }
     // Undo only the floating-point noise introduced by unit conversion.
@@ -74,15 +92,15 @@ export function occurrenceConditions(
     const below = range.min != null && (range.strictMin ? v <= range.min : v < range.min);
     const above = range.max != null && (range.maxInclusive ? v > range.max : v >= range.max);
     if (below || above) {
-      if (label === 'Surface temperature' && rule.temperatureAdvisory)
-        missing.push('Outside published temperature band; tentative OD-style possibility');
+      if (input === 'surfaceTemperature' && rule.temperatureAdvisory)
+        missing.push('temperatureAdvisory');
       else return fail();
     }
   }
   if (rule.composition) {
     const c = rule.composition,
       rows = body.AtmosphereComposition;
-    if (!Array.isArray(rows) || !rows.length) missing.push('Atmospheric composition unavailable');
+    if (!Array.isArray(rows) || !rows.length) missing.push('atmosphereComposition');
     else {
       const value = rows.find((r) => norm(r?.Name) === norm(c.name))?.Percent ?? 0;
       if (
@@ -106,7 +124,7 @@ export function occurrenceConditions(
   }
   if (rule.requiredSystemStars?.length) {
     const stars = system.filter((s) => s.StarType);
-    if (!stars.length) missing.push('System star classes unavailable');
+    if (!stars.length) missing.push('systemStars');
     else if (
       !stars.some((s) => (rule.requiredSystemStars ?? []).some((t) => star(t) === star(s.StarType)))
     )
@@ -114,7 +132,7 @@ export function occurrenceConditions(
   }
   if (rule.systemAddress != null) {
     const address = body.SystemAddress ?? body.system_address;
-    if (address == null) missing.push('System address unavailable');
+    if (address == null) missing.push('systemAddress');
     else if (String(address) !== String(rule.systemAddress)) return fail();
   }
   if (rule.branches?.length) {

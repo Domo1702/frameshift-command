@@ -176,3 +176,7 @@ it('dismisses without resurfacing and clears on a system change', () => {
   );
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
+
+it('spells out a material no catalogue names rather than showing its symbol', () => {
+  expect(pickupStorage(commander(), pickup('9', 'tg_futuredata')).name).toBe('Tg futuredata');
+});

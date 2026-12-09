@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { QueryWrapper } from '../test/query-wrapper';
 import {
   mappedMiningSpots,
   miningTargets,
@@ -70,12 +69,6 @@ function mapped(system = 'Sol', material = 'Platinum') {
     count: 1,
     evidence: journalEvidence({ observed_at: '2026-10-10T12:00:00Z', classification: 'CACHED' }),
   };
-}
-function Wrapper({ children }: { children: ReactNode }) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 beforeEach(() => {
   vi.mocked(queuedSpansh).mockReset();
@@ -178,7 +171,7 @@ describe('Nearby dashboard mining', () => {
   it('makes no requests without consent, during replay or without a location and hides community data', () => {
     const view = renderHook(
       ({ demo, enabled, commander }) => useMiningSpots(commander, demo, enabled),
-      { wrapper: Wrapper, initialProps: { demo: false, enabled: false, commander: c } },
+      { wrapper: QueryWrapper, initialProps: { demo: false, enabled: false, commander: c } },
     );
     view.rerender({ demo: true, enabled: true, commander: c });
     view.rerender({ demo: false, enabled: true, commander: { ...c, system: null } });
@@ -188,7 +181,7 @@ describe('Nearby dashboard mining', () => {
   });
   it('scans every material and rescans for each saved range without changing the HGE radius', async () => {
     vi.mocked(queuedSpansh).mockImplementation((q) => Promise.resolve(report(q.mineral)));
-    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper: Wrapper });
+    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper: QueryWrapper });
     await waitFor(() => expect(view.result.current.rows.every((row) => row.spot)).toBe(true));
     expect(queuedSpansh).toHaveBeenCalledTimes(30);
     for (const radius of [250, 500, 1000, 5000]) {
@@ -216,7 +209,7 @@ describe('Nearby dashboard mining', () => {
         : Promise.resolve(report(q.mineral, 'New Deciat'));
     });
     const view = renderHook(({ commander }) => useMiningSpots(commander, false, true), {
-      wrapper: Wrapper,
+      wrapper: QueryWrapper,
       initialProps: { commander: c },
     });
     await waitFor(() => expect(old).toHaveLength(30));

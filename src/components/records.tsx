@@ -1,17 +1,33 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useNow } from '../lib/use-now';
 import { ArrowRight, Orbit, Radar } from 'lucide-react';
 import type { Commander, Evidence, Page } from '../lib/types';
-import { formatNumber, formatTime, humanize } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
 import { catalog, shipName } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { pageNameKeys } from '../lib/page-names';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import type { GameTermCategory } from '../localization/terminology/identity';
+import type { LocaleId } from '../localization/locale-registry';
 import { useApp } from '../lib/store';
 import { Button } from './ui/button';
 import { ShipVisual } from './ShipVisual';
 import { materialCategories, replenishmentRows } from '../lib/replenishment';
 import { currentSignals, isHighGradeSignal } from '../lib/signals';
 import { MaterialArtwork } from './MaterialArtwork';
+/** A journal value (`$economy_HighTech;`, `PilotsFederation`) by the game's name for it; empty when there is none. */
+function systemTerm(locale: LocaleId, category: GameTermCategory, value: unknown) {
+  return typeof value === 'string' && value.trim()
+    ? gameLabel(
+        locale,
+        category,
+        value.replace(/^\$(?:SYSTEM_SECURITY|government|economy)_/i, '').replace(/;$/, ''),
+      )
+    : '';
+}
 export function Empty({ text, detail, page }: { text: string; detail?: string; page?: Page }) {
   const { t: l10n } = useTranslation('common');
+  const { i18n } = useTranslation();
   const navigate = useApp((s) => s.setPage);
   return (
     <div className="empty-state">
@@ -21,7 +37,7 @@ export function Empty({ text, detail, page }: { text: string; detail?: string; p
       {page && (
         <Button variant="outline" size="sm" onClick={() => navigate(page)}>
           {l10n('empty.action.open')}
-          {page}
+          {i18n.t(pageNameKeys[page])}
           <ArrowRight size={13} />
         </Button>
       )}
@@ -36,15 +52,17 @@ export function Provenance({
   demo?: boolean;
 }) {
   const { t: l10n } = useTranslation('common');
-  const classification = demo
-    ? 'Simulated'
-    : evidence?.classification === 'LIVE_CONFIRMED'
-      ? 'Confirmed at event time'
-      : evidence?.classification === 'CACHED'
-        ? 'Cached journal'
-        : evidence?.classification === 'COMMUNITY_REPORTED'
-          ? 'Community reported'
-          : 'Unknown';
+  const classification = l10n(
+    demo
+      ? 'provenance.classification.simulated'
+      : evidence?.classification === 'LIVE_CONFIRMED'
+        ? 'provenance.classification.confirmed'
+        : evidence?.classification === 'CACHED'
+          ? 'provenance.classification.cached'
+          : evidence?.classification === 'COMMUNITY_REPORTED'
+            ? 'provenance.classification.community'
+            : 'provenance.classification.unknown',
+  );
   return (
     <span
       className={`evidence ${demo ? 'simulated' : evidence?.classification === 'LIVE_CONFIRMED' ? 'confirmed' : ''}`}
@@ -52,7 +70,6 @@ export function Provenance({
         evidence
           ? l10n('provenance.title.observedRetrieved', {
               provider: evidence.provider,
-              source_id: evidence.source_id,
               value: formatTime(evidence.observed_at),
               value4: formatTime(evidence.retrieved_at),
             })
@@ -65,6 +82,7 @@ export function Provenance({
 }
 export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n } = useTranslation('common');
+  const termLocale = useGameTermLocale();
   const system = c?.system;
   if (!system?.StarSystem)
     return (
@@ -84,14 +102,20 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
           <div className="eyebrow">{l10n('currentSystem.text.currentStarSystem')}</div>
           <h3 className="system-name">{system.StarSystem}</h3>
           <div className="muted">
-            {humanize(system.SystemAllegiance)} <span className="dot-separator">·</span>{' '}
-            {system.SystemSecurity_Localised || humanize(system.SystemSecurity)}
+            {systemTerm(termLocale, 'allegiance', system.SystemAllegiance) ||
+              l10n('status.unknown')}{' '}
+            <span className="dot-separator">·</span>{' '}
+            {system.SystemSecurity_Localised ||
+              systemTerm(termLocale, 'security', system.SystemSecurity) ||
+              l10n('status.unknown')}
           </div>
         </div>
         <div className="system-station">
           <span className="eyebrow">{l10n('currentSystem.text.lastKnownStation')}</span>
           <strong>{system.StationName || l10n('currentSystem.text.flightUnknown')}</strong>
-          <span className="muted">{humanize(system.StationType)}</span>
+          <span className="muted">
+            {systemTerm(termLocale, 'stationType', system.StationType) || l10n('status.unknown')}
+          </span>
         </div>
         <div className="system-source">
           <Provenance evidence={system.evidence} demo={demo} />
@@ -122,7 +146,11 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
           <div className="data-lines">
             <div>
               <span>{l10n('currentSystem.text.economy')}</span>
-              <strong>{system.SystemEconomy_Localised || humanize(system.SystemEconomy)}</strong>
+              <strong>
+                {system.SystemEconomy_Localised ||
+                  systemTerm(termLocale, 'economy', system.SystemEconomy) ||
+                  l10n('status.unknown')}
+              </strong>
             </div>
             <div>
               <span>{l10n('currentSystem.text.population')}</span>
@@ -347,15 +375,8 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
     </div>
   );
 }
-/** The current time, updated every `interval` milliseconds (every second by default). */
-export function useNow(interval = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), interval);
-    return () => clearInterval(timer);
-  }, [interval]);
-  return now;
-}
+/** A signal the journal named without its localised name: its symbol spelled out, never shown as it is. */
+const signalName = (value?: string | null) => (value ? spelledOut(value) : '');
 export function confirmedSignals(c: Commander | undefined, now: number, expired = false) {
   return currentSignals(c, now, expired).filter(isHighGradeSignal);
 }
@@ -388,11 +409,12 @@ export function SignalRows({
           <div className="signal-item" key={`${s.timestamp}:${i}`}>
             <Radar size={18} />
             <div>
-              <strong>{s.SignalName_Localised || humanize(s.SignalName)}</strong>
+              <strong>{s.SignalName_Localised || signalName(s.SignalName)}</strong>
               <small>
                 {s.SpawningFaction_Localised ||
-                  s.SpawningFaction ||
-                  l10n('signalRows.text.factionUnknown')}
+                  (s.SpawningFaction && !/^\$/.test(s.SpawningFaction)
+                    ? s.SpawningFaction
+                    : l10n('signalRows.text.factionUnknown'))}
                 {l10n('signalRows.text.threat')} {s.ThreatLevel ?? l10n('signalRows.text.unknown')}
               </small>
               <Provenance evidence={s.evidence} demo={demo} />

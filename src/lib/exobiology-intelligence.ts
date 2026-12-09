@@ -13,7 +13,11 @@ import {
   type ExplorerIndex,
   type BodyFacts,
 } from './explorer';
-import { environmentPredictions, bioNormalize } from './exobiology-predictions';
+import {
+  environmentPredictions,
+  bioNormalize,
+  type SpeciesEvidence,
+} from './exobiology-predictions';
 
 export type BiologyStatus =
   'Known from Community' | 'Signals Confirmed' | 'Species Confirmed' | 'Predicted' | 'Unknown';
@@ -26,7 +30,7 @@ export type BiologySpecies = {
   rank: number;
   value?: number;
   complete: boolean;
-  evidence: string[];
+  evidence: SpeciesEvidence[];
   source: string;
   model?: string;
   tentative?: boolean;
@@ -253,6 +257,7 @@ export function biologyBodies(
         const id = symbol(record.Species);
         if (localIds.has(id)) continue;
         localIds.add(id);
+        const identified = record.first_recorded || record.last_recorded;
         species.push({
           id,
           name: organicName(record),
@@ -264,10 +269,17 @@ export function biologyBodies(
           complete: record.complete === true,
           source: 'Local Journal · ScanOrganic',
           evidence: [
-            `Species identified ${record.first_recorded || record.last_recorded || '(date unavailable)'}`,
-            record.complete
-              ? 'Three samples analysed; base estimate, not a confirmed sale'
-              : 'Sampling incomplete',
+            identified
+              ? {
+                  key: 'exobiology:speciesEvidence.speciesIdentified',
+                  values: { date: identified },
+                }
+              : { key: 'exobiology:speciesEvidence.speciesIdentifiedUndated' },
+            {
+              key: record.complete
+                ? 'exobiology:speciesEvidence.samplesComplete'
+                : 'exobiology:speciesEvidence.samplingIncomplete',
+            },
           ],
         });
       }
@@ -283,7 +295,7 @@ export function biologyBodies(
           rank: 0.6,
           complete: false,
           source: 'Local Journal · SAASignalsFound',
-          evidence: ['DSS identifies a genus, not its species or payout.'],
+          evidence: [{ key: 'exobiology:speciesEvidence.genusOnly' }],
         });
       }
       for (const name of remote?.reported_species ?? []) {
@@ -302,10 +314,15 @@ export function biologyBodies(
           complete: false,
           source: 'Canonn Codex/organic reports',
           evidence: [
-            `Previously reported on this body; retrieved ${report?.retrieved_at || 'date unavailable'}`,
-            'Not confirmed by this Commander; discovery/first-footfall status unverified',
+            report?.retrieved_at
+              ? {
+                  key: 'exobiology:speciesEvidence.communityReported',
+                  values: { date: report.retrieved_at },
+                }
+              : { key: 'exobiology:speciesEvidence.communityReportedUndated' },
+            { key: 'exobiology:speciesEvidence.communityUnconfirmed' },
             ...(!ref || !geneticGenera.has(ref.genus)
-              ? ['No supported genetic-sampling payout for this Codex entry']
+              ? [{ key: 'exobiology:speciesEvidence.noGeneticPayout' } as const]
               : []),
           ],
         });
@@ -353,9 +370,7 @@ export function biologyBodies(
         );
         if (!candidates.length) continue;
         for (const candidate of candidates)
-          candidate.evidence.push(
-            'DSS confirms this genus only; the species uses the separately labelled evidence.',
-          );
+          candidate.evidence.push({ key: 'exobiology:speciesEvidence.genusSupporting' });
         species.splice(i, 1);
       }
       // Each predicted genus contains alternatives, not independent payout opportunities.

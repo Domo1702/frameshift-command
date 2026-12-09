@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { reserveLevelText } from '../lib/mining-console';
 import { useState } from 'react';
 import { Gem, RefreshCw } from 'lucide-react';
 import {
@@ -11,18 +12,11 @@ import type { Commander } from '../lib/types';
 import { normalizeSearchRadius } from '../lib/search-preferences';
 import { useApp } from '../lib/store';
 import { formatNumber, formatTime } from '../lib/utils';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
+import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
-import { useNow } from './records';
-
-const reserveLabels: Record<string, string> = {
-  PristineResources: 'Pristine',
-  MajorResources: 'Major',
-  CommonResources: 'Common',
-  LowResources: 'Low',
-  DepletedResources: 'Depleted',
-};
+import { useNow } from '../lib/use-now';
 
 export function NearbyMiningSpots({
   scan,
@@ -35,7 +29,13 @@ export function NearbyMiningSpots({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['mining', 'common']);
+  const { t: l10n, i18n } = useTranslation(['mining', 'common']);
+  const reserveName = (value: string) => reserveLevelText(i18n, value) ?? value;
+  const termLocale = useGameTermLocale();
+  const spotSource = (source: 'Mapped' | 'Reported') =>
+    source === 'Mapped'
+      ? l10n('miningTerms.spotSource.mapped')
+      : l10n('miningTerms.spotSource.reported');
   const now = useNow();
   const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
@@ -79,7 +79,7 @@ export function NearbyMiningSpots({
             <option value="All">{l10n('nearbyMiningSpots.option.allCommodities')}</option>
             {miningTargets.map((material) => (
               <option key={material} value={material}>
-                {material}
+                {miningGameLabel(termLocale, material, material)}
               </option>
             ))}
           </select>
@@ -125,12 +125,20 @@ export function NearbyMiningSpots({
                   title={
                     row.spot
                       ? l10n('nearbyMiningSpots.title.hotspotObserved', {
-                          source: row.spot.source,
+                          source: spotSource(row.spot.source),
                           value: formatTime(row.spot.observed),
-                          value3: row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : '',
+                          value3: row.spot.reserve
+                            ? ` · ${l10n('miningTerms.spotTitle.reserves', { reserve: reserveName(row.spot.reserve) })}`
+                            : '',
                           value4:
                             row.spot.source === 'Reported' && row.result
-                              ? ` · ${Date.parse(row.result.expires_at) < now ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}`
+                              ? ` · ${
+                                  Date.parse(row.result.expires_at) < now
+                                    ? l10n('miningTerms.spotTitle.staleCachedReport')
+                                    : row.result.classification === 'CACHED'
+                                      ? l10n('miningTerms.spotTitle.cachedReport')
+                                      : l10n('miningTerms.spotTitle.communityReport')
+                                } · ${l10n('miningTerms.spotTitle.retrieved', { time: formatTime(row.result.retrieved_at) })}`
                               : '',
                         })
                       : ''
@@ -140,36 +148,38 @@ export function NearbyMiningSpots({
                     <span className={`opportunity-icon tint-${index % 5}`}>
                       <Gem size={18} aria-hidden="true" />
                     </span>
-                    <strong>{row.material}</strong>
+                    <strong>{miningGameLabel(termLocale, row.material, row.material)}</strong>
                   </div>
                   {row.spot ? (
                     <>
                       <div role="cell" className="mining-candidate-location">
                         <span className="mining-spot-ring">{row.spot.ring}</span>
                         <small className="mining-candidate-name">
-                          <span>{row.spot.system}</span> · {formatNumber(row.spot.count)}{' '}
-                          {row.spot.count === 1
-                            ? l10n('nearbyMiningSpots.text.hotspot')
-                            : l10n('nearbyMiningSpots.text.hotspots')}
+                          <span>{row.spot.system}</span> ·{' '}
+                          {l10n('nearbyMiningSpots.message.hotspots', { count: row.spot.count })}
                         </small>
                       </div>
                       <span
                         role="cell"
                         className={`mining-reserve ${pristineReserve(row.spot.reserve) ? 'green' : ''}`}
                       >
-                        {(row.spot.reserve &&
-                          (reserveLabels[row.spot.reserve] ?? row.spot.reserve)) ||
-                          l10n('common:status.unknown')}
+                        {row.spot.reserve
+                          ? reserveName(row.spot.reserve)
+                          : l10n('common:status.unknown')}
                       </span>
                       <div role="cell">
                         <span
                           className={`mining-candidate-state ${row.spot.source === 'Mapped' ? 'pinpointed' : ''}`}
                         >
-                          {demo ? l10n('nearbyMiningSpots.text.replay') : row.spot.source}
+                          {demo
+                            ? l10n('nearbyMiningSpots.text.replay')
+                            : spotSource(row.spot.source)}
                         </span>
                       </div>
                       <span role="cell" className="mining-candidate-distance">
-                        {formatNumber(row.spot.distance)} LY
+                        {l10n('common:units.lightYears', {
+                          value: formatNumber(row.spot.distance),
+                        })}
                       </span>
                       <div role="cell" className="opportunity-copy">
                         <CandidateSystemName

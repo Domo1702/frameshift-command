@@ -1,3 +1,4 @@
+import type { SourceRow } from './source-row';
 import type { OperationSession } from './generated/OperationSession';
 import type { OperationFields } from './generated/OperationFields';
 import type { CollectorLaunch } from './generated/CollectorLaunch';
@@ -7,6 +8,7 @@ import type { ShieldReading } from './generated/ShieldReading';
 import type { OperationWarning } from './generated/OperationWarning';
 import type { Commander } from './types';
 import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
+import { spelledOut } from '../localization/game-text';
 import collectorReference from '../../data/collector-reference.json';
 /** Collector limpet controllers by module symbol; most symbols have no entry. */
 const collectorControllers: Record<string, { capacity: number; lifetime: number } | undefined> =
@@ -103,6 +105,8 @@ export function ageMs(stamp: unknown, now = Date.now()) {
 }
 export const numeric = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0;
+/** A percentage the journal reported (0 to 100), or null when the value is not one. */
+export const reportedPercent = (n: unknown) => (numeric(n) && n <= 100 ? n : null);
 export function statusTelemetry(
   c: Commander | undefined,
   watching: boolean,
@@ -129,23 +133,24 @@ export function statusTelemetry(
     raw.Pips.every((n: unknown) => numeric(n) && n <= 8)
       ? raw.Pips.map((n: number) => n / 2)
       : null;
+  const labelKey: CatalogueKey = demo
+    ? 'combat:telemetry.simulated'
+    : !watching
+      ? 'combat:telemetry.disconnected'
+      : !scoped
+        ? 'combat:telemetry.unavailable'
+        : !ownShip
+          ? 'combat:telemetry.notOwnShip'
+          : !fresh
+            ? 'combat:telemetry.stale'
+            : 'combat:telemetry.live';
   return {
     raw,
     available,
     fresh,
     ownShip,
     stamp: raw?.timestamp,
-    label: demo
-      ? 'Simulated replay'
-      : !watching
-        ? 'Disconnected'
-        : !scoped
-          ? 'Telemetry unavailable'
-          : !ownShip
-            ? 'Not in own ship'
-            : !fresh
-              ? 'Last reported · stale'
-              : 'Live status',
+    labelKey,
     pips,
     firegroup:
       available && raw.FireGroup != null && Number.isInteger(raw.FireGroup) && raw.FireGroup >= 0
@@ -174,6 +179,7 @@ export function composition(report: OperationFields | null) {
 }
 // Commodity catalogue/localisation, never arbitrary percentage-derived entries.
 import { findCommodity } from './markets';
+import type { CatalogueKey } from './localized-text';
 export function commodityName(symbol: unknown, localized?: unknown): string {
   if (typeof localized === 'string' && localized.trim()) return localized;
   const key = (typeof symbol === 'string' ? symbol : '')
@@ -185,9 +191,15 @@ export function commodityName(symbol: unknown, localized?: unknown): string {
     lowtemperaturediamonds: 'lowtemperaturediamond',
   };
   const match = findCommodity(aliases[key] ?? key);
-  return match?.name ?? (key ? key.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Unknown commodity');
+  if (match) return match.name;
+  // WHY: a good the catalogue does not know yet is shown as words, never as the journal's symbol.
+  return spelledOut(typeof symbol === 'string' ? symbol : '') || 'Unknown commodity';
 }
-export function shipOperational(c?: Commander) {
+/** @param moduleName how a fitted module is named: the English label unless a screen names it in its language */
+export function shipOperational(
+  c?: Commander,
+  moduleName: (record: SourceRow) => string = componentName,
+) {
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   const modules = ship?.Modules ?? [];
   const configured = modules
@@ -196,7 +208,7 @@ export function shipOperational(c?: Commander) {
       const m = moduleBySymbol.get(journalSymbol(r.Item));
       return {
         record: r,
-        name: componentName(r),
+        name: moduleName(r),
         slot: String(r.Slot ?? 'Unknown slot'),
         group: m?.group,
         size: m?.class,
@@ -237,12 +249,24 @@ export function operationCargo(c?: Commander) {
     count: r.Count,
   }));
 }
+/** Where a mining estimate's price came from; the screen words it. */
+export type PriceReference = {
+  /** A stored quote, the recorded market's sell price, or its galactic average. */
+  kind: 'quote' | 'sell' | 'average';
+  /** The quote's own source, or the recorded market's station name. */
+  source?: string;
+  /** When the price was observed (ISO 8601). */
+  at: string;
+  /** Older than a day. */
+  historical: boolean;
+};
 export function valuation(c: Commander | undefined, session: OperationSession, now = Date.now()) {
   const market = c?.companion?.Market,
     rows = Array.isArray(market?.Items) ? market.Items : [];
   const stamp = observedTime(market);
   const missing = new Set<string>(),
-    references = new Set<string>();
+    references = new Map<string, PriceReference>();
+  const refer = (reference: PriceReference) => references.set(JSON.stringify(reference), reference);
   const quotes = c?.operations?.mining_settings.price_quotes ?? {};
   const price = (symbol: string) => {
     const key = commodityKey(symbol),
@@ -253,9 +277,12 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
       quote.price > 0 &&
       ageMs(quote.timestamp, now) <= 30 * 86400000
     ) {
-      references.add(
-        `${ageMs(quote.timestamp, now) > 86400000 ? 'Historical ' : ''}${quote.source} · ${new Date(quote.timestamp).toLocaleDateString()}`,
-      );
+      refer({
+        kind: 'quote',
+        source: quote.source,
+        at: quote.timestamp,
+        historical: ageMs(quote.timestamp, now) > 86400000,
+      });
       return quote.price;
     }
     const item = rows.find((r) => commodityKey(r.Name) === key);
@@ -263,9 +290,12 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
       const sell = numeric(item.SellPrice) && item.SellPrice > 0;
       const p = sell ? item.SellPrice : item.MeanPrice;
       if (numeric(p) && p > 0) {
-        references.add(
-          `${ageMs(stamp, now) > 86400000 ? 'Historical ' : ''}${sell ? 'sell price' : 'galactic average'} · ${market?.StationName ?? 'recorded market'} · ${new Date(stamp).toLocaleDateString()}`,
-        );
+        refer({
+          kind: sell ? 'sell' : 'average',
+          source: market?.StationName,
+          at: stamp,
+          historical: ageMs(stamp, now) > 86400000,
+        });
         return p;
       }
     }
@@ -303,7 +333,7 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
     refinedPartial: refined.partial,
     perHour: refined.value !== null && elapsed >= 1 / 60 ? refined.value / elapsed : null,
     stamp,
-    source: references.size ? [...references].join('; ') : null,
+    sources: [...references.values()],
     missing: [...missing],
     partial: missing.size > 0,
   };
@@ -371,6 +401,20 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
         : null,
   };
 }
+/** Combat awards in each of the last ten two-minute windows up to `now`, oldest first, for the session chart. */
+export function combatActivityBuckets(rows: readonly OperationRecord[], now: number) {
+  return Array.from({ length: 10 }, (_, i) => {
+    const end = now - (9 - i) * 120000;
+    const events = rows.filter(
+      (r) => Date.parse(r.timestamp) > end - 120000 && Date.parse(r.timestamp) <= end,
+    );
+    return {
+      bounty: events.filter((r) => r.event === 'Bounty').length,
+      bond: events.filter((r) => ['FactionKillBond', 'CapShipBond'].includes(r.event)).length,
+      pvp: events.filter((r) => r.event === 'PVPKill').length,
+    };
+  });
+}
 export function activeTarget(
   ops: Operations,
   now = Date.now(),
@@ -379,16 +423,17 @@ export function activeTarget(
   if (!target || target.TargetLocked !== true) return null;
   return { ...target, stale: ageMs(target.timestamp, now) > 120000 };
 }
-export function contentClass(report: OperationFields | null) {
+/** The prospector's material content, or null when the report does not give one. */
+export function contentClass(report: OperationFields | null): 'high' | 'medium' | 'low' | null {
   const raw = report?.Content_Localised ?? report?.Content;
-  if (typeof raw !== 'string') return 'Not reported';
+  if (typeof raw !== 'string') return null;
   return /\bhigh\b|_high/i.test(raw)
-    ? 'High'
+    ? 'high'
     : /\bmedium\b|_medium/i.test(raw)
-      ? 'Medium'
+      ? 'medium'
       : /\blow\b|_low/i.test(raw)
-        ? 'Low'
-        : 'Not reported';
+        ? 'low'
+        : null;
 }
 export function miningLocation(c?: Commander) {
   const body = c?.operations?.body;
@@ -399,36 +444,57 @@ export function miningLocation(c?: Commander) {
   );
   const reserve = row?.ReserveLevel ?? row?.ReserveLevel;
   return {
-    body: body ?? 'Not reported',
-    reserve: typeof reserve === 'string' ? reserve.replace(/Resources$/, '') : 'Unknown',
+    body: body ?? null,
+    reserve: typeof reserve === 'string' ? reserve.replace(/Resources$/, '') : null,
   };
 }
+/** The `source` stored with a price the commander typed in themselves. */
+export const manualEstimateSource = 'Manual estimate';
+/** A warning for the cockpit banner: catalogue keys, and the event's time for a recorded event. */
+export type CockpitWarning = {
+  titleKey: CatalogueKey;
+  detailKey: CatalogueKey;
+  /** When the recorded event happened (ISO 8601); absent for a live status flag. */
+  at?: string;
+  critical: boolean;
+};
 export function operationWarning(
   ops: Operations,
   status: ReturnType<typeof statusTelemetry>,
   now = Date.now(),
-) {
+): CockpitWarning | null {
   if (status.overheating)
-    return { title: 'OVERHEATING', detail: 'Overheat warning is active', critical: true };
+    return {
+      titleKey: 'combat:operationWarning.title.overheating',
+      detailKey: 'combat:operationWarning.detail.overheating',
+      critical: true,
+    };
   const w = ops.warning;
   if (w && numeric(w.expires) && now < w.expires && ageMs(w.timestamp, now) < 15000) {
-    const labels: Record<string, string> = {
-      UnderAttack: 'UNDER ATTACK',
-      ShieldState: w.data?.ShieldsUp ? 'SHIELDS RESTORED' : 'SHIELDS DOWN',
-      HullDamage: 'HULL DAMAGE REPORTED',
-      HeatWarning: 'HEAT WARNING',
-      HeatDamage: 'HEAT DAMAGE RECORDED',
-      Interdicted: 'INTERDICTION REPORTED',
-      Interdiction: 'INTERDICTION REPORTED',
-      Died: 'SHIP LOSS RECORDED',
+    const titles: Record<string, CatalogueKey> = {
+      UnderAttack: 'combat:operationWarning.title.underAttack',
+      ShieldState: w.data?.ShieldsUp
+        ? 'combat:operationWarning.title.shieldsRestored'
+        : 'combat:operationWarning.title.shieldsDown',
+      HullDamage: 'combat:operationWarning.title.hullDamage',
+      HeatWarning: 'combat:operationWarning.title.heatWarning',
+      HeatDamage: 'combat:operationWarning.title.heatDamage',
+      Interdicted: 'combat:operationWarning.title.interdiction',
+      Interdiction: 'combat:operationWarning.title.interdiction',
+      Died: 'combat:operationWarning.title.shipLoss',
     };
     return {
-      title: labels[w.event] ?? 'COMBAT EVENT',
-      detail: 'Recorded event · ' + new Date(w.timestamp).toLocaleTimeString(),
+      titleKey: titles[w.event] ?? 'combat:operationWarning.title.combatEvent',
+      detailKey: 'combat:operationWarning.detail.recordedEvent',
+      at: w.timestamp,
       critical: w.event !== 'ShieldState' || !w.data?.ShieldsUp,
     };
   }
   if (status.danger)
-    return { title: 'DANGER FLAG', detail: 'Current ship status reports danger', critical: true };
+    return {
+      titleKey: 'combat:operationWarning.title.danger',
+      detailKey: 'combat:operationWarning.detail.danger',
+      critical: true,
+    };
   return null;
 }

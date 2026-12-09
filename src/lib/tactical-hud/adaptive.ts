@@ -51,34 +51,34 @@ export function defaultAdaptive(): AdaptiveHudSettings {
   };
 }
 export const timingFields = [
-  ['confirmationSeconds', 'Candidate confirmation', 0, 30],
-  ['minimumSeconds', 'Minimum ordinary layout duration', 0, 120],
-  ['cooldownSeconds', 'Switching cooldown', 0, 60],
-  ['miningSeconds', 'Mining evidence lifetime', 15, 600],
-  ['exobiologySeconds', 'Exobiology evidence lifetime', 15, 900],
-  ['combatSeconds', 'Combat evidence lifetime', 5, 180],
-  ['interruptionSeconds', 'Defensive assistance duration', 3, 60],
-  ['restorationSeconds', 'Additional restoration stability', 0, 60],
+  ['confirmationSeconds', 0, 30],
+  ['minimumSeconds', 0, 120],
+  ['cooldownSeconds', 0, 60],
+  ['miningSeconds', 15, 600],
+  ['exobiologySeconds', 15, 900],
+  ['combatSeconds', 5, 180],
+  ['interruptionSeconds', 3, 60],
+  ['restorationSeconds', 0, 60],
 ] as const;
 export const adaptiveToggles = [
-  ['mining', 'Detect Mining'],
-  ['exobiology', 'Detect Exobiology'],
-  ['combat', 'Detect Combat'],
-  ['travel', 'Classify travel'],
-  ['restorePrevious', 'Restore the previous activity'],
-  ['manualDefence', 'Allow defensive assistance during a manual lock'],
-  ['contextualNotices', 'Filter routine visual notices by activity'],
-  ['transitionNotices', 'Announce activity changes in the System diagnostics category'],
+  'mining',
+  'exobiology',
+  'combat',
+  'travel',
+  'restorePrevious',
+  'manualDefence',
+  'contextualNotices',
+  'transitionNotices',
 ] as const;
 
 export function readAdaptive(raw: unknown): AdaptiveHudSettings {
   const parsed = record(raw) ?? {};
   const next = defaultAdaptive();
-  for (const [key] of adaptiveToggles) {
+  for (const key of adaptiveToggles) {
     const value = parsed[key];
     if (typeof value === 'boolean') next[key] = value;
   }
-  for (const [key, , min, max] of timingFields) {
+  for (const [key, min, max] of timingFields) {
     const value = parsed[key];
     if (typeof value === 'number' && Number.isFinite(value))
       next[key] = Math.round(Math.max(min, Math.min(max, value)));

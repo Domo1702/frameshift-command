@@ -35,8 +35,10 @@ import {
 } from '../lib/markets';
 import { useMarkets, useMarketWorkspace } from '../lib/market-workspace';
 import { shipReadings } from '../lib/ship-readings';
-import { formatNumber as n } from '../lib/utils';
+import { formatNumber as n, formatTime } from '../lib/utils';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { MarketResults } from './MarketResults';
+import { useMarketText } from '../lib/use-market-text';
 import {
   CargoView,
   DockedMarket,
@@ -46,20 +48,40 @@ import {
 } from './MarketPanels';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { useConsent } from '../lib/consent';
+import { localizedErrorText } from '../lib/localized-text';
 
 const commodityKinds = ['All', 'Rare', 'Standard'] as const;
-const providerLabels: Record<MarketQuery['provider'], string> = {
-  auto: 'Automatic fallback',
-  Spansh: 'Spansh',
-  EDData: 'EDData',
-  local: 'Local journal only (offline)',
-};
+/** The market sources; the two providers are named as they are, the other two choices from the catalogue. */
+const providerLabels = {
+  auto: 'commodities.option.automaticFallback',
+  Spansh: undefined,
+  EDData: undefined,
+  local: 'commodities.option.localJournalOnly',
+} as const satisfies Record<MarketQuery['provider'], string | undefined>;
+const routeColumns = [
+  'commodities.route.buySell',
+  'commodities.route.commodity',
+  'commodities.route.buyPrice',
+  'commodities.route.sellPrice',
+  'commodities.route.supplyDemand',
+  'commodities.route.tonnes',
+  'commodities.route.grossMargin',
+  'commodities.route.straightLine',
+  'commodities.route.jumpLowerBound',
+] as const;
 const tradingTabs = [
   'Buy',
   'Sell',
   'Trade Routes',
   'My Cargo',
 ] as const satisfies readonly TradingTab[];
+/** The tab buttons' names; the tabs themselves stay English, as Elite Intel opens them by id. */
+const tradingTabLabels = {
+  Buy: 'commodities.tab.buy',
+  Sell: 'commodities.tab.sell',
+  'Trade Routes': 'commodities.tab.tradeRoutes',
+  'My Cargo': 'commodities.tab.myCargo',
+} as const satisfies Record<(typeof tradingTabs)[number], string>;
 
 export const defaultMarketQuery = (system = ''): MarketQuery => ({
   system,
@@ -73,6 +95,13 @@ export const defaultMarketQuery = (system = ''): MarketQuery => ({
   page: 0,
   provider: 'auto',
 });
+/** The screen's own note on a market report: the backend's `warning` is English and stays in the report. */
+const reportNoteKey = (report: MarketReport) =>
+  report.classification === 'LOCAL_ONLY'
+    ? 'commodities.reportNote.local'
+    : report.classification === 'SIMULATED'
+      ? 'commodities.reportNote.simulated'
+      : 'commodities.reportNote.community';
 export function Commodities({
   c,
   demo,
@@ -86,7 +115,9 @@ export function Commodities({
   aiReady: boolean;
   model: AiModel;
 }) {
-  const { t: l10n } = useTranslation(['trade', 'common']);
+  const { t: l10n, i18n } = useTranslation(['trade', 'common']);
+  const format = useDisplayFormat();
+  const text = useMarketText();
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
   const [tab, setTab] = useState<TradingTab>('Buy'),
@@ -271,7 +302,7 @@ export function Commodities({
       setSelected(filtered[0]);
       return filtered;
     } catch (e) {
-      if (token === generation.current) setError(String(e));
+      if (token === generation.current) setError(localizedErrorText(i18n, e));
       return [];
     } finally {
       if (token === generation.current) setBusy(false);
@@ -301,10 +332,10 @@ export function Commodities({
     setBusy(true);
     setError('');
     try {
-      if (capacity == null)
-        throw Error(
-          'Available cargo space is unknown. Record a complete Loadout and ship Cargo snapshot before calculating a constrained route.',
-        );
+      if (capacity == null) {
+        setError(l10n('commodities.message.cargoSpaceUnknown'));
+        return;
+      }
       const buy = await searchMarkets({ ...query, side: 'buy', page: 0 }, demo);
       await new Promise((r) => setTimeout(r, demo ? 0 : 2100));
       const sell = await searchMarkets({ ...query, side: 'sell', page: 0 }, demo);
@@ -325,12 +356,9 @@ export function Commodities({
       );
       setRoutes(found);
       setRoute(found[0]);
-      if (!found.length)
-        setError(
-          'No qualifying route among these reported pages and constraints. No exhaustive galaxy-wide search is claimed.',
-        );
+      if (!found.length) setError(l10n('commodities.message.noQualifyingRoute'));
     } catch (e) {
-      if (token === generation.current) setError(String(e));
+      if (token === generation.current) setError(localizedErrorText(i18n, e));
     } finally {
       if (token === generation.current) setBusy(false);
     }
@@ -343,27 +371,25 @@ export function Commodities({
         ...workspace.value.routes.filter((r) => r.id !== currentRoute.id),
       ].slice(0, 20),
     });
-    setError('Route saved to the planner. Prices remain dated observations.');
+    setError(l10n('commodities.message.routeSaved'));
   }
   function addBuyer() {
     if (!selected) return;
     if (!canLand(selected, shipContext.pad)) {
-      setError(
-        `This buyer is not verified compatible with the current ship's ${shipContext.pad} landing requirement.`,
-      );
+      setError(l10n('commodities.message.buyerPadUnverified', { pad: shipContext.pad }));
       return;
     }
     const source =
       merged(buyReport, { ...query, side: 'buy' })[0] ??
       own.find((r) => r.commodity === selected.commodity && validNumber(r.buy) && r.buy > 0);
     if (!source) {
-      setError('Search Trade Routes to find a verified source before pairing this buyer.');
+      setError(l10n('commodities.message.findSourceFirst'));
       setTab('Trade Routes');
       return;
     }
     const r = tradeRoutes([source], [selected], quantity, budget, capacity, range, 0)[0];
     if (r) setRoute(r);
-    else setError('No trade fits the known cargo, budget, supply and demand constraints.');
+    else setError(l10n('commodities.message.noTradeFits'));
   }
   const sortedRoutes = [...routes].sort((a, b) =>
     routeSort === 'distance'
@@ -399,7 +425,7 @@ export function Commodities({
                   onClick={() => selectTab(t)}
                 >
                   <Icon size={16} />
-                  {t}
+                  {l10n(tradingTabLabels[t])}
                 </button>
               );
             })}
@@ -432,7 +458,9 @@ export function Commodities({
                 <option key={kind} value={kind}>
                   {kind === 'All'
                     ? l10n('commodities.option.allCommodities')
-                    : l10n('commodities.option.commodities', { kind })}
+                    : kind === 'Rare'
+                      ? l10n('commodities.option.rareCommodities')
+                      : l10n('commodities.option.standardCommodities')}
                 </option>
               ))}
             </select>
@@ -460,7 +488,7 @@ export function Commodities({
                 .map((c) => (
                   <option key={c.id} value={c.name}>
                     {c.rare ? l10n('commodities.option.rare') : ''}
-                    {c.category}
+                    {text.category(c.category)}
                   </option>
                 ))}
             </datalist>
@@ -635,18 +663,8 @@ export function Commodities({
               <table>
                 <thead>
                   <tr>
-                    {[
-                      'Buy → Sell',
-                      'Commodity',
-                      'Buy Cr/t',
-                      'Sell Cr/t',
-                      'Supply / Demand',
-                      'Tonnes',
-                      'Gross margin',
-                      'Straight-line LY',
-                      'Jump lower bound',
-                    ].map((h) => (
-                      <th key={h}>{h}</th>
+                    {routeColumns.map((h) => (
+                      <th key={h}>{l10n(h)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -759,7 +777,7 @@ export function Commodities({
               >
                 {keysOf(providerLabels).map((provider) => (
                   <option key={provider} value={provider}>
-                    {providerLabels[provider]}
+                    {providerLabels[provider] ? l10n(providerLabels[provider]) : provider}
                   </option>
                 ))}
               </select>
@@ -768,8 +786,8 @@ export function Commodities({
               {demo
                 ? l10n('commodities.text.simulatedMarketData')
                 : l10n('commodities.text.spanshEddata', {
-                    value: spanshEnabled ? 'enabled' : 'off',
-                    value2: eddata ? 'enabled' : 'off',
+                    value: l10n(spanshEnabled ? 'common:status.enabled' : 'common:status.disabled'),
+                    value2: l10n(eddata ? 'common:status.enabled' : 'common:status.disabled'),
                   })}
             </small>
             <label>
@@ -778,9 +796,13 @@ export function Commodities({
                 checked={eddata}
                 disabled={eddataConsent.loading}
                 onChange={(e) => {
-                  eddataConsent
-                    .set(e.target.checked)
-                    .catch((failure) => setError(`Could not save EDData consent: ${failure}`));
+                  eddataConsent.set(e.target.checked).catch((failure) =>
+                    setError(
+                      l10n('commodities.message.eddataConsentFailed', {
+                        reason: localizedErrorText(i18n, failure),
+                      }),
+                    ),
+                  );
                 }}
               />
               {l10n('commodities.text.allowEddataQueries')}
@@ -793,7 +815,7 @@ export function Commodities({
               onClick={() => {
                 const alert = {
                   id: crypto.randomUUID(),
-                  name: `${query.commodity} ${query.side}`,
+                  name: `${query.commodity} · ${l10n(query.side === 'buy' ? 'commodities.tab.buy' : 'commodities.tab.sell')}`,
                   query,
                   price: 0,
                   volume: quantity,
@@ -801,9 +823,7 @@ export function Commodities({
                   interval: 15,
                 };
                 workspace.save({ alerts: [...workspace.value.alerts, alert].slice(0, 30) });
-                setError(
-                  'Saved search in Market Alerts. Set a price threshold and enable checks there.',
-                );
+                setError(l10n('commodities.message.searchSaved'));
               }}
             >
               <Bell size={12} />
@@ -811,13 +831,16 @@ export function Commodities({
             </button>
           </div>
           {report && (
-            <p className="market-source" title={`${report.source_id} · ${report.warning}`}>
-              {report.provider} ·{' '}
-              {report.classification === 'CACHED'
-                ? l10n('commodities.text.cachedReports')
-                : l10n('commodities.text.retrievedReports')}
-              {l10n('commodities.text.retrieved')}
-              {new Date(report.retrieved_at).toLocaleString()} · {report.warning}
+            <p className="market-source" title={l10n(reportNoteKey(report))}>
+              {l10n('commodities.message.reportSource', {
+                provider: report.provider,
+                kind:
+                  report.classification === 'CACHED'
+                    ? l10n('commodities.text.cachedReports')
+                    : l10n('commodities.text.retrievedReports'),
+                time: format.timestamp(report.retrieved_at),
+                note: l10n(reportNoteKey(report)),
+              })}
             </p>
           )}
         </details>
@@ -888,24 +911,26 @@ export function Commodities({
               <p key={r.id}>
                 {r.station}, {r.system}
                 <br />
-                {r.source}
-                {l10n('commodities.text.observed')}
-                {r.observedAt ?? l10n('common:status.unknown')}
+                {l10n('commodities.message.detailSource', {
+                  source: text.source(r.source),
+                  time: r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown'),
+                })}
                 <br />
-                {l10n('commodities.text.buy')}
-                {n(r.buy)}
-                {l10n('commodities.text.crTSell')}
-                {n(r.sell)}
-                {l10n('commodities.text.crTSupply')}
-                {n(r.supply)}
-                {l10n('commodities.text.tDemand')} {n(r.demand)} t<br />
-                {l10n('commodities.text.permits')}{' '}
-                {r.permit == null
-                  ? l10n('common:status.unknown')
-                  : r.permit
-                    ? l10n('commodities.text.required')
-                    : l10n('commodities.text.notReportedRequired')}
-                {l10n('commodities.text.accessRequiresGame')}
+                {l10n('commodities.message.detailPrices', {
+                  buy: n(r.buy),
+                  sell: n(r.sell),
+                  supply: n(r.supply),
+                  demand: n(r.demand),
+                })}
+                <br />
+                {l10n('commodities.message.detailPermits', {
+                  permit:
+                    r.permit == null
+                      ? l10n('common:status.unknown')
+                      : r.permit
+                        ? l10n('commodities.text.required')
+                        : l10n('commodities.text.notReportedRequired'),
+                })}
               </p>
             ))}
           </section>

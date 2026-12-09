@@ -1,4 +1,8 @@
-use crate::{db::Result, providers::ProviderResult};
+use crate::{
+    error::{AppError, CommandResult as Result, ErrorCode},
+    localization::LocalizedMessage as Message,
+    providers::ProviderResult,
+};
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -83,9 +87,9 @@ pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
         .get(source.clone())
         .send()
         .await
-        .map_err(|_| "EDSM route lookup could not be reached")?
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnreachable))?
         .error_for_status()
-        .map_err(|_| "EDSM route lookup is unavailable")?;
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnavailable))?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
         .map_err(|e| match e {

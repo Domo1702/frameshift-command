@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { coordinates, distance } from '../../lib/routes';
 import {
   freshness,
+  freshnessKeys,
   powerMeta,
   powerKey,
   scenario,
@@ -12,14 +13,16 @@ import {
   type PowerSystem,
 } from '../../lib/powerplay';
 import { formatNumber, formatTime } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
+import { usePowerplayText } from '../../lib/use-powerplay-text';
 
 type Scenario = 'remove' | 'Fortified' | 'Exploited';
-const scenarioLabels: Record<Scenario, string> = {
-  remove: 'Remove selected anchor',
-  Fortified: 'Change selected anchor to Fortified',
-  Exploited: 'Change selected anchor to Exploited',
-};
+const scenarioKeys = {
+  remove: 'powerplayNetwork.option.removeAnchor',
+  Fortified: 'powerplayNetwork.option.fortifyAnchor',
+  Exploited: 'powerplayNetwork.option.exploitAnchor',
+} as const satisfies Record<Scenario, string>;
 export function PowerplayNetwork({
   rows,
   now,
@@ -36,6 +39,8 @@ export function PowerplayNetwork({
   onChange: (c: Scenario) => void;
 }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const format = useDisplayFormat();
+  const { state } = usePowerplayText();
   const [zoom, setZoom] = useState(1);
   const model = useMemo(
     () => scenario(rows, selected?.id ?? '', change, now),
@@ -172,7 +177,8 @@ export function PowerplayNetwork({
                   {r.name.length > 19 ? `${r.name.slice(0, 17)}…` : r.name}
                 </text>
                 <title>
-                  {r.name} · {r.state} · {formatTime(r.observed_at)}
+                  {r.name} · {state(r.state) ?? l10n('common:status.unknown')} ·{' '}
+                  {formatTime(r.observed_at)}
                 </title>
               </g>
             );
@@ -204,8 +210,10 @@ export function PowerplayNetwork({
                       {rows.find((r) => r.id === l.to)?.name}
                     </button>
                   </td>
-                  <td>{formatNumber(l.distance)} LY</td>
-                  <td>{l.radius} LY</td>
+                  <td>
+                    {l10n('powerplayOperations.text.ly', { value: formatNumber(l.distance) })}
+                  </td>
+                  <td>{l10n('powerplayOperations.text.ly', { value: l.radius })}</td>
                 </tr>
               ))}
             </tbody>
@@ -217,19 +225,22 @@ export function PowerplayNetwork({
         {selected ? (
           <>
             <h3>{selected.name}</h3>
-            <PPBadge>{selected.state ?? l10n('common:status.unknown')}</PPBadge>
+            <PPBadge>{state(selected.state) ?? l10n('common:status.unknown')}</PPBadge>
             <PPFacts
               rows={[
-                ['Recorded power', selected.power],
+                [l10n('powerplayNetwork.fact.recordedPower'), selected.power],
                 [
-                  'Support range',
+                  l10n('powerplayNetwork.fact.supportRange'),
                   supportRadius(selected)
-                    ? `${supportRadius(selected)} LY`
-                    : 'Not an observed support anchor',
+                    ? l10n('powerplayOperations.text.ly', { value: supportRadius(selected) })
+                    : l10n('powerplayNetwork.text.notSupportAnchor'),
                 ],
-                ['Observed', formatTime(selected.observed_at)],
-                ['Freshness', freshness(selected, now)],
-                ['Known relationships', dependencies.length],
+                [l10n('powerplayNetwork.fact.observed'), formatTime(selected.observed_at)],
+                [
+                  l10n('powerplayNetwork.fact.freshness'),
+                  l10n(freshnessKeys[freshness(selected, now)]),
+                ],
+                [l10n('powerplayNetwork.fact.knownRelationships'), dependencies.length],
               ]}
             />
             <label>
@@ -239,12 +250,12 @@ export function PowerplayNetwork({
                 value={change}
                 disabled={!supportRadius(selected) || !!hq}
                 onChange={(e) => {
-                  if (isOneOf(keysOf(scenarioLabels), e.target.value)) onChange(e.target.value);
+                  if (isOneOf(keysOf(scenarioKeys), e.target.value)) onChange(e.target.value);
                 }}
               >
-                {keysOf(scenarioLabels).map((key) => (
+                {keysOf(scenarioKeys).map((key) => (
                   <option key={key} value={key}>
-                    {scenarioLabels[key]}
+                    {l10n(scenarioKeys[key])}
                   </option>
                 ))}
               </select>
@@ -252,7 +263,7 @@ export function PowerplayNetwork({
             <div className="pp-scenario">
               <PPBadge tone="amber">
                 {l10n('powerplayNetwork.message.hypothetical', {
-                  value: new Date().toLocaleDateString(),
+                  value: format.numericDate(new Date()),
                 })}
               </PPBadge>
               <h3>{l10n('powerplayNetwork.heading.potentialImpact')}</h3>

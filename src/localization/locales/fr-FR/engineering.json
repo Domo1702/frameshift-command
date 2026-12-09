@@ -1,35 +1,43 @@
 {
   "engineerDistance": {
     "title": {
-      "straightLineSystem": "Distance système de ligne droite de votre position actuelle du journal; pas une route de saut ou distance d'arrivée de la gare."
+      "straightLineSystem": "Distance en ligne droite depuis votre position actuelle dans le journal ; ni un itinéraire de saut, ni une distance d'arrivée à la station."
     },
     "text": {
-      "distanceUnavailable": "Distance inaccessible",
+      "distanceUnavailable": "Distance indisponible",
       "ly": "{{distance}} LY"
+    },
+    "band": {
+      "unavailable": "Distance indisponible",
+      "here": "Dans ce système",
+      "near": "À moins de 100 LY",
+      "mid": "100–500 LY",
+      "far": "500–1 000 LY",
+      "veryFar": "1 000+ LY"
     }
   },
   "engineerPlans": {
     "title": {
-      "engineerLocationsBlueprints": "Locations d'ingénierie & Blueprints"
+      "engineerLocationsBlueprints": "Emplacements des ingénieurs et plans"
     },
     "placeholder": {
-      "searchEngineerSystem": "Ingénieur de recherche, système ou exigence…"
+      "searchEngineerSystem": "Rechercher un ingénieur, un système ou une condition…"
     },
     "text": {
       "reference": "Référence ",
-      "inaraEngineerRequirements": "Les exigences de l'ingénieur Inara",
-      "referralGradesGenerally": "Les degrés de référence sont généralement G3–G4 ; vérifiez l’invitation réelle.",
+      "inaraEngineerRequirements": "Conditions des ingénieurs sur Inara",
+      "referralGradesGenerally": ". Les recommandations débloquent généralement les grades G3–G4 ; vérifiez l'invitation réelle. Seul EngineerProgress établit l'accès réel.",
       "accessUnknown": "Accès inconnu",
-      "meetingDiscovery": "Rencontre / Découverte",
-      "unlockRequirement": "Exigence de blocage",
-      "referralAnotherEngineer": "Référence à l'ingénieur",
-      "rankRequirement": "Requisition de classement :",
-      "notRecorded": "Pas enregistré",
-      "recordedRankMeets": "Le classement enregistré répond à cette condition",
-      "recordedRankBelow": "Le classement enregistré au-dessous de la requête"
+      "meetingDiscovery": "RENCONTRE / DÉCOUVERTE",
+      "unlockRequirement": "CONDITION DE DÉBLOCAGE",
+      "referralAnotherEngineer": "RECOMMANDATION D'UN AUTRE INGÉNIEUR",
+      "rankRequirement": "Rang requis :",
+      "notRecorded": "Non enregistré",
+      "recordedRankMeets": "Le rang enregistré remplit cette condition",
+      "recordedRankBelow": "Rang enregistré inférieur au rang requis"
     },
     "accessible": {
-      "locations": "Localisation {{label}}",
+      "locations": "Emplacements {{label}}",
       "referenceFor": "Référence pour {{name}}"
     }
   },
@@ -43,23 +51,23 @@
   },
   "engineerRequirements": {
     "accessible": {
-      "unlockRequirementsFor": "Recherche de déclenchement pour {{name}}"
+      "unlockRequirementsFor": "Conditions de déblocage pour {{name}}"
     },
     "heading": {
-      "unlock": "Pour déclencher"
+      "unlock": "Pour débloquer"
     },
     "text": {
       "provide": "Fournir ",
-      "visit": "Visite ",
+      "visit": "Visiter ",
       "invitationConditions": "Conditions d’invitation",
-      "referral": " et le référentiel",
-      "partialDeliveriesTask": "Les livraisons partielles et la réalisation des tâches ne sont pas confirmées par ces documents.",
+      "referral": " et recommandation",
+      "partialDeliveriesTask": "Les livraisons partielles et la réalisation des tâches ne sont pas confirmées par ces enregistrements.",
       "viewRequirementsInara": "Voir les exigences sur Inara",
-      "invitationRecordedPartial": "Les livraisons partielles et la réalisation des tâches ne sont pas confirmées par ces enregistrements ; les mises à jour sont accessibles lorsque le journal rapporte Unlocked.",
-      "unlockRequirementsNot": "Les exigences de clôture ne figurent pas dans la référence. Vérifiez ce ingénieur dans le jeu ou sur Inara."
+      "invitationRecordedPartial": "Invitation enregistrée. Les livraisons partielles et la réalisation des tâches ne sont pas confirmées par ces enregistrements ; l'accès est mis à jour quand le journal indique Unlocked.",
+      "unlockRequirementsNot": "Les conditions de déblocage ne figurent pas dans la référence intégrée. Vérifiez cet ingénieur en jeu ou sur Inara."
     },
     "message": {
-      "referralAnotherEngineer": "Référence à un autre ingénieur : {{referral}}"
+      "referralAnotherEngineer": "Recommandation d'un autre ingénieur : {{referral}}"
     }
   },
   "engineerServices": {
@@ -67,33 +75,46 @@
       "engineeringTypesFor": "Types d'ingénierie pour {{name}}"
     },
     "heading": {
-      "suitWeaponUpgrades": "Suit & armes de mise à jour",
+      "suitWeaponUpgrades": "Améliorations de combinaison et d'armes",
       "engineeringTypes": "Types d'ingénierie"
     },
     "text": {
-      "engineeringTypesNot": "Les types d'ingénierie ne figurent pas dans la référence."
+      "engineeringTypesNot": "Types d'ingénierie absents de la référence intégrée."
     }
   },
   "engineerPinnedBlueprint": {
     "accessible": {
       "for": "{{value}} {{value2}} pour {{name}}",
-      "manualBlueprintFor": "{{value}} Impression manuelle pour {{name}}"
+      "manualBlueprintFor": "{{value}}Plan manuel pour {{name}}"
     },
     "option": {
-      "noneRecorded": "Aucun enregistré",
-      "otherEnterManually": "Autres / entrer manuellement…"
+      "noneRecorded": "Aucun enregistrement",
+      "otherEnterManually": "Autre / saisir manuellement…"
     },
     "placeholder": {
-      "moduleBlueprintName": "Module et nom de blueprint"
+      "moduleBlueprintName": "Nom du module et du plan"
     },
     "text": {
-      "savedUpgrade": "Mise à jour sauvée",
-      "pinned": "Peinture"
+      "savedUpgrade": "Amélioration enregistrée",
+      "pinned": "Épinglé",
+      "pinnedManual": "Plan épinglé (manuel)",
+      "savedManual": "Amélioration enregistrée (manuelle)",
+      "pinnedBlueprint": "Plan épinglé",
+      "reference": "Référence ",
+      "moduleNotRecorded": "{{blueprint}} · module non enregistré"
     }
   },
   "status": {
     "text": {
-      "accessG": " Accès G {{c}}"
+      "accessG": " · Accès G{{c}}"
+    },
+    "progress": {
+      "known": "Connu",
+      "invited": "Invité",
+      "acquainted": "Rencontré",
+      "unlocked": "Débloqué",
+      "barred": "Banni",
+      "unknown": "Inconnu"
     }
   },
   "engineeringWorkbench": {
@@ -102,208 +123,232 @@
       "engineeringSystem": "Système d'ingénierie"
     },
     "heading": {
-      "pinnedBlueprints": "Les Blueprints",
-      "suggestedProgression": "La progression recommandée"
+      "pinnedBlueprints": "Plans épinglés",
+      "suggestedProgression": "Progression suggérée"
     },
     "text": {
-      "localPlansPer": "Plans locaux par commandant. Matchez-les à vos pins en jeu.",
-      "planNextUpgrade": "Planifier votre prochaine mise à niveau",
-      "cmdr": "CMDR {{name}} · {{mode}}",
+      "localPlansPer": "Plans locaux par commandant. Faites-les correspondre à vos épingles en jeu.",
+      "planNextUpgrade": "Planifiez votre prochaine amélioration ·",
+      "cmdr": "CMDT {{name}} · {{mode}}",
       "selectCommander": "Sélectionnez un commandant",
-      "simulated": " • Simulé",
-      "engineeringFocus": "Focus Ingénierie",
+      "simulated": " · SIMULÉ",
+      "engineeringFocus": "Objectif d'ingénierie",
       "inaraReference": "Référence Inara",
-      "verified": "• Vérifié ",
-      "solidLinesReal": "Lignes solides = références réelles. l'ordre proposé est conseillant. l'historique du journal manquant = inconnu.",
-      "blueprintPins": "Les Blueprint Pins : ",
-      "loadingSavedEngineering": "Des plans d’ingénierie sauvés…",
-      "savingLocalPlan": "Un plan de sauvetage local…",
-      "unlocked": "Déblocage",
+      "verified": "· vérifié ",
+      "solidLinesReal": ". Lignes pleines = recommandations réelles. L'ordre suggéré est indicatif. Historique du journal manquant = inconnu.",
+      "blueprintPins": "Plans épinglés : ",
+      "loadingSavedEngineering": "Chargement des plans d'ingénierie enregistrés…",
+      "savingLocalPlan": "Enregistrement du plan local…",
+      "unlocked": "Débloqué",
       "invited": "Invité",
-      "independentRootsAlternatives": "Les racines indépendantes sont des alternatives, pas des références. Sélectionnez un node pour ses exigences et les services maximaux.",
-      "unlockRequirementsEvidence": "Détection des exigences · liste de vérification des preuves",
-      "invitedNotUnlocked": "Les vérifications locales ne changent jamais l'accès au jeu. les comptes du journal peuvent être des snapshots historiques.",
-      "guidanceNextSteps": "Guide et prochaines étapes",
-      "nextBestAction": "La prochaine meilleure action",
-      "prerequisitesFirstThen": "Prévisions d'abord, puis l'accès enregistré, les vérifications exceptionnelles et la distance en ligne droite.",
-      "providesSelectedUpgrades": "Offrez des mises à jour sélectionnées",
-      "requiredReferralAncestor": "Un ancêtre de référence",
-      "outstandingUnknownChecks": "Contrôles inconnus / inconnus"
+      "independentRootsAlternatives": "Les racines indépendantes sont des alternatives, pas des recommandations. Sélectionnez un nœud pour voir ses conditions et ses services maximaux.",
+      "unlockRequirementsEvidence": "Conditions de déblocage · liste de preuves",
+      "invitedNotUnlocked": "Invité ne veut pas dire débloqué. Les vérifications locales ne changent jamais l'accès en jeu. Les compteurs du journal peuvent être des instantanés historiques.",
+      "guidanceNextSteps": "Conseils et prochaines étapes",
+      "nextBestAction": "MEILLEURE PROCHAINE ACTION",
+      "prerequisitesFirstThen": "Prérequis d'abord, puis accès enregistré, vérifications en suspens et distance en ligne droite. Aucune garantie d'itinéraire ou de butin.",
+      "providesSelectedUpgrades": "Fournit les améliorations sélectionnées",
+      "requiredReferralAncestor": "Recommandation préalable requise",
+      "outstandingUnknownChecks": "vérifications en suspens / inconnues"
     },
     "action": {
-      "shipEngineers": "Ingénieurs navires",
-      "odysseyEngineers": "Odyssey Ingénieurs",
-      "saveFocusGoal": "Sauvegarder l’objectif",
-      "reloadPins": "Télécharger les pins",
-      "reloadSavedPlans": "Récupérer des plans sauvés",
-      "addUnlockGoal": "Ajouter un objectif de clôture",
-      "materialsTradePlanner": "Matériaux et planificateurs commerciaux",
-      "findTraders": "Trouvez des traders",
-      "galaxyInformation": "Informations de galaxie"
+      "shipEngineers": "Ingénieurs de vaisseau",
+      "odysseyEngineers": "Ingénieurs Odyssey",
+      "saveFocusGoal": "Enregistrer l'objectif",
+      "reloadPins": "Recharger les épingles",
+      "reloadSavedPlans": "Recharger les plans enregistrés",
+      "addUnlockGoal": "Ajouter un objectif de déblocage",
+      "materialsTradePlanner": "Planificateur de matériaux et d'échanges",
+      "findTraders": "Trouver des négociants",
+      "galaxyInformation": "Informations galactiques"
     },
     "title": {
-      "engineerUnlockTree": "Ingénieur Unlock Tree",
+      "engineerUnlockTree": "Arbre de déblocage des ingénieurs",
       "selectedEngineer": "Ingénieur sélectionné"
+    },
+    "tab": {
+      "overview": "Vue d'ensemble",
+      "engineeringPlanner": "Planificateur d'ingénierie",
+      "unlockTree": "Arbre de déblocage",
+      "pinnedBlueprints": "Plans épinglés"
+    },
+    "focus": {
+      "jumpRange": "Portée de saut / FSD",
+      "thrusters": "Propulseurs",
+      "shields": "Boucliers",
+      "weapons": "Armes et combat",
+      "powerPlant": "Générateur",
+      "powerDistributor": "Répartiteur de puissance",
+      "armour": "Blindage et coque",
+      "sensors": "Capteurs et utilitaires",
+      "otherShip": "Autre ingénierie de vaisseau",
+      "odysseySuits": "Combinaisons Odyssey",
+      "odysseyWeapons": "Armes Odyssey",
+      "allEngineers": "Tous les ingénieurs"
     }
   },
   "unlockGraph": {
     "accessible": {
-      "scrollableEngineerReferral": "Ingénieur de référence graphique",
-      "selectEngineer": "Ingénieur sélectionné {{name}}"
+      "scrollableEngineerReferral": "Graphe défilant des recommandations d'ingénieurs",
+      "selectEngineer": "Sélectionner l'ingénieur {{name}}"
     },
     "text": {
-      "services": " · + {{value}} services",
-      "from": "À partir de {{value}}",
+      "services": " · +{{value}} services",
+      "from": "Depuis {{value}}",
       "independentDiscovery": "Découverte indépendante",
-      "referralAncestor": " • Les ancêtres de référence"
+      "referralAncestor": " · Recommandation préalable"
     }
   },
   "requirementCard": {
     "accessible": {
-      "requirement": "Exigences {{text}}",
+      "requirement": "Condition {{text}}",
       "manualAmountFor": "Montant manuel pour {{text}}"
     },
     "text": {
-      "conditionEstablished": "Conditions établies",
-      "requirementPending": "Exigences pendantes",
-      "completionUnknown": "Complément inconnu",
-      "required": " · Require {{value}}",
+      "conditionEstablished": "✓ Condition remplie",
+      "requirementPending": "Condition en attente",
+      "completionUnknown": "Achèvement inconnu",
+      "required": " · Requis {{value}}",
       "recorded": " · Enregistré {{value}}",
-      "progressUnknown": " • progrès inconnus",
-      "missing": " · Mise à jour {{value}}",
-      "manualNoteConflicts": "Les notes manuelles sont en conflit avec le journal ou les preuves dérivées. les deux sont préservés; réviser l'entrée manuelle.",
-      "manualTracking": "Tracking manuel ",
-      "saved": "• Sauvée",
-      "localCompletion": "Complémentation locale",
-      "recordedAmount": "Le montant enregistré",
-      "evidenceNote": "Note de preuve"
+      "progressUnknown": " · Progression inconnue",
+      "missing": " · Manquant {{value}}",
+      "manualNoteConflicts": "La note manuelle contredit le journal ou les preuves dérivées. Les deux sont conservées ; vérifiez la saisie manuelle.",
+      "manualTracking": "Suivi manuel ",
+      "saved": "· enregistré",
+      "localCompletion": "Achèvement local",
+      "recordedAmount": "Quantité enregistrée",
+      "evidenceNote": "Note justificative"
     },
     "action": {
-      "saveManualRecord": "Écrivez les enregistrements manuels",
+      "saveManualRecord": "Enregistrer la saisie manuelle",
       "clearManualRecord": "Effacer l’entrée manuelle"
     },
     "option": {
-      "manuallyCompleted": "Complet manuellement",
-      "manuallyIncomplete": "Manuel incomplète"
+      "manuallyCompleted": "Terminé (manuel)",
+      "manuallyIncomplete": "Non terminé (manuel)"
     },
     "message": {
-      "select": "Sélectionnez {{parent}}"
+      "select": "Sélectionner {{parent}}"
     }
   },
   "upgradePlanner": {
     "title": {
-      "editEngineeringGoal": "Objectif de l'ingénierie Edit",
-      "engineeringBlueprintPlanner": "Planificateur Blueprint",
+      "editEngineeringGoal": "Modifier l'objectif d'ingénierie",
+      "engineeringBlueprintPlanner": "Planificateur de plans d'ingénierie",
       "fixedModificationMaterials": "Matériaux de modification fixes",
-      "estimatedRollMaterials": "Matériaux de roll estimés",
-      "fixedExperimentalCost": "Coût expérimental fixe - une application",
-      "combinedMaterialBudget": "Budget matériel combiné"
+      "estimatedRollMaterials": "Matériaux estimés pour les jets",
+      "fixedExperimentalCost": "Coût fixe de l'effet expérimental — une application",
+      "combinedMaterialBudget": "Budget de matériaux combiné"
     },
     "text": {
-      "equipmentModification": "Equipement & Modification",
-      "engineeringCategory": "Catégorie Ingénierie",
+      "equipmentModification": "Équipement et modification",
+      "engineeringCategory": "Catégorie d'ingénierie",
       "compatibleModule": "Module compatible",
-      "blueprint": "Le Blueprint",
-      "desiredGrade": "Grade désirée",
+      "blueprint": "Plan",
+      "desiredGrade": "Grade souhaité",
       "experimentalEffect": "Effet expérimental",
-      "goalName": "Nom de but",
-      "fixedOneTime": "Modification de l'ingénieur à temps unique ; ",
-      "crTargetOwnership": " Cr . La propriété cible et les machines à sous de modification disponibles doivent être vérifiées dans le jeu. seuls les équipements compatibles vérifiés par référence sont offerts; aucun degré expérimental ne s'applique.",
-      "recipeSource": "Recette source",
-      "catalogPlanningTarget": "Catégorie de planification cible; la propriété n'est pas enregistrée.",
-      "lastLoadoutEngineering": " · Dernière ingénierie de chargement: {{value}} G {{value2}} . Ce snapshot peut être stable; les rouleaux restants sont insérés ci-dessous.",
-      "estimatedRemainingRolls": "Les rouleaux restants estimés — édité, non garanti",
-      "defaultBudgetUses": "Le budget par défaut utilise 1 / 2 / 3 / 4 / 5 rouleaux. Sélectionnez les grades complétées à 0 et ajuster le progrès partiel dans le jeu.",
-      "recordedWorkshopAccess": "L'accès au atelier enregistré est inférieur au niveau prévu. Améliorer l'accès avant d'appliquer cet objectif.",
-      "combinedStockShortages": "Les stocks et les déficits combinés",
-      "noCompatibleVerified": "Aucune recette ou module vérifiée compatible n'est disponible pour cette sélection."
+      "goalName": "Nom de l'objectif",
+      "recipeSource": "Source de la recette",
+      "catalogPlanningTarget": "Cible de planification du catalogue ; la possession n'est pas enregistrée.",
+      "lastLoadoutEngineering": " · Dernière ingénierie de la configuration : {{value}} G{{value2}}. Cet instantané peut être obsolète ; les jets restants sont saisis ci-dessous.",
+      "estimatedRemainingRolls": "Jets restants estimés — modifiables, non garantis",
+      "defaultBudgetUses": "Le budget par défaut utilise 1 / 2 / 3 / 4 / 5 jets. Mettez les grades terminés à 0 et ajustez la progression partielle en jeu. Aucun niveau d'ingénierie ne vaut achèvement complet.",
+      "recordedWorkshopAccess": "L'accès à l'atelier enregistré est inférieur au grade prévu. Améliorez l'accès avant d'appliquer cet objectif.",
+      "combinedStockShortages": "Stocks et manques combinés",
+      "noCompatibleVerified": "Aucune recette ni aucun module compatible vérifié n'est disponible pour cette sélection.",
+      "goalSaved": "Objectif d'ingénierie enregistré localement. L'inventaire et la configuration sont inchangés.",
+      "personalRecipeNote": "Modification d'ingénieur fixe, unique · {{credits}} Cr. La possession de la cible et les emplacements de modification disponibles doivent être vérifiés en jeu. Seuls les équipements compatibles vérifiés par la référence sont proposés ; aucun grade expérimental ne s'applique."
     },
     "option": {
       "none": "Aucun"
     },
     "placeholder": {
-      "useUpgradeName": "Utiliser le nom de mise à jour"
+      "useUpgradeName": "Utiliser le nom de l'amélioration"
     },
     "action": {
-      "useRecordedModule": "Utiliser les progrès du module enregistré pour le budget",
-      "saveGoalChanges": "Sauvegarder les changements objectifs",
-      "saveEngineeringGoal": "Objectif d'ingénierie de sauvetage",
-      "cancelEdit": "Annuler Edit",
-      "saveManualBlueprint": "Réserver manuellement blueprint pin",
-      "saveManualUpgrade": "Réserver la note de mise à jour manuelle",
-      "openPlannedBuild": "Construction ouverte planifiée",
-      "openMaterialsTrade": "Matériaux ouverts / Planificateur commercial"
+      "useRecordedModule": "Utiliser la progression enregistrée du module pour le budget",
+      "saveGoalChanges": "Enregistrer les modifications de l'objectif",
+      "saveEngineeringGoal": "Enregistrer l'objectif d'ingénierie",
+      "cancelEdit": "Annuler la modification",
+      "saveManualBlueprint": "Enregistrer le plan épinglé manuel",
+      "saveManualUpgrade": "Enregistrer la note d'amélioration manuelle",
+      "openPlannedBuild": "Ouvrir la configuration prévue",
+      "openMaterialsTrade": "Ouvrir le planificateur de matériaux / d'échanges"
     },
     "message": {
-      "catalogTarget": "{{value}} · cible de catalogue",
-      "maximumG": "{{name}} · maximum G {{grade}}",
+      "catalogTarget": "{{value}} · cible du catalogue",
+      "maximumG": "{{name}} · maximum G{{grade}}",
       "grade": "Grade {{value}}"
     },
     "label": {
-      "recordedModulesLocal": "Modules enregistrés et bâtiments locaux",
-      "catalogTargetsOwnership": "Objectifs de catégorie - propriété non modifiée"
+      "recordedModulesLocal": "Modules enregistrés et configurations locales",
+      "catalogTargetsOwnership": "Cibles du catalogue — possession non vérifiée"
     }
   },
   "materialBudget": {
     "text": {
       "grade": "Grade {{grade}}",
-      "personalEquipmentMaterial": "Matériaux d'équipement personnel · pas de classe navale",
-      "required": "Nécessité",
+      "personalEquipmentMaterial": "Matériau d'équipement personnel · aucun grade de vaisseau",
+      "required": "Requis",
       "recorded": "Enregistré",
-      "missing": "Disparu",
-      "noMaterialRequirements": "Il n'y a pas d'exigences matérielles pour le budget restant choisi.",
-      "unknownStockRemains": "Les stocks inconnus restent inconnus.Snapshots peuvent être stables; vérifier l'inventaire avant de voyager.Les conversions des traders utilisent les stocks enregistrés et le calculateur commercial existant."
+      "missing": "Manquant",
+      "noMaterialRequirements": "Aucun matériau requis pour le budget restant sélectionné.",
+      "unknownStockRemains": "Un stock inconnu reste inconnu. Les instantanés peuvent être obsolètes ; vérifiez l'inventaire avant de partir. Les conversions chez les négociants utilisent le stock enregistré et le calculateur d'échanges existant."
     },
     "message": {
-      "possibleTrade": "Commerce éventuel : {{trade}}"
+      "possibleTrade": "Échange possible : {{trade}}"
     }
   },
   "goalList": {
     "title": {
-      "personalEngineeringGoals": "Objectifs d'ingénierie personnelle"
+      "personalEngineeringGoals": "Objectifs d'ingénierie personnels"
     },
     "text": {
-      "savedPerCommander": "Épargné par Commander et Live/Legacy profil. Les objectifs de réplay sont séparés. Complétation ici est le progrès de planification locale; l'accès réel reste dérivé du journal.",
-      "planSavedShip": "Construire un navire sauvé",
-      "buildHasNo": "Cette construction n'a pas de tâches d'ingénierie soutenues à planifier.",
-      "noSavedGoals": "Sauver un upgrade, un ingénieur ou le focus actuel pour démarrer un plan."
+      "savedPerCommander": "Enregistrés par commandant et par profil Live/Legacy. Les objectifs du rejeu sont séparés. L'achèvement ici est une progression de planification locale ; l'accès réel reste tiré du journal.",
+      "planSavedShip": "Planifier une configuration de vaisseau enregistrée",
+      "buildHasNo": "Cette configuration ne comporte aucune ingénierie à grades prise en charge à planifier.",
+      "noSavedGoals": "Aucun objectif enregistré. Enregistrez une amélioration, un ingénieur ou l'objectif actuel pour commencer un plan."
     },
     "option": {
-      "selectLocalBuild": "Sélectionnez un bâtiment local"
+      "selectLocalBuild": "Sélectionner une configuration locale"
     },
     "action": {
-      "saveBuildEngineering": "Mettre en place un objectif d’ingénierie"
+      "saveBuildEngineering": "Enregistrer l'objectif d'ingénierie de la configuration"
     }
   },
   "goalCard": {
     "accessible": {
-      "engineeringGoal": "Objectif de l'ingénierie {{name}}"
+      "engineeringGoal": "Objectif d'ingénierie {{name}}"
     },
     "text": {
-      "locallyComplete": "Complètement locaux",
-      "accessRequirementsEstablished": "Les exigences d’accès établies",
-      "linkedBuildUnavailable": "Le bâtiment lié n'est pas disponible; son budget matériel est inconnu.",
-      "editGoalName": "Editer le nom de but et les notes",
-      "goalName": "Nom de but",
-      "planningNotes": "Planification des notes"
+      "locallyComplete": "Terminé localement",
+      "accessRequirementsEstablished": "Conditions d'accès remplies",
+      "linkedBuildUnavailable": "La configuration liée est indisponible ; son budget de matériaux est inconnu. L'objectif a été conservé.",
+      "editGoalName": "Modifier le nom et les notes de l'objectif",
+      "goalName": "Nom de l'objectif",
+      "planningNotes": "Notes de planification"
     },
     "title": {
-      "goalMaterials": "Matériaux cibles"
+      "goalMaterials": "Matériaux de l'objectif"
     },
     "action": {
       "saveNameNotes": "Enregistrer le nom et les notes",
-      "editUpgradePlan": "Rédaction du plan de mise à jour",
-      "selectGoalEngineers": "Sélectionner les ingénieurs cibles",
-      "resume": "Résumé",
+      "editUpgradePlan": "Modifier le plan d'amélioration",
+      "selectGoalEngineers": "Sélectionner les ingénieurs de l'objectif",
+      "resume": "Reprendre",
       "pause": "Pause",
-      "reopen": "Réouverture",
-      "markLocallyComplete": "Marquage local complet",
-      "openPlannedBuild": "Construction ouverte planifiée",
+      "reopen": "Rouvrir",
+      "markLocallyComplete": "Marquer terminé localement",
+      "openPlannedBuild": "Ouvrir la configuration prévue",
       "removeGoal": "Supprimer l’objectif"
     },
     "message": {
-      "next": "Précédent : {{c}}",
-      "remainingMaterialBudget": "Réservation du budget matériel ( {{length}} types)"
+      "next": "Suivant : {{c}}",
+      "remainingMaterialBudget": "Budget de matériaux restant ({{length}} types)"
+    },
+    "state": {
+      "active": "actif",
+      "paused": "en pause"
     }
   },
   "engineersSummary": {
@@ -313,197 +358,239 @@
   },
   "engineerSummaryEntry": {
     "accessible": {
-      "dashboardEngineer": "Ingénieur Dashboard {{Engineer}}"
+      "dashboardEngineer": "Ingénieur du tableau de bord {{Engineer}}"
     },
     "title": {
       "accessGrade": "Grade d'accès {{value}}"
     },
     "text": {
       "accessGrade": "Grade d'accès {{value}}",
-      "unlockRequirements": "Désactiver les exigences"
+      "unlockRequirements": "Conditions de déblocage"
     }
   },
   "engineersOverview": {
     "title": {
       "engineers": "Ingénieurs",
-      "commanderProgress": "Commandeur Progrès",
-      "progressionChecklist": "Checklist de progression"
+      "commanderProgress": "Progression du commandant",
+      "progressionChecklist": "Liste de progression"
     },
     "placeholder": {
-      "searchEngineers": "Les ingénieurs de recherche…"
+      "searchEngineers": "Rechercher des ingénieurs…"
     },
     "text": {
-      "engineeringTypesShow": "Les types d'ingénierie montrent le degré maximum appuyé de chaque ingénieur; votre accès peut être inférieur.",
+      "engineeringTypesShow": "Les types d'ingénierie indiquent le grade maximal proposé par chaque ingénieur ; votre accès peut être inférieur.",
       "inaraReference": "Référence Inara",
-      "pinnedBlueprintsEntered": ". Les pins de flèche sont envoyés manuellement et sauvés par commandant. Configurez-les pour correspondre à vos pins en jeu. Les entrées d'équipement personnel sont sauvées notes de mise à jour.",
-      "savingBlueprint": "Pour économiser le blueprint…",
+      "pinnedBlueprintsEntered": ". Les plans épinglés sont saisis manuellement et enregistrés par commandant. Faites-les correspondre à vos épingles en jeu. Les entrées d'équipement personnel sont des notes d'amélioration enregistrées.",
+      "savingBlueprint": "Enregistrement du plan…",
       "accessGrade": "Grade d’accès",
-      "progress": "Progrès",
-      "chooseModuleBlueprint": "Choisissez un module et un dessin dans les configurations des navires et des navires pour voir les exigences matérielles et les ingénieurs capables catalogués. La référence ci-dessus couvre les lieux et les exigences connus. L'accomplissement de voyages non enregistrés, le commerce, l'exploitation minière, les permis et les conditions de référence doivent être vérifiées dans le jeu."
+      "progress": "Progression",
+      "chooseModuleBlueprint": "Choisissez un module et un plan dans Vaisseaux et configurations pour voir les matériaux requis et les ingénieurs capables répertoriés. La référence ci-dessus couvre les emplacements et conditions connus. Les voyages, échanges, minages, permis et recommandations non enregistrés doivent être vérifiés en jeu.",
+      "eyebrow": "PROGRESSION D’INGÉNIERIE",
+      "nearestFrom": "Les plus proches d’abord · depuis {{system}}. Distances en LY, en ligne droite.",
+      "nearestUnknown": "Les plus proches d’abord · position actuelle indisponible. Distances en LY, en ligne droite.",
+      "noMatch": "Aucune progression d’ingénieur correspondante",
+      "noMatchDetail": "Les entrées EngineerProgress établissent l’accès. L’historique manquant est marqué inconnu."
     },
     "action": {
-      "retryLoadingPins": "Retrait des pins de charge"
+      "retryLoadingPins": "Réessayer de charger les épingles"
     },
     "accessible": {
-      "progress": "Progrès {{label}}",
-      "progressFor": "Progrès pour {{Engineer}}"
+      "progress": "Progression {{label}}",
+      "progressFor": "Progression pour {{Engineer}}"
     },
     "message": {
-      "catalogedBlueprints": "Catégories d'imprimantes ( {{length}} )"
+      "catalogedBlueprints": "Plans répertoriés ({{length}})"
     }
   },
   "missions": {
     "heading": {
-      "missions": "Les missions"
+      "missions": "Missions"
     },
     "text": {
-      "acceptedMissionsProgress": "Les missions acceptées, le progrès et la planification de destination.",
-      "simulatedReplayMission": "Les enregistrements de mission sont isolés du jeu en direct.",
-      "includeHistory": "Inclure l'histoire",
-      "mission": "La mission",
+      "acceptedMissionsProgress": "Missions acceptées, progression et planification des destinations.",
+      "simulatedReplayMission": "REJEU SIMULÉ · les enregistrements de mission sont isolés du jeu en direct.",
+      "includeHistory": "Inclure l'historique",
+      "mission": "Mission",
       "faction": "Faction",
       "destination": "Destination",
       "reward": "Récompense",
       "expiry": "Expiration",
-      "status": "Le statut",
-      "journalRecord": "Le journal enregistre",
+      "status": "Statut",
+      "journalRecord": "Enregistrement du journal",
       "cr": "{{value}} Cr",
-      "pastExpiryAwaiting": "Passé expiration; attendre l'état du jeu",
+      "pastExpiryAwaiting": "Expirée ; en attente de l'état du jeu",
       "destinationPlanner": " Planificateur de destination ",
-      "orderAcceptedMission": "L'ordre accepté de la mission s'arrête",
-      "missionBoardOffers": "Les offres du conseil de mission ne sont pas incluses dans les journaux standard. mise à jour du statut et du progrès des événements de mission acceptés."
+      "orderAcceptedMission": "Ordonner les étapes des missions acceptées",
+      "missionBoardOffers": "Les offres du tableau des missions ne figurent pas dans les journaux standard. Le statut et la progression sont mis à jour par les événements de mission acceptée."
     },
     "title": {
-      "missionLog": "Log de mission",
-      "missionTracker": "Tracker de mission"
+      "missionLog": "Journal des missions",
+      "missionTracker": "Suivi des missions"
     },
     "placeholder": {
-      "searchMissions": "Les missions de recherche…"
+      "searchMissions": "Rechercher des missions…"
     },
     "message": {
-      "shown": "{{length}} affiché · {{value2}} {{length3}} actif",
-      "missionId": "Mise à jour {{id}}"
+      "shown": "{{length}} affichées ·{{value2}}{{length3}} actives"
+    },
+    "status": {
+      "active": "En cours",
+      "notInSnapshot": "Plus dans la liste active",
+      "completed": "Terminée",
+      "failed": "Échouée",
+      "abandoned": "Abandonnée",
+      "unknown": "Inconnu"
+    },
+    "groupBy": {
+      "type": "Type de mission",
+      "unknownDestination": "Destination inconnue"
     }
   },
   "materialCollectionNotice": {
     "accessible": {
-      "materialCollectionStorage": "Collecte de matériel stockage",
-      "dismissMaterialCollection": "Notification de collecte des matériaux Dismiss",
-      "storageUsed": "{{name}} stockage utilisé"
+      "materialCollectionStorage": "Stockage des matériaux collectés",
+      "dismissMaterialCollection": "Fermer l'avis de collecte de matériaux",
+      "storageUsed": "Stockage utilisé : {{name}}"
     },
     "text": {
-      "materialsCollected": " Matériaux collectés",
-      "stored": "{{owned}} {{value}} stocké",
-      "inventoryTotalUnknown": "Inventaire totalement inconnu",
-      "limitUnverified": "limites non identifiées",
-      "spaceLeft": "L’espace a laissé",
-      "storageLimitsApply": "Limites de stockage s'appliquent à chaque matériel · Derniers pickups · Nettoyer après 30 secondes"
+      "materialsCollected": " MATÉRIAUX COLLECTÉS",
+      "stored": "{{owned}}{{value}} stockés",
+      "inventoryTotalUnknown": "Total de l'inventaire inconnu",
+      "limitUnverified": "limite non vérifiée",
+      "spaceLeft": "espace restant",
+      "storageLimitsApply": "Les limites de stockage s'appliquent à chaque matériau · Derniers ramassages · Disparaît après 30 secondes"
     }
   },
   "materialDetails": {
     "text": {
-      "material": " Matériel ",
+      "material": " Matériau ",
       "grade": "· Grade ",
       "unknown": "inconnu",
-      "ownedLimitUnverified": "Propriété · limit non modifiée",
-      "ownedCapacity": "Propriété / Capacité",
-      "neededForBuilds": "Objectifs / Objectifs actifs",
-      "selectSourceClick": "Cliquez sur les noms de système ou les coordonnées pour copier; les noms de planètes sont un texte plain.",
-      "useCurrentHge": "Utilisez les HGE candidats actuels",
-      "surfaceCoordinates": "Coordonnées de surface",
-      "noFixedCoordinates": "Pas de coordonnées fixes",
-      "distanceUnavailable": "Distance inaccessible",
+      "ownedLimitUnverified": "Possédé · limite non vérifiée",
+      "ownedCapacity": "Possédé / capacité",
+      "neededForBuilds": "Requis pour les configurations / objectifs actifs",
+      "selectSourceClick": "Sélectionnez une source. Cliquez sur les noms de système ou les coordonnées pour les copier ; les noms de planètes sont du texte simple.",
+      "useCurrentHge": "Utiliser les candidats HGE actuels",
+      "surfaceCoordinates": "COORDONNÉES DE SURFACE",
+      "noFixedCoordinates": "Aucune coordonnée fixe",
+      "distanceUnavailable": "Distance indisponible",
       "ly": "{{dist}} LY",
-      "reported": "Résumé : {{observedAt}}",
+      "reported": "Signalé {{observedAt}}",
       "reportDateUnknown": "Date de rapport inconnue",
-      "referenceReviewed": " · Référence révisée 2026-10-14",
-      "sourceReference": "Source de référence",
+      "referenceReviewed": " · Référence vérifiée le 2026-10-14",
+      "sourceReference": "Référence de la source ↗",
       "system": "Système",
       "planetBody": "Planète / corps",
       "siteName": "Nom du site",
-      "latitude": "La Latitude",
+      "latitude": "Latitude",
       "longitude": "Longitude",
       "observedDate": "Date observée",
-      "gameVersion": "Version de jeu",
-      "notes": "Les notes",
-      "iPersonallyVerified": " J'ai vécu personnellement ce matériel dans ces coordonnées.",
-      "collectRawMaterials": "Recueillir les matières premières à travers la prospectation de surface, les dépôts biologiques / géologiques appropriés, l'extraction d'astéroïdes ou les récompenses de mission éligibles.",
-      "obtainEncodedData": "Obtenez des données encodées en scanning des navires, des réveils, des balises de données et des points de données sur la surface appropriés, ou sélectionnez des récompenses de mission éligibles. sites fixes fournissent des familles de données spécifiques, pas tous les matériaux encodés.",
-      "collectManufacturedMaterials": "Recueillir les matériaux fabriqués à partir de sauvetage approprié, sources de signaux, sauvetage de surface et récompenses de mission éligibles. Consultez la liste des sources spécifiques au matériel; HGE conditions sont des prévisions.",
-      "perMaterialCapacity": " • Capacité matérielle :",
+      "gameVersion": "Version du jeu",
+      "notes": "Notes",
+      "iPersonallyVerified": " J'ai vérifié personnellement ce matériau à ces coordonnées.",
+      "collectRawMaterials": "Collectez les matériaux bruts par prospection de surface, dans les gisements biologiques ou géologiques adaptés, par minage d'astéroïdes ou via des récompenses de mission. La planète ou le site doit réellement contenir l'élément demandé.",
+      "obtainEncodedData": "Obtenez des données encodées en scannant des vaisseaux, des sillages, des balises de données et les points de données de surface adaptés, ou choisissez des récompenses de mission. Les sites fixes fournissent des familles de données précises, pas tous les matériaux encodés.",
+      "collectManufacturedMaterials": "Collectez les matériaux manufacturés sur les épaves de vaisseaux, les sources de signal, les débris de surface et via des récompenses de mission. Consultez la liste des sources propre au matériau ; les conditions HGE sont des prévisions.",
+      "perMaterialCapacity": " · Capacité par matériau :",
       "noQuantityRecorded": "Aucune quantité n'est enregistrée pour ce matériau dans le profil sélectionné.",
-      "ownedSelectedCommander": "{{owned}} détenus dans l'inventaire de Commander sélectionné.",
-      "required": "Nécessité ",
+      "ownedSelectedCommander": "{{owned}} possédés dans l'inventaire du commandant sélectionné.",
+      "required": "Requis ",
       "stockUnknown": "stock inconnu",
-      "missingForSaved": "{{missing}} manquants pour les plans de sauvetage",
-      "quantitiesNotReserved": "Les quantités ne sont pas réservées.",
-      "noSupportedShip": "Aucun drapeau de navire soutenu dans le catalogue bundlé n'enregistre ce matériel.",
-      "tradeWithinMaterial": "Différentes familles coûtent plus ; les quantités sont estimées jusqu'à ce que vous utilisiez un véritable trader.",
+      "missingForSaved": "{{missing}} manquants pour les configurations enregistrées",
+      "quantitiesNotReserved": ". Les quantités ne sont pas réservées.",
+      "noSupportedShip": "Aucun plan de vaisseau pris en charge du catalogue intégré n'utilise ce matériau.",
+      "tradeWithinMaterial": "Échangez au sein de ce type de matériau. Les autres familles coûtent plus ; les quantités sont des estimations tant que vous n'utilisez pas un vrai négociant.",
       "referenceVersion": "Version de référence ",
-      "reportsPreserveTheir": "Les rapports conservent leurs dates originales.Les rapports anciens et les différences de terrain Live/Legacy sont explicitement marqués.Les distances utilisent uniquement des coordonnées stellaires connues.",
-      "sourceSitesReference": "Les sites source sont des zones de référence; les coordonnées d'accès ne confirment pas un dépôt. Vérifier la carte du jeu et le matériel réel collecté. Les sites personnels restent séparés pour ce Commander et mode.",
-      "reference": "Référence"
+      "reportsPreserveTheir": ". Les rapports conservent leurs dates d'origine. Les anciens rapports et les différences de terrain Live/Legacy sont signalés explicitement. Les distances n'utilisent que des coordonnées stellaires connues.",
+      "sourceSitesReference": "Les sites sources sont des zones de référence ; atteindre les coordonnées ne confirme pas un gisement. Vérifiez la carte en jeu et le matériau réellement collecté. Les sites personnels restent séparés pour ce commandant et ce mode.",
+      "reference": "Référence ↗"
     },
     "accessible": {
-      "closeMaterialDetails": "Les détails matériels proches",
-      "materialDetailSections": "Sections détaillées matérielles",
-      "locationType": "Type de localisation",
-      "copySystem": "Système de copie {{systemName}}",
-      "copyCoordinates": "Coordonnées de copie {{value}} , {{value2}}"
+      "closeMaterialDetails": "Fermer les détails du matériau",
+      "materialDetailSections": "Sections de détail du matériau",
+      "locationType": "Type d'emplacement",
+      "copySystem": "Copier le système {{systemName}}",
+      "copyCoordinates": "Copier les coordonnées {{value}}, {{value2}}"
     },
     "action": {
-      "personalLocation": " Localisation personnelle",
+      "personalLocation": " Emplacement personnel",
       "removePersonalSite": "Supprimer le site personnel",
-      "saving": "Économiser…",
-      "savePersonalLocation": "Sauvegarder une localisation personnelle",
-      "findNearbyMaterial": "Trouvez les commerçants de matériaux proches",
-      "backLocations": "Retour aux lieux",
-      "copySystem": " Système de copie",
-      "findHgeCandidates": " Trouvez HGE candidats",
-      "trackLocation": " Localisation Track",
-      "addWatchlist": " Ajouter à la Watchlist",
-      "close": " Proche"
+      "saving": "Enregistrement…",
+      "savePersonalLocation": "Enregistrer l'emplacement personnel",
+      "findNearbyMaterial": "Trouver des négociants en matériaux proches",
+      "backLocations": "Retour aux emplacements",
+      "copySystem": " Copier le système",
+      "findHgeCandidates": " Trouver des candidats HGE",
+      "trackLocation": " Suivre l'emplacement",
+      "addWatchlist": " Ajouter à la liste de suivi",
+      "close": " Fermer"
     },
     "heading": {
-      "personallyVerifiedSurface": "L'emplacement de surface personnalisé",
+      "personallyVerifiedSurface": "Emplacement de surface vérifié personnellement",
       "acquisition": "Acquisition",
-      "savedBuilds": "Les bâtiments sauvés",
-      "sourceFarmingNotes": "Source et notes agricoles"
+      "savedBuilds": "Configurations enregistrées",
+      "sourceFarmingNotes": "Notes sur les sources et la collecte"
     },
     "option": {
-      "live": "Vivre",
-      "legacy": "L’héritage"
+      "live": "Live",
+      "legacy": "Legacy"
     },
     "message": {
-      "noReliable": "Aucun site fiable {{value}} n'est actuellement disponible dans la référence associée pour ce matériel. Voir les détails sur les méthodes d'acquisition ou ajouter un emplacement vérifié personnellement.",
-      "blueprintsUsing": "Blueprints en utilisant {{name}}",
-      "materialTrading": "{{category}} Commerce de matériaux",
-      "receive": "Donner {{pay}} {{name}} → recevoir {{receive}} {{name4}} · {{value5}} {{owned}} enregistré sur stock",
-      "familyGrade": "Famille: {{family}} · Grade {{grade}}",
-      "sourceRequired": "{{source}} · {{required}} requis"
+      "blueprintsUsing": "Plans utilisant {{name}}",
+      "materialTrading": "Échange de matériaux : {{category}}",
+      "receive": "Donner {{pay}} {{name}} → recevoir {{receive}} {{name4}} ·{{value5}}{{owned}} en stock enregistré",
+      "familyGrade": "Famille : {{family}} · Grade {{grade}}",
+      "sourceRequired": "{{source}} · {{required}} requis",
+      "storedLocationsInvalid": "Les emplacements personnels enregistrés ne sont pas valides ; les données d'origine ont été conservées.",
+      "systemCopied": "Système copié",
+      "coordinatesCopied": "Coordonnées copiées",
+      "clipboardUnavailable": "Presse-papiers indisponible. Sélectionnez le texte affiché et copiez-le manuellement.",
+      "trackerOpened": "Surface Tracker ouvert. Le suivi continue après la fermeture de cette fenêtre.",
+      "trackerPreviewSaved": "Cible enregistrée pour l'aperçu simulé du suivi dans le navigateur.",
+      "confirmVerified": "Confirmez que vous avez vérifié cet emplacement vous-même.",
+      "personalSaved": "Emplacement personnel enregistré séparément des sites de référence.",
+      "noReliableSite": "La référence fournie ne contient actuellement aucun site fiable pour ce matériau. Consultez Détails pour les méthodes d'obtention ou ajoutez un emplacement que vous avez vérifié.",
+      "noReliableSiteOfType": "La référence fournie ne contient actuellement aucun site fiable de ce type pour ce matériau. Consultez Détails pour les méthodes d'obtention ou ajoutez un emplacement que vous avez vérifié.",
+      "buildRequires": "{{build}} · {{amount}} requis",
+      "addedToWatchlist": "Ajouté à la liste de suivi",
+      "goalRequired": "Objectif : {{name}} · {{required}} requis"
+    },
+    "tab": {
+      "bestLocations": "Meilleurs emplacements",
+      "details": "Détails",
+      "usedIn": "Utilisé dans",
+      "traders": "Négociants",
+      "notes": "Notes"
+    },
+    "filter": {
+      "all": "Tous",
+      "surface": "Surface",
+      "hge": "HGE",
+      "mission": "Missions",
+      "other": "Autres"
     }
   },
   "materialTraderLocations": {
     "action": {
-      "searching": "Rechercher…",
-      "searchTradersWithin": "Les traders de recherche dans 100 LY"
+      "searching": "Recherche…",
+      "searchTradersWithin": "Rechercher des négociants à moins de 100 LY"
     },
     "text": {
-      "specialMaterialOutside": "Il s’agit d’un matériau spécial, en dehors des familles standard Material Trader.",
-      "simulatedReplayDoes": "La reproduction simulée ne demande pas de fournisseurs externes.",
-      "enableSpanshSystem": "Permettre à Spansh de partager le nom du système dans les paramètres pour rechercher des rapports réels de station communautaire.",
+      "specialMaterialOutside": "Il s'agit d'un matériau spécial, hors des familles standard des négociants en matériaux.",
+      "simulatedReplayDoes": "Le rejeu simulé n'interroge pas les fournisseurs externes.",
+      "enableSpanshSystem": "Activez le partage des noms de système avec Spansh dans les paramètres pour rechercher de vrais rapports de stations de la communauté.",
       "currentSystemUnknown": "Le système actuel est inconnu.",
-      "cachedCommunityReports": "Rapports communautaires cachés",
-      "communityReports": "Rapport communautaire",
-      "retrieved": "· Retrait ",
-      "noMatchingTrader": "Aucun rapport de traders correspondant n'a été retourné.",
+      "cachedCommunityReports": "Rapports communautaires en cache",
+      "communityReports": "Rapports communautaires",
+      "noMatchingTrader": "Aucun rapport de négociant correspondant.",
       "ly": "{{value}} LY",
-      "distanceUnavailable": "Distance inaccessible",
-      "updated": "· Mise à jour ",
+      "distanceUnavailable": "Distance indisponible",
       "unknown": "inconnu"
     },
     "message": {
-      "nearby": "Près de {{value}} traders"
+      "nearby": "Négociants {{value}} à proximité",
+      "source": "{{provider}} · {{kind}} · Récupéré {{time}}",
+      "distanceUpdated": "{{distance}} · Mis à jour {{time}}"
     }
   },
   "materialTile": {
@@ -511,53 +598,53 @@
       "detailsFor": "Détails sur {{name}}",
       "gradeUnknown": "Grade inconnu",
       "grade": "Grade {{grade}}",
-      "favorite": "Ajouter {{symbol}} aux favoris"
+      "favorite": "Favori {{symbol}}"
     },
     "text": {
       "quantityUnknown": "Quantité inconnue",
-      "owned": "{{owned}} Propriété",
-      "limitUnverified": "Limite non modifiée",
-      "needStockUnknown": "Require {{required}} · stock inconnu",
-      "short": "Courte {{missing}}",
-      "readyPlanned": "Prêt · {{required}} prévu"
+      "owned": "{{owned}} possédés",
+      "limitUnverified": "Limite non vérifiée",
+      "needStockUnknown": "Requis {{required}} · stock inconnu",
+      "short": "Manque {{missing}}",
+      "readyPlanned": "Prêt · {{required}} prévus"
     }
   },
   "materials": {
     "text": {
-      "commanderInventory": "Commandeur Inventaire",
-      "inventoryEngineeringRequirements": "Votre inventaire, vos exigences d'ingénierie et vos locations de ressources",
-      "simulatedReplayQuantities": "RÉPLAY Simulé · Les quantités et la navigation sont isolées des enregistrements Commander en direct",
+      "commanderInventory": "INVENTAIRE DU COMMANDANT",
+      "inventoryEngineeringRequirements": "Votre inventaire, vos besoins d'ingénierie et les emplacements des ressources",
+      "simulatedReplayQuantities": "REJEU SIMULÉ · les quantités et la navigation sont isolées des enregistrements réels du commandant",
       "grade": "Grade",
-      "ownedOnly": "Seulement propriétaire",
-      "missingForBuilds": "Manque de bâtiments",
-      "watchlistOnly": "La liste de surveillance uniquement",
+      "ownedOnly": "Possédés uniquement",
+      "missingForBuilds": "Manquants pour les configurations",
+      "watchlistOnly": "Liste de suivi uniquement",
       "family": "Famille",
       "sort": "Tri",
-      "noMatchingMaterials": "Aucun matériau ne correspond. ajuster ou redémarrer les filtres.",
-      "nonTradableMaterials": "Matériaux non commercialisables",
+      "noMatchingMaterials": "Aucun matériau ne correspond. Ajustez ou réinitialisez les filtres.",
+      "nonTradableMaterials": "Matériaux non échangeables",
       "alphabeticalOrder": "Ordre alphabétique",
       "engineeringMaterials": "Matériaux d'ingénierie",
-      "surfaceTrackerBrowser": "Surface Tracker navigateur prévision (simulé)"
+      "surfaceTrackerBrowser": "Aperçu navigateur du suivi de surface (simulé)"
     },
     "heading": {
       "materials": "Matériaux"
     },
     "action": {
       "inventory": "Inventaire",
-      "tradePlanner": "Planificateur d’échange",
+      "tradePlanner": "Planificateur d'échanges",
       "tracker": " Suivi",
       "all": "Tous",
-      "resetFilters": " Récupérer les filtres"
+      "resetFilters": " Réinitialiser les filtres"
     },
     "accessible": {
-      "materialType": "Type de matériel",
-      "materialFilters": "Les filtres matériels",
+      "materialType": "Type de matériau",
+      "materialFilters": "Filtres de matériaux",
       "searchMaterials": "Rechercher des matériaux",
-      "materialGrade": "Catégorie matériel",
+      "materialGrade": "Grade du matériau",
       "grade": "Grade {{g}}",
-      "materialFamily": "Famille matérielle",
-      "materialSort": "Matériaux sortant",
-      "family": "{{category}} famille"
+      "materialFamily": "Famille de matériau",
+      "materialSort": "Tri des matériaux",
+      "family": "Famille {{category}}"
     },
     "placeholder": {
       "searchMaterials": "Rechercher des matériaux…"
@@ -567,25 +654,251 @@
       "allSpecialMaterials": "Tous les matériaux spéciaux"
     },
     "title": {
-      "cargoOdysseyInventory": "Cargo & Odyssey enregistrement",
-      "cargoSnapshot": "Télécharger snapshot",
-      "backpackSnapshot": "Backpack et snapshot",
-      "shipLockerSnapshot": "Ship locker pour snapshot"
+      "cargoOdysseyInventory": "Cargaison et inventaire Odyssey",
+      "cargoSnapshot": "Instantané de la cargaison",
+      "backpackSnapshot": "Instantané du sac à dos",
+      "shipLockerSnapshot": "Instantané du casier du vaisseau"
     },
     "message": {
-      "engineeringGoalsCould": "Les objectifs d'ingénierie ne pouvaient pas être chargés : {{error}}",
-      "materialsCapacitiesApply": "{{length}} matériaux · capacités applicables par matériel",
-      "edcdFdevidsCatalogue": "EDCD / FDevIDs · catalogue {{value}} · les capacités G1–G5 sont par matériau. Les comptes propriétaires comprennent les matériaux enregistrés en dehors du catalogue. Les plans comprennent les bâtiments sauvés et les objectifs actifs supplémentaires; les bâtiments liés comptent une fois. Les limites spécifiques des matériaux restent inconnues jusqu'à ce qu'ils soient vérifiés.",
-      "categoryTitle": "{{category}} matériaux"
+      "engineeringGoalsCould": "Impossible de charger les objectifs d'ingénierie : {{error}}",
+      "materialsCapacitiesApply": "{{length}} matériaux · capacités par matériau",
+      "edcdFdevidsCatalogue": "EDCD / FDevIDs · catalogue {{value}} · les capacités G1–G5 s'entendent par matériau. Les quantités possédées incluent les matériaux enregistrés hors catalogue. Les plans incluent les configurations enregistrées et les objectifs actifs supplémentaires ; une configuration liée compte une fois. Les limites des matériaux spéciaux restent inconnues tant qu'elles ne sont pas vérifiées.",
+      "categoryTitle": "Matériaux {{category}}"
+    },
+    "tab": {
+      "raw": "Bruts",
+      "manufactured": "Manufacturés",
+      "encoded": "Encodés"
     }
   },
   "materialRequirements": {
     "text": {
-      "material": "Matériel",
-      "required": "Nécessité",
-      "owned": "Propriétaire",
-      "missing": "Disparu",
-      "noEngineeringMaterial": "Aucun matériel d'ingénierie n'a été sélectionné."
+      "material": "Matériau",
+      "required": "Requis",
+      "owned": "Possédé",
+      "missing": "Manquant",
+      "noEngineeringMaterial": "Aucun besoin en matériaux d'ingénierie sélectionné."
+    }
+  },
+  "materialTrade": {
+    "error": {
+      "differentMaterials": "Sélectionnez deux matériaux échangeables différents de la même catégorie",
+      "wantedRange": "Choisissez de {{min}} à {{max}} matériaux à recevoir"
+    }
+  },
+  "personalLocation": {
+    "error": {
+      "invalid": "Emplacement personnel non valide",
+      "incomplete": "Saisissez un matériau, un système, un corps céleste, un nom de site et des coordonnées valides"
+    }
+  },
+  "engineeringPlanner": {
+    "error": {
+      "unreadable": "Le planificateur enregistré est illisible. Les données d'origine ont été conservées.",
+      "unsupported": "Données du planificateur non prises en charge. Les données d'origine ont été conservées.",
+      "invalidGoal": "Objectif enregistré non valide. Les données d'origine ont été conservées.",
+      "personalRecipeMissing": "La référence de recette personnelle est indisponible.",
+      "incompatibleUpgrade": "L'amélioration enregistrée est incompatible avec le catalogue fourni.",
+      "invalidRollBudget": "Budget de jets enregistré non valide.",
+      "invalidCheck": "Vérification manuelle non valide. Les données d'origine ont été conservées."
+    },
+    "module": {
+      "recorded": "{{module}} · {{ship}} / {{slot}} (configuration enregistrée)",
+      "stored": "{{module}} · entreposé (enregistré)",
+      "planned": "{{module}} · plan {{build}} / {{slot}} (possession non vérifiée)"
+    },
+    "evidence": {
+      "journalConfirmed": "Confirmé par le journal",
+      "manuallyRecorded": "Saisi manuellement",
+      "derived": "Déduit",
+      "unknown": "Inconnu"
+    },
+    "good": {
+      "amount": "{{amount}} × {{good}}",
+      "minedAmount": "{{amount}} × {{good}} (extrait)"
+    },
+    "trade": "{{cost}} × {{from}} → {{gained}} × {{to}}",
+    "measured": {
+      "distance": "Statistiques : plus grande distance depuis le système de départ de la carrière, et non depuis votre position actuelle.",
+      "mining": "Quantité minée selon les statistiques globales. Cela n'établit pas qu'une marchandise précise a été extraite.",
+      "markets": "Marchés distincts selon les statistiques globales.",
+      "blackMarkets": "Marchés noirs distincts selon les statistiques globales.",
+      "bounties": "Primes encaissées selon les statistiques globales."
+    },
+    "requirement": {
+      "referral": "Recommandation de {{engineer}}",
+      "referralShipDetail": "Progressez jusqu'à l'accès G3–G4 chez cet ingénieur. Seule la recommandation ou l'invitation réelle établit la réalisation ; le rang seul ne suffit pas.",
+      "referralPersonalDetail": "Accomplissez la tâche d'accès et de recommandation de l'ingénieur recommandant : {{task}}. Tous les prédécesseurs sont requis.",
+      "referralAction": "Sélectionnez {{engineer}} et remplissez ses conditions de recommandation.",
+      "conditionDetail": "Le journal conservé n'établit pas entièrement cette condition. Vérifiez la réputation, les permis ou l'activité en jeu.",
+      "completeOrVerify": "À réaliser ou vérifier : {{condition}}.",
+      "rank": "Rang {{category}} : {{condition}}",
+      "rankDetail": "Enregistrement Rank / Promotion du journal. Les valeurs numériques sont des indices de rang, pas un pourcentage.",
+      "rankAction": "Atteignez le rang {{category}} requis.",
+      "deliveryDetail": "EngineerContribution TotalQuantity enregistre la livraison. Le stock de cargaison ou de matériaux ne prouve pas à lui seul la livraison.",
+      "uncalculatedDetail": "Cette condition ne peut pas être calculée de façon fiable à partir des preuves conservées ; confirmez-la en jeu.",
+      "deliverAction": "Procurez-vous le reste requis et livrez-le à {{base}}.",
+      "outgoingReferral": "Recommandation vers l'ingénieur suivant : {{condition}}",
+      "outgoingReferralDetail": "Ce don recommande un autre ingénieur ; il est distinct de l'accès à cet atelier.",
+      "outgoingReferralAction": "Remettez {{condition}} à {{engineer}} pour la recommandation suivante.",
+      "unlockedDetail": "Le journal indique cet ingénieur comme débloqué, ce qui établit les conditions d'accès passées. Les quantités exactes livrées ne sont pas disponibles.",
+      "manualDetail": "Note locale uniquement. Elle n'établit pas l'accès réel en jeu."
+    },
+    "rank": {
+      "category": {
+        "exploration": "d'exploration",
+        "combat": "de combat",
+        "trade": "de commerce",
+        "federation": "de la Fédération",
+        "empire": "de l'Empire"
+      },
+      "condition": {
+        "exploration": "{{rank}}",
+        "combat": "{{rank}}",
+        "trade": "{{rank}}",
+        "federalNavy": "{{rank}}",
+        "index": "rang {{value}}",
+        "imperialNavy": "{{rank}}"
+      }
+    },
+    "next": {
+      "barred": "Vérifiez les restrictions d'accès de l'ingénieur en jeu ; le statut enregistré est Banni.",
+      "conflict": "Vérifiez les preuves manuelles et du journal contradictoires : {{requirement}}.",
+      "visit": "Rendez-vous à {{base}} pour appliquer vos améliorations prévues.",
+      "verifyInvitation": "Vérifiez l'invitation et rendez-vous à l'atelier. Les listes de contrôle manuelles n'établissent pas l'accès réel.",
+      "improveAccess": "Améliorez l'accès à l'atelier de {{engineer}} de G{{from}} à G{{to}}.",
+      "acquire": "Procurez-vous {{amount}} × {{good}}.{{sourcing}}",
+      "possibleTrade": " Échange possible avec le stock enregistré : {{trade}}.",
+      "openSourcing": " Ouvrez Matériaux ou Négociants pour planifier l'approvisionnement.",
+      "verifyStock": "Vérifiez votre stock de {{good}} avant d'appliquer cet objectif ; le stock enregistré est inconnu.",
+      "reviewRolls": "L'événement correspondant du journal établit l'objectif du module à ce moment-là. Vérifiez le budget de jets restant et marquez l'objectif local comme terminé lorsque vous êtes satisfait.",
+      "restoreBuild": "Restaurez ou sélectionnez la configuration liée ; son budget de matériaux actuel est indisponible."
+    },
+    "progress": {
+      "notRecorded": "La progression d'ingénierie du module n'est pas enregistrée pour cette cible.",
+      "summary": "{{source}} : {{blueprint}} G{{grade}}{{quality}}. {{verdict}}",
+      "craft": "Activité d'ingénierie du journal",
+      "loadout": "Dernier instantané de configuration",
+      "unknownBlueprint": "plan inconnu",
+      "quality": " · qualité {{percent}} %",
+      "met": "Objectif atteint lors de cet événement ; vérifiez les jets restants avant de marquer l'objectif local comme terminé.",
+      "notMet": "La réalisation de l'objectif n'est pas établie. Vérifiez le module enregistré et le budget de jets restant."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Public",
+      "permit": "permis",
+      "bountyVouchers15": "plus de 15 primes encaissées",
+      "blackMarkets5": "commercer sur 5 marchés noirs",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia cordiale/amicale",
+      "federalBonds50": "plus de 50 obligations de combat fédérales",
+      "federationFriendly": "Fédération amicale",
+      "empireFriendly": "Empire amical",
+      "siriusInvitationPermit": "invitation et permis de Sirius Corporation",
+      "markets50": "commercer sur plus de 50 marchés",
+      "mine500": "extraire 500 t de minerai",
+      "allianceAlioth": "Alliance amicale, Alioth Independents alliés",
+      "coloniaFriendly": "Colonia Council amical",
+      "shuttle100": "100 AL de voyage en navette",
+      "surfaceCz10": "10 zones de conflit au sol",
+      "restoreMissions10": "10 missions de restauration/réactivation",
+      "opinionPolls5": "vendre 5 Opinion Polls",
+      "smearCampaign5": "vendre 5 Smear Campaign Plans",
+      "covertMissions6": "6 missions de vol/casse clandestins",
+      "geneticData20": "vendre 20 au total de Biological Sample/Employee Genetic Data/Genetic Research",
+      "entertainment15": "vendre 15 au total de Multimedia/Classic Entertainment/Cat Media",
+      "siriusUnfriendly": "Sirius Corporation inamicale ou pire",
+      "coloniaSettlements5": "Visiter 5 colonies de Colonia",
+      "recipes10": "Vendre 10 Culinary/Cocktail Recipes à Colonia",
+      "coloniaReferrals": "Obtenir les recommandations de Baltanos/Bresa/Dayette",
+      "bountyVouchersCr": "100 000 Cr en primes",
+      "credits500k": "500 000 Cr",
+      "federalBondsLow": "Obligations de combat fédérales : 100 000 ou 1 000 000 Cr ; conditions des sources non résolues",
+      "federalBondsHigh": "Obligations de combat fédérales : 1 000 000 ou 10 000 000 Cr ; conditions des sources non résolues",
+      "noFurtherReferral": "Aucune autre condition de recommandation indiquée",
+      "referralTasks": "Les tâches de recommandation valent invitation",
+      "shuttleApex": "Parcourir au moins 100 AL en navettes Apex",
+      "surfaceCzComplete": "Terminer 10 zones de conflit au sol",
+      "restoreComplete": "Terminer 10 missions de restauration ou de réactivation",
+      "opinionPollsBar": "Vendre 5 Opinion Polls aux barmans",
+      "smearCampaignBar": "Vendre 5 Smear Campaign Plans aux barmans",
+      "covertComplete": "Terminer 6 missions de vol clandestin ou de casse clandestin",
+      "geneticDataBar": "Vendre aux barmans 20 au total de Biological Samples, Employee Genetic Data ou Genetic Research",
+      "entertainmentBar": "Vendre aux barmans 15 au total de Multimedia Entertainment, Classic Entertainment ou Cat Media",
+      "siriusUnfriendlyReach": "Atteindre une réputation inamicale ou pire auprès de Sirius Corporation",
+      "coloniaVisit": "Visiter 5 colonies dans le système Colonia",
+      "recipesStations": "Vendre 10 au total de Culinary Recipes ou Cocktail Recipes à des stations de Colonia",
+      "coloniaFriendlyReach": "Atteindre une réputation amicale auprès de Colonia Council",
+      "coloniaReferralTasks": "Accomplir les tâches de recommandation de Baltanos, Eleanor Bresa et Rosa Dayette"
+    },
+    "referralFrom": "Recommandation de {{engineer}}",
+    "fromStart": "à {{distance}} AL du système de départ",
+    "systemPermit": "permis de {{system}}",
+    "invitation": "invitation de {{faction}}",
+    "list": "{{first}} ; {{rest}}",
+    "rankExploration": "rang d’exploration {{rank}}",
+    "rankCombat": "rang de combat {{rank}}",
+    "rankTrade": "rang de commerce {{rank}}",
+    "rankFederalNavy": "Marine fédérale : {{rank}}",
+    "rankImperialNavy": "Marine impériale : {{rank}}",
+    "specialty": {
+      "fsd": "FSD",
+      "s": "Capteurs",
+      "sg": "Boucliers",
+      "t": "Propulseurs",
+      "pp": "Générateur",
+      "pd": "Répartiteur",
+      "sb": "Survolteurs de bouclier",
+      "mc": "Multicanon",
+      "rg": "Canons électriques",
+      "c": "Canons",
+      "mr": "Missiles",
+      "bh": "Blindage",
+      "hr": "Renforts de coque",
+      "fs": "Collecteur de carburant",
+      "ss": "Scanner de surface",
+      "ls": "Survie",
+      "personal": "Améliorations de combinaisons et d’armes"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Autre"
+    },
+    "sort": {
+      "trader": "Ordre du négociant",
+      "alphabetical": "Alphabétique"
+    },
+    "storageFull": "PLEIN",
+    "snapshot": {
+      "items": "Objets",
+      "components": "Composants",
+      "consumables": "Consommables",
+      "data": "Données",
+      "empty": "Rien d’enregistré",
+      "missionCargo": "Cargaison de mission",
+      "incomplete": "Les quantités peuvent être incomplètes",
+      "stolen_one": "{{count}} volé",
+      "stolen_many": "{{count}} volés",
+      "stolen_other": "{{count}} volés"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Amélioration de la configuration de vaisseau",
+      "focusUnlock": "Progression : {{focus}}",
+      "engineerUnlock": "Débloquer {{engineer}}",
+      "buildEngineering": "Ingénierie de {{build}}"
+    },
+    "desired": {
+      "unlock": "Débloquer les ingénieurs sélectionnés et leurs véritables prérequis",
+      "buildEngineering": "Appliquer l'ingénierie déjà prévue dans {{build}} ; possession non vérifiée",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Ateliers suggérés parmi les ingénieurs compatibles, en privilégiant l'accès enregistré et la proximité. Les alternatives restent disponibles dans l'arbre."
     }
   }
 }

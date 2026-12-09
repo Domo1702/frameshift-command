@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { isOneOf } from '../../lib/closed-sets';
+import { hasKey, isOneOf } from '../../lib/closed-sets';
 import { record } from '../../lib/source-row';
 import { useHud } from '../../lib/tactical-hud/store';
 import {
@@ -13,45 +13,34 @@ import {
   vrTargets,
   type VrLayout,
   type VrSlot,
-  type VrTarget,
 } from '../../lib/tactical-hud/vr';
 import { download } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
+import { tCopy } from '../../lib/tactical-hud/copy';
 import { Button } from '../ui/button';
 import './vr-settings.css';
 
-const targets: Record<VrTarget, string> = {
-  desktop: 'Desktop only',
-  headset: 'VR only',
-  automatic: 'Automatic',
-  both: 'Desktop and VR',
-  disabled: 'Disabled',
-};
-const labels: Record<VrSlot, string> = {
-  left: 'Left support',
-  right: 'Right support',
-  notice: 'Notification',
-  strip: 'Information strip',
-};
 const aspects: Record<VrSlot, number> = { left: 0.75, right: 0.75, notice: 0.29, strip: 0.19 };
-const reasons: Record<string, string> = {
-  disabled: 'VR is off',
-  'runtime-unavailable': 'Waiting for SteamVR',
-  'loader-unavailable': 'OpenVR loader unavailable',
-  'incompatible-runtime': 'SteamVR interface version unavailable',
-  'runtime-not-installed': 'No OpenVR runtime registered',
-  'runtime-inactive': 'Start SteamVR to connect',
-  'initialization-failed': 'SteamVR could not initialise the overlay',
-  'headset-unavailable': 'Headset unavailable',
-  'tracking-unavailable': 'Headset tracking unavailable',
-  dashboard: 'Hidden while the SteamVR dashboard is open',
-  'unverified-scene': 'Waiting for the Elite Dangerous VR scene',
-  'parent-suppressed': 'Hidden by Tactical HUD visibility',
-  'calibration-required': 'Capture the seated reference to continue',
-  'submission-failed': 'SteamVR declined a panel submission',
-  'layout-obstructed': 'An obstructive or overlapping panel was hidden',
-  'empty-scene': 'No eligible panels',
-  visible: 'Visible in SteamVR',
-};
+// The runtime reports these ids; one this code does not know shows the generic status text.
+const reasonKeys = {
+  disabled: 'disabled',
+  'runtime-unavailable': 'runtimeUnavailable',
+  'loader-unavailable': 'loaderUnavailable',
+  'incompatible-runtime': 'incompatibleRuntime',
+  'runtime-not-installed': 'runtimeNotInstalled',
+  'runtime-inactive': 'runtimeInactive',
+  'initialization-failed': 'initializationFailed',
+  'headset-unavailable': 'headsetUnavailable',
+  'tracking-unavailable': 'trackingUnavailable',
+  dashboard: 'dashboard',
+  'unverified-scene': 'unverifiedScene',
+  'parent-suppressed': 'parentSuppressed',
+  'calibration-required': 'calibrationRequired',
+  'submission-failed': 'submissionFailed',
+  'layout-obstructed': 'layoutObstructed',
+  'empty-scene': 'emptyScene',
+  visible: 'visible',
+} as const;
 
 function SpatialPreview({ layout }: { layout: VrLayout }) {
   const { t: l10n } = useTranslation('overlay');
@@ -95,7 +84,7 @@ function SpatialPreview({ layout }: { layout: VrLayout }) {
                   rotate: `${-p.roll}deg`,
                 }}
               >
-                {labels[slot]}
+                {l10n(`vrSettings.slot.${slot}`)}
               </div>
             );
           })}
@@ -103,7 +92,7 @@ function SpatialPreview({ layout }: { layout: VrLayout }) {
       {guarded.length > 0 && (
         <p role="status">
           {l10n('spatialPreview.message.awayCentre', {
-            value: guarded.map((s) => labels[s]).join(', '),
+            value: guarded.map((s) => l10n(`vrSettings.slot.${s}`)).join(', '),
           })}
         </p>
       )}
@@ -133,9 +122,9 @@ function ProfileControls({
       if (raw?.format !== 'frameshift-vr-layout' || raw.version !== 1 || !record(raw.layout))
         throw Error();
       replace(readVrLayout(raw.layout));
-      setMessage('VR layout imported.');
+      setMessage(l10n('profileControls.message.imported'));
     } catch {
-      setMessage('Choose a FrameShift VR layout JSON file under 16 KiB.');
+      setMessage(l10n('profileControls.message.importRequirements'));
     }
   }
   return (
@@ -219,6 +208,11 @@ function ProfileControls({
 
 export function VrSettings() {
   const { t: l10n } = useTranslation('overlay');
+  const { decimal, fixed } = useDisplayFormat();
+  const vrReason = (reason: string) =>
+    hasKey(reasonKeys, reason)
+      ? l10n(`vrSettings.reason.${reasonKeys[reason]}`)
+      : l10n('vrSettings.text.vrStatusUnavailable');
   const [slot, setSlot] = useState<VrSlot>('left');
   const config = useHud((state) => state.config);
   const status = useHud((state) => state.status);
@@ -249,7 +243,9 @@ export function VrSettings() {
         >
           {vrTargets.map((value) => (
             <option key={value} value={value}>
-              {targets[value]}
+              {value === 'automatic' || value === 'disabled'
+                ? tCopy(`hudTerms.mode.${value}`)
+                : l10n(`vrSettings.target.${value}`)}
             </option>
           ))}
         </select>
@@ -257,7 +253,7 @@ export function VrSettings() {
       <p role="status">
         {status.emergency
           ? l10n('vrSettings.text.emergencyHideActive')
-          : (reasons[detail?.reason ?? 'disabled'] ?? l10n('vrSettings.text.vrStatusUnavailable'))}
+          : vrReason(detail?.reason ?? 'disabled')}
       </p>
       <dl className="tactical-hud-readout">
         <div>
@@ -287,7 +283,7 @@ export function VrSettings() {
           <dd>
             {detail?.uploads
               ? l10n('vrSettings.text.msUploads', {
-                  value: detail.uploadMs.toFixed(2),
+                  value: fixed(detail.uploadMs, 2),
                   uploads: detail.uploads,
                 })
               : '—'}
@@ -322,7 +318,7 @@ export function VrSettings() {
           value={layout.seated ? 'seated' : 'head'}
           onChange={(event) => replace({ ...layout, seated: event.target.value === 'seated' })}
         >
-          <option value="head">Head-relative</option>
+          <option value="head">{l10n('vrSettings.option.headRelative')}</option>
           <option value="seated">{l10n('vrSettings.option.calibratedSeatedReference')}</option>
         </select>
       </label>
@@ -353,7 +349,7 @@ export function VrSettings() {
         >
           {vrSlots.map((id) => (
             <option key={id} value={id}>
-              {labels[id]}
+              {l10n(`vrSettings.slot.${id}`)}
             </option>
           ))}
         </select>
@@ -371,18 +367,18 @@ export function VrSettings() {
         />
         {l10n('vrSettings.text.showSpatialPanel')}
       </label>
-      {vrFields.map(([key, title, min, max, step, unit]) => (
+      {vrFields.map(([key, min, max, step, unit]) => (
         <label className="tactical-hud-range" key={key}>
           <span>
-            {title}{' '}
+            {l10n(`vrSettings.field.${key}`)}{' '}
             <b>
-              {panel[key]}
+              {decimal(panel[key])}
               {unit}
             </b>
           </span>
           <input
             type="range"
-            aria-label={title}
+            aria-label={l10n(`vrSettings.field.${key}`)}
             min={min}
             max={max}
             step={step}

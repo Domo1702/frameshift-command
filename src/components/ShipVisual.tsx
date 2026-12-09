@@ -6,6 +6,7 @@ import { shipName } from '../lib/catalog';
 import { shipPhoto } from '../lib/ship-photos';
 import type { ModelControls } from './ShipModelCanvas';
 import { Button } from './ui/button';
+import { LocalizedError, localizedText, type CatalogueText } from '../lib/localized-text';
 const ModelCanvas = lazy(() => import('./ShipModelCanvas'));
 const illustrations = new Set(
   Object.keys(import.meta.glob('/public/ships/*.svg')).map((path) =>
@@ -16,7 +17,7 @@ export function ShipVisual({ symbol, compact = false }: { symbol: string; compac
   return <ShipVisualContent key={hullKey(symbol)} symbol={symbol} compact={compact} />;
 }
 function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boolean }) {
-  const { t: l10n } = useTranslation('commander');
+  const { t: l10n, i18n } = useTranslation('commander');
   const hull = hullKey(symbol),
     name = shipName(symbol);
   const photo = shipPhoto(symbol);
@@ -34,7 +35,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
   const [asset, setAsset] = useState<ShipModelAsset | null>(null);
   const [ready, setReady] = useState(false),
     [spinning, setSpinning] = useState(false),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState<CatalogueText | string | null>(null);
   const controls = useRef<ModelControls>(null),
     fileInput = useRef<HTMLInputElement>(null);
   const pendingSave = useRef<ShipModelAsset | null>(null);
@@ -49,7 +50,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
         }
       })
       .catch(() => {
-        if (!cancelled) setMessage('Local model storage is unavailable.');
+        if (!cancelled) setMessage({ key: 'commander:shipModel.error.storageUnavailable' });
       });
     return () => {
       cancelled = true;
@@ -61,10 +62,10 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
     pendingSave.current = null;
     if (pending)
       void modelStorage(pending.hull, 'put', pending)
-        .then(() => setMessage('Saved for this hull.'))
-        .catch(() => setMessage('Model opened, but local storage could not save it.'));
+        .then(() => setMessage({ key: 'commander:shipModel.message.savedForHull' }))
+        .catch(() => setMessage({ key: 'commander:shipModel.message.openedNotSaved' }));
   }, []);
-  const onError = useCallback((error: string) => {
+  const onError = useCallback((error: CatalogueText | string) => {
     pendingSave.current = null;
     setAsset(null);
     setReady(false);
@@ -77,10 +78,14 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       const next = await readModelFile(file, hull);
       pendingSave.current = next;
       setReady(false);
-      setMessage('Opening model…');
+      setMessage({ key: 'commander:shipModel.message.opening' });
       setAsset(next);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not read the file.');
+      setMessage(
+        error instanceof LocalizedError
+          ? error.text
+          : { key: 'commander:shipModel.error.readFailed' },
+      );
     }
     if (fileInput.current) fileInput.current.value = '';
   };
@@ -91,9 +96,9 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       setAsset(null);
       setReady(false);
       setSpinning(false);
-      setMessage('Removed saved model for this hull.');
+      setMessage({ key: 'commander:shipModel.message.removed' });
     } catch {
-      setMessage('Could not remove the saved model.');
+      setMessage({ key: 'commander:shipModel.error.removeFailed' });
     }
   };
   const illustration = illustrations.has(hull) ? (
@@ -278,7 +283,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
         )}
         {message && (
           <p className="ship-model-message" role="status">
-            {message}
+            {typeof message === 'string' ? message : localizedText(i18n, message)}
           </p>
         )}
       </div>

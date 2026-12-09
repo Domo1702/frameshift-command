@@ -159,6 +159,24 @@
     "text": {
       "activityEvidence": "Activity evidence",
       "activityTransitionHistory": "Activity transition history"
+    },
+    "label": {
+      "vehicle": "Vehicle",
+      "movement": "Movement",
+      "detectedActivity": "Detected activity",
+      "pendingActivity": "Pending activity",
+      "confidence": "Confidence",
+      "requestedMode": "Requested mode",
+      "effectiveLayout": "Effective layout",
+      "playerSelection": "Player selection",
+      "previousActivity": "Previous activity",
+      "layoutProfile": "Layout profile",
+      "visibility": "Visibility",
+      "reason": "Reason"
+    },
+    "value": {
+      "none": "None",
+      "manualLock": "Manual lock"
     }
   },
   "adaptiveReplay": {
@@ -211,7 +229,43 @@
     "message": {
       "seconds": "{{label}} (seconds)",
       "layout": "{{value}} layout",
-      "layoutProfile": "{{value}} layout profile"
+      "layoutProfile": "{{value}} layout profile",
+      "lock": "Lock {{value}}",
+      "temporary": "Temporary {{value}}",
+      "temporaryFailed": "Could not change the temporary layout."
+    },
+    "view": {
+      "status": "Status",
+      "detection": "Detection",
+      "layouts": "Layouts",
+      "replay": "Replay"
+    },
+    "preset": {
+      "intelligentBalanced": "Intelligent Balanced",
+      "minimal": "Minimal",
+      "combatFocused": "Combat Focused",
+      "explorationFocused": "Exploration Focused",
+      "manualControl": "Manual Control"
+    },
+    "toggle": {
+      "mining": "Detect Mining",
+      "exobiology": "Detect Exobiology",
+      "combat": "Detect Combat",
+      "travel": "Classify travel",
+      "restorePrevious": "Restore the previous activity",
+      "manualDefence": "Allow defensive assistance during a manual lock",
+      "contextualNotices": "Filter routine visual notices by activity",
+      "transitionNotices": "Announce activity changes in the System diagnostics category"
+    },
+    "timing": {
+      "confirmationSeconds": "Candidate confirmation",
+      "minimumSeconds": "Minimum ordinary layout duration",
+      "cooldownSeconds": "Switching cooldown",
+      "miningSeconds": "Mining evidence lifetime",
+      "exobiologySeconds": "Exobiology evidence lifetime",
+      "combatSeconds": "Combat evidence lifetime",
+      "interruptionSeconds": "Defensive assistance duration",
+      "restorationSeconds": "Additional restoration stability"
     }
   },
   "hudPreview": {
@@ -221,6 +275,9 @@
     "text": {
       "hudArtworkCould": "HUD artwork could not be loaded",
       "hudHidden": "HUD hidden"
+    },
+    "message": {
+      "moveWithArrowKeys": "Move {{value}} with arrow keys"
     }
   },
   "intelligenceConsole": {
@@ -233,6 +290,21 @@
     },
     "action": {
       "runLocalAction": "Run local action"
+    },
+    "option": {
+      "overlayStatus": "Read overlay status",
+      "adaptiveStatus": "Explain the current activity",
+      "miningStatus": "Read mining intelligence",
+      "exobiologyStatus": "Read exobiology intelligence",
+      "combatStatus": "Read combat intelligence",
+      "selectMode": "Select or lock a layout",
+      "temporaryMode": "Select a temporary layout",
+      "hide": "Hide the overlay immediately",
+      "vrTarget": "Select desktop or VR presentation",
+      "opacity": "Set overlay opacity",
+      "layoutPanel": "Set a panel scale or visibility",
+      "notificationCategory": "Set a notification category",
+      "sessionsChange": "Change an activity session"
     }
   },
   "tacticalHudSettings": {
@@ -349,7 +421,115 @@
       "eGUltrawide": "e.g. Ultrawide"
     },
     "message": {
-      "layout": "{{value}} layout"
+      "layout": "{{value}} layout",
+      "desktopTest": "{{value}} (desktop test)",
+      "settingsImported": "HUD settings imported.",
+      "importRequirements": "Choose a supported Tactical HUD version 1 JSON file under 32 KiB.",
+      "diagnosticsFailed": "Could not prepare Tactical HUD diagnostics.",
+      "capabilitiesFailed": "Could not load telemetry capabilities."
+    },
+    "tab": {
+      "overview": "Overview",
+      "layoutEditor": "Layout editor",
+      "notifications": "Notifications",
+      "visibility": "Visibility",
+      "diagnostics": "Diagnostics",
+      "miningIntelligence": "Mining Intelligence",
+      "exobiologyIntelligence": "Exobiology Intelligence",
+      "combatIntelligence": "Combat Intelligence",
+      "adaptiveHud": "Adaptive HUD",
+      "virtualReality": "Virtual reality"
+    },
+    "readout": {
+      "process": "Process",
+      "renderer": "Renderer",
+      "ipc": "IPC",
+      "gameWindow": "Game window",
+      "effectiveMode": "Effective mode",
+      "provider": "Provider",
+      "productionTelemetry": "Production telemetry",
+      "visibility": "Visibility",
+      "sourceLifecycle": "Source lifecycle",
+      "journalDirectory": "Journal directory",
+      "journalFile": "Journal file",
+      "checkpoint": "Checkpoint",
+      "latestEvent": "Latest event",
+      "latestStatus": "Latest status",
+      "eventsProcessed": "Events processed",
+      "historicalEvents": "Historical events",
+      "ignoredOrInvalid": "Ignored or invalid",
+      "duplicateOrOutOfOrder": "Duplicate or out of order",
+      "parseErrors": "Parse and access errors",
+      "rulesEvaluated": "Rules evaluated",
+      "notifications": "Notifications",
+      "aggregatedOrDeduplicated": "Aggregated or deduplicated",
+      "suppressedOrExpired": "Suppressed or expired",
+      "activeNotifications": "Active notifications",
+      "stateRevision": "State revision",
+      "latestProcessingTime": "Latest processing time",
+      "backend": "Backend",
+      "lastIpcResult": "Last IPC result",
+      "acknowledgement": "Acknowledgement",
+      "game": "Game",
+      "liveGuiFocus": "Live GuiFocus",
+      "liveTelemetry": "Live telemetry",
+      "decision": "Decision",
+      "reason": "Reason",
+      "lastFrame": "Last frame",
+      "recentPresents": "Recent presents",
+      "workingSet": "Working set",
+      "previewGuiFocus": "Preview GuiFocus",
+      "lastDemoEvent": "Last demo event"
+    },
+    "value": {
+      "detected": "Detected",
+      "waiting": "Waiting",
+      "demonstration": "Demonstration",
+      "productionJournal": "Production journal",
+      "minimised": "Minimised",
+      "focused": "Focused",
+      "inactive": "Inactive",
+      "unknown": "Unknown",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "simulate": {
+      "prospect": "Prospect asteroid",
+      "cargo": "Update cargo",
+      "limpet": "Consume limpet",
+      "refine": "Refine ore",
+      "sample": "Log sample",
+      "navigate": "Update surface position",
+      "target": "Select target",
+      "scan": "Update target scan",
+      "bounty": "Award bounty",
+      "shields": "Toggle shields"
+    },
+    "demoEvent": {
+      "sessionReset": "Session reset",
+      "prospect": "prospect",
+      "cargo": "cargo",
+      "limpet": "limpet",
+      "refine": "refine",
+      "sample": "sample",
+      "navigate": "navigate",
+      "target": "target",
+      "scan": "scan",
+      "bounty": "bounty",
+      "shields": "shields",
+      "alert": "alert",
+      "menu": "menu",
+      "connect": "connect",
+      "disconnect": "disconnect",
+      "visibility": "visibility",
+      "missing": "missing"
+    },
+    "showPanel": {
+      "left": "Show left support panel",
+      "right": "Show right support panel",
+      "top": "Show top activity strip",
+      "bottom": "Show bottom information strip",
+      "prospectCue": "Show prospector advisory"
     }
   },
   "notificationControls": {
@@ -387,7 +567,10 @@
     },
     "text": {
       "enableOtherVoice": "Enable Other in Voice Announcements and choose a supported local voice.",
-      "noMatchingLive": "No matching live notifications."
+      "noMatchingLive": "No matching live notifications.",
+      "daysSuffix": " days",
+      "dismissed": "Dismissed",
+      "read": "Read"
     },
     "option": {
       "usePriorityDuration": "Use priority duration",
@@ -403,7 +586,10 @@
       "dismiss": "Dismiss"
     },
     "message": {
-      "seconds": "{{value}} seconds"
+      "seconds": "{{value}} seconds",
+      "priorityDuration": "{{value}} duration",
+      "previousSession": "Previous session {{value}}",
+      "historyFailed": "Could not update notification history."
     }
   },
   "journalReplay": {
@@ -412,7 +598,11 @@
     },
     "label": {
       "replayScenario": "Replay scenario",
-      "replaySpeed": "Replay speed"
+      "replaySpeed": "Replay speed",
+      "progress": "Progress",
+      "lastRecord": "Last record",
+      "invalidRecords": "Invalid records",
+      "duplicates": "Duplicates"
     },
     "option": {
       "recordedSpeed": "Recorded speed",
@@ -430,6 +620,14 @@
     },
     "accessible": {
       "replayNotificationHistory": "Replay notification history"
+    },
+    "scenario": {
+      "flightMissions": "Flight and missions",
+      "miningSignals": "Mining and signals",
+      "surfaceSurvey": "Surface survey",
+      "combatMenus": "Combat and menus",
+      "combatIntelligence": "Combat intelligence",
+      "recoveryRotation": "Recovery and rotation"
     }
   },
   "spatialPreview": {
@@ -457,6 +655,10 @@
     },
     "option": {
       "selectProfile": "Select profile"
+    },
+    "message": {
+      "imported": "VR layout imported.",
+      "importRequirements": "Choose a FrameShift VR layout JSON file under 16 KiB."
     }
   },
   "vrSettings": {
@@ -500,7 +702,46 @@
       "restoreDefaultVr": "Restore default VR layout"
     },
     "option": {
-      "calibratedSeatedReference": "Calibrated seated reference"
+      "calibratedSeatedReference": "Calibrated seated reference",
+      "headRelative": "Head-relative"
+    },
+    "target": {
+      "desktop": "Desktop only",
+      "headset": "VR only",
+      "both": "Desktop and VR"
+    },
+    "slot": {
+      "left": "Left support",
+      "right": "Right support",
+      "notice": "Notification",
+      "strip": "Information strip"
+    },
+    "reason": {
+      "disabled": "VR is off",
+      "runtimeUnavailable": "Waiting for SteamVR",
+      "loaderUnavailable": "OpenVR loader unavailable",
+      "incompatibleRuntime": "SteamVR interface version unavailable",
+      "runtimeNotInstalled": "No OpenVR runtime registered",
+      "runtimeInactive": "Start SteamVR to connect",
+      "initializationFailed": "SteamVR could not initialise the overlay",
+      "headsetUnavailable": "Headset unavailable",
+      "trackingUnavailable": "Headset tracking unavailable",
+      "dashboard": "Hidden while the SteamVR dashboard is open",
+      "unverifiedScene": "Waiting for the Elite Dangerous VR scene",
+      "parentSuppressed": "Hidden by Tactical HUD visibility",
+      "calibrationRequired": "Capture the seated reference to continue",
+      "submissionFailed": "SteamVR declined a panel submission",
+      "layoutObstructed": "An obstructive or overlapping panel was hidden",
+      "emptyScene": "No eligible panels",
+      "visible": "Visible in SteamVR"
+    },
+    "field": {
+      "yaw": "Horizontal angle",
+      "pitch": "Vertical angle",
+      "distance": "Viewing distance",
+      "angle": "Angular width",
+      "roll": "Panel roll",
+      "opacity": "Opacity"
     }
   },
   "liveHud": {
@@ -658,5 +899,537 @@
     "deviated": "deviated",
     "cancelled": "cancelled",
     "completed": "completed"
+  },
+  "hudTerms": {
+    "mode": {
+      "mining": "Mining",
+      "exobiology": "Exobiology",
+      "combat": "Combat",
+      "notifications": "Notifications",
+      "automatic": "Automatic",
+      "minimal": "Minimal",
+      "disabled": "Disabled"
+    },
+    "menu": {
+      "noFocus": "No reported focus",
+      "internalPanel": "Internal panel",
+      "externalPanel": "External panel",
+      "communications": "Communications",
+      "rolePanel": "Role panel",
+      "stationServices": "Station services",
+      "galaxyMap": "Galaxy map",
+      "systemMap": "System map",
+      "orrery": "Orrery",
+      "fss": "FSS",
+      "dss": "DSS",
+      "codex": "Codex"
+    },
+    "priority": {
+      "critical": "critical",
+      "warning": "warning",
+      "success": "success",
+      "information": "information"
+    },
+    "anchor": {
+      "topRight": "top right",
+      "topLeft": "top left",
+      "bottomRight": "bottom right",
+      "bottomLeft": "bottom left"
+    },
+    "category": {
+      "safety": "Ship safety",
+      "navigation": "Navigation",
+      "mining": "Mining",
+      "exobiology": "Exobiology",
+      "combat": "Combat",
+      "materials": "Materials",
+      "missions": "Missions",
+      "signals": "Signals",
+      "exploration": "Exploration",
+      "communications": "Communications",
+      "wing": "Wing activity",
+      "system": "System diagnostics"
+    },
+    "preset": {
+      "balanced": "Balanced",
+      "minimal": "Minimal",
+      "criticalOnly": "Critical only",
+      "mining": "Mining",
+      "exobiology": "Exobiology",
+      "combat": "Combat",
+      "exploration": "Exploration",
+      "custom": "Custom"
+    },
+    "panel": {
+      "left": "Left support panel",
+      "right": "Right support panel",
+      "top": "Top activity strip",
+      "bottom": "Bottom information strip",
+      "prospectCue": "Prospector advisory"
+    },
+    "visibility": {
+      "galaxy": "Hide in galaxy map",
+      "system": "Hide in system map",
+      "services": "Hide in station services",
+      "panels": "Hide in cockpit side and role panels",
+      "communications": "Hide in communications",
+      "scanners": "Hide in FSS and DSS",
+      "other": "Hide in Orrery and Codex",
+      "inactive": "Hide when game loses focus",
+      "hyperspace": "Hide during hyperspace charging",
+      "surface": "Allow eligible exterior on-foot views",
+      "srv": "Allow eligible SRV views"
+    },
+    "reason": {
+      "emergencyHide": "Emergency hide is active",
+      "featureDisabled": "Feature disabled",
+      "gameUnavailable": "Game window unavailable",
+      "stateUnknown": "Essential game state unknown",
+      "waitingForSession": "Waiting for matching game session",
+      "unsupportedContext": "Unsupported player context",
+      "cockpitPanels": "Cockpit panel suppression",
+      "communications": "Communications suppression",
+      "stationServices": "Station services suppression",
+      "galaxyMap": "Galaxy map suppression",
+      "systemMap": "System map suppression",
+      "orreryOrCodex": "Orrery or Codex suppression",
+      "scanners": "Scanner suppression",
+      "hyperspace": "Hyperspace suppression",
+      "gameMinimized": "Game minimized",
+      "gameInactive": "Game inactive",
+      "displayModeDisabled": "Display mode disabled",
+      "eligible": "Eligible to render",
+      "waitingForProductionFrame": "Waiting for production frame",
+      "runtimeStopped": "Runtime stopped",
+      "startingRenderer": "Starting renderer",
+      "rendererUnavailable": "Renderer unavailable",
+      "desktopRuntimeUnavailable": "Desktop runtime unavailable",
+      "noVisibleCards": "No visible cards",
+      "menuSuppression": "{{value}} suppression"
+    },
+    "runtime": {
+      "stopped": "Stopped",
+      "starting": "Starting",
+      "running": "Running",
+      "recovering": "Recovering",
+      "failed": "Failed",
+      "unavailable": "Unavailable",
+      "pending": "Pending",
+      "disconnected": "Disconnected",
+      "handshaking": "Handshaking",
+      "connected": "Connected",
+      "none": "None",
+      "statusUnavailable": "Status unavailable",
+      "statusReconciled": "Status.json reconciled",
+      "browserPreview": "Browser preview",
+      "browser": "Browser",
+      "desktopRequired": "Desktop required",
+      "updateAcknowledged": "HUD update {{value}} acknowledged"
+    },
+    "lifecycle": {
+      "disconnected": "Disconnected",
+      "initialising": "Initialising",
+      "replaying": "Replaying",
+      "discovering": "Discovering",
+      "live": "Live",
+      "degraded": "Degraded",
+      "simulatedReplay": "Simulated replay"
+    },
+    "error": {
+      "actionFailed": "Tactical HUD runtime action failed.",
+      "preferenceNotSaved": "The Tactical HUD preference could not be saved.",
+      "settingsUnreadable": "Saved HUD settings could not be read. Defaults are in use.",
+      "telemetryUnavailable": "Production telemetry is unavailable.",
+      "stateNotDelivered": "Tactical HUD state did not reach the desktop runtime.",
+      "statusUnavailable": "Tactical HUD status unavailable."
+    },
+    "activity": {
+      "unknown": "Unknown",
+      "idle": "Idle",
+      "travel": "Travel",
+      "exploration": "Exploration",
+      "mining": "Mining",
+      "exobiology": "Exobiology",
+      "combat": "Combat",
+      "trading": "Trading",
+      "stationActivity": "Station activity"
+    },
+    "activityReason": {
+      "prospectorResult": "Valid prospector result",
+      "miningRefined": "Mining refinery reported production",
+      "asteroidCracked": "Asteroid core was cracked",
+      "geneticSample": "Genetic sampler reported a scan",
+      "attackReported": "The journal reported an attack",
+      "combatAward": "The journal reported a bounty or bond award",
+      "systemSurvey": "System survey recorded discovered bodies",
+      "commodityTransaction": "A commodity transaction was reported",
+      "recentTravel": "Recent ship travel",
+      "travelStatus": "Travel reported by Status",
+      "dockedTrade": "Commodity transaction while docked",
+      "stationContext": "Station or docking context",
+      "attackDuringActivity": "Recent attack during an ongoing activity",
+      "waitingForStatus": "Waiting for a valid Status update",
+      "noSpecialistEvidence": "No recent specialist activity evidence",
+      "noCompatibleEvidence": "No compatible current activity evidence",
+      "waitingForEvidence": "Waiting for current game evidence",
+      "evidenceSettling": "Keeping the current activity while evidence settles",
+      "temporaryDisplay": "Temporary display selection",
+      "manualMode": "Manual mode selected",
+      "defensiveAssistance": "Temporary defensive assistance"
+    },
+    "interruption": {
+      "disabled": "Disabled",
+      "notifications": "Notifications only",
+      "hybrid": "Hybrid defensive assistance",
+      "combat": "Full Combat interruption"
+    },
+    "vehicle": {
+      "unknown": "Unknown",
+      "mainShip": "Main ship",
+      "fighter": "Ship-launched fighter",
+      "srv": "SRV",
+      "planetaryFoot": "On foot on planet",
+      "stationFoot": "On foot in station",
+      "unsupported": "Unsupported"
+    },
+    "movement": {
+      "unknown": "Unknown",
+      "normalSpace": "Normal space",
+      "landed": "Landed",
+      "docked": "Docked",
+      "supercruise": "Supercruise",
+      "hyperspace": "Hyperspace",
+      "surface": "Surface"
+    },
+    "confidence": {
+      "unknown": "unknown",
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "playerContext": {
+      "taxi": "Taxi",
+      "onFoot": "On foot",
+      "srv": "SRV",
+      "fighter": "Fighter",
+      "multicrew": "Multicrew",
+      "cockpit": "Cockpit",
+      "unknown": "Unknown"
+    },
+    "journalEvent": {
+      "ApproachBody": "Approaching a body",
+      "Bounty": "Bounty awarded",
+      "Died": "Ship destroyed",
+      "Disembark": "Disembarked",
+      "Docked": "Docked",
+      "FSDJump": "Hyperspace jump",
+      "FSSSignalDiscovered": "Signal discovered",
+      "FactionKillBond": "Combat bond awarded",
+      "FileHeader": "Journal started",
+      "HullDamage": "Hull damage",
+      "LoadGame": "Game loaded",
+      "Location": "Location reported",
+      "MarketSell": "Market sale",
+      "MaterialCollected": "Material collected",
+      "MiningRefined": "Ore refined",
+      "MissionAccepted": "Mission accepted",
+      "MissionCompleted": "Mission completed",
+      "ProspectedAsteroid": "Asteroid prospected",
+      "RedeemVoucher": "Voucher redeemed",
+      "Resurrect": "Rebuy",
+      "ScanOrganic": "Organic sample",
+      "ShieldState": "Shields changed",
+      "ShipTargeted": "Target locked",
+      "ShutDown": "Game closed",
+      "Shutdown": "Game closed",
+      "StartJump": "Jump started",
+      "Status": "Status update",
+      "Touchdown": "Touchdown",
+      "UnderAttack": "Under attack",
+      "Undocked": "Undocked",
+      "WingJoin": "Joined a wing",
+      "duplicate": "Duplicate source event",
+      "malformed": "Malformed record rejected",
+      "AsteroidCracked": "Asteroid cracked",
+      "FSSDiscoveryScan": "System survey",
+      "MarketBuy": "Market purchase",
+      "CollectCargo": "Cargo collected",
+      "CapShipBond": "Capital ship bond awarded",
+      "PVPKill": "Commander destroyed",
+      "HeatWarning": "Heat warning",
+      "HeatDamage": "Heat damage",
+      "Interdicted": "Interdicted",
+      "Interdiction": "Interdiction attempt",
+      "EscapeInterdiction": "Escaped interdiction",
+      "FighterDestroyed": "Fighter destroyed",
+      "SAAScanComplete": "Body mapped",
+      "SAASignalsFound": "Surface signals found",
+      "FSSBodySignals": "Body signals found",
+      "CodexEntry": "Codex entry",
+      "SellOrganicData": "Exobiology data sold",
+      "CarrierJump": "Carrier jump",
+      "SupercruiseEntry": "Supercruise entered",
+      "SupercruiseExit": "Supercruise exited",
+      "Loadout": "Loadout reported"
+    },
+    "legalStatus": {
+      "clean": "Clean",
+      "wanted": "Wanted",
+      "lawless": "Lawless",
+      "enemy": "Enemy",
+      "wantedEnemy": "Wanted enemy",
+      "hunter": "Hunter",
+      "allied": "Allied",
+      "warrant": "Warrant issued",
+      "illegalCargo": "Illegal cargo",
+      "speeding": "Speeding",
+      "hostile": "Hostile",
+      "passengerWanted": "Wanted passenger aboard",
+      "unknown": "Unknown"
+    },
+    "pilot": {
+      "security": "System security",
+      "military": "Military pilot",
+      "npc": "Non-player pilot"
+    },
+    "subsystem": {
+      "powerPlant": "Power plant",
+      "thrusters": "Thrusters",
+      "frameShiftDrive": "Frame shift drive",
+      "lifeSupport": "Life support",
+      "powerDistributor": "Power distributor",
+      "sensors": "Sensors",
+      "fuelTank": "Fuel tank",
+      "shieldGenerator": "Shield generator",
+      "cargoHatch": "Cargo hatch"
+    },
+    "attackTarget": {
+      "fighter": "Fighter",
+      "mothership": "Mothership",
+      "you": "Your vehicle"
+    },
+    "content": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "capability": {
+      "class": {
+        "direct": "Reported directly",
+        "snapshot": "Last report",
+        "derived": "Worked out",
+        "estimate": "Estimate",
+        "unavailable": "Not available",
+        "simulated": "Simulated"
+      },
+      "field": {
+        "session_commander": "Commander",
+        "session_ship": "Ship",
+        "session_version": "Game version",
+        "nav_system": "Star system",
+        "nav_body": "Body",
+        "nav_station": "Station",
+        "nav_destination": "Route destination",
+        "nav_jumping": "Jumping",
+        "nav_docked": "Docked",
+        "nav_landed": "Landed",
+        "nav_supercruise": "Supercruise",
+        "player_context": "Controlled vehicle",
+        "ship_shields": "Shields",
+        "ship_lowFuel": "Low fuel",
+        "ship_overheating": "Overheating",
+        "ship_hardpoints": "Hardpoints",
+        "ship_fuel": "Fuel",
+        "ship_pips": "Power distribution",
+        "ship_cargo": "Cargo",
+        "mining_limpets": "Limpets",
+        "ship_hull": "Hull",
+        "player_heading": "Heading",
+        "player_latitude": "Latitude",
+        "player_longitude": "Longitude",
+        "player_altitude": "Altitude",
+        "player_health": "Health",
+        "player_oxygen": "Oxygen",
+        "interface_focus": "Open game screen",
+        "mining_prospector": "Prospector scan",
+        "exo_sample": "Genetic sample",
+        "exobiology_sampling": "Sampling progress",
+        "exobiology_position": "Position on the body",
+        "exobiology_separation": "Sample spacing",
+        "exobiology_baseEstimate": "Estimated base value",
+        "exobiology_sale": "Exobiology sale",
+        "combat_target": "Locked target",
+        "combat_target_range": "Target range",
+        "combat_target_legalStatus": "Target legal status",
+        "combat_target_subsystem": "Target subsystem",
+        "combat_vouchers_earned": "Vouchers earned",
+        "combat_vouchers_redeemed": "Vouchers redeemed",
+        "combat_vouchers_pending": "Vouchers to redeem",
+        "combat_mission_progress": "Combat mission progress",
+        "combat_crew": "Wing and crew",
+        "combat_advisory": "Combat advisory",
+        "ship_capacitorCharge": "Capacitor charge",
+        "combat_bounty": "Bounty awarded",
+        "ship_shieldPercent": "Shield strength",
+        "mining_marketEstimate": "Mining market estimate",
+        "exo_predictedPayout": "Predicted exobiology payout",
+        "demo_fixture": "Demonstration data"
+      }
+    }
+  },
+  "demoHud": {
+    "text": {
+      "demoPrefix": "DEMO · {{value}}",
+      "informationStrip": "Information strip",
+      "secondsAgo": "{{value}}s ago",
+      "highYieldDetected": "HIGH-YIELD ASTEROID DETECTED",
+      "prospectorAnalysis": "PROSPECTOR ANALYSIS",
+      "asteroidType": "ASTEROID TYPE",
+      "metallic": "Metallic",
+      "high": "High",
+      "motherlodeMineral": "MOTHERLODE MINERAL",
+      "topMinerals": "TOP 3 MINERALS",
+      "cargoUsed": "CARGO USED",
+      "limpetsRemaining": "LIMPETS REMAINING",
+      "refinedSession": "REFINED (SESSION)",
+      "sessionValue": "SESSION VALUE (EST.)",
+      "refinedThisSession": "REFINED THIS SESSION",
+      "mine": "MINE",
+      "skip": "SKIP",
+      "prospector": "PROSPECTOR",
+      "metallicAsteroid": "Metallic asteroid",
+      "prospectorLimpet": "PROSPECTOR LIMPET",
+      "analysisComplete": "analysis complete",
+      "organicSignalConfirmed": "ORGANIC SIGNAL CONFIRMED",
+      "surveySession": "SURVEY SESSION",
+      "gravity": "GRAVITY",
+      "surfaceTemperature": "SURFACE TEMP.",
+      "sampleChainHint": "SAMPLE-CHAIN HINT",
+      "nextSample": "Next sample:",
+      "nextSampleHeading": "≥ {{distance}} heading {{heading}}°",
+      "calculatedGuidance": "Calculated guidance (estimate).",
+      "vistaEstimate": "Vista Genomics (est.)",
+      "speciesConfirmed": "SPECIES (CONFIRMED)",
+      "sampleProgress": "SAMPLE PROGRESS",
+      "chainComplete": "Sample chain complete.",
+      "oneMoreSample": "One more valid sample required.",
+      "twoMoreSamples": "Two more valid samples required.",
+      "sampleLogged": "SAMPLE LOGGED",
+      "validSample": "Valid sample: {{species}} ({{progress}})",
+      "scanSnapshot": "SCAN SNAPSHOT",
+      "threatPriorityHigh": "THREAT PRIORITY HIGH",
+      "combatSession": "COMBAT SESSION",
+      "target": "TARGET:",
+      "mission": "MISSION:",
+      "massacreProgress": "massacre progress 12 / 30",
+      "faction": "FACTION:",
+      "hostilePirates": "hostile pirates",
+      "defensiveAdvisory": "DEFENSIVE ADVISORY:",
+      "boostAdvice": "consider boosting or rebalancing SYS pips",
+      "type": "TYPE:",
+      "status": "STATUS:",
+      "combatRank": "COMBAT RANK:",
+      "bountyValue": "BOUNTY VALUE:",
+      "wanted": "Wanted",
+      "subsystem": "SUBSYSTEM: {{value}}",
+      "targetHull": "TARGET HULL",
+      "targetShields": "TARGET SHIELDS",
+      "ownShields": "OWN SHIELDS",
+      "ownHull": "OWN HULL",
+      "pips": "PIPS (SYS / ENG / WEP)",
+      "bountiesEarnedSession": "BOUNTIES EARNED (SESSION)",
+      "rewardedKills": "REWARDED KILLS",
+      "wingCount": "WING ({{value}})",
+      "underAttack": "UNDER ATTACK",
+      "incomingDamage": "incoming damage detected",
+      "shipStatus": "STATUS:",
+      "inFlight": "In Flight (Cruise)",
+      "task": "TASK:",
+      "deliverComponents": "Deliver Components",
+      "cargo": "CARGO:",
+      "fuel": "FUEL:",
+      "routeSummary": "Route summary",
+      "route": "Route:",
+      "distance": "Dist:",
+      "jumps": "{{distance}} ({{count}} jumps)",
+      "eta": "ETA:",
+      "session": "Session:",
+      "tacticalMinimal": "TACTICAL (MINIMAL)",
+      "threat": "THREAT:",
+      "none": "NONE",
+      "contacts": "CONTACTS:",
+      "signatures": "SIGNATURES:",
+      "materialCollected": "Material collected",
+      "missionUpdate": "Mission update",
+      "recoverPrototype": "Recover Prototype Components",
+      "wingInvite": "Wing invite",
+      "wingInviteDetail": "Demo commander invites you to a wing",
+      "hgeDetected": "High Grade Emissions detected",
+      "hgeEncoded": "HGE (Encoded Materials)",
+      "fsdCooldown": "FSD cooldown complete",
+      "fsdReady": "Frame Shift Drive ready",
+      "fuelScoopComplete": "Fuel scoop complete",
+      "fuelTanksFull": "Fuel tanks at 100%"
+    },
+    "describe": {
+      "samples": "{{species}}. {{progress}} of 3 samples. Current body {{body}}",
+      "targetScanned": "{{name}}. Scan snapshot. {{age}}",
+      "targetAwaiting": "{{name}}. Awaiting target scan.",
+      "sessionOnline": "Shields online. Hull {{hull}} percent. Bounties {{bounties}}. Rewarded kills {{kills}}",
+      "sessionOffline": "Shields offline. Hull {{hull}} percent. Bounties {{bounties}}. Rewarded kills {{kills}}",
+      "progressOf": "{{value}} of 3",
+      "advisory": "{{subject}}. Advisory {{advice}}"
+    },
+    "alert": {
+      "material": {
+        "title": "MATERIAL COLLECTED",
+        "detail": "Conductive components +3"
+      },
+      "mission": {
+        "title": "MISSION UPDATE",
+        "detail": "Delivery objective 2 of 4"
+      },
+      "wing": {
+        "title": "WING INVITATION",
+        "detail": "Demo commander sent an invitation"
+      },
+      "hge": {
+        "title": "HIGH GRADE EMISSIONS",
+        "detail": "Signal reported by scanner"
+      },
+      "cooldown": {
+        "title": "FSD COOLDOWN COMPLETE",
+        "detail": "Frame shift drive ready"
+      },
+      "full": {
+        "title": "FUEL TANK FULL",
+        "detail": "Refuelling complete"
+      },
+      "fuel": {
+        "title": "LOW FUEL",
+        "detail": "Review route and refuel options"
+      },
+      "heat": {
+        "title": "OVERHEATING",
+        "detail": "Review ship temperature"
+      },
+      "shields": {
+        "title": "SHIELDS OFFLINE",
+        "detail": "Own shields reported offline"
+      },
+      "message": {
+        "title": "COMMANDER MESSAGE",
+        "detail": "Incoming demo transmission"
+      },
+      "organic": {
+        "title": "ORGANIC SAMPLE LOGGED",
+        "detail": "Biological sample recorded"
+      },
+      "asteroid": {
+        "title": "HIGH-YIELD ASTEROID",
+        "detail": "Platinum above demo threshold"
+      },
+      "samplesRecorded": "{{value}} of 3 samples recorded"
+    }
   }
 }

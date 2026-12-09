@@ -1,39 +1,39 @@
 {
   "hull": "Daños en el casco detectados.",
   "navigation": {
-    "calculated": "Ruta guardada. Revísala antes de partir.",
+    "calculated": "Ruta guardada. Revísela antes de partir.",
     "waypoint": "El siguiente punto de ruta está listo.",
-    "boost": "Sobrecarga confirmada. Comprueba el siguiente salto y el alcance para salir del sistema.",
-    "refuel": "Has llegado a la parada de repostaje prevista.",
-    "fsd": "Aviso del F S D. Revisa el módulo antes de volver a sobrecargarlo.",
-    "scheduled": "Salto del portaaviones de flota programado. A la espera de la confirmación de llegada.",
-    "approaching": "El portaaviones de flota partirá en breve.",
-    "arrival": "Llegada del portaaviones de flota confirmada.",
+    "boost": "Sobrecarga confirmada. Compruebe el siguiente salto y el alcance para salir del sistema.",
+    "refuel": "Ha llegado a la parada de repostaje prevista.",
+    "fsd": "Aviso del F S D. Revise el módulo antes de volver a sobrecargarlo.",
+    "scheduled": "Salto del transportador de flota programado. A la espera de la confirmación de llegada.",
+    "approaching": "El transportador de flota partirá en breve.",
+    "arrival": "Llegada del transportador de flota confirmada.",
     "fuel": "El tritio registrado no cubre el trayecto restante estimado y la reserva.",
     "completed": "Ruta completada.",
-    "deviated": "Desvío de la ruta. Comprueba el siguiente punto de ruta."
+    "deviated": "Desvío de la ruta. Compruebe el siguiente punto de ruta."
   },
   "mining": {
-    "core": "Núcleo de asteroide detectado según el informe: {{material}}.",
-    "composition": "Se ha indicado una concentración alta de {{material}}. Consulta la lectura de prospección.",
+    "core": "Núcleo de asteroide notificado: {{material}}.",
+    "composition": "Se ha notificado una concentración alta de {{material}}. Consulte la lectura del prospector.",
     "cargoNearlyFull": "La bodega de carga minera está casi llena.",
     "cargoFull": "La bodega de carga está llena.",
-    "pristine": "Se han detectado reservas minerales intactas y zonas de extracción ricas{{at}}.",
-    "hotspot": "Zona de extracción rica identificada{{at}}. Hay información sobre el recurso.",
+    "pristine": "Se han detectado reservas minerales intactas y puntos calientes de minería{{at}}.",
+    "hotspot": "Punto caliente de minería identificado{{at}}. Hay información sobre el recurso.",
     "community": "Los informes de la comunidad indican posibles lugares de extracción{{at}}. Hay que confirmarlos sobre el terreno."
   },
   "combat": {
-    "interdiction": "Interdicción detectada según el informe.",
-    "attack": "Ataque detectado según el informe.",
+    "interdiction": "Se ha notificado una interdicción.",
+    "attack": "Se ha notificado un ataque entrante.",
     "shieldsOffline": "Escudos desactivados.",
     "shieldsRestored": "Escudos restablecidos.",
     "hull": "Se han indicado daños graves en el casco.",
-    "overheat": "Aviso de sobrecalentamiento. Revisa tu nave.",
+    "overheat": "Aviso de sobrecalentamiento. Revise su nave.",
     "bounty": "Recompensa concedida: {{credits}} créditos.",
     "bond": "Bono de combate concedido: {{credits}} créditos."
   },
   "hge": {
-    "expiring": "Una señal confirmada de emisiones de alto grado caducará pronto. Comprueba el tiempo restante.",
+    "expiring": "Una señal confirmada de emisiones de alto grado caducará pronto. Compruebe el tiempo restante.",
     "confirmed": "Emisiones de alto grado detectadas en el sistema actual.",
     "predicted": "Las condiciones indican que podría haber emisiones de alto grado en este sistema."
   },
@@ -49,11 +49,11 @@
     "signals": "Señales biológicas detectadas{{place}}.{{supported}}",
     "possible": "Se han detectado indicios de posibles especies biológicas{{place}}.{{supported}}",
     "confirmation": "Señales biológicas detectadas{{at}}. Se recomienda seguir analizando.",
-    "valuable": "Hallazgo biológico de gran valor{{at}}. Consulta los detalles en Exploración.",
-    "potentiallyValuable": "Posible hallazgo biológico de gran valor{{at}}. Consulta los detalles en Exploración."
+    "valuable": "Hallazgo biológico de gran valor{{at}}. Consulte los detalles en Exploración.",
+    "potentiallyValuable": "Posible hallazgo biológico de gran valor{{at}}. Consulte los detalles en Exploración."
   },
   "powerplay": {
-    "important": "Se ha registrado un evento importante de Powerplay. Consulta Powerplay para ver los detalles."
+    "important": "Se ha registrado un evento importante de Powerplay. Consulte Powerplay para ver los detalles."
   },
   "preview": {
     "hge": "Vista previa de voz. Emisiones de alto grado detectadas en el sistema actual.",
@@ -65,7 +65,7 @@
   "hud": {
     "importantEventsMissed": "Se han pasado por alto eventos importantes",
     "routeUpdated": "Ruta actualizada",
-    "hudActivityChanged": "Ha cambiado la actividad en cabina",
+    "hudActivityChanged": "Ha cambiado la actividad del HUD",
     "combatMissionExpiring": "La misión de combate está a punto de caducar",
     "biologicalSpeciesIdentified": "Especie biológica identificada",
     "biologicalSampleLogged": "Muestra biológica registrada",
@@ -121,7 +121,7 @@
     "cargoCollected": "Carga recogida",
     "cargoEjected": "Carga expulsada",
     "mineralRefined": "Mineral refinado",
-    "motherlodeDetected": "Filón principal detectado",
+    "motherlodeDetected": "Filón madre detectado",
     "highYieldPlatinum": "Alto contenido de platino",
     "prospectorAnalysis": "Análisis del dron prospector",
     "asteroidCracked": "Asteroide fracturado",

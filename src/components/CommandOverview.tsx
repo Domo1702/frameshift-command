@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { useJournalGameTerms } from '../localization/terminology/journal';
-import { formatters } from '../localization/formatters';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { useEffect, useRef, useState } from 'react';
 import { spanshRows, querySpansh } from '../lib/spansh';
 import {
@@ -15,16 +15,24 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { Commander, ProviderResult } from '../lib/types';
-import { errorText, formatNumber, formatTime, humanize } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { spelledOut } from '../localization/game-text';
+import { stationServiceText } from '../lib/station-services';
+import { materialCategoryText, type MaterialCategory } from '../lib/materials-inventory';
+import { localizedText, localizedErrorText } from '../lib/localized-text';
 import { useApp } from '../lib/store';
-import { Empty, useNow } from './records';
+import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 import { coordinates } from '../lib/routes';
 import { Button } from './ui/button';
 
+/** The trader tabs, in the order the panel shows them. */
+const traderCategories: readonly MaterialCategory[] = ['Encoded', 'Manufactured', 'Raw'];
+
 export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
-  const { t: l10n } = useTranslation(['dashboard', 'common']);
+  const { t: l10n, i18n } = useTranslation(['dashboard', 'common']);
   const termLocale = useGameTermLocale();
-  const display = formatters(termLocale);
+  const display = useDisplayFormat();
   const system = c?.system;
   const terms = useJournalGameTerms([system?.evidence, system?.station_evidence]);
   if (!system?.StarSystem)
@@ -55,9 +63,9 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
         ]
       : null;
   const label = (value: unknown) =>
-    typeof value === 'string' && value.trim()
-      ? humanize(value.replace(/^\$government_/, '').replace(/^\$stationservice_/, ''))
-      : l10n('common:status.unknown');
+    typeof value === 'string' && value.trim() ? spelledOut(value) : l10n('common:status.unknown');
+  // The journal lists services by id (`vistagenomics`, `crewlounge`); each is named in words, never by its id.
+  const serviceLabel = (service: string) => stationServiceText(i18n, service);
   const journal =
     system.evidence?.provider === 'Journal'
       ? { sourceId: system.evidence.source_id, terms }
@@ -218,9 +226,9 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
             services.length ? (
               <ul>
                 {services.map((service) => (
-                  <li key={service} title={label(service)}>
+                  <li key={service} title={serviceLabel(service)}>
                     <Wrench size={15} aria-hidden="true" />
-                    {label(service)}
+                    {serviceLabel(service)}
                   </li>
                 ))}
               </ul>
@@ -274,8 +282,8 @@ export function CommandTraders({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation('dashboard');
-  const [category, setCategory] = useState('Encoded'),
+  const { t: l10n, i18n } = useTranslation('dashboard');
+  const [category, setCategory] = useState<MaterialCategory>('Encoded'),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [result, setResult] = useState<ProviderResult | null>(null);
@@ -298,7 +306,7 @@ export function CommandTraders({
       });
       if (generation.current === ticket) setResult(data);
     } catch (e) {
-      if (generation.current === ticket) setError(errorText(e));
+      if (generation.current === ticket) setError(localizedErrorText(i18n, e));
     } finally {
       if (generation.current === ticket) setBusy(false);
     }
@@ -311,12 +319,13 @@ export function CommandTraders({
           ? l10n('commandTraders.title.retrieved', {
               value:
                 Date.parse(result.expires_at) < now
-                  ? 'Stale cache'
+                  ? l10n('opsTerms.report.staleCache')
                   : result.classification === 'CACHED'
-                    ? 'Cached report'
-                    : 'Community report',
+                    ? l10n('opsTerms.report.cachedReport')
+                    : l10n('opsTerms.report.communityReport'),
               value2: formatTime(result.retrieved_at),
-              value3: result.warning ?? '',
+              // WHY: the backend's `warning` is English; the screen words the same caution itself.
+              value3: l10n('commandTraders.text.communityNote'),
             })
           : undefined
       }
@@ -326,7 +335,7 @@ export function CommandTraders({
         role="group"
         aria-label={l10n('commandTraders.accessible.traderCategory')}
       >
-        {['Encoded', 'Manufactured', 'Raw'].map((type) => (
+        {traderCategories.map((type) => (
           <button
             key={type}
             className={category === type ? 'active' : ''}
@@ -338,7 +347,7 @@ export function CommandTraders({
               setError('');
             }}
           >
-            {type}
+            {localizedText(i18n, materialCategoryText(type))}
           </button>
         ))}
       </div>

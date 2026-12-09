@@ -17,11 +17,11 @@
 | Locale | Desktop | Overlays | Notifications | Speech | Linguistic review |
 | --- | --- | --- | --- | --- | --- |
 | en-GB | Master and Windows | Windows reference | Shared templates and browser coverage | Windows inference and playback | Source master. Accent/listening review pending |
-| de-DE | Preview and Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
-| fr-FR | Preview and Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
-| es-ES | Preview and Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
-| ru-RU | Preview and Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
-| pt-BR | Preview and Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
+| de-DE | Released 2026-12-08, Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
+| fr-FR | Released 2026-12-08, Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
+| es-ES | Released 2026-12-08, Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
+| ru-RU | Released 2026-12-08, Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
+| pt-BR | Released 2026-12-08, Windows | Windows reference | Pack and browser coverage | Windows inference and playback | Pending |
 
 The Windows runs exercised the native windows and localized surface rendering on the reference host. Track full physical in-game behavior, notification variants and native Linux separately. [Translation coverage](LOCALIZATION_TRANSLATION_COVERAGE.md) · [Platform matrix](LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) · [Installer artifact matrix](LOCALIZATION_ARTIFACT_MANIFEST.md)
 

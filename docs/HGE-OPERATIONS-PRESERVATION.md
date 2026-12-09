@@ -6,7 +6,7 @@ Baseline: `4c269f6` on `codex/system-search-intelligence-redesign`; new local br
 | --- | --- |
 | Application shell | Existing navigation, top bar, data-source strip, profile selection, display preferences and rail untouched. |
 | HGE presentation | `Galaxy.tsx` delegates only its HGE route to dedicated `HgeOperations.tsx` with scoped CSS. Confirmed and predicted sections remain separate. |
-| Journal signals | Reuses `confirmedSignals`, `currentSignals`, `isHighGradeSignal`, `signalRemaining` and one `useNow` clock. No parser/database/visit-history changes. |
+| Journal signals | Reuses `confirmedSignals`, `currentSignals`, `isHighGradeSignal`, `signalSecondsLeft` and one `useNow` clock. No parser/database/visit-history changes. |
 | Candidate rules | Reuses `hgeRules`, provenance and `matchingFactions`; exact material, selected state and allegiance retained. No probabilities or material-drop confirmation. |
 | Ranking and bounds | Existing combined nearby/recency comparator remains default. Honest optional sorts, four visible cards, first 50 provider reports, maximum 20 provider pages. |
 | Providers | Existing `query_spansh` command, consent, SQLite cache, validation and throttling unchanged. No external query during replay. |

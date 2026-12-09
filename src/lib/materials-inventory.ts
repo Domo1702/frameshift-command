@@ -2,10 +2,29 @@ import { isOneOf } from './closed-sets';
 import { record } from './source-row';
 import { catalog, journalSymbol, materialByName, normalize, type Material } from './catalog';
 import { evaluate, engineeringRequirements, type Build } from './builder';
-import { personalRecipes, type EngineeringGoal } from './engineer-planner';
+import {
+  goalCopy,
+  personalRecipes,
+  type EngineeringGoal,
+  type PlannerValue,
+} from './engineer-planner';
 import type { Commander } from './types';
+import type { CatalogueKey, CatalogueText } from './localized-text';
 export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
 export type MaterialCategory = (typeof materialCategories)[number];
+const categoryKeys = {
+  Raw: 'engineering:materials.tab.raw',
+  Manufactured: 'engineering:materials.tab.manufactured',
+  Encoded: 'engineering:materials.tab.encoded',
+} as const satisfies Record<MaterialCategory, CatalogueKey>;
+/** A material category (the journal's `Raw`, `Manufactured`, `Encoded`) in words for the screen to translate. */
+export function materialCategoryText(category: string | null | undefined): CatalogueText {
+  return {
+    key: isOneOf(materialCategories, category)
+      ? categoryKeys[category]
+      : 'engineering:materialTerms.category.unknown',
+  };
+}
 export type InventoryMaterial = Omit<Material, 'grade'> & {
   /** Journal-only materials have no verified catalogue grade. */
   grade: number | null;
@@ -102,15 +121,17 @@ export const familyName = (category: string, family: string) =>
     : family === 'None' || family === '0'
       ? 'Special / non-tradable'
       : family;
+/** What needs a material: a saved build by its name, or an engineering goal by its name as planner copy. */
+export type MaterialDemandSource = { readonly build: string } | { readonly goal: PlannerValue };
 export function materialDemand(builds: Build[], goals: EngineeringGoal[] = []) {
-  const rows: { materialId: string; required: number; source: string }[] = [];
-  const add = (cost: Record<string, number>, source: string) => {
+  const rows: { materialId: string; required: number; source: MaterialDemandSource }[] = [];
+  const add = (cost: Record<string, number>, source: MaterialDemandSource) => {
     for (const [name, qty] of Object.entries(cost)) {
       const m = materialByName.get(normalize(name));
       if (m && qty > 0) rows.push({ materialId: m.symbol, required: qty, source });
     }
   };
-  for (const build of builds) add(evaluate(build).requirements, build.name);
+  for (const build of builds) add(evaluate(build).requirements, { build: build.name });
   for (const goal of goals.filter(
     (g) => g.state === 'active' && !builds.some((b) => b.id === g.buildId),
   )) {
@@ -120,7 +141,7 @@ export function materialDemand(builds: Build[], goals: EngineeringGoal[] = []) {
         : goal.assignment
           ? engineeringRequirements(goal.assignment)
           : {};
-    add(cost ?? {}, `Goal: ${goal.name}`);
+    add(cost ?? {}, { goal: goalCopy(goal).name });
   }
   return rows;
 }

@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { organicGameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
+import {
+  gameLabel,
+  organicGameLabel,
+  useGameTermLocale,
+} from '../../localization/terminology/presentation';
 import { useJournalGameTerms } from '../../localization/terminology/journal';
 import { useState } from 'react';
 import { Footprints, Leaf, Maximize2 } from 'lucide-react';
@@ -10,8 +14,8 @@ import {
   known,
   organicValue,
   predictOrganics,
-  text,
   type ExplorerIndex,
+  type Prediction,
   type IndexedBody,
 } from '../../lib/explorer';
 import { surfaceWindow, trackExobiology } from '../../lib/surface-client';
@@ -20,6 +24,17 @@ import { ExplorerPanel, Fact, Note, Status, BodyArt, MiniProgress } from './Expl
 import { SamplingCompass } from './ExobiologyTracker';
 import { StudioModal } from '../studio/StudioModal';
 import { biologyBodies, biologyRangeLabel } from '../../lib/exobiology-intelligence';
+import { useExplorerText } from '../../lib/use-explorer-text';
+import { formatTime } from '../../lib/utils';
+import { localizedErrorText } from '../../lib/localized-text';
+
+const surveyStages = {
+  FSS: 'explorationTerms.surveyStage.fss',
+  DSS: 'explorationTerms.surveyStage.dss',
+  Identified: 'explorationTerms.surveyStage.identified',
+  Community: 'explorationTerms.surveyStage.community',
+  Unsurveyed: 'explorationTerms.surveyStage.unsurveyed',
+} as const;
 export function ExplorerBiology({
   body,
   bodies,
@@ -47,8 +62,13 @@ export function ExplorerBiology({
   onDetails: (b: IndexedBody) => void;
   onError: (e: string) => void;
 }) {
-  const { t: l10n } = useTranslation('exobiology');
+  const { t: l10n, i18n } = useTranslation('exobiology');
+  const text = useExplorerText();
   const termLocale = useGameTermLocale();
+  /** The species, or the genus when only that is known; never the journal's `$…;` key. */
+  const organismName = (p: Prediction) =>
+    text.named(p.species) ||
+    gameLabel(termLocale, 'genus', p.genus, text.named(p.genus) || undefined);
   const [tracker, setTracker] = useState(false),
     [details, setDetails] = useState<string>();
   const rows = body ? bodyOrganics(index, body) : [];
@@ -70,7 +90,7 @@ export function ExplorerBiology({
       await trackExobiology(c.id, demo, selected.id);
       await surfaceWindow('open', 'exobiology');
     } catch (e) {
-      onError(String(e));
+      onError(localizedErrorText(i18n, e));
     }
   }
   return (
@@ -100,12 +120,19 @@ export function ExplorerBiology({
               <BodyArt body={body} />
               <div>
                 <h3>{body?.body || l10n('explorerBiology.heading.noBodySelected')}</h3>
-                <p>{body?.PlanetClass || l10n('explorerBiology.text.unknownClass')}</p>
+                <p>
+                  {(body?.PlanetClass &&
+                    gameLabel(termLocale, 'planetClass', body.PlanetClass, body.PlanetClass)) ||
+                    l10n('explorerBiology.text.unknownClass')}
+                </p>
               </div>
             </div>
             <Fact
               label={l10n('explorerBiology.label.atmosphere')}
-              value={body?.Atmosphere || body?.AtmosphereType}
+              value={
+                gameLabel(termLocale, 'atmosphere', body?.AtmosphereType, body?.Atmosphere) ||
+                undefined
+              }
             />
             <Fact
               label={l10n('explorerBiology.label.gravity')}
@@ -124,14 +151,14 @@ export function ExplorerBiology({
             />
             <Fact
               label={l10n('explorerBiology.label.surveyEvidence')}
-              value={biology?.surveyStage ?? 'Unsurveyed'}
+              value={l10n(surveyStages[biology?.surveyStage ?? 'Unsurveyed'])}
             />
             <Fact
               label={l10n('explorerBiology.label.possibleBodyBase')}
               value={
                 biology
                   ? `${biologyRangeLabel(biology.valueRange)}${biology.valueRange.incomplete && biology.valueRange.max != null ? '*' : ''}`
-                  : 'No estimate'
+                  : l10n('explorerBiology.text.noEstimate')
               }
             />
             <Note>{l10n('explorerBiology.text.possibilitiesNarrowAfter')}</Note>
@@ -192,18 +219,15 @@ export function ExplorerBiology({
                   <article className="ex-organic" key={p.id}>
                     <Leaf size={21} />
                     <div>
-                      <h3>{p.species || p.genus}</h3>
-                      <p>{p.evidence}</p>
+                      <h3>{organismName(p)}</h3>
+                      <p>{text.evidence(p)}</p>
                       <small>
-                        {l10n('explorerBiology.message.model', {
-                          model: p.model,
-                          value2: known(p.value, ' Cr'),
-                        })}
+                        {l10n('explorationTerms.baseEstimate', { value: known(p.value, ' Cr') })}
                       </small>
                     </div>
                     <div>
                       <Status kind={p.classification === 'CONFIRMED' ? 'good' : 'info'}>
-                        {p.classification}
+                        {text.classification(p.classification)}
                       </Status>
                       <button onClick={() => setDetails(p.id)}>
                         {l10n('explorerBiology.action.evidence')}
@@ -279,7 +303,9 @@ export function ExplorerBiology({
                   </td>
                   <td>{known(organicValue(r), ' Cr')}</td>
                   <td>
-                    {l10n('explorerBiology.message.journal', { value: text(r.last_recorded) })}
+                    {l10n('explorerBiology.message.journal', {
+                      value: formatTime(r.last_recorded),
+                    })}
                   </td>
                   <td>
                     <button
@@ -308,10 +334,10 @@ export function ExplorerBiology({
               .filter((p) => p.id === details)
               .map((p) => (
                 <article key={p.id}>
-                  <h2>{p.species || p.genus}</h2>
-                  <Status>{p.classification}</Status>
-                  <p>{p.evidence}</p>
-                  <Note>{l10n('explorerBiology.message.modelWithModel', { model: p.model })}</Note>
+                  <h2>{organismName(p)}</h2>
+                  <Status>{text.classification(p.classification)}</Status>
+                  <p>{text.evidence(p)}</p>
+                  <Note>{l10n('explorationTerms.predictionNote')}</Note>
                 </article>
               ))}
           </div>

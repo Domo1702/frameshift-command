@@ -104,8 +104,16 @@ can never touch real data. Commands that must not act on replay data return the 
   `tactical_hud_desktop.rs`): builds the HUD scene from the journal and Status, gates live visibility on the game
   session and window state, and supervises the native helper in `native/tactical-hud` (D3D11/DirectComposition on
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and
-  `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`.
-- **Voice** (`voice_core.rs` scripts and scheduling, `voice.rs` delivery, `speech_local.rs` Supertonic inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the managed voice pack). One local worker handles FrameShift speech.
+  `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`. The experimental SteamVR adapter consumes the same revisioned HUD
+  scene: the native helper handles compositor discovery, tracking and spatial overlays, and the Rust supervisor
+  supplies the shared visibility gate ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
+- **Voice** (`voice_core.rs` scripts and scheduling, `speech_messages.rs` announcement copy rendered when a line is
+  dispatched, `voice.rs` delivery, `speech_elite_intel.rs` speaking through Elite Intel, `speech_local.rs` Supertonic
+  inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the
+  managed voice pack). One worker decides what FrameShift says and when; `route` in `voice.rs` decides who speaks it.
+  While Elite Intel is connected and ready for speech (**Speak through Elite Intel**, on by default), each line goes
+  to Elite Intel, carried over the main window's socket, so the two apps never speak over each other. Otherwise, and
+  for a voice preview, the local Supertonic voice speaks; a line Elite Intel never received falls back to it too.
 
 ### Outside services
 
@@ -122,8 +130,16 @@ can never touch real data. Commands that must not act on replay data return the 
 - Commands are registered in `desktop.rs`; `npm run types` regenerates `src/lib/generated/commands.ts`, so the front
   end can only call commands that exist.
 - Every command fails with `AppError` (`error.rs`): a stable `ErrorCode` the front end and integrations may branch on,
-  plus the message to show. Internal details (SQL, paths, stack traces) never cross the boundary. Technical failures
-  are logged once at their handling boundary through `tracing` (`logging.rs`, daily files, seven kept).
+  the English message (for logs, bug reports and Elite Intel), and, for a failure the commander can act on, a
+  `LocalizedMessage`: a catalogue key and its values, which the front end translates when it shows the error
+  (`AppError::localized(code, presentation)`). `error.rs` describes the mixed model: logic modules with such failures
+  return `CommandResult`, diagnostic-only modules keep `crate::db::Result`. Internal details (SQL, paths, stack
+  traces) never cross the boundary. Technical failures are logged once at their handling boundary through `tracing` (`logging.rs`,
+  daily files, seven kept).
+- Anything else Rust explains to the commander travels as a typed reason code exported through `ts-rs`, never as
+  English text: for example `HudActivityReason` (why the adaptive HUD chose its layout), `MiningReason` and
+  `MiningCaveat` (mining advice), `PowerplayReportNote`. The front end words each code through a catalogue key named
+  in the type's doc comment (`overlay:hudTerms.activityReason.<code>`).
 
 ## Front end (`src`)
 
@@ -136,9 +152,15 @@ covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in
 - **Shell and pages** (`App.tsx`). The sidebar and page switch; the `Page` union in `src/lib/types.ts` lists every
   page. Pages that expose tabs to integrations use `useRoutedTab` (`src/lib/routed-tab.ts`).
 - **The boundary to Rust** (`src/lib/bridge.ts`). `command()` is the one way to call the backend (Tauri `invoke` on the
-  desktop, `preview-backend.ts` in the browser); it turns failures into a typed `CommandError` (`command-error.ts`).
+  desktop, `preview-backend.ts` in the browser); it turns failures into a typed `CommandError` (`command-error.ts`):
+  its `code`, the backend's English `message` and, when sent, a `LocalizedMessage` presentation.
   `subscribe()` delivers snapshots. Components do not call `invoke` or `fetch` themselves: each feature has typed
   client functions in `src/lib` (for example `carrier-client.ts`, `surface-client.ts`) that validate what comes back.
+- **Errors on screens** (`src/lib/localized-text.ts`). A front-end failure the commander sees is a `LocalizedError`:
+  a catalogue key (`CatalogueKey`, any namespace) and its values, with the English master's wording as `message`.
+  Every caught error reaches the screen through `localizedErrorText(i18n, e)`, which translates a `LocalizedError`
+  or a `CommandError`'s presentation in the current language and shows anything else by its message. Errors are not
+  translated when created, and `String(e)` is never shown.
 - **Shared types.** Rust is the single source of truth: types derive `ts_rs::TS` and are generated into
   `src/lib/generated/` by `npm run types`. Never edit generated files or hand-mirror a Rust type in TypeScript.
   Records from outside sources read field by field use `SourceRow` (`src/lib/source-row.ts`); Spansh rows use
@@ -148,10 +170,19 @@ covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in
   (`explorer-workspace.ts`, `hge-workspace.ts`, `mining-console.ts`, `ships-studio.ts`, `system-workspace.ts`),
   persisted to SQLite through `settings-storage.ts`, not `localStorage`. `useApp` is being split one slice at a time
   when its feature is worked on; a new feature gets its own store rather than a new slice in `useApp`.
-- **Logic vs view.** Pure domain logic lives in `src/lib/<feature>.ts` with a colocated `<feature>.test.ts`; hooks
-  (`use-*.ts`) hold stateful logic; components in `src/components` (grouped by feature folder where a feature has
-  several: `explorer/`, `powerplay/`, `studio/`, `system-search/`, `tactical-hud/`) render. Bundled reference data is
-  `data/*.json`, read by both Rust (`reference_data.rs`) and the front end.
+- **Logic vs view.** Pure domain logic lives in `src/lib/<feature>.ts` with a colocated `<feature>.test.ts`. Hooks
+  (`use-*.ts`) hold stateful logic and live in `src/lib` (`use-now.ts`, `use-module-names.ts`,
+  `use-operations-cockpit.ts`), never exported from a component file; a hook only one component folder uses may sit in
+  that folder (`tactical-hud/settings/use-set-config.ts`). Components in `src/components` render, grouped by feature
+  folder where a feature has several: `explorer/`, `operations/` (the Live Mining and Combat Operations cockpit and
+  the mining workspace), `powerplay/`, `studio/`, `system-search/`, and `tactical-hud/`, which has a folder per
+  settings area (`settings/`, `exobiology/`, `mining/`, `combat/`) and keeps the form and readout pieces they share in
+  `HudControls.tsx`. Screen words that need a hook are `use-<feature>-text.ts` hooks in `src/lib`
+  (`use-system-text.ts`, `use-market-text.ts`, `use-studio-text.ts`, `use-powerplay-text.ts`,
+  `use-explorer-text.ts`, `use-cockpit-text.ts`, and `use-engineering-copy.ts`), with any pure part beside them
+  (`system-text.ts`, `powerplay-text.ts`, `explorer-text.ts`). Component tests that need TanStack Query render inside
+  `QueryWrapper` (`src/test/query-wrapper.tsx`). Bundled reference data is `data/*.json`, read by both Rust
+  (`reference_data.rs`) and the front end.
 
 ## Localization
 
@@ -160,21 +191,39 @@ and identifier. `journal_terminology.rs` reads same-file language evidence for
 accepted observations through the desktop bridge. The terminology registry
 keeps its own version and provenance. [Game terminology](docs/localization/LOCALIZATION_TERMINOLOGY_ARCHITECTURE.md)
 
-`localization.rs` and `localization_desktop.rs` resolve the display and speech locale from SQLite preferences, OS language, and accepted journal header metadata. Every webview opens against the current revision via `src/localization/session.ts`. React uses bundled, typed i18next resources and standard Intl formatters. See the [localization architecture](docs/localization/LOCALIZATION_ARCHITECTURE.md).
+`localization.rs` and `localization_desktop.rs` resolve the display and speech locale from SQLite preferences, OS language, and accepted journal header metadata. Every webview opens against the current revision via `src/localization/session.ts`. React uses bundled, typed i18next resources. Locales whose `readiness` in `src/localization/registry.json` is `available` show in every build; all five translations are, and ship without native-speaker review. See the [localization architecture](docs/localization/LOCALIZATION_ARCHITECTURE.md).
+
+- **Numbers and dates** go through `src/localization/formatters.ts`: components call `useDisplayFormat()`
+  (`use-display-format.ts`), code outside React `displayFormat(language)`. English uses FrameShift's own fixed
+  formats, never the operating system's.
+- **Game values no catalogue names** (journal tokens such as `$economy_HighTech;`, provider identifiers) are spelled
+  out as words by `spelledOut` in `src/localization/game-text.ts`, never shown raw. `useGameText()`
+  (`use-game-text.ts`) names faction states, classifications and star classes for System Search, the HGE Finder and
+  the Explorer.
 
 ## Elite Intel integration
 
-The experimental SteamVR adapter consumes the same revisioned HUD scene. The native helper handles compositor discovery, tracking and spatial overlays while the Rust supervisor supplies the shared visibility gate. [Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)
-
 FrameShift is a WebSocket client of Elite Intel's local server (`ws://127.0.0.1:7497`, loopback only, off by
 default). Only the main window connects. FrameShift registers its pages, tabs and tools; Elite Intel's assistant then
-calls narrow tools (open a page or tab, HGE search, saved builds and parts, saved routes and tracking, turn the
-Tactical HUD on or off). The client is `src/lib/elite-intel.ts`; tools are wired in `hge-voice-search.ts`,
-`ship-build-voice.ts`, `route-voice.ts` and `hud-voice.ts`. The
-protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it together
-with the code.
+calls narrow tools. The client is `src/lib/elite-intel.ts`, whose `toolHandlers()` lists every tool it answers, each
+wired to an adapter in `src/lib` that `EliteIntelIntegration.tsx` supplies:
 
-FrameShift sends page, HGE, ship-build, route and Tactical HUD tool results through Elite Intel. FrameShift announcements use local Supertonic. A separate local action console uses the existing HUD controller and module APIs without requiring a peer. [Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)
+| Tool | Adapter |
+| --- | --- |
+| `frameshift_open_page` (a page, or a tab of it) | `elite-intel.ts` itself, with `routed-tab.ts` |
+| `frameshift_find_hge` | `hge-voice-search.ts` |
+| `frameshift_list_builds`, `frameshift_build_parts` | `ship-build-voice.ts` |
+| `frameshift_build_engineering`, `frameshift_find_engineer` | `engineering-voice.ts`, with the logic in `build-engineering.ts` |
+| `frameshift_list_power_targets` | `powerplay-voice.ts` |
+| `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` | `route-voice.ts` |
+| `frameshift_tactical_hud` (turn the HUD on or off) | `hud-voice.ts` |
+
+Game names in tool answers come from `voice-game-names.ts`. Besides answering tools, FrameShift sends two things of
+its own: the speech requests described under Voice above, and, when a market alert points at another system, an
+`alert_destination` message (`alert-destination.ts`, sent from `MarketAlerts.tsx`) so the commander can say "take me
+there". The protocol, validation limits and error codes are in `docs/ELITE-INTEL.md`, which is the contract: change it
+together with the code. A separate local action console uses the existing HUD controller and module APIs without
+requiring a peer ([Phase 6 implementation](docs/tactical-hud/PHASE-6-IMPLEMENTATION.md)).
 
 **This integration is in active development.** Deep integration between FrameShift Command 2.0.0 and Elite Intel 2.0
 is an ongoing joint project, and what it should do is still being worked out in play. Expect tools, payloads, the

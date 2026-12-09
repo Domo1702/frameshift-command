@@ -13,7 +13,10 @@ import { savePreference } from '../lib/preferences';
 import { useTranslation } from 'react-i18next';
 import type { english } from '../localization/catalogues';
 import { LanguageSettings } from './LanguageSettings';
+import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
 import { useRoutedTab } from '../lib/routed-tab';
+import { connectionStatusKeys } from '../lib/journal-connection';
 import {
   Bell,
   ChevronRight,
@@ -35,7 +38,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import type { Snapshot } from '../lib/types';
-import { errorText } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { navigationLayouts, textSizes, useApp } from '../lib/store';
 import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
@@ -150,7 +153,8 @@ export function Settings({
   update: (p: Partial<Preferences>) => void;
 }) {
   const queryClient = useQueryClient();
-  const { t: l10n } = useTranslation(['settings', 'navigation']);
+  const { t: l10n, i18n } = useTranslation(['settings', 'navigation']);
+  const connectionError = readLocalizedMessage(snapshot?.connection.presentation);
   const categoryName = (category: Category) =>
     category === languageSection
       ? l10n('language.title')
@@ -186,19 +190,19 @@ export function Settings({
         if (!cancelled && path) setDirectory((current) => current ?? path);
       })
       .catch((error) => {
-        if (!cancelled) setError(errorText(error));
+        if (!cancelled) setError(localizedErrorText(i18n, error));
       });
     return () => {
       cancelled = true;
     };
-  }, [journalOpen, directoryDraft, savedDirectory, setError]);
+  }, [journalOpen, directoryDraft, savedDirectory, setError, i18n]);
   async function action(fn: () => Promise<unknown>, success?: string) {
     setBusy(true);
     try {
       await fn();
       if (success) setNotice(success);
     } catch (e) {
-      setError(errorText(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -212,12 +216,17 @@ export function Settings({
     await setConsent(queryClient, key, value);
     update(state);
   }
+  // The watcher's state (`Watching`, `Importing`) in words, as the header names it.
+  const connectionStatus = snapshot?.connection.status;
+  const connectionLabel = connectionStatus
+    ? l10n(`navigation:${connectionStatusKeys[connectionStatus]}`)
+    : l10n('settings.text.starting');
   const groups: Record<Category, SettingsGroup[]> = {
     'Journal Connection': [
       {
         id: 'journalFolder',
         icon: FolderOpen,
-        summary: snapshot?.connection.status ?? 'Starting',
+        summary: connectionLabel,
         content: (
           <>
             <label className="field">
@@ -267,11 +276,15 @@ export function Settings({
             </div>
             <p className="subtle">
               {l10n('settings.text.status')}
-              {snapshot?.connection.status ?? l10n('settings.text.starting')}
+              {connectionLabel}
               {l10n('settings.text.importingHistoricalRecords')}
             </p>
             {snapshot?.connection.message && (
-              <p className="error-line">{snapshot.connection.message}</p>
+              <p className="error-line">
+                {connectionError && isLocale(i18n.language)
+                  ? messageText(i18n, i18n.language, connectionError)
+                  : snapshot.connection.message}
+              </p>
             )}
           </>
         ),
@@ -361,12 +374,7 @@ export function Settings({
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  void action(
-                    () => startDemo(),
-                    'Simulated replay loaded. Reconnect the journal folder to return to real records.',
-                  )
-                }
+                onClick={() => void action(() => startDemo(), l10n('notice.replayLoaded'))}
               >
                 <Play size={15} />
                 {l10n('settings.action.startSimulatedReplay')}
@@ -374,12 +382,7 @@ export function Settings({
               <Button
                 variant="outline"
                 disabled={!snapshot?.demo || !snapshot.state.active || busy}
-                onClick={() =>
-                  void action(
-                    () => advanceDemo(),
-                    'Replay advanced: system, materials, and HGE observation updated.',
-                  )
-                }
+                onClick={() => void action(() => advanceDemo(), l10n('notice.replayAdvanced'))}
               >
                 {l10n('settings.action.advanceReplay')}
               </Button>
@@ -521,7 +524,7 @@ export function Settings({
                     await setAssistantKey(key);
                     setKey('');
                     update({ keyConfigured: true });
-                  }, 'API key stored in your system credential store.')
+                  }, l10n('notice.apiKeyStored'))
                 }
               >
                 {l10n('settings.action.storeKeySecurely')}
@@ -533,7 +536,7 @@ export function Settings({
                   void action(async () => {
                     await setAssistantKey('');
                     update({ keyConfigured: false });
-                  }, 'Stored API key removed.')
+                  }, l10n('notice.apiKeyRemoved'))
                 }
               >
                 {l10n('settings.action.removeKey')}
@@ -594,13 +597,13 @@ export function Settings({
                 onClick={() =>
                   void action(async () => {
                     const path = await save({
-                      title: 'Export SQLite backup',
+                      title: l10n('dialog.exportBackup'),
                       defaultPath: 'frameshift-backup.sqlite',
-                      filters: [{ name: 'SQLite backup', extensions: ['sqlite'] }],
+                      filters: [{ name: l10n('dialog.backupFilter'), extensions: ['sqlite'] }],
                     });
                     if (path) {
                       await exportBackup(path);
-                      setNotice('Consistent SQLite backup exported.');
+                      setNotice(l10n('notice.backupExported'));
                     }
                   })
                 }

@@ -3,10 +3,12 @@ import { ArrowRight, ClipboardList, Clock } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { formatNumber, formatTime, formatTransferTime } from '../lib/utils';
 import { useApp } from '../lib/store';
-import { Empty, useNow } from './records';
+import { missionNameText } from '../lib/mission-names';
+import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 
 export function DashboardMissions({ c }: { c?: Commander }) {
-  const { t: l10n } = useTranslation('dashboard');
+  const { t: l10n, i18n } = useTranslation('dashboard');
   const now = useNow();
   const navigate = useApp((s) => s.setPage);
   const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
@@ -22,10 +24,12 @@ export function DashboardMissions({ c }: { c?: Commander }) {
             const expiry = typeof mission.Expiry === 'string' ? Date.parse(mission.Expiry) : NaN;
             const expired = Number.isFinite(expiry) && expiry <= now;
             const time = !Number.isFinite(expiry)
-              ? 'Deadline unknown'
+              ? l10n('opsTerms.mission.deadlineUnknown')
               : expired
-                ? 'Reported deadline elapsed'
-                : `${formatTransferTime((expiry - now) / 1000)} remaining`;
+                ? l10n('opsTerms.mission.deadlineElapsed')
+                : l10n('opsTerms.mission.remaining', {
+                    time: formatTransferTime((expiry - now) / 1000),
+                  });
             return (
               <article
                 className="dashboard-mission-row"
@@ -35,11 +39,7 @@ export function DashboardMissions({ c }: { c?: Commander }) {
                 <ClipboardList size={20} aria-hidden="true" />
                 <div className="dashboard-mission-name">
                   <strong>
-                    {mission.LocalisedName ||
-                      mission.Name?.replace(/^\$?Mission_/, '')
-                        .replace(/;$/, '')
-                        .replaceAll('_', ' ') ||
-                      l10n('dashboardMissions.text.mission')}
+                    {missionNameText(i18n, mission) || l10n('dashboardMissions.text.mission')}
                   </strong>
                   <span>
                     {[mission.DestinationSystem, mission.DestinationStation]
@@ -67,8 +67,8 @@ export function DashboardMissions({ c }: { c?: Commander }) {
         </div>
       ) : (
         <Empty
-          text="No active missions recorded"
-          detail="Accepted missions appear from journal events."
+          text={l10n('opsTerms.mission.noMissions')}
+          detail={l10n('opsTerms.mission.noMissionsDetail')}
         />
       )}
       <button className="command-widget-link" onClick={() => navigate('Missions')}>

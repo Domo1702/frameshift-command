@@ -4,7 +4,8 @@ use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
-pub type Result<T> = std::result::Result<T, String>;
+pub type Result<T> = std::result::Result<T, crate::error::AppError>;
+use crate::localization::LocalizedMessage as Message;
 
 /// Declares a closed set stored and sent as lowercase strings. `Unknown` catches any other stored value, so a route
 /// saved by a newer or older version still loads instead of failing the whole commander record.
@@ -377,10 +378,10 @@ pub fn validate_route(r: &Route) -> Result<()> {
         return Err("Invalid route identity, kind, source or detail level".into());
     }
     if r.waypoints.len() < 2 || r.waypoints.len() > 2000 {
-        return Err("Routes need 2–2,000 systems including the origin".into());
+        return Err(Message::NavigationRouteSize.into());
     }
     if r.kind == RouteKind::Carrier && r.granularity != Granularity::Jumps {
-        return Err("Carrier plans must list every planned jump".into());
+        return Err(Message::NavigationCarrierJumps.into());
     }
     if r.source_at.len() > 60 || r.fuel_basis.len() > 300 {
         return Err("Route evidence exceeds limit".into());
@@ -389,7 +390,7 @@ pub fn validate_route(r: &Route) -> Result<()> {
         && r.range
             .is_some_and(|n| !n.is_finite() || n <= 0. || n > 500.)
     {
-        return Err("Carrier range must be at most 500 LY; actual feasibility still needs fuel/load/permit checks".into());
+        return Err(Message::NavigationCarrierRange.into());
     }
     if r.range
         .is_some_and(|n| !n.is_finite() || n <= 0. || n > 10000.)
@@ -552,7 +553,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             let mut r: Route = serde_json::from_value(value).map_err(|_| "Invalid route JSON")?;
             validate_route(&r)?;
             if n.routes.len() >= 20 && !n.routes.iter().any(|x| x.id == r.id) {
-                return Err("Keep at most 20 saved routes; export or delete an older route".into());
+                return Err(Message::NavigationRouteLimit.into());
             }
             if n.routes
                 .iter()
@@ -562,13 +563,10 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 + r.waypoints.len()
                 > 10000
             {
-                return Err(
-                    "Keep at most 10,000 waypoints across saved routes; export older plans first"
-                        .into(),
-                );
+                return Err(Message::NavigationWaypointLimit.into());
             }
             if n.active.as_deref() == Some(&r.id) {
-                return Err("Pause the active route before replacing it".into());
+                return Err(Message::NavigationPauseBeforeReplace.into());
             }
             r.next = 1;
             r.completed.clear();
@@ -594,22 +592,20 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 .routes
                 .iter_mut()
                 .find(|r| r.id == id)
-                .ok_or("Route not found")?;
+                .ok_or(Message::NavigationRouteNotFound)?;
             if !range_errors(r).is_empty() {
-                return Err(
-                    "A carrier leg exceeds its configured range. Correct the plan first".into(),
-                );
+                return Err(Message::NavigationLegExceedsRange.into());
             }
             // Track is the explicit action on the displayed imported itinerary.
             // Existing activate callers retain their separate review requirement.
             if !r.reviewed && action != "track" {
-                return Err("Review the imported plan's range, fuel, permits and escape feasibility before activating it".into());
+                return Err(Message::NavigationReviewImported.into());
             }
             if r.kind == RouteKind::Carrier {
                 let owned = crate::carrier::owned(&c.carrier);
                 if let (Some(expected), Some(observed)) = (&r.carrier_id, owned) {
                     if expected != &observed.id {
-                        return Err("This plan belongs to another carrier".into());
+                        return Err(Message::NavigationOtherCarrier.into());
                     }
                 }
                 if r.carrier_id.is_none() {
@@ -618,9 +614,7 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             } else {
                 if let Some(id) = &r.ship_id {
                     if Some(id) != c.current_ship.as_ref() {
-                        return Err(
-                            "Switch to the plan's ship or duplicate it for the current ship".into(),
-                        );
+                        return Err(Message::NavigationOtherShip.into());
                     }
                 }
                 r.ship_id = c.current_ship.clone();
@@ -695,18 +689,18 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
             let id = text(&value, "id");
             let name = text(&value, "name");
             if !clean(&name, 120) {
-                return Err("Enter a route name up to 120 characters".into());
+                return Err(Message::NavigationRouteName.into());
             }
             n.routes
                 .iter_mut()
                 .find(|r| r.id == id)
-                .ok_or("Route not found")?
+                .ok_or(Message::NavigationRouteNotFound)?
                 .name = name;
         }
         "delete" => {
             let id = value.as_str().ok_or("Route ID required")?;
             if n.active.as_deref() == Some(id) {
-                return Err("Cancel or pause this route first".into());
+                return Err(Message::NavigationCancelOrPause.into());
             }
             n.routes.retain(|r| r.id != id);
         }
@@ -717,14 +711,11 @@ pub fn action(c: &mut Commander, action: &str, value: Value, at: &str) -> Result
                 .routes
                 .iter()
                 .find(|r| r.id == id)
-                .ok_or("Route not found")?
+                .ok_or(Message::NavigationRouteNotFound)?
                 .clone();
             if action == "reverse" {
                 if r.kind != RouteKind::Carrier && r.granularity != Granularity::Jumps {
-                    return Err(
-                        "Sparse neutron waypoints cannot be safely reversed. Replot externally"
-                            .into(),
-                    );
+                    return Err(Message::NavigationSparseReverse.into());
                 }
                 r.waypoints.reverse();
                 for w in &mut r.waypoints {

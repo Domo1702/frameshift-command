@@ -1,6 +1,9 @@
 import reference from '../../data/powerplay-reference.json';
 import type { Commander, Evidence } from './types';
+import type { PowerplayActivityDetail } from './generated/PowerplayActivityDetail';
 import { coordinates, distance, type Point } from './routes';
+/** A message in the powerplay catalogue; the screen translates it. */
+export type PowerplayKey = import('i18next').ParseKeys<'powerplay'>;
 export { reference as powerplayReference };
 export const powers = reference.powers;
 export const powerKey = (value?: string | null) =>
@@ -35,7 +38,8 @@ export type PowerActivity = {
   delta?: number | null;
   total?: number | null;
   reported_gain?: number | null;
-  detail: string;
+  /** What the record adds to its event (`powerplay.rs` `ActivityDetail`); null when it says nothing more. */
+  detail: PowerplayActivityDetail | null;
   evidence: Evidence;
 };
 export type PowerProfile = {
@@ -81,6 +85,12 @@ export function freshness(r: PowerSystem, now = Date.now()) {
   if (!Number.isFinite(stamp) || stamp > now + 300000) return 'Unknown date';
   return stamp < cycleBounds(now).start ? 'Before current cycle' : 'This cycle';
 }
+/** The label for each `freshness` value, which code compares and the screen translates. */
+export const freshnessKeys = {
+  'Unknown date': 'freshness.unknownDate',
+  'Before current cycle': 'freshness.beforeCurrentCycle',
+  'This cycle': 'freshness.thisCycle',
+} as const satisfies Record<ReturnType<typeof freshness>, PowerplayKey>;
 export function rankThreshold(rank: number): number | undefined {
   if (!Number.isInteger(rank) || rank < 1 || rank > 100000) return undefined;
   return rank <= 5 ? reference.progression.firstThresholds[rank] : 15000 + (rank - 5) * 8000;
@@ -121,17 +131,17 @@ export const defaultPowerFilters = (): PowerFilters => ({
 });
 export interface PowerplayProvider {
   id: string;
-  label: string;
+  labelKey: PowerplayKey;
   coverage: 'personal' | 'regional' | 'galaxy';
   enabled: boolean;
   capabilities: { systems: boolean; controlPoints: boolean; completeCoverage: boolean };
   records: () => PowerSystem[];
-  unavailableReason?: string;
+  unavailableReason?: PowerplayKey;
 }
 export function localPowerplayProvider(c?: Commander): PowerplayProvider {
   return {
     id: 'journal',
-    label: 'Personal journal observations',
+    labelKey: 'powerplayOperations.provider.personalJournal',
     coverage: 'personal',
     enabled: true,
     capabilities: { systems: true, controlPoints: true, completeCoverage: false },
@@ -140,13 +150,12 @@ export function localPowerplayProvider(c?: Commander): PowerplayProvider {
 }
 export const unavailableGalaxyProvider: PowerplayProvider = {
   id: 'galaxy',
-  label: 'Galaxy-wide intelligence',
+  labelKey: 'powerplayOperations.provider.galaxyWide',
   coverage: 'galaxy',
   enabled: false,
   capabilities: { systems: false, controlPoints: false, completeCoverage: false },
   records: () => [],
-  unavailableReason:
-    'This view uses local journal observations. Open Intelligence for optional EliteHub Vault community reports.',
+  unavailableReason: 'powerplayOperations.provider.galaxyUnavailable',
 };
 export function referencePoint(c: Commander | undefined, name: string): Point | null {
   const key = name.trim().toLowerCase();
@@ -259,29 +268,29 @@ export function targetReason(
   type: PowerFilters['target'],
   now = Date.now(),
   knownLinks?: SupportLink[],
-): string | undefined {
-  if (type === 'All' || type === 'Saved') return 'Reported system';
+): PowerplayKey | undefined {
+  if (type === 'All' || type === 'Saved') return 'powerplayOperations.reason.reportedSystem';
   if (!power || r.model !== 'powerplay-2' || freshness(r, now) !== 'This cycle') return undefined;
   if (
     type === 'Reinforcement' &&
     powerKey(r.power) === powerKey(power) &&
     ['Exploited', 'Fortified', 'Stronghold'].includes(r.state ?? '')
   )
-    return 'Rule-based candidate · observed allied holding';
+    return 'powerplayOperations.reason.alliedHolding';
   if (
     type === 'Undermining' &&
     r.power &&
     powerKey(r.power) !== powerKey(power) &&
     ['Exploited', 'Fortified', 'Stronghold'].includes(r.state ?? '')
   )
-    return 'Rule-based candidate · observed rival holding';
+    return 'powerplayOperations.reason.rivalHolding';
   if (
     type === 'Defence' &&
     powerKey(r.power) === powerKey(power) &&
     r.state === 'Exploited' &&
     !(knownLinks ?? supportNetwork(rows, now)).some((l) => l.to === r.id)
   )
-    return 'Investigation candidate · no support in the observed coverage';
+    return 'powerplayOperations.reason.noSupport';
   const target = coordinates(r.coords);
   if (
     type === 'Acquisition' &&
@@ -298,6 +307,6 @@ export function targetReason(
       );
     })
   )
-    return 'Rule-based candidate · within observed allied support range';
+    return 'powerplayOperations.reason.withinSupport';
   return undefined;
 }

@@ -18,6 +18,7 @@ import { engineerKey, engineerReferences } from '../../lib/engineers';
 import { englishLocale, type LocaleId } from '../locale-registry';
 import { gameTermCategories, identity, type GameTermCategory } from './identity';
 import eddi from './eddi.json';
+import { starClassNames } from './star-classes';
 
 export const terminologyVersion = eddi.version;
 export const terminologySourceRevision = eddi.revision;
@@ -55,12 +56,14 @@ for (const { id, symbol, name } of shipTerminologyRows) {
     named(id, catalogName, 'fdev-shipyard', [symbol, ...(key ? [key, name] : [])]),
   );
 }
+const moduleSymbols = new Map<string, string>();
 const fittingModules = new Map(
   catalog.modules
     .filter((row) => row.edID && !row.preEngineered)
     .map((row) => [String(row.edID), row]),
 );
 for (const { id, symbol, name } of moduleTerminologyRows) {
+  moduleSymbols.set(id, symbol.toLowerCase());
   const fitting = fittingModules.get(id);
   categories.module.push(
     named(id, name, 'fdev-outfitting', [
@@ -135,8 +138,20 @@ for (const [id, name] of Object.entries({
     categories.genus.push(named(id, name, 'exobiology-reference'));
   }
 }
-for (const id of ['O', 'B', 'A', 'F', 'G', 'K', 'M', 'L', 'T', 'Y', 'TTS', 'AeBe', 'N', 'H', 'D']) {
+// The spectral letters read as the class the game shows; every other journal star type has a name of its own.
+for (const id of ['O', 'B', 'A', 'F', 'G', 'K', 'M', 'L', 'T', 'Y']) {
   categories.starClass.push(named(id, id, 'journal-manual'));
+}
+for (const [id, star] of Object.entries(starClassNames)) {
+  categories.starClass.push({
+    ...named(id, star.english, 'journal-manual', star.spansh ? [star.spansh] : undefined),
+    names: Object.fromEntries(
+      Object.entries(star.names).map(([locale, text]) => [
+        locale,
+        { text, status: 'community', source: 'journal-manual' } satisfies TermResourceName,
+      ]),
+    ),
+  });
 }
 for (const id of new Set(biologyRules.rules.flatMap((rule) => rule.volcanism ?? []))) {
   const label = id.replace(/_volcanism$/, '').replaceAll('_', ' ');
@@ -182,6 +197,16 @@ const importedAliases: Partial<Record<GameTermCategory, Record<string, readonly 
   ring: { MetalRich: ['Metal-rich'] },
 };
 
+const blueprintStandIns: Readonly<Record<string, string>> = {
+  PowerDistributor_PriorityEngines: 'PowerDistributorPriorityEngine',
+  PowerDistributor_PrioritySystems: 'PowerDistributorPrioritySystem',
+  PowerDistributor_PriorityWeapons: 'PowerDistributorPriorityWeapon',
+  Misc_ChaffCapacity: 'ChaffLauncherChaffCapacity',
+  Misc_HeatSinkCapacity: 'HeatSinkLauncherHeatSinkCapacity',
+  Misc_PointDefenseCapacity: 'PointDefencePointDefenceCapacity',
+  MC_Overcharged: 'MulticannonOvercharged',
+};
+
 for (const category of gameTermCategories) {
   if (!Object.hasOwn(eddi.categories, category)) continue;
   const resource = eddi.categories[category as keyof typeof eddi.categories];
@@ -194,19 +219,39 @@ for (const category of gameTermCategories) {
       else existing.set(key, index);
     }
   });
+  // EDDI names a module by its kind, shared by every size and class of it: each module takes its kind's names.
+  if ('symbols' in resource) {
+    const kinds: Record<string, { english: string; names: Record<string, string> }> =
+      resource.entries;
+    const symbols: Record<string, string> = resource.symbols;
+    // A module EDDI's symbol list misses (the Auto Field-Maintenance Unit) takes the kind of the same English name.
+    const byEnglish = new Map(Object.values(kinds).map((row) => [row.english.toLowerCase(), row]));
+    categories[category] = categories[category].map((term) => {
+      const symbol = moduleSymbols.get(term.id);
+      const row =
+        symbol === undefined
+          ? undefined
+          : (kinds[symbols[symbol]] ?? byEnglish.get(term.english.toLowerCase()));
+      return row ? { ...term, names: resourceNames(row, resource.family) } : term;
+    });
+    continue;
+  }
+  // EDDI names a blueprint by its journal name without underscores (FSD_LongRange is FSDLongRange). Where FrameShift's
+  // generic blueprint has only module-specific EDDI names, the one for its module stands in.
+  if (category === 'blueprint') {
+    const flat = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const rows = new Map(Object.entries(resource.entries).map(([id, row]) => [flat(id), row]));
+    categories[category] = categories[category].map((term) => {
+      const row = rows.get(flat(blueprintStandIns[term.id] ?? term.id));
+      return row ? { ...term, names: resourceNames(row, resource.family) } : term;
+    });
+    continue;
+  }
   for (const [id, row] of Object.entries(resource.entries)) {
     if (category === 'stationType' && id === 'Bernal') continue;
     const key = identity(category, id);
     if (ambiguous.has(key)) continue;
-    const names: Partial<Record<LocaleId, TermResourceName>> = {};
-    for (const [locale, text] of Object.entries(row.names)) {
-      if (!text) continue;
-      names[locale as LocaleId] = {
-        text,
-        status: text === row.english ? 'unverified' : 'community',
-        source: 'eddi:' + resource.family,
-      };
-    }
+    const names = resourceNames(row, resource.family);
     const index = existing.get(key);
     if (category === 'commodity' || category === 'material') {
       if (index !== undefined)
@@ -219,6 +264,19 @@ for (const category of gameTermCategories) {
       });
     }
   }
+}
+
+function resourceNames(row: { english: string; names: Record<string, string> }, family: string) {
+  const names: Partial<Record<LocaleId, TermResourceName>> = {};
+  for (const [locale, text] of Object.entries(row.names)) {
+    if (!text) continue;
+    names[locale as LocaleId] = {
+      text,
+      status: text === row.english ? 'unverified' : 'community',
+      source: 'eddi:' + family,
+    };
+  }
+  return names;
 }
 
 export function gameTerms(category: GameTermCategory): readonly GameTerm[] {

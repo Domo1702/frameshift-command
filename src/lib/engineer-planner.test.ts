@@ -14,12 +14,22 @@ import {
   suggestedOrder,
   validatePlanner,
   goalModuleProgress,
-  goalNextAction,
+  goalNextActionCopy,
+  goalCopy,
+  type EngineeringGoal,
+  conditionCopy,
+  referenceCopy,
+  plannerEnglish,
+  engineeringTypeModule,
+  recordedModules,
 } from './engineer-planner';
 import { engineerReferences } from './engineers';
 import { catalog } from './catalog';
 import { engineeringRequirements, evaluate, newBuild, progressionBudget } from './builder';
 import type { Commander } from './types';
+/** A goal's module progress in the English master's words. */
+const progressText = (progress: ReturnType<typeof goalModuleProgress>) =>
+  progress && plannerEnglish(progress.copy);
 const commander = (extra: Partial<Commander> = {}) =>
   ({
     id: 'QA:Live',
@@ -99,7 +109,9 @@ describe('verified engineering progression', () => {
     }).find((r) => r.id === 'rank')!;
     expect(rank).toMatchObject({ required: 2, current: 1, missing: 1, met: false, conflict: true });
     expect(
-      requirements(c, 'Professor Palin').find((r) => r.text.includes('5,000 LY')),
+      requirements(c, 'Professor Palin').find((r) =>
+        plannerEnglish(r.copy.text).includes('5,000 LY'),
+      ),
     ).toMatchObject({ current: 1200, required: 5000, missing: 3800 });
     c.engineers = { one: { Engineer: 'Marco Qwent', Progress: 'Unlocked', Rank: 5 } };
     expect(
@@ -109,6 +121,18 @@ describe('verified engineering progression', () => {
     expect(
       requirements(c, 'Professor Palin').find((r) => r.parent === 'Marco Qwent'),
     ).toMatchObject({ met: true, evidence: 'Derived' });
+  });
+  it('reads a navy rank as the rank requirement, not as a separate condition', () => {
+    const rows = requirements(commander({ ranks: { Rank: { Empire: 1 } } }), 'Hera Tani');
+    expect(rows.map((r) => r.id)).not.toContain('discovery-0');
+    const rank = rows.find((r) => r.id === 'rank')!;
+    expect(rank).toMatchObject({ required: 1, current: 1 });
+    expect(plannerEnglish(rank.copy.text)).toBe('Empire rank: Imperial Navy Outsider');
+    expect(
+      plannerEnglish(
+        requirements(commander(), 'The Sarge').find((r) => r.id === 'rank')!.copy.text,
+      ),
+    ).toBe('Federation rank: Federal Navy Midshipman');
   });
   it('keeps all prerequisite ancestors before descendants even when distant', () => {
     const rows = relevantEngineers('Thrusters', 'ship').rows,
@@ -165,16 +189,16 @@ describe('engineering recipe and storage safety', () => {
         },
       },
     });
-    expect(goalModuleProgress(c, goal)?.text).toContain('80.0%');
+    expect(progressText(goalModuleProgress(c, goal))).toContain('80.0%');
     expect(goalModuleProgress(c, goal)?.met).toBeUndefined();
     expect(
-      goalModuleProgress(c, { ...goal, moduleSource: 'catalog:' + module.id })?.text,
+      progressText(goalModuleProgress(c, { ...goal, moduleSource: 'catalog:' + module.id })),
     ).toContain('not recorded');
     c.companion['EngineerCraft:42:FrameShiftDrive'] = {
       ...c.companion['EngineerCraft:42:FrameShiftDrive'],
       Module: 'different module',
     };
-    expect(goalModuleProgress(c, goal)?.text).toContain('40.0%');
+    expect(progressText(goalModuleProgress(c, goal))).toContain('40.0%');
     c.companion['EngineerCraft:42:FrameShiftDrive'] = {
       timestamp: '2026-10-14T10:01:00Z',
       Module: module.symbol,
@@ -185,7 +209,7 @@ describe('engineering recipe and storage safety', () => {
     expect(goalModuleProgress(c, goal)?.met).toBe(true);
     expect(goal.state).toBe('active');
     c.engineers = { one: { Engineer: 'Felicity Farseer', Progress: 'Unlocked', Rank: 5 } };
-    expect(goalNextAction(c, goal, {})).toContain('recorded stock is unknown');
+    expect(plannerEnglish(goalNextActionCopy(c, goal, {}))).toContain('recorded stock is unknown');
     const ingredients = engineeringRequirements(goal.assignment);
     const ingredient = Object.keys(ingredients)[0],
       material = catalog.materials.find((m) => m.name === ingredient)!;
@@ -194,7 +218,7 @@ describe('engineering recipe and storage safety', () => {
       category: material.category,
       count: 0,
     };
-    expect(goalNextAction(c, goal, {})).toContain(
+    expect(plannerEnglish(goalNextActionCopy(c, goal, {}))).toContain(
       `Acquire ${ingredients[ingredient]} ${ingredient}`,
     );
   });
@@ -277,5 +301,144 @@ describe('engineering recipe and storage safety', () => {
     expect(validatePlanner(data)).toEqual(data);
     expect(validatePlanner(data)).not.toBe(data);
     expect(() => validatePlanner({ ...data, checks: { a: { amount: -1 } } })).toThrow('preserved');
+  });
+});
+
+describe('goal words', () => {
+  const fsd = catalog.modules.find(
+    (m) => m.symbol.toLowerCase() === 'int_hyperdrive_size5_class5',
+  )!;
+  const goal = (extra: Partial<EngineeringGoal>): EngineeringGoal => ({
+    id: 'goal',
+    name: '',
+    desired: '',
+    state: 'active',
+    engineers: ['Felicity Farseer'],
+    created: '2026-10-14',
+    notes: '',
+    ...extra,
+  });
+  const english = (g: EngineeringGoal) => {
+    const words = goalCopy(g);
+    return [plannerEnglish(words.name), plannerEnglish(words.desired), plannerEnglish(words.notes)];
+  };
+  const assignment = {
+    moduleId: fsd.id,
+    enabled: true,
+    priority: 1,
+    blueprint: 'FSD_LongRange',
+    grade: 5,
+  };
+  it('words each kind of goal FrameShift makes as it did when they were saved in English', () => {
+    expect(english(goal({ wording: { kind: 'upgrade' }, assignment }))).toEqual([
+      'Increased range G5 · 5A Frame Shift Drive',
+      'Increased range G5 · 5A Frame Shift Drive',
+      '',
+    ]);
+    expect(
+      english(
+        goal({
+          wording: { kind: 'draftUpgrade' },
+          assignment: { ...assignment, experimental: 'special_fsd_heavy' },
+        }),
+      ),
+    ).toEqual([
+      'Ship build upgrade',
+      'Increased range G5 + Mass Manager · 5A Frame Shift Drive',
+      '',
+    ]);
+    expect(english(goal({ wording: { kind: 'focusUnlock', focus: 'Jump Range / FSD' } }))).toEqual([
+      'Jump Range / FSD progression',
+      'Unlock the selected engineers and their real prerequisites',
+      '',
+    ]);
+    expect(english(goal({ wording: { kind: 'engineerUnlock' } }))[0]).toBe(
+      'Unlock Felicity Farseer',
+    );
+    expect(english(goal({ wording: { kind: 'buildEngineering', build: 'Explorer' } }))).toEqual([
+      'Engineer Explorer',
+      'Apply the engineering already planned in Explorer; ownership unverified',
+      'Suggested workshops chosen from compatible engineers, favouring recorded access and proximity. Alternatives remain available in the tree.',
+    ]);
+    const recipe = personalRecipes.findIndex((r) => r.grade == null);
+    expect(english(goal({ wording: { kind: 'upgrade' }, personalRecipe: recipe }))[0]).toBe(
+      `${personalRecipes[recipe].name} · ${personalRecipes[recipe].equipment}`,
+    );
+  });
+  it("keeps the commander's own words and an older goal's saved words", () => {
+    expect(
+      english(goal({ name: 'My FSD', notes: 'Mine', wording: { kind: 'upgrade' }, assignment })),
+    ).toEqual(['My FSD', 'Increased range G5 · 5A Frame Shift Drive', 'Mine']);
+    expect(english(goal({ name: 'Old name', desired: 'Old aim' }))).toEqual([
+      'Old name',
+      'Old aim',
+      '',
+    ]);
+  });
+  it('reads saved wording and refuses wording FrameShift does not write', () => {
+    const data = {
+      ...emptyPlanner(),
+      goals: [goal({ wording: { kind: 'focusUnlock', focus: 'Thrusters' } })],
+    };
+    expect(validatePlanner(data)).toEqual(data);
+    for (const wording of [
+      { kind: 'focusUnlock', focus: 'Teleporters' },
+      { kind: 'other' },
+      'upgrade',
+    ])
+      expect(() => validatePlanner({ ...data, goals: [{ ...data.goals[0], wording }] })).toThrow(
+        'preserved',
+      );
+  });
+});
+
+describe('engineer reference copy', () => {
+  it('reads every reference text exactly as the reference writes it in English', () => {
+    for (const r of engineerReferences) {
+      expect(plannerEnglish(referenceCopy(r.meeting))).toBe(r.meeting);
+      expect(plannerEnglish(conditionCopy(r.unlock))).toBe(r.unlock);
+      if (r.referral) expect(plannerEnglish(conditionCopy(r.referral))).toBe(r.referral);
+    }
+  });
+  it('makes every condition translatable but amounts of goods no source names', () => {
+    const plain = engineerReferences
+      .flatMap((r) => [...r.meeting.split('; '), r.unlock, r.referral ?? ''])
+      .filter(Boolean)
+      .filter((text) => typeof conditionCopy(text) === 'string');
+    // Odyssey goods (Push, Settlement Defence Plans…) have no translation yet.
+    expect(plain.every((text) => /^\d+ /.test(text))).toBe(true);
+    expect(plain).toContain('5 Push');
+  });
+});
+
+it('names engineering types by a module FrameShift knows, not a fighter weapon or Guardian part', () => {
+  for (const type of ['Multi-cannon', 'Pulse Laser', 'Beam Laser', 'Shield Generator'])
+    expect(engineeringTypeModule(type)?.symbol).not.toMatch(/fighter|guardian/i);
+  expect(engineeringTypeModule('Auto Field-Maintenance Unit')).toBeDefined();
+});
+
+describe('recorded module choices', () => {
+  it('names the slot, ship and build slot in words, never as journal or planner ids', () => {
+    const build = { ...newBuild('python'), commanderId: 'QA:Live', name: 'Explorer' };
+    const fsd = catalog.modules.find((m) => m.symbol === 'Int_Hyperdrive_Size5_Class5');
+    if (!fsd) throw new Error('missing FSD');
+    build.modules = { 'core:2': { moduleId: fsd.id, enabled: true, priority: 1 } };
+    const c = commander({
+      ships: {
+        '7': {
+          Ship: 'federation_corvette',
+          Modules: [{ Slot: 'FrameShiftDrive', Item: 'int_hyperdrive_size5_class5' }],
+        },
+      },
+    });
+    const labels = recordedModules(c, [build]).map((m) => plannerEnglish(m.labelText));
+    expect(labels).toContain(
+      '5A Frame Shift Drive · Federal Corvette / Frame shift drive (recorded loadout)',
+    );
+    expect(labels).toContain(
+      '5A Frame Shift Drive · plan Explorer / Frame shift drive (ownership unverified)',
+    );
+    for (const label of labels)
+      expect(label).not.toMatch(/federation_corvette|core:2|FrameShiftDrive/);
   });
 });

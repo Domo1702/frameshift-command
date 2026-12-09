@@ -7,7 +7,13 @@ import { Copy, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
 import { catalog, normalize } from '../lib/catalog';
 import { evaluate, type Build } from '../lib/builder';
 import type { Commander, ProviderResult } from '../lib/types';
-import { materialDemand, type InventoryMaterial } from '../lib/materials-inventory';
+import {
+  familyName,
+  materialCategoryText,
+  materialDemand,
+  type InventoryMaterial,
+} from '../lib/materials-inventory';
+import { useModuleNames } from '../lib/use-module-names';
 import type { EngineeringGoal } from '../lib/engineer-planner';
 import {
   materialSources,
@@ -24,11 +30,28 @@ import { desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
-import { formatNumber } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { useConsent } from '../lib/consent';
+import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 
-const tabs = ['Best locations', 'Details', 'Used in', 'Traders', 'Notes'];
+const tabs = ['Best locations', 'Details', 'Used in', 'Traders', 'Notes'] as const;
+const tabLabels = {
+  'Best locations': 'materialDetails.tab.bestLocations',
+  Details: 'materialDetails.tab.details',
+  'Used in': 'materialDetails.tab.usedIn',
+  Traders: 'materialDetails.tab.traders',
+  Notes: 'materialDetails.tab.notes',
+} as const satisfies Record<(typeof tabs)[number], string>;
+const filters = ['All', 'Surface', 'HGE', 'Mission', 'Other'] as const;
+const filterLabels = {
+  All: 'materialDetails.filter.all',
+  Surface: 'materialDetails.filter.surface',
+  HGE: 'materialDetails.filter.hge',
+  Mission: 'materialDetails.filter.mission',
+  Other: 'materialDetails.filter.other',
+} as const satisfies Record<(typeof filters)[number], string>;
 export function MaterialDetails({
   material: m,
   c,
@@ -44,13 +67,16 @@ export function MaterialDetails({
   goals: EngineeringGoal[];
   close: () => void;
 }) {
-  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const { t: l10n, i18n } = useTranslation(['engineering', 'common']);
   const termLocale = useGameTermLocale();
   const materialName = gameLabel(termLocale, 'material', m.symbol, m.name);
+  const category = localizedText(i18n, materialCategoryText(m.category));
+  const blueprintName = useModuleNames().blueprint;
+  const engineeringCopy = useEngineeringCopy();
   const opener = useRef(document.activeElement);
   const dialog = useRef<HTMLDialogElement>(null),
-    [tab, setTab] = useState(tabs[0]),
-    [filter, setFilter] = useState('All');
+    [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]),
+    [filter, setFilter] = useState<(typeof filters)[number]>('All');
   const [personal, setPersonal] = useState<MaterialSource[]>([]),
     [ready, setReady] = useState(false),
     [selected, setSelected] = useState(''),
@@ -76,9 +102,7 @@ export function MaterialDetails({
     void readPreference(scope)
       .then((value) => {
         if (value != null && !Array.isArray(value))
-          throw new Error(
-            'Stored personal locations are invalid; the original data has been preserved.',
-          );
+          throw new LocalizedError('engineering:materialDetails.message.storedLocationsInvalid');
         const stored: unknown[] = Array.isArray(value) ? value : [];
         const rows = stored.map(validatePersonalSource);
         if (!disposed) {
@@ -87,12 +111,12 @@ export function MaterialDetails({
         }
       })
       .catch((e) => {
-        if (!disposed) setError(String(e));
+        if (!disposed) setError(localizedErrorText(i18n, e));
       });
     return () => {
       disposed = true;
     };
-  }, [scope]);
+  }, [scope, i18n]);
   const sources = materialSources(m, personal);
   const displayed = sources
     .filter((s) => filter === 'All' || sourceGroup(s) === filter)
@@ -110,17 +134,21 @@ export function MaterialDetails({
           .filter(([, g]) =>
             Object.keys(g.components).some((name) => normalize(name) === normalize(m.name)),
           )
-          .map(([grade]) => `${b.name ?? key} · G${grade}`),
+          .map(([grade]) => `${blueprintName(key, b.name)} · G${grade}`),
       ),
-    [m.name],
+    [m.name, blueprintName],
   );
   const copy = async (value: string, kind: 'System' | 'Coordinates') => {
     try {
       await navigator.clipboard.writeText(value);
-      setNotice(`${kind} copied`);
+      setNotice(
+        kind === 'System'
+          ? l10n('materialDetails.message.systemCopied')
+          : l10n('materialDetails.message.coordinatesCopied'),
+      );
       setError('');
     } catch {
-      setError('Clipboard unavailable. Select and copy the displayed text manually.');
+      setError(l10n('materialDetails.message.clipboardUnavailable'));
     }
   };
   async function track() {
@@ -131,11 +159,11 @@ export function MaterialDetails({
       if (desktop) await surfaceWindow('open');
       setNotice(
         desktop
-          ? 'Surface Tracker opened. Tracking continues after this dialog closes.'
-          : 'Target saved for the simulated browser tracker preview.',
+          ? l10n('materialDetails.message.trackerOpened')
+          : l10n('materialDetails.message.trackerPreviewSaved'),
       );
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     }
   }
   async function addPersonal(event: FormEvent<HTMLFormElement>) {
@@ -151,7 +179,7 @@ export function MaterialDetails({
     setError('');
     try {
       if (data.get('verified') !== 'on')
-        throw new Error('Confirm this is a location you personally verified.');
+        throw new LocalizedError('engineering:materialDetails.message.confirmVerified');
       const row = validatePersonalSource({
         id: 'personal:' + crypto.randomUUID(),
         materials: [m.symbol],
@@ -170,9 +198,9 @@ export function MaterialDetails({
       setPersonal(next);
       setSelected(row.id);
       setAdding(false);
-      setNotice('Personal location saved separately from reference sites.');
+      setNotice(l10n('materialDetails.message.personalSaved'));
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setSaving(false);
     }
@@ -185,7 +213,7 @@ export function MaterialDetails({
       setPersonal(next);
       setSelected('');
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     }
   }
   return (
@@ -218,7 +246,7 @@ export function MaterialDetails({
         <div>
           <h2 id="material-dialog-title">{materialName}</h2>
           <p>
-            {m.category}
+            {category}
             {l10n('materialDetails.text.material')}
             <b>
               {l10n('materialDetails.text.grade')}
@@ -260,7 +288,7 @@ export function MaterialDetails({
             aria-current={tab === name ? 'page' : undefined}
             onClick={() => setTab(name)}
           >
-            {name}
+            {l10n(tabLabels[name])}
           </button>
         ))}
       </nav>
@@ -271,7 +299,7 @@ export function MaterialDetails({
               className="location-filter"
               aria-label={l10n('materialDetails.accessible.locationType')}
             >
-              {['All', 'Surface', 'HGE', 'Mission', 'Other'].map((f) => (
+              {filters.map((f) => (
                 <button
                   key={f}
                   aria-pressed={filter === f}
@@ -280,7 +308,7 @@ export function MaterialDetails({
                     setSelected('');
                   }}
                 >
-                  {f}
+                  {l10n(filterLabels[f])}
                 </button>
               ))}
               <button disabled={!ready} onClick={() => setAdding(!adding)}>
@@ -291,9 +319,9 @@ export function MaterialDetails({
             <p className="subtle">{l10n('materialDetails.text.selectSourceClick')}</p>
             {!displayed.length && (
               <p className="material-empty">
-                {l10n('materialDetails.message.noReliable', {
-                  value: filter === 'All' ? '' : filter.toLowerCase() + ' ',
-                })}
+                {filter === 'All'
+                  ? l10n('materialDetails.message.noReliableSite')
+                  : l10n('materialDetails.message.noReliableSiteOfType')}
               </p>
             )}
             <div className="material-location-list">
@@ -454,7 +482,7 @@ export function MaterialDetails({
             </p>
             <p>
               {l10n('materialDetails.message.familyGrade', {
-                family: m.family,
+                family: familyName(m.category, m.family),
                 grade: m.grade ?? l10n('materialDetails.text.unknown'),
               })}
               {l10n('materialDetails.text.perMaterialCapacity')}{' '}
@@ -484,10 +512,15 @@ export function MaterialDetails({
               .filter((r) => r.materialId === m.symbol)
               .map((row, i) => (
                 <p key={`goal:${i}`}>
-                  {l10n('materialDetails.message.sourceRequired', {
-                    source: row.source,
-                    required: row.required,
-                  })}
+                  {'goal' in row.source
+                    ? l10n('materialDetails.message.goalRequired', {
+                        name: engineeringCopy.text(row.source.goal),
+                        required: row.required,
+                      })
+                    : l10n('materialDetails.message.sourceRequired', {
+                        source: row.source.build,
+                        required: row.required,
+                      })}
                 </p>
               ))}
             <h3>{l10n('materialDetails.heading.savedBuilds')}</h3>
@@ -499,13 +532,14 @@ export function MaterialDetails({
               )
               .map((b) => (
                 <p key={b.id}>
-                  {b.name} ·{' '}
-                  {
-                    Object.entries(evaluate(b).requirements).find(
-                      ([n]) => normalize(n) === normalize(m.name),
-                    )?.[1]
-                  }{' '}
-                  required
+                  {l10n('materialDetails.message.buildRequires', {
+                    build: b.name,
+                    amount: formatNumber(
+                      Object.entries(evaluate(b).requirements).find(
+                        ([n]) => normalize(n) === normalize(m.name),
+                      )?.[1] ?? 0,
+                    ),
+                  })}
                 </p>
               ))}
             <h3>{l10n('materialDetails.message.blueprintsUsing', { name: materialName })}</h3>
@@ -522,7 +556,7 @@ export function MaterialDetails({
         )}
         {tab === 'Traders' && (
           <div className="material-information">
-            <h3>{l10n('materialDetails.message.materialTrading', { category: m.category })}</h3>
+            <h3>{l10n('materialDetails.message.materialTrading', { category })}</h3>
             <p>{l10n('materialDetails.text.tradeWithinMaterial')}</p>
             {tradeOptions(m, c).map((o) => (
               <p key={o.material.symbol}>
@@ -536,7 +570,13 @@ export function MaterialDetails({
                 })}
               </p>
             ))}
-            <MaterialTraderLocations material={m} c={c} demo={demo} copy={copy} />
+            <MaterialTraderLocations
+              material={m}
+              category={category}
+              c={c}
+              demo={demo}
+              copy={copy}
+            />
             <button
               onClick={() => {
                 close();
@@ -627,7 +667,7 @@ export function MaterialDetails({
           aria-pressed={favorites.includes(m.symbol)}
           onClick={() => {
             if (!favorites.includes(m.symbol)) toggle(m.symbol);
-            setNotice('Added to watchlist');
+            setNotice(l10n('materialDetails.message.addedToWatchlist'));
           }}
         >
           <Star size={16} />
@@ -643,16 +683,19 @@ export function MaterialDetails({
 }
 function MaterialTraderLocations({
   material,
+  category,
   c,
   demo,
   copy,
 }: {
   material: InventoryMaterial;
+  /** The material's category in words. */
+  category: string;
   c?: Commander;
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
 }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n, i18n } = useTranslation('engineering');
   const spansh = useConsent('spansh_opt_in'),
     consent = spansh.enabled,
     [busy, setBusy] = useState(false),
@@ -674,16 +717,14 @@ function MaterialTraderLocations({
         }),
       );
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
   }
   return (
     <section>
-      <h3>
-        {l10n('materialTraderLocations.message.nearby', { value: material.category.toLowerCase() })}
-      </h3>
+      <h3>{l10n('materialTraderLocations.message.nearby', { value: category })}</h3>
       <button
         disabled={!supported || demo || !consent || !c?.system?.StarSystem || busy}
         onClick={() => void search()}
@@ -704,12 +745,14 @@ function MaterialTraderLocations({
       {result && (
         <>
           <p>
-            {result.provider} ·{' '}
-            {result.classification === 'CACHED'
-              ? l10n('materialTraderLocations.text.cachedCommunityReports')
-              : l10n('materialTraderLocations.text.communityReports')}{' '}
-            {l10n('materialTraderLocations.text.retrieved')}
-            {result.retrieved_at}
+            {l10n('materialTraderLocations.message.source', {
+              provider: result.provider,
+              kind:
+                result.classification === 'CACHED'
+                  ? l10n('materialTraderLocations.text.cachedCommunityReports')
+                  : l10n('materialTraderLocations.text.communityReports'),
+              time: formatTime(result.retrieved_at),
+            })}
           </p>
           {!spanshRows(result).length && (
             <p>{l10n('materialTraderLocations.text.noMatchingTrader')}</p>
@@ -724,11 +767,15 @@ function MaterialTraderLocations({
                 </button>
               )}{' '}
               ·{' '}
-              {typeof r.distance === 'number'
-                ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
-                : l10n('materialTraderLocations.text.distanceUnavailable')}{' '}
-              {l10n('materialTraderLocations.text.updated')}
-              {r.updated_at ?? l10n('materialTraderLocations.text.unknown')}
+              {l10n('materialTraderLocations.message.distanceUpdated', {
+                distance:
+                  typeof r.distance === 'number'
+                    ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
+                    : l10n('materialTraderLocations.text.distanceUnavailable'),
+                time: r.updated_at
+                  ? formatTime(r.updated_at)
+                  : l10n('materialTraderLocations.text.unknown'),
+              })}
             </p>
           ))}
         </>

@@ -1,10 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as renderView,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { type ReactElement } from 'react';
+import { QueryWrapper } from '../test/query-wrapper';
 import { Engineers } from './Inventory';
 import { EngineersSummary } from './Dashboard';
 import { command } from '../lib/bridge';
 import { engineerPortrait, engineerReference, engineerReferences } from '../lib/engineers';
 import type { Commander } from '../lib/types';
+
+const render = (ui: ReactElement) => renderView(ui, { wrapper: QueryWrapper });
 
 vi.mock('../lib/bridge', async (original) => ({
   ...(await original<typeof import('../lib/bridge')>()),

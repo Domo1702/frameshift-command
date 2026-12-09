@@ -46,11 +46,13 @@ it('offers an opt-in connection, persists the switch and stops it immediately', 
     enabled: true,
     address: eliteIntelDefaultAddress,
     autoReconnect: true,
+    hudSpeech: true,
   });
   expect(client.getSnapshot().phase).toBe('connecting');
   fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
   expect(socket.close).toHaveBeenCalledOnce();
-  expect(screen.getByRole('status')).toHaveTextContent('Select Connect to resume');
+  // The connection's status comes first; the speech status follows it while the speech switch is on.
+  expect(screen.getAllByRole('status')[0]).toHaveTextContent('Select Connect to resume');
   fireEvent.click(enable);
   await waitFor(() => expect(enable).not.toBeChecked());
   expect(save.mock.calls.at(-1)?.[0].enabled).toBe(false);

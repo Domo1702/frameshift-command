@@ -16,7 +16,7 @@
     "direction": "ltr",
     "osAliases": ["de"],
     "gameAliases": ["German/DE"],
-    "readiness": "preview",
+    "readiness": "available",
     "supertonicCode": "de",
     "modelLanguage": true,
     "speechImplemented": true
@@ -27,7 +27,7 @@
     "direction": "ltr",
     "osAliases": ["fr"],
     "gameAliases": ["French/FR"],
-    "readiness": "preview",
+    "readiness": "available",
     "supertonicCode": "fr",
     "modelLanguage": true,
     "speechImplemented": true
@@ -38,7 +38,7 @@
     "direction": "ltr",
     "osAliases": ["es"],
     "gameAliases": ["Spanish/ES"],
-    "readiness": "preview",
+    "readiness": "available",
     "supertonicCode": "es",
     "modelLanguage": true,
     "speechImplemented": true
@@ -49,7 +49,7 @@
     "direction": "ltr",
     "osAliases": ["ru"],
     "gameAliases": ["Russian/RU"],
-    "readiness": "preview",
+    "readiness": "available",
     "supertonicCode": "ru",
     "modelLanguage": true,
     "speechImplemented": true
@@ -60,7 +60,7 @@
     "direction": "ltr",
     "osAliases": ["pt"],
     "gameAliases": ["Portuguese/BR", "Brazilian Portuguese/BR", "Portuguese/Brazil"],
-    "readiness": "preview",
+    "readiness": "available",
     "supertonicCode": "pt",
     "modelLanguage": true,
     "speechImplemented": true

@@ -1,4 +1,6 @@
 //! Commander-scoped mining observations and trip accounting.
+use crate::error::{AppError, ErrorCode};
+use crate::localization::LocalizedMessage as Message;
 use crate::{
     journal_fields::{event_name, label, text, timestamp_ms},
     state::Commander,
@@ -6,6 +8,8 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::sync::LazyLock;
+use ts_rs::TS;
 
 const MAX_SCANS: usize = 200;
 const MAX_TRIPS: usize = 50;
@@ -114,7 +118,7 @@ fn percent(v: &Value) -> Option<f64> {
 }
 
 impl Profile {
-    fn validate(mut self) -> Result<Self, &'static str> {
+    fn validate(mut self) -> crate::error::CommandResult<Self> {
         self.name = self.name.trim().to_owned();
         if self.version != 1
             || self.name.is_empty()
@@ -139,7 +143,10 @@ impl Profile {
             || !(30..=3600).contains(&self.min_rate_seconds)
             || !(1..=720).contains(&self.quote_hours)
         {
-            return Err("Invalid mining profile name, version or settings.");
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::MiningProfileSettings,
+            ));
         }
         let mut unique = BTreeSet::new();
         for rule in &mut self.rules {
@@ -151,7 +158,10 @@ impl Profile {
                 || rule.preferred > rule.excellent
                 || !unique.insert(rule.mineral.clone())
             {
-                return Err("Mineral thresholds must be unique and ordered between 0 and 100.");
+                return Err(AppError::localized(
+                    ErrorCode::InvalidInput,
+                    Message::MiningThresholds,
+                ));
             }
         }
         for list in [&mut self.ignored, &mut self.motherlodes] {
@@ -240,12 +250,12 @@ pub struct Scan {
     pub body: Option<String>,
     pub profile: String,
     pub minerals: Vec<Mineral>,
-    pub content: Option<String>,
+    pub content: Option<Content>,
     pub motherlode: Option<String>,
     pub motherlode_name: Option<String>,
     pub remaining: Option<f64>,
     pub cached: bool,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "stored_advice")]
     advice: Option<Advice>,
     #[serde(default)]
     trip_id: Option<String>,
@@ -283,9 +293,9 @@ fn scan(
     let motherlode = mineral(&text(v, "MotherlodeMaterial"));
     let motherlode_name = motherlode.as_ref().map(|_| label(v, "MotherlodeMaterial"));
     let content = match text(v, "Content").as_str() {
-        "$AsteroidMaterialContent_Low;" => Some("Low".into()),
-        "$AsteroidMaterialContent_Medium;" => Some("Medium".into()),
-        "$AsteroidMaterialContent_High;" => Some("High".into()),
+        "$AsteroidMaterialContent_Low;" => Some(Content::Low),
+        "$AsteroidMaterialContent_Medium;" => Some(Content::Medium),
+        "$AsteroidMaterialContent_High;" => Some(Content::High),
         _ => None,
     };
     let remaining = percent(&v["Remaining"]);
@@ -385,8 +395,23 @@ fn capacity(c: &Commander) -> Option<u64> {
     c.ships.get(c.current_ship.as_ref()?)?.cargo_capacity
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+/// A prospector's reading of the asteroid's material content.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, rename = "MiningContent")]
+pub enum Content {
+    // WHY: scans saved before the content was a code hold the English word.
+    #[serde(alias = "Low")]
+    Low,
+    #[serde(alias = "Medium")]
+    Medium,
+    #[serde(alias = "High")]
+    High,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, rename = "MiningTier")]
 pub enum Tier {
     InsufficientData,
     Skip,
@@ -395,15 +420,161 @@ pub enum Tier {
     Excellent,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Advice {
-    pub tier: Tier,
-    pub label: String,
-    pub reason: String,
+/// Why a scan earned its recommendation, with the figures behind it. The screens put it into words through
+/// `mining:miningIntelligence.reason.<code>`; `mineral` is the mineral's id and `name` the journal's name for it.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, TS)]
+#[serde(tag = "code", rename_all = "camelCase")]
+#[ts(export, rename = "MiningReason")]
+pub enum Reason {
+    CargoFull,
+    NoRemaining,
+    /// The scan's remaining content is below the rule's `threshold` percent.
+    RemainingBelow {
+        mineral: String,
+        name: String,
+        threshold: f64,
+    },
+    RemainingMissing {
+        mineral: String,
+        name: String,
+    },
+    Concentration {
+        mineral: String,
+        name: String,
+        percent: f64,
+        minimum: f64,
+        preferred: f64,
+        excellent: f64,
+    },
+    RulesMissing,
+    NoPreferred,
+    MotherlodeIgnored,
+    PreferredMotherlode {
+        mineral: String,
+        name: String,
+    },
+    MotherlodeOutside,
+    NoMotherlode,
+    MaterialContent,
+    NoMethodDetails,
+    /// Advice saved before reasons were codes: its tier is kept, its English sentence is not.
+    Unrecorded,
 }
 
-fn advice(tier: Tier, reason: impl Into<String>) -> Advice {
+/// What the cargo hold or the limpets add to a recommendation's reason.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, rename = "MiningCaveat")]
+pub enum Caveat {
+    CargoUnverified,
+    NoLimpets,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, rename = "MiningAdvice")]
+pub struct Advice {
+    pub tier: Tier,
+    /// The tier's English verdict as the HUD shows it in English (`EXCELLENT YIELD`).
+    pub label: String,
+    pub reason: Reason,
+    pub caveat: Option<Caveat>,
+}
+
+impl Advice {
+    /// The reason in English, as the HUD notice states it: the English catalogue's sentences with the figures in.
+    pub(crate) fn english_reason(&self) -> String {
+        let reason = english_sentence(&code(&self.reason), &self.reason.english_figures());
+        match self.caveat {
+            Some(caveat) => format!("{reason} {}", english_sentence(&code(&caveat), &[])),
+            None => reason,
+        }
+    }
+}
+
+/// The code serde writes for a reason (its `code` tag) or a caveat (the value itself).
+fn code(value: &impl Serialize) -> String {
+    match serde_json::to_value(value).expect("a reason or caveat serializes") {
+        Value::String(code) => code,
+        tagged => tagged["code"]
+            .as_str()
+            .expect("serde tags every reason with its code")
+            .to_owned(),
+    }
+}
+
+impl Reason {
+    /// The figures the English sentence names, written as the HUD notice shows them.
+    fn english_figures(&self) -> Vec<(&'static str, String)> {
+        match self {
+            Self::RemainingBelow {
+                name, threshold, ..
+            } => vec![
+                ("mineral", name.clone()),
+                ("percent", format!("{threshold:.0}")),
+            ],
+            Self::RemainingMissing { name, .. } | Self::PreferredMotherlode { name, .. } => {
+                vec![("mineral", name.clone())]
+            }
+            Self::Concentration {
+                name,
+                percent,
+                minimum,
+                preferred,
+                excellent,
+                ..
+            } => vec![
+                ("mineral", name.clone()),
+                ("percent", format!("{percent:.1}")),
+                ("minimum", format!("{minimum:.0}")),
+                ("preferred", format!("{preferred:.0}")),
+                ("excellent", format!("{excellent:.0}")),
+            ],
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// The English catalogue's sentence for a reason or caveat code (`mining:miningIntelligence.reason.<code>`).
+fn english_sentence(code: &str, figures: &[(&str, String)]) -> String {
+    static SENTENCES: LazyLock<Value> = LazyLock::new(|| {
+        let catalogue: Value = serde_json::from_str(include_str!(
+            "../../src/localization/locales/en-GB/mining.json"
+        ))
+        .expect("the bundled English mining catalogue must be valid JSON");
+        catalogue["miningIntelligence"]["reason"].clone()
+    });
+    let template = SENTENCES[code]
+        .as_str()
+        .expect("every mining reason and caveat has an English sentence (tested)");
+    figures
+        .iter()
+        .fold(template.to_owned(), |text, (name, value)| {
+            text.replace(&format!("{{{{{name}}}}}"), value)
+        })
+}
+
+/// Reads a scan's stored advice. Advice saved before reasons were codes holds an English sentence instead.
+fn stored_advice<'de, D: serde::Deserializer<'de>>(stored: D) -> Result<Option<Advice>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Stored {
+        Current(Advice),
+        Legacy { tier: Tier, label: String },
+    }
+    // WHY: an old sentence is not read back into a code; the advice keeps its tier and reads as unrecorded.
+    Ok(Option::<Stored>::deserialize(stored)?.map(|row| match row {
+        Stored::Current(advice) => advice,
+        Stored::Legacy { tier, label } => Advice {
+            tier,
+            label,
+            reason: Reason::Unrecorded,
+            caveat: None,
+        },
+    }))
+}
+
+fn advice(tier: Tier, reason: Reason) -> Advice {
     let label = match tier {
         Tier::InsufficientData => "INSUFFICIENT DATA",
         Tier::Skip => "SKIP",
@@ -414,18 +585,19 @@ fn advice(tier: Tier, reason: impl Into<String>) -> Advice {
     Advice {
         tier,
         label: label.into(),
-        reason: reason.into(),
+        reason,
+        caveat: None,
     }
 }
 
 fn recommend(scan: &Scan, profile: &Profile, free: Option<u64>, limpets: Option<u64>) -> Advice {
     if free == Some(0) && profile.method != Method::Materials {
-        return advice(Tier::Skip, "The reported cargo hold is full.");
+        return advice(Tier::Skip, Reason::CargoFull);
     }
     if scan.remaining == Some(0.) && profile.method == Method::Laser {
-        return advice(Tier::Skip, "The scan reported no remaining content.");
+        return advice(Tier::Skip, Reason::NoRemaining);
     }
-    let mut result = match profile.method {
+    let result = match profile.method {
         Method::Laser => {
             let mut matches = scan
                 .minerals
@@ -443,18 +615,24 @@ fn recommend(scan: &Scan, profile: &Profile, free: Option<u64>, limpets: Option<
                         _ if item.percent >= rule.minimum => Tier::Optional,
                         _ => Tier::Skip,
                     };
+                    let (mineral, name) = (item.id.clone(), item.name.clone());
                     let reason = if scan.remaining.is_some_and(|left| left < rule.remaining) {
-                        format!(
-                            "Remaining content below {:.0}% for {}.",
-                            rule.remaining, item.name
-                        )
+                        Reason::RemainingBelow {
+                            mineral,
+                            name,
+                            threshold: rule.remaining,
+                        }
                     } else if tier == Tier::InsufficientData {
-                        format!("Remaining content missing for the {} rule.", item.name)
+                        Reason::RemainingMissing { mineral, name }
                     } else {
-                        format!(
-                            "{} {:.1}% · minimum {:.0}% · preferred {:.0}% · excellent {:.0}%.",
-                            item.name, item.percent, rule.minimum, rule.preferred, rule.excellent
-                        )
+                        Reason::Concentration {
+                            mineral,
+                            name,
+                            percent: item.percent,
+                            minimum: rule.minimum,
+                            preferred: rule.preferred,
+                            excellent: rule.excellent,
+                        }
                     };
                     Some(advice(tier, reason))
                 })
@@ -462,51 +640,43 @@ fn recommend(scan: &Scan, profile: &Profile, free: Option<u64>, limpets: Option<
             matches.sort_by_key(|row| std::cmp::Reverse(row.tier));
             matches.into_iter().next().unwrap_or_else(|| {
                 if scan.minerals.is_empty() || profile.rules.is_empty() {
-                    advice(
-                        Tier::InsufficientData,
-                        "Concentrations or profile rules are missing.",
-                    )
+                    advice(Tier::InsufficientData, Reason::RulesMissing)
                 } else {
-                    advice(Tier::Skip, "No preferred minerals reported.")
+                    advice(Tier::Skip, Reason::NoPreferred)
                 }
             })
         }
         Method::Core => match &scan.motherlode {
             Some(id) if profile.ignored.contains(id) => {
-                advice(Tier::Skip, "The reported motherlode is ignored.")
+                advice(Tier::Skip, Reason::MotherlodeIgnored)
             }
             Some(id) if profile.motherlodes.contains(id) => advice(
                 Tier::Recommended,
-                format!(
-                    "Preferred motherlode reported: {}.",
-                    scan.motherlode_name.as_deref().unwrap_or(id)
-                ),
+                Reason::PreferredMotherlode {
+                    mineral: id.clone(),
+                    name: scan.motherlode_name.clone().unwrap_or_else(|| id.clone()),
+                },
             ),
-            Some(_) => advice(
-                Tier::Optional,
-                "Motherlode reported outside this profile's preferences.",
-            ),
-            None => advice(Tier::InsufficientData, "The scan supplies no motherlode."),
+            Some(_) => advice(Tier::Optional, Reason::MotherlodeOutside),
+            None => advice(Tier::InsufficientData, Reason::NoMotherlode),
         },
         Method::Materials if scan.content.is_some() => {
-            advice(Tier::Optional, "Material content is available in the scan.")
+            advice(Tier::Optional, Reason::MaterialContent)
         }
-        _ => advice(
-            Tier::InsufficientData,
-            "The scan supplies no method-specific deposit or extraction details.",
-        ),
+        _ => advice(Tier::InsufficientData, Reason::NoMethodDetails),
     };
     if result.tier >= Tier::Optional && profile.method != Method::Materials {
         if free.is_none() {
-            return advice(
-                Tier::InsufficientData,
-                format!("{} Cargo space is unverified.", result.reason),
-            );
+            return Advice {
+                caveat: Some(Caveat::CargoUnverified),
+                ..advice(Tier::InsufficientData, result.reason)
+            };
         }
         if limpets == Some(0) {
-            result.tier = Tier::Optional;
-            result.label = "OPTIONAL".into();
-            result.reason.push_str(" No limpets reported.");
+            return Advice {
+                caveat: Some(Caveat::NoLimpets),
+                ..advice(Tier::Optional, result.reason)
+            };
         }
     }
     result
@@ -1116,15 +1286,27 @@ fn quantities(cargo: &Cargo) -> BTreeMap<String, u64> {
     result
 }
 
+/// Where a mineral's price came from.
+#[derive(Clone, Copy, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, rename = "MiningQuoteSource")]
+enum QuoteSource {
+    /// The commander's own estimate (Mining Estimates).
+    Manual,
+    /// The last market the game wrote to `Market.json`.
+    RecordedMarket,
+    /// The commander's own sale (`MarketSell`).
+    RecordedSale,
+}
+
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Quote {
     price: f64,
     at: i64,
-    source: String,
+    source: QuoteSource,
     location: Option<String>,
     demand: Option<u64>,
-    quality: &'static str,
 }
 
 fn quotes(
@@ -1150,10 +1332,9 @@ fn quotes(
                     Some(Quote {
                         price: q.price,
                         at: timestamp_ms(&q.timestamp)?,
-                        source: q.source.clone(),
+                        source: QuoteSource::Manual,
                         location: None,
                         demand: None,
-                        quality: "manual",
                     })
                 });
             let local = market.and_then(|(market, at, items)| {
@@ -1162,10 +1343,9 @@ fn quotes(
                 Some(Quote {
                     price,
                     at,
-                    source: "Market.json".into(),
+                    source: QuoteSource::RecordedMarket,
                     location: market.station_name.clone(),
                     demand: row.demand,
-                    quality: "recordedMarket",
                 })
             });
             let recorded = c
@@ -1179,10 +1359,9 @@ fn quotes(
                 .map(|sale| Quote {
                     price: sale.price as f64,
                     at: sale.at,
-                    source: "MarketSell".into(),
+                    source: QuoteSource::RecordedSale,
                     location: sale.station.clone(),
                     demand: None,
-                    quality: "recordedSale",
                 });
             let choices = [local, recorded, manual];
             let chosen = choices
@@ -1659,29 +1838,47 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
     }
 }
 
-pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> crate::db::Result<()> {
+pub fn control(
+    c: &mut Commander,
+    action: &str,
+    payload: Value,
+    now: i64,
+) -> crate::error::CommandResult<()> {
     let ship = c.current_ship.clone().unwrap_or_default();
     let mut state = std::mem::take(&mut c.operations.mining_intel);
-    let result = (|| -> crate::db::Result<()> {
+    let result = (|| -> crate::error::CommandResult<()> {
         match action {
             "saveProfile" | "importProfile" => {
                 if payload.to_string().len() > 16_384 {
-                    return Err("Profile exceeds 16 KiB.".into());
+                    return Err(AppError::localized(
+                        ErrorCode::InvalidInput,
+                        Message::MiningProfileSize,
+                    ));
                 }
                 if action == "importProfile" && payload["version"].as_u64() != Some(1) {
-                    return Err("Expected a version 1 mining profile.".into());
+                    return Err(AppError::localized(
+                        ErrorCode::InvalidInput,
+                        Message::MiningProfileVersion,
+                    ));
                 }
-                let profile: Profile =
-                    serde_json::from_value(payload).map_err(|_| "Invalid mining profile.")?;
+                let profile: Profile = serde_json::from_value(payload).map_err(|_| {
+                    AppError::localized(ErrorCode::InvalidInput, Message::MiningProfileInvalid)
+                })?;
                 let profile = profile.validate()?;
                 if state.profiles.is_empty() {
                     state.profiles = defaults();
                 }
                 if action == "importProfile" && state.profiles.contains_key(&profile.id) {
-                    return Err("A profile with this ID already exists.".into());
+                    return Err(AppError::localized(
+                        ErrorCode::Refused,
+                        Message::MiningProfileExists,
+                    ));
                 }
                 if state.profiles.len() >= 32 && !state.profiles.contains_key(&profile.id) {
-                    return Err("Keep up to 32 mining profiles.".into());
+                    return Err(AppError::localized(
+                        ErrorCode::Refused,
+                        Message::MiningProfileLimit,
+                    ));
                 }
                 state.selected = Some(profile.id.clone());
                 state.profiles.insert(profile.id.clone(), profile);
@@ -1698,11 +1895,17 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                     state.profiles = defaults();
                 }
                 if !state.profiles.contains_key(id) {
-                    return Err("Unknown mining profile.".into());
+                    return Err(AppError::localized(
+                        ErrorCode::NotFound,
+                        Message::MiningProfileUnknown,
+                    ));
                 }
                 if action == "deleteProfile" {
                     if defaults().contains_key(id) {
-                        return Err("Built-in profiles can be restored to their defaults.".into());
+                        return Err(AppError::localized(
+                            ErrorCode::Refused,
+                            Message::MiningBuiltInProfile,
+                        ));
                     }
                     state.profiles.remove(id);
                     if state.selected.as_deref() == Some(id) {
@@ -1719,7 +1922,9 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                 state.start(c, &ship, now);
             }
             "pause" | "resume" | "awaitSale" | "complete" => {
-                let trip = state.trip.as_mut().ok_or("No open mining trip.")?;
+                let trip = state.trip.as_mut().ok_or_else(|| {
+                    AppError::localized(ErrorCode::NotFound, Message::MiningNoOpenTrip)
+                })?;
                 let target = match (action, trip.status) {
                     ("pause", Status::Active) => Status::Paused,
                     ("resume", Status::Paused | Status::Interrupted | Status::AwaitingSale)
@@ -1730,9 +1935,10 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
                     ("awaitSale", Status::Active | Status::Paused) => Status::AwaitingSale,
                     ("complete", _) => Status::Completed,
                     _ => {
-                        return Err(
-                            "That control is unavailable for this trip state or ship.".into()
-                        )
+                        return Err(AppError::localized(
+                            ErrorCode::Refused,
+                            Message::MiningControlUnavailable,
+                        ))
                     }
                 };
                 if target == Status::Completed {
@@ -1766,7 +1972,7 @@ pub fn control(c: &mut Commander, action: &str, payload: Value, now: i64) -> cra
     result
 }
 
-pub fn replay(scenario: &str, cursor: usize) -> crate::db::Result<Value> {
+pub fn replay(scenario: &str, cursor: usize) -> crate::error::CommandResult<Value> {
     let (c, now, count) = replay_commander(scenario, cursor)?;
     let mut result = view(&c, now, true);
     result["simulated"] = json!(true);
@@ -1779,7 +1985,7 @@ pub fn replay(scenario: &str, cursor: usize) -> crate::db::Result<Value> {
 pub(crate) fn replay_commander(
     scenario: &str,
     cursor: usize,
-) -> crate::db::Result<(Commander, i64, usize)> {
+) -> crate::error::CommandResult<(Commander, i64, usize)> {
     let base = 1_767_268_800_000;
     let mut c = fixture_commander();
     let mut profile = if scenario == "core" {
@@ -2008,6 +2214,112 @@ mod tests {
         assert!(view(&c, 2001 + SCAN_AGE_MS, false)["scan"].is_null());
         observe(&mut c, &json!({"event":"FSDJump"}), "j:3", false, 3000);
         assert!(view(&c, 3100, false)["scan"].is_null());
+    }
+
+    #[test]
+    fn advice_is_sent_as_codes_and_the_hud_notice_reads_them_in_english() {
+        let mut c = fixture_commander();
+        let mut profile = defaults().remove("core").unwrap();
+        profile.motherlodes = vec!["monazite".into()];
+        control(&mut c, "saveProfile", json!(profile), 1000).unwrap();
+        let core = json!({"event":"ProspectedAsteroid","MotherlodeMaterial":"Monazite",
+            "Content":"$AsteroidMaterialContent_High;"});
+        observe(&mut c, &core, "j:1", false, 2000);
+        let view = view_data(&c, 2100, false);
+        let advice = view.advice.unwrap();
+        assert_eq!(
+            serde_json::to_value(&advice).unwrap(),
+            json!({"tier":"insufficientData","label":"INSUFFICIENT DATA",
+                "reason":{"code":"preferredMotherlode","mineral":"monazite","name":"Monazite"},
+                "caveat":"cargoUnverified"})
+        );
+        assert_eq!(
+            advice.english_reason(),
+            "Preferred motherlode reported: Monazite. Cargo space is unverified."
+        );
+        assert_eq!(view.scan.unwrap().content, Some(Content::High));
+        let concentration = advice_with(Reason::Concentration {
+            mineral: "platinum".into(),
+            name: "Platinum".into(),
+            percent: 46.54,
+            minimum: 20.,
+            preferred: 30.,
+            excellent: 40.,
+        });
+        assert_eq!(
+            concentration.english_reason(),
+            "Platinum 46.5% · minimum 20% · preferred 30% · excellent 40%."
+        );
+    }
+
+    #[test]
+    fn every_reason_and_caveat_has_an_english_sentence() {
+        let (mineral, name) = (String::from("platinum"), String::from("Platinum"));
+        let reasons = [
+            Reason::CargoFull,
+            Reason::NoRemaining,
+            Reason::RemainingBelow {
+                mineral: mineral.clone(),
+                name: name.clone(),
+                threshold: 50.,
+            },
+            Reason::RemainingMissing {
+                mineral: mineral.clone(),
+                name: name.clone(),
+            },
+            Reason::RulesMissing,
+            Reason::NoPreferred,
+            Reason::MotherlodeIgnored,
+            Reason::PreferredMotherlode { mineral, name },
+            Reason::MotherlodeOutside,
+            Reason::NoMotherlode,
+            Reason::MaterialContent,
+            Reason::NoMethodDetails,
+            Reason::Unrecorded,
+        ];
+        for reason in reasons {
+            for caveat in [Caveat::CargoUnverified, Caveat::NoLimpets] {
+                let text = Advice {
+                    caveat: Some(caveat),
+                    ..advice_with(reason.clone())
+                }
+                .english_reason();
+                assert!(!text.contains("{{"), "{text}");
+            }
+        }
+        assert_eq!(
+            advice_with(Reason::RemainingBelow {
+                mineral: "osmium".into(),
+                name: "Osmium".into(),
+                threshold: 50.,
+            })
+            .english_reason(),
+            "Remaining content below 50% for Osmium."
+        );
+    }
+
+    #[test]
+    fn scans_saved_with_english_advice_and_content_still_load() {
+        let saved = json!({"id":"j:1","at":1,"ship":"1","system":"Sol","body":null,"profile":"Core",
+            "minerals":[],"content":"Medium","motherlode":null,"motherlodeName":null,"remaining":null,
+            "cached":false,"advice":{"tier":"skip","label":"SKIP","reason":"The reported cargo hold is full."}});
+        let scan: Scan = serde_json::from_value(saved).unwrap();
+        assert_eq!(scan.content, Some(Content::Medium));
+        assert_eq!(
+            scan.advice,
+            Some(Advice {
+                tier: Tier::Skip,
+                label: "SKIP".into(),
+                reason: Reason::Unrecorded,
+                caveat: None,
+            })
+        );
+        let current: Scan = serde_json::from_value(serde_json::to_value(&scan).unwrap()).unwrap();
+        assert_eq!(current, scan);
+    }
+
+    fn advice_with(reason: Reason) -> Advice {
+        advice(Tier::Optional, reason)
     }
 
     #[test]

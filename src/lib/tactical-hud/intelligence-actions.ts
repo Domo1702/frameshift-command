@@ -17,47 +17,25 @@ import { categoryKeys } from './production';
 import type { Production } from './production';
 import { applyProduction, hudPresentation, saveHudSettings, useHud } from './store';
 import { vrTargets } from './vr';
+import { activityReasonText } from './copy';
+import { englishLocale } from '../../localization/locale-registry';
 
 // These actions are callable from the local test console. The Elite Intel socket does
 // not register them until the peer has a matching, authenticated command adapter.
 export const intelligenceActions = {
-  'overlay.status': { label: 'Read overlay status', example: {}, writes: false },
-  'adaptive.status': { label: 'Explain the current activity', example: {}, writes: false },
-  'mining.status': { label: 'Read mining intelligence', example: {}, writes: false },
-  'exobiology.status': { label: 'Read exobiology intelligence', example: {}, writes: false },
-  'combat.status': { label: 'Read combat intelligence', example: {}, writes: false },
-  'overlay.selectMode': {
-    label: 'Select or lock a layout',
-    example: { mode: 'mining' },
-    writes: true,
-  },
-  'overlay.temporaryMode': {
-    label: 'Select a temporary layout',
-    example: { mode: 'mining' },
-    writes: true,
-  },
-  'overlay.hide': { label: 'Hide the overlay immediately', example: {}, writes: true },
-  'vr.target': {
-    label: 'Select desktop or VR presentation',
-    example: { target: 'headset' },
-    writes: true,
-  },
-  'overlay.opacity': { label: 'Set overlay opacity', example: { percent: 80 }, writes: true },
-  'layout.panel': {
-    label: 'Set a panel scale or visibility',
-    example: { layout: 'mining', panel: 'left', percent: 80 },
-    writes: true,
-  },
-  'notifications.category': {
-    label: 'Set a notification category',
-    example: { category: 'mining', enabled: true },
-    writes: true,
-  },
-  'sessions.change': {
-    label: 'Change an activity session',
-    example: { activity: 'mining', operation: 'pause' },
-    writes: true,
-  },
+  'overlay.status': { example: {}, writes: false },
+  'adaptive.status': { example: {}, writes: false },
+  'mining.status': { example: {}, writes: false },
+  'exobiology.status': { example: {}, writes: false },
+  'combat.status': { example: {}, writes: false },
+  'overlay.selectMode': { example: { mode: 'mining' }, writes: true },
+  'overlay.temporaryMode': { example: { mode: 'mining' }, writes: true },
+  'overlay.hide': { example: {}, writes: true },
+  'vr.target': { example: { target: 'headset' }, writes: true },
+  'overlay.opacity': { example: { percent: 80 }, writes: true },
+  'layout.panel': { example: { layout: 'mining', panel: 'left', percent: 80 }, writes: true },
+  'notifications.category': { example: { category: 'mining', enabled: true }, writes: true },
+  'sessions.change': { example: { activity: 'mining', operation: 'pause' }, writes: true },
 } as const;
 export const intelligenceActionIds = keysOf(intelligenceActions);
 export type IntelligenceAction = (typeof intelligenceActionIds)[number];
@@ -133,7 +111,7 @@ async function readIntelligence(action: IntelligenceAction, production: Producti
       if (!state) return unavailable();
       const { activity, candidate, confidence, requested, layout, reason, hybrid } = state;
       return answer(
-        reason,
+        activityReasonText(reason, englishLocale),
         { activity, candidate, confidence, requested, layout, hybrid },
         production,
       );

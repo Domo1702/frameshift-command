@@ -1,3 +1,8 @@
+import { displayFormat } from '../../localization/formatters';
+import type { ExobiologyAuditRow } from '../generated/ExobiologyAuditRow';
+import type { ExobiologyBalance } from '../generated/ExobiologyBalance';
+import { displayLocale } from '../utils';
+
 export type BodyKey = { address: string; id: number };
 export type SurfacePoint = { latitude: number; longitude: number; at: number };
 export type BioChain = {
@@ -50,7 +55,7 @@ type Expedition = {
   baseSales: number;
   bonuses: number;
 };
-type DetailedExpedition = Expedition & {
+export type DetailedExpedition = Expedition & {
   startedAt: number;
   endedAt: number | null;
   trackedMs: number;
@@ -120,9 +125,10 @@ export type ExobiologyPreferences = {
   freshnessSeconds: number;
   historyLimit: number;
 };
-type Balance = 'unsold' | 'uncertain' | 'lost' | 'sold';
+type Balance = ExobiologyBalance;
 type LedgerEntry = {
   id: string;
+  species: string;
   speciesName: string;
   at: number;
   baseEstimate: number | null;
@@ -137,6 +143,7 @@ type Sale = {
   station: string | null;
   system: string | null;
   lines: {
+    /** The species' journal symbol, as Vista Genomics reported it. */
     species: string | null;
     base: number;
     bonus: number | null;
@@ -165,39 +172,144 @@ export type ExobiologyDetail = Omit<ExobiologyView, 'trip'> & {
     ledgerCount: number;
     sales: Sale[];
     expeditions: DetailedExpedition[];
-    audit: { at: number; event: string; affected?: number; status?: string }[];
+    audit: ExobiologyAuditRow[];
     ignored: number;
     missingCoordinates: number;
     eventAt: number | null;
   };
 };
-export const expeditionLabels: Record<TripStatus, string> = {
-  active: 'Active',
-  paused: 'Paused',
-  interrupted: 'Interrupted',
-  awaitingSale: 'Awaiting sale',
-  completed: 'Completed',
-};
-export const sampleLabels: Record<BioChain['status'], string> = {
-  identified: 'Identified',
-  sampling: 'Sampling',
-  analysed: 'Analysis complete',
-  interrupted: 'Interrupted',
-  abandoned: 'Abandoned',
-  unknownProgress: 'Sample progress unconfirmed',
-};
-export const separationLabels: Record<BioGuidance['status'], string> = {
-  moreSeparation: 'Additional separation required',
-  outsideRecorded: 'Outside recorded sample ranges',
-  nearBoundary: 'Near the reference boundary',
-  unknown: 'Separation unconfirmed',
-};
+export type ExobiologyKey = import('i18next').ParseKeys<'exobiology'>;
+/** The catalogue key naming each expedition state (`exobiology` namespace). */
+export const expeditionLabels = {
+  active: 'exobiologyIntelligence.expedition.active',
+  paused: 'exobiologyIntelligence.expedition.paused',
+  interrupted: 'exobiologyIntelligence.expedition.interrupted',
+  awaitingSale: 'exobiologyIntelligence.expedition.awaitingSale',
+  completed: 'exobiologyIntelligence.expedition.completed',
+} as const satisfies Record<TripStatus, ExobiologyKey>;
+/** The catalogue key naming each sampling state (`exobiology` namespace). */
+export const sampleLabels = {
+  identified: 'exobiologyIntelligence.sample.identified',
+  sampling: 'exobiologyIntelligence.sample.sampling',
+  analysed: 'exobiologyIntelligence.sample.analysed',
+  interrupted: 'exobiologyIntelligence.sample.interrupted',
+  abandoned: 'exobiologyIntelligence.sample.abandoned',
+  unknownProgress: 'exobiologyIntelligence.sample.unknownProgress',
+} as const satisfies Record<BioChain['status'], ExobiologyKey>;
+/** The catalogue key naming each separation verdict (`exobiology` namespace). */
+export const separationLabels = {
+  moreSeparation: 'exobiologyIntelligence.separation.moreSeparation',
+  outsideRecorded: 'exobiologyIntelligence.separation.outsideRecorded',
+  nearBoundary: 'exobiologyIntelligence.separation.nearBoundary',
+  unknown: 'exobiologyIntelligence.separation.unknown',
+} as const satisfies Record<BioGuidance['status'], ExobiologyKey>;
+/** The catalogue key naming each ledger record's balance (`exobiology` namespace). */
+export const balanceLabels = {
+  unsold: 'exobiologyIntelligence.record.unsold',
+  uncertain: 'exobiologyIntelligence.record.uncertain',
+  lost: 'exobiologyIntelligence.record.lost',
+  sold: 'exobiologyIntelligence.record.sold',
+} as const satisfies Record<Balance, ExobiologyKey>;
+/**
+ * A surface distance for the screen: metres below a kilometre, kilometres from there or when chosen. Numbers follow
+ * the display language (English keeps its format); `unavailable` is the screen's word for a missing distance.
+ */
 export function surfaceDistance(
   value: number | null | undefined,
   unit: ExobiologyView['distanceUnit'],
+  unavailable = 'Unavailable',
 ) {
-  if (value == null || !Number.isFinite(value)) return 'Unavailable';
+  if (value == null || !Number.isFinite(value)) return unavailable;
+  const locale = displayLocale();
+  const fixed = (n: number, digits: number) =>
+    locale ? displayFormat(locale).fixed(n, digits) : n.toFixed(digits);
   return unit === 'kilometres' || value >= 1000
-    ? (value / 1000).toFixed(2) + ' km'
-    : Math.round(value) + ' m';
+    ? fixed(value / 1000, 2) + ' km'
+    : (locale ? fixed(value, 0) : Math.round(value)) + ' m';
+}
+
+/**
+ * Whether a reference species matches the catalogue search: in the chosen genus (any when empty), and the search text
+ * found among its names regardless of case.
+ */
+export function matchesReference(
+  names: readonly string[],
+  speciesGenus: string,
+  search: string,
+  genus: string,
+) {
+  return (
+    (!genus || speciesGenus === genus) &&
+    names.join(' ').toLowerCase().includes(search.trim().toLowerCase())
+  );
+}
+
+/** An exported expedition measure: its name, its value, and its evidence (a catalogue key or a journal event). */
+export type ExpeditionMeasure = readonly [
+  ExobiologyKey,
+  string,
+  ExobiologyKey | { journal: string },
+];
+
+/** The measures an expedition export lists, with credits written by `credits`. */
+export function expeditionMeasures(
+  expedition: DetailedExpedition,
+  credits: (value: number | null) => string,
+): ExpeditionMeasure[] {
+  // WHY: one list of an expedition's measures in display order; splitting it would scatter the order.
+  const journal = 'exobiologyIntelligence.export.playerJournal';
+  return [
+    [
+      'exobiologyIntelligence.export.name',
+      expedition.name,
+      'exobiologyIntelligence.export.commanderSetting',
+    ],
+    [
+      'exobiologyIntelligence.reading.completedAnalyses',
+      String(expedition.analyses),
+      { journal: 'ScanOrganic Analyse' },
+    ],
+    ['exobiologyIntelligence.reading.systemsVisited', String(expedition.systemCount), journal],
+    ['exobiologyIntelligence.reading.bodiesSurveyed', String(expedition.bodyCount), journal],
+    [
+      'exobiologyIntelligence.reading.biologicalSignals',
+      String(expedition.biologicalSignals),
+      'exobiologyIntelligence.export.signalReports',
+    ],
+    [
+      'exobiologyIntelligence.reading.unsoldBaseEstimate',
+      credits(expedition.inventory.baseEstimate),
+      'exobiologyIntelligence.export.eddiEstimate',
+    ],
+    [
+      'exobiologyIntelligence.export.recordsUnresolved',
+      String(expedition.inventory.uncertain),
+      'exobiologyIntelligence.export.unresolvedLedger',
+    ],
+    [
+      'exobiologyIntelligence.export.attributedRecordedBase',
+      credits(expedition.baseSales),
+      { journal: 'SellOrganicData Value' },
+    ],
+    [
+      'exobiologyIntelligence.export.attributedRecordedBonuses',
+      credits(expedition.bonuses),
+      { journal: 'SellOrganicData Bonus' },
+    ],
+  ];
+}
+
+/** The redacted diagnostics export: counts and states only, no names or positions. */
+export function exobiologyDiagnostics(data: ExobiologyDetail) {
+  const { details } = data;
+  return {
+    version: 1,
+    ignoredEvents: details.ignored,
+    missingCoordinates: details.missingCoordinates,
+    ledgerCount: details.ledgerCount,
+    hasFreshPosition: data.position != null,
+    chainStatus: data.chain?.status ?? null,
+    guidanceStatus: data.guidance?.status ?? null,
+    unresolvedSaleLines: data.incompleteSales,
+  };
 }

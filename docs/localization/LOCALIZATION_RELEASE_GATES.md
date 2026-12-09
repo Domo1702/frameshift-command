@@ -10,7 +10,7 @@ Use **PASS** for observed success with the exact source and environment, **FAIL*
 | Package and version integrity | Source SHA, supported bundles, packaged notices, native payload checks, checksums and signing state |
 | Install and migration | Isolated clean install, upgrade, reinstall and uninstall with safe settings, historical data and recovery |
 | Native application acceptance | Real Windows and Linux runtime and audio, game focus across supported sessions, offline restart and representative hardware |
-| Linguistic and visual quality | Native-speaker findings, second review on critical messages, speech listening, scaling and accessibility checks |
+| Linguistic and visual quality | Speech listening, scaling and accessibility checks. Native-speaker findings and a second review of critical messages are not required for the five translations (user decision, 2026-12-09); wording problems commanders report are fixed as they arrive |
 | Performance and stability | Comparable startup and inference timing, responsiveness when switching language, long-session overlay and audio checks |
 | Security and governance | Dependency audit, bounded inputs, no private artifacts in Git, protected publication path and approval |
 

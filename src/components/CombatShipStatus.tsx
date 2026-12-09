@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useModuleNames } from '../lib/use-module-names';
 import {
   Boxes,
   Crosshair,
@@ -11,7 +12,7 @@ import {
   Swords,
   VolumeX,
 } from 'lucide-react';
-import { combatHardpoints } from '../lib/combat-hardpoints';
+import { combatHardpoints, damageTypeKeys } from '../lib/combat-hardpoints';
 import {
   emptyOperations,
   numeric,
@@ -20,11 +21,12 @@ import {
   statusTelemetry,
 } from '../lib/operations';
 import { formatNumber as number } from '../lib/utils';
+import { useDisplayFormat } from '../localization/use-display-format';
 import type { Commander } from '../lib/types';
 import { CombatShipArt } from './CombatShipArt';
+import { localizedText } from '../lib/localized-text';
 import './combat-ship-status.css';
 
-const stamp = (value?: string) => (value ? new Date(value).toLocaleString() : 'Time unavailable');
 export function CombatShipStatus({
   c,
   telemetry,
@@ -34,9 +36,13 @@ export function CombatShipStatus({
   telemetry: ReturnType<typeof statusTelemetry>;
   ops: ReturnType<typeof emptyOperations>;
 }) {
-  const { t: l10n } = useTranslation('combat');
-  const info = shipOperational(c),
-    rows = combatHardpoints(c);
+  const { t: l10n, i18n } = useTranslation('combat');
+  const format = useDisplayFormat();
+  const stamp = (value?: string) =>
+    value ? format.timestamp(value) : l10n('format.timeUnavailable');
+  const moduleLabels = useModuleNames().label;
+  const info = shipOperational(c, moduleLabels),
+    rows = combatHardpoints(c, moduleLabels);
   const hull =
     ops.hull &&
     String(ops.hull.ship) === String(c?.current_ship) &&
@@ -259,15 +265,29 @@ export function CombatShipStatus({
                         )}
                       </span>
                     </td>
-                    <td>{r.baseDamage}</td>
+                    <td>
+                      {r.damage
+                        ? r.damage
+                            .map((code) => localizedText(i18n, { key: damageTypeKeys[code] }))
+                            .join(' / ')
+                        : l10n('combatShipStatus.text.unavailable')}
+                    </td>
                     <td className="ops-ammo-value">
                       {r.ammo === 'energy'
                         ? l10n('combatShipStatus.text.noAmmunition')
                         : r.ammo === 'fuel'
-                          ? 'Fuel-fed'
+                          ? l10n('combatShipStatus.text.fuelFed')
                           : r.ammo === 'unknown'
                             ? l10n('combatShipStatus.text.unavailable')
-                            : `${r.clip === null ? '—' : number(r.clip)} / ${r.reserve === null ? '—' : number(r.reserve)}${r.count > 1 ? ' each' : ''}`}
+                            : l10n(
+                                r.count > 1
+                                  ? 'combatShipStatus.message.ammunitionEach'
+                                  : 'combatShipStatus.message.ammunition',
+                                {
+                                  clip: r.clip === null ? '—' : number(r.clip),
+                                  reserve: r.reserve === null ? '—' : number(r.reserve),
+                                },
+                              )}
                     </td>
                   </tr>
                 ))}

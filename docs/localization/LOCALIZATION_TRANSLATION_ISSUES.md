@@ -18,7 +18,7 @@ The strict resource checks found zero catalogue defects. `npm run i18n:hardcoded
 | Powerplay | System-change detail and legacy source labels | Original driver detail and localized known titles |
 | Windows renderer recovery | App-owned fatal recovery caption | English |
 | Linux native and VR | GLX/XWayland, headset, DPI, focus and font appearance | Pending platform acceptance |
-| All five Preview languages | Native-speaker review and second review for critical warnings | Preview wording and established English fallback |
+| All five translations | Native-speaker review, waived by the user on 2026-12-09; the translations ship available and the Language setting asks for reports | Current wording, fixed as commanders report problems; established English fallback |
 
 ## L4 review and source audit
 
