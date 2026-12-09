@@ -7,7 +7,7 @@ import type { HullReading } from './generated/HullReading';
 import type { ShieldReading } from './generated/ShieldReading';
 import type { OperationWarning } from './generated/OperationWarning';
 import type { Commander } from './types';
-import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
+import { componentName, moduleBySymbol, journalSymbol, shipName, spelledOut } from './catalog';
 import collectorReference from '../../data/collector-reference.json';
 /** Collector limpet controllers by module symbol; most symbols have no entry. */
 const collectorControllers: Record<string, { capacity: number; lifetime: number } | undefined> =
@@ -188,7 +188,10 @@ export function commodityName(symbol: unknown, localized?: unknown): string {
     lowtemperaturediamonds: 'lowtemperaturediamond',
   };
   const match = findCommodity(aliases[key] ?? key);
-  return match?.name ?? (key ? key.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Unknown commodity');
+  if (match) return match.name;
+  // WHY: a good the catalogue does not know yet is shown as words, never as the journal's symbol.
+  const words = spelledOut(typeof symbol === 'string' ? symbol : '');
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Unknown commodity';
 }
 /** @param moduleName how a fitted module is named: the English label unless a screen names it in its language */
 export function shipOperational(

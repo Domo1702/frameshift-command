@@ -58,12 +58,12 @@ test('on Windows the settings stay usable before Supertonic is installed, which 
       () => window.__voiceFixture.calls.filter((c) => c.name === 'voice_configure').length,
     ),
   ).toBe(0);
-  await page.getByRole('button', { name: 'Assign to hge', exact: true }).click();
+  await page.getByRole('button', { name: 'Assign to HGE', exact: true }).click();
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
   await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:GEORGE');
   await expect(page.getByLabel('Mining voice', { exact: true })).toHaveValue('');
   await page.getByRole('button', { name: 'Advanced', exact: true }).click();
-  await expect(page.getByLabel('threads')).toHaveValue('2');
+  await expect(page.getByLabel('CPU threads')).toHaveValue('2');
   await expect(page.getByText('No neural generation in this session.')).toBeVisible();
 });
 test('on Windows without the pack, the untouched Supertonic default is shown without a fallback engine', async ({
@@ -273,7 +273,7 @@ test('on Linux a first visit shows only the install; afterwards no Windows optio
   await page.getByLabel('Search voices').fill('George');
   await page.getByRole('button', { name: /Play Sample/ }).click();
   await expect(settings.getByRole('status').last()).toContainText('Voice preview');
-  await page.getByRole('button', { name: 'Assign to hge', exact: true }).click();
+  await page.getByRole('button', { name: 'Assign to HGE', exact: true }).click();
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
   await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:GEORGE');
   await expect(page.getByRole('button', { name: 'Preview HGE voice' })).toBeEnabled();

@@ -438,5 +438,42 @@
     "thisCycle": "Ce cycle",
     "beforeCurrentCycle": "Avant le cycle actuel",
     "unknownDate": "Date inconnue"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Bastion",
+      "fortified": "Fortifié",
+      "exploited": "Exploité",
+      "contested": "Contesté",
+      "unoccupied": "Inoccupé",
+      "headquarters": "Quartier général",
+      "homeSystem": "Quartier général",
+      "prepared": "Préparé",
+      "inPrepareRadius": "Dans le rayon de préparation",
+      "controlled": "Contrôlé",
+      "turmoil": "Tourmente"
+    },
+    "event": {
+      "powerplay": "Statut Powerplay",
+      "powerplayMerits": "Mérites mis à jour",
+      "powerplayRank": "Rang atteint",
+      "powerplayJoin": "Allégeance prêtée",
+      "powerplayLeave": "Puissance quittée",
+      "powerplayDefect": "Défection vers une autre puissance",
+      "powerplayCollect": "Collecte pour une puissance",
+      "powerplayDeliver": "Livraison à une puissance",
+      "powerplayVoucher": "Bons échangés",
+      "powerplaySalary": "Salaire reçu"
+    },
+    "detail": {
+      "reconciled": "Solde de mérites rapproché ; l'activité correspondante est inconnue.",
+      "otherPower": "La puissance diffère de votre allégeance enregistrée ; profil inchangé.",
+      "quantity": "{{amount}} × {{kind}} ; mérites non déduits.",
+      "quantityUnknown": "Quantité ou ressource inconnue ; mérites non déduits."
+    },
+    "model": {
+      "powerplay2": "Powerplay actuel (depuis octobre 2024)",
+      "legacy": "Ancien Powerplay ou mode Legacy"
+    }
   }
 }

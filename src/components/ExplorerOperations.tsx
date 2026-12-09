@@ -295,7 +295,7 @@ export function ExplorerOperations({
                   .filter(([id]) => id !== current)
                   .map(([id, s]) => (
                     <option key={id} value={id}>
-                      {s.name || id}
+                      {s.name || l10n('explorerOperations.text.unknownSystem')}
                     </option>
                   ))}
               </select>

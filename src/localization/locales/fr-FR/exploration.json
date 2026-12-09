@@ -612,7 +612,7 @@
       "unvisited": "Non visité",
       "routeMode": "Mode d’itinéraire",
       "routeSourceBehavior": "Source et comportement de l’itinéraire",
-      "detectedReadOnly": "Détecté en lecture seule depuis NavRoute.json. Tracez ou effacez l’itinéraire dans Elite Dangerous.",
+      "detectedReadOnly": "Lu depuis l'itinéraire tracé en jeu. Tracez ou effacez l'itinéraire dans Elite Dangerous.",
       "routeLocalPlan": "Cet itinéraire est un plan local. Il n’a pas été tracé dans Elite Dangerous.",
       "systemName": "Nom du système",
       "savedDestinationsNever": "Les destinations enregistrées ne modifient jamais l’itinéraire du jeu.",
@@ -633,7 +633,7 @@
       "partialCoverage": "Couverture partielle par votre journal",
       "noObservations": "Inconnu — aucune observation",
       "arrivalStar": "Étoile d'arrivée",
-      "navrouteNote": "NavRoute fournit des points de passage, pas un catalogue de planètes ou d'organismes. Les données manquantes sont inconnues. Observé dans le journal : {{observed}}."
+      "navrouteNote": "L'itinéraire tracé fournit des points de passage, pas un catalogue de planètes ou d'organismes. Les données manquantes sont inconnues. Observé dans le journal : {{observed}}."
     },
     "action": {
       "previous": "Précédent",
@@ -1063,6 +1063,144 @@
     },
     "message": {
       "ordered": "Itinéraire ordonné : {{distance}} AL entre coordonnées connues ; les sauts individuels ne sont pas calculés."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Aucun",
+      "boom": "Essor",
+      "bust": "Récession",
+      "civilUnrest": "Troubles civils",
+      "civilWar": "Guerre civile",
+      "election": "Élection",
+      "expansion": "Extension",
+      "famine": "Disette",
+      "investment": "Investissement",
+      "lockdown": "Confinement",
+      "outbreak": "Épidémie",
+      "retreat": "Retraite",
+      "war": "Guerre",
+      "civilLiberty": "Libertés civiles",
+      "pirateAttack": "Attaque pirate",
+      "blight": "Fléau agricole",
+      "drought": "Sécheresse",
+      "infrastructureFailure": "Défaillance des infrastructures",
+      "naturalDisaster": "Catastrophe naturelle",
+      "publicHoliday": "Jour férié",
+      "terrorism": "Terrorisme",
+      "coldWar": "Guerre froide",
+      "colonisation": "Colonisation en cours",
+      "historicEvent": "Événement historique",
+      "revolution": "Révolution",
+      "technicalLeap": "Bond technologique",
+      "tradeWar": "Guerre commerciale"
+    },
+    "classification": {
+      "liveConfirmed": "Confirmé par le journal",
+      "communityReported": "Signalé par la communauté",
+      "predicted": "Prédit",
+      "cached": "En cache",
+      "simulated": "Simulé",
+      "localOnly": "Local uniquement",
+      "unknown": "Inconnu",
+      "confirmed": "Confirmé",
+      "possible": "Envisageable"
+    },
+    "bodyType": {
+      "star": "Étoile",
+      "planet": "Planète"
+    },
+    "event": {
+      "location": "Position signalée",
+      "fsdJump": "Saut hyperspatial",
+      "carrierJump": "Saut de porte-vaisseaux",
+      "navRoute": "Itinéraire tracé",
+      "route": "Itinéraire tracé",
+      "navRouteClear": "Itinéraire effacé",
+      "discoveryScan": "Scan de découverte",
+      "fssDiscoveryScan": "Scan du système (klaxon)",
+      "fssAllBodiesFound": "Tous les corps trouvés",
+      "scan": "Corps scanné",
+      "saaScanComplete": "Surface cartographiée",
+      "saaSignalsFound": "Signaux de surface trouvés",
+      "fssBodySignals": "Signaux de corps détectés",
+      "scanOrganic": "Échantillon organique",
+      "codexEntry": "Entrée du Codex",
+      "sellExplorationData": "Données d'exploration vendues",
+      "multiSellExplorationData": "Données d'exploration vendues",
+      "sellOrganicData": "Données organiques vendues",
+      "died": "Vaisseau détruit",
+      "resurrect": "Rachat",
+      "approachBody": "Approche d'un corps",
+      "leaveBody": "Corps quitté",
+      "touchdown": "Atterrissage",
+      "liftoff": "Décollage",
+      "disembark": "Débarqué",
+      "embark": "Embarqué"
+    },
+    "historyTab": {
+      "history": "Historique",
+      "checklist": "Liste de contrôle",
+      "sales": "Ventes"
+    },
+    "bodyTab": {
+      "overview": "Vue d'ensemble",
+      "composition": "Composition du corps",
+      "signals": "Signaux",
+      "exploration": "Exploration du corps"
+    },
+    "bodyFilter": {
+      "allBodies": "Tous les corps",
+      "stars": "Étoiles",
+      "planets": "Planètes",
+      "moons": "Lunes",
+      "landable": "Atterrissable",
+      "atmospheres": "Atmosphères",
+      "rings": "Anneaux",
+      "biologicalSignals": "Signaux biologiques",
+      "geologicalSignals": "Signaux géologiques",
+      "highValue": "Grande valeur"
+    },
+    "bodyFact": {
+      "system": "Système",
+      "distanceFromArrival": "Distance depuis l'arrivée",
+      "radius": "Rayon",
+      "earthMasses": "Masses terrestres",
+      "gravity": "Gravité",
+      "surfaceTemperature": "Température de surface",
+      "atmosphere": "Atmosphère",
+      "pressure": "Pression",
+      "volcanism": "Volcanisme",
+      "terraforming": "Terraformation",
+      "firstFootfall": "Premier pas"
+    },
+    "composition": {
+      "ice": "Glace",
+      "rock": "Roche",
+      "metal": "Métal"
+    },
+    "gas": {
+      "hydrogen": "Hydrogène",
+      "helium": "Hélium",
+      "water": "Eau",
+      "ammonia": "Ammoniac",
+      "methane": "Méthane",
+      "nitrogen": "Azote",
+      "oxygen": "Oxygène",
+      "neon": "Néon",
+      "argon": "Gaz argon",
+      "carbonDioxide": "Dioxyde de carbone",
+      "sulphurDioxide": "Dioxyde de soufre",
+      "silicates": "Minéraux silicatés",
+      "iron": "Fer"
+    },
+    "organicEvidence": {
+      "observed": "Échantillon organique enregistré le {{date}}. Espèce observée ; découverte mondiale et prime inconnues.",
+      "genusOnly": "Le scan de surface ne confirme que le genre. Espèce et variante inconnues.",
+      "observedUndated": "Échantillon organique enregistré. Espèce observée ; découverte mondiale et prime inconnues."
+    },
+    "value": {
+      "notRecorded": "Non enregistré"
     }
   }
 }

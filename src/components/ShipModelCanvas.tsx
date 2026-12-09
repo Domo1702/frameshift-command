@@ -220,12 +220,11 @@ export default function ShipModelCanvas({
         requestDraw();
       } catch (error) {
         if (!disposed)
+          // A loader's own message is technical; the commander is told only that the model did not open.
           onError(
             error instanceof LocalizedError
               ? error.text
-              : error instanceof Error
-                ? error.message
-                : { key: 'commander:shipModel.error.openFailed' },
+              : { key: 'commander:shipModel.error.openFailed' },
           );
       }
     };

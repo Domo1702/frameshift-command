@@ -109,6 +109,14 @@
     },
     "action": {
       "viewSystemDetails": "Сведения о системе "
+    },
+    "label": {
+      "allegiance": "Принадлежность",
+      "government": "Правительство",
+      "security": "Безопасность",
+      "economy": "Экономика",
+      "population": "Население",
+      "controllingFaction": "Правящая фракция"
     }
   },
   "dashboard": {
@@ -184,7 +192,6 @@
     "text": {
       "noCurrentDocked": "{{StarSystem}} · Нет текущего наблюдения станции стыковки",
       "awaitingLocationTelemetry": "Ожидание телеметрии местоположения",
-      "starport": "Космопорт {{value}}",
       "arrivalStar": "От звезды прибытия",
       "ls": "{{arrivalDistance}} св. с",
       "stationState": "Состояние станции",
@@ -227,5 +234,85 @@
       "servicesRecorded": "Услуги записаны {{value}}",
       "edsmCommunityReported": "EDSM · данные сообщества ·{{value}}{{value2}}"
     }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Показывать снаряжение",
+      "activity": "Показывать активность",
+      "cargo": "Показывать груз",
+      "history": "Показывать историю"
+    },
+    "missionType": {
+      "massacre": "Миссия на уничтожение",
+      "assassination": "Миссия по устранению",
+      "courier": "Курьерская миссия",
+      "delivery": "Миссия по доставке",
+      "collect": "Миссия по поиску груза",
+      "mining": "Миссия по добыче",
+      "salvage": "Миссия по сбору обломков",
+      "passenger": "Пассажирская миссия",
+      "donation": "Миссия пожертвования",
+      "rescue": "Спасательная миссия",
+      "scan": "Миссия по сканированию",
+      "onFoot": "Пешая миссия"
+    },
+    "mission": {
+      "deadlineUnknown": "Срок неизвестен",
+      "deadlineElapsed": "Указанный срок истёк",
+      "remaining": "Осталось {{time}}",
+      "noMissions": "Активных миссий не записано",
+      "noMissionsDetail": "Принятые миссии появляются из событий журнала."
+    },
+    "stationService": {
+      "dock": "Стыковка",
+      "autodock": "Компьютер стыковки",
+      "stationoperations": "Операции станции",
+      "flightcontroller": "Управление полётами",
+      "stationmenu": "Меню станции",
+      "refuel": "Заправка",
+      "repair": "Ремонт",
+      "rearm": "Пополнение боезапаса",
+      "contacts": "Контакты",
+      "commodities": "Товарный рынок",
+      "engineer": "Инженер",
+      "outfitting": "Оснащение",
+      "crewlounge": "Кают-компания экипажа",
+      "shipyard": "Верфь",
+      "livery": "Ливреи",
+      "socialspace": "Общественная зона",
+      "bartender": "Бармен",
+      "carriermanagement": "Управление носителем",
+      "carrierfuel": "Тритиевое хранилище",
+      "blackmarket": "Чёрный рынок",
+      "missions": "Доска миссий",
+      "missionsgenerated": "Сгенерированные миссии",
+      "voucherredemption": "Бюро погашения",
+      "searchrescue": "Поиск и спасение",
+      "tuning": "Настройка",
+      "powerplay": "Контакт Powerplay",
+      "shop": "Магазин",
+      "workshop": "Мастерская",
+      "registeringcolonisation": "Регистрация колонизации",
+      "colonisationcontribution": "Вклад в колонизацию",
+      "techbroker": "Брокер технологий",
+      "materialtrader": "Торговец материалами",
+      "squadronbank": "Банк эскадрильи",
+      "refinery": "Переработка",
+      "modulepacks": "Наборы модулей",
+      "carriervendor": "Торговец носителя",
+      "ondockmission": "Миссии в доке",
+      "initiatives": "Инициативы"
+    },
+    "traderCategory": {
+      "encoded": "Закодированные",
+      "manufactured": "Изготовленные",
+      "raw": "Сырые"
+    },
+    "report": {
+      "staleCache": "Устаревший кеш",
+      "cachedReport": "Кешированный отчёт",
+      "communityReport": "Отчёт сообщества"
+    },
+    "shipUnavailable": "Корабль недоступен"
   }
 }

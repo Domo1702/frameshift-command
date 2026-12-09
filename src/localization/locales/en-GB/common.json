@@ -106,7 +106,7 @@
     "message": {
       "matches": "{{length}} matches",
       "showing": "Showing {{value}}–{{value2}} of {{length}}",
-      "revision": "{{source}} · Revision {{value2}} · Retrieved{{value3}}{{retrieved}}."
+      "catalogueSource": "Ship and module data from Coriolis (EDCD), retrieved {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,7 +191,7 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nObserved: {{value}}\nRetrieved: {{value4}}",
+      "observedRetrieved": "{{provider}}\nObserved: {{value}}\nRetrieved: {{value4}}",
       "noObservationAvailable": "No observation available"
     },
     "classification": {

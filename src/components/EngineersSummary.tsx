@@ -67,8 +67,9 @@ function EngineerSummaryEntry({
   system: string | undefined;
   band?: string;
 }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n } = useTranslation(['engineering', 'common']);
   const copy = useEngineeringCopy();
+  const rank = e.Rank ?? l10n('common:status.unknown');
   return (
     <article
       className="engineer-summary-entry"
@@ -80,13 +81,10 @@ function EngineerSummaryEntry({
         <EngineerPortrait name={e.Engineer} />
         <div className="engineer-summary-name">
           <strong>{e.Engineer}</strong>
-          <small
-            title={l10n('engineerSummaryEntry.title.accessGrade', { value: e.Rank ?? 'unknown' })}
-          >
+          <small title={l10n('engineerSummaryEntry.title.accessGrade', { value: rank })}>
             {engineerSpecialtyCodes(e.Engineer)
               .map((code) => l10n(`engineerReference.specialty.${code}`))
-              .join(', ') ||
-              l10n('engineerSummaryEntry.text.accessGrade', { value: e.Rank ?? 'unknown' })}
+              .join(', ') || l10n('engineerSummaryEntry.text.accessGrade', { value: rank })}
           </small>
           <EngineerDistance distance={distance} system={system} />
           {band && <small className="engineer-summary-band">{band}</small>}

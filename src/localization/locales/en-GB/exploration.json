@@ -610,7 +610,7 @@
       "unvisited": "Unvisited",
       "routeMode": "Route mode",
       "routeSourceBehavior": "Route source & behavior",
-      "detectedReadOnly": "Detected read-only from NavRoute.json. Plot or clear the route in Elite Dangerous.",
+      "detectedReadOnly": "Read from the route plotted in the game. Plot or clear the route in Elite Dangerous.",
       "routeLocalPlan": "This route is a local plan. It has not been plotted in Elite Dangerous.",
       "systemName": "System name",
       "savedDestinationsNever": "Saved destinations never change the game's route.",
@@ -631,7 +631,7 @@
       "partialCoverage": "Partial personal journal coverage",
       "noObservations": "Unknown — no observations",
       "arrivalStar": "Arrival star",
-      "navrouteNote": "NavRoute supplies waypoints, not a planet or organism catalogue. Missing data is Unknown. Journal observed {{observed}}."
+      "navrouteNote": "The plotted route supplies waypoints, not a planet or organism catalogue. Missing data is Unknown. Journal observed {{observed}}."
     },
     "action": {
       "previous": "Previous",
@@ -1054,6 +1054,144 @@
     },
     "message": {
       "ordered": "Ordered route: {{distance}} LY between known coordinates; individual jumps are not plotted."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "None",
+      "boom": "Boom",
+      "bust": "Bust",
+      "civilUnrest": "Civil unrest",
+      "civilWar": "Civil war",
+      "election": "Election",
+      "expansion": "Expansion",
+      "famine": "Famine",
+      "investment": "Investment",
+      "lockdown": "Lockdown",
+      "outbreak": "Outbreak",
+      "retreat": "Retreat",
+      "war": "War",
+      "civilLiberty": "Civil liberty",
+      "pirateAttack": "Pirate attack",
+      "blight": "Blight",
+      "drought": "Drought",
+      "infrastructureFailure": "Infrastructure failure",
+      "naturalDisaster": "Natural disaster",
+      "publicHoliday": "Public holiday",
+      "terrorism": "Terrorism",
+      "coldWar": "Cold war",
+      "colonisation": "Colonisation",
+      "historicEvent": "Historic event",
+      "revolution": "Revolution",
+      "technicalLeap": "Technological leap",
+      "tradeWar": "Trade war"
+    },
+    "classification": {
+      "liveConfirmed": "Journal confirmed",
+      "communityReported": "Community reported",
+      "predicted": "Predicted",
+      "cached": "Cached",
+      "simulated": "Simulated",
+      "localOnly": "Local only",
+      "unknown": "Unknown",
+      "confirmed": "Confirmed",
+      "possible": "Possible"
+    },
+    "bodyType": {
+      "star": "Star",
+      "planet": "Planet"
+    },
+    "event": {
+      "location": "Location reported",
+      "fsdJump": "Hyperspace jump",
+      "carrierJump": "Carrier jump",
+      "navRoute": "Route plotted",
+      "route": "Route plotted",
+      "navRouteClear": "Route cleared",
+      "discoveryScan": "Discovery scan",
+      "fssDiscoveryScan": "System scan (honk)",
+      "fssAllBodiesFound": "All bodies found",
+      "scan": "Body scanned",
+      "saaScanComplete": "Surface mapped",
+      "saaSignalsFound": "Surface signals found",
+      "fssBodySignals": "Body signals detected",
+      "scanOrganic": "Organic sample",
+      "codexEntry": "Codex entry",
+      "sellExplorationData": "Exploration data sold",
+      "multiSellExplorationData": "Exploration data sold",
+      "sellOrganicData": "Organic data sold",
+      "died": "Ship destroyed",
+      "resurrect": "Rebuy",
+      "approachBody": "Approaching a body",
+      "leaveBody": "Left a body",
+      "touchdown": "Touchdown",
+      "liftoff": "Liftoff",
+      "disembark": "Disembarked",
+      "embark": "Embarked"
+    },
+    "historyTab": {
+      "history": "History",
+      "checklist": "Checklist",
+      "sales": "Sales"
+    },
+    "bodyTab": {
+      "overview": "Overview",
+      "composition": "Composition",
+      "signals": "Signals",
+      "exploration": "Exploration"
+    },
+    "bodyFilter": {
+      "allBodies": "All bodies",
+      "stars": "Stars",
+      "planets": "Planets",
+      "moons": "Moons",
+      "landable": "Landable",
+      "atmospheres": "Atmospheres",
+      "rings": "Rings",
+      "biologicalSignals": "Biological signals",
+      "geologicalSignals": "Geological signals",
+      "highValue": "High value"
+    },
+    "bodyFact": {
+      "system": "System",
+      "distanceFromArrival": "Distance from arrival",
+      "radius": "Radius",
+      "earthMasses": "Earth masses",
+      "gravity": "Gravity",
+      "surfaceTemperature": "Surface temperature",
+      "atmosphere": "Atmosphere",
+      "pressure": "Pressure",
+      "volcanism": "Volcanism",
+      "terraforming": "Terraforming",
+      "firstFootfall": "First footfall"
+    },
+    "composition": {
+      "ice": "Ice",
+      "rock": "Rock",
+      "metal": "Metal"
+    },
+    "gas": {
+      "hydrogen": "Hydrogen",
+      "helium": "Helium",
+      "water": "Water",
+      "ammonia": "Ammonia",
+      "methane": "Methane",
+      "nitrogen": "Nitrogen",
+      "oxygen": "Oxygen",
+      "neon": "Neon",
+      "argon": "Argon",
+      "carbonDioxide": "Carbon dioxide",
+      "sulphurDioxide": "Sulphur dioxide",
+      "silicates": "Silicates",
+      "iron": "Iron"
+    },
+    "organicEvidence": {
+      "observed": "Organic sample recorded {{date}}. Species observed; global discovery and bonus unknown.",
+      "genusOnly": "The surface scan confirms the genus only. Species and variant unknown.",
+      "observedUndated": "Organic sample recorded. Species observed; global discovery and bonus unknown."
+    },
+    "value": {
+      "notRecorded": "Not recorded"
     }
   }
 }

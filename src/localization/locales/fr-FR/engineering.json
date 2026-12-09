@@ -432,8 +432,19 @@
       "searchMissions": "Rechercher des missions…"
     },
     "message": {
-      "shown": "{{length}} affichées ·{{value2}}{{length3}} actives",
-      "missionId": "Mission {{id}}"
+      "shown": "{{length}} affichées ·{{value2}}{{length3}} actives"
+    },
+    "status": {
+      "active": "En cours",
+      "notInSnapshot": "Plus dans la liste active",
+      "completed": "Terminée",
+      "failed": "Échouée",
+      "abandoned": "Abandonnée",
+      "unknown": "Inconnu"
+    },
+    "groupBy": {
+      "type": "Type de mission",
+      "unknownDestination": "Destination inconnue"
     }
   },
   "materialCollectionNotice": {
@@ -848,6 +859,26 @@
       "ss": "Scanner de surface",
       "ls": "Survie",
       "personal": "Améliorations de combinaisons et d’armes"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Autre"
+    },
+    "sort": {
+      "trader": "Ordre du négociant",
+      "alphabetical": "Alphabétique"
+    },
+    "storageFull": "PLEIN",
+    "snapshot": {
+      "items": "Objets",
+      "components": "Composants",
+      "consumables": "Consommables",
+      "data": "Données",
+      "empty": "Rien d’enregistré",
+      "stolen": "{{count}} volé(s)",
+      "missionCargo": "Cargaison de mission",
+      "incomplete": "Les quantités peuvent être incomplètes"
     }
   }
 }

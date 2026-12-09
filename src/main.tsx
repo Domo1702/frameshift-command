@@ -6,6 +6,7 @@ import { localization } from './localization/session';
 import { translator } from './localization/i18n';
 import { App } from './App';
 import { loadSettings, useSettingsStorage } from './lib/settings-storage';
+import { errorText } from './lib/utils';
 import { useApp } from './lib/store';
 import { useExplorerWorkspace } from './lib/explorer-workspace';
 import { useHgeWorkspace } from './lib/hge-workspace';
@@ -63,7 +64,7 @@ const settings = loadSettings()
     ),
   )
   .catch((e) =>
-    useSettingsStorage.setState({ error: `Settings could not be loaded: ${String(e)}` }),
+    useSettingsStorage.setState({ error: `Settings could not be loaded: ${errorText(e)}` }),
   );
 void Promise.all([
   settings,

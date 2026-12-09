@@ -5,7 +5,7 @@ import { desktop } from '../lib/bridge';
 import { CommandError } from '../lib/command-error';
 import type { LanguagePreferences } from '../lib/generated/LanguagePreferences';
 import { loadLibrary } from '../lib/voice-library';
-import { isLocale, localeInfo, locales } from '../localization/locale-registry';
+import { englishLocale, isLocale, localeInfo, locales } from '../localization/locale-registry';
 import { messageText } from '../localization/messages';
 import { localization, useLocalization } from '../localization/session';
 
@@ -65,8 +65,12 @@ export function LanguageSettings() {
         </label>
       )}
       <p role="status">{t('language.display', { language: languageName(applicationLocale) })}</p>
-      {isLocale(preferredLocale) && localeInfo(preferredLocale).readiness === 'preview' && (
+      {isLocale(preferredLocale) && localeInfo(preferredLocale).readiness === 'preview' ? (
         <p className="subtle">{t(state.preview ? 'language.preview' : 'language.pending')}</p>
+      ) : (
+        // WHY: the five translations are released before a native speaker has reviewed them; say so.
+        isLocale(preferredLocale) &&
+        preferredLocale !== englishLocale && <p className="subtle">{t('language.preview')}</p>
       )}
       <label>
         {t('language.speech')}

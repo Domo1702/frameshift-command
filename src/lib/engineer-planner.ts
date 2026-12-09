@@ -6,23 +6,26 @@ import { engineerDistance } from './engineer-distances';
 import {
   catalog,
   componentName,
+  engineeringName,
+  journalSlotText,
+  shipName,
   materialByName,
   materialBySymbol,
   moduleById,
   normalize,
   journalSymbol,
 } from './catalog';
-import { engineeringRequirements, evaluate, type Assignment, type Build } from './builder';
+import {
+  engineeringRequirements,
+  evaluate,
+  slotsFor,
+  type Assignment,
+  type Build,
+} from './builder';
 import { planTrade, tradableMaterials } from './intelligence';
 import personal from '../../data/personal-engineering.json';
 import type { Commander } from './types';
-import {
-  englishText,
-  LocalizedError,
-  type CatalogueKey,
-  type CatalogueText,
-  type CatalogueValues,
-} from './localized-text';
+import { englishText, LocalizedError, type CatalogueKey } from './localized-text';
 import { findGameTerm } from '../localization/terminology/resolve';
 import { gameTerms } from '../localization/terminology/registry';
 import eddi from '../localization/terminology/eddi.json';
@@ -836,10 +839,15 @@ export function buildEngineerPlan(c: Commander | undefined, build: Build) {
   return [...chosen];
 }
 /** A module choice's name: `labelText` for the screen to translate, `label` in the English master's words. */
-const moduleLabel = (key: CatalogueKey, values: CatalogueValues) => ({
-  label: englishText({ key, values }),
-  labelText: { key, values } satisfies CatalogueText,
-});
+const moduleLabel = (key: CatalogueKey, values: Record<string, PlannerValue>) => {
+  const labelText = copy(key, values);
+  return { label: plannerEnglish(labelText), labelText };
+};
+/** A build slot (`hardpoint:2`) in words, as the build planner names it. */
+function buildSlotText(build: Build, slot: string): PlannerValue {
+  const text = slotsFor(build.ship).find((s) => s.id === slot)?.text;
+  return text ?? copy('commander:shipSlot.unknown');
+}
 /** @param name how a module is named in the labels: the English label unless a screen names it in its language */
 export function recordedModules(
   c: Commander | undefined,
@@ -849,7 +857,7 @@ export function recordedModules(
   const modules: {
     key: string;
     label: string;
-    labelText: CatalogueText;
+    labelText: PlannerCopy;
     moduleId: string;
     buildId?: string;
     engineering?: Engineering;
@@ -865,8 +873,8 @@ export function recordedModules(
           moduleId: module.id,
           ...moduleLabel('engineering:engineeringPlanner.module.recorded', {
             module: name(module.symbol),
-            ship: ship.ShipName || ship.Ship || shipId,
-            slot: row.Slot,
+            ship: ship.ShipName || (ship.Ship ? shipName(ship.Ship) : shipId),
+            slot: journalSlotText(row.Slot),
           }),
           engineering: row.Engineering,
         });
@@ -901,7 +909,7 @@ export function recordedModules(
           ...moduleLabel('engineering:engineeringPlanner.module.planned', {
             module: name(module.symbol),
             build: build.name,
-            slot,
+            slot: buildSlotText(build, slot),
           }),
         });
     }
@@ -949,7 +957,7 @@ export function goalModuleProgress(c: Commander | undefined, goal: EngineeringGo
         : 'engineering:engineeringPlanner.progress.loadout',
     ),
     blueprint: blueprint
-      ? { blueprint, english: blueprint }
+      ? { blueprint, english: engineeringName(blueprint) }
       : copy('engineering:engineeringPlanner.progress.unknownBlueprint'),
     grade: current ?? '?',
     quality:

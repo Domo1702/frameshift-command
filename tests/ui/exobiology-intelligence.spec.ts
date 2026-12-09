@@ -371,5 +371,5 @@ test('FSS alternatives show a body range, DSS narrows it, and identification doe
   ).toHaveText('0 Cr');
   await group.getByRole('button', { name: /Open sampling/ }).click();
   await expect(page.locator('.ex-biology-grid')).toContainText('Possible body base');
-  await expect(page.locator('.ex-biology-grid')).toContainText('Identified');
+  await expect(page.locator('.ex-biology-grid')).toContainText('Species identified');
 });

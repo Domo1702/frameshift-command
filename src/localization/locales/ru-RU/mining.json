@@ -623,5 +623,26 @@
     "journal": "ПОДТВЕРЖДЕНО ЖУРНАЛОМ",
     "community": "ОТЧЁТ СООБЩЕСТВА",
     "unknown": "НЕИЗВЕСТНО"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Журнал",
+      "simulated": "Симуляция"
+    },
+    "spotSource": {
+      "mapped": "Нанесено на карту",
+      "reported": "Сообщено"
+    },
+    "spotTitle": {
+      "reserves": "Запасы: {{reserve}}",
+      "staleCachedReport": "Устаревший сохранённый отчёт",
+      "cachedReport": "Сохранённый отчёт",
+      "communityReport": "Отчёт сообщества",
+      "retrieved": "Получено {{time}}"
+    },
+    "providerNote": {
+      "cached": "Spansh недоступен; показан последний отчёт, полученный {{time}}.",
+      "community": "Отчёты сообщества могут быть неполными; даты наблюдений относятся к исходным записям, а не к этому поиску."
+    }
   }
 }

@@ -106,7 +106,7 @@
     },
     "source": {
       "journal": "Journal coordinates",
-      "navRoute": "Recorded NavRoute coordinates",
+      "navRoute": "Coordinates from the plotted route",
       "current": "Current journal coordinates"
     }
   },

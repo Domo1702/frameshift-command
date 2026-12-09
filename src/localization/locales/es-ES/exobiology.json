@@ -14,13 +14,13 @@
       "selectedBody": "Cuerpo seleccionado",
       "unknownClass": "Clase desconocida",
       "possibilitiesNarrowAfter": "Las posibilidades se reducen tras el DSS y la identificación de la especie. * Subtotal incompleto o rango de referencia del género. Los valores base excluyen las bonificaciones por descubrimiento y no son créditos cobrados.",
-      "genusSignalsAlone": "Las señales de género por sí solas no identifican una especie. Solo ScanOrganic puede avanzar el muestreo.",
+      "genusSignalsAlone": "Las señales de género por sí solas no identifican una especie. Solo una muestra genética puede avanzar el muestreo.",
       "thematicIllustrationSurface": "Ilustración temática · mapa de superficie no disponible",
       "selectBodyInspect": "Seleccione un cuerpo para inspeccionar las pruebas biológicas registradas.",
       "partialUnknown": "Parcial / desconocido",
       "analysed": "Analizado",
       "progress": "En curso",
-      "noScanorganicObservation": "No hay observaciones de ScanOrganic para este cuerpo. Descubra una especie con el muestreador del juego."
+      "noScanorganicObservation": "No hay muestras orgánicas registradas para este cuerpo. Descubra una especie con el muestreador del juego."
     },
     "accessible": {
       "exobiologyBody": "Cuerpo de exobiología"
@@ -55,9 +55,7 @@
       "track": "Seguir"
     },
     "message": {
-      "model": "Modelo {{model}} · base {{value2}}",
-      "journal": "Diario · {{value}}",
-      "modelWithModel": "Modelo {{model}}. No se deduce ninguna probabilidad, variante ni bonificación por primer descubrimiento. La completitud regional del Códice no está disponible sin un conjunto de datos de límites con licencia."
+      "journal": "Diario · {{value}}"
     }
   },
   "compass": {
@@ -294,6 +292,17 @@
       "eddiEstimate": "Estimación · referencia EDDI incluida",
       "unresolvedLedger": "Registro sin resolver",
       "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Estimación base {{value}}",
+    "predictionNote": "No se infiere probabilidad, variante ni bonificación por primer descubrimiento. La completitud regional del Códice no está disponible sin un conjunto de datos de límites con licencia.",
+    "surveyStage": {
+      "fss": "Escaneo de espectro completo",
+      "dss": "Escaneo de superficie detallado",
+      "identified": "Especie identificada",
+      "community": "Informe de la comunidad",
+      "unsurveyed": "Sin explorar"
     }
   }
 }

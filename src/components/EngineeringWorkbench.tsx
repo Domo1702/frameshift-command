@@ -1102,7 +1102,7 @@ function UpgradePlanner({
                     value: selected.engineering.BlueprintName
                       ? copy.blueprint(
                           selected.engineering.BlueprintName,
-                          selected.engineering.BlueprintName,
+                          engineeringName(selected.engineering.BlueprintName),
                         )
                       : l10n('engineeringPlanner.progress.unknownBlueprint'),
                     value2: selected.engineering.Level ?? '?',

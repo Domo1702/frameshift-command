@@ -20,6 +20,25 @@ import { useApp } from '../lib/store';
 import { Empty, useNow } from './records';
 import { coordinates } from '../lib/routes';
 import { Button } from './ui/button';
+import { english } from '../localization/catalogues';
+
+/** Station services named by their own brand; the game shows these names in every language. */
+const brandedServices: Readonly<Record<string, string>> = {
+  exploration: 'Universal Cartographics',
+  facilitator: 'Interstellar Factors',
+  vistagenomics: 'Vista Genomics',
+  pioneersupplies: 'Pioneer Supplies',
+  apexinterstellar: 'Apex Interstellar',
+  frontlinesolutions: 'Frontline Solutions',
+};
+/** The journal's service ids that mean the same service. */
+const serviceAliases: Readonly<Record<string, string>> = { searchandrescue: 'searchrescue' };
+type StationServiceKey = keyof typeof english.dashboard.opsTerms.stationService;
+const traderCategories = [
+  ['Encoded', 'encoded'],
+  ['Manufactured', 'manufactured'],
+  ['Raw', 'raw'],
+] as const;
 
 export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n } = useTranslation(['dashboard', 'common']);
@@ -58,6 +77,19 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
     typeof value === 'string' && value.trim()
       ? humanize(value.replace(/^\$government_/, '').replace(/^\$stationservice_/, ''))
       : l10n('common:status.unknown');
+  // The journal lists services by id (`vistagenomics`, `crewlounge`); each is named in words, never by its id.
+  const serviceLabel = (service: string) => {
+    const raw = service
+      .replace(/^\$stationservice_/i, '')
+      .toLowerCase()
+      .replace(/[^a-z]/g, '');
+    const id = serviceAliases[raw] ?? raw;
+    if (Object.hasOwn(brandedServices, id)) return brandedServices[id];
+    const services: Readonly<Record<string, string>> = english.dashboard.opsTerms.stationService;
+    return Object.hasOwn(services, id)
+      ? l10n(`opsTerms.stationService.${id as StationServiceKey}`)
+      : label(service);
+  };
   const journal =
     system.evidence?.provider === 'Journal'
       ? { sourceId: system.evidence.source_id, terms }
@@ -218,9 +250,9 @@ export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
             services.length ? (
               <ul>
                 {services.map((service) => (
-                  <li key={service} title={label(service)}>
+                  <li key={service} title={serviceLabel(service)}>
                     <Wrench size={15} aria-hidden="true" />
-                    {label(service)}
+                    {serviceLabel(service)}
                   </li>
                 ))}
               </ul>
@@ -311,10 +343,10 @@ export function CommandTraders({
           ? l10n('commandTraders.title.retrieved', {
               value:
                 Date.parse(result.expires_at) < now
-                  ? 'Stale cache'
+                  ? l10n('opsTerms.report.staleCache')
                   : result.classification === 'CACHED'
-                    ? 'Cached report'
-                    : 'Community report',
+                    ? l10n('opsTerms.report.cachedReport')
+                    : l10n('opsTerms.report.communityReport'),
               value2: formatTime(result.retrieved_at),
               value3: result.warning ?? '',
             })
@@ -326,7 +358,7 @@ export function CommandTraders({
         role="group"
         aria-label={l10n('commandTraders.accessible.traderCategory')}
       >
-        {['Encoded', 'Manufactured', 'Raw'].map((type) => (
+        {traderCategories.map(([type, key]) => (
           <button
             key={type}
             className={category === type ? 'active' : ''}
@@ -338,7 +370,7 @@ export function CommandTraders({
               setError('');
             }}
           >
-            {type}
+            {l10n(`opsTerms.traderCategory.${key}`)}
           </button>
         ))}
       </div>

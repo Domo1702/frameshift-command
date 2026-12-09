@@ -35,8 +35,8 @@ import {
 } from '../lib/markets';
 import { useMarkets, useMarketWorkspace } from '../lib/market-workspace';
 import { shipReadings } from '../lib/ship-readings';
-import { formatNumber as n, displayLocale } from '../lib/utils';
-import { MarketResults } from './MarketResults';
+import { formatNumber as n, displayLocale, formatTime } from '../lib/utils';
+import { MarketResults, useMarketText } from './MarketResults';
 import {
   CargoView,
   DockedMarket,
@@ -106,6 +106,7 @@ export function Commodities({
   model: AiModel;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const text = useMarketText();
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
   const [tab, setTab] = useState<TradingTab>('Buy'),
@@ -476,7 +477,7 @@ export function Commodities({
                 .map((c) => (
                   <option key={c.id} value={c.name}>
                     {c.rare ? l10n('commodities.option.rare') : ''}
-                    {c.category}
+                    {text.category(c.category)}
                   </option>
                 ))}
             </datalist>
@@ -774,8 +775,8 @@ export function Commodities({
               {demo
                 ? l10n('commodities.text.simulatedMarketData')
                 : l10n('commodities.text.spanshEddata', {
-                    value: spanshEnabled ? 'enabled' : 'off',
-                    value2: eddata ? 'enabled' : 'off',
+                    value: l10n(spanshEnabled ? 'common:status.enabled' : 'common:status.disabled'),
+                    value2: l10n(eddata ? 'common:status.enabled' : 'common:status.disabled'),
                   })}
             </small>
             <label>
@@ -803,7 +804,7 @@ export function Commodities({
               onClick={() => {
                 const alert = {
                   id: crypto.randomUUID(),
-                  name: `${query.commodity} ${query.side}`,
+                  name: `${query.commodity} · ${l10n(query.side === 'buy' ? 'commodities.tab.buy' : 'commodities.tab.sell')}`,
                   query,
                   price: 0,
                   volume: quantity,
@@ -819,7 +820,7 @@ export function Commodities({
             </button>
           </div>
           {report && (
-            <p className="market-source" title={`${report.source_id} · ${report.warning}`}>
+            <p className="market-source" title={report.warning ?? undefined}>
               {report.provider} ·{' '}
               {report.classification === 'CACHED'
                 ? l10n('commodities.text.cachedReports')
@@ -896,9 +897,9 @@ export function Commodities({
               <p key={r.id}>
                 {r.station}, {r.system}
                 <br />
-                {r.source}
+                {text.source(r.source)}
                 {l10n('commodities.text.observed')}
-                {r.observedAt ?? l10n('common:status.unknown')}
+                {r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown')}
                 <br />
                 {l10n('commodities.text.buy')}
                 {n(r.buy)}

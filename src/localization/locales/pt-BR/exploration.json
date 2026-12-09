@@ -612,7 +612,7 @@
       "unvisited": "Não visitado",
       "routeMode": "Modo de rota",
       "routeSourceBehavior": "Origem e comportamento da rota",
-      "detectedReadOnly": "Detectada (somente leitura) pelo NavRoute.json. Trace ou limpe a rota no Elite Dangerous.",
+      "detectedReadOnly": "Lida da rota traçada no jogo. Trace ou limpe a rota no Elite Dangerous.",
       "routeLocalPlan": "Esta rota é um plano local. Ela não foi traçada no Elite Dangerous.",
       "systemName": "Nome do sistema",
       "savedDestinationsNever": "Os destinos salvos nunca mudam a rota do jogo.",
@@ -633,7 +633,7 @@
       "partialCoverage": "Cobertura parcial no seu diário",
       "noObservations": "Desconhecido — sem observações",
       "arrivalStar": "Estrela de chegada",
-      "navrouteNote": "O NavRoute fornece pontos de rota, não um catálogo de planetas ou organismos. Dados ausentes são desconhecidos. Observado no diário: {{observed}}."
+      "navrouteNote": "A rota traçada fornece pontos de rota, não um catálogo de planetas ou organismos. Dados ausentes são desconhecidos. Observado no diário: {{observed}}."
     },
     "action": {
       "previous": "Anterior",
@@ -1063,6 +1063,144 @@
     },
     "message": {
       "ordered": "Rota ordenada: {{distance}} AL entre coordenadas conhecidas; os saltos individuais não são calculados."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Nenhum",
+      "boom": "Prosperidade",
+      "bust": "Recessão",
+      "civilUnrest": "Agitação civil",
+      "civilWar": "Guerra civil",
+      "election": "Eleição",
+      "expansion": "Expansão",
+      "famine": "Fome",
+      "investment": "Investimento",
+      "lockdown": "Confinamento",
+      "outbreak": "Surto",
+      "retreat": "Retirada",
+      "war": "Guerra",
+      "civilLiberty": "Liberdade civil",
+      "pirateAttack": "Ataque pirata",
+      "blight": "Praga",
+      "drought": "Seca",
+      "infrastructureFailure": "Falha de infraestrutura",
+      "naturalDisaster": "Desastre natural",
+      "publicHoliday": "Feriado",
+      "terrorism": "Terrorismo",
+      "coldWar": "Guerra fria",
+      "colonisation": "Colonização",
+      "historicEvent": "Evento histórico",
+      "revolution": "Revolução",
+      "technicalLeap": "Salto tecnológico",
+      "tradeWar": "Guerra comercial"
+    },
+    "classification": {
+      "liveConfirmed": "Confirmado no diário",
+      "communityReported": "Relatado pela comunidade",
+      "predicted": "Previsto",
+      "cached": "Em cache",
+      "simulated": "Simulado",
+      "localOnly": "Somente local",
+      "unknown": "Desconhecido",
+      "confirmed": "Confirmado",
+      "possible": "Possível"
+    },
+    "bodyType": {
+      "star": "Estrela",
+      "planet": "Planeta"
+    },
+    "event": {
+      "location": "Localização registrada",
+      "fsdJump": "Salto hiperespacial",
+      "carrierJump": "Salto do porta-naves",
+      "navRoute": "Rota traçada",
+      "route": "Rota traçada",
+      "navRouteClear": "Rota limpa",
+      "discoveryScan": "Varredura de descoberta",
+      "fssDiscoveryScan": "Varredura do sistema (buzina)",
+      "fssAllBodiesFound": "Todos os corpos encontrados",
+      "scan": "Corpo escaneado",
+      "saaScanComplete": "Superfície mapeada",
+      "saaSignalsFound": "Sinais de superfície encontrados",
+      "fssBodySignals": "Sinais de corpo detectados",
+      "scanOrganic": "Amostra orgânica",
+      "codexEntry": "Entrada do Códex",
+      "sellExplorationData": "Dados de exploração vendidos",
+      "multiSellExplorationData": "Dados de exploração vendidos",
+      "sellOrganicData": "Dados orgânicos vendidos",
+      "died": "Nave destruída",
+      "resurrect": "Recompra",
+      "approachBody": "Aproximação de um corpo",
+      "leaveBody": "Saída de um corpo",
+      "touchdown": "Pouso",
+      "liftoff": "Decolagem",
+      "disembark": "Desembarcado",
+      "embark": "Embarcado"
+    },
+    "historyTab": {
+      "history": "Histórico",
+      "checklist": "Lista de verificação",
+      "sales": "Vendas"
+    },
+    "bodyTab": {
+      "overview": "Visão geral",
+      "composition": "Composição",
+      "signals": "Sinais",
+      "exploration": "Exploração"
+    },
+    "bodyFilter": {
+      "allBodies": "Todos os corpos",
+      "stars": "Estrelas",
+      "planets": "Planetas",
+      "moons": "Luas",
+      "landable": "Pousável",
+      "atmospheres": "Atmosferas",
+      "rings": "Anéis",
+      "biologicalSignals": "Sinais biológicos",
+      "geologicalSignals": "Sinais geológicos",
+      "highValue": "Alto valor"
+    },
+    "bodyFact": {
+      "system": "Sistema",
+      "distanceFromArrival": "Distância da chegada",
+      "radius": "Raio",
+      "earthMasses": "Massas terrestres",
+      "gravity": "Gravidade",
+      "surfaceTemperature": "Temperatura da superfície",
+      "atmosphere": "Atmosfera",
+      "pressure": "Pressão",
+      "volcanism": "Vulcanismo",
+      "terraforming": "Terraformação",
+      "firstFootfall": "Primeiro passo"
+    },
+    "composition": {
+      "ice": "Gelo",
+      "rock": "Rocha",
+      "metal": "Metais"
+    },
+    "gas": {
+      "hydrogen": "Hidrogênio",
+      "helium": "Hélio",
+      "water": "Água",
+      "ammonia": "Amônia",
+      "methane": "Metano",
+      "nitrogen": "Nitrogênio",
+      "oxygen": "Oxigênio",
+      "neon": "Neônio",
+      "argon": "Argônio",
+      "carbonDioxide": "Dióxido de carbono",
+      "sulphurDioxide": "Dióxido de enxofre",
+      "silicates": "Silicatos",
+      "iron": "Ferro"
+    },
+    "organicEvidence": {
+      "observed": "Amostra orgânica registrada em {{date}}. Espécie observada; descoberta global e bônus desconhecidos.",
+      "genusOnly": "A varredura de superfície confirma apenas o gênero. Espécie e variante desconhecidas.",
+      "observedUndated": "Amostra orgânica registrada. Espécie observada; descoberta global e bônus desconhecidos."
+    },
+    "value": {
+      "notRecorded": "Não registrado"
     }
   }
 }

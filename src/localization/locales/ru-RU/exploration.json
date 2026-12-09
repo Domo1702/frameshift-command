@@ -614,7 +614,7 @@
       "unvisited": "Не посещена",
       "routeMode": "Режим маршрута",
       "routeSourceBehavior": "Источник маршрута и поведение",
-      "detectedReadOnly": "Прочитано из NavRoute.json, только для чтения. Прокладывайте или сбрасывайте маршрут в Elite Dangerous.",
+      "detectedReadOnly": "Прочитано из маршрута, проложенного в игре. Прокладывайте или сбрасывайте маршрут в Elite Dangerous.",
       "routeLocalPlan": "Этот маршрут — локальный план. Он не проложен в Elite Dangerous.",
       "systemName": "Название системы",
       "savedDestinationsNever": "Сохранённые пункты назначения никогда не меняют маршрут в игре.",
@@ -635,7 +635,7 @@
       "partialCoverage": "Частично отражено в вашем журнале",
       "noObservations": "Неизвестно — нет наблюдений",
       "arrivalStar": "Звезда прибытия",
-      "navrouteNote": "NavRoute содержит путевые точки, а не каталог планет или организмов. Отсутствующие данные считаются неизвестными. Наблюдение в журнале: {{observed}}."
+      "navrouteNote": "Проложенный маршрут содержит путевые точки, а не каталог планет или организмов. Отсутствующие данные считаются неизвестными. Наблюдение в журнале: {{observed}}."
     },
     "action": {
       "previous": "Назад",
@@ -1072,6 +1072,144 @@
     },
     "message": {
       "ordered": "Упорядоченный маршрут: {{distance}} св. лет между известными координатами; отдельные прыжки не рассчитываются."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Нет",
+      "boom": "Бум",
+      "bust": "Спад",
+      "civilUnrest": "Гражданские беспорядки",
+      "civilWar": "Гражданская война",
+      "election": "Выборы",
+      "expansion": "Экспансия",
+      "famine": "Голод",
+      "investment": "Инвестиции",
+      "lockdown": "Изоляция",
+      "outbreak": "Эпидемия",
+      "retreat": "Отступление",
+      "war": "Война",
+      "civilLiberty": "Гражданские свободы",
+      "pirateAttack": "Нападение пиратов",
+      "blight": "Неурожай",
+      "drought": "Засуха",
+      "infrastructureFailure": "Отказ инфраструктуры",
+      "naturalDisaster": "Стихийное бедствие",
+      "publicHoliday": "Праздник",
+      "terrorism": "Терроризм",
+      "coldWar": "Холодная война",
+      "colonisation": "Колонизация",
+      "historicEvent": "Историческое событие",
+      "revolution": "Революция",
+      "technicalLeap": "Технологический скачок",
+      "tradeWar": "Торговая война"
+    },
+    "classification": {
+      "liveConfirmed": "Подтверждено журналом",
+      "communityReported": "Сообщено сообществом",
+      "predicted": "Прогноз",
+      "cached": "Из кэша",
+      "simulated": "Симуляция",
+      "localOnly": "Только локально",
+      "unknown": "Неизвестно",
+      "confirmed": "Подтверждено",
+      "possible": "Возможно"
+    },
+    "bodyType": {
+      "star": "Звезда",
+      "planet": "Планета"
+    },
+    "event": {
+      "location": "Местоположение",
+      "fsdJump": "Гиперпрыжок",
+      "carrierJump": "Прыжок носителя",
+      "navRoute": "Маршрут проложен",
+      "route": "Маршрут проложен",
+      "navRouteClear": "Маршрут сброшен",
+      "discoveryScan": "Сканирование обнаружения",
+      "fssDiscoveryScan": "Сканирование системы (гудок)",
+      "fssAllBodiesFound": "Все тела найдены",
+      "scan": "Тело просканировано",
+      "saaScanComplete": "Поверхность картографирована",
+      "saaSignalsFound": "Найдены сигналы на поверхности",
+      "fssBodySignals": "Обнаружены сигналы тела",
+      "scanOrganic": "Органический образец",
+      "codexEntry": "Запись в Кодексе",
+      "sellExplorationData": "Продажа данных исследования",
+      "multiSellExplorationData": "Продажа данных исследования",
+      "sellOrganicData": "Продажа органических данных",
+      "died": "Корабль уничтожен",
+      "resurrect": "Выкуп",
+      "approachBody": "Подлёт к телу",
+      "leaveBody": "Отлёт от тела",
+      "touchdown": "Посадка",
+      "liftoff": "Взлёт",
+      "disembark": "Высадка",
+      "embark": "Посадка на борт"
+    },
+    "historyTab": {
+      "history": "История",
+      "checklist": "Контрольный список",
+      "sales": "Продажи"
+    },
+    "bodyTab": {
+      "overview": "Обзор",
+      "composition": "Состав",
+      "signals": "Сигналы",
+      "exploration": "Исследование"
+    },
+    "bodyFilter": {
+      "allBodies": "Все тела",
+      "stars": "Звёзды",
+      "planets": "Планеты",
+      "moons": "Спутники",
+      "landable": "Доступные для посадки",
+      "atmospheres": "С атмосферой",
+      "rings": "Кольца",
+      "biologicalSignals": "Биологические сигналы",
+      "geologicalSignals": "Геологические сигналы",
+      "highValue": "Высокая ценность"
+    },
+    "bodyFact": {
+      "system": "Система",
+      "distanceFromArrival": "Расстояние от точки прибытия",
+      "radius": "Радиус",
+      "earthMasses": "Массы Земли",
+      "gravity": "Гравитация",
+      "surfaceTemperature": "Температура поверхности",
+      "atmosphere": "Атмосфера",
+      "pressure": "Давление",
+      "volcanism": "Вулканизм",
+      "terraforming": "Терраформирование",
+      "firstFootfall": "Первый шаг"
+    },
+    "composition": {
+      "ice": "Лёд",
+      "rock": "Порода",
+      "metal": "Металл"
+    },
+    "gas": {
+      "hydrogen": "Водород",
+      "helium": "Гелий",
+      "water": "Вода",
+      "ammonia": "Аммиак",
+      "methane": "Метан",
+      "nitrogen": "Азот",
+      "oxygen": "Кислород",
+      "neon": "Неон",
+      "argon": "Аргон",
+      "carbonDioxide": "Углекислый газ",
+      "sulphurDioxide": "Диоксид серы",
+      "silicates": "Силикаты",
+      "iron": "Железо"
+    },
+    "organicEvidence": {
+      "observed": "Органический образец записан {{date}}. Вид обнаружен; глобальное открытие и бонус неизвестны.",
+      "genusOnly": "Сканирование поверхности подтверждает только род. Вид и вариант неизвестны.",
+      "observedUndated": "Органический образец записан. Вид обнаружен; глобальное открытие и бонус неизвестны."
+    },
+    "value": {
+      "notRecorded": "Не записано"
     }
   }
 }

@@ -612,7 +612,7 @@
       "unvisited": "No visitado",
       "routeMode": "Modo de ruta",
       "routeSourceBehavior": "Origen y comportamiento de la ruta",
-      "detectedReadOnly": "Detectada como solo lectura desde NavRoute.json. Trace o borre la ruta en Elite Dangerous.",
+      "detectedReadOnly": "Leída de la ruta trazada en el juego. Trace o borre la ruta en Elite Dangerous.",
       "routeLocalPlan": "Esta ruta es un plan local. No se ha trazado en Elite Dangerous.",
       "systemName": "Nombre del sistema",
       "savedDestinationsNever": "Los destinos guardados nunca cambian la ruta del juego.",
@@ -633,7 +633,7 @@
       "partialCoverage": "Cobertura parcial en su diario",
       "noObservations": "Desconocido: sin observaciones",
       "arrivalStar": "Estrella de llegada",
-      "navrouteNote": "NavRoute proporciona puntos de ruta, no un catálogo de planetas u organismos. Los datos que faltan se consideran desconocidos. Observado en el diario: {{observed}}."
+      "navrouteNote": "La ruta trazada proporciona puntos de ruta, no un catálogo de planetas u organismos. Los datos que faltan se consideran desconocidos. Observado en el diario: {{observed}}."
     },
     "action": {
       "previous": "Anterior",
@@ -1063,6 +1063,144 @@
     },
     "message": {
       "ordered": "Ruta ordenada: {{distance}} al entre coordenadas conocidas; no se calculan los saltos individuales."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Ninguno",
+      "boom": "Auge",
+      "bust": "Depresión",
+      "civilUnrest": "Disturbios civiles",
+      "civilWar": "Guerra civil",
+      "election": "Elecciones",
+      "expansion": "Expansión",
+      "famine": "Hambruna",
+      "investment": "Inversión",
+      "lockdown": "Confinamiento",
+      "outbreak": "Brote",
+      "retreat": "Retirada",
+      "war": "Guerra",
+      "civilLiberty": "Libertad civil",
+      "pirateAttack": "Ataque pirata",
+      "blight": "Plaga",
+      "drought": "Sequía",
+      "infrastructureFailure": "Fallo de infraestructuras",
+      "naturalDisaster": "Desastre natural",
+      "publicHoliday": "Festividad pública",
+      "terrorism": "Terrorismo",
+      "coldWar": "Guerra fría",
+      "colonisation": "Colonización",
+      "historicEvent": "Evento histórico",
+      "revolution": "Revolución",
+      "technicalLeap": "Salto tecnológico",
+      "tradeWar": "Guerra comercial"
+    },
+    "classification": {
+      "liveConfirmed": "Confirmado en el diario",
+      "communityReported": "Informado por la comunidad",
+      "predicted": "Previsto",
+      "cached": "En caché",
+      "simulated": "Simulado",
+      "localOnly": "Solo local",
+      "unknown": "Desconocido",
+      "confirmed": "Confirmado",
+      "possible": "Posible"
+    },
+    "bodyType": {
+      "star": "Estrella",
+      "planet": "Planeta"
+    },
+    "event": {
+      "location": "Ubicación registrada",
+      "fsdJump": "Salto hiperespacial",
+      "carrierJump": "Salto de portanaves",
+      "navRoute": "Ruta trazada",
+      "route": "Ruta trazada",
+      "navRouteClear": "Ruta borrada",
+      "discoveryScan": "Escaneo de descubrimiento",
+      "fssDiscoveryScan": "Escaneo del sistema (bocina)",
+      "fssAllBodiesFound": "Todos los cuerpos encontrados",
+      "scan": "Cuerpo escaneado",
+      "saaScanComplete": "Superficie cartografiada",
+      "saaSignalsFound": "Señales de superficie encontradas",
+      "fssBodySignals": "Señales de cuerpo detectadas",
+      "scanOrganic": "Muestra orgánica",
+      "codexEntry": "Entrada del Códice",
+      "sellExplorationData": "Datos de exploración vendidos",
+      "multiSellExplorationData": "Datos de exploración vendidos",
+      "sellOrganicData": "Datos orgánicos vendidos",
+      "died": "Nave destruida",
+      "resurrect": "Recompra",
+      "approachBody": "Aproximación a un cuerpo",
+      "leaveBody": "Cuerpo abandonado",
+      "touchdown": "Aterrizaje",
+      "liftoff": "Despegue",
+      "disembark": "Desembarcado",
+      "embark": "Embarcado"
+    },
+    "historyTab": {
+      "history": "Historial",
+      "checklist": "Lista de control",
+      "sales": "Ventas"
+    },
+    "bodyTab": {
+      "overview": "Resumen",
+      "composition": "Composición",
+      "signals": "Señales",
+      "exploration": "Exploración"
+    },
+    "bodyFilter": {
+      "allBodies": "Todos los cuerpos",
+      "stars": "Estrellas",
+      "planets": "Planetas",
+      "moons": "Lunas",
+      "landable": "Aterrizable",
+      "atmospheres": "Atmósferas",
+      "rings": "Anillos",
+      "biologicalSignals": "Señales biológicas",
+      "geologicalSignals": "Señales geológicas",
+      "highValue": "Alto valor"
+    },
+    "bodyFact": {
+      "system": "Sistema",
+      "distanceFromArrival": "Distancia desde la llegada",
+      "radius": "Radio",
+      "earthMasses": "Masas terrestres",
+      "gravity": "Gravedad",
+      "surfaceTemperature": "Temperatura superficial",
+      "atmosphere": "Atmósfera",
+      "pressure": "Presión",
+      "volcanism": "Vulcanismo",
+      "terraforming": "Terraformación",
+      "firstFootfall": "Primera pisada"
+    },
+    "composition": {
+      "ice": "Hielo",
+      "rock": "Roca",
+      "metal": "Metales"
+    },
+    "gas": {
+      "hydrogen": "Hidrógeno",
+      "helium": "Helio",
+      "water": "Agua",
+      "ammonia": "Amoníaco",
+      "methane": "Metano",
+      "nitrogen": "Nitrógeno",
+      "oxygen": "Oxígeno",
+      "neon": "Neón",
+      "argon": "Argón",
+      "carbonDioxide": "Dióxido de carbono",
+      "sulphurDioxide": "Dióxido de azufre",
+      "silicates": "Silicatos",
+      "iron": "Hierro"
+    },
+    "organicEvidence": {
+      "observed": "Muestra orgánica registrada el {{date}}. Especie observada; descubrimiento global y bonificación desconocidos.",
+      "genusOnly": "El escaneo de superficie solo confirma el género. Especie y variante desconocidas.",
+      "observedUndated": "Muestra orgánica registrada. Especie observada; descubrimiento global y bonificación desconocidos."
+    },
+    "value": {
+      "notRecorded": "No registrado"
     }
   }
 }

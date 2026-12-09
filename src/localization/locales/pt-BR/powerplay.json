@@ -439,5 +439,42 @@
     "thisCycle": "Este ciclo",
     "beforeCurrentCycle": "Antes do ciclo atual",
     "unknownDate": "Data desconhecida"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Bastião",
+      "fortified": "Fortificado",
+      "exploited": "Explorado",
+      "contested": "Contestado",
+      "unoccupied": "Desocupado",
+      "headquarters": "Sede",
+      "homeSystem": "Sede",
+      "prepared": "Preparado",
+      "inPrepareRadius": "No raio de preparação",
+      "controlled": "Controlado",
+      "turmoil": "Turbulência"
+    },
+    "event": {
+      "powerplay": "Status do Powerplay",
+      "powerplayMerits": "Méritos atualizados",
+      "powerplayRank": "Patente alcançada",
+      "powerplayJoin": "Juramento a uma potência",
+      "powerplayLeave": "Saída da potência",
+      "powerplayDefect": "Deserção para outra potência",
+      "powerplayCollect": "Coleta para a potência",
+      "powerplayDeliver": "Entrega à potência",
+      "powerplayVoucher": "Vales resgatados",
+      "powerplaySalary": "Salário recebido"
+    },
+    "detail": {
+      "reconciled": "Saldo de méritos conciliado; a atividade por trás dele é desconhecida.",
+      "otherPower": "A potência difere do seu juramento registrado; perfil inalterado.",
+      "quantity": "{{amount}} × {{kind}}; méritos não inferidos.",
+      "quantityUnknown": "Quantidade ou recurso desconhecido; méritos não inferidos."
+    },
+    "model": {
+      "powerplay2": "Powerplay atual (desde outubro de 2024)",
+      "legacy": "Powerplay anterior ou modo Legacy"
+    }
   }
 }

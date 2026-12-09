@@ -51,6 +51,7 @@ import {
 import { StudioModal } from './studio/StudioModal';
 import './powerplay/powerplay.css';
 import { PowerplayIntelligence } from './powerplay/PowerplayIntelligence';
+import { usePowerplayText } from './powerplay/powerplay-text';
 
 const freshnessLabels: Record<PowerFilters['freshness'], PowerplayKey> = {
   all: 'powerplayOperations.option.freshnessAll',
@@ -94,6 +95,7 @@ const priorityLabels: Record<(typeof targetPriorities)[number], PowerplayKey> = 
 
 export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const text = usePowerplayText();
   const locale = useGameTermLocale();
   const scope = systemScope(c, demo),
     p = profile(c);
@@ -513,7 +515,9 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                       'Unoccupied',
                       'Headquarters',
                     ].map((s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {text.state(s)}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -657,7 +661,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                                         : 'amber'
                                   }
                                 >
-                                  {r.state ?? l10n('common:status.unknown')}
+                                  {text.state(r.state) ?? l10n('common:status.unknown')}
                                 </PPBadge>
                               </td>
                               <td>
@@ -771,7 +775,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                       )}
                       {results.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.name} · {r.state ?? l10n('common:status.unknown')}
+                          {r.name} · {text.state(r.state) ?? l10n('common:status.unknown')}
                           {r.distance != null
                             ? l10n('powerplayOperations.option.ly', {
                                 value: formatNumber(r.distance),
@@ -854,7 +858,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                   gameLabel(locale, 'allegiance', meta.allegiance, meta.allegiance),
               ],
               [l10n('powerplayOperations.label.headquartersReference'), meta?.hq],
-              [l10n('powerplayOperations.label.journalModel'), p.model],
+              [l10n('powerplayOperations.label.journalModel'), text.model(p.model)],
               [l10n('powerplayOperations.label.rank'), formatNumber(p.rank)],
               [l10n('powerplayOperations.label.merits'), formatNumber(p.merits)],
             ]}

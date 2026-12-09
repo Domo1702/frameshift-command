@@ -280,7 +280,7 @@
       "sellCr": "Verkaufen CR",
       "supply": "Angebot",
       "demand": "Nachfrage",
-      "noMatchingMarket": "Kein passender Market.json-Snapshot. Öffnen Sie im Spiel den Warenmarkt, um den Markt dieser Station zu erfassen.",
+      "noMatchingMarket": "Kein erfasster Markt für diese Station. Öffnen Sie im Spiel den Warenmarkt, um den Markt dieser Station zu erfassen.",
       "noCurrentDocked": "Derzeit an keiner Station angedockt. Historische Stationsmärkte werden nicht als Ihr aktueller Ort angezeigt."
     },
     "action": {
@@ -407,7 +407,7 @@
       "actions": "Aktionen",
       "missionCargo": " · Missionsfracht",
       "stolen": " · Gestohlen",
-      "noRecordedCargo": "Keine Fracht für das aktive Schiff erfasst. Maßgeblich ist Cargo.json; unbekannte Bestände werden nicht aus Vermutungen rekonstruiert."
+      "noRecordedCargo": "Keine Fracht für das aktive Schiff erfasst. Maßgeblich ist die Frachtaufzeichnung des Spiels; unbekannte Bestände werden nicht aus Vermutungen rekonstruiert."
     },
     "action": {
       "findBestBuyers": "Beste Käufer finden"
@@ -496,6 +496,36 @@
       "given": "{{pay}} abgeben → {{receive}} erhalten",
       "tradeForAt": "Tauschen für mindestens {{wanted}}",
       "exchangeAmounts": "{{given}} abgeben · {{received}} erhalten"
+    },
+    "option": {
+      "raw": "Roh",
+      "manufactured": "Hergestellt",
+      "encoded": "Kodiert"
+    }
+  },
+  "searchTerms": {
+    "category": {
+      "chemicals": "Chemikalien",
+      "consumerItems": "Konsumgüter",
+      "foods": "Nahrungsmittel",
+      "industrialMaterials": "Industriematerialien",
+      "legalDrugs": "Legale Drogen",
+      "machinery": "Maschinen",
+      "medicines": "Medikamente",
+      "metals": "Metalle",
+      "minerals": "Mineralien",
+      "nonMarketable": "Nicht handelbar",
+      "salvage": "Bergungsgut",
+      "slavery": "Sklaverei",
+      "technology": "Technologie",
+      "textiles": "Textilien",
+      "waste": "Abfall",
+      "weapons": "Waffen"
+    },
+    "source": {
+      "journal": "Journal",
+      "simulatedJournal": "Simuliertes Journal",
+      "simulated": "Simuliert"
     }
   }
 }

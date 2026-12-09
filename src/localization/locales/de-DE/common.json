@@ -106,7 +106,7 @@
     "message": {
       "matches": "{{length}} Treffer",
       "showing": "{{value}}–{{value2}} von {{length}} angezeigt",
-      "revision": "{{source}} · Revision {{value2}} · Abgerufen{{value3}}{{retrieved}}."
+      "catalogueSource": "Schiffs- und Moduldaten von Coriolis (EDCD), abgerufen am {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,7 +191,7 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nBeobachtet: {{value}}\nAbgerufen: {{value4}}",
+      "observedRetrieved": "{{provider}}\nBeobachtet: {{value}}\nAbgerufen: {{value4}}",
       "noObservationAvailable": "Keine Beobachtung verfügbar"
     },
     "classification": {

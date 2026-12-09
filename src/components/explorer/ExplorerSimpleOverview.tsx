@@ -39,6 +39,7 @@ import { PriorDiscovery } from './PriorDiscovery';
 import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import type { ExplorerOverviewProps } from './ExplorerOverview';
+import { useGameText } from '../system-search/game-text';
 import './explorer-simple.css';
 
 function SystemCopy({ value }: { value: string }) {
@@ -145,12 +146,13 @@ export function ExplorerSimpleOverview({
 }: ExplorerOverviewProps) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
   const termLocale = useGameTermLocale();
+  const { starClass } = useGameText();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const bodyType = (body: BiologyBody['body']) =>
     body.PlanetClass
       ? gameLabel(termLocale, 'planetClass', body.PlanetClass, body.PlanetClass)
       : body.StarType
-        ? l10n('explorerSimpleOverview.text.starType', { starClass: body.StarType })
+        ? l10n('explorerSimpleOverview.text.starType', { starClass: starClass(body.StarType) })
         : beltCluster(body)
           ? l10n('explorerSimpleOverview.text.beltCluster')
           : l10n('explorerSimpleOverview.text.awaitingScan');
@@ -402,7 +404,7 @@ export function ExplorerSimpleOverview({
                       title={
                         w.starClass
                           ? l10n('explorerSimpleOverview.title.starClass', {
-                              value: gameLabel(termLocale, 'starClass', w.starClass),
+                              value: starClass(w.starClass),
                             })
                           : l10n('explorerSimpleOverview.title.starClassUnknown')
                       }

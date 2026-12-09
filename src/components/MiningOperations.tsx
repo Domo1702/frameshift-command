@@ -897,7 +897,9 @@ export function MiningOperations({
             {l10n('miningOperations.text.spanshRetrieved')}
             {formatTime(result.retrieved_at)}
             {l10n('miningOperations.text.cacheExpires')} {formatTime(result.expires_at)}.{' '}
-            {result.warning}
+            {result.classification === 'CACHED'
+              ? l10n('miningTerms.providerNote.cached', { time: formatTime(result.retrieved_at) })
+              : l10n('miningTerms.providerNote.community')}
           </>
         )}
       </p>
@@ -964,6 +966,7 @@ function MiningDetails({
   }
   const unknown = l10n('common:status.unknown');
   const time = (at?: string) => (at ? formatTime(at) : unknown);
+  const reserveKey = reserveLevelKey(row.reserve);
   const facts: [string, string, string | number][] = [
     [
       'resource',
@@ -994,7 +997,7 @@ function MiningDetails({
       l10n('miningDetails.fact.ringComposition'),
       gameLabel(termLocale, 'ring', row.composition, row.composition) || unknown,
     ],
-    ['reserve', l10n('miningDetails.fact.reserveLevel'), row.reserve ?? unknown],
+    ['reserve', l10n('miningDetails.fact.reserveLevel'), reserveKey ? l10n(reserveKey) : unknown],
     [
       'count',
       l10n('miningDetails.fact.reportedCount'),
@@ -1019,7 +1022,15 @@ function MiningDetails({
       l10n('miningDetails.fact.gravity'),
       row.gravity === undefined ? unknown : `${n(row.gravity)} G`,
     ],
-    ['source', l10n('miningDetails.fact.source'), row.source],
+    [
+      'source',
+      l10n('miningDetails.fact.source'),
+      row.source === 'Journal'
+        ? l10n('miningTerms.source.journal')
+        : row.source === 'Simulated'
+          ? l10n('miningTerms.source.simulated')
+          : row.source,
+    ],
     ['observed', l10n('miningDetails.fact.observed'), time(row.observed)],
     [
       'reserveObserved',

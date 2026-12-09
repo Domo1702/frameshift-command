@@ -408,7 +408,9 @@
       "difference": "Différence",
       "notModelledIncomplete": "NON MODÉLISÉ / incomplet",
       "unknownNotModelled": "Inconnu / non modélisé",
-      "emptyComparison": "Choisissez une seconde configuration"
+      "emptyComparison": "Choisissez une seconde configuration",
+      "catalogCurrent": "Actuel",
+      "catalogOlder": "Catalogue antérieur"
     },
     "accessible": {
       "searchSavedBuilds": "Rechercher dans les configurations enregistrées",
@@ -710,7 +712,6 @@
       "unknownBulkhead": "Cloison inconnue",
       "incompatibleModule": "Module incompatible ou inconnu dans {{slot}}",
       "onlyOneShield": "Un seul bouclier peut être installé",
-      "onlyOne": "Un seul module {{family}} peut être installé",
       "fighterHangar": "L'éligibilité de ce vaisseau au hangar à chasseurs n'a pas été validée",
       "unsupportedBlueprint": "Plan ou grade non pris en charge dans {{slot}}",
       "unsupportedExperimental": "Effet expérimental non pris en charge dans {{slot}}",
@@ -720,7 +721,12 @@
       "invalidProgression": "Budget de progression non valide dans {{slot}}",
       "invalidLoad": "La cargaison et le carburant doivent être finis et non négatifs",
       "cargoExceedsCapacity": "La cargaison dépasse la capacité installée",
-      "fuelExceedsCapacity": "Le carburant dépasse la capacité installée"
+      "fuelExceedsCapacity": "Le carburant dépasse la capacité installée",
+      "onlyOneGuardianBooster": "Un seul booster de réacteur FSD Guardian peut être installé",
+      "onlyOneDockingComputer": "Un seul ordinateur d’appontage peut être installé",
+      "onlyOneSupercruiseAssist": "Un seul assistant de supercroisière peut être installé",
+      "onlyOneSurfaceScanner": "Un seul scanner de surface détaillé peut être installé",
+      "moduleInUnknownSlot": "Un module est installé dans un emplacement que ce vaisseau ne possède pas"
     },
     "warning": {
       "recipeUnavailable": "Une recette d'ingénierie ou un budget de jets restants est indisponible.",
@@ -738,5 +744,109 @@
       "observedEngineering": "L'ingénierie observée est conservée avec la configuration importée ; les statistiques du brouillon utilisent le modèle de grade cible pris en charge, pas les valeurs exactes des modificateurs observés."
     },
     "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Module interne",
+      "hardpoint": "Module de point d'emport",
+      "unknown": "Composant inconnu"
+    },
+    "cosmetic": {
+      "paintJob": "Peinture",
+      "decal": "Décalcomanie",
+      "nameplate": "Plaque de nom",
+      "idPlate": "Plaque d'identification",
+      "bobblehead": "Figurine",
+      "stringLights": "Guirlande lumineuse",
+      "weaponColour": "Couleur des armes",
+      "weaponColourNamed": "Couleur des armes : {{colour}}",
+      "engineColour": "Couleur des moteurs",
+      "engineColourNamed": "Couleur des moteurs : {{colour}}",
+      "voicePack": "Pack de voix",
+      "voicePackNamed": "Pack de voix : {{name}}",
+      "shipKit": "Kit de vaisseau",
+      "shipKitSpoiler": "Kit de vaisseau : aileron",
+      "shipKitWings": "Kit de vaisseau : ailes",
+      "shipKitTail": "Kit de vaisseau : queue",
+      "shipKitBumper": "Kit de vaisseau : pare-chocs"
+    },
+    "colour": {
+      "red": "rouge",
+      "orange": "orangé",
+      "yellow": "jaune",
+      "green": "vert",
+      "cyan": "bleu cyan",
+      "blue": "bleu",
+      "purple": "violet",
+      "pink": "rose",
+      "white": "blanc",
+      "black": "noir"
+    },
+    "slot": {
+      "paintJob": "Peinture",
+      "weaponColour": "Couleur des armes",
+      "engineColour": "Couleur des moteurs",
+      "voicePack": "Pack de voix",
+      "stringLights": "Guirlande lumineuse",
+      "shipKitSpoiler": "Kit de vaisseau : aileron",
+      "shipKitWings": "Kit de vaisseau : ailes",
+      "shipKitTail": "Kit de vaisseau : queue",
+      "shipKitBumper": "Kit de vaisseau : pare-chocs",
+      "dataLinkScanner": "Détecteur de liaison de données",
+      "compositionScanner": "Scanner de composition",
+      "discoveryScanner": "Détecteur de découverte",
+      "planetaryApproachSuite": "Installation d'approche planétaire",
+      "cockpit": "Verrière",
+      "colonisationSuite": "Module de colonisation",
+      "decal": "Décalcomanie {{number}}",
+      "nameplate": "Plaque de nom {{number}}",
+      "idPlate": "Plaque d'identification {{number}}",
+      "bobblehead": "Figurine {{number}}"
+    },
+    "carrier": {
+      "service": {
+        "market": "Marché",
+        "redemptionOffice": "Bureau de remboursement",
+        "bartender": "Barman"
+      },
+      "state": {
+        "active": "Actif",
+        "suspended": "Suspendu",
+        "notInstalled": "Non installé"
+      },
+      "dockingAccess": {
+        "all": "Tout le monde",
+        "none": "Personne",
+        "friends": "Amis",
+        "squadron": "Membres de l'escadron",
+        "squadronFriends": "Escadron et amis"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "En réparation",
+        "damaged": "Endommagée",
+        "construction": "En construction",
+        "underAttack": "Attaquée"
+      },
+      "service": {
+        "socialSpace": "Espace social",
+        "bartender": "Barman",
+        "powerplay": "Contact Powerplay",
+        "engineer": "Ingénieur",
+        "livery": "Livrées",
+        "shop": "Boutique",
+        "carrierManagement": "Gestion du porte-vaisseaux",
+        "carrierFuel": "Dépôt de tritium",
+        "redemptionOffice": "Bureau de remboursement",
+        "colonisation": "Colonisation de système"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Données",
+        "components": "Composants"
+      }
+    }
   }
 }

@@ -106,7 +106,7 @@
     },
     "source": {
       "journal": "Journal-Koordinaten",
-      "navRoute": "Aufgezeichnete NavRoute-Koordinaten",
+      "navRoute": "Koordinaten aus der geplanten Route",
       "current": "Aktuelle Journal-Koordinaten"
     }
   },

@@ -106,7 +106,7 @@
     "message": {
       "matches": "Совпадений: {{length}}",
       "showing": "Показано {{value}}–{{value2}} из {{length}}",
-      "revision": "{{source}} · Ревизия {{value2}} · Получено{{value3}}{{retrieved}}."
+      "catalogueSource": "Данные о кораблях и модулях из Coriolis (EDCD), получены {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,7 +191,7 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nЗафиксировано: {{value}}\nПолучено: {{value4}}",
+      "observedRetrieved": "{{provider}}\nЗафиксировано: {{value}}\nПолучено: {{value4}}",
       "noObservationAvailable": "Нет данных наблюдений"
     },
     "classification": {

@@ -109,6 +109,14 @@
     },
     "action": {
       "viewSystemDetails": "View System Details "
+    },
+    "label": {
+      "allegiance": "Allegiance",
+      "government": "Government",
+      "security": "Security",
+      "economy": "Economy",
+      "population": "Population",
+      "controllingFaction": "Controlling faction"
     }
   },
   "dashboard": {
@@ -184,7 +192,6 @@
     "text": {
       "noCurrentDocked": "{{StarSystem}} · No current docked station observation",
       "awaitingLocationTelemetry": "Awaiting location telemetry",
-      "starport": "{{value}} Starport",
       "arrivalStar": "From arrival star",
       "ls": "{{arrivalDistance}} Ls",
       "stationState": "Station state",
@@ -227,5 +234,85 @@
       "servicesRecorded": "Services recorded {{value}}",
       "edsmCommunityReported": "EDSM Community Reported ·{{value}}{{value2}}"
     }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Show loadout",
+      "activity": "Show activity",
+      "cargo": "Show cargo",
+      "history": "Show history"
+    },
+    "missionType": {
+      "massacre": "Massacre mission",
+      "assassination": "Assassination mission",
+      "courier": "Courier mission",
+      "delivery": "Delivery mission",
+      "collect": "Source and return mission",
+      "mining": "Mining mission",
+      "salvage": "Salvage mission",
+      "passenger": "Passenger mission",
+      "donation": "Donation mission",
+      "rescue": "Rescue mission",
+      "scan": "Scan mission",
+      "onFoot": "On-foot mission"
+    },
+    "mission": {
+      "deadlineUnknown": "Deadline unknown",
+      "deadlineElapsed": "Reported deadline elapsed",
+      "remaining": "{{time}} remaining",
+      "noMissions": "No active missions recorded",
+      "noMissionsDetail": "Accepted missions appear from journal events."
+    },
+    "stationService": {
+      "dock": "Docking",
+      "autodock": "Docking computer",
+      "stationoperations": "Station operations",
+      "flightcontroller": "Flight control",
+      "stationmenu": "Station menu",
+      "refuel": "Refuel",
+      "repair": "Repair",
+      "rearm": "Restock",
+      "contacts": "Contacts",
+      "commodities": "Commodity market",
+      "engineer": "Engineer",
+      "outfitting": "Outfitting",
+      "crewlounge": "Crew lounge",
+      "shipyard": "Shipyard",
+      "livery": "Livery",
+      "socialspace": "Social area",
+      "bartender": "Bartender",
+      "carriermanagement": "Carrier management",
+      "carrierfuel": "Tritium depot",
+      "blackmarket": "Black market",
+      "missions": "Mission board",
+      "missionsgenerated": "Generated missions",
+      "voucherredemption": "Redemption office",
+      "searchrescue": "Search and rescue",
+      "tuning": "Tuning",
+      "powerplay": "Powerplay contact",
+      "shop": "Shop",
+      "workshop": "Workshop",
+      "registeringcolonisation": "Colonisation registration",
+      "colonisationcontribution": "Colonisation contribution",
+      "techbroker": "Technology broker",
+      "materialtrader": "Material trader",
+      "squadronbank": "Squadron bank",
+      "refinery": "Refinery",
+      "modulepacks": "Module packs",
+      "carriervendor": "Carrier vendor",
+      "ondockmission": "Dockside missions",
+      "initiatives": "Initiatives"
+    },
+    "traderCategory": {
+      "encoded": "Encoded",
+      "manufactured": "Manufactured",
+      "raw": "Raw"
+    },
+    "report": {
+      "staleCache": "Stale cache",
+      "cachedReport": "Cached report",
+      "communityReport": "Community report"
+    },
+    "shipUnavailable": "Ship unavailable"
   }
 }

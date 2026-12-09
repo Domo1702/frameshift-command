@@ -212,12 +212,28 @@ export function Settings({
     await setConsent(queryClient, key, value);
     update(state);
   }
+  // The watcher's state (`Watching`, `Importing`) in words, as the header names it.
+  const connectionStatus = snapshot?.connection.status;
+  const connectionLabel = l10n(
+    connectionStatus
+      ? (
+          {
+            Disconnected: 'navigation:app.text.disconnected',
+            Importing: 'navigation:app.text.importing',
+            Watching: 'navigation:app.text.watching',
+            Simulated: 'navigation:app.text.simulated',
+            Error: 'navigation:app.text.connectionError',
+            'Browser preview': 'navigation:app.text.browserConnectionPreview',
+          } as const
+        )[connectionStatus]
+      : 'settings.text.starting',
+  );
   const groups: Record<Category, SettingsGroup[]> = {
     'Journal Connection': [
       {
         id: 'journalFolder',
         icon: FolderOpen,
-        summary: snapshot?.connection.status ?? 'Starting',
+        summary: connectionLabel,
         content: (
           <>
             <label className="field">
@@ -267,7 +283,7 @@ export function Settings({
             </div>
             <p className="subtle">
               {l10n('settings.text.status')}
-              {snapshot?.connection.status ?? l10n('settings.text.starting')}
+              {connectionLabel}
               {l10n('settings.text.importingHistoricalRecords')}
             </p>
             {snapshot?.connection.message && (

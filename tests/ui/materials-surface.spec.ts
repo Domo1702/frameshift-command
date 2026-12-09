@@ -96,7 +96,7 @@ test('modal preserves grid width, copies exact fields, tracks and restores focus
   await expect(dialog).toHaveCount(0);
   await expect(tile).toBeFocused();
   await expect(
-    page.getByRole('button', { name: 'Favorite polonium', exact: true }),
+    page.getByRole('button', { name: 'Favorite Polonium', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
 test('HGE sources have no planetary tracking and link to the correct material', async ({

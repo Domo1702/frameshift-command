@@ -408,7 +408,9 @@
       "difference": "Difference",
       "notModelledIncomplete": "NOT MODELLED / incomplete",
       "unknownNotModelled": "Unknown / not modelled",
-      "emptyComparison": "Choose second build"
+      "emptyComparison": "Choose second build",
+      "catalogCurrent": "Current",
+      "catalogOlder": "Older catalogue"
     },
     "accessible": {
       "searchSavedBuilds": "Search saved builds",
@@ -639,7 +641,7 @@
     "optionalInternalClass": "Optional internal {{number}} (class {{size}})",
     "militaryInternal": "Military internal {{number}}",
     "compartment": {
-      "planetaryApproachSuite": "PlanetaryApproachSuite",
+      "planetaryApproachSuite": "Planetary approach suite",
       "military": "Military",
       "cargo": "Cargo",
       "limpets": "Limpets",
@@ -709,7 +711,6 @@
       "unknownBulkhead": "Unknown bulkhead",
       "incompatibleModule": "Incompatible or unknown module in {{slot}}",
       "onlyOneShield": "Only one shield can be installed",
-      "onlyOne": "Only one {{family}} can be installed",
       "fighterHangar": "Fighter hangar eligibility has not been validated for this ship",
       "unsupportedBlueprint": "Unsupported blueprint or grade in {{slot}}",
       "unsupportedExperimental": "Unsupported experimental effect in {{slot}}",
@@ -719,7 +720,12 @@
       "invalidProgression": "Invalid progression budget in {{slot}}",
       "invalidLoad": "Cargo and fuel must be finite and nonnegative",
       "cargoExceedsCapacity": "Cargo exceeds fitted capacity",
-      "fuelExceedsCapacity": "Fuel exceeds fitted capacity"
+      "fuelExceedsCapacity": "Fuel exceeds fitted capacity",
+      "onlyOneGuardianBooster": "Only one Guardian frame shift drive booster can be installed",
+      "onlyOneDockingComputer": "Only one docking computer can be installed",
+      "onlyOneSupercruiseAssist": "Only one supercruise assist can be installed",
+      "onlyOneSurfaceScanner": "Only one detailed surface scanner can be installed",
+      "moduleInUnknownSlot": "A module is fitted to a slot this ship does not have"
     },
     "warning": {
       "recipeUnavailable": "An engineering recipe or remaining roll budget is unavailable.",
@@ -737,5 +743,109 @@
       "observedEngineering": "Observed engineering is retained with the imported loadout; draft statistics use the supported target-grade model, not exact observed modifier values."
     },
     "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Internal module",
+      "hardpoint": "Hardpoint module",
+      "unknown": "Unknown component"
+    },
+    "cosmetic": {
+      "paintJob": "Paint job",
+      "decal": "Decal",
+      "nameplate": "Nameplate",
+      "idPlate": "ID plate",
+      "bobblehead": "Bobblehead",
+      "stringLights": "String lights",
+      "weaponColour": "Weapon colour",
+      "weaponColourNamed": "Weapon colour: {{colour}}",
+      "engineColour": "Engine colour",
+      "engineColourNamed": "Engine colour: {{colour}}",
+      "voicePack": "Voice pack",
+      "voicePackNamed": "Voice pack: {{name}}",
+      "shipKit": "Ship kit",
+      "shipKitSpoiler": "Ship kit: spoiler",
+      "shipKitWings": "Ship kit: wings",
+      "shipKitTail": "Ship kit: tail",
+      "shipKitBumper": "Ship kit: bumper"
+    },
+    "colour": {
+      "red": "red",
+      "orange": "orange",
+      "yellow": "yellow",
+      "green": "green",
+      "cyan": "cyan",
+      "blue": "blue",
+      "purple": "purple",
+      "pink": "pink",
+      "white": "white",
+      "black": "black"
+    },
+    "slot": {
+      "paintJob": "Paint job",
+      "weaponColour": "Weapon colour",
+      "engineColour": "Engine colour",
+      "voicePack": "Voice pack",
+      "stringLights": "String lights",
+      "shipKitSpoiler": "Ship kit: spoiler",
+      "shipKitWings": "Ship kit: wings",
+      "shipKitTail": "Ship kit: tail",
+      "shipKitBumper": "Ship kit: bumper",
+      "dataLinkScanner": "Data link scanner",
+      "compositionScanner": "Composition scanner",
+      "discoveryScanner": "Discovery scanner",
+      "planetaryApproachSuite": "Planetary approach suite",
+      "cockpit": "Cockpit",
+      "colonisationSuite": "Colonisation suite",
+      "decal": "Decal {{number}}",
+      "nameplate": "Nameplate {{number}}",
+      "idPlate": "ID plate {{number}}",
+      "bobblehead": "Bobblehead {{number}}"
+    },
+    "carrier": {
+      "service": {
+        "market": "Market",
+        "redemptionOffice": "Redemption office",
+        "bartender": "Bartender"
+      },
+      "state": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "notInstalled": "Not installed"
+      },
+      "dockingAccess": {
+        "all": "Everyone",
+        "none": "No one",
+        "friends": "Friends",
+        "squadron": "Squadron members",
+        "squadronFriends": "Squadron and friends"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "Under repairs",
+        "damaged": "Damaged",
+        "construction": "Under construction",
+        "underAttack": "Under attack"
+      },
+      "service": {
+        "socialSpace": "Social space",
+        "bartender": "Bartender",
+        "powerplay": "Powerplay contact",
+        "engineer": "Engineer",
+        "livery": "Livery",
+        "shop": "Shop",
+        "carrierManagement": "Carrier management",
+        "carrierFuel": "Tritium depot",
+        "redemptionOffice": "Redemption office",
+        "colonisation": "System colonisation"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Data",
+        "components": "Components"
+      }
+    }
   }
 }

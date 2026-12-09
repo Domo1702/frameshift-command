@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Library, Copy, Trash2, Download, Upload, GitCompareArrows, Wrench } from 'lucide-react';
-import { catalog } from '../../lib/catalog';
+import { catalog, shipName } from '../../lib/catalog';
 import { evaluate, type Build } from '../../lib/builder';
 import { defense } from '../../lib/defense';
 import { formatNumber, formatTime } from '../../lib/utils';
@@ -95,7 +95,7 @@ export function SavedBuildsView({
               <option value="">{l10n('savedBuildsView.option.allShips')}</option>
               {[...new Set(builds.map((b) => b.ship))].map((key) => (
                 <option key={key} value={key}>
-                  {catalog.ships[key]?.properties.name ?? key}
+                  {shipName(key)}
                 </option>
               ))}
             </select>
@@ -119,8 +119,7 @@ export function SavedBuildsView({
           {ships.map((key) => (
             <details key={key} open>
               <summary>
-                {catalog.ships[key]?.properties.name ?? key} (
-                {visible.filter((b) => b.ship === key).length})
+                {shipName(key)} ({visible.filter((b) => b.ship === key).length})
               </summary>
               {visible
                 .filter((b) => b.ship === key)
@@ -244,10 +243,10 @@ export function SavedBuildsView({
                       </div>
                       <div>
                         <dt>{l10n('savedBuildsView.text.catalog')}</dt>
-                        <dd title={b.catalogVersion}>
-                          {b.catalogVersion.length > 15
-                            ? `${b.catalogVersion.slice(0, 12)}…`
-                            : b.catalogVersion}
+                        <dd>
+                          {b.catalogVersion === catalog.version
+                            ? l10n('savedBuildsView.text.catalogCurrent')
+                            : l10n('savedBuildsView.text.catalogOlder')}
                         </dd>
                       </div>
                       <div>

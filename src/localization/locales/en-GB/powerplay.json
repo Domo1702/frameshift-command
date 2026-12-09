@@ -436,5 +436,42 @@
     "thisCycle": "This cycle",
     "beforeCurrentCycle": "Before current cycle",
     "unknownDate": "Unknown date"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Stronghold",
+      "fortified": "Fortified",
+      "exploited": "Exploited",
+      "contested": "Contested",
+      "unoccupied": "Unoccupied",
+      "headquarters": "Headquarters",
+      "homeSystem": "Headquarters",
+      "prepared": "Prepared",
+      "inPrepareRadius": "Within preparation range",
+      "controlled": "Controlled",
+      "turmoil": "Turmoil"
+    },
+    "event": {
+      "powerplay": "Powerplay status",
+      "powerplayMerits": "Merits updated",
+      "powerplayRank": "Rank reached",
+      "powerplayJoin": "Pledged to a power",
+      "powerplayLeave": "Left a power",
+      "powerplayDefect": "Defected to another power",
+      "powerplayCollect": "Collected for a power",
+      "powerplayDeliver": "Delivered to a power",
+      "powerplayVoucher": "Vouchers redeemed",
+      "powerplaySalary": "Salary received"
+    },
+    "detail": {
+      "reconciled": "Merit balance reconciled; the activity behind it is not known.",
+      "otherPower": "The power differs from your recorded pledge; profile unchanged.",
+      "quantity": "{{amount}} × {{kind}}; merits not inferred.",
+      "quantityUnknown": "Quantity or resource unknown; merits not inferred."
+    },
+    "model": {
+      "powerplay2": "Current Powerplay (since October 2024)",
+      "legacy": "Earlier Powerplay or Legacy mode"
+    }
   }
 }

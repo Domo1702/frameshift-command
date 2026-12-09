@@ -438,5 +438,42 @@
     "thisCycle": "Este ciclo",
     "beforeCurrentCycle": "Antes del ciclo actual",
     "unknownDate": "Fecha desconocida"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Bastión",
+      "fortified": "Fortificado",
+      "exploited": "Explotado",
+      "contested": "Disputado",
+      "unoccupied": "Desocupado",
+      "headquarters": "Cuartel general",
+      "homeSystem": "Cuartel general",
+      "prepared": "Preparado",
+      "inPrepareRadius": "En radio de preparación",
+      "controlled": "Controlado",
+      "turmoil": "Agitación"
+    },
+    "event": {
+      "powerplay": "Estado de Powerplay",
+      "powerplayMerits": "Méritos actualizados",
+      "powerplayRank": "Rango alcanzado",
+      "powerplayJoin": "Lealtad jurada",
+      "powerplayLeave": "Potencia abandonada",
+      "powerplayDefect": "Deserción a otra potencia",
+      "powerplayCollect": "Recogida para una potencia",
+      "powerplayDeliver": "Entrega a una potencia",
+      "powerplayVoucher": "Vales canjeados",
+      "powerplaySalary": "Salario recibido"
+    },
+    "detail": {
+      "reconciled": "Saldo de méritos conciliado; se desconoce la actividad que lo originó.",
+      "otherPower": "La potencia difiere de su lealtad registrada; perfil sin cambios.",
+      "quantity": "{{amount}} × {{kind}}; méritos no inferidos.",
+      "quantityUnknown": "Cantidad o recurso desconocido; méritos no inferidos."
+    },
+    "model": {
+      "powerplay2": "Powerplay actual (desde octubre de 2024)",
+      "legacy": "Powerplay anterior o modo Legacy"
+    }
   }
 }

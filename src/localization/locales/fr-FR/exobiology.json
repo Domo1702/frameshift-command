@@ -14,13 +14,13 @@
       "selectedBody": "Corps sélectionné",
       "unknownClass": "Classe inconnue",
       "possibilitiesNarrowAfter": "Les possibilités se resserrent après le DSS et l’identification de l’espèce. * Sous-total incomplet ou fourchette de référence du genre. Les valeurs de base excluent les bonus de découverte et ne sont pas des crédits encaissés.",
-      "genusSignalsAlone": "Les signaux de genre seuls n’identifient pas une espèce. Seul ScanOrganic peut faire avancer l’échantillonnage.",
+      "genusSignalsAlone": "Les signaux de genre seuls n'identifient pas une espèce. Seul un échantillon génétique peut faire avancer l'échantillonnage.",
       "thematicIllustrationSurface": "Illustration thématique · carte de surface indisponible",
       "selectBodyInspect": "Sélectionnez un corps pour examiner les indices biologiques enregistrés.",
       "partialUnknown": "Partiel / inconnu",
       "analysed": "Analysé",
       "progress": "En cours",
-      "noScanorganicObservation": "Aucune observation ScanOrganic pour ce corps. Découvrez une espèce avec l’échantillonneur génétique en jeu."
+      "noScanorganicObservation": "Aucun échantillon organique enregistré pour ce corps. Découvrez une espèce avec l'échantillonneur génétique en jeu."
     },
     "accessible": {
       "exobiologyBody": "Corps pour l’exobiologie"
@@ -55,9 +55,7 @@
       "track": "Suivre"
     },
     "message": {
-      "model": "Modèle {{model}} · base {{value2}}",
-      "journal": "Journal · {{value}}",
-      "modelWithModel": "Modèle {{model}}. Aucune probabilité, variante ou prime de première découverte n’est déduite. La complétude régionale du Codex est indisponible sans jeu de données de frontières sous licence."
+      "journal": "Journal · {{value}}"
     }
   },
   "compass": {
@@ -294,6 +292,17 @@
       "eddiEstimate": "Estimation · référence EDDI fournie",
       "unresolvedLedger": "Registre non résolu",
       "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Estimation de base {{value}}",
+    "predictionNote": "Aucune probabilité, variante ni prime de première découverte n'est déduite. La complétude régionale du Codex n'est pas disponible sans jeu de données de frontières sous licence.",
+    "surveyStage": {
+      "fss": "Scan à spectre complet",
+      "dss": "Scan de surface détaillé",
+      "identified": "Espèce identifiée",
+      "community": "Rapport de la communauté",
+      "unsurveyed": "Non relevé"
     }
   }
 }

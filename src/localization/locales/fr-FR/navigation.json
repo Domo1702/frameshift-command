@@ -110,7 +110,7 @@
     },
     "source": {
       "journal": "Coordonnées du journal",
-      "navRoute": "Coordonnées NavRoute enregistrées",
+      "navRoute": "Coordonnées de l'itinéraire tracé",
       "current": "Coordonnées actuelles du journal"
     }
   },

@@ -35,7 +35,11 @@ import { matchStationReport, stationServices, type ServiceSubtype } from '../lib
 import { localizedText, type CatalogueKey } from '../lib/localized-text';
 import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
-import { formatNumber, formatTime, humanize } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { spelledOut } from '../lib/catalog';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import type { GameTermCategory } from '../localization/terminology/identity';
+import type { LocaleId } from '../localization/locale-registry';
 import { useApp } from '../lib/store';
 import { Panel } from './ui/panel';
 import { LocationArtwork } from './LocationArtwork';
@@ -57,11 +61,39 @@ const serviceIcons: Record<string, LucideIcon> = {
   trader: Database,
   technology: Cpu,
 };
-/** A journal or provider value made readable; empty when there is none. */
-const label = (value: unknown) =>
+/** A journal or provider value (`$economy_HighTech;`, `CraterOutpost`) by the game's name for it; empty when there is
+ * none. */
+const label = (locale: LocaleId, category: GameTermCategory, value: unknown) =>
   typeof value === 'string' && value.trim()
-    ? humanize(value.replace(/^\$(?:government|economy)_/i, ''))
+    ? gameLabel(
+        locale,
+        category,
+        value.replace(/^\$(?:government|economy)_/i, '').replace(/;$/, ''),
+      )
     : '';
+/** The journal's station states in words. */
+const stationStates: Record<string, CatalogueKey> = {
+  underrepairs: 'commander:shipTerms.docked.stationState.underRepairs',
+  damaged: 'commander:shipTerms.docked.stationState.damaged',
+  construction: 'commander:shipTerms.docked.stationState.construction',
+  underattack: 'commander:shipTerms.docked.stationState.underAttack',
+};
+/** Services FrameShift has no tile of its own for, by the journal's id; the brands keep the names the game shows. */
+const otherServiceNames: Record<string, { key: CatalogueKey } | { name: string }> = {
+  socialspace: { key: 'commander:shipTerms.docked.service.socialSpace' },
+  bartender: { key: 'commander:shipTerms.docked.service.bartender' },
+  powerplay: { key: 'commander:shipTerms.docked.service.powerplay' },
+  engineer: { key: 'commander:shipTerms.docked.service.engineer' },
+  livery: { key: 'commander:shipTerms.docked.service.livery' },
+  shop: { key: 'commander:shipTerms.docked.service.shop' },
+  carriermanagement: { key: 'commander:shipTerms.docked.service.carrierManagement' },
+  carrierfuel: { key: 'commander:shipTerms.docked.service.carrierFuel' },
+  voucherredemption: { key: 'commander:shipTerms.docked.service.redemptionOffice' },
+  registeringcolonisation: { key: 'commander:shipTerms.docked.service.colonisation' },
+  pioneersupplies: { name: 'Pioneer Supplies' },
+  apexinterstellar: { name: 'Apex Interstellar' },
+  frontlinesolutions: { name: 'Frontline Solutions' },
+};
 const subtypeIcons: Partial<Record<ServiceSubtype, LucideIcon>> = {
   raw: Gem,
   manufactured: Boxes,
@@ -121,7 +153,8 @@ export function DockedLocation({
   demo: boolean;
   externalEnabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['dashboard', 'common']);
+  const { t: l10n, i18n } = useTranslation(['dashboard', 'common']);
+  const termLocale = useGameTermLocale();
   const station = currentStation(c, demo),
     favoriteStations = useApp((s) => s.favoriteStations),
     toggleFavorite = useApp((s) => s.toggleFavoriteStation),
@@ -160,7 +193,9 @@ export function DockedLocation({
   const economies = Array.isArray(station.StationEconomies)
     ? [
         ...new Set(
-          station.StationEconomies.map((e) => label(e.Name_Localised ?? e.Name)).filter(Boolean),
+          station.StationEconomies.map(
+            (e) => e.Name_Localised || label(termLocale, 'economy', e.Name),
+          ).filter(Boolean),
         ),
       ].join(' / ')
     : '';
@@ -181,27 +216,40 @@ export function DockedLocation({
     [
       'faction',
       l10n('dockedLocation.text.faction'),
-      label(station.StationFaction?.Name ?? record(report?.row.controllingFaction)?.name),
+      text(station.StationFaction?.Name ?? record(report?.row.controllingFaction)?.name) ?? '',
     ],
     [
       'allegiance',
       l10n('dockedLocation.text.allegiance'),
-      label(station.StationAllegiance ?? report?.row.allegiance),
+      label(termLocale, 'allegiance', station.StationAllegiance ?? report?.row.allegiance),
     ],
     [
       'government',
       l10n('dockedLocation.text.government'),
-      label(
-        station.StationGovernment_Localised ?? station.StationGovernment ?? report?.row.government,
-      ),
+      station.StationGovernment_Localised ||
+        label(termLocale, 'government', station.StationGovernment ?? report?.row.government),
     ],
     [
       'economy',
       l10n('dockedLocation.text.economy'),
       economies ||
-        label(station.StationEconomy_Localised ?? station.StationEconomy ?? report?.row.economy),
+        station.StationEconomy_Localised ||
+        label(termLocale, 'economy', station.StationEconomy ?? report?.row.economy),
     ],
   ];
+  const stationStateText = (value: unknown) => {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    const key = stationStates[value.toLowerCase()];
+    return key ? localizedText(i18n, { key }) : spelledOut(value);
+  };
+  // A service FrameShift cannot name is left out rather than shown as the journal's id; a report's own readable
+  // name (`Social Space`) stays.
+  const otherServices = services.other.flatMap((service) => {
+    const name = otherServiceNames[service.id];
+    if (name)
+      return [{ ...service, ...('key' in name ? { labelKey: name.key } : { label: name.name }) }];
+    return service.label.includes(' ') ? [service] : [];
+  });
   const pads = station.LandingPads;
   const stationFavoriteKey = `${station.StarSystem}:${station.MarketID ?? station.StationName}`;
   const traderServices = services.primary.filter((s) =>
@@ -286,13 +334,7 @@ export function DockedLocation({
                     : l10n('dockedLocation.title.stationTypeJournal')
                 }
               >
-                <strong>
-                  {['coriolis', 'orbis', 'ocellus'].includes(stationTypeKey(stationType))
-                    ? l10n('dockedLocation.text.starport', {
-                        value: label(stationTypeKey(stationType)),
-                      })
-                    : label(stationType) || unknownText}
-                </strong>
+                <strong>{label(termLocale, 'stationType', stationType) || unknownText}</strong>
                 <span>
                   {' '}
                   |{' '}
@@ -330,7 +372,7 @@ export function DockedLocation({
             {station.StationState && (
               <div className="station-extra-fact">
                 <dt>{l10n('dockedLocation.text.stationState')}</dt>
-                <dd>{label(station.StationState) || unknownText}</dd>
+                <dd>{stationStateText(station.StationState) || unknownText}</dd>
               </div>
             )}
             {pads && (
@@ -387,10 +429,10 @@ export function DockedLocation({
                   .map((service) => (
                     <StationServiceTile key={service.id} service={service} />
                   ))}
-                {services.other.map((service) => (
+                {otherServices.map((service) => (
                   <StationServiceTile key={service.id} service={{ ...service, icon: 'other' }} />
                 ))}
-                {!traderServices.some((s) => s.available) && !services.other.length && (
+                {!traderServices.some((s) => s.available) && !otherServices.length && (
                   <li className="station-traders-unknown">
                     <span>{l10n('dockedLocation.text.noTraderService')}</span>
                   </li>
@@ -404,7 +446,7 @@ export function DockedLocation({
           )}
           {services.known &&
             !services.primary.some((s) => s.available) &&
-            !services.other.length && (
+            !otherServices.length && (
               <p className="station-services-unknown">
                 {l10n('dockedLocation.text.noServicesListed')}
               </p>

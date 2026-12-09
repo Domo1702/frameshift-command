@@ -13,6 +13,7 @@ import { normalizeSearchRadius } from '../lib/search-preferences';
 import { useApp } from '../lib/store';
 import { formatNumber, formatTime } from '../lib/utils';
 import { CandidateSystemName } from './Nearby';
+import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
 import { useNow } from './records';
@@ -33,6 +34,11 @@ export function NearbyMiningSpots({
     const key = reserveLevelKey(value);
     return key ? l10n(key) : value;
   };
+  const termLocale = useGameTermLocale();
+  const spotSource = (source: 'Mapped' | 'Reported') =>
+    source === 'Mapped'
+      ? l10n('miningTerms.spotSource.mapped')
+      : l10n('miningTerms.spotSource.reported');
   const now = useNow();
   const [commodity, setCommodity] = useState('All');
   const savedRadius = useApp((s) => normalizeSearchRadius(s.searchRadii.mining));
@@ -76,7 +82,7 @@ export function NearbyMiningSpots({
             <option value="All">{l10n('nearbyMiningSpots.option.allCommodities')}</option>
             {miningTargets.map((material) => (
               <option key={material} value={material}>
-                {material}
+                {miningGameLabel(termLocale, material, material)}
               </option>
             ))}
           </select>
@@ -122,12 +128,20 @@ export function NearbyMiningSpots({
                   title={
                     row.spot
                       ? l10n('nearbyMiningSpots.title.hotspotObserved', {
-                          source: row.spot.source,
+                          source: spotSource(row.spot.source),
                           value: formatTime(row.spot.observed),
-                          value3: row.spot.reserve ? ` · Reserves ${row.spot.reserve}` : '',
+                          value3: row.spot.reserve
+                            ? ` · ${l10n('miningTerms.spotTitle.reserves', { reserve: reserveName(row.spot.reserve) })}`
+                            : '',
                           value4:
                             row.spot.source === 'Reported' && row.result
-                              ? ` · ${Date.parse(row.result.expires_at) < now ? 'Stale cached report' : row.result.classification === 'CACHED' ? 'Cached report' : 'Community report'} · Retrieved ${formatTime(row.result.retrieved_at)}`
+                              ? ` · ${
+                                  Date.parse(row.result.expires_at) < now
+                                    ? l10n('miningTerms.spotTitle.staleCachedReport')
+                                    : row.result.classification === 'CACHED'
+                                      ? l10n('miningTerms.spotTitle.cachedReport')
+                                      : l10n('miningTerms.spotTitle.communityReport')
+                                } · ${l10n('miningTerms.spotTitle.retrieved', { time: formatTime(row.result.retrieved_at) })}`
                               : '',
                         })
                       : ''
@@ -137,7 +151,7 @@ export function NearbyMiningSpots({
                     <span className={`opportunity-icon tint-${index % 5}`}>
                       <Gem size={18} aria-hidden="true" />
                     </span>
-                    <strong>{row.material}</strong>
+                    <strong>{miningGameLabel(termLocale, row.material, row.material)}</strong>
                   </div>
                   {row.spot ? (
                     <>
@@ -162,7 +176,9 @@ export function NearbyMiningSpots({
                         <span
                           className={`mining-candidate-state ${row.spot.source === 'Mapped' ? 'pinpointed' : ''}`}
                         >
-                          {demo ? l10n('nearbyMiningSpots.text.replay') : row.spot.source}
+                          {demo
+                            ? l10n('nearbyMiningSpots.text.replay')
+                            : spotSource(row.spot.source)}
                         </span>
                       </div>
                       <span role="cell" className="mining-candidate-distance">

@@ -74,7 +74,7 @@ import {
   remainingSignalTime,
   notificationDescription,
 } from '../lib/notification-presentation';
-import { displayLocale } from '../lib/utils';
+import { displayLocale, errorText } from '../lib/utils';
 
 const names = {
   exobiology: 'Exobiology',
@@ -382,7 +382,11 @@ export function NotificationCard({
         <p>{detail ?? notificationDescription(event)}</p>
         <MiningFindings event={event} compact={overlay} overlay={overlay} />
         <HgeTime event={event} />
-        {event.bodyDetails?.type && <p>{event.bodyDetails.type}</p>}
+        {event.bodyDetails?.type && (
+          <p>
+            {gameLabel(termLocale, 'planetClass', event.bodyDetails.type, event.bodyDetails.type)}
+          </p>
+        )}
         {knownDistance != null && <p>{formatters(termLocale).decimal(knownDistance)} Ls</p>}
         {event.bodyDetails?.terraformable && (
           <p>
@@ -444,12 +448,12 @@ export function NotificationsHost({
     [detail, setDetail] = useState<NotificationEvent | null>(null);
   const reportOverlayError = useEffectEvent((e: unknown) =>
     useNotifications.setState({
-      error: l10n('notificationsHost.message.overlayError', { error: String(e) }),
+      error: l10n('notificationsHost.message.overlayError', { error: errorText(e) }),
     }),
   );
   const reportSoundError = useEffectEvent((e: unknown) =>
     useNotifications.setState({
-      error: l10n('notificationsHost.message.soundError', { error: String(e) }),
+      error: l10n('notificationsHost.message.soundError', { error: errorText(e) }),
     }),
   );
   // Each change shows the current in-app notice, or lets the shown one leave (the effect below removes it).

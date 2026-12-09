@@ -123,7 +123,8 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
               <li key={entry.source}>
                 <strong>{entry.explanation}</strong>
                 <small>
-                  {entry.source} · {new Date(entry.observedAt).toLocaleTimeString(displayLocale())}
+                  {entry.source.split(' / ').map(journalEventText).join(' / ')} ·{' '}
+                  {new Date(entry.observedAt).toLocaleTimeString(displayLocale())}
                 </small>
               </li>
             ))}

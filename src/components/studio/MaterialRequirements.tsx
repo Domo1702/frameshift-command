@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { materialShortages } from '../../lib/ships-studio';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import type { Commander } from '../../lib/types';
@@ -13,6 +14,7 @@ export function MaterialRequirements({
   demo: boolean;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
+  const termLocale = useGameTermLocale();
   const rows = materialShortages(requirements, c);
   return rows.length ? (
     <div className="table-scroll">
@@ -36,7 +38,7 @@ export function MaterialRequirements({
                     openStudioFeature('Materials', c?.id ?? '', demo, { material: m.symbol })
                   }
                 >
-                  {m.name}
+                  {gameLabel(termLocale, 'material', m.symbol ?? m.name, m.name)}
                 </button>
               </td>
               <td>{m.need}</td>

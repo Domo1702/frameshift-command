@@ -16,6 +16,7 @@ import {
   shipJournalSymbol,
   materialByName,
   normalize,
+  spelledOut,
   type Module,
 } from './catalog';
 import {
@@ -225,7 +226,8 @@ export function useStudioText() {
     /** An engineering blueprint, by its id or the journal's blueprint name. */
     blueprint: (id: string | undefined) => moduleNames.blueprint(id, engineeringName(id)),
     /** An experimental effect, by its catalogue id. */
-    experimental: (id: string) => moduleNames.experimental(id, catalog.specials[id]?.name ?? id),
+    experimental: (id: string) =>
+      moduleNames.experimental(id, catalog.specials[id]?.name ?? spelledOut(id)),
     /** A catalogue module's bare name, the catalogue's placeholders included. */
     moduleName: (module: Module) => {
       const placeholder = unrecognisedModuleText(module);

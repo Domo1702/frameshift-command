@@ -56,6 +56,7 @@ import {
 import { signalRemaining } from '../lib/signals';
 import { confirmedSignals, useNow } from './records';
 import { CandidateSystemName } from './Nearby';
+import { isRawToken, useGameText } from './system-search/game-text';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { StudioModal } from './studio/StudioModal';
 import { errorText, formatNumber, formatTime } from '../lib/utils';
@@ -87,6 +88,17 @@ export function HgeOperations({
   const materialLabel = (material: string) => gameLabel(termLocale, 'material', material, material);
   const allegianceLabel = (allegiance: string) =>
     gameLabel(termLocale, 'allegiance', allegiance, allegiance);
+  const { factionState, classification } = useGameText();
+  const states = (f?: { state?: string | null; active_states?: string[] | null }) =>
+    (f?.active_states?.length ? f.active_states : [f?.state])
+      .map((state) => factionState(state))
+      .filter(Boolean)
+      .join(', ');
+  /** The faction a signal names; the journal's `$faction_…;` token when it has no name is not one. */
+  const spawningFaction = (s: Signal) =>
+    [s.SpawningFaction_Localised, s.SpawningFaction].find(
+      (name): name is string => !!name?.trim() && !isRawToken(name),
+    );
   const scope = systemScope(c, demo);
   const saved = useHgeWorkspace((s) => s.entries[scope]);
   const filters = saved?.filters ?? defaultHgeFilters();
@@ -362,10 +374,8 @@ export function HgeOperations({
                     </span>
                   </div>
                   <small>
-                    {s.SpawningFaction_Localised ||
-                      s.SpawningFaction ||
-                      l10n('hgeOperations.text.factionUnknown')}{' '}
-                    · {formatTime(s.evidence?.observed_at)}
+                    {spawningFaction(s) || l10n('hgeOperations.text.factionUnknown')} ·{' '}
+                    {formatTime(s.evidence?.observed_at)}
                   </small>
                   <p>
                     <Info size={13} />
@@ -460,7 +470,9 @@ export function HgeOperations({
               onChange={(e) => filter({ state: e.target.value })}
             >
               {rule.states.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {factionState(s)}
+                </option>
               ))}
             </select>
           </label>
@@ -558,7 +570,7 @@ export function HgeOperations({
               {l10n('hgeOperations.text.reference')}
               <strong>{last.query.system}</strong> · {formatNumber(last.query.radius)}
               {l10n('hgeOperations.text.ly')}
-              {materialLabel(last.query.material)} · {last.query.state}
+              {materialLabel(last.query.material)} · {factionState(last.query.state)}
               {l10n('hgeOperations.text.providerPage')}
               {last.query.page + 1}
             </p>
@@ -589,11 +601,7 @@ export function HgeOperations({
                         {f?.allegiance
                           ? allegianceLabel(f.allegiance)
                           : l10n('hgeOperations.text.allegianceUnknown')}{' '}
-                        ·{' '}
-                        {(f?.active_states?.length
-                          ? f.active_states
-                          : [f?.state || l10n('hgeOperations.text.stateUnknown')]
-                        ).join(', ')}
+                        · {states(f) || l10n('hgeOperations.text.stateUnknown')}
                       </p>
                       <small>
                         {last.report.provider} · {observationAge(r.updated_at, now)} ·{' '}
@@ -769,7 +777,7 @@ export function HgeOperations({
                   [l10n('hgeOperations.label.source'), detail.search.report.provider],
                   [
                     l10n('hgeOperations.label.classification'),
-                    `${detail.search.report.classification} · ${reportStatus(detail.search.report, now)}`,
+                    `${classification(detail.search.report.classification)} · ${reportStatus(detail.search.report, now)}`,
                   ],
                   [
                     l10n('hgeOperations.label.observed'),
@@ -797,10 +805,7 @@ export function HgeOperations({
                   <strong>{f.name || l10n('hgeOperations.text.factionNameNot')}</strong>
                   <p>
                     {f.allegiance ? allegianceLabel(f.allegiance) : l10n('common:status.unknown')} ·{' '}
-                    {(f.active_states?.length
-                      ? f.active_states
-                      : [f.state || l10n('common:status.unknown')]
-                    ).join(', ')}
+                    {states(f) || l10n('common:status.unknown')}
                   </p>
                   {f.influence != null && (
                     <small>
@@ -826,9 +831,7 @@ export function HgeOperations({
                   ],
                   [
                     l10n('hgeOperations.label.spawningFaction'),
-                    detail.signal.SpawningFaction_Localised ||
-                      detail.signal.SpawningFaction ||
-                      l10n('common:status.unknown'),
+                    spawningFaction(detail.signal) || l10n('common:status.unknown'),
                   ],
                   [
                     l10n('hgeOperations.label.lifetime'),
@@ -848,11 +851,13 @@ export function HgeOperations({
                     l10n('hgeOperations.label.source'),
                     demo
                       ? l10n('hgeOperations.text.simulatedReplay')
-                      : detail.signal.evidence?.provider || l10n('common:status.unknown'),
+                      : detail.signal.evidence?.provider === 'Journal'
+                        ? l10n('sourceNote.text.journal')
+                        : detail.signal.evidence?.provider || l10n('common:status.unknown'),
                   ],
                   [
                     l10n('hgeOperations.label.classification'),
-                    detail.signal.evidence?.classification || l10n('common:status.unknown'),
+                    classification(detail.signal.evidence?.classification),
                   ],
                 ]}
               />

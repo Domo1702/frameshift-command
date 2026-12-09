@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { journalEventText } from '../../lib/tactical-hud/copy';
+import {
+  attackTargetText,
+  journalEventText,
+  legalStatusText,
+  pilotNameText,
+  subsystemText,
+} from '../../lib/tactical-hud/copy';
 import type { ParseKeys } from 'i18next';
 import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { useState, type ReactNode } from 'react';
@@ -652,7 +658,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                   [l10n('combatIntelligence.label.scanStage'), scan.stage ?? unreported],
                   [
                     l10n('combatIntelligence.label.legalStatusAtScan'),
-                    scan.legalStatus ?? unreported,
+                    scan.legalStatus ? legalStatusText(scan.legalStatus) : unreported,
                   ],
                   [
                     l10n('combatIntelligence.label.rank'),
@@ -662,7 +668,10 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                   [l10n('combatIntelligence.label.bountyAtScan'), credits(scan.bounty)],
                   [l10n('combatIntelligence.label.shieldsAtScan'), percent(scan.shieldPercent)],
                   [l10n('combatIntelligence.label.hullAtScan'), percent(scan.hullPercent)],
-                  [l10n('combatIntelligence.label.subsystemAtScan'), scan.subsystem ?? unreported],
+                  [
+                    l10n('combatIntelligence.label.subsystemAtScan'),
+                    scan.subsystem ? subsystemText(scan.subsystem) : unreported,
+                  ],
                   [
                     l10n('combatIntelligence.label.subsystemHealthAtScan'),
                     percent(scan.subsystemPercent),
@@ -673,10 +682,10 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                   ],
                   ...(data.summary.preferences.showPilotNames
                     ? [
-                        [l10n('combatIntelligence.label.pilot'), scan.pilot ?? unreported] as [
-                          string,
-                          ReactNode,
-                        ],
+                        [
+                          l10n('combatIntelligence.label.pilot'),
+                          scan.pilot ? pilotNameText(scan.pilot) : unreported,
+                        ] as [string, ReactNode],
                       ]
                     : []),
                 ]}
@@ -929,7 +938,12 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                     <li key={row.id}>
                       <strong>{l10n(outcome)}</strong>
                       <small>
-                        {[moment(row.timestamp), row.system, source, row.data.Target]
+                        {[
+                          moment(row.timestamp),
+                          row.system,
+                          source,
+                          attackTargetText(row.data.Target),
+                        ]
                           .filter(Boolean)
                           .join(' · ')}
                       </small>

@@ -704,14 +704,15 @@ mod tests {
         assert_eq!(preview.speech_locale, "pt-BR");
         assert_eq!(preview.supertonic_code, "pt");
         assert!(preview.speech_implemented);
+        // The five translations are released: an ordinary build shows the chosen language too.
         let public = resolve(&settings, None, None, false, 1);
         assert_eq!(public.preferred_locale, "de-DE");
-        assert_eq!(public.application_locale, ENGLISH);
+        assert_eq!(public.application_locale, "de-DE");
         assert_eq!(public.speech_locale, "pt-BR");
     }
 
     #[test]
-    fn resolves_each_independent_language_pair_and_preserves_the_public_preview_gate() {
+    fn resolves_each_independent_language_pair_in_preview_and_public_builds() {
         let locales = [
             ("en-GB", "en"),
             ("de-DE", "de"),
@@ -729,10 +730,7 @@ mod tests {
                 for preview in [false, true] {
                     let state = resolve(&settings, Some("de-DE"), Some("fr-FR"), preview, 1);
                     assert_eq!(state.preferred_locale, application);
-                    assert_eq!(
-                        state.application_locale,
-                        if preview { application } else { ENGLISH }
-                    );
+                    assert_eq!(state.application_locale, application);
                     assert_eq!(state.speech_locale, speech);
                     assert_eq!(state.supertonic_code, code);
                     assert!(state.speech_implemented);

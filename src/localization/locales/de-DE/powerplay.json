@@ -436,5 +436,42 @@
     "thisCycle": "Dieser Zyklus",
     "beforeCurrentCycle": "Vor dem aktuellen Zyklus",
     "unknownDate": "Datum unbekannt"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Hochburg",
+      "fortified": "Befestigt",
+      "exploited": "Ausgebeutet",
+      "contested": "Umkämpft",
+      "unoccupied": "Unbesetzt",
+      "headquarters": "Hauptquartier",
+      "homeSystem": "Hauptquartier",
+      "prepared": "Vorbereitet",
+      "inPrepareRadius": "Im Vorbereitungsradius",
+      "controlled": "Kontrolliert",
+      "turmoil": "Aufruhr"
+    },
+    "event": {
+      "powerplay": "Powerplay-Status",
+      "powerplayMerits": "Verdienste aktualisiert",
+      "powerplayRank": "Rang erreicht",
+      "powerplayJoin": "Einer Macht verpflichtet",
+      "powerplayLeave": "Macht verlassen",
+      "powerplayDefect": "Zu einer anderen Macht übergelaufen",
+      "powerplayCollect": "Für eine Macht gesammelt",
+      "powerplayDeliver": "An eine Macht geliefert",
+      "powerplayVoucher": "Gutscheine eingelöst",
+      "powerplaySalary": "Gehalt erhalten"
+    },
+    "detail": {
+      "reconciled": "Verdienststand abgeglichen; die zugrunde liegende Aktivität ist unbekannt.",
+      "otherPower": "Die Macht weicht von Ihrer erfassten Verpflichtung ab; Profil unverändert.",
+      "quantity": "{{amount}} × {{kind}}; Verdienste nicht abgeleitet.",
+      "quantityUnknown": "Menge oder Ressource unbekannt; Verdienste nicht abgeleitet."
+    },
+    "model": {
+      "powerplay2": "Aktuelles Powerplay (seit Oktober 2024)",
+      "legacy": "Früheres Powerplay oder Legacy-Modus"
+    }
   }
 }

@@ -432,8 +432,19 @@
       "searchMissions": "Buscar missões…"
     },
     "message": {
-      "shown": "{{length}} exibidas ·{{value2}}{{length3}} ativas",
-      "missionId": "Missão {{id}}"
+      "shown": "{{length}} exibidas ·{{value2}}{{length3}} ativas"
+    },
+    "status": {
+      "active": "Ativa",
+      "notInSnapshot": "Não está mais na lista ativa",
+      "completed": "Concluída",
+      "failed": "Falhou",
+      "abandoned": "Abandonada",
+      "unknown": "Desconhecido"
+    },
+    "groupBy": {
+      "type": "Tipo",
+      "unknownDestination": "Destino desconhecido"
     }
   },
   "materialCollectionNotice": {
@@ -848,6 +859,26 @@
       "ss": "Scanner de superfície",
       "ls": "Suporte de vida",
       "personal": "Melhorias de trajes e armas"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Outro"
+    },
+    "sort": {
+      "trader": "Ordem do comerciante",
+      "alphabetical": "Alfabética"
+    },
+    "storageFull": "CHEIO",
+    "snapshot": {
+      "items": "Itens",
+      "components": "Componentes",
+      "consumables": "Consumíveis",
+      "data": "Dados",
+      "empty": "Nada registrado",
+      "stolen": "{{count}} roubados",
+      "missionCargo": "Carga de missão",
+      "incomplete": "As quantidades podem estar incompletas"
     }
   }
 }

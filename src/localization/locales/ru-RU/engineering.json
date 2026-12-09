@@ -432,8 +432,19 @@
       "searchMissions": "Поиск миссий…"
     },
     "message": {
-      "shown": "Показано: {{length}} ·{{value2}}{{length3}} активных",
-      "missionId": "Миссия {{id}}"
+      "shown": "Показано: {{length}} ·{{value2}}{{length3}} активных"
+    },
+    "status": {
+      "active": "Активна",
+      "notInSnapshot": "Больше нет в списке активных",
+      "completed": "Выполнена",
+      "failed": "Провалена",
+      "abandoned": "Брошена",
+      "unknown": "Неизвестно"
+    },
+    "groupBy": {
+      "type": "Тип",
+      "unknownDestination": "Неизвестный пункт назначения"
     }
   },
   "materialCollectionNotice": {
@@ -848,6 +859,26 @@
       "ss": "Сканер поверхности",
       "ls": "Жизнеобеспечение",
       "personal": "Улучшения костюмов и оружия"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Другое"
+    },
+    "sort": {
+      "trader": "Порядок торговца",
+      "alphabetical": "По алфавиту"
+    },
+    "storageFull": "ЗАПОЛНЕНО",
+    "snapshot": {
+      "items": "Предметы",
+      "components": "Компоненты",
+      "consumables": "Расходники",
+      "data": "Данные",
+      "empty": "Ничего не записано",
+      "stolen": "украдено: {{count}}",
+      "missionCargo": "Миссионный груз",
+      "incomplete": "Количества могут быть неполными"
     }
   }
 }

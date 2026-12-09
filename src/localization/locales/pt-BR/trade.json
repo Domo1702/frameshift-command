@@ -284,7 +284,7 @@
       "sellCr": "Venda (Cr)",
       "supply": "Oferta",
       "demand": "Demanda",
-      "noMatchingMarket": "Nenhum registro Market.json correspondente. Abra Mercadorias no jogo para registrar o mercado desta estação.",
+      "noMatchingMarket": "Nenhum mercado registrado para esta estação. Abra Mercadorias no jogo para registrar o mercado desta estação.",
       "noCurrentDocked": "Nenhuma estação atracada no momento. Os mercados de estações anteriores não são exibidos como seu local atual."
     },
     "action": {
@@ -411,7 +411,7 @@
       "actions": "Ações",
       "missionCargo": " · Carga de missão",
       "stolen": " · Roubada",
-      "noRecordedCargo": "Nenhuma carga registrada para a nave ativa. O Cargo.json é a referência; estoque desconhecido não é reconstruído por suposições."
+      "noRecordedCargo": "Nenhuma carga registrada para a nave ativa. O registro de carga do próprio jogo é a referência; estoque desconhecido não é reconstruído por suposições."
     },
     "action": {
       "findBestBuyers": "Encontrar os melhores compradores"
@@ -500,6 +500,36 @@
       "given": "{{pay}} entregues → {{receive}} recebidos",
       "tradeForAt": "Trocar por pelo menos {{wanted}}",
       "exchangeAmounts": "Entregar {{given}} · Receber {{received}}"
+    },
+    "option": {
+      "raw": "Brutos",
+      "manufactured": "Fabricados",
+      "encoded": "Codificados"
+    }
+  },
+  "searchTerms": {
+    "category": {
+      "chemicals": "Químicos",
+      "consumerItems": "Bens de consumo",
+      "foods": "Alimentos",
+      "industrialMaterials": "Materiais industriais",
+      "legalDrugs": "Drogas legais",
+      "machinery": "Maquinário",
+      "medicines": "Medicamentos",
+      "metals": "Metais",
+      "minerals": "Minerais",
+      "nonMarketable": "Não comercializável",
+      "salvage": "Salvamento",
+      "slavery": "Escravidão",
+      "technology": "Tecnologia",
+      "textiles": "Têxteis",
+      "waste": "Resíduos",
+      "weapons": "Armas"
+    },
+    "source": {
+      "journal": "Diário",
+      "simulatedJournal": "Diário simulado",
+      "simulated": "Simulado"
     }
   }
 }

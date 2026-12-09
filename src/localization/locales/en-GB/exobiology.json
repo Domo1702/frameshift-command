@@ -14,13 +14,13 @@
       "selectedBody": "Selected body",
       "unknownClass": "Unknown class",
       "possibilitiesNarrowAfter": "Possibilities narrow after DSS and species identification. * Incomplete subtotal or genus reference range. Base values exclude discovery bonuses and are not collected credits.",
-      "genusSignalsAlone": "Genus signals alone do not identify a species. Only ScanOrganic can advance sampling.",
+      "genusSignalsAlone": "Genus signals alone do not identify a species. Only a genetic sample can advance sampling.",
       "thematicIllustrationSurface": "Thematic illustration · surface map unavailable",
       "selectBodyInspect": "Select a body to inspect recorded biological evidence.",
       "partialUnknown": "Partial / unknown",
       "analysed": "Analysed",
       "progress": "In progress",
-      "noScanorganicObservation": "No ScanOrganic observation for this body. Discover a species with the in-game sampler."
+      "noScanorganicObservation": "No organic sample recorded for this body. Discover a species with the in-game sampler."
     },
     "accessible": {
       "exobiologyBody": "Exobiology body"
@@ -55,9 +55,7 @@
       "track": "Track"
     },
     "message": {
-      "model": "Model {{model}} · base {{value2}}",
-      "journal": "Journal · {{value}}",
-      "modelWithModel": "Model {{model}}. No probability, variant or first-discovery bonus is inferred. Regional Codex completeness is unavailable without a licensed boundaries dataset."
+      "journal": "Journal · {{value}}"
     }
   },
   "compass": {
@@ -293,6 +291,17 @@
       "eddiEstimate": "Estimate · bundled EDDI reference",
       "unresolvedLedger": "Unresolved ledger",
       "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Base estimate {{value}}",
+    "predictionNote": "No probability, variant or first-discovery bonus is inferred. Regional Codex completeness is unavailable without a licensed boundaries dataset.",
+    "surveyStage": {
+      "fss": "Full spectrum scan",
+      "dss": "Detailed surface scan",
+      "identified": "Species identified",
+      "community": "Community report",
+      "unsurveyed": "Unsurveyed"
     }
   }
 }

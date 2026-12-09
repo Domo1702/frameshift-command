@@ -16,6 +16,7 @@ import { localizedErrorText } from '../../lib/localized-text';
 import { useStudioText } from '../../lib/ships-studio';
 import { engineerReference } from '../../lib/engineers';
 import { accessStatus, engineerObservation } from '../../lib/engineer-planner';
+import { useEngineeringCopy } from '../EngineerServices';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import { formatNumber } from '../../lib/utils';
 import type { Commander } from '../../lib/types';
@@ -44,6 +45,7 @@ export function ModuleConfiguration({
 }) {
   const { t: l10n, i18n } = useTranslation(['commander', 'common']);
   const studio = useStudioText();
+  const engineeringCopy = useEngineeringCopy();
   const moduleNames = studio.moduleNames;
   const [selectedEngineer, setSelectedEngineer] = useState('');
   const candidates = useMemo(
@@ -119,7 +121,8 @@ export function ModuleConfiguration({
             <option key={m.id} value={m.id}>
               {m.class}
               {m.rating} {studio.moduleName(m)}
-              {m.mount ? ` (${m.mount})` : ''} · {formatNumber(m.cost)} Cr
+              {moduleNames.mount(m.mount) ? ` (${moduleNames.mount(m.mount)})` : ''} ·{' '}
+              {formatNumber(m.cost)} Cr
             </option>
           ))}
         </select>
@@ -344,7 +347,7 @@ export function ModuleConfiguration({
                     </span>
                     <span>{l10n('moduleConfiguration.message.maxG', { max })}</span>
                     <small>
-                      {accessStatus(c, name)}
+                      {engineeringCopy.progress(accessStatus(c, name))}
                       {observed?.Rank != null
                         ? l10n('moduleConfiguration.text.reputationG', { Rank: observed.Rank })
                         : ''}

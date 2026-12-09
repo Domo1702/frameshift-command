@@ -18,6 +18,7 @@ import { engineerKey, engineerReferences } from '../../lib/engineers';
 import { englishLocale, type LocaleId } from '../locale-registry';
 import { gameTermCategories, identity, type GameTermCategory } from './identity';
 import eddi from './eddi.json';
+import { starClassNames } from './star-classes';
 
 export const terminologyVersion = eddi.version;
 export const terminologySourceRevision = eddi.revision;
@@ -137,8 +138,20 @@ for (const [id, name] of Object.entries({
     categories.genus.push(named(id, name, 'exobiology-reference'));
   }
 }
-for (const id of ['O', 'B', 'A', 'F', 'G', 'K', 'M', 'L', 'T', 'Y', 'TTS', 'AeBe', 'N', 'H', 'D']) {
+// The spectral letters read as the class the game shows; every other journal star type has a name of its own.
+for (const id of ['O', 'B', 'A', 'F', 'G', 'K', 'M', 'L', 'T', 'Y']) {
   categories.starClass.push(named(id, id, 'journal-manual'));
+}
+for (const [id, star] of Object.entries(starClassNames)) {
+  categories.starClass.push({
+    ...named(id, star.english, 'journal-manual', star.spansh ? [star.spansh] : undefined),
+    names: Object.fromEntries(
+      Object.entries(star.names).map(([locale, text]) => [
+        locale,
+        { text, status: 'community', source: 'journal-manual' } satisfies TermResourceName,
+      ]),
+    ),
+  });
 }
 for (const id of new Set(biologyRules.rules.flatMap((rule) => rule.volcanism ?? []))) {
   const label = id.replace(/_volcanism$/, '').replaceAll('_', ' ');

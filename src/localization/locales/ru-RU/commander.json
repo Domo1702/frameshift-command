@@ -408,7 +408,9 @@
       "difference": "Разница",
       "notModelledIncomplete": "НЕ МОДЕЛИРУЕТСЯ / неполно",
       "unknownNotModelled": "Неизвестно / не моделируется",
-      "emptyComparison": "Выберите вторую сборку"
+      "emptyComparison": "Выберите вторую сборку",
+      "catalogCurrent": "Текущий",
+      "catalogOlder": "Более старый каталог"
     },
     "accessible": {
       "searchSavedBuilds": "Поиск сохранённых сборок",
@@ -711,7 +713,6 @@
       "unknownBulkhead": "Неизвестная переборка",
       "incompatibleModule": "Несовместимый или неизвестный модуль в {{slot}}",
       "onlyOneShield": "Можно установить только один щит",
-      "onlyOne": "Можно установить только один модуль {{family}}",
       "fighterHangar": "Совместимость ангара истребителей с этим кораблём не проверена",
       "unsupportedBlueprint": "Неподдерживаемый чертёж или уровень в {{slot}}",
       "unsupportedExperimental": "Неподдерживаемый экспериментальный эффект в {{slot}}",
@@ -721,7 +722,12 @@
       "invalidProgression": "Недопустимый план по уровням в {{slot}}",
       "invalidLoad": "Груз и топливо должны быть конечными и неотрицательными",
       "cargoExceedsCapacity": "Груз превышает установленную вместимость",
-      "fuelExceedsCapacity": "Топливо превышает установленную вместимость"
+      "fuelExceedsCapacity": "Топливо превышает установленную вместимость",
+      "onlyOneGuardianBooster": "Можно установить только один усилитель FSD Стражей",
+      "onlyOneDockingComputer": "Можно установить только один стыковочный компьютер",
+      "onlyOneSupercruiseAssist": "Можно установить только один ассистент суперкруиза",
+      "onlyOneSurfaceScanner": "Можно установить только один детальный сканер поверхности",
+      "moduleInUnknownSlot": "Модуль установлен в слот, которого нет у этого корабля"
     },
     "warning": {
       "recipeUnavailable": "Рецепт модификации или бюджет оставшихся применений недоступен.",
@@ -739,5 +745,109 @@
       "observedEngineering": "Наблюдаемые модификации сохранены вместе с импортированной сборкой; характеристики черновика рассчитаны по поддерживаемой модели целевого уровня, а не по точным наблюдаемым значениям модификаторов."
     },
     "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Внутренний модуль",
+      "hardpoint": "Модуль точки подвеса",
+      "unknown": "Неизвестный компонент"
+    },
+    "cosmetic": {
+      "paintJob": "Окраска",
+      "decal": "Наклейка",
+      "nameplate": "Табличка с названием",
+      "idPlate": "Табличка с бортовым номером",
+      "bobblehead": "Фигурка",
+      "stringLights": "Гирлянда",
+      "weaponColour": "Цвет оружия",
+      "weaponColourNamed": "Цвет оружия: {{colour}}",
+      "engineColour": "Цвет двигателей",
+      "engineColourNamed": "Цвет двигателей: {{colour}}",
+      "voicePack": "Голосовой пакет",
+      "voicePackNamed": "Голосовой пакет: {{name}}",
+      "shipKit": "Обвес корабля",
+      "shipKitSpoiler": "Обвес корабля: спойлер",
+      "shipKitWings": "Обвес корабля: крылья",
+      "shipKitTail": "Обвес корабля: хвост",
+      "shipKitBumper": "Обвес корабля: бампер"
+    },
+    "colour": {
+      "red": "красный",
+      "orange": "оранжевый",
+      "yellow": "жёлтый",
+      "green": "зелёный",
+      "cyan": "голубой",
+      "blue": "синий",
+      "purple": "фиолетовый",
+      "pink": "розовый",
+      "white": "белый",
+      "black": "чёрный"
+    },
+    "slot": {
+      "paintJob": "Окраска",
+      "weaponColour": "Цвет оружия",
+      "engineColour": "Цвет двигателей",
+      "voicePack": "Голосовой пакет",
+      "stringLights": "Гирлянда",
+      "shipKitSpoiler": "Обвес корабля: спойлер",
+      "shipKitWings": "Обвес корабля: крылья",
+      "shipKitTail": "Обвес корабля: хвост",
+      "shipKitBumper": "Обвес корабля: бампер",
+      "dataLinkScanner": "Сканер данных",
+      "compositionScanner": "Сканер состава",
+      "discoveryScanner": "Исследовательский сканер",
+      "planetaryApproachSuite": "Комплект для сближения с планетой",
+      "cockpit": "Фонарь кабины",
+      "colonisationSuite": "Модуль колонизации",
+      "decal": "Наклейка {{number}}",
+      "nameplate": "Табличка с названием {{number}}",
+      "idPlate": "Табличка с бортовым номером {{number}}",
+      "bobblehead": "Фигурка {{number}}"
+    },
+    "carrier": {
+      "service": {
+        "market": "Рынок",
+        "redemptionOffice": "Пункт погашения",
+        "bartender": "Бармен"
+      },
+      "state": {
+        "active": "Активен",
+        "suspended": "Приостановлен",
+        "notInstalled": "Не установлен"
+      },
+      "dockingAccess": {
+        "all": "Все",
+        "none": "Никто",
+        "friends": "Друзья",
+        "squadron": "Члены эскадрильи",
+        "squadronFriends": "Эскадрилья и друзья"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "На ремонте",
+        "damaged": "Повреждена",
+        "construction": "Строится",
+        "underAttack": "Под атакой"
+      },
+      "service": {
+        "socialSpace": "Общая зона",
+        "bartender": "Бармен",
+        "powerplay": "Контакт Powerplay",
+        "engineer": "Инженер",
+        "livery": "Оформление",
+        "shop": "Магазин",
+        "carrierManagement": "Управление носителем",
+        "carrierFuel": "Склад трития",
+        "redemptionOffice": "Пункт погашения",
+        "colonisation": "Колонизация системы"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Данные",
+        "components": "Компоненты"
+      }
+    }
   }
 }

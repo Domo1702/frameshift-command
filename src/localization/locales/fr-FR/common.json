@@ -106,7 +106,7 @@
     "message": {
       "matches": "{{length}} résultats",
       "showing": "Affichage de {{value}}–{{value2}} sur {{length}}",
-      "revision": "{{source}} · Révision {{value2}} · Récupéré{{value3}}{{retrieved}}."
+      "catalogueSource": "Données des vaisseaux et modules de Coriolis (EDCD), récupérées le {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,7 +191,7 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nObservé : {{value}}\nRécupéré : {{value4}}",
+      "observedRetrieved": "{{provider}}\nObservé : {{value}}\nRécupéré : {{value4}}",
       "noObservationAvailable": "Aucune observation disponible"
     },
     "classification": {

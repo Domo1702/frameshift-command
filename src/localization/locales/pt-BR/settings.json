@@ -446,5 +446,60 @@
     "apiKeyStored": "Chave de API salva no armazenamento de credenciais do seu sistema.",
     "apiKeyRemoved": "Chave de API salva removida.",
     "backupExported": "Backup SQLite consistente exportado."
+  },
+  "settingsTerms": {
+    "voiceSection": {
+      "general": "Geral",
+      "assignments": "Atribuição de vozes",
+      "library": "Biblioteca de vozes",
+      "advanced": "Avançado"
+    },
+    "voiceCategory": {
+      "hge": "HGE",
+      "exobiology": "Exobiologia",
+      "mining": "Mineração",
+      "other": "Outros"
+    },
+    "voiceFilter": {
+      "gender": "Gênero",
+      "language": "Idioma",
+      "accent": "Sotaque",
+      "availability": "Disponibilidade"
+    },
+    "voiceOption": {
+      "male": "Masculino",
+      "female": "Feminino",
+      "english": "Inglês",
+      "multilingual": "Multilíngue",
+      "american": "Americano",
+      "british": "Britânico",
+      "installed": "Instaladas"
+    },
+    "voicePhase": {
+      "downloading": "Baixando",
+      "verifying": "Verificando e extraindo",
+      "working": "Em andamento"
+    },
+    "voice": {
+      "preview": "Prévia da voz · {{voice}}",
+      "speaking": "Falando · {{voice}}",
+      "selectedVoice": "Voz escolhida",
+      "recommended": "{{category}}: {{voice}}",
+      "recommendedRate": "{{category}}: {{voice}}, velocidade {{rate}}",
+      "automatic": "Automático",
+      "ready": "Pronto",
+      "voiceOff": "Voz automática desativada"
+    },
+    "voiceFilterAccessible": {
+      "gender": "Filtro de voz: gênero",
+      "language": "Filtro de voz: idioma",
+      "accent": "Filtro de voz: sotaque",
+      "availability": "Filtro de voz: disponibilidade"
+    },
+    "voiceEngine": {
+      "threads": "Threads da CPU",
+      "timeoutSeconds": "Tempo limite de geração (segundos)",
+      "cacheMb": "Cache de áudio máximo (MiB)"
+    }
   }
 }

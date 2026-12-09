@@ -14,13 +14,13 @@
       "selectedBody": "Ausgewählter Himmelskörper",
       "unknownClass": "Unbekannte Klasse",
       "possibilitiesNarrowAfter": "Die Möglichkeiten grenzen sich nach DSS und Artbestimmung ein. * Unvollständige Zwischensumme oder Referenzspanne der Gattung. Basiswerte enthalten keine Entdeckungsboni und sind keine eingenommenen Credits.",
-      "genusSignalsAlone": "Gattungssignale allein bestimmen keine Art. Nur ScanOrganic kann die Probenentnahme voranbringen.",
+      "genusSignalsAlone": "Gattungssignale allein bestimmen keine Art. Nur eine genetische Probe kann die Probenentnahme voranbringen.",
       "thematicIllustrationSurface": "Thematische Illustration · Oberflächenkarte nicht verfügbar",
       "selectBodyInspect": "Wählen Sie einen Himmelskörper, um die erfassten biologischen Nachweise anzusehen.",
       "partialUnknown": "Teilweise / unbekannt",
       "analysed": "Analysiert",
       "progress": "In Arbeit",
-      "noScanorganicObservation": "Keine ScanOrganic-Beobachtung für diesen Himmelskörper. Entdecken Sie eine Art mit dem Genetischen Probennehmer im Spiel."
+      "noScanorganicObservation": "Keine organische Probe für diesen Himmelskörper erfasst. Entdecken Sie eine Art mit dem Genetischen Probennehmer im Spiel."
     },
     "accessible": {
       "exobiologyBody": "Exobiologie-Himmelskörper"
@@ -55,9 +55,7 @@
       "track": "Verfolgen"
     },
     "message": {
-      "model": "Modell {{model}} · Basis {{value2}}",
-      "journal": "Journal · {{value}}",
-      "modelWithModel": "Modell {{model}}. Es werden weder Wahrscheinlichkeit, Variante noch Erstentdeckungsbonus abgeleitet. Die regionale Codex-Vollständigkeit ist ohne lizenzierten Grenzdatensatz nicht verfügbar."
+      "journal": "Journal · {{value}}"
     }
   },
   "compass": {
@@ -293,6 +291,17 @@
       "eddiEstimate": "Schätzung · mitgelieferte EDDI-Referenz",
       "unresolvedLedger": "Ungeklärtes Register",
       "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Basisschätzung {{value}}",
+    "predictionNote": "Es werden weder Wahrscheinlichkeit noch Variante noch Erstentdeckungsbonus abgeleitet. Die regionale Codex-Vollständigkeit ist ohne lizenzierten Grenzdatensatz nicht verfügbar.",
+    "surveyStage": {
+      "fss": "Vollspektrumscan",
+      "dss": "Detaillierter Oberflächenscan",
+      "identified": "Art bestimmt",
+      "community": "Community-Meldung",
+      "unsurveyed": "Nicht untersucht"
     }
   }
 }

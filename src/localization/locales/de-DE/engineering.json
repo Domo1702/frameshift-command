@@ -432,8 +432,19 @@
       "searchMissions": "Missionen suchen…"
     },
     "message": {
-      "shown": "{{length}} angezeigt ·{{value2}}{{length3}} aktiv",
-      "missionId": "Mission {{id}}"
+      "shown": "{{length}} angezeigt ·{{value2}}{{length3}} aktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "notInSnapshot": "Nicht mehr in der aktiven Liste",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "abandoned": "Abgebrochen",
+      "unknown": "Unbekannt"
+    },
+    "groupBy": {
+      "type": "Typ",
+      "unknownDestination": "Unbekanntes Ziel"
     }
   },
   "materialCollectionNotice": {
@@ -848,6 +859,26 @@
       "ss": "Oberflächenscanner",
       "ls": "Lebenserhaltung",
       "personal": "Anzugs- & Waffen-Upgrades"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Sonstige"
+    },
+    "sort": {
+      "trader": "Händlerreihenfolge",
+      "alphabetical": "Alphabetisch"
+    },
+    "storageFull": "VOLL",
+    "snapshot": {
+      "items": "Gegenstände",
+      "components": "Komponenten",
+      "consumables": "Verbrauchsgüter",
+      "data": "Daten",
+      "empty": "Nichts erfasst",
+      "stolen": "{{count}} gestohlen",
+      "missionCargo": "Missionsfracht",
+      "incomplete": "Mengen können unvollständig sein"
     }
   }
 }

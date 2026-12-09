@@ -39,6 +39,8 @@ import { type Destination } from '../../lib/system-workspace';
 import { coordinates, orderMissionStops } from '../../lib/routes';
 import type { Commander } from '../../lib/types';
 import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
+import { namedKey, spellOut, useGameText } from './game-text';
+import { english } from '../../localization/catalogues';
 
 type ExplorationKey = ParseKeys<'exploration'>;
 const serviceStatusKeys: Partial<Record<string, ExplorationKey>> = {
@@ -57,7 +59,9 @@ const termIds: Partial<Record<TermCategory, Record<string, string>>> = {
   },
   government: { prison: 'PrisonColony' },
 };
+const bodyTypes = english.exploration.explorationTerms.bodyType;
 type TermCategory =
+  | 'starClass'
   | 'allegiance'
   | 'economy'
   | 'government'
@@ -105,13 +109,22 @@ export function useSystemText() {
       label = t('sourceNote.message.stale', { source: label });
     return label;
   };
+  const { factionState, starClass } = useGameText();
+  /** A body's kind (`Planet`, `Star`) and class, as words. */
+  const bodyKind = (body: BodyIntel) => {
+    if (body.type === 'Planet' && body.subtype) return term('planetClass', body.subtype);
+    if (body.type === 'Star' && body.subtype) return starClass(body.subtype);
+    if (body.subtype) return term('planetClass', body.subtype);
+    const type = body.type && namedKey(bodyTypes, body.type);
+    return type ? t(`explorationTerms.bodyType.${type}`) : body.type && spellOut(body.type);
+  };
   const description = (origin: Origin) =>
     t('sourceNote.message.description', {
       source: source(origin),
       observed: origin.observed ? formatTime(origin.observed) : t('common:status.unknown'),
       retrieved: origin.retrieved ? formatTime(origin.retrieved) : t('common:status.unknown'),
     });
-  return { t, term, service, serviceStatus, provider, source, description };
+  return { t, term, service, serviceStatus, provider, source, description, factionState, bodyKind };
 }
 
 export const serviceIcons: Record<string, LucideIcon> = {
@@ -297,7 +310,7 @@ const overviewFacts: [string, ExplorationKey, TermCategory?][] = [
   ['Population', 'overview.label.population'],
   ['Controlling faction', 'overview.label.controllingFaction'],
   ['Permit required', 'overview.label.permitRequired'],
-  ['Primary star', 'overview.label.primaryStar'],
+  ['Primary star', 'overview.label.primaryStar', 'starClass'],
   ['Coordinates', 'overview.label.coordinates'],
   ['Power presence', 'overview.label.powerPresence'],
 ];
@@ -431,7 +444,7 @@ export function FactionsPanel({
   system: SystemIntel;
   onFaction: (f: FactionIntel) => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, factionState } = useSystemText();
   return (
     <IntelPanel
       title={l10n('factionsPanel.title.localFactionsBgs')}
@@ -466,7 +479,7 @@ export function FactionsPanel({
                     ? l10n('common:status.unknown')
                     : `${formatNumber(f.influence * 100)}%`}
                 </td>
-                <td>{f.state ?? l10n('common:status.unknown')}</td>
+                <td>{factionState(f.state) ?? l10n('common:status.unknown')}</td>
               </tr>
             ))}
           </tbody>
@@ -485,7 +498,7 @@ export function BodiesPanel({
   system: SystemIntel;
   onBody: (b: BodyIntel) => void;
 }) {
-  const { t: l10n, term } = useSystemText();
+  const { t: l10n, bodyKind } = useSystemText();
   const counts = bodyCounts(system.bodies);
   const countLabels: Record<keyof typeof counts, ExplorationKey> = {
     Stars: 'bodiesPanel.label.stars',
@@ -516,11 +529,7 @@ export function BodiesPanel({
           <button key={body.id} onClick={() => onBody(body)}>
             <Orbit size={17} />
             <strong>{body.name}</strong>
-            <span>
-              {(body.type === 'Planet' ? term('planetClass', body.subtype) : body.subtype) ??
-                body.type ??
-                l10n('bodiesPanel.text.typeUnknown')}
-            </span>
+            <span>{bodyKind(body) || l10n('bodiesPanel.text.typeUnknown')}</span>
             <small>
               {body.arrival == null
                 ? l10n('common:status.unknown')
@@ -550,13 +559,11 @@ function Details({ items }: { items: [string, unknown, Origin?][] }) {
                 ? value
                   ? l10n('details.text.yes')
                   : l10n('details.text.no')
-                : typeof value === 'object'
-                  ? JSON.stringify(value)
-                  : typeof value === 'string' ||
-                      typeof value === 'number' ||
-                      typeof value === 'bigint'
-                    ? String(value)
-                    : l10n('common:status.unknown')}
+                : typeof value === 'string' ||
+                    typeof value === 'number' ||
+                    typeof value === 'bigint'
+                  ? String(value)
+                  : l10n('common:status.unknown')}
           </dd>
         </div>
       ))}
@@ -737,7 +744,7 @@ export function FactionDialog({
   onClose: () => void;
   onHge: () => void;
 }) {
-  const { t: l10n, term } = useSystemText();
+  const { t: l10n, term, factionState } = useSystemText();
   return (
     <StudioModal
       title={l10n('factionDialog.title.factionDetails')}
@@ -765,7 +772,7 @@ export function FactionDialog({
             l10n('factionsPanel.text.influence'),
             faction.influence == null ? undefined : `${formatNumber(faction.influence * 100)}%`,
           ],
-          [l10n('factionsPanel.text.reportedState'), faction.state],
+          [l10n('factionsPanel.text.reportedState'), factionState(faction.state)],
         ]}
       />
       <SourceNote origin={faction.origin} />
@@ -784,7 +791,7 @@ export function BodyDialog({
   onMining: () => void;
   onMaterials: () => void;
 }) {
-  const { t: l10n, term } = useSystemText();
+  const { t: l10n, term, bodyKind } = useSystemText();
   return (
     <StudioModal
       title={l10n('bodyDialog.title.bodyDetails')}
@@ -804,12 +811,7 @@ export function BodyDialog({
       <h3>{body.name}</h3>
       <Details
         items={[
-          [
-            l10n('details.label.type'),
-            (body.type === 'Planet' ? term('planetClass', body.subtype) : body.subtype) ??
-              body.type,
-            body.fieldOrigins?.subtype ?? body.origin,
-          ],
+          [l10n('details.label.type'), bodyKind(body), body.fieldOrigins?.subtype ?? body.origin],
           [
             l10n('details.label.arrivalDistance'),
             body.arrival == null

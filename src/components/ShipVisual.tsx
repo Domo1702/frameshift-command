@@ -84,9 +84,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       setMessage(
         error instanceof LocalizedError
           ? error.text
-          : error instanceof Error
-            ? error.message
-            : { key: 'commander:shipModel.error.readFailed' },
+          : { key: 'commander:shipModel.error.readFailed' },
       );
     }
     if (fileInput.current) fileInput.current.value = '';

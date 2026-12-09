@@ -7,7 +7,13 @@ import { Copy, MapPin, Navigation, Star, X, Plus } from 'lucide-react';
 import { catalog, normalize } from '../lib/catalog';
 import { evaluate, type Build } from '../lib/builder';
 import type { Commander, ProviderResult } from '../lib/types';
-import { materialDemand, type InventoryMaterial } from '../lib/materials-inventory';
+import {
+  familyName,
+  materialCategoryText,
+  materialDemand,
+  type InventoryMaterial,
+} from '../lib/materials-inventory';
+import { useModuleNames } from '../lib/module-names';
 import type { EngineeringGoal } from '../lib/engineer-planner';
 import {
   materialSources,
@@ -24,10 +30,10 @@ import { desktop } from '../lib/bridge';
 import { trackSurface, surfaceWindow } from '../lib/surface-client';
 import { useApp } from '../lib/store';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
-import { formatNumber } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
 import { useConsent } from '../lib/consent';
-import { LocalizedError, localizedErrorText } from '../lib/localized-text';
+import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 
 const tabs = ['Best locations', 'Details', 'Used in', 'Traders', 'Notes'] as const;
 const tabLabels = {
@@ -63,6 +69,8 @@ export function MaterialDetails({
   const { t: l10n, i18n } = useTranslation(['engineering', 'common']);
   const termLocale = useGameTermLocale();
   const materialName = gameLabel(termLocale, 'material', m.symbol, m.name);
+  const category = localizedText(i18n, materialCategoryText(m.category));
+  const blueprintName = useModuleNames().blueprint;
   const opener = useRef(document.activeElement);
   const dialog = useRef<HTMLDialogElement>(null),
     [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]),
@@ -124,9 +132,9 @@ export function MaterialDetails({
           .filter(([, g]) =>
             Object.keys(g.components).some((name) => normalize(name) === normalize(m.name)),
           )
-          .map(([grade]) => `${b.name ?? key} · G${grade}`),
+          .map(([grade]) => `${blueprintName(key, b.name)} · G${grade}`),
       ),
-    [m.name],
+    [m.name, blueprintName],
   );
   const copy = async (value: string, kind: 'System' | 'Coordinates') => {
     try {
@@ -236,7 +244,7 @@ export function MaterialDetails({
         <div>
           <h2 id="material-dialog-title">{materialName}</h2>
           <p>
-            {m.category}
+            {category}
             {l10n('materialDetails.text.material')}
             <b>
               {l10n('materialDetails.text.grade')}
@@ -472,7 +480,7 @@ export function MaterialDetails({
             </p>
             <p>
               {l10n('materialDetails.message.familyGrade', {
-                family: m.family,
+                family: familyName(m.category, m.family),
                 grade: m.grade ?? l10n('materialDetails.text.unknown'),
               })}
               {l10n('materialDetails.text.perMaterialCapacity')}{' '}
@@ -541,7 +549,7 @@ export function MaterialDetails({
         )}
         {tab === 'Traders' && (
           <div className="material-information">
-            <h3>{l10n('materialDetails.message.materialTrading', { category: m.category })}</h3>
+            <h3>{l10n('materialDetails.message.materialTrading', { category })}</h3>
             <p>{l10n('materialDetails.text.tradeWithinMaterial')}</p>
             {tradeOptions(m, c).map((o) => (
               <p key={o.material.symbol}>
@@ -555,7 +563,13 @@ export function MaterialDetails({
                 })}
               </p>
             ))}
-            <MaterialTraderLocations material={m} c={c} demo={demo} copy={copy} />
+            <MaterialTraderLocations
+              material={m}
+              category={category}
+              c={c}
+              demo={demo}
+              copy={copy}
+            />
             <button
               onClick={() => {
                 close();
@@ -662,11 +676,14 @@ export function MaterialDetails({
 }
 function MaterialTraderLocations({
   material,
+  category,
   c,
   demo,
   copy,
 }: {
   material: InventoryMaterial;
+  /** The material's category in words. */
+  category: string;
   c?: Commander;
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
@@ -700,9 +717,7 @@ function MaterialTraderLocations({
   }
   return (
     <section>
-      <h3>
-        {l10n('materialTraderLocations.message.nearby', { value: material.category.toLowerCase() })}
-      </h3>
+      <h3>{l10n('materialTraderLocations.message.nearby', { value: category })}</h3>
       <button
         disabled={!supported || demo || !consent || !c?.system?.StarSystem || busy}
         onClick={() => void search()}
@@ -728,7 +743,7 @@ function MaterialTraderLocations({
               ? l10n('materialTraderLocations.text.cachedCommunityReports')
               : l10n('materialTraderLocations.text.communityReports')}{' '}
             {l10n('materialTraderLocations.text.retrieved')}
-            {result.retrieved_at}
+            {formatTime(result.retrieved_at)}
           </p>
           {!spanshRows(result).length && (
             <p>{l10n('materialTraderLocations.text.noMatchingTrader')}</p>
@@ -747,7 +762,9 @@ function MaterialTraderLocations({
                 ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
                 : l10n('materialTraderLocations.text.distanceUnavailable')}{' '}
               {l10n('materialTraderLocations.text.updated')}
-              {r.updated_at ?? l10n('materialTraderLocations.text.unknown')}
+              {r.updated_at
+                ? formatTime(r.updated_at)
+                : l10n('materialTraderLocations.text.unknown')}
             </p>
           ))}
         </>

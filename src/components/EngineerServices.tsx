@@ -71,10 +71,13 @@ export function useEngineeringCopy() {
     const progress = (status: string) =>
       Object.hasOwn(progressKeys, status)
         ? l10n(progressKeys[status as keyof typeof progressKeys])
-        : status;
+        : l10n(progressKeys.Unknown);
     return { text, type, progress, blueprint: names.blueprint, experimental: names.experimental };
   }, [i18n, l10n, locale, names]);
 }
+
+/** The blueprint a pin names: `frame shift drive:FSD_LongRange` pins `FSD_LongRange`; older pins name it alone. */
+const blueprintOf = (pin: string) => pin.slice(pin.indexOf(':') + 1);
 
 export function EngineerServices({ name }: { name: string }) {
   const { t: l10n } = useTranslation('engineering');
@@ -136,7 +139,7 @@ export function EngineerPinnedBlueprint({
     return match
       ? `${copy.type(match.module)} — ${copy.blueprint(match.blueprint, match.name)}`
       : l10n('engineerPinnedBlueprint.text.moduleNotRecorded', {
-          blueprint: copy.blueprint(pin, engineeringName(pin)),
+          blueprint: copy.blueprint(blueprintOf(pin), engineeringName(blueprintOf(pin))),
         });
   };
   const label = personal

@@ -4,8 +4,22 @@ import { catalog, journalSymbol, materialByName, normalize, type Material } from
 import { evaluate, engineeringRequirements, type Build } from './builder';
 import { personalRecipes, type EngineeringGoal } from './engineer-planner';
 import type { Commander } from './types';
+import type { CatalogueKey, CatalogueText } from './localized-text';
 export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
 export type MaterialCategory = (typeof materialCategories)[number];
+const categoryKeys = {
+  Raw: 'engineering:materials.tab.raw',
+  Manufactured: 'engineering:materials.tab.manufactured',
+  Encoded: 'engineering:materials.tab.encoded',
+} as const satisfies Record<MaterialCategory, CatalogueKey>;
+/** A material category (the journal's `Raw`, `Manufactured`, `Encoded`) in words for the screen to translate. */
+export function materialCategoryText(category: string | null | undefined): CatalogueText {
+  return {
+    key: isOneOf(materialCategories, category)
+      ? categoryKeys[category]
+      : 'engineering:materialTerms.category.unknown',
+  };
+}
 export type InventoryMaterial = Omit<Material, 'grade'> & {
   /** Journal-only materials have no verified catalogue grade. */
   grade: number | null;

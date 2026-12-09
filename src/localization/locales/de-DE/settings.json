@@ -443,5 +443,60 @@
     "apiKeyStored": "API-Schlüssel in der Anmeldeinformationsverwaltung Ihres Systems gespeichert.",
     "apiKeyRemoved": "Gespeicherter API-Schlüssel entfernt.",
     "backupExported": "Konsistente SQLite-Sicherung exportiert."
+  },
+  "settingsTerms": {
+    "voiceSection": {
+      "general": "Allgemein",
+      "assignments": "Stimmenzuordnung",
+      "library": "Stimmenbibliothek",
+      "advanced": "Erweitert"
+    },
+    "voiceCategory": {
+      "hge": "HGE",
+      "exobiology": "Exobiologie",
+      "mining": "Bergbau",
+      "other": "Sonstige"
+    },
+    "voiceFilter": {
+      "gender": "Geschlecht",
+      "language": "Sprache",
+      "accent": "Akzent",
+      "availability": "Verfügbarkeit"
+    },
+    "voiceOption": {
+      "male": "Männlich",
+      "female": "Weiblich",
+      "english": "Englisch",
+      "multilingual": "Mehrsprachig",
+      "american": "Amerikanisch",
+      "british": "Britisch",
+      "installed": "Installiert"
+    },
+    "voicePhase": {
+      "downloading": "Wird heruntergeladen",
+      "verifying": "Wird geprüft und entpackt",
+      "working": "In Arbeit"
+    },
+    "voice": {
+      "preview": "Stimmvorschau · {{voice}}",
+      "speaking": "Spricht · {{voice}}",
+      "selectedVoice": "Gewählte Stimme",
+      "recommended": "{{category}}: {{voice}}",
+      "recommendedRate": "{{category}}: {{voice}}, Tempo {{rate}}",
+      "automatic": "Automatisch",
+      "ready": "Bereit",
+      "voiceOff": "Automatische Sprachausgabe aus"
+    },
+    "voiceFilterAccessible": {
+      "gender": "Stimmfilter: Geschlecht",
+      "language": "Stimmfilter: Sprache",
+      "accent": "Stimmfilter: Akzent",
+      "availability": "Stimmfilter: Verfügbarkeit"
+    },
+    "voiceEngine": {
+      "threads": "CPU-Threads",
+      "timeoutSeconds": "Zeitlimit der Erzeugung (Sekunden)",
+      "cacheMb": "Maximaler Audio-Cache (MiB)"
+    }
   }
 }

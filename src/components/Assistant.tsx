@@ -11,6 +11,8 @@ import { Button } from './ui/button';
 import { ViewHeading } from './Inventory';
 import { evaluate, proposalDraft, type Build } from '../lib/builder';
 import { formatNumber } from '../lib/utils';
+import { shipName } from '../lib/catalog';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 type Message = { role: 'user' | 'assistant'; content: string; drafts?: Build[] };
 export function Assistant({
   c,
@@ -30,6 +32,7 @@ export function Assistant({
   applyDraft: (build: Build) => void;
 }) {
   const { t: l10n } = useTranslation('common');
+  const termLocale = useGameTermLocale();
   const requestVersion = useRef(0);
   const [question, setQuestion] = useState(initialQuestion),
     [messages, setMessages] = useState<Message[]>([]),
@@ -132,7 +135,7 @@ export function Assistant({
                     <h3>{b.name}</h3>
                     <p>
                       {l10n('assistant.message.starterDraft', {
-                        ship: b.ship,
+                        ship: gameLabel(termLocale, 'ship', b.ship, shipName(b.ship)),
                         value2: formatNumber(stats.cost),
                         value3: ' ',
                         value4: formatNumber(stats.range),

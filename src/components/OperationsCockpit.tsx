@@ -47,8 +47,14 @@ import {
   type OperationRecord,
   type OperationSession,
 } from '../lib/operations';
-import { shipName } from '../lib/catalog';
-import { formatNumber as number, displayLocale } from '../lib/utils';
+import { engineeringName, journalSlotText, shipName } from '../lib/catalog';
+import { errorText, formatNumber as number, displayLocale } from '../lib/utils';
+import {
+  journalEventText,
+  legalStatusText,
+  pilotNameText,
+  subsystemText,
+} from '../lib/tactical-hud/copy';
 import { ShipArtwork } from './studio/ShipArtwork';
 import { CombatShipArt } from './CombatShipArt';
 import { CombatShipStatus } from './CombatShipStatus';
@@ -57,7 +63,11 @@ import { CommodityIcon } from './MarketResults';
 import { MiningOperations } from './MiningOperations';
 import { MiningEstimates } from './MiningEstimates';
 import { localizedText } from '../lib/localized-text';
-import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import {
+  gameLabel,
+  miningGameLabel,
+  useGameTermLocale,
+} from '../localization/terminology/presentation';
 import './operations-cockpit.css';
 
 /** Times and credit amounts, with the catalogue's words for a missing one. */
@@ -84,8 +94,22 @@ const contentLabels = {
   none: 'operationsCockpit.text.notReported',
 } as const satisfies Record<string, ParseKeys<'combat'>>;
 const pct = (n: unknown) => (numeric(n) && n <= 100 ? n : null);
-const words = (s: unknown) =>
-  typeof s === 'string' ? s.replace(/^\$/, '').replaceAll('_', ' ').replace(/;$/, '') : '';
+/** A hull's name in the display language; `fallback` when the commander has no ship on record. */
+function useShipLabel() {
+  const termLocale = useGameTermLocale();
+  return (symbol: unknown, fallback: string) =>
+    typeof symbol === 'string' && symbol
+      ? gameLabel(termLocale, 'ship', symbol, shipName(symbol))
+      : fallback;
+}
+/** A commodity (`$lowtemperaturediamond_name;`, `platinum`) in the display language. */
+function useCommodityLabel() {
+  const termLocale = useGameTermLocale();
+  return (symbol: unknown, english: string) =>
+    typeof symbol === 'string' && symbol
+      ? gameLabel(termLocale, 'commodity', symbol, english)
+      : english;
+}
 function Card({
   title,
   icon: Icon = Activity,
@@ -178,7 +202,8 @@ function OwnShip({
   ops: ReturnType<typeof emptyOperations>;
   combat?: boolean;
 }) {
-  const { t: l10n } = useTranslation(['combat', 'common']);
+  const { t: l10n } = useTranslation(['combat', 'common', 'dashboard']);
+  const shipLabel = useShipLabel();
   const info = shipOperational(c),
     cargo = operationCargo(c);
   const used = telemetry.cargo ?? (cargo ? cargo.reduce((n, r) => n + r.count, 0) : null);
@@ -196,7 +221,7 @@ function OwnShip({
     <Card title={l10n('ownShip.title.shipStatus')} icon={Ship} className="ops-own">
       <div className="ops-own-heading">
         <div>
-          <h3>{info.type}</h3>
+          <h3>{shipLabel(info.ship?.Ship, l10n('dashboard:opsTerms.shipUnavailable'))}</h3>
           <span>{info.name}</span>
         </div>
       </div>
@@ -272,9 +297,9 @@ function OwnShip({
   );
 }
 function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
-  const { t: l10n } = useTranslation('combat');
-  const moduleLabels = useModuleNames().label;
-  const info = shipOperational(c, moduleLabels),
+  const { t: l10n, i18n } = useTranslation('combat');
+  const names = useModuleNames();
+  const info = shipOperational(c, names.label),
     rows = info.modules.filter((m) => (mining ? m.mining : m.combat));
   return (
     <Card
@@ -307,8 +332,9 @@ function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
               <div>
                 <b>{m.name}</b>
                 <small>
-                  {m.slot}
-                  {m.engineering && ` · ${words(m.engineering)}`}
+                  {localizedText(i18n, journalSlotText(m.record.Slot))}
+                  {m.engineering &&
+                    ` · ${names.blueprint(m.engineering, engineeringName(m.engineering))}`}
                 </small>
               </div>
               <span>
@@ -360,6 +386,8 @@ const eventName: Record<string, ParseKeys<'combat'>> = {
 function ActivityList({ rows }: { rows: OperationRecord[] }) {
   const { t: l10n } = useTranslation('combat');
   const { observed, credits } = useFormat();
+  const shipLabel = useShipLabel();
+  const commodityLabel = useCommodityLabel();
   return (
     <div className="ops-event-list ops-scroll">
       {rows.length ? (
@@ -367,12 +395,12 @@ function ActivityList({ rows }: { rows: OperationRecord[] }) {
           <div key={r.id}>
             <Activity size={14} />
             <div>
-              <b>{r.event in eventName ? l10n(eventName[r.event]) : r.event}</b>
+              <b>{r.event in eventName ? l10n(eventName[r.event]) : journalEventText(r.event)}</b>
               <small>
                 {r.data.Type
-                  ? commodityName(r.data.Type, r.data.Type_Localised)
+                  ? commodityLabel(r.data.Type, commodityName(r.data.Type, r.data.Type_Localised))
                   : r.data.Ship
-                    ? shipName(r.data.Ship)
+                    ? shipLabel(r.data.Ship, shipName(r.data.Ship))
                     : r.event === 'ShipTargeted' && r.data.TargetLocked === false
                       ? l10n('activityList.text.targetLockLost')
                       : r.system}
@@ -411,7 +439,7 @@ function Preferences({
   save: (p: CockpitPreferences) => void;
   mining?: boolean;
 }) {
-  const { t: l10n } = useTranslation('combat');
+  const { t: l10n } = useTranslation(['combat', 'dashboard']);
   return (
     <fieldset className="ops-preferences">
       <legend>{l10n('preferences.text.cockpitPreferences')}</legend>
@@ -479,7 +507,7 @@ function Preferences({
           </label>
         </>
       )}
-      {['loadout', 'activity', 'cargo', 'history'].map((key) => (
+      {(['loadout', 'activity', 'cargo', 'history'] as const).map((key) => (
         <label key={key}>
           <input
             type="checkbox"
@@ -493,8 +521,7 @@ function Preferences({
               })
             }
           />
-          {l10n('preferences.text.show')}
-          {key}
+          {l10n(`dashboard:opsTerms.showPanel.${key}`)}
         </label>
       ))}
       <p>{l10n('preferences.text.speechAlsoRequires')}</p>
@@ -529,7 +556,8 @@ function SessionSummary({
         ? l10n('sessionSummary.reference.marketData')
         : source === 'MarketSell'
           ? l10n('sessionSummary.reference.marketSale')
-          : source;
+          : // WHY: a fetched quote's source is already words, "provider · station" (MiningEstimates).
+            source || l10n('sessionSummary.reference.recordedMarket');
   const reference = (r: PriceReference) => {
     const values = {
       source:
@@ -728,8 +756,16 @@ export function OperationsCockpit({
   demo: boolean;
   kind: OperationKind;
 }) {
-  const { t: l10n, i18n } = useTranslation(['combat', 'common']);
+  const { t: l10n, i18n } = useTranslation(['combat', 'common', 'mining']);
   const { observed, credits } = useFormat();
+  const termLocale = useGameTermLocale();
+  const shipLabel = useShipLabel();
+  const commodityLabel = useCommodityLabel();
+  const reserves = ['pristine', 'major', 'common', 'low', 'depleted'] as const;
+  const reserveLabel = (reserve: string | null) => {
+    const id = reserves.find((r) => r === reserve?.toLowerCase());
+    return id ? l10n(`mining:reserveLevel.${id}`) : l10n('common:status.unknown');
+  };
   const warningDetail = (w: CockpitWarning) =>
     localizedText(i18n, {
       key: w.detailKey,
@@ -778,7 +814,7 @@ export function OperationsCockpit({
       setError('');
       return true;
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
       return false;
     }
   }
@@ -894,9 +930,13 @@ export function OperationsCockpit({
                       label={l10n('operationsCockpit.label.coreReport')}
                       value={
                         report.MotherlodeMaterial
-                          ? commodityName(
+                          ? miningGameLabel(
+                              termLocale,
                               report.MotherlodeMaterial,
-                              report.MotherlodeMaterial_Localised,
+                              commodityName(
+                                report.MotherlodeMaterial,
+                                report.MotherlodeMaterial_Localised,
+                              ),
                             )
                           : l10n('operationsCockpit.text.coreNotReported')
                       }
@@ -926,7 +966,7 @@ export function OperationsCockpit({
                 </span>
                 <span>
                   {l10n('operationsCockpit.text.reserveLevel')}
-                  <b>{miningLocation(c).reserve ?? l10n('common:status.unknown')}</b>
+                  <b>{reserveLabel(miningLocation(c).reserve)}</b>
                 </span>
               </div>
             </Card>
@@ -937,7 +977,11 @@ export function OperationsCockpit({
                     materials.map((r, i) => (
                       <div className="ops-composition" key={`${r.symbol}:${i}`}>
                         <CommodityIcon name={r.name} />
-                        <Meter label={r.name} value={r.percent} tone={i % 2 ? 'amber' : 'cyan'} />
+                        <Meter
+                          label={commodityLabel(r.symbol, r.name)}
+                          value={r.percent}
+                          tone={i % 2 ? 'amber' : 'cyan'}
+                        />
                       </div>
                     ))
                   ) : (
@@ -998,7 +1042,7 @@ export function OperationsCockpit({
                 {Object.entries(session.refined).length ? (
                   Object.entries(session.refined).map(([symbol, count]) => (
                     <p className="ops-cargo-row" key={symbol}>
-                      <span>{commodityName(symbol)}</span>
+                      <span>{commodityLabel(symbol, commodityName(symbol))}</span>
                       <b>
                         {count}{' '}
                         {count === 1
@@ -1017,7 +1061,7 @@ export function OperationsCockpit({
                       <p className="ops-cargo-row" key={`${r.symbol}:${i}`}>
                         <span>
                           <CommodityIcon name={r.name} />
-                          {r.name}
+                          {commodityLabel(r.symbol, r.name)}
                         </span>
                         <b>{r.count} t</b>
                       </p>
@@ -1073,25 +1117,37 @@ export function OperationsCockpit({
                           <ShipArtwork symbol={String(target.Ship ?? '')} />
                           <small>{l10n('operationsCockpit.text.illustrativeHullArtwork')}</small>
                         </div>
-                        <h3>{shipName(target.Ship)}</h3>
+                        <h3>{shipLabel(target.Ship, shipName(target.Ship))}</h3>
                         <div className="ops-target-grid">
                           <div>
                             <p>
                               {l10n('operationsCockpit.text.pilot')}{' '}
                               <b>
                                 {target.PilotName_Localised ??
-                                  target.PilotName ??
-                                  l10n('operationsCockpit.text.unscanned')}
+                                  (target.PilotName
+                                    ? pilotNameText(target.PilotName)
+                                    : l10n('operationsCockpit.text.unscanned'))}
                               </b>
                             </p>
                             <p>
                               {l10n('operationsCockpit.text.combatRank')}
-                              <b>{target.PilotRank ?? l10n('operationsCockpit.text.unscanned')}</b>
+                              <b>
+                                {target.PilotRank
+                                  ? gameLabel(
+                                      termLocale,
+                                      'combatRank',
+                                      target.PilotRank,
+                                      target.PilotRank,
+                                    )
+                                  : l10n('operationsCockpit.text.unscanned')}
+                              </b>
                             </p>
                             <p>
                               {l10n('operationsCockpit.text.legalStatus')}
                               <b>
-                                {target.LegalStatus ?? l10n('operationsCockpit.text.unscanned')}
+                                {target.LegalStatus
+                                  ? legalStatusText(target.LegalStatus)
+                                  : l10n('operationsCockpit.text.unscanned')}
                               </b>
                             </p>
                             <p>
@@ -1124,7 +1180,7 @@ export function OperationsCockpit({
                             />
                             {target.SubSystem && (
                               <p>
-                                {target.SubSystem_Localised ?? target.SubSystem} ·{' '}
+                                {target.SubSystem_Localised ?? subsystemText(target.SubSystem)} ·{' '}
                                 {pct(target.SubSystemHealth) ?? l10n('common:status.unknown')}%
                               </p>
                             )}
@@ -1279,6 +1335,7 @@ export function OperationsCockpit({
 function TargetList({ targets }: { targets: OperationFields[] }) {
   const { t: l10n } = useTranslation('combat');
   const { observed, credits } = useFormat();
+  const shipLabel = useShipLabel();
   return (
     <div className="ops-target-list ops-scroll">
       {targets.length ? (
@@ -1286,14 +1343,17 @@ function TargetList({ targets }: { targets: OperationFields[] }) {
           <div key={`${r.timestamp}:${i}`}>
             <CombatShipArt symbol={String(r.Ship ?? '')} />
             <div>
-              <b>{shipName(r.Ship)}</b>
+              <b>{shipLabel(r.Ship, shipName(r.Ship))}</b>
               <small>
-                {r.PilotName_Localised ?? r.PilotName ?? l10n('targetList.text.pilotUnscanned')}
+                {r.PilotName_Localised ??
+                  (r.PilotName
+                    ? pilotNameText(r.PilotName)
+                    : l10n('targetList.text.pilotUnscanned'))}
                 {l10n('targetList.text.stage')} {r.ScanStage ?? 0}/3
               </small>
             </div>
             <span className={r.LegalStatus === 'Wanted' ? 'ops-red' : ''}>
-              {r.LegalStatus ?? l10n('targetList.text.unscanned')}
+              {r.LegalStatus ? legalStatusText(r.LegalStatus) : l10n('targetList.text.unscanned')}
             </span>
             <span>{numeric(r.Bounty) ? credits(r.Bounty) : '—'}</span>
             <time>{observed(r.timestamp)}</time>

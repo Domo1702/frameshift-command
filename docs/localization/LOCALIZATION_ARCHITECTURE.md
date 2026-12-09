@@ -15,7 +15,8 @@ existing owners.
 
 The five additional locales cover the 16 English namespaces in the shared
 offline bundle. Resource validation counts logical messages and the plural
-forms needed in each locale. Application readiness remains Preview, and
+forms needed in each locale. All five are released (`readiness: "available"`,
+2026-12-08), with native-speaker review still pending, and
 speech execution has its independent capability gate. Frontend and native
 runtime coverage remain tracked separately. [Language packs](LOCALIZATION_LANGUAGE_PACKS.md)
 

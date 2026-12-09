@@ -106,7 +106,7 @@
     "message": {
       "matches": "{{length}} resultados",
       "showing": "Mostrando {{value}}–{{value2}} de {{length}}",
-      "revision": "{{source}} · Revisão {{value2}} · Obtido em{{value3}}{{retrieved}}."
+      "catalogueSource": "Dados de naves e módulos do Coriolis (EDCD), obtidos em {{retrieved}}."
     }
   },
   "componentTable": {
@@ -191,7 +191,7 @@
   },
   "provenance": {
     "title": {
-      "observedRetrieved": "{{provider}} · {{source_id}}\nObservado: {{value}}\nObtido: {{value4}}",
+      "observedRetrieved": "{{provider}}\nObservado: {{value}}\nObtido: {{value4}}",
       "noObservationAvailable": "Nenhuma observação disponível"
     },
     "classification": {

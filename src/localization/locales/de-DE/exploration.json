@@ -610,7 +610,7 @@
       "unvisited": "Unbesucht",
       "routeMode": "Routenmodus",
       "routeSourceBehavior": "Routenquelle & Verhalten",
-      "detectedReadOnly": "Schreibgeschützt aus NavRoute.json erkannt. Planen oder löschen Sie die Route in Elite Dangerous.",
+      "detectedReadOnly": "Aus der im Spiel geplanten Route gelesen. Planen oder löschen Sie die Route in Elite Dangerous.",
       "routeLocalPlan": "Diese Route ist ein lokaler Plan. Sie wurde nicht in Elite Dangerous geplottet.",
       "systemName": "Systemname",
       "savedDestinationsNever": "Gespeicherte Ziele ändern nie die Route im Spiel.",
@@ -631,7 +631,7 @@
       "partialCoverage": "Teilweise im eigenen Journal erfasst",
       "noObservations": "Unbekannt – keine Beobachtungen",
       "arrivalStar": "Ankunftsstern",
-      "navrouteNote": "NavRoute liefert Wegpunkte, keinen Katalog von Planeten oder Organismen. Fehlende Daten gelten als unbekannt. Im Journal beobachtet: {{observed}}."
+      "navrouteNote": "Die geplante Route liefert Wegpunkte, keinen Katalog von Planeten oder Organismen. Fehlende Daten gelten als unbekannt. Im Journal beobachtet: {{observed}}."
     },
     "action": {
       "previous": "Zurück",
@@ -1054,6 +1054,144 @@
     },
     "message": {
       "ordered": "Geordnete Route: {{distance}} Lj zwischen bekannten Koordinaten; einzelne Sprünge werden nicht berechnet."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Keiner",
+      "boom": "Aufschwung",
+      "bust": "Abschwung",
+      "civilUnrest": "Unruhen",
+      "civilWar": "Bürgerkrieg",
+      "election": "Wahl",
+      "expansion": "Ausdehnung",
+      "famine": "Hungersnot",
+      "investment": "Investition",
+      "lockdown": "Ausgangssperre",
+      "outbreak": "Seuchenausbruch",
+      "retreat": "Rückzug",
+      "war": "Krieg",
+      "civilLiberty": "Bürgerrechte",
+      "pirateAttack": "Piratenangriff",
+      "blight": "Pflanzenseuche",
+      "drought": "Dürre",
+      "infrastructureFailure": "Infrastrukturversagen",
+      "naturalDisaster": "Naturkatastrophe",
+      "publicHoliday": "Feiertag",
+      "terrorism": "Terrorismus",
+      "coldWar": "Kalter Krieg",
+      "colonisation": "Kolonisierung",
+      "historicEvent": "Historisches Ereignis",
+      "revolution": "Umsturz",
+      "technicalLeap": "Technologiesprung",
+      "tradeWar": "Handelskrieg"
+    },
+    "classification": {
+      "liveConfirmed": "Im Journal bestätigt",
+      "communityReported": "Von der Community gemeldet",
+      "predicted": "Vorhergesagt",
+      "cached": "Zwischengespeichert",
+      "simulated": "Simuliert",
+      "localOnly": "Nur lokal",
+      "unknown": "Unbekannt",
+      "confirmed": "Bestätigt",
+      "possible": "Möglich"
+    },
+    "bodyType": {
+      "star": "Stern",
+      "planet": "Planet"
+    },
+    "event": {
+      "location": "Standort gemeldet",
+      "fsdJump": "Hyperraumsprung",
+      "carrierJump": "Trägersprung",
+      "navRoute": "Route geplant",
+      "route": "Route geplant",
+      "navRouteClear": "Route gelöscht",
+      "discoveryScan": "Entdeckungsscan",
+      "fssDiscoveryScan": "Systemscan (Hupe)",
+      "fssAllBodiesFound": "Alle Himmelskörper gefunden",
+      "scan": "Himmelskörper gescannt",
+      "saaScanComplete": "Oberfläche kartiert",
+      "saaSignalsFound": "Oberflächensignale gefunden",
+      "fssBodySignals": "Körpersignale erkannt",
+      "scanOrganic": "Organische Probe",
+      "codexEntry": "Codex-Eintrag",
+      "sellExplorationData": "Erkundungsdaten verkauft",
+      "multiSellExplorationData": "Erkundungsdaten verkauft",
+      "sellOrganicData": "Organische Daten verkauft",
+      "died": "Schiff zerstört",
+      "resurrect": "Rückkauf",
+      "approachBody": "Anflug auf Himmelskörper",
+      "leaveBody": "Himmelskörper verlassen",
+      "touchdown": "Aufgesetzt",
+      "liftoff": "Abgehoben",
+      "disembark": "Ausgestiegen",
+      "embark": "Eingestiegen"
+    },
+    "historyTab": {
+      "history": "Verlauf",
+      "checklist": "Checkliste",
+      "sales": "Verkäufe"
+    },
+    "bodyTab": {
+      "overview": "Übersicht",
+      "composition": "Zusammensetzung",
+      "signals": "Signale",
+      "exploration": "Erkundung"
+    },
+    "bodyFilter": {
+      "allBodies": "Alle Himmelskörper",
+      "stars": "Sterne",
+      "planets": "Planeten",
+      "moons": "Monde",
+      "landable": "Landbar",
+      "atmospheres": "Atmosphären",
+      "rings": "Ringe",
+      "biologicalSignals": "Biologische Signale",
+      "geologicalSignals": "Geologische Signale",
+      "highValue": "Hoher Wert"
+    },
+    "bodyFact": {
+      "system": "System",
+      "distanceFromArrival": "Entfernung vom Ankunftspunkt",
+      "radius": "Radius",
+      "earthMasses": "Erdmassen",
+      "gravity": "Schwerkraft",
+      "surfaceTemperature": "Oberflächentemperatur",
+      "atmosphere": "Atmosphäre",
+      "pressure": "Druck",
+      "volcanism": "Vulkanismus",
+      "terraforming": "Terraformung",
+      "firstFootfall": "Erster Fußabdruck"
+    },
+    "composition": {
+      "ice": "Eis",
+      "rock": "Gestein",
+      "metal": "Metall"
+    },
+    "gas": {
+      "hydrogen": "Wasserstoff",
+      "helium": "Heliumgas",
+      "water": "Wasser",
+      "ammonia": "Ammoniak",
+      "methane": "Methan",
+      "nitrogen": "Stickstoff",
+      "oxygen": "Sauerstoff",
+      "neon": "Neongas",
+      "argon": "Argongas",
+      "carbonDioxide": "Kohlendioxid",
+      "sulphurDioxide": "Schwefeldioxid",
+      "silicates": "Silikate",
+      "iron": "Eisen"
+    },
+    "organicEvidence": {
+      "observed": "Organische Probe erfasst am {{date}}. Art beobachtet; globale Entdeckung und Bonus unbekannt.",
+      "genusOnly": "Der Oberflächenscan bestätigt nur die Gattung. Art und Variante unbekannt.",
+      "observedUndated": "Organische Probe erfasst. Art beobachtet; globale Entdeckung und Bonus unbekannt."
+    },
+    "value": {
+      "notRecorded": "Nicht erfasst"
     }
   }
 }

@@ -51,7 +51,9 @@ export function EngineerPlans({ c, records }: { c?: Commander; records: Engineer
           <section
             className="engineer-distance-group"
             key={group.label}
-            aria-label={l10n('engineerPlans.accessible.locations', { label: String(group.label) })}
+            aria-label={l10n('engineerPlans.accessible.locations', {
+              label: l10n(`engineerDistance.band.${group.band}`),
+            })}
           >
             <h3 className="engineer-group-heading">
               {l10n(`engineerDistance.band.${group.band}`)}

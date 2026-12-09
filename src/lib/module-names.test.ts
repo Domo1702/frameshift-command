@@ -86,3 +86,25 @@ it("names blueprints as EDDI does, by the journal's blueprint name or FrameShift
   );
   expect(gameLabel('en-GB', 'blueprint', 'FSD_LongRange', 'x')).toBe('Increased range');
 });
+
+it('translates cosmetics and modules only EDDI lists', () => {
+  const translate = (text: { key: string; values?: Record<string, string | number> }) =>
+    `<${text.key.replace('commander:shipTerms.', '')}${Object.keys(text.values ?? {}).length ? JSON.stringify(text.values) : ''}>`;
+  expect(
+    localizedComponentName({ Item: 'paintjob_cobramkiii_default_52' }, 'de-DE', german, translate),
+  ).toBe('<cosmetic.paintJob>');
+  expect(
+    localizedComponentName({ Item: 'weaponcustomisation_red' }, 'de-DE', german, translate),
+  ).toBe('<cosmetic.weaponColourNamed{"colour":"<colour.red>"}>');
+  expect(localizedComponentName('modularcargobaydoor', 'de-DE', german, translate)).toBe(
+    'Frachtluke',
+  );
+  expect(
+    localizedComponentName(
+      { Item: 'paintjob_x', Item_Localised: 'Lackierung (Spiel)' },
+      'de-DE',
+      german,
+      translate,
+    ),
+  ).toBe('Lackierung (Spiel)');
+});

@@ -19,7 +19,35 @@ import {
 import { useState } from 'react';
 import type { MarketRow, MarketSide, MarketSort } from '../lib/markets';
 import { ageLabel, marketImage, observationAge, findCommodity } from '../lib/markets';
-import { formatNumber as n } from '../lib/utils';
+import { formatNumber as n, formatTime } from '../lib/utils';
+import { english } from '../localization/catalogues';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { namedKey, spellOut } from './system-search/game-text';
+
+const categories = english.trade.searchTerms.category;
+const sources = english.trade.searchTerms.source;
+/** Words for market values: commodity names and categories, where a price came from, landing pads. */
+export function useMarketText() {
+  const { t } = useTranslation(['trade', 'common']);
+  const locale = useGameTermLocale();
+  /** A commodity row's name in the display language. */
+  const commodity = (row: Pick<MarketRow, 'commodity' | 'commodityId'>) =>
+    gameLabel(locale, 'commodity', row.commodityId ?? row.commodity, row.commodity);
+  /** A commodity category as the catalogue files it (`Legal Drugs`, `NonMarketable`). */
+  const category = (value: string) => {
+    const key = namedKey(categories, value);
+    return key ? t(`searchTerms.category.${key}`) : spellOut(value);
+  };
+  /** Where a market row came from: the journal, a replay, or a provider named as it is. */
+  const source = (value: string) => {
+    const key = namedKey(sources, value);
+    return key ? t(`searchTerms.source.${key}`) : value;
+  };
+  /** The largest landing pad, `L`/`M`/`S` as the game writes them. */
+  const pad = (value?: string | null) =>
+    value && ['S', 'M', 'L'].includes(value) ? value : t('common:status.unknown');
+  return { commodity, category, source, pad };
+}
 export function CopyButton({ text, label }: { text: string; label?: string }) {
   const { t: l10n } = useTranslation('trade');
   const [message, setMessage] = useState<'' | 'copied' | 'unavailable'>('');
@@ -100,6 +128,7 @@ export function MarketResults({
   hasMore: boolean;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const text = useMarketText();
   const [page, setPage] = useState(0);
   const max = Math.max(0, Math.ceil(rows.length / 8) - 1),
     p = Math.min(page, max);
@@ -208,7 +237,7 @@ export function MarketResults({
                 <td>
                   <span className="commodity-cell">
                     <CommodityIcon name={r.commodity} />
-                    {r.commodity}
+                    {text.commodity(r)}
                   </span>
                 </td>
                 <td className="numeric">
@@ -224,13 +253,13 @@ export function MarketResults({
                 </td>
                 <td className="numeric cyan">{n(r.distance)}</td>
                 <td>
-                  <span className="pad-badge">{r.pad || l10n('common:status.unknown')}</span>
+                  <span className="pad-badge">{text.pad(r.pad)}</span>
                 </td>
                 <td
                   title={l10n('marketResults.title.observedRetrieved', {
-                    source: r.source,
-                    value: r.observedAt ?? 'unknown',
-                    retrievedAt: r.retrievedAt,
+                    source: text.source(r.source),
+                    value: r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown'),
+                    retrievedAt: formatTime(r.retrievedAt),
                   })}
                 >
                   <span

@@ -32,6 +32,8 @@ import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
 import { formatNumber, displayLocale } from '../lib/utils';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { localizedText, type CatalogueKey } from '../lib/localized-text';
+import { spelledOut } from '../lib/catalog';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 const carrierTabs = ['Overview', 'Services', 'Jump history'] as const;
@@ -51,6 +53,34 @@ const serviceIcons: Record<string, typeof Ship> = {
   Commodities: ShoppingCart,
   Exploration: BookOpen,
 };
+/** The services' names; a service's role is the journal's and stays English. Pioneer Supplies keeps its own name. */
+const serviceNames: Partial<Record<string, CatalogueKey>> = {
+  Repair: 'common:stationServices.label.repair',
+  Refuel: 'common:stationServices.label.refuel',
+  Rearm: 'common:stationServices.label.rearm',
+  Shipyard: 'common:stationServices.label.shipyard',
+  Outfitting: 'common:stationServices.label.outfitting',
+  Commodities: 'commander:shipTerms.carrier.service.market',
+  Exploration: 'common:stationServices.label.exploration',
+  VoucherRedemption: 'commander:shipTerms.carrier.service.redemptionOffice',
+  VistaGenomics: 'common:stationServices.label.genomics',
+  Bartender: 'commander:shipTerms.carrier.service.bartender',
+};
+/** {@link serviceStatus}'s states, which also name the tiles' styles, in words. */
+const serviceStates: Record<string, CatalogueKey> = {
+  Active: 'commander:shipTerms.carrier.state.active',
+  Suspended: 'commander:shipTerms.carrier.state.suspended',
+  'Not installed': 'commander:shipTerms.carrier.state.notInstalled',
+  Unknown: 'common:status.unknown',
+};
+/** The journal's docking access settings (`squadronfriends`) in words. */
+const dockingAccess: Record<string, CatalogueKey> = {
+  all: 'commander:shipTerms.carrier.dockingAccess.all',
+  none: 'commander:shipTerms.carrier.dockingAccess.none',
+  friends: 'commander:shipTerms.carrier.dockingAccess.friends',
+  squadron: 'commander:shipTerms.carrier.dockingAccess.squadron',
+  squadronfriends: 'commander:shipTerms.carrier.dockingAccess.squadronFriends',
+};
 function ServiceTiles({
   carrier,
   compact = false,
@@ -60,6 +90,7 @@ function ServiceTiles({
   compact?: boolean;
   full?: boolean;
 }) {
+  const { i18n } = useTranslation();
   const services = compact
     ? carrierServices.filter((s) => ['Repair', 'Refuel', 'Rearm', 'Commodities'].includes(s.role))
     : full
@@ -67,18 +98,22 @@ function ServiceTiles({
       : carrierServices.slice(0, 6);
   return (
     <div className={`carrier-services ${compact ? 'compact' : ''}`}>
-      {services.map(({ role, name }) => {
+      {services.map(({ role, name: english }) => {
         const Icon = serviceIcons[role] ?? CircleHelp,
           state = serviceStatus(carrier?.services[role]);
+        const nameKey = serviceNames[role],
+          stateKey = serviceStates[state];
+        const name = nameKey ? localizedText(i18n, { key: nameKey }) : english;
+        const stateText = stateKey ? localizedText(i18n, { key: stateKey }) : state;
         return (
           <div
             className={`carrier-service state-${state.toLowerCase().replaceAll(' ', '-')}`}
             key={role}
-            title={`${name}: ${state}`}
+            title={`${name}: ${stateText}`}
           >
             <Icon aria-hidden="true" size={compact ? 22 : 28} />
             <span>{name}</span>
-            <small>{state}</small>
+            <small>{stateText}</small>
           </div>
         );
       })}
@@ -271,6 +306,15 @@ export function FleetCarrier({
       ? `${formatNumber(v)} ${unit}`
       : l10n('common:status.unknown');
   const termLocale = useGameTermLocale();
+  const { i18n } = useTranslation();
+  const accessText = (value?: string | null) => {
+    const key = value ? dockingAccess[value.toLowerCase()] : undefined;
+    return key
+      ? localizedText(i18n, { key })
+      : value
+        ? spelledOut(value)
+        : l10n('common:status.unknown');
+  };
   useRoutedTab('Fleet Carrier', tabId(tab), (id) => {
     const next = carrierTabs.find((t) => tabId(t) === id);
     if (next) setTab(next);
@@ -356,7 +400,7 @@ export function FleetCarrier({
                   <DoorOpen size={28} />
                   <div>
                     <span>{l10n('fleetCarrier.text.dockingAccess')}</span>
-                    <strong>{carrier.stats?.DockingAccess ?? l10n('common:status.unknown')}</strong>
+                    <strong>{accessText(carrier.stats?.DockingAccess)}</strong>
                   </div>
                 </div>
               </aside>

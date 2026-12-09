@@ -56,6 +56,8 @@ import { buildScene } from '../../lib/tactical-hud/skin';
 import {
   journalEventText,
   anchorText,
+  capabilityClassText,
+  capabilityFieldText,
   categoryText,
   hudErrorText,
   hudNoticeCopy,
@@ -1064,10 +1066,11 @@ export default function TacticalHudSettings() {
               {!!capabilities.length && (
                 <ul className="tactical-hud-history">
                   {capabilities.map((item) => (
+                    // The source column names journal events and files; it stays in the support report.
                     <li key={item.field}>
-                      {item.field}{' '}
+                      {capabilityFieldText(item.field)}{' '}
                       <span>
-                        {item.classification} · {item.source} · {item.freshness}
+                        {capabilityClassText(item.classification)} · {item.freshness}
                       </span>
                     </li>
                   ))}
@@ -1097,7 +1100,9 @@ export default function TacticalHudSettings() {
                   ],
                   [
                     l10n('tacticalHudSettings.readout.liveGuiFocus'),
-                    status.guiFocus ?? l10n('tacticalHudSettings.value.unknown'),
+                    status.guiFocus != null && menuNames[status.guiFocus]
+                      ? menuText(menuNames[status.guiFocus])
+                      : l10n('tacticalHudSettings.value.unknown'),
                   ],
                   [
                     l10n('tacticalHudSettings.readout.liveTelemetry'),

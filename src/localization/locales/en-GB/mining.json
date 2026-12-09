@@ -613,5 +613,26 @@
     "journal": "JOURNAL CONFIRMED",
     "community": "COMMUNITY REPORTED",
     "unknown": "UNKNOWN"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Journal",
+      "simulated": "Simulated"
+    },
+    "spotSource": {
+      "mapped": "Mapped",
+      "reported": "Reported"
+    },
+    "spotTitle": {
+      "reserves": "Reserves {{reserve}}",
+      "staleCachedReport": "Stale cached report",
+      "cachedReport": "Cached report",
+      "communityReport": "Community report",
+      "retrieved": "Retrieved {{time}}"
+    },
+    "providerNote": {
+      "cached": "Spansh could not be reached; this is the last report, retrieved {{time}}.",
+      "community": "Community reports can be incomplete; observation dates belong to the source records, not to this search."
+    }
   }
 }

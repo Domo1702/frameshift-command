@@ -449,5 +449,60 @@
     "apiKeyStored": "Ключ API сохранён в системном хранилище учётных данных.",
     "apiKeyRemoved": "Сохранённый ключ API удалён.",
     "backupExported": "Согласованная резервная копия SQLite экспортирована."
+  },
+  "settingsTerms": {
+    "voiceSection": {
+      "general": "Общие",
+      "assignments": "Назначение голосов",
+      "library": "Библиотека голосов",
+      "advanced": "Дополнительно"
+    },
+    "voiceCategory": {
+      "hge": "HGE",
+      "exobiology": "Экзобиология",
+      "mining": "Добыча",
+      "other": "Прочее"
+    },
+    "voiceFilter": {
+      "gender": "Пол",
+      "language": "Язык",
+      "accent": "Акцент",
+      "availability": "Доступность"
+    },
+    "voiceOption": {
+      "male": "Мужской",
+      "female": "Женский",
+      "english": "Английский",
+      "multilingual": "Многоязычный",
+      "american": "Американский",
+      "british": "Британский",
+      "installed": "Установленные"
+    },
+    "voicePhase": {
+      "downloading": "Загрузка",
+      "verifying": "Проверка и распаковка",
+      "working": "Выполняется"
+    },
+    "voice": {
+      "preview": "Прослушивание голоса · {{voice}}",
+      "speaking": "Озвучивание · {{voice}}",
+      "selectedVoice": "Выбранный голос",
+      "recommended": "{{category}}: {{voice}}",
+      "recommendedRate": "{{category}}: {{voice}}, скорость {{rate}}",
+      "automatic": "Автоматически",
+      "ready": "Готово",
+      "voiceOff": "Автоозвучивание выключено"
+    },
+    "voiceFilterAccessible": {
+      "gender": "Фильтр голосов: пол",
+      "language": "Фильтр голосов: язык",
+      "accent": "Фильтр голосов: акцент",
+      "availability": "Фильтр голосов: доступность"
+    },
+    "voiceEngine": {
+      "threads": "Потоки CPU",
+      "timeoutSeconds": "Тайм-аут генерации (секунды)",
+      "cacheMb": "Максимальный аудиокеш (МиБ)"
+    }
   }
 }

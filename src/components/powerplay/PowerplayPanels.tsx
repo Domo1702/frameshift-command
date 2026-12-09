@@ -24,6 +24,8 @@ import { useApp } from '../../lib/store';
 import { openCommodities } from '../../lib/market-workspace';
 import { CandidateSystemName } from '../Nearby';
 import { savePowerTarget, usePowerWorkspace } from '../../lib/powerplay-workspace';
+import { useGameText } from '../system-search/game-text';
+import { usePowerplayText } from './powerplay-text';
 export function PPPanel({
   title,
   children,
@@ -66,6 +68,7 @@ export function PPBadge({ children, tone = 'cyan' }: { children: ReactNode; tone
 }
 export function PPSource({ row }: { row: PowerSystem }) {
   const { t: l10n } = useTranslation('powerplay');
+  const { classification } = useGameText();
   return (
     <div className="pp-source">
       <PPBadge tone={freshness(row) === 'This cycle' ? 'cyan' : 'amber'}>
@@ -73,7 +76,7 @@ export function PPSource({ row }: { row: PowerSystem }) {
           ? l10n('pPSource.text.journalConfirmed')
           : row.evidence.classification === 'CACHED'
             ? l10n('pPSource.text.cachedJournalObservation')
-            : row.evidence.classification}
+            : classification(row.evidence.classification)}
       </PPBadge>
       <span>
         {formatTime(row.observed_at)} · {l10n(freshnessKeys[freshness(row)])}
@@ -93,6 +96,7 @@ export function PowerSystemDetails({
   onExpand?: () => void;
 }) {
   const { t: l10n } = useTranslation('powerplay');
+  const { state } = usePowerplayText();
   const format = formatters(useGameTermLocale());
   const saved = usePowerWorkspace((s) => s.entries[scope]?.targets.some((t) => t.id === row.id));
   return (
@@ -101,7 +105,7 @@ export function PowerSystemDetails({
         <div>
           <h3>{row.name}</h3>
           <p>{row.power ?? l10n('powerSystemDetails.text.controllingPowerUnknown')}</p>
-          <PPBadge>{row.state ?? l10n('powerSystemDetails.text.stateUnknown')}</PPBadge>
+          <PPBadge>{state(row.state) ?? l10n('powerSystemDetails.text.stateUnknown')}</PPBadge>
           {row.distance != null && (
             <span>
               {l10n('powerplayOperations.text.ly', { value: formatNumber(row.distance) })}
@@ -115,7 +119,7 @@ export function PowerSystemDetails({
           [
             ['controllingPower', row.power, true],
             ['powersInRange', row.powers.join(', ') || null, true],
-            ['state', row.state, true],
+            ['state', state(row.state), true],
             ['controllingFaction', row.faction, false],
             ['coordinates', row.coords?.map((n) => formatNumber(n)).join(' / '), true],
             ['population', row.population != null ? formatNumber(row.population) : null, true],
@@ -287,6 +291,7 @@ type HistoryFilter = {
 };
 export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?: boolean }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const text = usePowerplayText();
   const p = profile(c);
   const [filters, setFilters] = useState<HistoryFilter>({
     system: '',
@@ -392,7 +397,9 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
                 'PowerplayVoucher',
                 'PowerplaySalary',
               ].map((e) => (
-                <option key={e}>{e}</option>
+                <option key={e} value={e}>
+                  {text.event(e)}
+                </option>
               ))}
             </select>
           </label>
@@ -451,8 +458,8 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
                 <td>{formatTime(r.timestamp)}</td>
                 <td>
                   <strong>{r.system ?? l10n('powerHistory.text.unattributed')}</strong>
-                  <span title={r.detail}>{r.event}</span>
-                  {expanded && <small title={r.detail}>{r.detail}</small>}
+                  <span title={text.detail(r) || undefined}>{text.event(r.event)}</span>
+                  {expanded && text.detail(r) && <small>{text.detail(r)}</small>}
                   {expanded && (
                     <small>
                       {l10n('powerHistory.message.activityContext', {

@@ -2,7 +2,9 @@ import { translator } from '../../localization/i18n';
 import { english } from '../../localization/catalogues';
 import { renderNotificationCopy } from '../notification-copy';
 import { messageText, readLocalizedMessage } from '../../localization/messages';
-import { englishLocale, isLocale } from '../../localization/locale-registry';
+import { englishLocale, isLocale, type LocaleId } from '../../localization/locale-registry';
+import { gameLabel } from '../../localization/terminology/presentation';
+import { journalSymbol } from '../catalog';
 import type { Category, Notice, Preset } from './production';
 import type { anchors, Mode, Panel, Priority } from './model';
 
@@ -255,9 +257,159 @@ export function journalEventText(event: string) {
   const events: Readonly<Record<string, string>> = english.overlay.hudTerms.journalEvent;
   const key = replayRecordKeys[event] ?? (Object.hasOwn(events, event) ? event : undefined);
   if (key) return tCopy(`hudTerms.journalEvent.${key}` as HudCopyKey);
-  const words = event
+  return spelledOut(event);
+}
+
+/**
+ * A token this code has no words for, spelled out so it reads as words rather than a symbol: `CarrierJumpRequest`
+ * reads "Carrier jump request", `$int_powerplant_name;` "Int powerplant". English only, as a last resort.
+ */
+export function spelledOut(token: string) {
+  const words = token
+    .replace(/^\$/, '')
+    .replace(/(_name)?;$/i, '')
+    .replace(/[_:#=]+/g, ' ')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .trim()
     .toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const legalStatusKeys = {
+  clean: 'clean',
+  wanted: 'wanted',
+  lawless: 'lawless',
+  enemy: 'enemy',
+  wantedenemy: 'wantedEnemy',
+  hunter: 'hunter',
+  allied: 'allied',
+  warrant: 'warrant',
+  illegalcargo: 'illegalCargo',
+  speeding: 'speeding',
+  hostile: 'hostile',
+  passengerwanted: 'passengerWanted',
+  unknown: 'unknown',
+} as const satisfies Record<string, keyof typeof english.overlay.hudTerms.legalStatus>;
+/** A ship's legal status as `ShipTargeted` reports it (`WantedEnemy`), in words in the display language. */
+export function legalStatusText(status: string, locale?: string) {
+  const id = status.toLowerCase().replace(/[^a-z]/g, '');
+  if (Object.hasOwn(legalStatusKeys, id))
+    return tCopy(
+      `hudTerms.legalStatus.${legalStatusKeys[id as keyof typeof legalStatusKeys]}`,
+      {},
+      locale,
+    );
+  if (id === 'thargoid') return gameLabel(hudLocale(locale), 'allegiance', 'Thargoid', 'Thargoid');
+  return spelledOut(status);
+}
+
+/**
+ * A pilot's name as `ShipTargeted` reports it. An NPC's name arrives as a game text key when the journal leaves out
+ * the readable one (`$npc_name_decorate:#name=Mal Paul;`); the name inside it is used, or words for the kind of pilot.
+ */
+export function pilotNameText(pilot: string, locale?: string) {
+  if (!pilot.startsWith('$')) return pilot;
+  const named = /#name=([^;]+);?$/.exec(pilot)?.[1]?.trim();
+  if (named) return named;
+  const kind = /^\$ShipName_(Police|Military)/i.exec(pilot)?.[1]?.toLowerCase();
+  return tCopy(
+    kind === 'police'
+      ? 'hudTerms.pilot.security'
+      : kind === 'military'
+        ? 'hudTerms.pilot.military'
+        : 'hudTerms.pilot.npc',
+    {},
+    locale,
+  );
+}
+
+const subsystemKeys = {
+  powerplant: 'powerPlant',
+  engine: 'thrusters',
+  engines: 'thrusters',
+  mainengines: 'thrusters',
+  hyperdrive: 'frameShiftDrive',
+  frameshiftdrive: 'frameShiftDrive',
+  lifesupport: 'lifeSupport',
+  powerdistributor: 'powerDistributor',
+  sensors: 'sensors',
+  fueltank: 'fuelTank',
+  shieldgenerator: 'shieldGenerator',
+  cargohatch: 'cargoHatch',
+} as const satisfies Record<string, keyof typeof english.overlay.hudTerms.subsystem>;
+/**
+ * A targeted subsystem. The journal's readable name is shown as it is; a game symbol (`$int_powerplant_name;`, used
+ * when the readable name is missing) is named in words: core modules here, weapons and other modules by the catalogue.
+ */
+export function subsystemText(subsystem: string, locale?: string) {
+  if (!subsystem.startsWith('$') && !/^[a-z]+_[a-z0-9_]+$/.test(subsystem)) return subsystem;
+  const symbol = journalSymbol(subsystem);
+  const core = /^(?:int_|ext_)?([a-z]+?)(?:_size\d+.*)?$/.exec(symbol)?.[1] ?? symbol;
+  if (Object.hasOwn(subsystemKeys, core))
+    return tCopy(
+      `hudTerms.subsystem.${subsystemKeys[core as keyof typeof subsystemKeys]}`,
+      {},
+      locale,
+    );
+  const module = gameLabel(hudLocale(locale), 'module', symbol, '');
+  return module && module.toLowerCase() !== symbol.replaceAll('_', ' ')
+    ? module
+    : spelledOut(subsystem);
+}
+
+const attackTargetKeys = {
+  Fighter: 'fighter',
+  Mothership: 'mothership',
+  You: 'you',
+} as const satisfies Record<string, keyof typeof english.overlay.hudTerms.attackTarget>;
+/** What `UnderAttack` says was hit (`Fighter`, `Mothership`, `You`), in words; anything else is left out. */
+export function attackTargetText(target: unknown, locale?: string) {
+  return typeof target === 'string' && Object.hasOwn(attackTargetKeys, target)
+    ? tCopy(
+        `hudTerms.attackTarget.${attackTargetKeys[target as keyof typeof attackTargetKeys]}`,
+        {},
+        locale,
+      )
+    : undefined;
+}
+
+/** A prospector's material content (`Low`, `Medium`, `High`, as the backend stores it) in the display language. */
+export function contentText(content: string, locale?: string) {
+  const id = content.toLowerCase();
+  return id === 'low' || id === 'medium' || id === 'high'
+    ? tCopy(`hudTerms.content.${id}`, {}, locale)
+    : spelledOut(content);
+}
+
+const capabilityClasses = {
+  DIRECT: 'direct',
+  SNAPSHOT: 'snapshot',
+  DERIVED: 'derived',
+  ESTIMATE: 'estimate',
+  ESTIMATED: 'estimate',
+  UNAVAILABLE: 'unavailable',
+  SIMULATED: 'simulated',
+} as const satisfies Record<string, keyof typeof english.overlay.hudTerms.capability.class>;
+/** How a HUD telemetry field is known (`DIRECT`, `SNAPSHOT`, ...), in words. */
+export function capabilityClassText(classification: string) {
+  return Object.hasOwn(capabilityClasses, classification)
+    ? tCopy(
+        `hudTerms.capability.class.${capabilityClasses[classification as keyof typeof capabilityClasses]}`,
+      )
+    : spelledOut(classification);
+}
+/** A HUD telemetry field (`combat.target.legalStatus`) in words; an unnamed one is spelled out from its last part. */
+export function capabilityFieldText(field: string) {
+  const fields: Readonly<Record<string, string>> = english.overlay.hudTerms.capability.field;
+  const key = field.replaceAll('.', '_');
+  return Object.hasOwn(fields, key)
+    ? tCopy(`hudTerms.capability.field.${key}` as HudCopyKey)
+    : spelledOut(field.split('.').pop() ?? field);
+}
+
+/** The display language the HUD copy is in, for the game-term lookups. */
+function hudLocale(locale?: string): LocaleId {
+  const language = locale ?? translator.engine.language;
+  return isLocale(language) ? language : englishLocale;
 }

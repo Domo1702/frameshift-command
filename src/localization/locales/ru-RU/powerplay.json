@@ -440,5 +440,42 @@
     "thisCycle": "Текущий цикл",
     "beforeCurrentCycle": "До текущего цикла",
     "unknownDate": "Дата неизвестна"
+  },
+  "powerplayTerms": {
+    "state": {
+      "stronghold": "Оплот",
+      "fortified": "Укреплённая",
+      "exploited": "Эксплуатируемая",
+      "contested": "Оспариваемая",
+      "unoccupied": "Незанятая",
+      "headquarters": "Штаб-квартира",
+      "homeSystem": "Штаб-квартира",
+      "prepared": "Подготовленная",
+      "inPrepareRadius": "В радиусе подготовки",
+      "controlled": "Контролируемая",
+      "turmoil": "Смута"
+    },
+    "event": {
+      "powerplay": "Статус Powerplay",
+      "powerplayMerits": "Заслуги обновлены",
+      "powerplayRank": "Новый ранг",
+      "powerplayJoin": "Присяга державе",
+      "powerplayLeave": "Выход из державы",
+      "powerplayDefect": "Переход к другой державе",
+      "powerplayCollect": "Сбор для державы",
+      "powerplayDeliver": "Доставка державе",
+      "powerplayVoucher": "Ваучеры погашены",
+      "powerplaySalary": "Жалованье получено"
+    },
+    "detail": {
+      "reconciled": "Баланс заслуг сверен; стоящая за ним активность неизвестна.",
+      "otherPower": "Держава отличается от записанной присяги; профиль не изменён.",
+      "quantity": "{{amount}} × {{kind}}; заслуги не выводятся.",
+      "quantityUnknown": "Количество или ресурс неизвестны; заслуги не выводятся."
+    },
+    "model": {
+      "powerplay2": "Текущий Powerplay (с октября 2024 года)",
+      "legacy": "Прежний Powerplay или режим Legacy"
+    }
   }
 }

@@ -618,5 +618,26 @@
     "journal": "CONFIRMÉ PAR LE JOURNAL",
     "community": "SIGNALÉ PAR LA COMMUNAUTÉ",
     "unknown": "INCONNU"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Journal de bord",
+      "simulated": "Simulé"
+    },
+    "spotSource": {
+      "mapped": "Cartographié",
+      "reported": "Signalé"
+    },
+    "spotTitle": {
+      "reserves": "Réserves : {{reserve}}",
+      "staleCachedReport": "Rapport en cache périmé",
+      "cachedReport": "Rapport en cache",
+      "communityReport": "Rapport communautaire",
+      "retrieved": "Récupéré le {{time}}"
+    },
+    "providerNote": {
+      "cached": "Spansh est injoignable ; voici le dernier rapport, récupéré le {{time}}.",
+      "community": "Les rapports communautaires peuvent être incomplets ; les dates d'observation sont celles des sources, pas de cette recherche."
+    }
   }
 }

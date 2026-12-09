@@ -443,5 +443,60 @@
     "apiKeyStored": "API key stored in your system credential store.",
     "apiKeyRemoved": "Stored API key removed.",
     "backupExported": "Consistent SQLite backup exported."
+  },
+  "settingsTerms": {
+    "voiceSection": {
+      "general": "General",
+      "assignments": "Voice Assignments",
+      "library": "Voice Library",
+      "advanced": "Advanced"
+    },
+    "voiceCategory": {
+      "hge": "HGE",
+      "exobiology": "Exobiology",
+      "mining": "Mining",
+      "other": "Other"
+    },
+    "voiceFilter": {
+      "gender": "Gender",
+      "language": "Language",
+      "accent": "Accent",
+      "availability": "Availability"
+    },
+    "voiceOption": {
+      "male": "Male",
+      "female": "Female",
+      "english": "English",
+      "multilingual": "Multilingual",
+      "american": "American",
+      "british": "British",
+      "installed": "Installed"
+    },
+    "voicePhase": {
+      "downloading": "Downloading",
+      "verifying": "Verifying and extracting",
+      "working": "Working"
+    },
+    "voice": {
+      "preview": "Voice preview · {{voice}}",
+      "speaking": "Speaking · {{voice}}",
+      "selectedVoice": "Selected voice",
+      "recommended": "{{category}}: {{voice}}",
+      "recommendedRate": "{{category}}: {{voice}}, rate {{rate}}",
+      "automatic": "Automatic",
+      "ready": "Ready",
+      "voiceOff": "Automatic voice off"
+    },
+    "voiceFilterAccessible": {
+      "gender": "Voice gender filter",
+      "language": "Voice language filter",
+      "accent": "Voice accent filter",
+      "availability": "Voice availability filter"
+    },
+    "voiceEngine": {
+      "threads": "CPU threads",
+      "timeoutSeconds": "Generation timeout (seconds)",
+      "cacheMb": "Maximum audio cache (MiB)"
+    }
   }
 }

@@ -280,7 +280,7 @@
       "sellCr": "Sell CR",
       "supply": "Supply",
       "demand": "Demand",
-      "noMatchingMarket": "No matching Market.json snapshot. Open Commodities in game to record this station's market.",
+      "noMatchingMarket": "No recorded market for this station. Open Commodities in game to record this station's market.",
       "noCurrentDocked": "No current docked station. Historical station markets are not shown as your current location."
     },
     "action": {
@@ -407,7 +407,7 @@
       "actions": "Actions",
       "missionCargo": " · Mission cargo",
       "stolen": " · Stolen",
-      "noRecordedCargo": "No recorded cargo for the active ship. Cargo.json is authoritative; unknown stock is not reconstructed from guesses."
+      "noRecordedCargo": "No recorded cargo for the active ship. The game's own cargo record is authoritative; unknown stock is not reconstructed from guesses."
     },
     "action": {
       "findBestBuyers": "Find Best Buyers"
@@ -496,6 +496,36 @@
       "given": "{{pay}} given → {{receive}} received",
       "tradeForAt": "Trade for at least {{wanted}}",
       "exchangeAmounts": "Give {{given}} · Receive {{received}}"
+    },
+    "option": {
+      "raw": "Raw",
+      "manufactured": "Manufactured",
+      "encoded": "Encoded"
+    }
+  },
+  "searchTerms": {
+    "category": {
+      "chemicals": "Chemicals",
+      "consumerItems": "Consumer items",
+      "foods": "Foods",
+      "industrialMaterials": "Industrial materials",
+      "legalDrugs": "Legal drugs",
+      "machinery": "Machinery",
+      "medicines": "Medicines",
+      "metals": "Metals",
+      "minerals": "Minerals",
+      "nonMarketable": "Not traded on markets",
+      "salvage": "Salvage",
+      "slavery": "Slavery",
+      "technology": "Technology",
+      "textiles": "Textiles",
+      "waste": "Waste",
+      "weapons": "Weapons"
+    },
+    "source": {
+      "journal": "Journal",
+      "simulatedJournal": "Simulated journal",
+      "simulated": "Simulated"
     }
   }
 }

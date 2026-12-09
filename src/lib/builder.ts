@@ -185,6 +185,13 @@ const inSlot = (key: CatalogueKey, slot: Slot): BuildMessage => ({
   key,
   names: { slot: slot.text },
 });
+/** The module families a ship may carry only one of, each with its own message (never the catalogue's group code). */
+const singletonMessages = {
+  gfsb: 'commander:buildCheck.error.onlyOneGuardianBooster',
+  dc: 'commander:buildCheck.error.onlyOneDockingComputer',
+  sua: 'commander:buildCheck.error.onlyOneSupercruiseAssist',
+  ss: 'commander:buildCheck.error.onlyOneSurfaceScanner',
+} as const satisfies Record<string, CatalogueKey>;
 /** The problems that make a build invalid, for the screen to translate; {@link validateBuild} words them in English. */
 export function validateBuildMessages(build: Build): BuildMessage[] {
   const errors: BuildMessage[] = [];
@@ -200,7 +207,11 @@ export function validateBuildMessages(build: Build): BuildMessage[] {
     const slot = slots.find((s) => s.id === key);
     const module = moduleById.get(assignment.moduleId);
     if (!slot || !module || !compatible(slot, module)) {
-      errors.push({ key: 'commander:buildCheck.error.incompatibleModule', values: { slot: key } });
+      errors.push(
+        slot
+          ? inSlot('commander:buildCheck.error.incompatibleModule', slot)
+          : { key: 'commander:buildCheck.error.moduleInUnknownSlot' },
+      );
       continue;
     }
     if (['sg', 'bsg', 'psg', 'gfsb', 'dc', 'sua', 'ss'].includes(module.group)) {
@@ -209,7 +220,7 @@ export function validateBuildMessages(build: Build): BuildMessage[] {
         errors.push(
           family === 'shield'
             ? { key: 'commander:buildCheck.error.onlyOneShield' }
-            : { key: 'commander:buildCheck.error.onlyOne', values: { family } },
+            : { key: singletonMessages[family as keyof typeof singletonMessages] },
         );
       singleton.add(family);
     }

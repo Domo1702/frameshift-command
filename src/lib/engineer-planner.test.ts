@@ -19,6 +19,7 @@ import {
   referenceCopy,
   plannerEnglish,
   engineeringTypeModule,
+  recordedModules,
 } from './engineer-planner';
 import { engineerReferences } from './engineers';
 import { catalog } from './catalog';
@@ -307,4 +308,30 @@ it('names engineering types by a module FrameShift knows, not a fighter weapon o
   for (const type of ['Multi-cannon', 'Pulse Laser', 'Beam Laser', 'Shield Generator'])
     expect(engineeringTypeModule(type)?.symbol).not.toMatch(/fighter|guardian/i);
   expect(engineeringTypeModule('Auto Field-Maintenance Unit')).toBeDefined();
+});
+
+describe('recorded module choices', () => {
+  it('names the slot, ship and build slot in words, never as journal or planner ids', () => {
+    const build = { ...newBuild('python'), commanderId: 'QA:Live', name: 'Explorer' };
+    const fsd = catalog.modules.find((m) => m.symbol === 'Int_Hyperdrive_Size5_Class5');
+    if (!fsd) throw new Error('missing FSD');
+    build.modules = { 'core:2': { moduleId: fsd.id, enabled: true, priority: 1 } };
+    const c = commander({
+      ships: {
+        '7': {
+          Ship: 'federation_corvette',
+          Modules: [{ Slot: 'FrameShiftDrive', Item: 'int_hyperdrive_size5_class5' }],
+        },
+      },
+    });
+    const labels = recordedModules(c, [build]).map((m) => m.label);
+    expect(labels).toContain(
+      '5A Frame Shift Drive · Federal Corvette / Frame shift drive (recorded loadout)',
+    );
+    expect(labels).toContain(
+      '5A Frame Shift Drive · plan Explorer / Frame shift drive (ownership unverified)',
+    );
+    for (const label of labels)
+      expect(label).not.toMatch(/federation_corvette|core:2|FrameShiftDrive/);
+  });
 });

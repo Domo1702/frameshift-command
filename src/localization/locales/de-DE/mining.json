@@ -613,5 +613,26 @@
     "journal": "IM JOURNAL BESTÄTIGT",
     "community": "VON DER COMMUNITY GEMELDET",
     "unknown": "UNBEKANNT"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Journaleintrag",
+      "simulated": "Simuliert"
+    },
+    "spotSource": {
+      "mapped": "Kartiert",
+      "reported": "Gemeldet"
+    },
+    "spotTitle": {
+      "reserves": "Reserven: {{reserve}}",
+      "staleCachedReport": "Veralteter zwischengespeicherter Bericht",
+      "cachedReport": "Zwischengespeicherter Bericht",
+      "communityReport": "Community-Bericht",
+      "retrieved": "Abgerufen {{time}}"
+    },
+    "providerNote": {
+      "cached": "Spansh war nicht erreichbar; dies ist der letzte Bericht, abgerufen {{time}}.",
+      "community": "Community-Berichte können unvollständig sein; die Beobachtungsdaten stammen aus den Quelleinträgen, nicht aus dieser Suche."
+    }
   }
 }

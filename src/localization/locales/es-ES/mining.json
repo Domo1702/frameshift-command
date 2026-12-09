@@ -618,5 +618,26 @@
     "journal": "CONFIRMADO POR EL DIARIO",
     "community": "NOTIFICADO POR LA COMUNIDAD",
     "unknown": "DESCONOCIDO"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Diario",
+      "simulated": "Simulado"
+    },
+    "spotSource": {
+      "mapped": "Cartografiado",
+      "reported": "Reportado"
+    },
+    "spotTitle": {
+      "reserves": "Reservas: {{reserve}}",
+      "staleCachedReport": "Informe en caché obsoleto",
+      "cachedReport": "Informe en caché",
+      "communityReport": "Informe de la comunidad",
+      "retrieved": "Obtenido {{time}}"
+    },
+    "providerNote": {
+      "cached": "No se pudo contactar con Spansh; este es el último informe, obtenido {{time}}.",
+      "community": "Los informes de la comunidad pueden estar incompletos; las fechas de observación son las de los registros de origen, no las de esta búsqueda."
+    }
   }
 }

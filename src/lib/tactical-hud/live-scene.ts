@@ -10,7 +10,14 @@ import { severity, type Production } from './production';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 import { record } from '../source-row';
-import { hudNoticeCopy, playerContextText, tHud } from './copy';
+import {
+  contentText,
+  hudNoticeCopy,
+  legalStatusText,
+  playerContextText,
+  subsystemText,
+  tHud,
+} from './copy';
 import { formatters } from '../../localization/formatters';
 import { translator } from '../../localization/i18n';
 import { englishLocale, isLocale } from '../../localization/locale-registry';
@@ -85,7 +92,9 @@ export function productionScene(
   }
   const system = field('nav.system');
   const body = field('nav.body');
-  const ship = field('session.ship');
+  const shipId = field('session.ship');
+  // `Loadout` names the hull by its symbol (`cobramkiii`) only; the game term names it in words.
+  const ship = shipId && gameLabel(locale, 'ship', shipId, shipId);
   const context = field('player.context');
   if (mode !== 'minimal') {
     const layouts = {
@@ -125,7 +134,7 @@ export function productionScene(
             tHud('observed'),
             age === 0 ? tHud('underMinute') : tHud('minutesAgo', { value: format.integer(age) }),
           ],
-          [tHud('materialContent'), scan.content ?? undefined],
+          [tHud('materialContent'), scan.content ? contentText(scan.content, locale) : undefined],
           [
             tHud('motherlode'),
             scan.motherlode
@@ -305,14 +314,20 @@ export function productionScene(
       const stale = age >= (prefs?.scanFreshSeconds ?? 20) * 1000;
       const visibleScan = target && (!stale || prefs?.showStaleScan);
       const legalStatus = text(target?.legalStatus);
-      const subsystem = text(target?.subsystem);
+      const subsystemId = text(target?.subsystem);
+      const subsystem = subsystemId && subsystemText(subsystemId, locale);
+      const targetShip = text(target?.ship);
+      const rank = text(target?.rank);
       const stage = target?.stage;
       if (visibleScan && prefs?.profile !== 'defensive') {
         rows('left', tHud('targetIntelligence'), 'aim', [
-          [tHud('shipAtScan'), text(target.ship) ?? tHud('unreported')],
+          [
+            tHud('shipAtScan'),
+            targetShip ? gameLabel(locale, 'ship', targetShip, targetShip) : tHud('unreported'),
+          ],
           [
             tHud('legalStatus'),
-            legalStatus ??
+            (legalStatus && legalStatusText(legalStatus, locale)) ??
               (typeof stage === 'number' && stage < 3 ? tHud('scanning') : tHud('unreported')),
             legalStatus?.toLowerCase() === 'wanted'
               ? 'red'
@@ -321,7 +336,7 @@ export function productionScene(
                 : 'muted',
           ],
           [stale ? tHud('staleSnapshot') : tHud('scanAge'), Math.floor(age / 5000) * 5 + ' s'],
-          [tHud('rank'), text(target.rank)],
+          [tHud('rank'), rank && gameLabel(locale, 'combatRank', rank, rank)],
           [
             tHud('bountyAtScan'),
             prefs?.showReportedBounty !== false && typeof target.bounty === 'number'

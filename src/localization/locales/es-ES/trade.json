@@ -282,7 +282,7 @@
       "sellCr": "Venta CR",
       "supply": "Oferta",
       "demand": "Demanda",
-      "noMatchingMarket": "No hay ninguna instantánea de Market.json coincidente. Abra Mercancías en el juego para registrar el mercado de esta estación.",
+      "noMatchingMarket": "No hay ningún mercado registrado para esta estación. Abra Mercancías en el juego para registrar el mercado de esta estación.",
       "noCurrentDocked": "No está atracado en ninguna estación. Los mercados históricos de estaciones no se muestran como su ubicación actual."
     },
     "action": {
@@ -409,7 +409,7 @@
       "actions": "Acciones",
       "missionCargo": " · Carga de misión",
       "stolen": " · Robada",
-      "noRecordedCargo": "No hay carga registrada para la nave activa. Cargo.json es la referencia; las existencias desconocidas no se reconstruyen a partir de suposiciones."
+      "noRecordedCargo": "No hay carga registrada para la nave activa. El registro de carga del juego es la referencia; las existencias desconocidas no se reconstruyen a partir de suposiciones."
     },
     "action": {
       "findBestBuyers": "Buscar los mejores compradores"
@@ -498,6 +498,36 @@
       "given": "{{pay}} entregados → {{receive}} recibidos",
       "tradeForAt": "Intercambiar por al menos {{wanted}}",
       "exchangeAmounts": "Entregar {{given}} · Recibir {{received}}"
+    },
+    "option": {
+      "raw": "En bruto",
+      "manufactured": "Fabricados",
+      "encoded": "Codificados"
+    }
+  },
+  "searchTerms": {
+    "category": {
+      "chemicals": "Productos químicos",
+      "consumerItems": "Bienes de consumo",
+      "foods": "Alimentos",
+      "industrialMaterials": "Materiales industriales",
+      "legalDrugs": "Drogas legales",
+      "machinery": "Maquinaria",
+      "medicines": "Medicamentos",
+      "metals": "Metales",
+      "minerals": "Minerales",
+      "nonMarketable": "No comercializable",
+      "salvage": "Rescate",
+      "slavery": "Esclavitud",
+      "technology": "Tecnología",
+      "textiles": "Productos textiles",
+      "waste": "Residuos",
+      "weapons": "Armas"
+    },
+    "source": {
+      "journal": "Diario",
+      "simulatedJournal": "Diario simulado",
+      "simulated": "Simulado"
     }
   }
 }

@@ -22,7 +22,7 @@ import {
 } from '../../lib/tactical-hud/exobiology';
 import { Button } from '../ui/button';
 import speciesRules from '../../../data/exobiology-rules.json';
-import { displayLocale } from '../../lib/utils';
+import { displayLocale, errorText } from '../../lib/utils';
 import { formatters } from '../../localization/formatters';
 import { englishLocale } from '../../localization/locale-registry';
 import type { GameTermCategory } from '../../localization/terminology/identity';
@@ -366,7 +366,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
         const view = await exobiologyDetail();
         if (alive) setData(view);
       } catch (error) {
-        if (alive) setNotice(String(error));
+        if (alive) setNotice(errorText(error));
       } finally {
         pending = false;
       }
@@ -387,7 +387,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       setData(await exobiologyControl(data.scope, action, payload));
       setNotice(l10n('exobiologyIntelligence.message.saved'));
     } catch (error) {
-      setNotice(String(error));
+      setNotice(errorText(error));
     } finally {
       setBusy(false);
     }
@@ -399,7 +399,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       setReplay(result);
       setReplayStep(cursor);
     } catch (error) {
-      setNotice(String(error));
+      setNotice(errorText(error));
     } finally {
       setBusy(false);
     }

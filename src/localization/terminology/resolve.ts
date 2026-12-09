@@ -1,5 +1,6 @@
 import { englishLocale, type LocaleId } from '../locale-registry';
 import type { JournalGameTerm as JournalDto } from '../../lib/generated/JournalGameTerm';
+import { spelledOut } from '../../lib/catalog';
 import { identity, safeTerm, termSearchText, type GameTermCategory } from './identity';
 import { approvedName, gameTerms, type GameTerm } from './registry';
 
@@ -98,14 +99,9 @@ export function resolveGameTerm(
       status: term === null ? 'ambiguous' : 'fallback',
     };
   }
+  // An id no term or fallback names is spelled out as words, never shown as the symbol it is.
   return {
-    label: safeTerm(rawId)
-      ? rawId
-          .trim()
-          .replace(/^\$/, '')
-          .replace(/(?:_name)?;$/i, '')
-          .replaceAll('_', ' ')
-      : '',
+    label: safeTerm(rawId) ? spelledOut(rawId) : '',
     rawId,
     canonicalId,
     status: term === null ? 'ambiguous' : 'unknown',

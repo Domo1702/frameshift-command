@@ -432,8 +432,19 @@
       "searchMissions": "Search missions…"
     },
     "message": {
-      "shown": "{{length}} shown ·{{value2}}{{length3}} active",
-      "missionId": "Mission {{id}}"
+      "shown": "{{length}} shown ·{{value2}}{{length3}} active"
+    },
+    "status": {
+      "active": "Active",
+      "notInSnapshot": "No longer in the active list",
+      "completed": "Completed",
+      "failed": "Failed",
+      "abandoned": "Abandoned",
+      "unknown": "Unknown"
+    },
+    "groupBy": {
+      "type": "Type",
+      "unknownDestination": "Unknown destination"
     }
   },
   "materialCollectionNotice": {
@@ -848,6 +859,26 @@
       "ss": "Surface Scanner",
       "ls": "Life Support",
       "personal": "Suit & weapon upgrades"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Other"
+    },
+    "sort": {
+      "trader": "Trader order",
+      "alphabetical": "Alphabetical"
+    },
+    "storageFull": "FULL",
+    "snapshot": {
+      "items": "Items",
+      "components": "Components",
+      "consumables": "Consumables",
+      "data": "Data",
+      "empty": "Nothing recorded",
+      "stolen": "{{count}} stolen",
+      "missionCargo": "Mission cargo",
+      "incomplete": "Quantities may be incomplete"
     }
   }
 }

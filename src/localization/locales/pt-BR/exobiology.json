@@ -14,13 +14,13 @@
       "selectedBody": "Corpo selecionado",
       "unknownClass": "Classe desconhecida",
       "possibilitiesNarrowAfter": "As possibilidades se reduzem após o DSS e a identificação da espécie. * Subtotal incompleto ou faixa de referência do gênero. Os valores base excluem bônus de descoberta e não são créditos recebidos.",
-      "genusSignalsAlone": "Sinais de gênero sozinhos não identificam uma espécie. Só o ScanOrganic avança a amostragem.",
+      "genusSignalsAlone": "Sinais de gênero sozinhos não identificam uma espécie. Só uma amostra genética avança a amostragem.",
       "thematicIllustrationSurface": "Ilustração temática · mapa de superfície indisponível",
       "selectBodyInspect": "Selecione um corpo para inspecionar as evidências biológicas registradas.",
       "partialUnknown": "Parcial / desconhecido",
       "analysed": "Analisado",
       "progress": "Em andamento",
-      "noScanorganicObservation": "Nenhuma observação de ScanOrganic para este corpo. Descubra uma espécie com o amostrador do jogo."
+      "noScanorganicObservation": "Nenhuma amostra orgânica registrada para este corpo. Descubra uma espécie com o amostrador do jogo."
     },
     "accessible": {
       "exobiologyBody": "Exobiologia do corpo"
@@ -55,9 +55,7 @@
       "track": "Acompanhar"
     },
     "message": {
-      "model": "Modelo {{model}} · base {{value2}}",
-      "journal": "Diário · {{value}}",
-      "modelWithModel": "Modelo {{model}}. Nenhuma probabilidade, variante ou bônus de primeira descoberta é deduzido. A completude regional do Codex não está disponível sem um conjunto de dados de fronteiras licenciado."
+      "journal": "Diário · {{value}}"
     }
   },
   "compass": {
@@ -294,6 +292,17 @@
       "eddiEstimate": "Estimativa · referência EDDI incluída",
       "unresolvedLedger": "Registro não resolvido",
       "line": "{{measure}} — {{value}} ({{evidence}})"
+    }
+  },
+  "explorationTerms": {
+    "baseEstimate": "Estimativa base {{value}}",
+    "predictionNote": "Nenhuma probabilidade, variante ou bônus de primeira descoberta é inferido. A completude regional do Códex não está disponível sem um conjunto de dados de limites licenciado.",
+    "surveyStage": {
+      "fss": "Varredura de espectro completo",
+      "dss": "Varredura de superfície detalhada",
+      "identified": "Espécie identificada",
+      "community": "Relato da comunidade",
+      "unsurveyed": "Não pesquisado"
     }
   }
 }

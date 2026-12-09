@@ -17,7 +17,7 @@ import {
 } from '../lib/catalog';
 import { englishLocale } from '../localization/locale-registry';
 import type { Commander, ProviderResult } from '../lib/types';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { displayLocale, errorText, formatNumber, formatTime } from '../lib/utils';
 import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
@@ -92,7 +92,10 @@ export function Components({
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
   // A module another screen opened this one for shows on its own, with no other filters.
   const initialModule = moduleById.get(initialModuleId ?? '');
-  const [query, setQuery] = useState(initialModule?.symbol ?? saved?.query ?? '');
+  // The module's name fills the search, never its symbol, which the search still matches.
+  const [query, setQuery] = useState(
+    (initialModule && moduleName(initialModule)) ?? saved?.query ?? '',
+  );
   const [exactId, setExactId] = useState<string | undefined>(initialModuleId ?? saved?.exactId);
   const [modulePage, setModulePage] = useState(0);
   const studioRequest = useStudioNavigation((s) => s.request);
@@ -105,7 +108,7 @@ export function Components({
   if (forThisScreen && studioRequest !== shownRequest) {
     setShownRequest(studioRequest);
     const module = moduleById.get(studioRequest.moduleId ?? '');
-    if (module) setQuery(module.symbol);
+    if (module) setQuery(moduleName(module));
   }
   useEffect(() => {
     if (forThisScreen) useStudioNavigation.setState({ request: undefined });
@@ -118,7 +121,7 @@ export function Components({
     setShownInitial(initialModuleId);
     if (initialModule) {
       setExactId(initialModule.id);
-      setQuery(initialModule.symbol);
+      setQuery(moduleName(initialModule));
       setType('All types');
       setSize('all');
       setRating('all');
@@ -339,11 +342,10 @@ export function Components({
           <summary>{l10n('components.text.catalogueReportDetails')}</summary>
           <p className="subtle">{l10n('components.text.baseCataloguePrices')}</p>
           <p className="subtle">
-            {l10n('components.message.revision', {
-              source: catalog.source,
-              value2: catalog.version.slice(0, 8),
-              value3: ' ',
-              retrieved: catalog.retrieved,
+            {l10n('components.message.catalogueSource', {
+              retrieved: new Date(catalog.retrieved).toLocaleDateString(displayLocale(), {
+                dateStyle: 'long',
+              }),
             })}
           </p>
         </details>
@@ -471,7 +473,7 @@ function ComponentTable({
               return (
                 <tr key={module.id} data-module-id={module.id}>
                   <td>
-                    <strong title={module.symbol}>{moduleName(module)}</strong>
+                    <strong>{moduleName(module)}</strong>
                     <span className="component-compact-details subtle">
                       {formatNumber(module.mass)} t · {formatNumber(module.power)} MW
                       <br />

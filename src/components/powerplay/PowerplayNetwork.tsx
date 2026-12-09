@@ -13,6 +13,7 @@ import {
 } from '../../lib/powerplay';
 import { formatNumber, formatTime, displayLocale } from '../../lib/utils';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
+import { usePowerplayText } from './powerplay-text';
 
 type Scenario = 'remove' | 'Fortified' | 'Exploited';
 const scenarioLabels: Record<Scenario, string> = {
@@ -36,6 +37,7 @@ export function PowerplayNetwork({
   onChange: (c: Scenario) => void;
 }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const { state } = usePowerplayText();
   const [zoom, setZoom] = useState(1);
   const model = useMemo(
     () => scenario(rows, selected?.id ?? '', change, now),
@@ -172,7 +174,8 @@ export function PowerplayNetwork({
                   {r.name.length > 19 ? `${r.name.slice(0, 17)}…` : r.name}
                 </text>
                 <title>
-                  {r.name} · {r.state} · {formatTime(r.observed_at)}
+                  {r.name} · {state(r.state) ?? l10n('common:status.unknown')} ·{' '}
+                  {formatTime(r.observed_at)}
                 </title>
               </g>
             );
@@ -217,7 +220,7 @@ export function PowerplayNetwork({
         {selected ? (
           <>
             <h3>{selected.name}</h3>
-            <PPBadge>{selected.state ?? l10n('common:status.unknown')}</PPBadge>
+            <PPBadge>{state(selected.state) ?? l10n('common:status.unknown')}</PPBadge>
             <PPFacts
               rows={[
                 ['Recorded power', selected.power],

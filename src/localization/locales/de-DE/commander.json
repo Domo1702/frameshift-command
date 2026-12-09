@@ -408,7 +408,9 @@
       "difference": "Unterschied",
       "notModelledIncomplete": "NICHT MODELLIERT / unvollständig",
       "unknownNotModelled": "Unbekannt / nicht modelliert",
-      "emptyComparison": "Zweiten Build wählen"
+      "emptyComparison": "Zweiten Build wählen",
+      "catalogCurrent": "Aktuell",
+      "catalogOlder": "Älterer Katalog"
     },
     "accessible": {
       "searchSavedBuilds": "Gespeicherte Builds durchsuchen",
@@ -709,7 +711,6 @@
       "unknownBulkhead": "Unbekannte Schotten",
       "incompatibleModule": "Inkompatibles oder unbekanntes Modul in {{slot}}",
       "onlyOneShield": "Es kann nur ein Schild eingebaut werden",
-      "onlyOne": "Es kann nur ein Modul vom Typ {{family}} eingebaut werden",
       "fighterHangar": "Die Eignung dieses Schiffs für einen Jägerhangar ist nicht geprüft",
       "unsupportedBlueprint": "Nicht unterstützter Bauplan oder Grad in {{slot}}",
       "unsupportedExperimental": "Nicht unterstützter experimenteller Effekt in {{slot}}",
@@ -719,7 +720,12 @@
       "invalidProgression": "Ungültiges Stufenbudget in {{slot}}",
       "invalidLoad": "Fracht und Treibstoff müssen endlich und nicht negativ sein",
       "cargoExceedsCapacity": "Die Fracht übersteigt die eingebaute Kapazität",
-      "fuelExceedsCapacity": "Der Treibstoff übersteigt die eingebaute Kapazität"
+      "fuelExceedsCapacity": "Der Treibstoff übersteigt die eingebaute Kapazität",
+      "onlyOneGuardianBooster": "Es kann nur ein Guardian-FSA-Booster eingebaut werden",
+      "onlyOneDockingComputer": "Es kann nur ein Andockcomputer eingebaut werden",
+      "onlyOneSupercruiseAssist": "Es kann nur ein Supercruise-Assistent eingebaut werden",
+      "onlyOneSurfaceScanner": "Es kann nur ein detaillierter Oberflächenscanner eingebaut werden",
+      "moduleInUnknownSlot": "Ein Modul ist in einem Steckplatz eingebaut, den dieses Schiff nicht hat"
     },
     "warning": {
       "recipeUnavailable": "Ein Engineering-Rezept oder Budget für verbleibende Durchläufe ist nicht verfügbar.",
@@ -737,5 +743,109 @@
       "observedEngineering": "Beobachtetes Engineering bleibt mit der importierten Ausstattung erhalten; die Entwurfswerte nutzen das unterstützte Zielstufenmodell, nicht die genauen beobachteten Modifikatorwerte."
     },
     "verbatim": "{{text}}"
+  },
+  "shipTerms": {
+    "module": {
+      "internal": "Internes Modul",
+      "hardpoint": "Waffenhalterungsmodul",
+      "unknown": "Unbekannte Komponente"
+    },
+    "cosmetic": {
+      "paintJob": "Lackierung",
+      "decal": "Abziehbild",
+      "nameplate": "Namensschild",
+      "idPlate": "Kennungsschild",
+      "bobblehead": "Wackelfigur",
+      "stringLights": "Lichterkette",
+      "weaponColour": "Waffenfarbe",
+      "weaponColourNamed": "Waffenfarbe: {{colour}}",
+      "engineColour": "Triebwerksfarbe",
+      "engineColourNamed": "Triebwerksfarbe: {{colour}}",
+      "voicePack": "Sprachpaket",
+      "voicePackNamed": "Sprachpaket: {{name}}",
+      "shipKit": "Schiffsbausatz",
+      "shipKitSpoiler": "Schiffsbausatz: Spoiler",
+      "shipKitWings": "Schiffsbausatz: Flügel",
+      "shipKitTail": "Schiffsbausatz: Heck",
+      "shipKitBumper": "Schiffsbausatz: Stoßfänger"
+    },
+    "colour": {
+      "red": "Rot",
+      "orange": "Orangefarben",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "cyan": "Türkis",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "white": "Weiß",
+      "black": "Schwarz"
+    },
+    "slot": {
+      "paintJob": "Lackierung",
+      "weaponColour": "Waffenfarbe",
+      "engineColour": "Triebwerksfarbe",
+      "voicePack": "Sprachpaket",
+      "stringLights": "Lichterkette",
+      "shipKitSpoiler": "Schiffsbausatz: Spoiler",
+      "shipKitWings": "Schiffsbausatz: Flügel",
+      "shipKitTail": "Schiffsbausatz: Heck",
+      "shipKitBumper": "Schiffsbausatz: Stoßfänger",
+      "dataLinkScanner": "Datenlink-Scanner",
+      "compositionScanner": "Zusammensetzungsscanner",
+      "discoveryScanner": "Erkundungsscanner",
+      "planetaryApproachSuite": "Planetenanflug-Suite",
+      "cockpit": "Cockpitkabine",
+      "colonisationSuite": "Kolonisierungsmodul",
+      "decal": "Abziehbild {{number}}",
+      "nameplate": "Namensschild {{number}}",
+      "idPlate": "Kennungsschild {{number}}",
+      "bobblehead": "Wackelfigur {{number}}"
+    },
+    "carrier": {
+      "service": {
+        "market": "Markt",
+        "redemptionOffice": "Einlösestelle",
+        "bartender": "Barkeeper"
+      },
+      "state": {
+        "active": "Aktiv",
+        "suspended": "Ausgesetzt",
+        "notInstalled": "Nicht installiert"
+      },
+      "dockingAccess": {
+        "all": "Alle",
+        "none": "Niemand",
+        "friends": "Freunde",
+        "squadron": "Staffelmitglieder",
+        "squadronFriends": "Staffel und Freunde"
+      }
+    },
+    "docked": {
+      "stationState": {
+        "underRepairs": "In Reparatur",
+        "damaged": "Beschädigt",
+        "construction": "Im Bau",
+        "underAttack": "Wird angegriffen"
+      },
+      "service": {
+        "socialSpace": "Gemeinschaftsbereich",
+        "bartender": "Barkeeper",
+        "powerplay": "Powerplay-Kontakt",
+        "engineer": "Ingenieur",
+        "livery": "Lackierungen",
+        "shop": "Laden",
+        "carrierManagement": "Carrier-Verwaltung",
+        "carrierFuel": "Tritiumdepot",
+        "redemptionOffice": "Einlösestelle",
+        "colonisation": "Systemkolonisierung"
+      }
+    },
+    "records": {
+      "page": {
+        "data": "Daten",
+        "components": "Komponenten"
+      }
+    }
   }
 }

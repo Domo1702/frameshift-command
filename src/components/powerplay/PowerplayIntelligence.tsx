@@ -16,11 +16,13 @@ import { usePowerplayIntelligence } from '../../lib/use-powerplay-intelligence';
 import { usePowerWorkspace, updatePowerWorkspace } from '../../lib/powerplay-workspace';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
 import { PowerplaySettings } from './PowerplaySettings';
+import { usePowerplayText } from './powerplay-text';
 import { CopyText } from '../explorer/ExplorerShared';
 import { useNow } from '../records';
 import './powerplay-intelligence.css';
 export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const { state } = usePowerplayText();
   // The 24-hour freshness label needs only minute precision.
   const now = useNow(60_000);
   const scope = systemScope(c, demo),
@@ -171,7 +173,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           >
             {['', 'Stronghold', 'Fortified', 'Exploited', 'Unoccupied'].map((s) => (
               <option key={s} value={s}>
-                {s || l10n('powerplayIntelligence.option.allStates')}
+                {state(s) ?? l10n('powerplayIntelligence.option.allStates')}
               </option>
             ))}
           </select>
@@ -308,7 +310,9 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                     </td>
                     <td>
                       {r.power ?? l10n('powerplayIntelligence.text.unavailable')}
-                      <small>{r.state ?? l10n('powerplayIntelligence.text.unavailable')}</small>
+                      <small>
+                        {state(r.state) ?? l10n('powerplayIntelligence.text.unavailable')}
+                      </small>
                     </td>
                     <td>
                       {r.control_progress != null
@@ -369,7 +373,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
               <PPFacts
                 rows={[
                   ['Controlling Power', row.power ?? 'Unavailable'],
-                  ['State', row.state ?? 'Unavailable'],
+                  ['State', state(row.state) ?? 'Unavailable'],
                   [
                     'Control tier progress',
                     row.control_progress != null
@@ -381,7 +385,6 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                   ['Vulnerability', 'Unavailable'],
                   ['Coordinates', row.coords?.join(', ') ?? 'Unavailable'],
                   ['Distance from reference', `${row.distance?.toFixed(1) ?? 'Unavailable'} LY`],
-                  ['Source ID', row.source_uuid],
                   ['Provider system updated', formatTime(row.observed_at)],
                   ['Retrieved', formatTime(row.evidence.retrieved_at)],
                   [
@@ -454,7 +457,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           rows={[
             ['System', current || 'Unavailable'],
             ['Controlling Power', currentLocal?.power ?? 'Unavailable'],
-            ['Powerplay state', currentLocal?.state ?? 'Unavailable'],
+            ['Powerplay state', state(currentLocal?.state) ?? 'Unavailable'],
             ['Observed', formatTime(currentLocal?.observed_at)],
           ]}
         />
@@ -470,7 +473,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
             <PPFacts
               rows={[
                 ['Power', currentCommunity.power ?? 'Unavailable'],
-                ['State', currentCommunity.state ?? 'Unavailable'],
+                ['State', state(currentCommunity.state) ?? 'Unavailable'],
                 ['Provider system updated', formatTime(currentCommunity.observed_at)],
                 ['Retrieved', formatTime(currentCommunity.evidence.retrieved_at)],
               ]}

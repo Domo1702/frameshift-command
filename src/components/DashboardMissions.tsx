@@ -5,6 +5,30 @@ import { formatNumber, formatTime, formatTransferTime } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { Empty, useNow } from './records';
 
+/** The journal's mission families (`Mission_Massacre_Conflict_name`), by the word after `Mission_`. */
+const missionTypes = [
+  ['massacre', 'massacre'],
+  ['assassinate', 'assassination'],
+  ['courier', 'courier'],
+  ['delivery', 'delivery'],
+  ['collect', 'collect'],
+  ['mining', 'mining'],
+  ['salvage', 'salvage'],
+  ['passenger', 'passenger'],
+  ['sightseeing', 'passenger'],
+  ['longdistanceexpedition', 'passenger'],
+  ['altruism', 'donation'],
+  ['rescue', 'rescue'],
+  ['scan', 'scan'],
+  ['onfoot', 'onFoot'],
+] as const;
+/** A mission's type, when the journal gives no readable name: never the mission symbol itself. */
+function missionType(name: unknown) {
+  if (typeof name !== 'string') return undefined;
+  const family = /^\$?Mission_([A-Za-z]+)/i.exec(name)?.[1]?.toLowerCase();
+  return family ? missionTypes.find(([prefix]) => family.startsWith(prefix))?.[1] : undefined;
+}
+
 export function DashboardMissions({ c }: { c?: Commander }) {
   const { t: l10n } = useTranslation('dashboard');
   const now = useNow();
@@ -22,10 +46,13 @@ export function DashboardMissions({ c }: { c?: Commander }) {
             const expiry = typeof mission.Expiry === 'string' ? Date.parse(mission.Expiry) : NaN;
             const expired = Number.isFinite(expiry) && expiry <= now;
             const time = !Number.isFinite(expiry)
-              ? 'Deadline unknown'
+              ? l10n('opsTerms.mission.deadlineUnknown')
               : expired
-                ? 'Reported deadline elapsed'
-                : `${formatTransferTime((expiry - now) / 1000)} remaining`;
+                ? l10n('opsTerms.mission.deadlineElapsed')
+                : l10n('opsTerms.mission.remaining', {
+                    time: formatTransferTime((expiry - now) / 1000),
+                  });
+            const type = missionType(mission.Name);
             return (
               <article
                 className="dashboard-mission-row"
@@ -36,10 +63,9 @@ export function DashboardMissions({ c }: { c?: Commander }) {
                 <div className="dashboard-mission-name">
                   <strong>
                     {mission.LocalisedName ||
-                      mission.Name?.replace(/^\$?Mission_/, '')
-                        .replace(/;$/, '')
-                        .replaceAll('_', ' ') ||
-                      l10n('dashboardMissions.text.mission')}
+                      (type
+                        ? l10n(`opsTerms.missionType.${type}`)
+                        : l10n('dashboardMissions.text.mission'))}
                   </strong>
                   <span>
                     {[mission.DestinationSystem, mission.DestinationStation]
@@ -67,8 +93,8 @@ export function DashboardMissions({ c }: { c?: Commander }) {
         </div>
       ) : (
         <Empty
-          text="No active missions recorded"
-          detail="Accepted missions appear from journal events."
+          text={l10n('opsTerms.mission.noMissions')}
+          detail={l10n('opsTerms.mission.noMissionsDetail')}
         />
       )}
       <button className="command-widget-link" onClick={() => navigate('Missions')}>

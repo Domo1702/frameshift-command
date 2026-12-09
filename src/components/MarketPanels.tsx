@@ -19,10 +19,13 @@ import {
 } from '../lib/markets';
 import { currentStation } from '../lib/station-location';
 import { stationBackground } from '../lib/console-artwork';
-import { formatNumber as n, humanize } from '../lib/utils';
+import { formatNumber as n } from '../lib/utils';
+import { stationServices } from '../lib/station-services';
+import { localizedText } from '../lib/localized-text';
+import { spellOut } from './system-search/game-text';
 import { shipName } from '../lib/catalog';
 import { useApp } from '../lib/store';
-import { CopyButton, CommodityIcon } from './MarketResults';
+import { CopyButton, CommodityIcon, useMarketText } from './MarketResults';
 
 type Navigate = (tab: TradingTab, commodity?: string) => void;
 export function DockedMarket({
@@ -34,8 +37,9 @@ export function DockedMarket({
   demo: boolean;
   navigate: Navigate;
 }) {
-  const { t: l10n } = useTranslation(['trade', 'common']);
+  const { t: l10n, i18n } = useTranslation(['trade', 'common']);
   const termLocale = useGameTermLocale();
+  const text = useMarketText();
   const station = currentStation(c, demo),
     rows = localMarket(c, demo);
   const [filter, setFilter] = useState(''),
@@ -76,7 +80,15 @@ export function DockedMarket({
             <div>
               <strong>{station.StationName}</strong>
               <small>
-                {humanize(station.StationType)} | {station.StarSystem}
+                {station.StationType
+                  ? gameLabel(
+                      termLocale,
+                      'stationType',
+                      station.StationType,
+                      spellOut(station.StationType),
+                    )
+                  : l10n('common:status.unknown')}{' '}
+                | {station.StarSystem}
               </small>
               <small>
                 {l10n('dockedMarket.message.arrival', { value: n(station.DistFromStarLS) })}
@@ -90,14 +102,25 @@ export function DockedMarket({
               <div>
                 <dt>{l10n('dockedMarket.text.government')}</dt>
                 <dd>
-                  {humanize(station.StationGovernment_Localised ?? station.StationGovernment)}
+                  {station.StationGovernment
+                    ? gameLabel(
+                        termLocale,
+                        'government',
+                        station.StationGovernment,
+                        station.StationGovernment_Localised ?? spellOut(station.StationGovernment),
+                      )
+                    : l10n('common:status.unknown')}
                 </dd>
               </div>
               <div>
                 <dt>{l10n('dockedMarket.text.services')}</dt>
                 <dd>
                   {Array.isArray(station.StationServices)
-                    ? station.StationServices.slice(0, 5).map(humanize).join(' | ')
+                    ? stationServices(station)
+                        .primary.filter((service) => service.available)
+                        .slice(0, 5)
+                        .map((service) => localizedText(i18n, { key: service.labelKey }))
+                        .join(' | ')
                     : l10n('common:status.unknown')}
                 </dd>
               </div>
@@ -137,7 +160,9 @@ export function DockedMarket({
             >
               <option value={'All'}>{l10n('dockedMarket.option.all')}</option>
               {[...new Set(commodities.map((c) => c.category))].map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>
+                  {text.category(c)}
+                </option>
               ))}
             </select>
           </div>
@@ -245,6 +270,7 @@ export function MiningBuyers({
   onSelect: (r: MarketRow) => void;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const text = useMarketText();
   const best = rows[0];
   return (
     <section className="market-panel mining-buyers">
@@ -321,7 +347,7 @@ export function MiningBuyers({
                 <td>{n(r.sell)}</td>
                 <td>{n(r.demand)}</td>
                 <td>{n(r.distance)}</td>
-                <td title={r.source}>{ageLabel(r.observedAt)}</td>
+                <td title={text.source(r.source)}>{ageLabel(r.observedAt)}</td>
               </tr>
             ))}
             {!rows.length && (
@@ -634,6 +660,7 @@ export function CargoView({
   rows: MarketRow[];
 }) {
   const { t: l10n } = useTranslation('trade');
+  const termLocale = useGameTermLocale();
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   return (
     <section className="market-panel market-cargo">
@@ -671,7 +698,7 @@ export function CargoView({
                 <tr key={r.name}>
                   <td>
                     <CommodityIcon name={r.name} />
-                    {r.name}
+                    {gameLabel(termLocale, 'commodity', r.name, r.name)}
                     {r.mission ? l10n('cargoView.text.missionCargo') : ''}
                     {r.stolen ? l10n('cargoView.text.stolen') : ''}
                   </td>

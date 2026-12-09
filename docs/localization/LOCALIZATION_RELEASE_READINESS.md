@@ -1,6 +1,6 @@
 # Localization release readiness
 
-**Public release is blocked.** Phase L8 verified the translation and contribution gates and the Windows Preview reference run. Native Linux desktop and playback, full installer lifecycle, and linguistic review still require evidence. The five additional UI languages retain Preview status.
+**Public release is blocked.** Phase L8 verified the translation and contribution gates and the Windows Preview reference run. Native Linux desktop and playback, full installer lifecycle, and linguistic review still require evidence. The five additional UI languages were released on 2026-12-08 (`readiness: "available"`), so ordinary builds show them; native-speaker review is still pending and the language setting says so.
 
 | Gate | Status | Evidence required to change status |
 | --- | --- | --- |

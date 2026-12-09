@@ -282,7 +282,7 @@
       "sellCr": "Vente CR",
       "supply": "Offre",
       "demand": "Demande",
-      "noMatchingMarket": "Aucun instantané Market.json correspondant. Ouvrez Marchandises en jeu pour enregistrer le marché de cette station.",
+      "noMatchingMarket": "Aucun marché enregistré pour cette station. Ouvrez Marchandises en jeu pour enregistrer le marché de cette station.",
       "noCurrentDocked": "Aucune station d'amarrage actuelle. Les marchés de stations précédentes ne sont pas présentés comme votre position actuelle."
     },
     "action": {
@@ -409,7 +409,7 @@
       "actions": "Actions",
       "missionCargo": " · Cargaison de mission",
       "stolen": " · Volée",
-      "noRecordedCargo": "Aucune cargaison enregistrée pour le vaisseau actif. Cargo.json fait foi ; un stock inconnu n'est pas reconstitué par supposition."
+      "noRecordedCargo": "Aucune cargaison enregistrée pour le vaisseau actif. Le relevé de cargaison du jeu fait foi ; un stock inconnu n'est pas reconstitué par supposition."
     },
     "action": {
       "findBestBuyers": "Trouver les meilleurs acheteurs"
@@ -498,6 +498,36 @@
       "given": "{{pay}} cédés → {{receive}} reçus",
       "tradeForAt": "Échanger pour au moins {{wanted}}",
       "exchangeAmounts": "Céder {{given}} · Recevoir {{received}}"
+    },
+    "option": {
+      "raw": "Bruts",
+      "manufactured": "Manufacturés",
+      "encoded": "Encodés"
+    }
+  },
+  "searchTerms": {
+    "category": {
+      "chemicals": "Produits chimiques",
+      "consumerItems": "Biens de consommation",
+      "foods": "Aliments",
+      "industrialMaterials": "Matériaux industriels",
+      "legalDrugs": "Drogues légales",
+      "machinery": "Machines",
+      "medicines": "Médicaments",
+      "metals": "Métaux",
+      "minerals": "Minéraux",
+      "nonMarketable": "Non commercialisable",
+      "salvage": "Récupération",
+      "slavery": "Esclavage",
+      "technology": "Technologie",
+      "textiles": "Produits textiles",
+      "waste": "Déchets",
+      "weapons": "Armes"
+    },
+    "source": {
+      "journal": "Journal",
+      "simulatedJournal": "Journal simulé",
+      "simulated": "Simulé"
     }
   }
 }

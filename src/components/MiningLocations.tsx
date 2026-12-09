@@ -46,6 +46,13 @@ export function MiningLocations({
     planetary: 'Nearby Rhino Mining Locations',
   }[kind];
   const raw = miningCatalogue.raw.find((m) => m.name === target);
+  /** A searched material or commodity, by its English name, in the display language. */
+  const targetName = (name: string) => {
+    const material = miningCatalogue.raw.find((m) => m.name === name);
+    return material
+      ? gameLabel(termLocale, 'material', material.symbol, material.name)
+      : miningGameLabel(termLocale, name, name);
+  };
   const disabled = busy || !enabled || demo || (kind === 'raw' && !raw?.indexed);
   async function search(page = 0, refresh = false, repeat = false) {
     const query: NearbySearch =
@@ -168,7 +175,7 @@ export function MiningLocations({
           {l10n('miningLocations.text.rhinoCommodities')}{' '}
           {miningCatalogue.commodities
             .filter((m) => m.planetary)
-            .map((m) => m.name)
+            .map((m) => miningGameLabel(termLocale, m.name, m.name))
             .join(', ')}
           {l10n('miningLocations.text.searchTheirSelling')}{' '}
           <a
@@ -192,7 +199,7 @@ export function MiningLocations({
             {l10n('miningLocations.message.reference', {
               system: lastSearch?.system,
               value2: formatNumber(lastSearch?.radius),
-              value3: lastSearch?.mineral ? ` · ${lastSearch.mineral}` : '',
+              value3: lastSearch?.mineral ? ` · ${targetName(lastSearch.mineral)}` : '',
               value4: formatNumber(data?.count),
               value5: ' ',
               value6: page + 1,
@@ -237,7 +244,7 @@ export function MiningLocations({
                       </td>
                       <td>
                         {kind === 'raw'
-                          ? `${formatNumber(r.share)}% ${lastSearch?.mineral}`
+                          ? `${formatNumber(r.share)}% ${targetName(lastSearch?.mineral ?? target)}`
                           : kind === 'rings'
                             ? r.ring
                             : l10n('miningLocations.text.reportedLocations', { sites: r.sites })}
@@ -246,7 +253,7 @@ export function MiningLocations({
                             ? l10n('miningLocations.text.prospectConfirm', {
                                 composition: gameLabel(termLocale, 'ring', r.composition),
                               })
-                            : `${r.subtype || 'Body type unknown'} · ${typeof r.gravity !== 'number' || !Number.isFinite(r.gravity) ? 'Gravity unknown' : r.gravity.toLocaleString(displayLocale(), { maximumSignificantDigits: 3 }) + ' G'}`}
+                            : `${(r.subtype && gameLabel(termLocale, 'planetClass', r.subtype, r.subtype)) || 'Body type unknown'} · ${typeof r.gravity !== 'number' || !Number.isFinite(r.gravity) ? 'Gravity unknown' : r.gravity.toLocaleString(displayLocale(), { maximumSignificantDigits: 3 }) + ' G'}`}
                         </small>
                         {kind === 'raw' && (
                           <small>

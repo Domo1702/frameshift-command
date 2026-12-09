@@ -9,7 +9,10 @@ import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Boxes, Database, Gem, Search, Star, Wrench, RotateCcw, Compass } from 'lucide-react';
-import { catalog } from '../lib/catalog';
+import { catalog, journalSymbol, spelledOut } from '../lib/catalog';
+import { formatNumber } from '../lib/utils';
+import type { Cargo } from '../lib/generated/Cargo';
+import type { Inventory } from '../lib/generated/Inventory';
 import {
   materialInventory,
   materialRows,
@@ -30,7 +33,6 @@ import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { MaterialDetails } from './MaterialDetails';
 import { TradePlanner } from './TradePlanner';
 import { Panel } from './ui/panel';
-import { RecordDisclosure } from './ui/RecordDisclosure';
 import { useEngineeringPlanner } from '../lib/use-engineering-planner';
 import { plannerPreference } from '../lib/engineer-planner';
 import { SurfaceTracker } from './SurfaceTracker';
@@ -45,10 +47,10 @@ const categoryTabLabels = {
   Encoded: 'materials.tab.encoded',
 } as const;
 
-const sortLabels: Record<MaterialFilters['sort'], string> = {
-  trader: 'Trader order',
-  alphabetical: 'Alphabetical',
-};
+const sortLabels = {
+  trader: 'materialTerms.sort.trader',
+  alphabetical: 'materialTerms.sort.alphabetical',
+} as const satisfies Record<MaterialFilters['sort'], string>;
 
 const categoryIcons = { Raw: Gem, Manufactured: Wrench, Encoded: Database };
 function MaterialTile({
@@ -114,7 +116,7 @@ function MaterialTile({
       </button>
       <button
         className="material-watch"
-        aria-label={l10n('materialTile.accessible.favorite', { symbol: m.symbol })}
+        aria-label={l10n('materialTile.accessible.favorite', { symbol: label })}
         aria-pressed={favorites.includes(m.symbol)}
         onClick={() => toggle(m.symbol)}
       >
@@ -409,7 +411,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
               >
                 {keysOf(sortLabels).map((key) => (
                   <option key={key} value={key}>
-                    {sortLabels[key]}
+                    {l10n(sortLabels[key])}
                   </option>
                 ))}
               </select>
@@ -421,7 +423,10 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
           </section>
           <div className="materials-grid-heading">
             <h2>
-              <Icon size={18} /> {l10n('materials.message.categoryTitle', { category })}
+              <Icon size={18} />{' '}
+              {l10n('materials.message.categoryTitle', {
+                category: l10n(categoryTabLabels[category]),
+              })}
             </h2>
             <span>
               {l10n('materials.message.materialsCapacitiesApply', { length: rows.length })}
@@ -473,14 +478,14 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
           </p>
           <Panel title={l10n('materials.title.cargoOdysseyInventory')} icon={Boxes}>
             <div className="two-column">
-              <RecordDisclosure title={l10n('materials.title.cargoSnapshot')} record={c?.cargo} />
-              <RecordDisclosure
+              <CargoSnapshot title={l10n('materials.title.cargoSnapshot')} cargo={c?.cargo} />
+              <InventorySnapshot
                 title={l10n('materials.title.backpackSnapshot')}
-                record={c?.backpack}
+                inventory={c?.backpack}
               />
-              <RecordDisclosure
+              <InventorySnapshot
                 title={l10n('materials.title.shipLockerSnapshot')}
-                record={c?.companion.ShipLocker}
+                inventory={c?.companion.ShipLocker}
               />
             </div>
           </Panel>
@@ -506,6 +511,96 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
         />
       )}
     </div>
+  );
+}
+/** A stack's name: the journal's own words, else the commodity term, else the symbol spelled out. */
+function itemName(
+  locale: ReturnType<typeof useGameTermLocale>,
+  item: { Name: string; Name_Localised?: string },
+  commodity: boolean,
+) {
+  const own = item.Name_Localised?.trim();
+  if (own && !/^\$|;$/.test(own)) return own;
+  const words = spelledOut(journalSymbol(item.Name) || item.Name);
+  const fallback = words.charAt(0).toUpperCase() + words.slice(1);
+  return commodity ? gameLabel(locale, 'commodity', item.Name, fallback) : fallback;
+}
+function SnapshotList({ rows }: { rows: { key: string; name: string; detail: string[] }[] }) {
+  const { t: l10n } = useTranslation('engineering');
+  return rows.length ? (
+    <ul className="simple-list">
+      {rows.map((row) => (
+        <li key={row.key}>
+          {row.name} {row.detail.length > 0 && <small>{row.detail.join(' · ')}</small>}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="muted">{l10n('materialTerms.snapshot.empty')}</p>
+  );
+}
+/** The ship's hold as the journal last reported it, in words: each good and how many. */
+function CargoSnapshot({ title, cargo }: { title: string; cargo?: Cargo | null }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const locale = useGameTermLocale();
+  return (
+    <details className="record-disclosure">
+      <summary>{title}</summary>
+      {cargo ? (
+        <SnapshotList
+          rows={cargo.Inventory.map((item, index) => ({
+            key: `${item.Name}:${item.MissionID ?? ''}:${index}`,
+            name: itemName(locale, item, true),
+            detail: [
+              formatNumber(item.Count),
+              ...(item.Stolen
+                ? [l10n('materialTerms.snapshot.stolen', { count: item.Stolen })]
+                : []),
+              ...(item.MissionID != null ? [l10n('materialTerms.snapshot.missionCargo')] : []),
+            ],
+          }))}
+        />
+      ) : (
+        <p className="muted">{l10n('common:recordDisclosure.text.noSnapshotRecorded')}</p>
+      )}
+    </details>
+  );
+}
+const inventoryGroups = {
+  Items: 'materialTerms.snapshot.items',
+  Components: 'materialTerms.snapshot.components',
+  Consumables: 'materialTerms.snapshot.consumables',
+  Data: 'materialTerms.snapshot.data',
+} as const;
+/** An on-foot inventory (backpack or ship locker) in words, by the kinds of goods the game sorts it into. */
+function InventorySnapshot({ title, inventory }: { title: string; inventory?: Inventory | null }) {
+  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const locale = useGameTermLocale();
+  return (
+    <details className="record-disclosure">
+      <summary>{title}</summary>
+      {inventory ? (
+        <>
+          {inventory.incomplete && (
+            <p className="subtle">{l10n('materialTerms.snapshot.incomplete')}</p>
+          )}
+          {keysOf(inventoryGroups).map((group) => (
+            <section key={group}>
+              <h4>{l10n(inventoryGroups[group])}</h4>
+              <SnapshotList
+                rows={(inventory[group] ?? []).map((item, index) => ({
+                  key: `${item.Name}:${item.OwnerID ?? ''}:${item.MissionID ?? ''}:${index}`,
+                  name: itemName(locale, item, false),
+                  detail: [formatNumber(item.Count)],
+                }))}
+              />
+            </section>
+          ))}
+        </>
+      ) : (
+        <p className="muted">{l10n('common:recordDisclosure.text.noSnapshotRecorded')}</p>
+      )}
+    </details>
   );
 }
 function desktopAvailable() {

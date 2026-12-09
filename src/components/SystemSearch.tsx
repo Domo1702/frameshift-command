@@ -258,7 +258,7 @@ export function SystemSearch({
   legacyMode?: SearchMode;
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common', 'navigation']);
-  const { term, service, provider } = useSystemText();
+  const { term, service, provider, factionState } = useSystemText();
   const scope = systemScope(c, demo);
   const saved = useSystemWorkspace((s) => s.entries[scope]);
   const session = useMemo(
@@ -1433,7 +1433,13 @@ export function SystemSearch({
                     : 'systemSearch.text.security',
                 )}
                 <select
-                  aria-label={l10n('systemSearch.accessible.advanced', { key })}
+                  aria-label={l10n('systemSearch.accessible.advanced', {
+                    key: l10n(
+                      key === 'government'
+                        ? 'systemSearch.text.government'
+                        : 'systemSearch.text.security',
+                    ),
+                  })}
                   disabled={key === 'security' && mode === 'Stations & Services'}
                   value={filters[key]}
                   onChange={(e) => filter({ [key]: e.target.value })}
@@ -1491,7 +1497,7 @@ export function SystemSearch({
               >
                 {fields.state.map((s) => (
                   <option key={s} value={s}>
-                    {s === 'All' ? l10n('systemSearch.text.all') : s}
+                    {s === 'All' ? l10n('systemSearch.text.all') : factionState(s)}
                   </option>
                 ))}
               </select>

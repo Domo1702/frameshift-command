@@ -109,6 +109,14 @@
     },
     "action": {
       "viewSystemDetails": "Ver detalhes do sistema "
+    },
+    "label": {
+      "allegiance": "Lealdade",
+      "government": "Governo",
+      "security": "Segurança",
+      "economy": "Economia",
+      "population": "População",
+      "controllingFaction": "Facção controladora"
     }
   },
   "dashboard": {
@@ -184,7 +192,6 @@
     "text": {
       "noCurrentDocked": "{{StarSystem}} · Nenhuma observação atual de estação atracada",
       "awaitingLocationTelemetry": "Aguardando telemetria de localização",
-      "starport": "Porto Estelar {{value}}",
       "arrivalStar": "Da estrela de chegada",
       "ls": "{{arrivalDistance}} Ls",
       "stationState": "Estado da estação",
@@ -227,5 +234,85 @@
       "servicesRecorded": "Serviços registrados {{value}}",
       "edsmCommunityReported": "Relatado pela comunidade EDSM ·{{value}}{{value2}}"
     }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Mostrar equipamento",
+      "activity": "Mostrar atividade",
+      "cargo": "Mostrar carga",
+      "history": "Mostrar histórico"
+    },
+    "missionType": {
+      "massacre": "Missão de massacre",
+      "assassination": "Missão de assassinato",
+      "courier": "Missão de entrega de mensagens",
+      "delivery": "Missão de entrega",
+      "collect": "Missão de obtenção",
+      "mining": "Missão de mineração",
+      "salvage": "Missão de recuperação",
+      "passenger": "Missão de passageiros",
+      "donation": "Missão de doação",
+      "rescue": "Missão de resgate",
+      "scan": "Missão de varredura",
+      "onFoot": "Missão a pé"
+    },
+    "mission": {
+      "deadlineUnknown": "Prazo desconhecido",
+      "deadlineElapsed": "Prazo informado expirado",
+      "remaining": "Restam {{time}}",
+      "noMissions": "Nenhuma missão ativa registrada",
+      "noMissionsDetail": "As missões aceitas aparecem a partir dos eventos do diário."
+    },
+    "stationService": {
+      "dock": "Atracação",
+      "autodock": "Computador de atracação",
+      "stationoperations": "Operações da estação",
+      "flightcontroller": "Controle de voo",
+      "stationmenu": "Menu da estação",
+      "refuel": "Reabastecer",
+      "repair": "Reparar",
+      "rearm": "Rearmar",
+      "contacts": "Contatos",
+      "commodities": "Mercado de mercadorias",
+      "engineer": "Engenheiro",
+      "outfitting": "Equipamento",
+      "crewlounge": "Sala da tripulação",
+      "shipyard": "Estaleiro",
+      "livery": "Pinturas",
+      "socialspace": "Área social",
+      "bartender": "Barman",
+      "carriermanagement": "Gerenciamento do porta-naves",
+      "carrierfuel": "Depósito de trítio",
+      "blackmarket": "Mercado negro",
+      "missions": "Quadro de missões",
+      "missionsgenerated": "Missões geradas",
+      "voucherredemption": "Escritório de resgate",
+      "searchrescue": "Busca e resgate",
+      "tuning": "Ajustes",
+      "powerplay": "Contato do Powerplay",
+      "shop": "Loja",
+      "workshop": "Oficina",
+      "registeringcolonisation": "Registro de colonização",
+      "colonisationcontribution": "Contribuição para colonização",
+      "techbroker": "Corretor de tecnologia",
+      "materialtrader": "Comerciante de materiais",
+      "squadronbank": "Banco do esquadrão",
+      "refinery": "Refinaria",
+      "modulepacks": "Pacotes de módulos",
+      "carriervendor": "Vendedor do porta-naves",
+      "ondockmission": "Missões na doca",
+      "initiatives": "Iniciativas"
+    },
+    "traderCategory": {
+      "encoded": "Codificados",
+      "manufactured": "Manufaturados",
+      "raw": "Brutos"
+    },
+    "report": {
+      "staleCache": "Cache desatualizado",
+      "cachedReport": "Relatório em cache",
+      "communityReport": "Relatório da comunidade"
+    },
+    "shipUnavailable": "Nave indisponível"
   }
 }

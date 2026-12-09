@@ -9,7 +9,6 @@ import {
   useVoice,
   voiceAction,
   voiceCategories,
-  voiceCategoryLabels as labels,
   type VoiceCategory,
   type VoiceSettings,
 } from '../lib/voice';
@@ -17,6 +16,13 @@ import './voice-settings.css';
 import { VoiceLibrary, type VoiceSection } from './VoiceLibrary';
 import { loadLibrary, withVoiceAssignment, type LibraryStatus } from '../lib/voice-library';
 
+/** The settings sections, by the id each is stored under. */
+const sectionKeys = {
+  General: 'general',
+  'Voice Assignments': 'assignments',
+  'Voice Library': 'library',
+  Advanced: 'advanced',
+} as const satisfies Record<Exclude<VoiceSection, 'Setup'>, string>;
 const styles: Record<VoiceCategory, string> = {
   hge: 'Calm, authoritative',
   exobiology: 'Scientific, clear',
@@ -52,6 +58,9 @@ export function VoiceSettingsPanel() {
   const { t: l10n } = useTranslation('settings');
   const { speechImplemented, speechLocale } = useLocalization();
   const [section, setSection] = useState<VoiceSection>('General');
+  const labels = Object.fromEntries(
+    voiceCategories.map((c) => [c, l10n(`settingsTerms.voiceCategory.${c}`)]),
+  ) as Record<VoiceCategory, string>;
   const [library, setLibrary] = useState<LibraryStatus | null>(null);
   // WHY: the first screen depends on whether the voices are installed, so nothing is shown until that is known.
   const [libraryChecked, setLibraryChecked] = useState(false);
@@ -110,7 +119,7 @@ export function VoiceSettingsPanel() {
     );
   const s = status.settings;
   const runtimeUpdateRequired = library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB';
-  const automatic = 'Automatic',
+  const automatic = l10n('settingsTerms.voice.automatic'),
     noVoices = !status.catalog.voices.length || !speechImplemented || runtimeUpdateRequired;
   const patch = (p: Partial<VoiceSettings>) => configureVoice({ ...s, ...p });
   const profile = (category: VoiceCategory, p: Partial<VoiceSettings['profiles'][VoiceCategory]>) =>
@@ -126,7 +135,7 @@ export function VoiceSettingsPanel() {
           ['General', 'Voice Assignments', 'Voice Library', 'Advanced'] satisfies VoiceSection[]
         ).map((name) => (
           <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>
-            {name}
+            {l10n(`settingsTerms.voiceSection.${sectionKeys[name]}`)}
           </button>
         ))}
       </div>
@@ -244,7 +253,11 @@ export function VoiceSettingsPanel() {
       {section === 'Voice Assignments' && (
         <div className="voice-profiles">
           {voiceCategories.map((category) => {
-            const preferred = category === 'exobiology' ? 'Female' : 'Male',
+            const preferred = l10n(
+                category === 'exobiology'
+                  ? 'settingsTerms.voiceOption.female'
+                  : 'settingsTerms.voiceOption.male',
+              ),
               effective = status.profiles[category],
               p = s.profiles[category];
             return (
@@ -387,9 +400,19 @@ export function VoiceSettingsPanel() {
         {pending
           ? l10n('voiceSettingsPanel.text.savingVoicePreferences')
           : status.active
-            ? `${status.active.test ? 'Voice preview' : 'Speaking'} · ${status.active.voice}`
+            ? l10n(
+                status.active.test ? 'settingsTerms.voice.preview' : 'settingsTerms.voice.speaking',
+                {
+                  // The voice's name, never its id (`supertonic:F1`).
+                  voice:
+                    status.catalog.voices.find((v) => v.id === status.active?.voice)?.name ??
+                    l10n('settingsTerms.voice.selectedVoice'),
+                },
+              )
             : l10n('voiceSettingsPanel.text.queued', {
-                value: s.enabled ? 'Ready' : 'Automatic voice off',
+                value: s.enabled
+                  ? l10n('settingsTerms.voice.ready')
+                  : l10n('settingsTerms.voice.voiceOff'),
                 queued: status.queued,
               })}
       </p>

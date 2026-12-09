@@ -51,8 +51,16 @@ export function TradePlanner({ c }: { c?: Commander }) {
               setTo(rows[1].symbol);
             }}
           >
-            {['Raw', 'Manufactured', 'Encoded'].map((v) => (
-              <option key={v}>{v}</option>
+            {(['Raw', 'Manufactured', 'Encoded'] as const).map((v) => (
+              <option key={v} value={v}>
+                {l10n(
+                  v === 'Raw'
+                    ? 'tradePlanner.option.raw'
+                    : v === 'Manufactured'
+                      ? 'tradePlanner.option.manufactured'
+                      : 'tradePlanner.option.encoded',
+                )}
+              </option>
             ))}
           </select>
         </label>

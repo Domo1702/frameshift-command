@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { isOneOf } from '../../lib/closed-sets';
 import { useRef, useState } from 'react';
 import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react';
@@ -20,6 +19,7 @@ import { openSystemSearch } from '../../lib/system-workspace';
 import { ExplorerPanel, Note, Status, Fact, CopyText, MiniProgress } from './ExplorerShared';
 import { waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
+import { useGameText } from '../system-search/game-text';
 import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
 
@@ -53,7 +53,7 @@ export function ExplorerRoute({
   onError: (error: string) => void;
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
-  const termLocale = useGameTermLocale();
+  const { starClass } = useGameText();
   const input = useRef<HTMLInputElement>(null);
   const [manual, setManual] = useState(''),
     [page, setPage] = useState(0);
@@ -131,9 +131,8 @@ export function ExplorerRoute({
                       />
                     )}
                     <small>
-                      {gameLabel(termLocale, 'starClass', r.starClass) ||
-                        l10n('explorerRoute.text.unknownStar')}{' '}
-                      · {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
+                      {starClass(r.starClass) || l10n('explorerRoute.text.unknownStar')} ·{' '}
+                      {known(start && r.coords ? distance(start, r.coords) : undefined, ' LY')}
                     </small>
                     {r.body && (
                       <small className="ex-route-body">
@@ -351,7 +350,7 @@ export function ExplorerRoute({
                 <div className="ex-facts-grid">
                   <Fact
                     label={l10n('explorerRoute.label.starClass')}
-                    value={gameLabel(termLocale, 'starClass', w.starClass)}
+                    value={starClass(w.starClass)}
                   />
                   <Fact
                     label={l10n('explorerRoute.label.previousLeg')}

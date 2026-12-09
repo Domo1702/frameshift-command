@@ -111,7 +111,7 @@
     },
     "source": {
       "journal": "Coordenadas do diário",
-      "navRoute": "Coordenadas registradas do NavRoute",
+      "navRoute": "Coordenadas da rota traçada",
       "current": "Coordenadas atuais do diário"
     }
   },
