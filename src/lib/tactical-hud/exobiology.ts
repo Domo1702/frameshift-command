@@ -1,4 +1,4 @@
-import { formatters } from '../../localization/formatters';
+import { displayFormat } from '../../localization/formatters';
 import type { ExobiologyAuditRow } from '../generated/ExobiologyAuditRow';
 import type { ExobiologyBalance } from '../generated/ExobiologyBalance';
 import { displayLocale } from '../utils';
@@ -222,7 +222,7 @@ export function surfaceDistance(
   if (value == null || !Number.isFinite(value)) return unavailable;
   const locale = displayLocale();
   const fixed = (n: number, digits: number) =>
-    locale ? formatters(locale).fixed(n, digits) : n.toFixed(digits);
+    locale ? displayFormat(locale).fixed(n, digits) : n.toFixed(digits);
   return unit === 'kilometres' || value >= 1000
     ? fixed(value / 1000, 2) + ' km'
     : (locale ? fixed(value, 0) : Math.round(value)) + ' m';

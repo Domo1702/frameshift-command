@@ -7,8 +7,7 @@ import {
 import { useEffect, useState } from 'react';
 import { desktop } from '../../lib/bridge';
 import { powers } from '../../lib/powerplay';
-import { formatters } from '../../localization/formatters';
-import { useGameTermLocale } from '../../localization/terminology/presentation';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   loadPowerIntelligencePrefs,
   savePowerIntelligencePrefs,
@@ -22,7 +21,7 @@ type Message =
   | { kind: 'error'; text: string };
 export function PowerplaySettings() {
   const { t: l10n, i18n } = useTranslation('settings');
-  const locale = useGameTermLocale();
+  const format = useDisplayFormat();
   const { prefs, loaded, error } = usePowerIntelligencePrefs();
   const [key, setKey] = useState(''),
     [configured, setConfigured] = useState(false),
@@ -113,7 +112,7 @@ export function PowerplaySettings() {
         >
           {[100, 250, 500, 1000, 5000].map((n) => (
             <option key={n} value={n}>
-              {l10n('powerplaySettings.option.radius', { value: formatters(locale).integer(n) })}
+              {l10n('powerplaySettings.option.radius', { value: format.integer(n) })}
             </option>
           ))}
         </select>

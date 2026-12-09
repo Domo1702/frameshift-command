@@ -11,7 +11,7 @@ import {
 import { surfaceNavigation } from '../lib/surface-navigation';
 import { desktop } from '../lib/bridge';
 import { formatNumber } from '../lib/utils';
-import { formatters } from '../localization/formatters';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { englishLocale } from '../localization/locale-registry';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { MaterialArtwork } from './MaterialArtwork';
@@ -21,7 +21,7 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   const { t: l10n, i18n } = useTranslation('overlay');
   const { t } = useTranslation('overlay');
   const locale = useGameTermLocale();
-  const format = formatters(locale);
+  const format = useDisplayFormat();
   const quantity = locale === englishLocale ? formatNumber : format.decimal;
   const state = useSurfaceState(),
     [now, setNow] = useState(() => Date.now()),

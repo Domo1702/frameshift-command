@@ -7,7 +7,7 @@ import { coordinates } from '../lib/routes';
 import { useNow } from '../lib/use-now';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
-import { formatters } from '../localization/formatters';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import {
   cycleBounds,
@@ -97,6 +97,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   const { t: l10n } = useTranslation(['powerplay', 'common']);
   const text = usePowerplayText();
   const locale = useGameTermLocale();
+  const format = useDisplayFormat();
   const scope = systemScope(c, demo),
     p = profile(c);
   const w = usePowerWorkspace((s) => s.entries[scope]) ?? freshPowerWorkspace(),
@@ -369,8 +370,8 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                 <div>
                   <span>{l10n('powerplayOperations.text.nextScheduledTerritorial')}</span>
                   <strong>
-                    {formatters(locale).date(bounds.next, 'UTC')}{' '}
-                    {formatters(locale).time(bounds.next, 'UTC')}
+                    {format.date(bounds.next, 'UTC')}{' '}
+                    {format.time(bounds.next, 'UTC')}
                   </strong>
                   <small title={l10n('powerplayOperations.title.cycleIdentifierUnavailable')}>
                     {l10n('powerplayOperations.text.referenceSchedule')}
@@ -471,7 +472,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                     {[100, 250, 500, 1000, 5000].map((n) => (
                       <option key={n} value={n}>
                         {l10n('powerplayOperations.text.ly', {
-                          value: formatters(locale).integer(n),
+                          value: format.integer(n),
                         })}
                       </option>
                     ))}

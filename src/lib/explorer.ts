@@ -8,7 +8,8 @@ import {
   type SpeciesEvidence,
 } from './exobiology-predictions';
 import { commonWord, displayLocale } from './utils';
-import { englishFormats, formatters } from '../localization/formatters';
+import { displayFormat } from '../localization/formatters';
+import { englishLocale } from '../localization/locale-registry';
 import type { english } from '../localization/catalogues';
 import { LocalizedError } from './localized-text';
 
@@ -23,7 +24,7 @@ export const symbol = (v: unknown) =>
 /** A figure in the display language's digits with its unit, or the word for unknown. */
 export const known = (v: unknown, suffix = '') =>
   finite(v)
-    ? `${formatters(displayLocale() ?? englishFormats).decimal(v)}${suffix}`
+    ? `${displayFormat(displayLocale() ?? englishLocale).decimal(v)}${suffix}`
     : commonWord('status.unknown', 'Unknown');
 /** The names an organism record carries (all optional: a sighting or sale may lack any of them). */
 export type OrganismNames = {

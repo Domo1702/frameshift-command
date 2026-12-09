@@ -5,8 +5,7 @@ import { ExternalLink, Flag, Shield } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { desktop } from '../../lib/bridge';
 import { formatNumber, formatTime } from '../../lib/utils';
-import { formatters } from '../../localization/formatters';
-import { useGameTermLocale } from '../../localization/terminology/presentation';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   freshness,
   freshnessKeys,
@@ -98,7 +97,7 @@ export function PowerSystemDetails({
 }) {
   const { t: l10n } = useTranslation('powerplay');
   const { state } = usePowerplayText();
-  const format = formatters(useGameTermLocale());
+  const format = useDisplayFormat();
   const saved = usePowerWorkspace((s) => s.entries[scope]?.targets.some((t) => t.id === row.id));
   return (
     <div className="pp-system-details">

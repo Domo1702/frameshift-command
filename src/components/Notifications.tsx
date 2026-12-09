@@ -8,7 +8,6 @@ import {
 import { englishLocale, isLocale } from '../localization/locale-registry';
 import { messageText, readLocalizedMessage } from '../localization/messages';
 import { renderNotificationCopy } from '../lib/notification-copy';
-import { formatters } from '../localization/formatters';
 import { hasKey, isOneOf } from '../lib/closed-sets';
 import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
@@ -203,9 +202,9 @@ function SampleCollectionCard({
 }) {
   const { t: l10n } = useTranslation('notifications');
   const base = event.estimatedValue?.basis === 'organic' ? event.estimatedValue.credits : undefined;
-  const termLocale = useGameTermLocale();
   const { title } = useNoticeCopy(event);
-  const value = (n?: number) => formatters(termLocale).credits(n);
+  const format = useDisplayFormat();
+  const value = (n?: number) => format.credits(n);
   return (
     <section
       role="status"
@@ -309,6 +308,7 @@ export function NotificationCard({
   const { t: l10n } = useTranslation('notifications');
   const { title, detail } = useNoticeCopy(event);
   const termLocale = useGameTermLocale();
+  const format = useDisplayFormat();
   const distanceLs = event.bodyDetails?.distanceLs;
   const knownDistance = Number.isFinite(distanceLs) ? distanceLs : undefined;
   if (overlay && event.scanSpecies)
@@ -388,7 +388,7 @@ export function NotificationCard({
             {gameLabel(termLocale, 'planetClass', event.bodyDetails.type, event.bodyDetails.type)}
           </p>
         )}
-        {knownDistance != null && <p>{formatters(termLocale).decimal(knownDistance)} Ls</p>}
+        {knownDistance != null && <p>{format.decimal(knownDistance)} Ls</p>}
         {event.bodyDetails?.terraformable && (
           <p>
             {l10n('notificationCard.text.terraformable')}
@@ -401,7 +401,7 @@ export function NotificationCard({
         {event.estimatedValue && (
           <p className="notification-value">
             {l10n('notificationCard.text.estimatedBaseValue')}
-            {formatters(termLocale).integer(event.estimatedValue.credits)} Cr{' '}
+            {format.integer(event.estimatedValue.credits)} Cr{' '}
             <small>{l10n('notificationCard.text.bonusesExcluded')}</small>
           </p>
         )}

@@ -1,7 +1,7 @@
 import type { i18n } from 'i18next';
 import type { LocalizedMessage } from '../lib/generated/LocalizedMessage';
 import { record } from '../lib/source-row';
-import { formatters } from './formatters';
+import { displayFormat } from './formatters';
 import type { LocaleId } from './locale-registry';
 
 /** A Rust command error the commander can act on; its words live in the `errors` catalogue. */
@@ -201,9 +201,9 @@ function errorText(engine: i18n, locale: LocaleId, message: ErrorMessage): strin
       return [
         name,
         kind === 'count' && typeof value === 'number'
-          ? formatters(locale).decimal(value)
+          ? displayFormat(locale).decimal(value)
           : kind === 'time' && typeof value === 'string'
-            ? formatters(locale).timestamp(value)
+            ? displayFormat(locale).timestamp(value)
             : String(value),
       ];
     }),
@@ -225,11 +225,11 @@ export function messageText(engine: i18n, locale: LocaleId, message: LocalizedMe
       return t('hull.title');
     case 'notifications:hull.message':
       return t('hull.message', {
-        percent: formatters(locale).percentage(message.arguments.percent),
+        percent: displayFormat(locale).percentage(message.arguments.percent),
       });
     case 'notifications:operations.hullAt':
       return t('operations.hullAt', {
-        percent: formatters(locale).percentage(message.arguments.percent),
+        percent: displayFormat(locale).percentage(message.arguments.percent),
       });
     case 'speech:hull':
       return t('speech:hull');

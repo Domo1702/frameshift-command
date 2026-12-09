@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { useJournalGameTerms } from '../localization/terminology/journal';
-import { formatters } from '../localization/formatters';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { useEffect, useRef, useState } from 'react';
 import { spanshRows, querySpansh } from '../lib/spansh';
 import {
@@ -32,7 +32,7 @@ const traderCategories: readonly MaterialCategory[] = ['Encoded', 'Manufactured'
 export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n, i18n } = useTranslation(['dashboard', 'common']);
   const termLocale = useGameTermLocale();
-  const display = formatters(termLocale);
+  const display = useDisplayFormat();
   const system = c?.system;
   const terms = useJournalGameTerms([system?.evidence, system?.station_evidence]);
   if (!system?.StarSystem)
