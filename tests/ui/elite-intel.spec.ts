@@ -131,7 +131,7 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
   }
 });
 
-test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switch, build engineering and finding an engineer', async ({
+test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switch, build engineering, finding an engineer and Powerplay targets', async ({
   page,
 }) => {
   const server = await eliteIntelServer();
@@ -183,6 +183,18 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     // Simulated replay again: refused, with Engineering's Overview shown.
     await expect
       .poll(() => server.messages.find((m) => m.id === 'find-engineer'))
+      .toMatchObject({ ok: false });
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_list_power_targets');
+    server.send({
+      ...openPage('powerplay', 'power-targets'),
+      tool: 'frameshift_list_power_targets',
+      arguments: {},
+    });
+    // Simulated replay: refused, with the Powerplay page shown.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'power-targets'))
       .toMatchObject({ ok: false });
     server.send({
       ...openPage('settings', 'hud-hide'),

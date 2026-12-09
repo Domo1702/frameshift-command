@@ -392,6 +392,23 @@ Registration also declares `{ "name": "frameshift_find_engineer" }`. Elite Intel
 
 Errors: `unknown_module` when no catalog module has that symbol, `not_engineerable` when no engineer works on that module at all, and the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` and `invalid_arguments`. The logic is `findEngineers` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
 
+## Powerplay targets
+
+Registration also declares `{ "name": "frameshift_list_power_targets" }`. Elite Intel asks it for the commander's saved Powerplay targets ("show my Powerplay targets"), numbers them on its overlay, and plots a route to one by number. It takes no arguments (`{}`), opens the Powerplay page and changes nothing. It answers:
+
+```json
+{ "fid": "F1234567", "count": 2,
+  "targets": [ { "system": "Diaguandri", "address": "670417429889", "priority": "high", "type": "acquisition",
+                 "distance": 18.7 } ] }
+```
+
+- Every saved target is listed, whatever the Targets view filters: highest priority first, then nearest to the commander's system, then by name. The page sorts by its own filters from its reference system, so the two orders can differ; a voice list must not leave out a target a forgotten page filter hides.
+- `count` is every saved target; `targets` holds the first 50.
+- `address` is the system's address (id64) as digits, or null for a target saved without one. `priority` is `high`, `normal` or `low`. `type` is what the target was saved for, `acquisition`, `reinforcement`, `undermining` or `defence`, or null when it was saved from an unfiltered list. `distance` is light years from the commander's system, one decimal, from the newest position the journal or the saved record shows, or null when either position is unknown.
+- The note is the commander's own text and is not sent. Nor are the system's power and state: Elite Intel shows neither.
+
+Errors: the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` and `invalid_arguments` (any argument). The logic is `voicePowerTargets` in `src/lib/powerplay-voice.ts`.
+
 ## Take me there
 
 When a market alert's pop-up shows a station in another system, FrameShift tells Elite Intel which system it is, so the commander can say "take me there" and Elite Intel plots the route. The game can only plot to a system; the station is picked on the left panel once there. The message is not spoken and gets no reply:
@@ -463,7 +480,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift's one unasked message, `alert_destination`, carries a system name and address and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift's one unasked message, `alert_destination`, carries a system name and address and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
@@ -472,7 +489,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, saved routes and the Tactical HUD switch, and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `route-voice`, `hud-voice`, `alert-destination`), and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch, and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `alert-destination`), and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

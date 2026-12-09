@@ -8,6 +8,7 @@ import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 import type { HudVoice, HudVoiceAction } from './hud-voice';
 import type { EngineeringVoice } from './engineering-voice';
+import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
 import type { AlertDestination } from './alert-destination';
 
@@ -233,6 +234,7 @@ export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
 /** What a saved build still needs engineered, and who can do it; declared at registration. */
 export const eliteIntelBuildEngineeringTool = 'frameshift_build_engineering';
 export const eliteIntelFindEngineerTool = 'frameshift_find_engineer';
+export const eliteIntelPowerTargetsTool = 'frameshift_list_power_targets';
 /** The saved routes Elite Intel may list, read and ask FrameShift to track; declared at registration. */
 export const eliteIntelListRoutesTool = 'frameshift_list_routes';
 export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
@@ -413,6 +415,8 @@ export class EliteIntelClient {
       engineering?: EngineeringVoice;
       /** Answers the route tools from the saved routes. Without it, they are not declared to Elite Intel. */
       routes?: RouteVoice;
+      /** Answers the Powerplay targets tool. Without it, the tool is not declared to Elite Intel. */
+      powerplay?: PowerplayVoice;
       /** Tells the speech worker how a line it handed over ended. */
       speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
       /** Turns the Tactical HUD on or off. Without it, the HUD tool is not declared to Elite Intel. */
@@ -837,7 +841,7 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    const { findHge, shipBuilds, engineering, routes, hud } = this.deps;
+    const { findHge, shipBuilds, engineering, routes, hud, powerplay } = this.deps;
     if (value.tool === eliteIntelHgeTool && findHge) {
       this.findHge(id, value.arguments, fail, findHge);
       return;
@@ -855,6 +859,10 @@ export class EliteIntelClient {
     }
     if (value.tool === eliteIntelFindEngineerTool && engineering) {
       this.findEngineerCall(id, value.arguments, fail, engineering);
+      return;
+    }
+    if (value.tool === eliteIntelPowerTargetsTool && powerplay) {
+      this.powerTargetsCall(id, value.arguments, fail, powerplay);
       return;
     }
     if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
@@ -1037,6 +1045,7 @@ export class EliteIntelClient {
         ? [{ name: eliteIntelBuildEngineeringTool }, { name: eliteIntelFindEngineerTool }]
         : []),
       ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
+      ...(this.deps.powerplay ? [{ name: eliteIntelPowerTargetsTool }] : []),
       ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
     ];
   }
@@ -1299,6 +1308,42 @@ export class EliteIntelClient {
         } satisfies Result);
       },
       () => fail('lookup_failed', 'FrameShift could not read its engineers.'),
+    );
+  }
+  /** Lists the saved Powerplay targets. Takes no arguments; opens the Powerplay page and changes nothing. */
+  private powerTargetsCall(
+    id: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+    voice: PowerplayVoice,
+  ) {
+    if (args !== undefined && (!object(args) || Object.keys(args).length > 0)) {
+      fail('invalid_arguments', 'The Powerplay targets tool takes no arguments.');
+      return;
+    }
+    const answer = voice.targets();
+    try {
+      this.deps.navigate('Powerplay');
+    } catch {
+      // WHY: The answer does not depend on the page.
+    }
+    answer.then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('lookup_failed', 'FrameShift could not read its targets.'),
     );
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {

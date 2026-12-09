@@ -1151,6 +1151,56 @@ it('tells Elite Intel where an alert points only once it has accepted the regist
   });
 });
 
+async function powerplayReady(
+  targets = vi.fn().mockResolvedValue({ ok: true, fid: 'F1', count: 0, targets: [] }),
+) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    powerplay: { targets },
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { socket: sockets[0], navigate, targets };
+}
+
+it('declares the Powerplay targets tool only when it can answer it', async () => {
+  const { socket } = await powerplayReady();
+  expect(field(socket.sent[0], 'tools')).toEqual([{ name: 'frameshift_list_power_targets' }]);
+  const { socket: none } = await engineeringReady();
+  expect(toolNames(none.sent[0])).not.toContain('frameshift_list_power_targets');
+});
+
+it('lists the Powerplay targets on the Powerplay page, passing refusals back', async () => {
+  const { socket, navigate, targets } = await powerplayReady();
+  socket.message(buildRequest('frameshift_list_power_targets', {}, 'p1'));
+  expect(navigate).toHaveBeenLastCalledWith('Powerplay');
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
+  expect(field(socket.sent.at(-1), 'data')).toEqual({ fid: 'F1', count: 0, targets: [] });
+
+  targets.mockResolvedValueOnce({ ok: false, code: 'simulated', message: 'no' });
+  socket.message(buildRequest('frameshift_list_power_targets', {}, 'p2'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('simulated'));
+
+  targets.mockRejectedValueOnce(Error('disk'));
+  socket.message(buildRequest('frameshift_list_power_targets', {}, 'p3'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
+
+  socket.message(buildRequest('frameshift_list_power_targets', { power: 'Aisling Duval' }, 'p4'));
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  expect(targets).toHaveBeenCalledTimes(3);
+});
+
 it('names every advertised page and tab by a key the English catalogue has', () => {
   const lookup = (key: string) => {
     const [namespace, path] = key.split(':');

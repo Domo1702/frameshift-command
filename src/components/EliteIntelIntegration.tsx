@@ -9,6 +9,7 @@ import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
 import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
+import { powerplayVoice } from '../lib/powerplay-voice';
 import { hudVoice } from '../lib/hud-voice';
 import { onAlertDestination } from '../lib/alert-destination';
 import type { Page } from '../lib/types';
@@ -42,6 +43,7 @@ export const eliteIntel = new EliteIntelClient({
   shipBuilds: shipBuildVoice,
   engineering: engineeringVoice,
   routes: routeVoice,
+  powerplay: powerplayVoice,
   speechFinished: (id, outcome) => {
     if (desktop)
       void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
