@@ -566,6 +566,42 @@
       "refined_one": "{{tonnes}} t refinadas en {{count}} escaneo de prospección",
       "refined_many": "{{tonnes}} t refinadas en {{count}} de escaneos de prospección",
       "refined_other": "{{tonnes}} t refinadas en {{count}} escaneos de prospección"
+    },
+    "content": {
+      "high": "Alto",
+      "medium": "Medio",
+      "low": "Bajo"
+    },
+    "reason": {
+      "cargoFull": "La bodega de carga informada está llena.",
+      "noRemaining": "El escaneo no indica contenido restante.",
+      "remainingBelow": "Contenido restante inferior al {{percent}} % para {{mineral}}.",
+      "remainingMissing": "Falta el contenido restante para la regla de {{mineral}}.",
+      "concentration": "{{mineral}} {{percent}} % · mínimo {{minimum}} % · preferido {{preferred}} % · excelente {{excellent}} %.",
+      "rulesMissing": "Faltan concentraciones o reglas del perfil.",
+      "noPreferred": "No se informan minerales preferidos.",
+      "motherlodeIgnored": "La veta madre informada se ignora.",
+      "preferredMotherlode": "Veta madre preferida informada: {{mineral}}.",
+      "motherlodeOutside": "Veta madre informada fuera de las preferencias de este perfil.",
+      "noMotherlode": "El escaneo no indica ninguna veta madre.",
+      "materialContent": "El contenido de material está disponible en el escaneo.",
+      "noMethodDetails": "El escaneo no aporta detalles de yacimiento ni de extracción propios del método.",
+      "cargoUnverified": "El espacio de carga no está verificado.",
+      "noLimpets": "No se informan drones."
+    },
+    "limpet": {
+      "Prospector": "Dron prospector",
+      "Collection": "Dron recolector",
+      "Hatchbreaker": "Dron rompecompuertas",
+      "FuelTransfer": "Dron de transferencia de combustible",
+      "Repair": "Dron de reparación",
+      "Research": "Dron de investigación",
+      "Decontamination": "Dron de descontaminación",
+      "Recon": "Dron de reconocimiento"
+    },
+    "quoteSource": {
+      "marketData": "Datos del mercado",
+      "marketSale": "Venta registrada"
     }
   },
   "reserveLevel": {

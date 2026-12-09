@@ -161,6 +161,24 @@
     "text": {
       "activityEvidence": "Признаки активности",
       "activityTransitionHistory": "История смены активности"
+    },
+    "label": {
+      "vehicle": "Транспорт",
+      "movement": "Движение",
+      "detectedActivity": "Обнаруженная активность",
+      "pendingActivity": "Ожидаемая активность",
+      "confidence": "Уверенность",
+      "requestedMode": "Запрошенный режим",
+      "effectiveLayout": "Фактический макет",
+      "playerSelection": "Выбор игрока",
+      "previousActivity": "Предыдущая активность",
+      "layoutProfile": "Профиль макета",
+      "visibility": "Видимость",
+      "reason": "Причина"
+    },
+    "value": {
+      "none": "Нет",
+      "manualLock": "Ручная фиксация"
     }
   },
   "adaptiveReplay": {
@@ -213,7 +231,43 @@
     "message": {
       "seconds": "{{label}} (секунды)",
       "layout": "Макет: {{value}}",
-      "layoutProfile": "Профиль макета: {{value}}"
+      "layoutProfile": "Профиль макета: {{value}}",
+      "lock": "Закрепить: {{value}}",
+      "temporary": "Временно: {{value}}",
+      "temporaryFailed": "Не удалось изменить временный макет."
+    },
+    "view": {
+      "status": "Статус",
+      "detection": "Обнаружение",
+      "layouts": "Макеты",
+      "replay": "Воспроизведение"
+    },
+    "preset": {
+      "intelligentBalanced": "Умный баланс",
+      "minimal": "Минимальный",
+      "combatFocused": "Упор на бой",
+      "explorationFocused": "Упор на исследование",
+      "manualControl": "Ручное управление"
+    },
+    "toggle": {
+      "mining": "Распознавать добычу",
+      "exobiology": "Распознавать экзобиологию",
+      "combat": "Распознавать бой",
+      "travel": "Определять перелёты",
+      "restorePrevious": "Возвращать предыдущую активность",
+      "manualDefence": "Разрешать помощь в обороне при ручной фиксации",
+      "contextualNotices": "Фильтровать обычные визуальные уведомления по активности",
+      "transitionNotices": "Сообщать о смене активности в категории «Диагностика системы»"
+    },
+    "timing": {
+      "confirmationSeconds": "Подтверждение кандидата",
+      "minimumSeconds": "Мин. длительность обычного макета",
+      "cooldownSeconds": "Пауза между переключениями",
+      "miningSeconds": "Срок действия признаков добычи",
+      "exobiologySeconds": "Срок действия признаков экзобиологии",
+      "combatSeconds": "Срок действия признаков боя",
+      "interruptionSeconds": "Длительность помощи в обороне",
+      "restorationSeconds": "Доп. стабильность перед возвратом"
     }
   },
   "hudPreview": {
@@ -223,6 +277,9 @@
     "text": {
       "hudArtworkCould": "Не удалось загрузить графику HUD",
       "hudHidden": "HUD скрыт"
+    },
+    "message": {
+      "moveWithArrowKeys": "Переместить «{{value}}» клавишами со стрелками"
     }
   },
   "intelligenceConsole": {
@@ -235,6 +292,21 @@
     },
     "action": {
       "runLocalAction": "Выполнить локальное действие"
+    },
+    "option": {
+      "overlayStatus": "Прочитать состояние оверлея",
+      "adaptiveStatus": "Объяснить текущую активность",
+      "miningStatus": "Прочитать аналитику добычи",
+      "exobiologyStatus": "Прочитать аналитику экзобиологии",
+      "combatStatus": "Прочитать аналитику боя",
+      "selectMode": "Выбрать или закрепить макет",
+      "temporaryMode": "Выбрать временный макет",
+      "hide": "Немедленно скрыть оверлей",
+      "vrTarget": "Выбрать вывод на рабочий стол или в VR",
+      "opacity": "Задать непрозрачность оверлея",
+      "layoutPanel": "Задать масштаб или видимость панели",
+      "notificationCategory": "Настроить категорию уведомлений",
+      "sessionsChange": "Изменить сеанс активности"
     }
   },
   "tacticalHudSettings": {
@@ -351,7 +423,115 @@
       "eGUltrawide": "например, Ultrawide"
     },
     "message": {
-      "layout": "Макет: {{value}}"
+      "layout": "Макет: {{value}}",
+      "desktopTest": "{{value}} (тест на рабочем столе)",
+      "settingsImported": "Настройки HUD импортированы.",
+      "importRequirements": "Выберите поддерживаемый JSON-файл тактического HUD версии 1 размером до 32 КиБ.",
+      "diagnosticsFailed": "Не удалось подготовить диагностику тактического HUD.",
+      "capabilitiesFailed": "Не удалось загрузить возможности телеметрии."
+    },
+    "tab": {
+      "overview": "Обзор",
+      "layoutEditor": "Редактор макета",
+      "notifications": "Уведомления",
+      "visibility": "Видимость",
+      "diagnostics": "Диагностика",
+      "miningIntelligence": "Аналитика добычи",
+      "exobiologyIntelligence": "Аналитика экзобиологии",
+      "combatIntelligence": "Аналитика боя",
+      "adaptiveHud": "Адаптивный HUD",
+      "virtualReality": "Виртуальная реальность"
+    },
+    "readout": {
+      "process": "Процесс",
+      "renderer": "Отрисовка",
+      "ipc": "Связь IPC",
+      "gameWindow": "Окно игры",
+      "effectiveMode": "Фактический режим",
+      "provider": "Источник данных",
+      "productionTelemetry": "Телеметрия рабочего режима",
+      "visibility": "Видимость",
+      "sourceLifecycle": "Состояние источника",
+      "journalDirectory": "Папка журнала",
+      "journalFile": "Файл журнала",
+      "checkpoint": "Контрольная точка",
+      "latestEvent": "Последнее событие",
+      "latestStatus": "Последний статус",
+      "eventsProcessed": "Обработано событий",
+      "historicalEvents": "Исторические события",
+      "ignoredOrInvalid": "Пропущено или неверно",
+      "duplicateOrOutOfOrder": "Повторы или вне порядка",
+      "parseErrors": "Ошибки разбора и доступа",
+      "rulesEvaluated": "Проверено правил",
+      "notifications": "Уведомления",
+      "aggregatedOrDeduplicated": "Объединено или без дублей",
+      "suppressedOrExpired": "Подавлено или истекло",
+      "activeNotifications": "Активные уведомления",
+      "stateRevision": "Версия состояния",
+      "latestProcessingTime": "Последнее время обработки",
+      "backend": "Графический бэкенд",
+      "lastIpcResult": "Последний результат IPC",
+      "acknowledgement": "Подтверждение",
+      "game": "Игра",
+      "liveGuiFocus": "GuiFocus в реальном времени",
+      "liveTelemetry": "Телеметрия в реальном времени",
+      "decision": "Решение",
+      "reason": "Причина",
+      "lastFrame": "Последний кадр",
+      "recentPresents": "Недавние выводы кадров",
+      "workingSet": "Рабочий набор",
+      "previewGuiFocus": "GuiFocus предпросмотра",
+      "lastDemoEvent": "Последнее демо-событие"
+    },
+    "value": {
+      "detected": "Обнаружено",
+      "waiting": "Ожидание",
+      "demonstration": "Демонстрация",
+      "productionJournal": "Рабочий журнал",
+      "minimised": "Свёрнуто",
+      "focused": "В фокусе",
+      "inactive": "Неактивно",
+      "unknown": "Неизвестно",
+      "visible": "Отображается",
+      "hidden": "Скрыт"
+    },
+    "simulate": {
+      "prospect": "Разведать астероид",
+      "cargo": "Обновить груз",
+      "limpet": "Израсходовать дрон",
+      "refine": "Переработать руду",
+      "sample": "Записать образец",
+      "navigate": "Обновить позицию на поверхности",
+      "target": "Выбрать цель",
+      "scan": "Обновить скан цели",
+      "bounty": "Начислить награду",
+      "shields": "Переключить щиты"
+    },
+    "demoEvent": {
+      "sessionReset": "Сеанс сброшен",
+      "prospect": "разведка",
+      "cargo": "груз",
+      "limpet": "дрон",
+      "refine": "переработка",
+      "sample": "образец",
+      "navigate": "навигация",
+      "target": "цель",
+      "scan": "сканирование",
+      "bounty": "награда",
+      "shields": "щиты",
+      "alert": "уведомление",
+      "menu": "меню",
+      "connect": "подключение",
+      "disconnect": "отключение",
+      "visibility": "видимость",
+      "missing": "нет телеметрии"
+    },
+    "showPanel": {
+      "left": "Показывать левую вспомогательную панель",
+      "right": "Показывать правую вспомогательную панель",
+      "top": "Показывать верхнюю полосу активности",
+      "bottom": "Показывать нижнюю информационную полосу",
+      "prospectCue": "Показывать подсказку изыскателя"
     }
   },
   "notificationControls": {
@@ -389,7 +569,10 @@
     },
     "text": {
       "enableOtherVoice": "Включите категорию «Прочее» в голосовых оповещениях и выберите поддерживаемый локальный голос.",
-      "noMatchingLive": "Нет подходящих текущих уведомлений."
+      "noMatchingLive": "Нет подходящих текущих уведомлений.",
+      "daysSuffix": " дн.",
+      "dismissed": "Скрыто",
+      "read": "Прочитано"
     },
     "option": {
       "usePriorityDuration": "Длительность по приоритету",
@@ -405,7 +588,10 @@
       "dismiss": "Скрыть"
     },
     "message": {
-      "seconds": "{{value}} с"
+      "seconds": "{{value}} с",
+      "priorityDuration": "Длительность: {{value}}",
+      "previousSession": "Предыдущий сеанс {{value}}",
+      "historyFailed": "Не удалось обновить историю уведомлений."
     }
   },
   "journalReplay": {
@@ -414,7 +600,11 @@
     },
     "label": {
       "replayScenario": "Сценарий воспроизведения",
-      "replaySpeed": "Скорость воспроизведения"
+      "replaySpeed": "Скорость воспроизведения",
+      "progress": "Прогресс",
+      "lastRecord": "Последняя запись",
+      "invalidRecords": "Неверные записи",
+      "duplicates": "Дубликаты"
     },
     "option": {
       "recordedSpeed": "Исходная скорость",
@@ -432,6 +622,14 @@
     },
     "accessible": {
       "replayNotificationHistory": "История уведомлений воспроизведения"
+    },
+    "scenario": {
+      "flightMissions": "Полёт и миссии",
+      "miningSignals": "Добыча и сигналы",
+      "surfaceSurvey": "Съёмка поверхности",
+      "combatMenus": "Бой и меню",
+      "combatIntelligence": "Аналитика боя",
+      "recoveryRotation": "Восстановление и ротация"
     }
   },
   "spatialPreview": {
@@ -459,6 +657,10 @@
     },
     "option": {
       "selectProfile": "Выберите профиль"
+    },
+    "message": {
+      "imported": "Макет VR импортирован.",
+      "importRequirements": "Выберите JSON-файл макета VR FrameShift размером до 16 КиБ."
     }
   },
   "vrSettings": {
@@ -502,7 +704,46 @@
       "restoreDefaultVr": "Восстановить макет VR по умолчанию"
     },
     "option": {
-      "calibratedSeatedReference": "Откалиброванное опорное положение сидя"
+      "calibratedSeatedReference": "Откалиброванное опорное положение сидя",
+      "headRelative": "Относительно головы"
+    },
+    "target": {
+      "desktop": "Только рабочий стол",
+      "headset": "Только VR",
+      "both": "Рабочий стол и VR"
+    },
+    "slot": {
+      "left": "Левая панель",
+      "right": "Правая панель",
+      "notice": "Уведомление",
+      "strip": "Информационная полоса"
+    },
+    "reason": {
+      "disabled": "VR выключена",
+      "runtimeUnavailable": "Ожидание SteamVR",
+      "loaderUnavailable": "Загрузчик OpenVR недоступен",
+      "incompatibleRuntime": "Версия интерфейса SteamVR недоступна",
+      "runtimeNotInstalled": "Среда OpenVR не зарегистрирована",
+      "runtimeInactive": "Запустите SteamVR для подключения",
+      "initializationFailed": "SteamVR не удалось инициализировать оверлей",
+      "headsetUnavailable": "Шлем недоступен",
+      "trackingUnavailable": "Отслеживание шлема недоступно",
+      "dashboard": "Скрыто, пока открыта панель SteamVR",
+      "unverifiedScene": "Ожидание VR-сцены Elite Dangerous",
+      "parentSuppressed": "Скрыто настройками видимости тактического HUD",
+      "calibrationRequired": "Зафиксируйте опорное положение сидя, чтобы продолжить",
+      "submissionFailed": "SteamVR отклонил отправку панели",
+      "layoutObstructed": "Мешающая или перекрывающаяся панель скрыта",
+      "emptyScene": "Нет подходящих панелей",
+      "visible": "Отображается в SteamVR"
+    },
+    "field": {
+      "yaw": "Горизонтальный угол",
+      "pitch": "Вертикальный угол",
+      "distance": "Расстояние обзора",
+      "angle": "Угловая ширина",
+      "roll": "Крен панели",
+      "opacity": "Непрозрачность"
     }
   },
   "liveHud": {
@@ -660,5 +901,390 @@
     "deviated": "отклонён",
     "cancelled": "отменён",
     "completed": "завершён"
+  },
+  "hudTerms": {
+    "mode": {
+      "mining": "Добыча",
+      "exobiology": "Экзобиология",
+      "combat": "Бой",
+      "notifications": "Уведомления",
+      "automatic": "Автоматически",
+      "minimal": "Минимальная",
+      "disabled": "Отключено"
+    },
+    "menu": {
+      "noFocus": "Фокус не сообщён",
+      "internalPanel": "Внутренняя панель",
+      "externalPanel": "Внешняя панель",
+      "communications": "Связь",
+      "rolePanel": "Ролевая панель",
+      "stationServices": "Услуги станции",
+      "galaxyMap": "Карта галактики",
+      "systemMap": "Карта системы",
+      "orrery": "Планетарий",
+      "fss": "FSS",
+      "dss": "DSS",
+      "codex": "Кодекс"
+    },
+    "priority": {
+      "critical": "критический",
+      "warning": "предупреждение",
+      "success": "успех",
+      "information": "информация"
+    },
+    "anchor": {
+      "topRight": "вверху справа",
+      "topLeft": "вверху слева",
+      "bottomRight": "внизу справа",
+      "bottomLeft": "внизу слева"
+    },
+    "category": {
+      "safety": "Безопасность корабля",
+      "navigation": "Навигация",
+      "mining": "Добыча",
+      "exobiology": "Экзобиология",
+      "combat": "Бой",
+      "materials": "Материалы",
+      "missions": "Миссии",
+      "signals": "Сигналы",
+      "exploration": "Исследование",
+      "communications": "Связь",
+      "wing": "Активность звена",
+      "system": "Диагностика системы"
+    },
+    "preset": {
+      "balanced": "Сбалансированный",
+      "minimal": "Минимальный",
+      "criticalOnly": "Только критические",
+      "mining": "Добыча",
+      "exobiology": "Экзобиология",
+      "combat": "Бой",
+      "exploration": "Исследование",
+      "custom": "Свой"
+    },
+    "panel": {
+      "left": "Левая вспомогательная панель",
+      "right": "Правая вспомогательная панель",
+      "top": "Верхняя полоса активности",
+      "bottom": "Нижняя информационная полоса",
+      "prospectCue": "Подсказка изыскателя"
+    },
+    "visibility": {
+      "galaxy": "Скрывать на карте галактики",
+      "system": "Скрывать на карте системы",
+      "services": "Скрывать в услугах станции",
+      "panels": "Скрывать на боковых и ролевой панелях кабины",
+      "communications": "Скрывать в панели связи",
+      "scanners": "Скрывать в FSS и DSS",
+      "other": "Скрывать в планетарии и кодексе",
+      "inactive": "Скрывать, когда игра теряет фокус",
+      "hyperspace": "Скрывать при зарядке гиперпрыжка",
+      "surface": "Разрешить подходящие внешние виды пешком",
+      "srv": "Разрешить подходящие виды из SRV"
+    },
+    "reason": {
+      "emergencyHide": "Экстренное скрытие включено",
+      "featureDisabled": "Функция отключена",
+      "gameUnavailable": "Окно игры недоступно",
+      "stateUnknown": "Ключевое состояние игры неизвестно",
+      "waitingForSession": "Ожидание соответствующего игрового сеанса",
+      "unsupportedContext": "Неподдерживаемое состояние игрока",
+      "cockpitPanels": "Скрытие: панель кабины",
+      "communications": "Скрытие: связь",
+      "stationServices": "Скрытие: услуги станции",
+      "galaxyMap": "Скрытие: карта галактики",
+      "systemMap": "Скрытие: карта системы",
+      "orreryOrCodex": "Скрытие: планетарий или кодекс",
+      "scanners": "Скрытие: сканеры",
+      "hyperspace": "Скрытие: гиперпространство",
+      "gameMinimized": "Игра свёрнута",
+      "gameInactive": "Игра неактивна",
+      "displayModeDisabled": "Режим отображения отключён",
+      "eligible": "Можно отображать",
+      "waitingForProductionFrame": "Ожидание рабочего кадра",
+      "runtimeStopped": "Среда выполнения остановлена",
+      "startingRenderer": "Запуск отрисовки",
+      "rendererUnavailable": "Отрисовка недоступна",
+      "desktopRuntimeUnavailable": "Настольная среда недоступна",
+      "noVisibleCards": "Нет видимых карточек",
+      "menuSuppression": "Скрытие: {{value}}"
+    },
+    "runtime": {
+      "stopped": "Остановлен",
+      "starting": "Запуск",
+      "running": "Работает",
+      "recovering": "Восстановление",
+      "failed": "Сбой",
+      "unavailable": "Недоступно",
+      "pending": "Ожидание",
+      "disconnected": "Отключено",
+      "handshaking": "Установка связи",
+      "connected": "Подключено",
+      "none": "Нет",
+      "statusUnavailable": "Статус недоступен",
+      "statusReconciled": "Status.json сверен",
+      "browserPreview": "Предпросмотр в браузере",
+      "browser": "Браузер",
+      "desktopRequired": "Требуется настольное приложение",
+      "updateAcknowledged": "Обновление HUD {{value}} подтверждено"
+    },
+    "lifecycle": {
+      "disconnected": "Отключено",
+      "initialising": "Инициализация",
+      "replaying": "Воспроизведение",
+      "discovering": "Поиск",
+      "live": "В реальном времени",
+      "degraded": "Ограниченный режим",
+      "simulatedReplay": "Имитация воспроизведения"
+    },
+    "error": {
+      "actionFailed": "Не удалось выполнить действие тактического HUD.",
+      "preferenceNotSaved": "Не удалось сохранить настройку тактического HUD.",
+      "settingsUnreadable": "Не удалось прочитать сохранённые настройки HUD. Используются значения по умолчанию.",
+      "telemetryUnavailable": "Телеметрия рабочего режима недоступна.",
+      "stateNotDelivered": "Состояние тактического HUD не дошло до настольной среды.",
+      "statusUnavailable": "Статус тактического HUD недоступен.",
+      "stillLoading": "Настройки тактического HUD ещё загружаются."
+    },
+    "activity": {
+      "unknown": "Неизвестно",
+      "idle": "Простой",
+      "travel": "Перелёт",
+      "exploration": "Исследование",
+      "mining": "Добыча",
+      "exobiology": "Экзобиология",
+      "combat": "Бой",
+      "trading": "Торговля",
+      "stationActivity": "Действия на станции"
+    },
+    "interruption": {
+      "disabled": "Отключено",
+      "notifications": "Только уведомления",
+      "hybrid": "Гибридная помощь в обороне",
+      "combat": "Полное переключение на бой"
+    },
+    "vehicle": {
+      "unknown": "Неизвестно",
+      "mainShip": "Основной корабль",
+      "fighter": "Корабельный истребитель",
+      "srv": "SRV",
+      "planetaryFoot": "Пешком на планете",
+      "stationFoot": "Пешком на станции",
+      "unsupported": "Не поддерживается"
+    },
+    "movement": {
+      "unknown": "Неизвестно",
+      "normalSpace": "Обычное пространство",
+      "landed": "Приземлён",
+      "docked": "Пристыкован",
+      "supercruise": "Суперкруиз",
+      "hyperspace": "Гиперпространство",
+      "surface": "Поверхность"
+    },
+    "confidence": {
+      "unknown": "неизвестно",
+      "low": "низкая",
+      "medium": "средняя",
+      "high": "высокая"
+    },
+    "playerContext": {
+      "taxi": "Такси",
+      "onFoot": "Пешком",
+      "srv": "SRV",
+      "fighter": "Истребитель",
+      "multicrew": "Мультиэкипаж",
+      "cockpit": "Кабина",
+      "unknown": "Неизвестно"
+    },
+    "journalEvent": {
+      "ApproachBody": "Сближение с телом",
+      "Bounty": "Получена награда за голову",
+      "Died": "Корабль уничтожен",
+      "Disembark": "Высадка",
+      "Docked": "Стыковка",
+      "FSDJump": "Гиперпрыжок",
+      "FSSSignalDiscovered": "Обнаружен сигнал",
+      "FactionKillBond": "Получена военная облигация",
+      "FileHeader": "Журнал начат",
+      "HullDamage": "Повреждение корпуса",
+      "LoadGame": "Игра загружена",
+      "Location": "Местоположение получено",
+      "MarketSell": "Продажа на рынке",
+      "MaterialCollected": "Материал собран",
+      "MiningRefined": "Руда переработана",
+      "MissionAccepted": "Миссия принята",
+      "MissionCompleted": "Миссия выполнена",
+      "ProspectedAsteroid": "Астероид разведан",
+      "RedeemVoucher": "Ваучер погашен",
+      "Resurrect": "Выкуп",
+      "ScanOrganic": "Органический образец",
+      "ShieldState": "Состояние щитов изменилось",
+      "ShipTargeted": "Цель захвачена",
+      "ShutDown": "Игра закрыта",
+      "Shutdown": "Игра закрыта",
+      "StartJump": "Прыжок начат",
+      "Status": "Обновление статуса",
+      "Touchdown": "Посадка",
+      "UnderAttack": "Под атакой",
+      "Undocked": "Расстыковка",
+      "WingJoin": "Вступление в звено",
+      "duplicate": "Повторное исходное событие",
+      "malformed": "Повреждённая запись отклонена"
+    }
+  },
+  "demoHud": {
+    "text": {
+      "demoPrefix": "ДЕМО · {{value}}",
+      "informationStrip": "Информационная полоса",
+      "secondsAgo": "{{value}} с назад",
+      "highYieldDetected": "ОБНАРУЖЕН БОГАТЫЙ АСТЕРОИД",
+      "prospectorAnalysis": "АНАЛИЗ ИЗЫСКАТЕЛЯ",
+      "asteroidType": "ТИП АСТЕРОИДА",
+      "metallic": "Металлический",
+      "high": "Высокое",
+      "motherlodeMineral": "МИНЕРАЛ БОГАТОЙ ЖИЛЫ",
+      "topMinerals": "ТОП-3 МИНЕРАЛА",
+      "cargoUsed": "ЗАНЯТО ГРУЗОМ",
+      "limpetsRemaining": "ОСТАЛОСЬ ДРОНОВ",
+      "refinedSession": "ПЕРЕРАБОТАНО (СЕАНС)",
+      "sessionValue": "ЦЕННОСТЬ СЕАНСА (ОЦЕНКА)",
+      "refinedThisSession": "ПЕРЕРАБОТАНО ЗА СЕАНС",
+      "mine": "ДОБЫВАТЬ",
+      "skip": "ПРОПУСТИТЬ",
+      "prospector": "ИЗЫСКАТЕЛЬ",
+      "metallicAsteroid": "Металлический астероид",
+      "prospectorLimpet": "ДРОН-ИЗЫСКАТЕЛЬ",
+      "analysisComplete": "анализ завершён",
+      "organicSignalConfirmed": "ОРГАНИЧЕСКИЙ СИГНАЛ ПОДТВЕРЖДЁН",
+      "surveySession": "СЕАНС СЪЁМКИ",
+      "gravity": "ГРАВИТАЦИЯ",
+      "surfaceTemperature": "ТЕМП. ПОВЕРХНОСТИ",
+      "sampleChainHint": "ПОДСКАЗКА ПО СЕРИИ ОБРАЗЦОВ",
+      "nextSample": "Следующий образец:",
+      "nextSampleHeading": "≥ {{distance}}, курс {{heading}}°",
+      "calculatedGuidance": "Расчётное наведение (оценка).",
+      "vistaEstimate": "Vista Genomics (оценка)",
+      "speciesConfirmed": "ВИД (ПОДТВЕРЖДЁН)",
+      "sampleProgress": "ПРОГРЕСС СБОРА",
+      "chainComplete": "Серия образцов завершена.",
+      "oneMoreSample": "Нужен ещё один подходящий образец.",
+      "twoMoreSamples": "Нужны ещё два подходящих образца.",
+      "sampleLogged": "ОБРАЗЕЦ ЗАПИСАН",
+      "validSample": "Подходящий образец: {{species}} ({{progress}})",
+      "scanSnapshot": "СНИМОК СКАНА",
+      "threatPriorityHigh": "ВЫСОКИЙ ПРИОРИТЕТ УГРОЗЫ",
+      "combatSession": "БОЕВОЙ СЕАНС",
+      "target": "ЦЕЛЬ:",
+      "mission": "МИССИЯ:",
+      "massacreProgress": "прогресс зачистки 12 / 30",
+      "faction": "ФРАКЦИЯ:",
+      "hostilePirates": "враждебные пираты",
+      "defensiveAdvisory": "ОБОРОНИТЕЛЬНАЯ РЕКОМЕНДАЦИЯ:",
+      "boostAdvice": "подумайте об ускорении или перераспределении энергии в SYS",
+      "type": "ТИП:",
+      "status": "СТАТУС:",
+      "combatRank": "БОЕВОЙ РАНГ:",
+      "bountyValue": "РАЗМЕР НАГРАДЫ:",
+      "wanted": "Разыскивается",
+      "subsystem": "ПОДСИСТЕМА: {{value}}",
+      "targetHull": "КОРПУС ЦЕЛИ",
+      "targetShields": "ЩИТЫ ЦЕЛИ",
+      "ownShields": "СВОИ ЩИТЫ",
+      "ownHull": "СВОЙ КОРПУС",
+      "pips": "ЭНЕРГИЯ (SYS / ENG / WEP)",
+      "bountiesEarnedSession": "ПОЛУЧЕНО НАГРАД (СЕАНС)",
+      "rewardedKills": "ОПЛАЧЕННЫЕ УНИЧТОЖЕНИЯ",
+      "wingCount": "ЗВЕНО ({{value}})",
+      "underAttack": "ПОД АТАКОЙ",
+      "incomingDamage": "обнаружен входящий урон",
+      "shipStatus": "СТАТУС:",
+      "inFlight": "В полёте (крейсерский)",
+      "task": "ЗАДАЧА:",
+      "deliverComponents": "Доставить компоненты",
+      "cargo": "ГРУЗ:",
+      "fuel": "ТОПЛИВО:",
+      "routeSummary": "Сводка маршрута",
+      "route": "Маршрут:",
+      "distance": "Расст.:",
+      "jumps": "{{distance}} (прыжков: {{count}})",
+      "eta": "Прибытие:",
+      "session": "Сеанс:",
+      "tacticalMinimal": "ТАКТИЧЕСКИЙ (МИНИМУМ)",
+      "threat": "УГРОЗА:",
+      "none": "НЕТ",
+      "contacts": "КОНТАКТЫ:",
+      "signatures": "СИГНАТУРЫ:",
+      "materialCollected": "Материал собран",
+      "missionUpdate": "Обновление миссии",
+      "recoverPrototype": "Вернуть компоненты прототипа",
+      "wingInvite": "Приглашение в звено",
+      "wingInviteDetail": "Демо-командир приглашает вас в звено",
+      "hgeDetected": "Обнаружены высококачественные выбросы",
+      "hgeEncoded": "HGE (закодированные материалы)",
+      "fsdCooldown": "Охлаждение FSD завершено",
+      "fsdReady": "Рамочно-сместительный двигатель готов",
+      "fuelScoopComplete": "Сбор топлива завершён",
+      "fuelTanksFull": "Топливные баки заполнены на 100%"
+    },
+    "describe": {
+      "samples": "{{species}}. Образцов: {{progress}} из 3. Текущее тело {{body}}",
+      "targetScanned": "{{name}}. Снимок скана. {{age}}",
+      "targetAwaiting": "{{name}}. Ожидается скан цели.",
+      "sessionOnline": "Щиты активны. Корпус {{hull}} процентов. Награды {{bounties}}. Оплаченные уничтожения: {{kills}}",
+      "sessionOffline": "Щиты отключены. Корпус {{hull}} процентов. Награды {{bounties}}. Оплаченные уничтожения: {{kills}}",
+      "progressOf": "{{value}} из 3",
+      "advisory": "{{subject}}. Рекомендация: {{advice}}"
+    },
+    "alert": {
+      "material": {
+        "title": "МАТЕРИАЛ СОБРАН",
+        "detail": "Проводящие компоненты +3"
+      },
+      "mission": {
+        "title": "ОБНОВЛЕНИЕ МИССИИ",
+        "detail": "Цель доставки: 2 из 4"
+      },
+      "wing": {
+        "title": "ПРИГЛАШЕНИЕ В ЗВЕНО",
+        "detail": "Демо-командир отправил приглашение"
+      },
+      "hge": {
+        "title": "ВЫСОКОКАЧЕСТВЕННЫЕ ВЫБРОСЫ",
+        "detail": "Сигнал обнаружен сканером"
+      },
+      "cooldown": {
+        "title": "ОХЛАЖДЕНИЕ FSD ЗАВЕРШЕНО",
+        "detail": "Рамочно-сместительный двигатель готов"
+      },
+      "full": {
+        "title": "ТОПЛИВНЫЙ БАК ПОЛОН",
+        "detail": "Заправка завершена"
+      },
+      "fuel": {
+        "title": "МАЛО ТОПЛИВА",
+        "detail": "Проверьте маршрут и варианты заправки"
+      },
+      "heat": {
+        "title": "ПЕРЕГРЕВ",
+        "detail": "Проверьте температуру корабля"
+      },
+      "shields": {
+        "title": "ЩИТЫ ОТКЛЮЧЕНЫ",
+        "detail": "Свои щиты отключены по отчёту"
+      },
+      "message": {
+        "title": "СООБЩЕНИЕ КОМАНДИРА",
+        "detail": "Входящая демо-передача"
+      },
+      "organic": {
+        "title": "ОРГАНИЧЕСКИЙ ОБРАЗЕЦ ЗАПИСАН",
+        "detail": "Биологический образец записан"
+      },
+      "asteroid": {
+        "title": "БОГАТЫЙ АСТЕРОИД",
+        "detail": "Платина выше демо-порога"
+      },
+      "samplesRecorded": "Записано образцов: {{value}} из 3"
+    }
   }
 }

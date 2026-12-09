@@ -64,6 +64,9 @@
     "text": {
       "waitingForFresh": "En attente d’une position récente sur le corps échantillonné.",
       "distancesFollowSpherical": "Les distances suivent un modèle de surface sphérique. Vérifiez le terrain et la validité des échantillons en jeu."
+    },
+    "marker": {
+      "waypoint": "P{{index}}"
     }
   },
   "exobiologyIntelligence": {
@@ -86,35 +89,49 @@
       "unknownSpecies": "Espèce inconnue",
       "analysisObserved": " · Analyse observée",
       "referenceValuesSpacing": "Valeurs de référence et distances minimales issues du catalogue de faits EDDI fourni. Jeu de données EDDI-facts-2026-10-23.",
-      "sample": "Échantillon ",
       "coordinateUnavailable": "Coordonnées indisponibles",
-      "at": " à",
       "firstLoggedEligibility": "L’éligibilité à la première découverte reste non vérifiée jusqu’à ce que Vista Genomics enregistre un paiement.",
       "stationUnreported": "Station non communiquée",
       "speciesUnreported": "Espèce non communiquée",
-      "base": " base ·",
-      "bonus": " bonus ·",
       "uniqueRecordedMatch": "Correspondance unique enregistrée",
       "attributionUnresolved": "Attribution non résolue",
       "footSrvEligibility": "La validité à pied et en VRS se règle dans Visibilité. La position et la visibilité du panneau se règlent dans l’éditeur de disposition.",
-      "reconciliationHistory": "Historique du rapprochement"
+      "reconciliationHistory": "Historique du rapprochement",
+      "idle": "Inactive",
+      "unreported": "Non communiqué",
+      "yes": "Oui",
+      "no": "Non",
+      "observedAt": "Observée le {{time}}",
+      "awaitingObservation": "En attente d’une observation récente",
+      "mappedInJournal": "Cartographié selon le journal",
+      "journalHistory": "Historique du journal",
+      "journalObservation": "Observation du journal",
+      "headingOver": "{{heading}} sur {{distance}}",
+      "sampleBearing": "{{distance}} au relèvement {{bearing}}",
+      "bodyNumber": "Corps {{id}}",
+      "biologicalSignalCount_one": "{{count}} signal biologique",
+      "biologicalSignalCount_many": "{{count}} signaux biologiques",
+      "biologicalSignalCount_other": "{{count}} signaux biologiques",
+      "sampleCoordinate": "Échantillon {{index}} · {{coordinate}}",
+      "waypointDistance": "{{name}} · {{distance}} à {{bearing}}",
+      "saleLine": "{{species}} · {{base}} de base · {{bonus}} de bonus · {{attribution}}"
     },
     "action": {
       "openHudLayout": "Ouvrir l’éditeur de disposition du HUD",
       "useCurrentPosition": "Utiliser la position actuelle",
       "saveWaypoint": "Enregistrer le point de passage",
-      "mark": "Marquer ",
       "startExpedition": "Démarrer l’expédition",
       "renameExpedition": "Renommer l’expédition",
       "pauseExpedition": "Mettre l’expédition en pause",
       "resumeExpedition": "Reprendre l’expédition",
       "awaitVistaSale": "Attendre la vente à Vista",
       "completeExpedition": "Terminer l’expédition",
-      "export": "Exporter ",
       "exportRedactedDiagnostics": "Exporter les diagnostics expurgés",
       "loadReplay": "Charger un rejeu",
       "previousEvent": "Événement précédent",
-      "nextEvent": "Événement suivant"
+      "nextEvent": "Événement suivant",
+      "markStatus": "Marquer comme {{status}}",
+      "exportFormat": "Exporter en {{format}}"
     },
     "label": {
       "searchBiologicalReference": "Rechercher dans la référence biologique",
@@ -129,6 +146,154 @@
     },
     "option": {
       "allGenera": "Tous les genres"
+    },
+    "message": {
+      "saved": "Enregistré."
+    },
+    "format": {
+      "duration": "{{hours}} h et {{minutes}} min"
+    },
+    "tab": {
+      "overview": "Vue d’ensemble",
+      "survey": "Relevé",
+      "catalogue": "Catalogue des espèces",
+      "navigation": "Navigation",
+      "ledger": "Registre",
+      "expeditions": "Expéditions",
+      "preferences": "Préférences",
+      "diagnostics": "Diagnostic"
+    },
+    "expedition": {
+      "active": "En cours",
+      "paused": "En pause",
+      "interrupted": "Interrompue",
+      "awaitingSale": "En attente de vente",
+      "completed": "Terminée"
+    },
+    "sample": {
+      "identified": "Identifiée",
+      "sampling": "Échantillonnage",
+      "analysed": "Analyse terminée",
+      "interrupted": "Interrompu",
+      "abandoned": "Abandonné",
+      "unknownProgress": "Progression de l’échantillonnage non confirmée"
+    },
+    "separation": {
+      "moreSeparation": "Distance supplémentaire requise",
+      "outsideRecorded": "Hors des zones des échantillons enregistrés",
+      "nearBoundary": "Près de la limite de référence",
+      "unknown": "Distance non confirmée"
+    },
+    "record": {
+      "unsold": "non vendu",
+      "uncertain": "incertain",
+      "lost": "perdu",
+      "sold": "vendu"
+    },
+    "audit": {
+      "deathObserved": "Mort observée",
+      "manualReconciliation": "Rapprochement manuel"
+    },
+    "distanceUnit": {
+      "metric": "Mètres et kilomètres",
+      "kilometres": "Kilomètres"
+    },
+    "scenario": {
+      "chain": "Échantillonnage de part et d’autre de l’antiméridien",
+      "sale": "Vente à Vista Genomics",
+      "loss": "Mort et inventaire incertain",
+      "partial": "Événements d’échantillonnage partiels et en double"
+    },
+    "preset": {
+      "balanced": "Équilibré",
+      "minimalSampling": "Échantillonnage minimal",
+      "surfaceNavigation": "Navigation en surface",
+      "expeditionSurvey": "Relevé d’expédition"
+    },
+    "preference": {
+      "guidance": "Calculer la distance entre échantillons",
+      "heading": "Afficher les caps de sortie estimés",
+      "estimates": "Afficher les estimations biologiques",
+      "notices": "Afficher les notifications d’exobiologie",
+      "conditionalBonus": "Afficher l’estimation conditionnelle de première découverte",
+      "showEnvironment": "Afficher les relevés environnementaux dans le HUD",
+      "northUp": "Garder le nord en haut de la boussole",
+      "marginM": "Marge de distance minimale (m)",
+      "freshnessSeconds": "Âge maximal de la position (secondes)",
+      "historyLimit": "Expéditions terminées conservées"
+    },
+    "reading": {
+      "species": "Espèce",
+      "variant": "Variante",
+      "progress": "Progression",
+      "state": "État",
+      "lastObservation": "Dernière observation",
+      "wasLogged": "Indicateur WasLogged du journal",
+      "separation": "Distance",
+      "referenceSpacing": "Distance de référence",
+      "nearestSample": "Échantillon enregistré le plus proche",
+      "remainingRadial": "Distance radiale restante",
+      "guidanceMargin": "Marge de guidage",
+      "headingEstimate": "Cap estimé",
+      "sample": "Échantillon {{index}}",
+      "expedition": "Expédition",
+      "system": "Système",
+      "body": "Corps",
+      "surfacePosition": "Position en surface",
+      "biologicalSignals": "Signaux biologiques",
+      "expeditionAnalyses": "Analyses de l’expédition",
+      "unsoldBaseEstimate": "Estimation de base non vendue",
+      "vistaRecorded": "Base et bonus enregistrés par Vista Genomics",
+      "analysedSpecies": "Espèces analysées",
+      "atmosphereAtSurvey": "Atmosphère lors du relevé",
+      "mapping": "Cartographie",
+      "reportedGenera": "Genres signalés",
+      "basePayoutReference": "Référence du paiement de base",
+      "sampleSpacing": "Distance entre échantillons",
+      "referenceEnvironments": "Environnements de référence",
+      "position": "Position",
+      "planetaryRadius": "Rayon planétaire",
+      "trueHeading": "Cap vrai",
+      "positionObserved": "Position observée",
+      "conditionalBonus": "Estimation supplémentaire conditionnelle de première découverte",
+      "uncertainRecords": "Relevés incertains",
+      "reconciledLosses": "Pertes rapprochées manuellement",
+      "unknownBasePrices": "Prix de base inconnus",
+      "recordedSaleBase": "Base de vente enregistrée",
+      "recordedBonuses": "Bonus enregistrés",
+      "saleLinesNeedingReconciliation": "Lignes de vente à rapprocher",
+      "analysisRecorded": "Analyse enregistrée",
+      "referenceBase": "Base de référence",
+      "evidence": "Indice",
+      "started": "Démarrée",
+      "elapsed": "Écoulé",
+      "tracked": "Suivi",
+      "systemsVisited": "Systèmes visités",
+      "bodiesSurveyed": "Corps étudiés",
+      "speciesIdentified": "Espèces identifiées",
+      "completedAnalyses": "Analyses terminées",
+      "biologicalSignalsRecorded": "Signaux biologiques enregistrés",
+      "interruptedChains": "Séries interrompues",
+      "attributedSaleBase": "Base de vente attribuée",
+      "attributedBonuses": "Bonus attribués",
+      "lastBiologicalObservation": "Dernière observation biologique",
+      "ignoredEvents": "Événements ignorés ou en double",
+      "samplesWithoutCoordinates": "Échantillons sans coordonnées",
+      "storedLedgerEntries": "Entrées du registre enregistrées",
+      "simulatedEvent": "Événement simulé",
+      "recordedSales": "Ventes enregistrées"
+    },
+    "export": {
+      "name": "Nom",
+      "recordsUnresolved": "Relevés à l’inventaire non résolu",
+      "attributedRecordedBase": "Base enregistrée attribuée",
+      "attributedRecordedBonuses": "Bonus enregistrés attribués",
+      "commanderSetting": "Réglage du commandant",
+      "playerJournal": "Journal du joueur",
+      "signalReports": "Rapports de signaux du journal",
+      "eddiEstimate": "Estimation · référence EDDI fournie",
+      "unresolvedLedger": "Registre non résolu",
+      "line": "{{measure}} — {{value}} ({{evidence}})"
     }
   }
 }

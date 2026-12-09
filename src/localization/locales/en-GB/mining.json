@@ -561,6 +561,42 @@
       "attributed": "{{credits}} attributed to this trip",
       "refined_one": "{{tonnes}} t refined across {{count}} prospector scan",
       "refined_other": "{{tonnes}} t refined across {{count}} prospector scans"
+    },
+    "content": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "reason": {
+      "cargoFull": "The reported cargo hold is full.",
+      "noRemaining": "The scan reported no remaining content.",
+      "remainingBelow": "Remaining content below {{percent}}% for {{mineral}}.",
+      "remainingMissing": "Remaining content missing for the {{mineral}} rule.",
+      "concentration": "{{mineral}} {{percent}}% · minimum {{minimum}}% · preferred {{preferred}}% · excellent {{excellent}}%.",
+      "rulesMissing": "Concentrations or profile rules are missing.",
+      "noPreferred": "No preferred minerals reported.",
+      "motherlodeIgnored": "The reported motherlode is ignored.",
+      "preferredMotherlode": "Preferred motherlode reported: {{mineral}}.",
+      "motherlodeOutside": "Motherlode reported outside this profile's preferences.",
+      "noMotherlode": "The scan supplies no motherlode.",
+      "materialContent": "Material content is available in the scan.",
+      "noMethodDetails": "The scan supplies no method-specific deposit or extraction details.",
+      "cargoUnverified": "Cargo space is unverified.",
+      "noLimpets": "No limpets reported."
+    },
+    "limpet": {
+      "Prospector": "Prospector limpet",
+      "Collection": "Collector limpet",
+      "Hatchbreaker": "Hatch breaker limpet",
+      "FuelTransfer": "Fuel transfer limpet",
+      "Repair": "Repair limpet",
+      "Research": "Research limpet",
+      "Decontamination": "Decontamination limpet",
+      "Recon": "Recon limpet"
+    },
+    "quoteSource": {
+      "marketData": "Market data",
+      "marketSale": "Recorded sale"
     }
   },
   "reserveLevel": {

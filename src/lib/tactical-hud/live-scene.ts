@@ -10,7 +10,7 @@ import { severity, type Production } from './production';
 import { type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 import { record } from '../source-row';
-import { hudNoticeCopy, tHud } from './copy';
+import { hudNoticeCopy, playerContextText, tHud } from './copy';
 import { formatters } from '../../localization/formatters';
 import { translator } from '../../localization/i18n';
 import { englishLocale, isLocale } from '../../localization/locale-registry';
@@ -100,7 +100,7 @@ export function productionScene(
       [tHud('system'), system],
       [tHud('body'), body],
       [tHud('station'), field('nav.station')],
-      [tHud('context'), context],
+      [tHud('context'), playerContextText(context)],
     ] satisfies [string, string | undefined][];
     const shields = fact('ship.shields');
     const shipRows: [string, string | undefined][] = [
@@ -350,7 +350,7 @@ export function productionScene(
       }
       const pips = fact('ship.pips');
       rows('right', tHud('defensiveStatus'), 'graph', [
-        [tHud('controlledVehicle'), context],
+        [tHud('controlledVehicle'), playerContextText(context)],
         [
           tHud('shields'),
           context === 'Cockpit' && typeof shields === 'boolean'

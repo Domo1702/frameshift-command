@@ -521,8 +521,15 @@ function SessionSummary({
   const termLocale = useGameTermLocale();
   const counts = session.counts,
     estimate = valuation(c, session, now);
+  // The backend names where a price came from by file or event (`mining_intel.rs`); show it as words.
   const quoteSource = (source?: string) =>
-    source === manualEstimateSource ? l10n('sessionSummary.reference.manualEstimate') : source;
+    source === manualEstimateSource
+      ? l10n('sessionSummary.reference.manualEstimate')
+      : source === 'Market.json'
+        ? l10n('sessionSummary.reference.marketData')
+        : source === 'MarketSell'
+          ? l10n('sessionSummary.reference.marketSale')
+          : source;
   const reference = (r: PriceReference) => {
     const values = {
       source:

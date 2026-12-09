@@ -7,6 +7,7 @@ import { memo, useEffect, useState, type ReactNode } from 'react';
 import { miningControl, miningDetail, miningReplay } from '../../lib/tactical-hud/client';
 import { desktop } from '../../lib/bridge';
 import {
+  adviceSentences,
   tripLabels,
   type MiningDetail,
   type MiningMethod,
@@ -17,7 +18,25 @@ import { Button } from '../ui/button';
 import { manualEstimateSource } from '../../lib/operations';
 import { localizedErrorText, LocalizedError } from '../../lib/localized-text';
 import { displayLocale } from '../../lib/utils';
+import { formatters } from '../../localization/formatters';
+import { englishLocale } from '../../localization/locale-registry';
 
+/** The journal's limpet types (`LaunchDrone`), named as words rather than shown as the type. */
+const limpetKeys = {
+  Prospector: 'miningIntelligence.limpet.Prospector',
+  Collection: 'miningIntelligence.limpet.Collection',
+  Hatchbreaker: 'miningIntelligence.limpet.Hatchbreaker',
+  FuelTransfer: 'miningIntelligence.limpet.FuelTransfer',
+  Repair: 'miningIntelligence.limpet.Repair',
+  Research: 'miningIntelligence.limpet.Research',
+  Decontamination: 'miningIntelligence.limpet.Decontamination',
+  Recon: 'miningIntelligence.limpet.Recon',
+} as const;
+/** Where the backend took a price from (`mining_intel.rs`), named as words rather than shown as the file or event. */
+const quoteSourceKeys = {
+  'Market.json': 'miningIntelligence.quoteSource.marketData',
+  MarketSell: 'miningIntelligence.quoteSource.marketSale',
+} as const;
 const views = ['Overview', 'Scans', 'Cargo', 'Trips', 'Profiles', 'Diagnostics'] as const;
 const viewLabels = {
   Overview: 'miningIntelligence.tab.overview',
@@ -42,14 +61,66 @@ const tripStatus = {
   interrupted: 'miningIntelligence.trip.interrupted',
   completed: 'miningIntelligence.trip.completed',
 } as const satisfies Record<keyof typeof tripLabels, ParseKeys<'mining'>>;
+const adviceTiers = {
+  excellent: 'miningIntelligence.option.excellent',
+  recommended: 'miningIntelligence.option.recommended',
+  optional: 'miningIntelligence.option.optional',
+  skip: 'miningIntelligence.option.skip',
+  insufficientData: 'miningIntelligence.option.insufficientData',
+} as const satisfies Record<NonNullable<Scan['advice']>['tier'], ParseKeys<'mining'>>;
+// The content levels the backend reports for a scan, in its English (mining_intel.rs `scan`).
+const contentLevels: Record<string, ParseKeys<'mining'>> = {
+  High: 'miningIntelligence.content.high',
+  Medium: 'miningIntelligence.content.medium',
+  Low: 'miningIntelligence.content.low',
+};
 const builtIn = ['platinum', 'osmium', 'mixed', 'core', 'diamonds', 'materials', 'custom'];
 
-/** Times, credits and durations for the readouts, with the screen language's word for a missing value. */
+/**
+ * Times, credits, durations, figures and the backend's recommendation for the readouts, with the screen language's
+ * words and number formats (English keeps the formats and wording it always had).
+ */
 function useReadout() {
   const { t: l10n } = useTranslation(['mining', 'common']);
+  const termLocale = useGameTermLocale();
   const unavailable = l10n('common:status.unavailable');
+  const numbers = displayLocale();
+  const fixed = (n: number, digits: number) =>
+    numbers ? formatters(numbers).fixed(n, digits) : n.toFixed(digits);
+  const english = termLocale === englishLocale;
   return {
     unavailable,
+    fixed,
+    /** A whole quantity, such as tonnes. */
+    count: (n: number) => (numbers ? n.toLocaleString(numbers) : String(n)),
+    /** The recommendation's verdict: the backend's own label in English, the tier's word otherwise. */
+    advice: (advice: Scan['advice']) =>
+      advice ? (english ? advice.label : l10n(adviceTiers[advice.tier])) : null,
+    /** The recommendation's reason, read back into the display language when it is one the backend writes. */
+    reason: (reason: string) => {
+      const sentences = english ? null : adviceSentences(reason);
+      if (!sentences) return reason;
+      return sentences
+        .map(({ key, mineral, figures }) =>
+          l10n(key, {
+            ...Object.fromEntries(
+              Object.entries(figures).map(([name, value]) => [
+                name,
+                fixed(Number(value), value.split('.')[1]?.length ?? 0),
+              ]),
+            ),
+            ...(mineral !== undefined && {
+              mineral: miningGameLabel(termLocale, mineral, mineral),
+            }),
+          }),
+        )
+        .join(' ');
+    },
+    /** The scan's material content level in the display language. */
+    content: (content: string) => {
+      const key = english ? undefined : contentLevels[content];
+      return key ? l10n(key) : content;
+    },
     time: (at: number | null) =>
       at === null ? unavailable : new Date(at).toLocaleString(displayLocale()),
     credits: (n: number | null) =>
@@ -96,7 +167,7 @@ function csvCell(value: string | number) {
 function ScanReadout({ scan }: { scan: Scan }) {
   const { t: l10n } = useTranslation('mining');
   const termLocale = useGameTermLocale();
-  const { time, unavailable } = useReadout();
+  const { time, unavailable, fixed, advice, reason, content } = useReadout();
   return (
     <Readings
       values={[
@@ -106,7 +177,10 @@ function ScanReadout({ scan }: { scan: Scan }) {
           [scan.system, scan.body].filter(Boolean).join(' / ') || unavailable,
         ],
         [l10n('miningIntelligence.reading.profile'), scan.profile],
-        [l10n('miningIntelligence.text.materialContent'), scan.content ?? unavailable],
+        [
+          l10n('miningIntelligence.text.materialContent'),
+          scan.content === null ? unavailable : content(scan.content),
+        ],
         [
           l10n('miningIntelligence.reading.motherlode'),
           scan.motherlode
@@ -115,16 +189,19 @@ function ScanReadout({ scan }: { scan: Scan }) {
         ],
         [
           l10n('miningIntelligence.reading.remainingAtScan'),
-          scan.remaining === null ? unavailable : scan.remaining.toFixed(1) + '%',
+          scan.remaining === null ? unavailable : fixed(scan.remaining, 1) + '%',
         ],
         [
           l10n('miningIntelligence.reading.recommendationAtScan'),
-          scan.advice?.label ?? unavailable,
+          advice(scan.advice) ?? unavailable,
         ],
-        [l10n('miningIntelligence.reading.reason'), scan.advice?.reason ?? unavailable],
+        [
+          l10n('miningIntelligence.reading.reason'),
+          scan.advice ? reason(scan.advice.reason) : unavailable,
+        ],
         ...scan.minerals.map((mineral): [string, string] => [
           miningGameLabel(termLocale, mineral.id, mineral.name),
-          mineral.percent.toFixed(1) + '%',
+          fixed(mineral.percent, 1) + '%',
         ]),
       ]}
     />
@@ -350,7 +427,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
 }) {
   const { t: l10n, i18n } = useTranslation(['mining', 'common']);
   const termLocale = useGameTermLocale();
-  const { time, credits, duration, unavailable } = useReadout();
+  const { time, credits, duration, unavailable, fixed, count, advice, reason } = useReadout();
   const mineralName = (id: string) => miningGameLabel(termLocale, id, id);
   const [section, setSection] = useState<(typeof views)[number]>('Overview');
   const [data, setData] = useState<MiningDetail | null>(null);
@@ -516,7 +593,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           time(trip.startedAt),
           l10n(tripStatus[summary.status]),
           l10n('miningIntelligence.export.refined', {
-            tonnes: summary.totalRefined,
+            tonnes: count(summary.totalRefined),
             count: summary.scans,
           }),
           l10n('miningIntelligence.export.tracked', { duration: duration(summary.trackedMs) }),
@@ -563,7 +640,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               [l10n('miningIntelligence.heading.lastProspectorScan'), time(data.scan?.at ?? null)],
               [
                 l10n('miningIntelligence.reading.recommendation'),
-                data.advice?.label ?? l10n('miningIntelligence.text.waitingForScan'),
+                advice(data.advice) ?? l10n('miningIntelligence.text.waitingForScan'),
               ],
               [
                 l10n('miningIntelligence.reading.locationAtScan'),
@@ -571,13 +648,13 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               ],
               [
                 l10n('miningIntelligence.reading.cargoAtReport'),
-                data.used === null ? unavailable : data.used + ' t',
+                data.used === null ? unavailable : count(data.used) + ' t',
               ],
               [l10n('miningIntelligence.reading.limpetsAtReport'), data.limpets ?? unavailable],
               [
                 l10n('miningIntelligence.reading.refinedThisTrip'),
                 summary
-                  ? summary.totalRefined + ' t'
+                  ? count(summary.totalRefined) + ' t'
                   : l10n('miningIntelligence.text.noActiveTrip'),
               ],
               [
@@ -590,7 +667,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               ],
             ]}
           />
-          {data.advice && <p>{data.advice.reason}</p>}
+          {data.advice && <p>{reason(data.advice.reason)}</p>}
           {details?.suggestStart && <p>{l10n('miningIntelligence.text.miningActivityObserved')}</p>}
           <div className="tactical-hud-actions">
             {!summary && (
@@ -725,15 +802,15 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             values={[
               [
                 l10n('miningIntelligence.reading.shipCapacity'),
-                data.capacity === null ? unavailable : data.capacity + ' t',
+                data.capacity === null ? unavailable : count(data.capacity) + ' t',
               ],
               [
                 l10n('miningIntelligence.reading.cargoUsed'),
-                data.used === null ? unavailable : data.used + ' t',
+                data.used === null ? unavailable : count(data.used) + ' t',
               ],
               [
                 l10n('miningIntelligence.reading.spaceAvailable'),
-                data.free === null ? unavailable : data.free + ' t',
+                data.free === null ? unavailable : count(data.free) + ' t',
               ],
               [l10n('miningIntelligence.reading.limpets'), data.limpets ?? unavailable],
               [l10n('miningIntelligence.reading.cargoObserved'), time(data.cargoAt)],
@@ -745,7 +822,10 @@ export const MiningIntelligence = memo(function MiningIntelligence({
           )}
           {details.cargo?.rows.map((row, index) => (
             <p key={row.id + index}>
-              {row.name} · {row.count} t
+              {termLocale === englishLocale
+                ? row.name
+                : miningGameLabel(termLocale, row.id, row.name)}{' '}
+              · {count(row.count)} t
               {row.mission ? l10n('miningIntelligence.text.missionCargo') : ''}
               {row.stolen ? l10n('miningIntelligence.text.stolen', { count: row.stolen }) : ''}
             </p>
@@ -791,7 +871,9 @@ export const MiningIntelligence = memo(function MiningIntelligence({
               {mineralName(id)} · {credits(quote.price)}/t ·{' '}
               {quote.source === manualEstimateSource
                 ? l10n('miningEstimates.text.manualEstimate')
-                : quote.source}{' '}
+                : Object.hasOwn(quoteSourceKeys, quote.source)
+                  ? l10n(quoteSourceKeys[quote.source as keyof typeof quoteSourceKeys])
+                  : quote.source}{' '}
               · {time(quote.at)}
               {quote.location ? ' · ' + quote.location : ''}
               {quote.demand === null
@@ -843,20 +925,23 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                   l10n('miningIntelligence.reading.qualifyingShare'),
                   selected.summary.successRate === null
                     ? unavailable
-                    : selected.summary.successRate.toFixed(1) + '%',
+                    : fixed(selected.summary.successRate, 1) + '%',
                 ],
                 [
                   l10n('miningIntelligence.reading.tonnesPerLimpet'),
                   selected.summary.tonnesPerLimpet === null
                     ? unavailable
-                    : selected.summary.tonnesPerLimpet.toFixed(2),
+                    : fixed(selected.summary.tonnesPerLimpet, 2),
                 ],
-                [l10n('miningIntelligence.reading.refined'), selected.summary.totalRefined + ' t'],
+                [
+                  l10n('miningIntelligence.reading.refined'),
+                  count(selected.summary.totalRefined) + ' t',
+                ],
                 [
                   l10n('miningIntelligence.reading.miningRate'),
                   selected.summary.tonnesPerHour === null
                     ? l10n('miningIntelligence.text.moreObservationsNeeded')
-                    : selected.summary.tonnesPerHour.toFixed(1) + ' t/h',
+                    : fixed(selected.summary.tonnesPerHour, 1) + ' t/h',
                 ],
                 [
                   l10n('miningIntelligence.heading.recordedSales'),
@@ -885,7 +970,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             <h4>{l10n('miningIntelligence.heading.production')}</h4>
             {Object.entries(selected.summary.refined).map(([id, n]) => (
               <p key={id}>
-                {mineralName(id)} · {n} t
+                {mineralName(id)} · {count(n)} t
               </p>
             ))}
             {selected.trip.productionTimeline.length > 0 && (
@@ -894,7 +979,7 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                 <Readings
                   values={selected.trip.productionTimeline.map((sample) => [
                     time(sample.at),
-                    l10n('miningIntelligence.text.cumulative', { tonnes: sample.total }),
+                    l10n('miningIntelligence.text.cumulative', { tonnes: count(sample.total) }),
                   ])}
                 />
               </details>
@@ -906,8 +991,8 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                   {l10n('miningIntelligence.text.concentrationSummary', {
                     mineral: mineralName(id),
                     count: n.scans,
-                    average: n.average.toFixed(1),
-                    highest: n.highest.toFixed(1),
+                    average: fixed(n.average, 1),
+                    highest: fixed(n.highest, 1),
                   })}
                 </summary>
                 <Readings
@@ -928,13 +1013,18 @@ export const MiningIntelligence = memo(function MiningIntelligence({
             </p>
             {Object.entries(selected.summary.launches).map(([type, n]) => (
               <p key={type}>
-                {l10n('miningIntelligence.text.recordedLaunches', { type, count: n })}
+                {l10n('miningIntelligence.text.recordedLaunches', {
+                  type: Object.hasOwn(limpetKeys, type)
+                    ? l10n(limpetKeys[type as keyof typeof limpetKeys])
+                    : type,
+                  count: n,
+                })}
               </p>
             ))}
             <h4>{l10n('miningIntelligence.heading.recordedSales')}</h4>
             {selected.trip.sales.map((sale, i) => (
               <p key={sale.at + '-' + i}>
-                {time(sale.at)} · {mineralName(sale.mineral)} · {sale.count} t ·{' '}
+                {time(sale.at)} · {mineralName(sale.mineral)} · {count(sale.count)} t ·{' '}
                 {credits(sale.revenue)} ·{' '}
                 {sale.attributed
                   ? l10n('miningIntelligence.text.attributed')
@@ -1085,16 +1175,19 @@ export const MiningIntelligence = memo(function MiningIntelligence({
                 ],
                 [
                   l10n('miningIntelligence.reading.recommendation'),
-                  replay.advice?.label ?? l10n('miningIntelligence.text.waiting'),
+                  advice(replay.advice) ?? l10n('miningIntelligence.text.waiting'),
                 ],
-                [l10n('miningIntelligence.reading.shipCargo'), replay.used ?? unavailable],
+                [
+                  l10n('miningIntelligence.reading.shipCargo'),
+                  replay.used === null ? unavailable : count(replay.used),
+                ],
                 [
                   l10n('miningIntelligence.reading.trip'),
                   replay.trip
                     ? l10n(tripStatus[replay.trip.status])
                     : l10n('miningIntelligence.text.idle'),
                 ],
-                [l10n('miningIntelligence.reading.refined'), replay.trip?.totalRefined ?? 0],
+                [l10n('miningIntelligence.reading.refined'), count(replay.trip?.totalRefined ?? 0)],
                 [l10n('miningIntelligence.reading.limpets'), replay.limpets ?? unavailable],
                 [
                   l10n('miningIntelligence.reading.recordedRevenue'),

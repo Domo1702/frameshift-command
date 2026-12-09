@@ -16,14 +16,8 @@ import {
   timingFields,
 } from '../../lib/tactical-hud/adaptive';
 import { adaptiveOverride, adaptiveReplay } from '../../lib/tactical-hud/client';
-import {
-  activities,
-  decide,
-  demoGame,
-  modeNames,
-  modes,
-  type Config,
-} from '../../lib/tactical-hud/model';
+import { activities, decide, demoGame, modes, type Config } from '../../lib/tactical-hud/model';
+import { journalEventText, modeText, reasonText, tCopy } from '../../lib/tactical-hud/copy';
 import { productionScene } from '../../lib/tactical-hud/live-scene';
 import { applyProduction, useHud } from '../../lib/tactical-hud/store';
 import { Button } from '../ui/button';
@@ -37,26 +31,24 @@ const presets = [
   'Exploration Focused',
   'Manual Control',
 ] as const;
+const presetKeys = {
+  'Intelligent Balanced': 'intelligentBalanced',
+  Minimal: 'minimal',
+  'Combat Focused': 'combatFocused',
+  'Exploration Focused': 'explorationFocused',
+  'Manual Control': 'manualControl',
+} as const satisfies Record<(typeof presets)[number], string>;
 const views = ['Status', 'Detection', 'Layouts', 'Replay'] as const;
+const viewKeys = {
+  Status: 'status',
+  Detection: 'detection',
+  Layouts: 'layouts',
+  Replay: 'replay',
+} as const satisfies Record<(typeof views)[number], string>;
 const scenarios = ['Adaptive mining', 'Adaptive exobiology'] as const;
-const vehicles = {
-  unknown: 'Unknown',
-  mainShip: 'Main ship',
-  fighter: 'Ship-launched fighter',
-  srv: 'SRV',
-  planetaryFoot: 'On foot on planet',
-  stationFoot: 'On foot in station',
-  unsupported: 'Unsupported',
-} as const;
-const movements = {
-  unknown: 'Unknown',
-  normalSpace: 'Normal space',
-  landed: 'Landed',
-  docked: 'Docked',
-  supercruise: 'Supercruise',
-  hyperspace: 'Hyperspace',
-  surface: 'Surface',
-} as const;
+/** An activity name (`activityNames`) in the display language. */
+const activityText = (activity: keyof typeof activityNames) =>
+  tCopy(`hudTerms.activity.${activity}`);
 
 function Readings({ rows }: { rows: [string, ReactNode][] }) {
   return (
@@ -77,31 +69,50 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
     <>
       <Readings
         rows={[
-          ['Vehicle', vehicles[data.context.vehicle]],
-          ['Movement', movements[data.context.movement]],
-          ['Detected activity', activityNames[data.activity]],
-          ['Pending activity', data.candidate ? activityNames[data.candidate] : 'None'],
-          ['Confidence', data.confidence],
-          ['Requested mode', modeNames[data.requested]],
           [
-            'Effective layout',
-            data.hybrid ? 'Hybrid defensive assistance' : modeNames[data.layout],
+            l10n('activityReadout.label.vehicle'),
+            tCopy(`hudTerms.vehicle.${data.context.vehicle}`),
           ],
           [
-            'Player selection',
+            l10n('activityReadout.label.movement'),
+            tCopy(`hudTerms.movement.${data.context.movement}`),
+          ],
+          [l10n('activityReadout.label.detectedActivity'), activityText(data.activity)],
+          [
+            l10n('activityReadout.label.pendingActivity'),
+            data.candidate ? activityText(data.candidate) : l10n('activityReadout.value.none'),
+          ],
+          [
+            l10n('activityReadout.label.confidence'),
+            tCopy(`hudTerms.confidence.${data.confidence}`),
+          ],
+          [l10n('activityReadout.label.requestedMode'), modeText(data.requested)],
+          [
+            l10n('activityReadout.label.effectiveLayout'),
+            data.hybrid ? tCopy('hudTerms.interruption.hybrid') : modeText(data.layout),
+          ],
+          [
+            l10n('activityReadout.label.playerSelection'),
             data.temporaryMode
-              ? 'Temporary ' + modeNames[data.temporaryMode]
+              ? l10n('adaptiveHudSettings.message.temporary', {
+                  value: modeText(data.temporaryMode),
+                })
               : data.requested === 'automatic'
-                ? 'Automatic'
-                : 'Manual lock',
+                ? modeText('automatic')
+                : l10n('activityReadout.value.manualLock'),
           ],
           [
-            'Previous activity',
-            data.previousActivity ? activityNames[data.previousActivity] : 'None',
+            l10n('activityReadout.label.previousActivity'),
+            data.previousActivity
+              ? activityText(data.previousActivity)
+              : l10n('activityReadout.value.none'),
           ],
-          ['Layout profile', data.layoutProfile ?? 'Current layout'],
-          ['Visibility', visibility],
-          ['Reason', data.reason],
+          [
+            l10n('activityReadout.label.layoutProfile'),
+            data.layoutProfile ?? l10n('adaptiveHudSettings.option.currentLayout'),
+          ],
+          [l10n('activityReadout.label.visibility'), visibility],
+          [l10n('activityReadout.label.reason'), data.reason],
         ]}
       />
       {data.evidence.length > 0 && (
@@ -126,7 +137,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
             {data.history.map((entry) => (
               <li key={entry.at + ':' + entry.from + ':' + entry.to}>
                 <strong>
-                  {activityNames[entry.from]} → {activityNames[entry.to]}
+                  {activityText(entry.from)} → {activityText(entry.to)}
                 </strong>
                 <small>
                   {entry.reason} · {new Date(entry.at).toLocaleTimeString(displayLocale())}
@@ -253,7 +264,7 @@ function AdaptiveReplay({ config }: { config: Config }) {
             {l10n('adaptiveReplay.message.frame', {
               cursor: frame.cursor,
               total: frame.total,
-              last: frame.last,
+              last: frame.last ? journalEventText(frame.last) : '',
             })}
           </p>
           <HudPreview
@@ -295,7 +306,11 @@ export function AdaptiveHudSettings() {
     try {
       applyProduction(await adaptiveOverride(mode));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not change the temporary layout.');
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : l10n('adaptiveHudSettings.message.temporaryFailed'),
+      );
     } finally {
       setSaving(false);
     }
@@ -343,7 +358,7 @@ export function AdaptiveHudSettings() {
             aria-pressed={view === item}
             onClick={() => setView(item)}
           >
-            {item}
+            {l10n(`adaptiveHudSettings.view.${viewKeys[item]}`)}
           </button>
         ))}
       </nav>
@@ -361,8 +376,8 @@ export function AdaptiveHudSettings() {
               {modes.map((mode) => (
                 <option key={mode} value={mode}>
                   {mode === 'automatic' || mode === 'disabled'
-                    ? modeNames[mode]
-                    : 'Lock ' + modeNames[mode]}
+                    ? modeText(mode)
+                    : l10n('adaptiveHudSettings.message.lock', { value: modeText(mode) })}
                 </option>
               ))}
             </select>
@@ -370,7 +385,11 @@ export function AdaptiveHudSettings() {
           {production?.adaptive ? (
             <ActivityReadout
               data={production.adaptive}
-              visibility={status.visible ? 'Visible' : status.reason}
+              visibility={
+                status.visible
+                  ? l10n('tacticalHudSettings.value.visible')
+                  : reasonText(status.reason)
+              }
             />
           ) : (
             <p>{l10n('adaptiveHudSettings.text.adaptiveStatusAppears')}</p>
@@ -388,7 +407,7 @@ export function AdaptiveHudSettings() {
                 >
                   {adaptiveLayouts.map((mode) => (
                     <option key={mode} value={mode}>
-                      {modeNames[mode]}
+                      {modeText(mode)}
                     </option>
                   ))}
                 </select>
@@ -424,7 +443,9 @@ export function AdaptiveHudSettings() {
               }}
             >
               {presets.map((name) => (
-                <option key={name}>{name}</option>
+                <option key={name} value={name}>
+                  {l10n(`adaptiveHudSettings.preset.${presetKeys[name]}`)}
+                </option>
               ))}
             </select>
           </label>
@@ -443,28 +464,32 @@ export function AdaptiveHudSettings() {
               >
                 {keysOf(interruptionNames).map((value) => (
                   <option key={value} value={value}>
-                    {interruptionNames[value]}
+                    {tCopy(`hudTerms.interruption.${value}`)}
                   </option>
                 ))}
               </select>
             </label>
-            {adaptiveToggles.map(([key, label]) => (
+            {adaptiveToggles.map(([key]) => (
               <label key={key}>
                 <input
                   type="checkbox"
                   checked={config.adaptive[key]}
                   onChange={(event) => set(key, event.target.checked)}
                 />{' '}
-                {label}
+                {l10n(`adaptiveHudSettings.toggle.${key}`)}
               </label>
             ))}
           </div>
           <details>
             <summary>{l10n('adaptiveHudSettings.text.transitionTiming')}</summary>
             <div className="tactical-combat-fields">
-              {timingFields.map(([key, label, min, max]) => (
+              {timingFields.map(([key, , min, max]) => (
                 <label key={key} className="tactical-hud-field">
-                  <span>{l10n('adaptiveHudSettings.message.seconds', { label })}</span>
+                  <span>
+                    {l10n('adaptiveHudSettings.message.seconds', {
+                      label: l10n(`adaptiveHudSettings.timing.${key}`),
+                    })}
+                  </span>
                   <input
                     type="number"
                     min={min}
@@ -499,10 +524,10 @@ export function AdaptiveHudSettings() {
             .filter((activity) => activity !== 'unknown')
             .map((activity) => (
               <details key={activity}>
-                <summary>{activityNames[activity]}</summary>
+                <summary>{activityText(activity)}</summary>
                 <label className="tactical-hud-field">
                   <span>
-                    {l10n('adaptiveHudSettings.message.layout', { value: activityNames[activity] })}
+                    {l10n('adaptiveHudSettings.message.layout', { value: activityText(activity) })}
                   </span>
                   <select
                     value={config.adaptive.mappings[activity] ?? ''}
@@ -517,7 +542,7 @@ export function AdaptiveHudSettings() {
                     <option value="">{l10n('adaptiveHudSettings.option.default')}</option>
                     {adaptiveLayouts.map((mode) => (
                       <option key={mode} value={mode}>
-                        {modeNames[mode]}
+                        {modeText(mode)}
                       </option>
                     ))}
                   </select>
@@ -525,7 +550,7 @@ export function AdaptiveHudSettings() {
                 <label className="tactical-hud-field">
                   <span>
                     {l10n('adaptiveHudSettings.message.layoutProfile', {
-                      value: activityNames[activity],
+                      value: activityText(activity),
                     })}
                   </span>
                   <select

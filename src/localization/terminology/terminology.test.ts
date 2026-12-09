@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { terminologyCoverage, validateTerminology } from './coverage';
 import { identity, termSearchText } from './identity';
-import { organicGameLabel } from './presentation';
+import { miningGameLabel, organicGameLabel } from './presentation';
 import {
   findGameTerm,
   resolveGameTerm,
@@ -124,4 +124,9 @@ describe('canonical terminology', () => {
     expect(organicGameLabel('en-GB', organic, terms)).toBe('Bacterium Aurasus');
     expect(organic.Variant_Localised).toBe('Unattributed captured variant');
   });
+});
+
+it("names FrameShift's Void Opal mining id as the game's Opal commodity, leaving English as given", () => {
+  expect(miningGameLabel('de-DE', 'voidopal', 'x')).toBe('Leerenopal');
+  expect(miningGameLabel('en-GB', 'voidopal', 'Void Opals')).toBe('Void Opals');
 });

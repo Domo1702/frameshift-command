@@ -11,6 +11,7 @@ import {
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { desktop } from '../../lib/bridge';
 import { download, displayLocale } from '../../lib/utils';
+import { formatters } from '../../localization/formatters';
 import {
   activities,
   anchors,
@@ -22,7 +23,6 @@ import {
   hotkeys,
   layoutPanels,
   menuNames,
-  modeNames,
   modes,
   priorities,
   readConfig,
@@ -35,6 +35,7 @@ import {
 import {
   alerts,
   event,
+  events,
   newSimulation,
   runScenario,
   type AlertId,
@@ -42,7 +43,6 @@ import {
 import { applyProduction, useHud } from '../../lib/tactical-hud/store';
 import {
   applyPreset,
-  categories,
   categoryKeys,
   presets,
   type Capability,
@@ -53,7 +53,23 @@ import {
   type Production,
 } from '../../lib/tactical-hud/production';
 import { buildScene } from '../../lib/tactical-hud/skin';
-import { hudNoticeCopy } from '../../lib/tactical-hud/copy';
+import {
+  journalEventText,
+  anchorText,
+  categoryText,
+  hudErrorText,
+  hudNoticeCopy,
+  lifecycleText,
+  menuText,
+  modeText,
+  panelKey,
+  panelText,
+  presetText,
+  priorityText,
+  reasonText,
+  runtimeText,
+} from '../../lib/tactical-hud/copy';
+import { alertDetail, alertTitle } from '../../lib/tactical-hud/skin';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
 import { MiningIntelligence } from './MiningIntelligence';
@@ -75,6 +91,19 @@ const tabs = [
   'Adaptive HUD',
   'Virtual reality',
 ] as const;
+// The tab ids stay English; these are their catalogue keys.
+const tabKeys = {
+  Overview: 'overview',
+  'Layout editor': 'layoutEditor',
+  Notifications: 'notifications',
+  Visibility: 'visibility',
+  Diagnostics: 'diagnostics',
+  'Mining Intelligence': 'miningIntelligence',
+  'Exobiology Intelligence': 'exobiologyIntelligence',
+  'Combat Intelligence': 'combatIntelligence',
+  'Adaptive HUD': 'adaptiveHud',
+  'Virtual reality': 'virtualReality',
+} as const satisfies Record<(typeof tabs)[number], string>;
 const sizes = {
   '1920 × 1080': [1920, 1080],
   '2560 × 1440': [2560, 1440],
@@ -82,38 +111,18 @@ const sizes = {
   '3440 × 1440': [3440, 1440],
   '1280 × 1024': [1280, 1024],
 } as const;
-const panelLabels: Record<Panel, string> = {
-  left: 'Left support panel',
-  right: 'Right support panel',
-  top: 'Top activity strip',
-  bottom: 'Bottom information strip',
-  'prospect-cue': 'Prospector advisory',
-};
-const optionNames = {
-  galaxy: 'Hide in galaxy map',
-  system: 'Hide in system map',
-  services: 'Hide in station services',
-  panels: 'Hide in cockpit side and role panels',
-  communications: 'Hide in communications',
-  scanners: 'Hide in FSS and DSS',
-  other: 'Hide in Orrery and Codex',
-  inactive: 'Hide when game loses focus',
-  hyperspace: 'Hide during hyperspace charging',
-  surface: 'Allow eligible exterior on-foot views',
-  srv: 'Allow eligible SRV views',
-};
-const fixtureActions = {
-  prospect: 'Prospect asteroid',
-  cargo: 'Update cargo',
-  limpet: 'Consume limpet',
-  refine: 'Refine ore',
-  sample: 'Log sample',
-  navigate: 'Update surface position',
-  target: 'Select target',
-  scan: 'Update target scan',
-  bounty: 'Award bounty',
-  shields: 'Toggle shields',
-} as const;
+const fixtureActions = [
+  'prospect',
+  'cargo',
+  'limpet',
+  'refine',
+  'sample',
+  'navigate',
+  'target',
+  'scan',
+  'bounty',
+  'shields',
+] as const;
 function Toggle({
   label,
   checked,
@@ -152,7 +161,7 @@ function Range({
       <span>
         {label}{' '}
         <b>
-          {value}
+          {displayLocale() ? value.toLocaleString(displayLocale()) : value}
           {suffix}
         </b>
       </span>
@@ -174,6 +183,14 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       {children}
     </label>
   );
+}
+/** A figure in the display language; English keeps the digits it has always shown. */
+function figure(value: number, digits?: number): string {
+  const locale = displayLocale();
+  if (!locale) return digits === undefined ? String(value) : value.toFixed(digits);
+  return digits === undefined
+    ? formatters(locale).integer(value)
+    : formatters(locale).fixed(value, digits);
 }
 function Readout({ values }: { values: ReadonlyArray<readonly [string, ReactNode]> }) {
   return (
@@ -242,9 +259,9 @@ export default function TacticalHudSettings() {
       if (!value || typeof value !== 'object' || !('version' in value) || value.version !== 1)
         throw Error();
       update((current) => ({ ...readConfig(value), enabled: current.enabled }));
-      setImportMessage('HUD settings imported.');
+      setImportMessage(l10n('tacticalHudSettings.message.settingsImported'));
     } catch {
-      setImportMessage('Choose a supported Tactical HUD version 1 JSON file under 32 KiB.');
+      setImportMessage(l10n('tacticalHudSettings.message.importRequirements'));
     }
   }
   const decision = decide(config, simulation.game, status.emergency, true);
@@ -270,6 +287,10 @@ export default function TacticalHudSettings() {
       };
     });
   }
+  function demoEventText(last: string) {
+    if (last === 'Session reset') return l10n('tacticalHudSettings.demoEvent.sessionReset');
+    return isOneOf(events, last) ? l10n(`tacticalHudSettings.demoEvent.${last}`) : last;
+  }
   function trigger(type: Parameters<typeof event>[1], value?: unknown) {
     simulate(event(simulation, type, Date.now(), value));
   }
@@ -278,7 +299,7 @@ export default function TacticalHudSettings() {
     try {
       setDiagnostics({ data: await hudExport() });
     } catch {
-      setDiagnosticsMessage('Could not prepare Tactical HUD diagnostics.');
+      setDiagnosticsMessage(l10n('tacticalHudSettings.message.diagnosticsFailed'));
     }
   }
   return (
@@ -303,13 +324,13 @@ export default function TacticalHudSettings() {
       >
         {tabs.map((item) => (
           <button type="button" key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>
-            {item}
+            {l10n(`tacticalHudSettings.tab.${tabKeys[item]}`)}
           </button>
         ))}
       </nav>
       {(error || status.error) && (
         <p className="tactical-hud-error" role="alert">
-          {error ?? status.error}
+          {hudErrorText(error ?? status.error ?? '')}
         </p>
       )}
       <div
@@ -352,7 +373,7 @@ export default function TacticalHudSettings() {
                 aria-pressed={mode === previewMode}
                 onClick={() => setPreview(mode)}
               >
-                {modeNames[mode]}
+                {modeText(mode)}
               </button>
             ))}
           </div>
@@ -392,7 +413,7 @@ export default function TacticalHudSettings() {
               >
                 {menuNames.map((name, index) => (
                   <option value={index} key={name}>
-                    {index === 0 ? l10n('tacticalHudSettings.option.gameplay') : name}
+                    {index === 0 ? l10n('tacticalHudSettings.option.gameplay') : menuText(name)}
                   </option>
                 ))}
                 <option value={99}>{l10n('tacticalHudSettings.option.unknownInterface')}</option>
@@ -426,7 +447,10 @@ export default function TacticalHudSettings() {
             )}
           </dialog>
         </section>
-        <section className="tactical-hud-inspector" aria-label={tab}>
+        <section
+          className="tactical-hud-inspector"
+          aria-label={l10n(`tacticalHudSettings.tab.${tabKeys[tab]}`)}
+        >
           {tab === 'Overview' && (
             <>
               <details className="tactical-hud-setup">
@@ -451,26 +475,45 @@ export default function TacticalHudSettings() {
                 >
                   {modes.map((mode) => (
                     <option key={mode} value={mode}>
-                      {modeNames[mode]}
+                      {modeText(mode)}
                     </option>
                   ))}
                 </select>
               </Field>
               <Readout
                 values={[
-                  ['Process', status.process],
-                  ['Renderer', status.backend],
-                  ['IPC', status.connection],
-                  ['Game window', status.gameDetected ? 'Detected' : 'Waiting'],
+                  [l10n('tacticalHudSettings.readout.process'), runtimeText(status.process)],
+                  [l10n('tacticalHudSettings.readout.renderer'), runtimeText(status.backend)],
+                  [l10n('tacticalHudSettings.readout.ipc'), runtimeText(status.connection)],
                   [
-                    'Effective mode',
-                    status.test
-                      ? modeNames[previewMode] + ' (desktop test)'
-                      : modeNames[production?.adaptive?.layout ?? config.mode],
+                    l10n('tacticalHudSettings.readout.gameWindow'),
+                    l10n(
+                      status.gameDetected
+                        ? 'tacticalHudSettings.value.detected'
+                        : 'tacticalHudSettings.value.waiting',
+                    ),
                   ],
-                  ['Provider', status.test ? 'Demonstration' : 'Production journal'],
-                  ['Production telemetry', production?.lifecycle ?? 'Disconnected'],
-                  ['Visibility', status.reason],
+                  [
+                    l10n('tacticalHudSettings.readout.effectiveMode'),
+                    status.test
+                      ? l10n('tacticalHudSettings.message.desktopTest', {
+                          value: modeText(previewMode),
+                        })
+                      : modeText(production?.adaptive?.layout ?? config.mode),
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.provider'),
+                    l10n(
+                      status.test
+                        ? 'tacticalHudSettings.value.demonstration'
+                        : 'tacticalHudSettings.value.productionJournal',
+                    ),
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.productionTelemetry'),
+                    lifecycleText(production?.lifecycle ?? 'Disconnected'),
+                  ],
+                  [l10n('tacticalHudSettings.readout.visibility'), reasonText(status.reason)],
                 ]}
               />
               <Field label={l10n('tacticalHudSettings.label.desktopTestMonitor')}>
@@ -532,7 +575,7 @@ export default function TacticalHudSettings() {
           {tab === 'Layout editor' && (
             <>
               <h3>
-                {l10n('tacticalHudSettings.message.layout', { value: modeNames[previewMode] })}
+                {l10n('tacticalHudSettings.message.layout', { value: modeText(previewMode) })}
               </h3>
               <Field label={l10n('tacticalHudSettings.label.panelEdit')}>
                 <select
@@ -543,13 +586,13 @@ export default function TacticalHudSettings() {
                 >
                   {panels.map((key) => (
                     <option key={key} value={key}>
-                      {panelLabels[key]}
+                      {panelText(key)}
                     </option>
                   ))}
                 </select>
               </Field>
               <Toggle
-                label={'Show ' + panelLabels[panel].toLowerCase()}
+                label={l10n(`tacticalHudSettings.showPanel.${panelKey(panel)}`)}
                 checked={position.enabled}
                 change={(enabled) => changePanel(panel, { enabled })}
               />
@@ -694,7 +737,7 @@ export default function TacticalHudSettings() {
                 >
                   {anchors.map((value) => (
                     <option key={value} value={value}>
-                      {value.replace('-', ' ')}
+                      {anchorText(value)}
                     </option>
                   ))}
                 </select>
@@ -720,7 +763,7 @@ export default function TacticalHudSettings() {
                 {priorities.map((priority) => (
                   <Toggle
                     key={priority}
-                    label={priority}
+                    label={priorityText(priority)}
                     checked={config.priorities[priority]}
                     change={(enabled) =>
                       update((c) => ({
@@ -812,7 +855,7 @@ export default function TacticalHudSettings() {
               {contexts.map((context) => (
                 <Toggle
                   key={context}
-                  label={optionNames[context]}
+                  label={l10n(`hudTerms.visibility.${context}`)}
                   checked={config.visibility[context]}
                   change={(value) =>
                     update((c) => ({ ...c, visibility: { ...c.visibility, [context]: value } }))
@@ -875,48 +918,87 @@ export default function TacticalHudSettings() {
               {production && (
                 <Readout
                   values={[
-                    ['Source lifecycle', production.lifecycle],
-                    ['Journal directory', production.diagnostics.directory || '—'],
-                    ['Journal file', production.diagnostics.journalFile || '—'],
-                    ['Checkpoint', production.diagnostics.checkpoint + ' bytes'],
-                    ['Latest event', production.diagnostics.lastEvent || '—'],
                     [
-                      'Latest status',
+                      l10n('tacticalHudSettings.readout.sourceLifecycle'),
+                      lifecycleText(production.lifecycle),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.journalDirectory'),
+                      production.diagnostics.directory || '—',
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.journalFile'),
+                      production.diagnostics.journalFile || '—',
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.checkpoint'),
+                      figure(production.diagnostics.checkpoint) + ' bytes',
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.latestEvent'),
+                      production.diagnostics.lastEvent || '—',
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.latestStatus'),
                       production.diagnostics.statusAt
                         ? new Date(production.diagnostics.statusAt).toLocaleTimeString(
                             displayLocale(),
                           )
                         : '—',
                     ],
-                    ['Events processed', production.diagnostics.processed],
-                    ['Historical events', production.diagnostics.replayed],
                     [
-                      'Ignored or invalid',
-                      production.diagnostics.ignored + production.diagnostics.invalid,
-                    ],
-                    ['Duplicate or out of order', production.diagnostics.outOfOrder],
-                    [
-                      'Parse and access errors',
-                      production.diagnostics.parseErrors + production.diagnostics.fileErrors,
-                    ],
-                    ['Rules evaluated', production.notifications.evaluated],
-                    ['Notifications', production.notifications.generated],
-                    [
-                      'Aggregated or deduplicated',
-                      production.notifications.aggregated + production.notifications.deduplicated,
+                      l10n('tacticalHudSettings.readout.eventsProcessed'),
+                      figure(production.diagnostics.processed),
                     ],
                     [
-                      'Suppressed or expired',
-                      production.notifications.suppressed + production.notifications.expired,
+                      l10n('tacticalHudSettings.readout.historicalEvents'),
+                      figure(production.diagnostics.replayed),
                     ],
                     [
-                      'Active notifications',
-                      production.active.filter((item) => item.expiresAt > now).length,
+                      l10n('tacticalHudSettings.readout.ignoredOrInvalid'),
+                      figure(production.diagnostics.ignored + production.diagnostics.invalid),
                     ],
-                    ['State revision', production.revision],
                     [
-                      'Latest processing time',
-                      production.diagnostics.processingMs.toFixed(2) + ' ms',
+                      l10n('tacticalHudSettings.readout.duplicateOrOutOfOrder'),
+                      figure(production.diagnostics.outOfOrder),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.parseErrors'),
+                      figure(
+                        production.diagnostics.parseErrors + production.diagnostics.fileErrors,
+                      ),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.rulesEvaluated'),
+                      figure(production.notifications.evaluated),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.notifications'),
+                      figure(production.notifications.generated),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.aggregatedOrDeduplicated'),
+                      figure(
+                        production.notifications.aggregated + production.notifications.deduplicated,
+                      ),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.suppressedOrExpired'),
+                      figure(
+                        production.notifications.suppressed + production.notifications.expired,
+                      ),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.activeNotifications'),
+                      figure(production.active.filter((item) => item.expiresAt > now).length),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.stateRevision'),
+                      figure(production.revision),
+                    ],
+                    [
+                      l10n('tacticalHudSettings.readout.latestProcessingTime'),
+                      figure(production.diagnostics.processingMs, 2) + ' ms',
                     ],
                   ]}
                 />
@@ -945,7 +1027,7 @@ export default function TacticalHudSettings() {
                       return;
                     }
                     void hudCapabilities().then(setCapabilities, () =>
-                      setDiagnosticsMessage('Could not load telemetry capabilities.'),
+                      setDiagnosticsMessage(l10n('tacticalHudSettings.message.capabilitiesFailed')),
                     );
                   }}
                 >
@@ -995,40 +1077,65 @@ export default function TacticalHudSettings() {
               <h3>{l10n('tacticalHudSettings.heading.rendererDiagnostics')}</h3>
               <Readout
                 values={[
-                  ['Process', status.process],
-                  ['Backend', status.backend],
-                  ['IPC', status.connection],
-                  ['Last IPC result', status.ack],
+                  [l10n('tacticalHudSettings.readout.process'), runtimeText(status.process)],
+                  [l10n('tacticalHudSettings.readout.backend'), runtimeText(status.backend)],
+                  [l10n('tacticalHudSettings.readout.ipc'), runtimeText(status.connection)],
+                  [l10n('tacticalHudSettings.readout.lastIpcResult'), runtimeText(status.ack)],
                   [
-                    'Acknowledgement',
-                    status.ackMs === null ? '—' : status.ackMs.toFixed(1) + ' ms',
+                    l10n('tacticalHudSettings.readout.acknowledgement'),
+                    status.ackMs === null ? '—' : figure(status.ackMs, 1) + ' ms',
                   ],
                   [
-                    'Game',
+                    l10n('tacticalHudSettings.readout.game'),
                     !status.gameDetected
-                      ? 'Unavailable'
+                      ? runtimeText('Unavailable')
                       : status.minimized
-                        ? 'Minimised'
+                        ? l10n('tacticalHudSettings.value.minimised')
                         : status.focused
-                          ? 'Focused'
-                          : 'Inactive',
+                          ? l10n('tacticalHudSettings.value.focused')
+                          : l10n('tacticalHudSettings.value.inactive'),
                   ],
-                  ['Live GuiFocus', status.guiFocus ?? 'Unknown'],
-                  ['Live telemetry', status.telemetryStatus],
-                  ['Decision', status.visible ? 'Visible' : 'Hidden'],
-                  ['Reason', status.reason],
-                  ['Last frame', status.frameMs.toFixed(2) + ' ms'],
-                  ['Recent presents', status.fps + ' FPS'],
-                  ['Working set', status.memoryMib + ' MiB'],
-                  ['Preview GuiFocus', simulation.game.guiFocus ?? 'Unknown'],
-                  ['Last demo event', simulation.last],
+                  [
+                    l10n('tacticalHudSettings.readout.liveGuiFocus'),
+                    status.guiFocus ?? l10n('tacticalHudSettings.value.unknown'),
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.liveTelemetry'),
+                    runtimeText(status.telemetryStatus),
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.decision'),
+                    l10n(
+                      status.visible
+                        ? 'tacticalHudSettings.value.visible'
+                        : 'tacticalHudSettings.value.hidden',
+                    ),
+                  ],
+                  [l10n('tacticalHudSettings.readout.reason'), reasonText(status.reason)],
+                  [
+                    l10n('tacticalHudSettings.readout.lastFrame'),
+                    figure(status.frameMs, 2) + ' ms',
+                  ],
+                  [l10n('tacticalHudSettings.readout.recentPresents'), figure(status.fps) + ' FPS'],
+                  [
+                    l10n('tacticalHudSettings.readout.workingSet'),
+                    figure(status.memoryMib) + ' MiB',
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.previewGuiFocus'),
+                    simulation.game.guiFocus ?? l10n('tacticalHudSettings.value.unknown'),
+                  ],
+                  [
+                    l10n('tacticalHudSettings.readout.lastDemoEvent'),
+                    demoEventText(simulation.last),
+                  ],
                 ]}
               />
               <h3>{l10n('tacticalHudSettings.heading.simulationControls')}</h3>
               <div className="tactical-hud-actions">
-                {keysOf(fixtureActions).map((key) => (
+                {fixtureActions.map((key) => (
                   <Button key={key} size="sm" variant="outline" onClick={() => trigger(key)}>
-                    {fixtureActions[key]}
+                    {l10n(`tacticalHudSettings.simulate.${key}`)}
                   </Button>
                 ))}
                 <Button
@@ -1098,7 +1205,7 @@ export default function TacticalHudSettings() {
                 >
                   {keysOf(alerts).map((id) => (
                     <option value={id} key={id}>
-                      {alerts[id][1]}
+                      {alertTitle(id)}
                     </option>
                   ))}
                 </select>
@@ -1111,7 +1218,7 @@ export default function TacticalHudSettings() {
                 <ol className="tactical-hud-history">
                   {simulation.history.map((item) => (
                     <li key={item.id + item.at}>
-                      {alerts[item.id][1]} <span>{item.detail}</span>
+                      {alertTitle(item.id)} <span>{alertDetail(item)}</span>
                     </li>
                   ))}
                 </ol>
@@ -1174,7 +1281,7 @@ function NotificationControls({
       (!historyPriority || item.priority === historyPriority) &&
       (!historySession || item.session === historySession) &&
       (!query ||
-        [item.title, visibleMessage(item), item.system, item.body]
+        [item.title, hudNoticeCopy(item).title, visibleMessage(item), item.system, item.body]
           .filter(Boolean)
           .join(' ')
           .toLocaleLowerCase()
@@ -1182,15 +1289,15 @@ function NotificationControls({
   );
   function visibleMessage(item: Notice) {
     return settings.streamer && ['communications', 'wing'].includes(item.category)
-      ? 'Details hidden'
-      : item.message;
+      ? l10n('liveHud.detailsHidden')
+      : hudNoticeCopy(item).detail;
   }
   async function noticeAction(action: string, id = '') {
     try {
       applyProduction(await hudNotice(action, id));
       setMessage('');
     } catch {
-      setMessage('Could not update notification history.');
+      setMessage(l10n('notificationControls.message.historyFailed'));
     }
   }
   return (
@@ -1205,7 +1312,9 @@ function NotificationControls({
           }}
         >
           {presets.map((preset) => (
-            <option key={preset}>{preset}</option>
+            <option key={preset} value={preset}>
+              {presetText(preset)}
+            </option>
           ))}
         </select>
       </Field>
@@ -1248,7 +1357,7 @@ function NotificationControls({
         >
           {anchors.map((anchor) => (
             <option key={anchor} value={anchor}>
-              {anchor.replace('-', ' ')}
+              {anchorText(anchor)}
             </option>
           ))}
         </select>
@@ -1283,7 +1392,9 @@ function NotificationControls({
       {priorities.map((priority) => (
         <Range
           key={priority}
-          label={priority + ' duration'}
+          label={l10n('notificationControls.message.priorityDuration', {
+            value: priorityText(priority),
+          })}
           min={1}
           max={15}
           step={1}
@@ -1307,7 +1418,7 @@ function NotificationControls({
         >
           {categoryKeys.map((key) => (
             <option key={key} value={key}>
-              {categories[key]}
+              {categoryText(key)}
             </option>
           ))}
         </select>
@@ -1346,7 +1457,9 @@ function NotificationControls({
           }}
         >
           {priorities.map((priority) => (
-            <option key={priority}>{priority}</option>
+            <option key={priority} value={priority}>
+              {priorityText(priority)}
+            </option>
           ))}
         </select>
       </Field>
@@ -1391,7 +1504,7 @@ function NotificationControls({
         min={1}
         max={30}
         step={1}
-        suffix=" days"
+        suffix={l10n('notificationControls.text.daysSuffix')}
         change={(days) => patch({ days })}
       />
       <Field label={l10n('notificationControls.label.searchNotificationHistory')}>
@@ -1408,7 +1521,7 @@ function NotificationControls({
             <option value="">{l10n('notificationControls.option.allCategories')}</option>
             {categoryKeys.map((key) => (
               <option key={key} value={key}>
-                {categories[key]}
+                {categoryText(key)}
               </option>
             ))}
           </select>
@@ -1417,7 +1530,9 @@ function NotificationControls({
           <select value={historyPriority} onChange={(e) => setHistoryPriority(e.target.value)}>
             <option value="">{l10n('notificationControls.option.allPriorities')}</option>
             {priorities.map((key) => (
-              <option key={key}>{key}</option>
+              <option key={key} value={key}>
+                {priorityText(key)}
+              </option>
             ))}
           </select>
         </Field>
@@ -1429,7 +1544,7 @@ function NotificationControls({
             <option key={session} value={session}>
               {session === production?.session
                 ? l10n('notificationControls.option.currentSession')
-                : 'Previous session ' + (index + 1)}
+                : l10n('notificationControls.message.previousSession', { value: index + 1 })}
             </option>
           ))}
         </select>
@@ -1461,22 +1576,24 @@ function NotificationControls({
         <ol className="tactical-hud-history">
           {matches.map((item) => (
             <li key={item.id}>
-              <strong>{item.title}</strong>{' '}
+              <strong>{hudNoticeCopy(item).title}</strong>{' '}
               <time dateTime={new Date(item.createdAt).toISOString()}>
                 {new Date(item.createdAt).toLocaleTimeString(displayLocale())}
               </time>
               <span>
                 {[
-                  categories[item.category],
-                  item.priority,
+                  isOneOf(categoryKeys, item.category)
+                    ? categoryText(item.category)
+                    : item.category,
+                  isOneOf(priorities, item.priority) ? priorityText(item.priority) : item.priority,
                   item.system,
                   item.body,
                   item.dismissed
-                    ? 'Dismissed'
+                    ? l10n('notificationControls.text.dismissed')
                     : item.acknowledged
-                      ? 'Read'
+                      ? l10n('notificationControls.text.read')
                       : item.suppressed
-                        ? 'Visual delivery suppressed'
+                        ? l10n('journalReplay.text.visualDeliverySuppressed')
                         : null,
                 ]
                   .filter(Boolean)
@@ -1505,18 +1622,19 @@ function NotificationControls({
   );
 }
 
-const replayScenarios = [
-  'Flight and missions',
-  'Mining and signals',
-  'Surface survey',
-  'Combat and menus',
-  'Combat intelligence',
-  'Recovery and rotation',
-];
+// The scenario names are the ids the desktop runtime replays; these are their catalogue keys.
+const replayScenarios = {
+  'Flight and missions': 'flightMissions',
+  'Mining and signals': 'miningSignals',
+  'Surface survey': 'surfaceSurvey',
+  'Combat and menus': 'combatMenus',
+  'Combat intelligence': 'combatIntelligence',
+  'Recovery and rotation': 'recoveryRotation',
+} as const;
 
 function JournalReplay() {
   const { t: l10n } = useTranslation('overlay');
-  const [scenario, select] = useState(replayScenarios[0]);
+  const [scenario, select] = useState<string>('Flight and missions');
   const [cursor, step] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [playing, play] = useState(false);
@@ -1562,8 +1680,10 @@ function JournalReplay() {
             select(e.target.value);
           }}
         >
-          {replayScenarios.map((value) => (
-            <option key={value}>{value}</option>
+          {keysOf(replayScenarios).map((value) => (
+            <option key={value} value={value}>
+              {l10n(`journalReplay.scenario.${replayScenarios[value]}`)}
+            </option>
           ))}
         </select>
       </Field>
@@ -1612,10 +1732,16 @@ function JournalReplay() {
         <>
           <Readout
             values={[
-              ['Progress', frame.cursor + ' / ' + frame.total],
-              ['Last record', frame.last || '—'],
-              ['Invalid records', frame.view.diagnostics.invalid],
-              ['Duplicates', frame.view.diagnostics.outOfOrder],
+              [
+                l10n('journalReplay.label.progress'),
+                figure(frame.cursor) + ' / ' + figure(frame.total),
+              ],
+              [
+                l10n('journalReplay.label.lastRecord'),
+                frame.last ? journalEventText(frame.last) : '—',
+              ],
+              [l10n('journalReplay.label.invalidRecords'), figure(frame.view.diagnostics.invalid)],
+              [l10n('journalReplay.label.duplicates'), figure(frame.view.diagnostics.outOfOrder)],
             ]}
           />
           {frame.view.history.length > 0 && (

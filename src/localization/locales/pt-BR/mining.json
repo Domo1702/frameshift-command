@@ -566,6 +566,42 @@
       "refined_one": "{{tonnes}} t refinadas em {{count}} varredura de prospecção",
       "refined_many": "{{tonnes}} t refinadas em {{count}} de varreduras de prospecção",
       "refined_other": "{{tonnes}} t refinadas em {{count}} varreduras de prospecção"
+    },
+    "content": {
+      "high": "Alto",
+      "medium": "Médio",
+      "low": "Baixo"
+    },
+    "reason": {
+      "cargoFull": "O compartimento de carga relatado está cheio.",
+      "noRemaining": "A varredura não relatou conteúdo restante.",
+      "remainingBelow": "Conteúdo restante abaixo de {{percent}}% para {{mineral}}.",
+      "remainingMissing": "Falta o conteúdo restante para a regra de {{mineral}}.",
+      "concentration": "{{mineral}} {{percent}}% · mínimo {{minimum}}% · preferido {{preferred}}% · excelente {{excellent}}%.",
+      "rulesMissing": "Faltam concentrações ou regras do perfil.",
+      "noPreferred": "Nenhum mineral preferido relatado.",
+      "motherlodeIgnored": "O veio principal relatado é ignorado.",
+      "preferredMotherlode": "Veio principal preferido relatado: {{mineral}}.",
+      "motherlodeOutside": "Veio principal relatado fora das preferências deste perfil.",
+      "noMotherlode": "A varredura não relata nenhum veio principal.",
+      "materialContent": "O teor de material está disponível na varredura.",
+      "noMethodDetails": "A varredura não fornece detalhes de depósito ou extração específicos do método.",
+      "cargoUnverified": "O espaço de carga não foi verificado.",
+      "noLimpets": "Nenhum drone relatado."
+    },
+    "limpet": {
+      "Prospector": "Drone prospector",
+      "Collection": "Drone coletor",
+      "Hatchbreaker": "Drone quebra-escotilha",
+      "FuelTransfer": "Drone de transferência de combustível",
+      "Repair": "Drone de reparo",
+      "Research": "Drone de pesquisa",
+      "Decontamination": "Drone de descontaminação",
+      "Recon": "Drone de reconhecimento"
+    },
+    "quoteSource": {
+      "marketData": "Dados do mercado",
+      "marketSale": "Venda registrada"
     }
   },
   "reserveLevel": {

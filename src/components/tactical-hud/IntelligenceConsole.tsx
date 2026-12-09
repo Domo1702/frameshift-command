@@ -10,6 +10,23 @@ import {
 } from '../../lib/tactical-hud/intelligence-actions';
 import { Button } from '../ui/button';
 
+// The action ids are the protocol's; these are their catalogue keys.
+const optionKeys = {
+  'overlay.status': 'overlayStatus',
+  'adaptive.status': 'adaptiveStatus',
+  'mining.status': 'miningStatus',
+  'exobiology.status': 'exobiologyStatus',
+  'combat.status': 'combatStatus',
+  'overlay.selectMode': 'selectMode',
+  'overlay.temporaryMode': 'temporaryMode',
+  'overlay.hide': 'hide',
+  'vr.target': 'vrTarget',
+  'overlay.opacity': 'opacity',
+  'layout.panel': 'layoutPanel',
+  'notifications.category': 'notificationCategory',
+  'sessions.change': 'sessionsChange',
+} as const satisfies Record<IntelligenceAction, string>;
+
 export function IntelligenceConsole() {
   const { t: l10n } = useTranslation('overlay');
   const id = useId();
@@ -55,7 +72,7 @@ export function IntelligenceConsole() {
         >
           {intelligenceActionIds.map((name) => (
             <option key={name} value={name}>
-              {intelligenceActions[name].label}
+              {l10n(`intelligenceConsole.option.${optionKeys[name]}`)}
             </option>
           ))}
         </select>

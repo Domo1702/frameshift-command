@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { layoutPanels, type Activity, type Panel } from '../../lib/tactical-hud/model';
 import { previewArtwork } from '../../lib/tactical-hud/paint';
 import { describeCard, type Card } from '../../lib/tactical-hud/skin';
+import { reasonText } from '../../lib/tactical-hud/copy';
 
 const art: Record<Activity, string> = {
   mining: 'mining.webp',
@@ -33,6 +34,7 @@ function Tile({
     y = card.y * height,
     w = card.width * width,
     h = card.height * height;
+  const { t: l10n } = useTranslation('overlay');
   const description = describeCard(card);
   return (
     <g
@@ -40,7 +42,11 @@ function Tile({
       data-hud-panel={card.id}
       tabIndex={interactive ? 0 : undefined}
       role={interactive ? 'button' : 'group'}
-      aria-label={interactive ? 'Move ' + card.title + ' with arrow keys' : card.title}
+      aria-label={
+        interactive
+          ? l10n('hudPreview.message.moveWithArrowKeys', { value: card.title })
+          : card.title
+      }
       className={interactive ? 'tactical-hud-draggable' : undefined}
       onPointerDown={interactive ? begin : undefined}
       onKeyDown={interactive ? keyboard : undefined}
@@ -188,7 +194,7 @@ export function HudPreview({
       {!shown && (
         <div className="tactical-hud-suppression" role="status">
           <b>{l10n('hudPreview.text.hudHidden')}</b>
-          <span>{decision}</span>
+          <span>{reasonText(decision)}</span>
         </div>
       )}
     </div>

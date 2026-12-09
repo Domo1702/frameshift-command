@@ -571,6 +571,42 @@
       "refined_few": "{{tonnes}} т переработано за {{count}} скана разведки",
       "refined_many": "{{tonnes}} т переработано за {{count}} сканов разведки",
       "refined_other": "{{tonnes}} т переработано за {{count}} скана разведки"
+    },
+    "content": {
+      "high": "Высокое",
+      "medium": "Среднее",
+      "low": "Низкое"
+    },
+    "reason": {
+      "cargoFull": "Грузовой отсек по отчёту заполнен.",
+      "noRemaining": "Скан не показывает оставшегося содержимого.",
+      "remainingBelow": "Остаток ниже {{percent}}% для минерала {{mineral}}.",
+      "remainingMissing": "Нет данных об остатке для правила «{{mineral}}».",
+      "concentration": "{{mineral}} {{percent}}% · минимум {{minimum}}% · предпочтительно {{preferred}}% · отлично {{excellent}}%.",
+      "rulesMissing": "Нет концентраций или правил профиля.",
+      "noPreferred": "Предпочтительные минералы не обнаружены.",
+      "motherlodeIgnored": "Обнаруженная основная жила игнорируется.",
+      "preferredMotherlode": "Обнаружена предпочтительная основная жила: {{mineral}}.",
+      "motherlodeOutside": "Обнаружена основная жила вне предпочтений этого профиля.",
+      "noMotherlode": "Скан не показывает основной жилы.",
+      "materialContent": "В скане есть содержание материалов.",
+      "noMethodDetails": "Скан не содержит сведений о залежи или добыче для этого метода.",
+      "cargoUnverified": "Свободное место в грузовом отсеке не подтверждено.",
+      "noLimpets": "Дроны не обнаружены."
+    },
+    "limpet": {
+      "Prospector": "Дрон-разведчик",
+      "Collection": "Дрон-сборщик",
+      "Hatchbreaker": "Дрон-взломщик люков",
+      "FuelTransfer": "Дрон перекачки топлива",
+      "Repair": "Ремонтный дрон",
+      "Research": "Исследовательский дрон",
+      "Decontamination": "Дрон дезактивации",
+      "Recon": "Дрон-разведчик систем"
+    },
+    "quoteSource": {
+      "marketData": "Данные рынка",
+      "marketSale": "Записанная продажа"
     }
   },
   "reserveLevel": {

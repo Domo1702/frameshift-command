@@ -1,3 +1,6 @@
+import { formatters } from '../../localization/formatters';
+import { displayLocale } from '../utils';
+
 export type BodyKey = { address: string; id: number };
 export type SurfacePoint = { latitude: number; longitude: number; at: number };
 export type BioChain = {
@@ -123,6 +126,7 @@ export type ExobiologyPreferences = {
 type Balance = 'unsold' | 'uncertain' | 'lost' | 'sold';
 type LedgerEntry = {
   id: string;
+  species: string;
   speciesName: string;
   at: number;
   baseEstimate: number | null;
@@ -137,6 +141,7 @@ type Sale = {
   station: string | null;
   system: string | null;
   lines: {
+    /** The species' journal symbol, as Vista Genomics reported it. */
     species: string | null;
     base: number;
     bonus: number | null;
@@ -171,33 +176,52 @@ export type ExobiologyDetail = Omit<ExobiologyView, 'trip'> & {
     eventAt: number | null;
   };
 };
-export const expeditionLabels: Record<TripStatus, string> = {
-  active: 'Active',
-  paused: 'Paused',
-  interrupted: 'Interrupted',
-  awaitingSale: 'Awaiting sale',
-  completed: 'Completed',
-};
-export const sampleLabels: Record<BioChain['status'], string> = {
-  identified: 'Identified',
-  sampling: 'Sampling',
-  analysed: 'Analysis complete',
-  interrupted: 'Interrupted',
-  abandoned: 'Abandoned',
-  unknownProgress: 'Sample progress unconfirmed',
-};
-export const separationLabels: Record<BioGuidance['status'], string> = {
-  moreSeparation: 'Additional separation required',
-  outsideRecorded: 'Outside recorded sample ranges',
-  nearBoundary: 'Near the reference boundary',
-  unknown: 'Separation unconfirmed',
-};
+type ExobiologyKey = import('i18next').ParseKeys<'exobiology'>;
+/** The catalogue key naming each expedition state (`exobiology` namespace). */
+export const expeditionLabels = {
+  active: 'exobiologyIntelligence.expedition.active',
+  paused: 'exobiologyIntelligence.expedition.paused',
+  interrupted: 'exobiologyIntelligence.expedition.interrupted',
+  awaitingSale: 'exobiologyIntelligence.expedition.awaitingSale',
+  completed: 'exobiologyIntelligence.expedition.completed',
+} as const satisfies Record<TripStatus, ExobiologyKey>;
+/** The catalogue key naming each sampling state (`exobiology` namespace). */
+export const sampleLabels = {
+  identified: 'exobiologyIntelligence.sample.identified',
+  sampling: 'exobiologyIntelligence.sample.sampling',
+  analysed: 'exobiologyIntelligence.sample.analysed',
+  interrupted: 'exobiologyIntelligence.sample.interrupted',
+  abandoned: 'exobiologyIntelligence.sample.abandoned',
+  unknownProgress: 'exobiologyIntelligence.sample.unknownProgress',
+} as const satisfies Record<BioChain['status'], ExobiologyKey>;
+/** The catalogue key naming each separation verdict (`exobiology` namespace). */
+export const separationLabels = {
+  moreSeparation: 'exobiologyIntelligence.separation.moreSeparation',
+  outsideRecorded: 'exobiologyIntelligence.separation.outsideRecorded',
+  nearBoundary: 'exobiologyIntelligence.separation.nearBoundary',
+  unknown: 'exobiologyIntelligence.separation.unknown',
+} as const satisfies Record<BioGuidance['status'], ExobiologyKey>;
+/** The catalogue key naming each ledger record's balance (`exobiology` namespace). */
+export const balanceLabels = {
+  unsold: 'exobiologyIntelligence.record.unsold',
+  uncertain: 'exobiologyIntelligence.record.uncertain',
+  lost: 'exobiologyIntelligence.record.lost',
+  sold: 'exobiologyIntelligence.record.sold',
+} as const satisfies Record<Balance, ExobiologyKey>;
+/**
+ * A surface distance for the screen: metres below a kilometre, kilometres from there or when chosen. Numbers follow
+ * the display language (English keeps its format); `unavailable` is the screen's word for a missing distance.
+ */
 export function surfaceDistance(
   value: number | null | undefined,
   unit: ExobiologyView['distanceUnit'],
+  unavailable = 'Unavailable',
 ) {
-  if (value == null || !Number.isFinite(value)) return 'Unavailable';
+  if (value == null || !Number.isFinite(value)) return unavailable;
+  const locale = displayLocale();
+  const fixed = (n: number, digits: number) =>
+    locale ? formatters(locale).fixed(n, digits) : n.toFixed(digits);
   return unit === 'kilometres' || value >= 1000
-    ? (value / 1000).toFixed(2) + ' km'
-    : Math.round(value) + ' m';
+    ? fixed(value / 1000, 2) + ' km'
+    : (locale ? fixed(value, 0) : Math.round(value)) + ' m';
 }

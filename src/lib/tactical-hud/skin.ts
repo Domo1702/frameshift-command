@@ -1,4 +1,8 @@
-import { tHud } from './copy';
+import { englishCopy, tCopy, tHud, type HudCopyKey } from './copy';
+import { translator } from '../../localization/i18n';
+import { formatters } from '../../localization/formatters';
+import { englishLocale, isLocale, type LocaleId } from '../../localization/locale-registry';
+import { gameLabel, miningGameLabel } from '../../localization/terminology/presentation';
 import type { PanelAngles } from './perspective';
 import {
   hasPanelAngles,
@@ -9,7 +13,7 @@ import {
   type Panel,
   type Rect,
 } from './model';
-import { activeNotices, alerts, type AlertId, type Simulation } from './simulation';
+import { activeNotices, alerts, type AlertId, type Notice, type Simulation } from './simulation';
 import sprites from './sprites.json';
 
 export type Icon = keyof typeof sprites;
@@ -51,50 +55,75 @@ export type Card = Rect & {
   glow: number;
 };
 type ReferenceNotice = { title: string; detail: string; icon: Icon; tone: Tone; age: string };
-export const notificationExamples: ReferenceNotice[] = [
-  {
-    title: 'Material collected',
-    detail: 'Chemical Manipulators     +3',
-    icon: 'material',
-    tone: 'green',
-    age: '3s ago',
-  },
-  {
-    title: 'Mission update',
-    detail: 'Recover Prototype Components   2 / 4',
-    icon: 'mission',
-    tone: 'amber',
-    age: '4s ago',
-  },
-  {
-    title: 'Wing invite',
-    detail: 'Demo commander invites you to a wing',
-    icon: 'wing',
-    tone: 'violet',
-    age: '8s ago',
-  },
-  {
-    title: 'High Grade Emissions detected',
-    detail: 'HGE (Encoded Materials)',
-    icon: 'hge',
-    tone: 'red',
-    age: '11s ago',
-  },
-  {
-    title: 'FSD cooldown complete',
-    detail: 'Frame Shift Drive ready',
-    icon: 'cooldown',
-    tone: 'cyan',
-    age: '16s ago',
-  },
-  {
-    title: 'Fuel scoop complete',
-    detail: 'Fuel tanks at 100%',
-    icon: 'fuel',
-    tone: 'cyan',
-    age: '21s ago',
-  },
-];
+function notificationExamples(locale?: string): ReferenceNotice[] {
+  const text = (key: HudCopyKey) => tCopy(key, {}, locale);
+  const age = (value: number) => tCopy('demoHud.text.secondsAgo', { value }, locale);
+  const material = gameLabel(
+    displayLanguage(locale),
+    'material',
+    'chemicalmanipulators',
+    'Chemical Manipulators',
+  );
+  return [
+    {
+      title: text('demoHud.text.materialCollected'),
+      detail: material + '     +3',
+      icon: 'material',
+      tone: 'green',
+      age: age(3),
+    },
+    {
+      title: text('demoHud.text.missionUpdate'),
+      detail: text('demoHud.text.recoverPrototype') + '   2 / 4',
+      icon: 'mission',
+      tone: 'amber',
+      age: age(4),
+    },
+    {
+      title: text('demoHud.text.wingInvite'),
+      detail: text('demoHud.text.wingInviteDetail'),
+      icon: 'wing',
+      tone: 'violet',
+      age: age(8),
+    },
+    {
+      title: text('demoHud.text.hgeDetected'),
+      detail: text('demoHud.text.hgeEncoded'),
+      icon: 'hge',
+      tone: 'red',
+      age: age(11),
+    },
+    {
+      title: text('demoHud.text.fsdCooldown'),
+      detail: text('demoHud.text.fsdReady'),
+      icon: 'cooldown',
+      tone: 'cyan',
+      age: age(16),
+    },
+    {
+      title: text('demoHud.text.fuelScoopComplete'),
+      detail: text('demoHud.text.fuelTanksFull'),
+      icon: 'fuel',
+      tone: 'cyan',
+      age: age(21),
+    },
+  ];
+}
+function displayLanguage(locale?: string): LocaleId {
+  const language = locale ?? translator.engine.language;
+  return isLocale(language) ? language : englishLocale;
+}
+/** A demonstration notification's title in the display language. */
+export function alertTitle(id: AlertId, locale?: string) {
+  return englishCopy(locale) ? alerts[id][1] : tCopy(`demoHud.alert.${id}.title`, {}, locale);
+}
+/** A demonstration notification's detail in the display language; English is the recorded text. */
+export function alertDetail(notice: Pick<Notice, 'id' | 'detail' | 'samples'>, locale?: string) {
+  if (englishCopy(locale)) return notice.detail;
+  return notice.samples === undefined
+    ? tCopy(`demoHud.alert.${notice.id}.detail`, {}, locale)
+    : tCopy('demoHud.alert.samplesRecorded', { value: notice.samples }, locale);
+}
 export const tones: Record<Tone, string> = {
   amber: '#ffb526',
   green: '#36ff96',
@@ -130,25 +159,47 @@ const label = (
   tone?: Tone,
   extra?: Partial<Reading>,
 ): Reading => ({ label: name, value, icon, tone, ...extra });
-const credit = (value: number) => value.toLocaleString('en-US') + ' CR';
 const pixels = (x: number, y: number, w: number, h: number): Rect => ({
   x: x / referenceSize[0],
   y: y / referenceSize[1],
   width: w / referenceSize[0],
   height: h / referenceSize[1],
 });
-const referenceAlerts: Partial<
-  Record<Activity, { title: string; detail: string; icon: Icon; tone: Tone }>
-> = {
-  mining: { title: 'PROSPECTOR LIMPET', detail: 'analysis complete', icon: 'check', tone: 'green' },
-  exobiology: {
-    title: 'SAMPLE LOGGED',
-    detail: 'Valid sample: Stratum Tectonicas (2/3)',
-    icon: 'check',
-    tone: 'green',
-  },
-  combat: { title: 'UNDER ATTACK', detail: 'incoming damage detected', icon: 'alert', tone: 'red' },
-};
+function referenceAlert(
+  mode: Activity,
+  locale?: string,
+): { title: string; detail: string; icon: Icon; tone: Tone } | undefined {
+  const text = (key: HudCopyKey, arguments_: Record<string, string> = {}) =>
+    tCopy(key, arguments_, locale);
+  switch (mode) {
+    case 'mining':
+      return {
+        title: text('demoHud.text.prospectorLimpet'),
+        detail: text('demoHud.text.analysisComplete'),
+        icon: 'check',
+        tone: 'green',
+      };
+    case 'exobiology':
+      return {
+        title: text('demoHud.text.sampleLogged'),
+        detail: text('demoHud.text.validSample', {
+          species: 'Stratum Tectonicas',
+          progress: '2/3',
+        }),
+        icon: 'check',
+        tone: 'green',
+      };
+    case 'combat':
+      return {
+        title: text('demoHud.text.underAttack'),
+        detail: text('demoHud.text.incomingDamage'),
+        icon: 'alert',
+        tone: 'red',
+      };
+    default:
+      return undefined;
+  }
+}
 
 export function buildScene(
   mode: Activity | 'minimal' | 'disabled',
@@ -160,6 +211,17 @@ export function buildScene(
 ): Card[] {
   if (mode === 'disabled') return [];
   const labelText = (key: Parameters<typeof tHud>[0]) => tHud(key, {}, locale);
+  const text = (key: HudCopyKey, arguments_: Record<string, string | number> = {}) =>
+    tCopy(key, arguments_, locale);
+  const language = displayLanguage(locale);
+  const english = englishCopy(language);
+  const format = formatters(language);
+  // English keeps the exact figures it has always shown; other languages use their own separators.
+  const fixed = (value: number, digits: number) =>
+    english ? value.toFixed(digits) : format.fixed(value, digits);
+  const credit = (value: number) =>
+    (english ? value.toLocaleString('en-US') : format.integer(value)) + ' CR';
+  const mineral = (id: string, name: string) => miningGameLabel(language, id, name);
   const base = {
     accent: config.accent,
     opacity: config.opacity,
@@ -210,7 +272,7 @@ export function buildScene(
     const banner = (icon: Icon, name: string, detail: string, tone?: Tone) =>
       panel('top', name, { kind: 'banner', icon, label: name, detail, tone });
     const footer = (segments: Segment[]) =>
-      panel('bottom', 'Information strip', { kind: 'footer', segments });
+      panel('bottom', text('demoHud.text.informationStrip'), { kind: 'footer', segments });
     const standard = (
       id: Panel,
       title: string,
@@ -226,40 +288,43 @@ export function buildScene(
         const platinum = Math.floor(refined / 2);
         const painite = Math.floor((refined - platinum) / 2);
         const osmium = refined - platinum - painite;
+        const highYield = state.prospect >= config.mineThreshold;
         banner(
           'pick',
           labelText('miningMode'),
-          state.prospect >= config.mineThreshold
-            ? 'HIGH-YIELD ASTEROID DETECTED'
-            : 'PROSPECTOR ANALYSIS',
+          text(highYield ? 'demoHud.text.highYieldDetected' : 'demoHud.text.prospectorAnalysis'),
         );
-        standard('left', 'PROSPECTOR ANALYSIS', 'aim', [
-          label('ASTEROID TYPE', 'Metallic'),
-          label(labelText('materialContent'), 'High', undefined, 'green'),
-          label('MOTHERLODE MINERAL', 'Platinum'),
-          label(labelText('remaining'), '57.2%'),
-          label('TOP 3 MINERALS', '', undefined, 'amber'),
-          label('Platinum', state.prospect.toFixed(1) + '%', 'platinum'),
-          label('Painite', '12.7%', 'painite'),
-          label('Osmium', '8.9%', 'osmium'),
+        standard('left', text('demoHud.text.prospectorAnalysis'), 'aim', [
+          label(text('demoHud.text.asteroidType'), text('demoHud.text.metallic')),
+          label(labelText('materialContent'), text('demoHud.text.high'), undefined, 'green'),
+          label(text('demoHud.text.motherlodeMineral'), mineral('platinum', 'Platinum')),
+          label(labelText('remaining'), fixed(57.2, 1) + '%'),
+          label(text('demoHud.text.topMinerals'), '', undefined, 'amber'),
+          label(mineral('platinum', 'Platinum'), fixed(state.prospect, 1) + '%', 'platinum'),
+          label(mineral('painite', 'Painite'), fixed(12.7, 1) + '%', 'painite'),
+          label(mineral('osmium', 'Osmium'), fixed(8.9, 1) + '%', 'osmium'),
         ]);
         standard('right', labelText('miningSession'), 'graph', [
-          label('CARGO USED', (reference ? 84 : state.cargo) + ' / 192 t', 'crate'),
-          label('LIMPETS REMAINING', String(state.limpets), 'limpet'),
-          label('REFINED (SESSION)', refined + ' t', 'refinery'),
           label(
-            'SESSION VALUE (EST.)',
-            '≈ ' + (reference ? '97,280,000 CR' : credit(state.refined * 1518)),
+            text('demoHud.text.cargoUsed'),
+            (reference ? 84 : state.cargo) + ' / 192 t',
+            'crate',
+          ),
+          label(text('demoHud.text.limpetsRemaining'), String(state.limpets), 'limpet'),
+          label(text('demoHud.text.refinedSession'), refined + ' t', 'refinery'),
+          label(
+            text('demoHud.text.sessionValue'),
+            '≈ ' + credit(reference ? 97280000 : state.refined * 1518),
             'credits',
             'amber',
             { large: true },
           ),
         ]);
         footer([
-          { icon: 'refinery', label: 'REFINED THIS SESSION', value: '' },
-          { icon: 'platinum', value: 'Platinum  ' + platinum + ' t' },
-          { icon: 'painite', value: 'Painite  ' + painite + ' t' },
-          { icon: 'osmium', value: 'Osmium  ' + osmium + ' t' },
+          { icon: 'refinery', label: text('demoHud.text.refinedThisSession'), value: '' },
+          { icon: 'platinum', value: mineral('platinum', 'Platinum') + '  ' + platinum + ' t' },
+          { icon: 'painite', value: mineral('painite', 'Painite') + '  ' + painite + ' t' },
+          { icon: 'osmium', value: mineral('osmium', 'Osmium') + '  ' + osmium + ' t' },
           {
             icon: 'limpet',
             label: labelText('limpets'),
@@ -269,27 +334,28 @@ export function buildScene(
         ]);
         panel('prospect-cue', labelText('prospectorAdvisory'), {
           kind: 'prospect-cue',
-          advice: state.prospect >= config.mineThreshold ? 'MINE' : 'SKIP',
+          advice: text(highYield ? 'demoHud.text.mine' : 'demoHud.text.skip'),
+          positive: highYield,
         });
 
         break;
       }
       case 'exobiology': {
         const progress = reference ? 2 : state.samples;
-        banner('leaf', labelText('exobiologyMode'), 'ORGANIC SIGNAL CONFIRMED');
+        banner('leaf', labelText('exobiologyMode'), text('demoHud.text.organicSignalConfirmed'));
         panel('left', labelText('sampleTracking'), {
           kind: 'samples',
           progress,
           body: 'HIP 118213 3 b',
         });
-        standard('right', 'SURVEY SESSION', 'flower', [
-          label(labelText('latitude'), '+' + state.latitude.toFixed(4) + '°', 'aim'),
-          label(labelText('longitude'), state.longitude.toFixed(4) + '°', 'aim'),
+        standard('right', text('demoHud.text.surveySession'), 'flower', [
+          label(labelText('latitude'), '+' + fixed(state.latitude, 4) + '°', 'aim'),
+          label(labelText('longitude'), fixed(state.longitude, 4) + '°', 'aim'),
           label(labelText('heading'), state.heading + '°', 'heading'),
           label(labelText('altitude'), '37 m', 'altitude'),
-          label('GRAVITY', '0.37 g', 'gravity'),
-          label(labelText('atmosphere'), '0.02 atm (CO₂)', 'cloud'),
-          label('SURFACE TEMP.', '−27 °C', 'temperature'),
+          label(text('demoHud.text.gravity'), fixed(0.37, 2) + ' g', 'gravity'),
+          label(labelText('atmosphere'), fixed(0.02, 2) + ' atm (CO₂)', 'cloud'),
+          label(text('demoHud.text.surfaceTemperature'), '−27 °C', 'temperature'),
           label(
             labelText('health'),
             state.game.surface || reference ? '100%' : '—',
@@ -304,13 +370,20 @@ export function buildScene(
           ),
         ]);
         footer([
-          { icon: 'field', label: 'SAMPLE-CHAIN HINT', value: '', progress },
-          { label: 'Next sample:', value: '≥ 300 m heading ' + state.heading + '°', tone: 'green' },
-          { value: 'Calculated guidance (estimate).', tone: 'muted' },
+          { icon: 'field', label: text('demoHud.text.sampleChainHint'), value: '', progress },
+          {
+            label: text('demoHud.text.nextSample'),
+            value: text('demoHud.text.nextSampleHeading', {
+              distance: '300 m',
+              heading: state.heading,
+            }),
+            tone: 'green',
+          },
+          { value: text('demoHud.text.calculatedGuidance'), tone: 'muted' },
           {
             icon: 'credits',
-            label: 'Vista Genomics (est.)',
-            value: '≈ 12,750,000 CR',
+            label: text('demoHud.text.vistaEstimate'),
+            value: '≈ ' + credit(12750000),
             tone: 'amber',
           },
         ]);
@@ -321,16 +394,24 @@ export function buildScene(
         banner(
           'aim',
           labelText('combatMode'),
-          state.shields && !reference ? 'SCAN SNAPSHOT' : 'THREAT PRIORITY HIGH',
+          text(
+            state.shields && !reference
+              ? 'demoHud.text.scanSnapshot'
+              : 'demoHud.text.threatPriorityHigh',
+          ),
           state.shields && !reference ? undefined : 'red',
         );
         panel('left', labelText('targetIntelligence'), {
           kind: 'target',
           scan: state.hasScan,
           name,
-          age: state.scanAt ? Math.max(0, Math.floor((now - state.scanAt) / 1000)) + 's ago' : '',
+          age: state.scanAt
+            ? text('demoHud.text.secondsAgo', {
+                value: Math.max(0, Math.floor((now - state.scanAt) / 1000)),
+              })
+            : '',
         });
-        panel('right', 'COMBAT SESSION', {
+        panel('right', text('demoHud.text.combatSession'), {
           kind: 'session',
           shields: state.shields && !reference,
           hull: state.hull,
@@ -338,13 +419,22 @@ export function buildScene(
           kills: state.kills,
         });
         footer([
-          { icon: 'aim', label: 'TARGET:', value: name },
-          { icon: 'mission', label: 'MISSION:', value: 'massacre progress 12 / 30' },
-          { icon: 'faction', label: 'FACTION:', value: 'hostile pirates', tone: 'red' },
+          { icon: 'aim', label: text('demoHud.text.target'), value: name },
+          {
+            icon: 'mission',
+            label: text('demoHud.text.mission'),
+            value: text('demoHud.text.massacreProgress'),
+          },
+          {
+            icon: 'faction',
+            label: text('demoHud.text.faction'),
+            value: text('demoHud.text.hostilePirates'),
+            tone: 'red',
+          },
           {
             icon: 'alert',
-            label: 'DEFENSIVE ADVISORY:',
-            value: 'consider boosting or rebalancing SYS pips',
+            label: text('demoHud.text.defensiveAdvisory'),
+            value: text('demoHud.text.boostAdvice'),
           },
         ]);
         break;
@@ -356,30 +446,33 @@ export function buildScene(
           'COBRA MK IV',
           'cobra',
           [
-            label('STATUS:', 'In Flight (Cruise)'),
-            label('TASK:', 'Deliver Components'),
-            label('CARGO:', '18 / 64 t (28%)'),
-            label('FUEL:', '32.8 t'),
+            label(text('demoHud.text.shipStatus'), text('demoHud.text.inFlight')),
+            label(text('demoHud.text.task'), text('demoHud.text.deliverComponents')),
+            label(text('demoHud.text.cargo'), '18 / 64 t (28%)'),
+            label(text('demoHud.text.fuel'), fixed(32.8, 1) + ' t'),
           ],
           'ship',
         );
         standard(
           'right',
-          'Route summary',
+          text('demoHud.text.routeSummary'),
           undefined,
           [
-            label('Route:', 'Sol → HIP 12099', 'route'),
-            label('Dist:', '76.4 ly (7 jumps)'),
-            label('ETA:', '14:28'),
-            label('Session:', '1 h 12 m'),
+            label(text('demoHud.text.route'), 'Sol → HIP 12099', 'route'),
+            label(
+              text('demoHud.text.distance'),
+              text('demoHud.text.jumps', { distance: fixed(76.4, 1) + ' ly', count: 7 }),
+            ),
+            label(text('demoHud.text.eta'), '14:28'),
+            label(text('demoHud.text.session'), '1 h 12 m'),
           ],
           'route',
         );
         footer([
-          { icon: 'aim', value: 'TACTICAL (MINIMAL)' },
-          { label: 'THREAT:', value: 'NONE', tone: 'green' },
-          { label: 'CONTACTS:', value: '—' },
-          { label: 'SIGNATURES:', value: '—' },
+          { icon: 'aim', value: text('demoHud.text.tacticalMinimal') },
+          { label: text('demoHud.text.threat'), value: text('demoHud.text.none'), tone: 'green' },
+          { label: text('demoHud.text.contacts'), value: '—' },
+          { label: text('demoHud.text.signatures'), value: '—' },
         ]);
         break;
     }
@@ -393,23 +486,23 @@ export function buildScene(
     }
   }
 
-  add('demo', 'DEMO DATA', { kind: 'chrome', role: 'demo' }, pixels(1515, 54, 126, 25));
+  add('demo', labelText('demoData'), { kind: 'chrome', role: 'demo' }, pixels(1515, 54, 126, 25));
   const notices = activeNotices(state, config, now);
   const reference = mode !== 'minimal' && showReference && !state.hasScenario && !notices.length;
   const left = config.notificationAnchor.endsWith('left');
   const bottom = config.notificationAnchor.startsWith('bottom');
   if (mode === 'notifications') {
     const entries = reference
-      ? notificationExamples
+      ? notificationExamples(locale)
       : notices.map((notice) => {
-          const [priority, title] = alerts[notice.id];
+          const [priority] = alerts[notice.id];
           const age = Math.max(0, Math.floor((now - notice.at) / 1000));
           return {
-            title,
-            detail: notice.detail,
+            title: alertTitle(notice.id, locale),
+            detail: alertDetail(notice, locale),
             icon: noticeIcons[notice.id],
             tone: noticeTones[priority],
-            age: age + 's ago',
+            age: text('demoHud.text.secondsAgo', { value: age }),
           };
         });
     if (entries.length) {
@@ -434,7 +527,7 @@ export function buildScene(
       );
     }
   } else {
-    const banner = reference ? referenceAlerts[mode] : undefined;
+    const banner = reference ? referenceAlert(mode, locale) : undefined;
     if (banner)
       add(
         'reference-alert',
@@ -447,14 +540,14 @@ export function buildScene(
         { twist: 0, tilt: -1 },
       );
     notices.forEach((notice, i) => {
-      const [priority, title] = alerts[notice.id];
+      const [priority] = alerts[notice.id];
       add(
         notice.id,
-        title,
+        alertTitle(notice.id, locale),
         {
           kind: 'notice',
           icon: noticeIcons[notice.id],
-          detail: notice.detail,
+          detail: alertDetail(notice, locale),
           tone: noticeTones[priority],
         },
         pixels(left ? 15 : 1238, bottom ? 784 - i * 60 : 82 + i * 59, 421, 58),
@@ -475,32 +568,32 @@ export function describeCard({ graphic }: Card): string {
         .map(({ label, value }) => [label, value].filter(Boolean).join(' '))
         .join('. ');
     case 'samples':
-      return (
-        'Stratum Tectonicas. ' + graphic.progress + ' of 3 samples. Current body ' + graphic.body
-      );
+      return tCopy('demoHud.describe.samples', {
+        species: 'Stratum Tectonicas',
+        progress: graphic.progress,
+        body: graphic.body,
+      });
     case 'target':
-      return (
-        graphic.name +
-        '. ' +
-        (graphic.scan ? 'Scan snapshot. ' + graphic.age : 'Awaiting target scan.')
-      );
+      return graphic.scan
+        ? tCopy('demoHud.describe.targetScanned', { name: graphic.name, age: graphic.age })
+        : tCopy('demoHud.describe.targetAwaiting', { name: graphic.name });
     case 'session':
-      return (
-        'Shields ' +
-        (graphic.shields ? 'online' : 'offline') +
-        '. Hull ' +
-        graphic.hull +
-        ' percent. Bounties ' +
-        graphic.bounties +
-        '. Rewarded kills ' +
-        graphic.kills
+      return tCopy(
+        graphic.shields ? 'demoHud.describe.sessionOnline' : 'demoHud.describe.sessionOffline',
+        { hull: graphic.hull, bounties: graphic.bounties, kills: graphic.kills },
       );
     case 'banner':
       return graphic.detail;
     case 'footer':
       return graphic.segments
         .map((part) =>
-          [part.label, part.value, part.progress === undefined ? '' : part.progress + ' of 3']
+          [
+            part.label,
+            part.value,
+            part.progress === undefined
+              ? ''
+              : tCopy('demoHud.describe.progressOf', { value: part.progress }),
+          ]
             .filter(Boolean)
             .join(' '),
         )
@@ -510,7 +603,10 @@ export function describeCard({ graphic }: Card): string {
     case 'notice-row':
       return graphic.item.detail + '. ' + graphic.item.age;
     case 'prospect-cue':
-      return (graphic.subject ?? 'Metallic asteroid') + '. Advisory ' + graphic.advice;
+      return tCopy('demoHud.describe.advisory', {
+        subject: graphic.subject ?? tCopy('demoHud.text.metallicAsteroid'),
+        advice: graphic.advice,
+      });
     default:
       return '';
   }

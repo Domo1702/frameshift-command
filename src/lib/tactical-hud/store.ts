@@ -18,6 +18,7 @@ import type { Production } from './production';
 import { serialQueue } from '../serial-queue';
 import { vrSlots, type VrStatus } from './vr';
 import { localization } from '../../localization/session';
+import { tCopy } from './copy';
 
 export type NativeStatus = {
   process: string;
@@ -225,7 +226,9 @@ function payload(state: State) {
       config.vr.target === 'desktop'
         ? fixture
         : fixture.map((card) =>
-            card.id === 'demo' ? card : { ...card, title: `DEMO · ${card.title}` },
+            card.id === 'demo'
+              ? card
+              : { ...card, title: tCopy('demoHud.text.demoPrefix', { value: card.title }) },
           ),
   };
 }

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ParseKeys } from 'i18next';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
@@ -9,6 +10,7 @@ import {
 import { desktop } from '../../lib/bridge';
 import { separationReference, speciesReference } from '../../lib/explorer';
 import {
+  balanceLabels,
   expeditionLabels,
   sampleLabels,
   separationLabels,
@@ -21,6 +23,10 @@ import {
 import { Button } from '../ui/button';
 import speciesRules from '../../../data/exobiology-rules.json';
 import { displayLocale } from '../../lib/utils';
+import { formatters } from '../../localization/formatters';
+import { englishLocale } from '../../localization/locale-registry';
+import type { GameTermCategory } from '../../localization/terminology/identity';
+import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 
 const tabs = [
   'Overview',
@@ -32,60 +38,115 @@ const tabs = [
   'Preferences',
   'Diagnostics',
 ] as const;
-const distanceUnitLabels: Record<ExobiologyPreferences['distanceUnit'], string> = {
-  metric: 'Metres and kilometres',
-  kilometres: 'Kilometres',
-};
+type ExobiologyKey = ParseKeys<'exobiology'>;
+const tabLabels = {
+  Overview: 'exobiologyIntelligence.tab.overview',
+  Survey: 'exobiologyIntelligence.tab.survey',
+  Catalogue: 'exobiologyIntelligence.tab.catalogue',
+  Navigation: 'exobiologyIntelligence.tab.navigation',
+  Ledger: 'exobiologyIntelligence.tab.ledger',
+  Expeditions: 'exobiologyIntelligence.tab.expeditions',
+  Preferences: 'exobiologyIntelligence.tab.preferences',
+  Diagnostics: 'exobiologyIntelligence.tab.diagnostics',
+} as const satisfies Record<(typeof tabs)[number], ExobiologyKey>;
+const distanceUnitLabels = {
+  metric: 'exobiologyIntelligence.distanceUnit.metric',
+  kilometres: 'exobiologyIntelligence.distanceUnit.kilometres',
+} as const satisfies Record<ExobiologyPreferences['distanceUnit'], ExobiologyKey>;
 const fixtures = {
-  chain: 'Sampling across the antimeridian',
-  sale: 'Vista Genomics sale',
-  loss: 'Death and uncertain inventory',
-  partial: 'Partial and duplicate sampling events',
-};
+  chain: 'exobiologyIntelligence.scenario.chain',
+  sale: 'exobiologyIntelligence.scenario.sale',
+  loss: 'exobiologyIntelligence.scenario.loss',
+  partial: 'exobiologyIntelligence.scenario.partial',
+} as const satisfies Record<string, ExobiologyKey>;
+/** The events the backend writes into the reconciliation history, by the English name it gives them. */
+const auditEvents = new Map<string, ExobiologyKey>([
+  ['Death observed', 'exobiologyIntelligence.audit.deathObserved'],
+  ['Manual reconciliation', 'exobiologyIntelligence.audit.manualReconciliation'],
+]);
 const datasets = [...speciesReference.values()].sort((a, b) => a.name.localeCompare(b.name));
 const environments = new Map(speciesRules.rules.map((rule) => [rule.species, rule]));
-const presets: Record<string, Partial<ExobiologyPreferences>> = {
-  Balanced: {
-    guidance: true,
-    heading: true,
-    showEnvironment: true,
-    estimates: true,
-    conditionalBonus: true,
-    notices: true,
+const presets: Record<string, { name: ExobiologyKey; values: Partial<ExobiologyPreferences> }> = {
+  balanced: {
+    name: 'exobiologyIntelligence.preset.balanced',
+    values: {
+      guidance: true,
+      heading: true,
+      showEnvironment: true,
+      estimates: true,
+      conditionalBonus: true,
+      notices: true,
+    },
   },
-  'Minimal Sampling': {
-    guidance: true,
-    heading: false,
-    showEnvironment: false,
-    estimates: false,
-    notices: true,
+  minimalSampling: {
+    name: 'exobiologyIntelligence.preset.minimalSampling',
+    values: {
+      guidance: true,
+      heading: false,
+      showEnvironment: false,
+      estimates: false,
+      notices: true,
+    },
   },
-  'Surface Navigation': {
-    guidance: true,
-    heading: true,
-    showEnvironment: false,
-    estimates: false,
-    northUp: false,
+  surfaceNavigation: {
+    name: 'exobiologyIntelligence.preset.surfaceNavigation',
+    values: {
+      guidance: true,
+      heading: true,
+      showEnvironment: false,
+      estimates: false,
+      northUp: false,
+    },
   },
-  'Expedition Survey': {
-    guidance: true,
-    heading: true,
-    showEnvironment: true,
-    estimates: true,
-    conditionalBonus: true,
-    northUp: true,
+  expeditionSurvey: {
+    name: 'exobiologyIntelligence.preset.expeditionSurvey',
+    values: {
+      guidance: true,
+      heading: true,
+      showEnvironment: true,
+      estimates: true,
+      conditionalBonus: true,
+      northUp: true,
+    },
   },
 };
-const credits = (value: number | null | undefined) =>
-  value == null ? 'Unavailable' : value.toLocaleString(displayLocale()) + ' Cr';
-const moment = (at: number | null | undefined) =>
-  at == null ? 'Unavailable' : new Date(at).toLocaleString(displayLocale());
-const duration = (ms: number) =>
-  Math.floor(ms / 3_600_000) + ' h ' + (Math.floor(ms / 60_000) % 60) + ' min';
-const coordinates = (point: { latitude: number; longitude: number }) =>
-  point.latitude.toFixed(5) + '°, ' + point.longitude.toFixed(5) + '°';
-const degrees = (angle: number | null | undefined) =>
-  angle == null ? 'Unavailable' : (Math.round(angle) % 360) + '°';
+
+/**
+ * Credits, times, durations, angles and distances for the readouts, with the screen language's words and number
+ * formats (English keeps the formats it always had), and game terms in the display language.
+ */
+function useReadout() {
+  const { t: l10n } = useTranslation(['exobiology', 'common']);
+  const termLocale = useGameTermLocale();
+  const unavailable = l10n('common:status.unavailable');
+  const numbers = displayLocale();
+  const fixed = (n: number, digits: number) =>
+    numbers ? formatters(numbers).fixed(n, digits) : n.toFixed(digits);
+  return {
+    l10n,
+    termLocale,
+    unavailable,
+    unreported: l10n('exobiologyIntelligence.text.unreported'),
+    credits: (value: number | null | undefined) =>
+      value == null ? unavailable : value.toLocaleString(displayLocale()) + ' Cr',
+    moment: (at: number | null | undefined) =>
+      at == null ? unavailable : new Date(at).toLocaleString(displayLocale()),
+    duration: (ms: number) =>
+      l10n('exobiologyIntelligence.format.duration', {
+        hours: Math.floor(ms / 3_600_000),
+        minutes: Math.floor(ms / 60_000) % 60,
+      }),
+    coordinates: (point: { latitude: number; longitude: number }) =>
+      fixed(point.latitude, 5) + '°, ' + fixed(point.longitude, 5) + '°',
+    degrees: (angle: number | null | undefined) =>
+      angle == null ? unavailable : (Math.round(angle) % 360) + '°',
+    distance: (value: number | null | undefined, unit: ExobiologyPreferences['distanceUnit']) =>
+      surfaceDistance(value, unit, unavailable),
+    /** A game term in the display language; English shows the name it was given, as it always has. */
+    term: (category: GameTermCategory, id: string, name: string) =>
+      termLocale === englishLocale ? name : gameLabel(termLocale, category, id, name),
+  };
+}
 
 function download(name: string, value: string, type: string) {
   const url = URL.createObjectURL(new Blob([value], { type }));
@@ -117,27 +178,40 @@ function Readout({ values }: { values: [string, ReactNode][] }) {
   );
 }
 function SampleReadout({ chain }: { chain: BioChain }) {
+  const { l10n, moment, term, unreported } = useReadout();
   return (
     <Readout
       values={[
-        ['Species', chain.speciesName],
-        ['Variant', chain.variantName ?? 'Unreported'],
         [
-          'Progress',
-          chain.progress === null ? sampleLabels[chain.status] : chain.progress + ' / 3',
+          l10n('exobiologyIntelligence.reading.species'),
+          term('species', chain.species, chain.speciesName),
         ],
-        ['State', sampleLabels[chain.status]],
-        ['Last observation', moment(chain.updatedAt)],
         [
-          'Journal WasLogged flag',
-          chain.wasLogged === null ? 'Unreported' : chain.wasLogged ? 'Yes' : 'No',
+          l10n('exobiologyIntelligence.reading.variant'),
+          chain.variantName === null
+            ? unreported
+            : term('variant', chain.variant ?? chain.variantName, chain.variantName),
+        ],
+        [
+          l10n('exobiologyIntelligence.reading.progress'),
+          chain.progress === null ? l10n(sampleLabels[chain.status]) : chain.progress + ' / 3',
+        ],
+        [l10n('exobiologyIntelligence.reading.state'), l10n(sampleLabels[chain.status])],
+        [l10n('exobiologyIntelligence.reading.lastObservation'), moment(chain.updatedAt)],
+        [
+          l10n('exobiologyIntelligence.reading.wasLogged'),
+          chain.wasLogged === null
+            ? unreported
+            : chain.wasLogged
+              ? l10n('exobiologyIntelligence.text.yes')
+              : l10n('exobiologyIntelligence.text.no'),
         ],
       ]}
     />
   );
 }
 function Compass({ position, guidance, distanceUnit, northUp, waypoints }: ExobiologyView) {
-  const { t: l10n } = useTranslation('exobiology');
+  const { l10n, degrees, distance, unavailable } = useReadout();
   const offset = northUp ? 0 : (position?.heading ?? 0);
   if (!guidance || !position) return <p>{l10n('compass.text.waitingForFresh')}</p>;
   const suggestion = guidance.heading;
@@ -179,31 +253,48 @@ function Compass({ position, guidance, distanceUnit, northUp, waypoints }: Exobi
               style={{ transform: 'rotate(' + (point.bearing - offset) + 'deg)' }}
             >
               <b style={{ transform: 'rotate(' + (offset - point.bearing) + 'deg)' }}>
-                W{index + 1}
+                {l10n('compass.marker.waypoint', { index: index + 1 })}
               </b>
             </span>
           ))}
       </div>
       <Readout
         values={[
-          ['Separation', separationLabels[guidance.status]],
-          ['Reference spacing', surfaceDistance(guidance.referenceM, distanceUnit)],
-          ['Nearest recorded sample', surfaceDistance(guidance.nearestM, distanceUnit)],
-          ['Remaining radial separation', surfaceDistance(guidance.remainingRadialM, distanceUnit)],
-          ['Guidance margin', surfaceDistance(guidance.precisionM, distanceUnit)],
           [
-            'Heading estimate',
+            l10n('exobiologyIntelligence.reading.separation'),
+            l10n(separationLabels[guidance.status]),
+          ],
+          [
+            l10n('exobiologyIntelligence.reading.referenceSpacing'),
+            distance(guidance.referenceM, distanceUnit),
+          ],
+          [
+            l10n('exobiologyIntelligence.reading.nearestSample'),
+            distance(guidance.nearestM, distanceUnit),
+          ],
+          [
+            l10n('exobiologyIntelligence.reading.remainingRadial'),
+            distance(guidance.remainingRadialM, distanceUnit),
+          ],
+          [
+            l10n('exobiologyIntelligence.reading.guidanceMargin'),
+            distance(guidance.precisionM, distanceUnit),
+          ],
+          [
+            l10n('exobiologyIntelligence.reading.headingEstimate'),
             suggestion
-              ? degrees(suggestion.degrees) +
-                ' over ' +
-                surfaceDistance(suggestion.projectionM, distanceUnit)
-              : 'Unavailable',
+              ? l10n('exobiologyIntelligence.text.headingOver', {
+                  heading: degrees(suggestion.degrees),
+                  distance: distance(suggestion.projectionM, distanceUnit),
+                })
+              : unavailable,
           ],
           ...guidance.distancePerSample.map((sample): [string, string] => [
-            'Sample ' + sample.index,
-            surfaceDistance(sample.distanceM, distanceUnit) +
-              ' at bearing ' +
-              degrees(sample.bearingTo),
+            l10n('exobiologyIntelligence.reading.sample', { index: sample.index }),
+            l10n('exobiologyIntelligence.text.sampleBearing', {
+              distance: distance(sample.distanceM, distanceUnit),
+              bearing: degrees(sample.bearingTo),
+            }),
           ]),
         ]}
       />
@@ -217,7 +308,19 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
 }: {
   openLayout: () => void;
 }) {
-  const { t: l10n } = useTranslation(['exobiology', 'common']);
+  const {
+    l10n,
+    termLocale,
+    unavailable,
+    unreported,
+    credits,
+    moment,
+    duration,
+    coordinates,
+    degrees,
+    distance,
+    term,
+  } = useReadout();
   const [section, setSection] = useState<(typeof tabs)[number]>('Overview');
   const [data, setData] = useState<ExobiologyDetail | null>(null);
   const [notice, setNotice] = useState('');
@@ -232,12 +335,24 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
   const [replay, setReplay] = useState<(ExobiologyDetail & { eventCount: number }) | null>(null);
   const matches = useMemo(
     () =>
-      datasets.filter(
-        (item) =>
+      datasets.filter((item) => {
+        // WHY: the reference is English; a commander may also search by the names their language gives.
+        const names =
+          termLocale === englishLocale
+            ? []
+            : [
+                gameLabel(termLocale, 'species', item.id, item.name),
+                gameLabel(termLocale, 'genus', item.genus, item.genus),
+              ];
+        return (
           (!genus || item.genus === genus) &&
-          (item.name + ' ' + item.genus).toLowerCase().includes(filter.trim().toLowerCase()),
-      ),
-    [filter, genus],
+          [item.name, item.genus, ...names]
+            .join(' ')
+            .toLowerCase()
+            .includes(filter.trim().toLowerCase())
+        );
+      }),
+    [filter, genus, termLocale],
   );
 
   useEffect(() => {
@@ -270,7 +385,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
     setNotice('');
     try {
       setData(await exobiologyControl(data.scope, action, payload));
-      setNotice('Saved.');
+      setNotice(l10n('exobiologyIntelligence.message.saved'));
     } catch (error) {
       setNotice(String(error));
     } finally {
@@ -289,6 +404,10 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
       setBusy(false);
     }
   }
+  const auditLabel = (event: string) => {
+    const key = auditEvents.get(event);
+    return key ? l10n(key) : event;
+  };
   const trip = data?.trip;
   const details = data?.details;
   const expeditions = [...(trip ? [trip] : []), ...(details?.expeditions ?? [])];
@@ -302,25 +421,63 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
   };
   function exportTrip(format: 'json' | 'csv' | 'txt') {
     if (!selected) return;
-    const rows = [
-      ['Name', selected.name, 'Commander setting'],
-      ['Completed analyses', String(selected.analyses), 'ScanOrganic Analyse'],
-      ['Systems visited', String(selected.systemCount), 'Player Journal'],
-      ['Bodies surveyed', String(selected.bodyCount), 'Player Journal'],
-      ['Biological signals', String(selected.biologicalSignals), 'Journal signal reports'],
+    // Each measure, its value and its evidence: a catalogue key, or a journal event named as the journal names it.
+    const measures: [ExobiologyKey, string, ExobiologyKey | { journal: string }][] = [
       [
-        'Unsold base estimate',
+        'exobiologyIntelligence.export.name',
+        selected.name,
+        'exobiologyIntelligence.export.commanderSetting',
+      ],
+      [
+        'exobiologyIntelligence.reading.completedAnalyses',
+        String(selected.analyses),
+        { journal: 'ScanOrganic Analyse' },
+      ],
+      [
+        'exobiologyIntelligence.reading.systemsVisited',
+        String(selected.systemCount),
+        'exobiologyIntelligence.export.playerJournal',
+      ],
+      [
+        'exobiologyIntelligence.reading.bodiesSurveyed',
+        String(selected.bodyCount),
+        'exobiologyIntelligence.export.playerJournal',
+      ],
+      [
+        'exobiologyIntelligence.reading.biologicalSignals',
+        String(selected.biologicalSignals),
+        'exobiologyIntelligence.export.signalReports',
+      ],
+      [
+        'exobiologyIntelligence.reading.unsoldBaseEstimate',
         credits(selected.inventory.baseEstimate),
-        'Estimate · bundled EDDI reference',
+        'exobiologyIntelligence.export.eddiEstimate',
       ],
       [
-        'Records with unresolved inventory',
+        'exobiologyIntelligence.export.recordsUnresolved',
         String(selected.inventory.uncertain),
-        'Unresolved ledger',
+        'exobiologyIntelligence.export.unresolvedLedger',
       ],
-      ['Attributed recorded base', credits(selected.baseSales), 'SellOrganicData Value'],
-      ['Attributed recorded bonuses', credits(selected.bonuses), 'SellOrganicData Bonus'],
+      [
+        'exobiologyIntelligence.export.attributedRecordedBase',
+        credits(selected.baseSales),
+        { journal: 'SellOrganicData Value' },
+      ],
+      [
+        'exobiologyIntelligence.export.attributedRecordedBonuses',
+        credits(selected.bonuses),
+        { journal: 'SellOrganicData Bonus' },
+      ],
     ];
+    // WHY: JSON and CSV are data files for other tools and keep their English column words; the text file is read by
+    // the commander, in the screen language.
+    const words = (lng?: string) =>
+      measures.map(([measure, value, evidence]) => [
+        l10n(measure, { lng }),
+        value,
+        typeof evidence === 'string' ? l10n(evidence, { lng }) : evidence.journal,
+      ]);
+    const rows = words(englishLocale);
     const name = 'frameshift-exobiology-expedition.' + format;
     if (format === 'json')
       download(
@@ -339,7 +496,11 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
     else
       download(
         name,
-        rows.map((row) => row[0] + ' — ' + row[1] + ' (' + row[2] + ')').join('\n'),
+        words()
+          .map(([measure, value, evidence]) =>
+            l10n('exobiologyIntelligence.export.line', { measure, value, evidence }),
+          )
+          .join('\n'),
         'text/plain',
       );
   }
@@ -380,7 +541,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             variant={section === tab ? 'default' : 'outline'}
             onClick={() => setSection(tab)}
           >
-            {tab}
+            {l10n(tabLabels[tab])}
           </Button>
         ))}
       </div>
@@ -390,19 +551,35 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
         <>
           <Readout
             values={[
-              ['Expedition', trip ? trip.name + ' · ' + expeditionLabels[trip.status] : 'Idle'],
-              ['System', data.survey?.system || 'Unavailable'],
-              ['Body', data.survey?.body || 'Unavailable'],
               [
-                'Surface position',
-                data.position
-                  ? 'Observed ' + moment(data.position.point.at)
-                  : 'Awaiting a fresh observation',
+                l10n('exobiologyIntelligence.reading.expedition'),
+                trip
+                  ? trip.name + ' · ' + l10n(expeditionLabels[trip.status])
+                  : l10n('exobiologyIntelligence.text.idle'),
               ],
-              ['Biological signals', data.survey?.signals ?? 'Unreported'],
-              ['Expedition analyses', trip?.analyses ?? 0],
-              ['Unsold base estimate', credits(data.inventory?.baseEstimate)],
-              ['Vista Genomics recorded base and bonuses', credits(data.baseSales + data.bonuses)],
+              [l10n('exobiologyIntelligence.reading.system'), data.survey?.system || unavailable],
+              [l10n('exobiologyIntelligence.reading.body'), data.survey?.body || unavailable],
+              [
+                l10n('exobiologyIntelligence.reading.surfacePosition'),
+                data.position
+                  ? l10n('exobiologyIntelligence.text.observedAt', {
+                      time: moment(data.position.point.at),
+                    })
+                  : l10n('exobiologyIntelligence.text.awaitingObservation'),
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.biologicalSignals'),
+                data.survey?.signals ?? unreported,
+              ],
+              [l10n('exobiologyIntelligence.reading.expeditionAnalyses'), trip?.analyses ?? 0],
+              [
+                l10n('exobiologyIntelligence.reading.unsoldBaseEstimate'),
+                credits(data.inventory?.baseEstimate),
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.vistaRecorded'),
+                credits(data.baseSales + data.bonuses),
+              ],
             ]}
           />
           {data.chain && <SampleReadout chain={data.chain} />}
@@ -419,27 +596,42 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           {details.bodies.map((body) => (
             <details key={body.key.address + ':' + body.key.id}>
               <summary>
-                {body.body || 'Body ' + body.key.id} ·{' '}
+                {body.body || l10n('exobiologyIntelligence.text.bodyNumber', { id: body.key.id })} ·{' '}
                 {body.signals === null
                   ? l10n('exobiologyIntelligence.text.signalsUnreported')
-                  : body.signals + ' biological signals'}
+                  : l10n('exobiologyIntelligence.text.biologicalSignalCount', {
+                      count: body.signals,
+                    })}
               </summary>
               <Readout
                 values={[
-                  ['Analysed species', body.analysed],
-                  ['Atmosphere at survey', body.atmosphere ?? 'Unreported'],
-                  ['Mapping', body.mappedAt ? 'Mapped in journal' : 'Unreported'],
+                  [l10n('exobiologyIntelligence.reading.analysedSpecies'), body.analysed],
                   [
-                    'Reported genera',
-                    body.genera?.map((row) => row.Genus_Localised ?? row.Genus).join(', ') ||
-                      'Unreported',
+                    l10n('exobiologyIntelligence.reading.atmosphereAtSurvey'),
+                    body.atmosphere === null
+                      ? unreported
+                      : term('atmosphere', body.atmosphere, body.atmosphere),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.mapping'),
+                    body.mappedAt
+                      ? l10n('exobiologyIntelligence.text.mappedInJournal')
+                      : unreported,
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.reportedGenera'),
+                    body.genera
+                      ?.map((row) => term('genus', row.Genus, row.Genus_Localised ?? row.Genus))
+                      .join(', ') || unreported,
                   ],
                 ]}
               />
               {body.identified.map((row, i) => (
                 <p key={i}>
-                  {row.species ?? l10n('exobiologyIntelligence.text.unknownSpecies')}
-                  {row.variant ? ' · ' + row.variant : ''}
+                  {row.species === null
+                    ? l10n('exobiologyIntelligence.text.unknownSpecies')
+                    : term('species', row.species, row.species)}
+                  {row.variant ? ' · ' + term('variant', row.variant, row.variant) : ''}
                   {row.complete ? l10n('exobiologyIntelligence.text.analysisObserved') : ''}
                 </p>
               ))}
@@ -457,7 +649,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               <option value="">{l10n('exobiologyIntelligence.option.allGenera')}</option>
               {[...new Set(datasets.map((row) => row.genus))].sort().map((key) => (
                 <option key={key} value={key}>
-                  {key}
+                  {term('genus', key, key)}
                 </option>
               ))}
             </select>
@@ -465,15 +657,21 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           <p>{l10n('exobiologyIntelligence.text.referenceValuesSpacing')}</p>
           {matches.map((row) => (
             <details key={row.id}>
-              <summary>{row.name}</summary>
+              <summary>{term('species', row.id, row.name)}</summary>
               <Readout
                 values={[
-                  ['Genus', row.genus],
-                  ['Base payout reference', credits(row.value)],
-                  ['Sample spacing', surfaceDistance(separationReference.get(row.genus), 'metric')],
+                  [l10n('exobiologyIntelligence.label.genus'), term('genus', row.genus, row.genus)],
+                  [l10n('exobiologyIntelligence.reading.basePayoutReference'), credits(row.value)],
                   [
-                    'Reference environments',
-                    environments.get(row.id)?.bodies?.join(', ') || 'Unavailable',
+                    l10n('exobiologyIntelligence.reading.sampleSpacing'),
+                    distance(separationReference.get(row.genus), 'metric'),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.referenceEnvironments'),
+                    environments
+                      .get(row.id)
+                      ?.bodies?.map((body) => term('planetClass', body, body))
+                      .join(', ') || unavailable,
                   ],
                 ]}
               />
@@ -486,28 +684,41 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           <h4>{l10n('exobiologyIntelligence.heading.biologicalCompass')}</h4>
           <Readout
             values={[
-              ['Position', data.position ? coordinates(data.position.point) : 'Unavailable'],
-              ['Planetary radius', surfaceDistance(data.survey?.radiusM, 'kilometres')],
-              ['True heading', degrees(data.position?.heading)],
-              ['Position observed', moment(data.position?.point.at)],
+              [
+                l10n('exobiologyIntelligence.reading.position'),
+                data.position ? coordinates(data.position.point) : unavailable,
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.planetaryRadius'),
+                distance(data.survey?.radiusM, 'kilometres'),
+              ],
+              [l10n('exobiologyIntelligence.reading.trueHeading'), degrees(data.position?.heading)],
+              [
+                l10n('exobiologyIntelligence.reading.positionObserved'),
+                moment(data.position?.point.at),
+              ],
             ]}
           />
           <Compass {...data} />
           {data.chain?.positions.map((point, index) => (
             <p key={index}>
-              {l10n('exobiologyIntelligence.text.sample')}
-              {index + 1} ·{' '}
-              {point
-                ? coordinates(point)
-                : l10n('exobiologyIntelligence.text.coordinateUnavailable')}
+              {l10n('exobiologyIntelligence.text.sampleCoordinate', {
+                index: index + 1,
+                coordinate: point
+                  ? coordinates(point)
+                  : l10n('exobiologyIntelligence.text.coordinateUnavailable'),
+              })}
             </p>
           ))}
           <h4>{l10n('exobiologyIntelligence.heading.surfaceWaypoints')}</h4>
           {data.waypoints?.map((point) => (
             <div key={point.id} className="tactical-hud-actions">
               <span>
-                {point.name} · {surfaceDistance(point.distanceM, data.distanceUnit)}
-                {l10n('exobiologyIntelligence.text.at')} {degrees(point.bearing)}
+                {l10n('exobiologyIntelligence.text.waypointDistance', {
+                  name: point.name,
+                  distance: distance(point.distanceM, data.distanceUnit),
+                  bearing: degrees(point.bearing),
+                })}
               </span>
               <Button
                 size="sm"
@@ -586,17 +797,32 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
         <>
           <Readout
             values={[
-              ['Unsold base estimate', credits(data.inventory?.baseEstimate)],
               [
-                'Conditional additional first-logged estimate',
+                l10n('exobiologyIntelligence.reading.unsoldBaseEstimate'),
+                credits(data.inventory?.baseEstimate),
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.conditionalBonus'),
                 credits(data.inventory?.conditionalBonus),
               ],
-              ['Uncertain records', data.inventory?.uncertain ?? 'Unavailable'],
-              ['Manually reconciled losses', data.inventory?.lost ?? 'Unavailable'],
-              ['Unknown base prices', data.inventory?.unknownPrices ?? 'Unavailable'],
-              ['Recorded sale base', credits(data.baseSales)],
-              ['Recorded bonuses', credits(data.bonuses)],
-              ['Sale lines needing reconciliation', data.incompleteSales],
+              [
+                l10n('exobiologyIntelligence.reading.uncertainRecords'),
+                data.inventory?.uncertain ?? unavailable,
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.reconciledLosses'),
+                data.inventory?.lost ?? unavailable,
+              ],
+              [
+                l10n('exobiologyIntelligence.reading.unknownBasePrices'),
+                data.inventory?.unknownPrices ?? unavailable,
+              ],
+              [l10n('exobiologyIntelligence.reading.recordedSaleBase'), credits(data.baseSales)],
+              [l10n('exobiologyIntelligence.reading.recordedBonuses'), credits(data.bonuses)],
+              [
+                l10n('exobiologyIntelligence.reading.saleLinesNeedingReconciliation'),
+                data.incompleteSales,
+              ],
             ]}
           />
           <p>{l10n('exobiologyIntelligence.text.firstLoggedEligibility')}</p>
@@ -604,13 +830,23 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           {details.ledger.map(({ entry, bodyName }) => (
             <details key={entry.id}>
               <summary>
-                {entry.speciesName} · {bodyName || 'Body ' + entry.body.id} · {entry.status}
+                {term('species', entry.species, entry.speciesName)} ·{' '}
+                {bodyName || l10n('exobiologyIntelligence.text.bodyNumber', { id: entry.body.id })}{' '}
+                · {l10n(balanceLabels[entry.status])}
               </summary>
               <Readout
                 values={[
-                  ['Analysis recorded', moment(entry.at)],
-                  ['Reference base', credits(entry.baseEstimate)],
-                  ['Evidence', entry.cached ? 'Journal history' : 'Journal observation'],
+                  [l10n('exobiologyIntelligence.reading.analysisRecorded'), moment(entry.at)],
+                  [
+                    l10n('exobiologyIntelligence.reading.referenceBase'),
+                    credits(entry.baseEstimate),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.evidence'),
+                    entry.cached
+                      ? l10n('exobiologyIntelligence.text.journalHistory')
+                      : l10n('exobiologyIntelligence.text.journalObservation'),
+                  ],
                 ]}
               />
               {entry.status === 'uncertain' && (
@@ -623,8 +859,9 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                       variant="outline"
                       onClick={() => void control('reconcile', { id: entry.id, status })}
                     >
-                      {l10n('exobiologyIntelligence.action.mark')}
-                      {status}
+                      {l10n('exobiologyIntelligence.action.markStatus', {
+                        status: l10n(balanceLabels[status]),
+                      })}
                     </Button>
                   ))}
                 </div>
@@ -642,13 +879,17 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               </summary>
               {sale.lines.map((line, index) => (
                 <p key={index}>
-                  {line.species ?? l10n('exobiologyIntelligence.text.speciesUnreported')} ·{' '}
-                  {credits(line.base)}
-                  {l10n('exobiologyIntelligence.text.base')} {credits(line.bonus)}
-                  {l10n('exobiologyIntelligence.text.bonus')}{' '}
-                  {line.matched
-                    ? l10n('exobiologyIntelligence.text.uniqueRecordedMatch')
-                    : l10n('exobiologyIntelligence.text.attributionUnresolved')}
+                  {l10n('exobiologyIntelligence.text.saleLine', {
+                    species:
+                      line.species === null
+                        ? l10n('exobiologyIntelligence.text.speciesUnreported')
+                        : term('species', line.species, line.species),
+                    base: credits(line.base),
+                    bonus: credits(line.bonus),
+                    attribution: line.matched
+                      ? l10n('exobiologyIntelligence.text.uniqueRecordedMatch')
+                      : l10n('exobiologyIntelligence.text.attributionUnresolved'),
+                  })}
                 </p>
               ))}
             </details>
@@ -715,33 +956,52 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 >
                   {expeditions.map((row) => (
                     <option key={row.id} value={row.id}>
-                      {row.name} · {expeditionLabels[row.status]}
+                      {row.name} · {l10n(expeditionLabels[row.status])}
                     </option>
                   ))}
                 </select>
               </Field>
               <Readout
                 values={[
-                  ['State', expeditionLabels[selected.status]],
-                  ['Started', moment(selected.startedAt)],
-                  ['Elapsed', duration(selected.elapsedMs)],
-                  ['Tracked', duration(selected.trackedMs)],
-                  ['Systems visited', selected.systemCount],
-                  ['Bodies surveyed', selected.bodyCount],
-                  ['Species identified', selected.speciesCount],
-                  ['Completed analyses', selected.analyses],
-                  ['Biological signals recorded', selected.biologicalSignals],
-                  ['Interrupted chains', selected.interruptedChains],
-                  ['Unsold base estimate', credits(selected.inventory.baseEstimate)],
-                  ['Attributed sale base', credits(selected.baseSales)],
-                  ['Attributed bonuses', credits(selected.bonuses)],
+                  [
+                    l10n('exobiologyIntelligence.reading.state'),
+                    l10n(expeditionLabels[selected.status]),
+                  ],
+                  [l10n('exobiologyIntelligence.reading.started'), moment(selected.startedAt)],
+                  [l10n('exobiologyIntelligence.reading.elapsed'), duration(selected.elapsedMs)],
+                  [l10n('exobiologyIntelligence.reading.tracked'), duration(selected.trackedMs)],
+                  [l10n('exobiologyIntelligence.reading.systemsVisited'), selected.systemCount],
+                  [l10n('exobiologyIntelligence.reading.bodiesSurveyed'), selected.bodyCount],
+                  [l10n('exobiologyIntelligence.reading.speciesIdentified'), selected.speciesCount],
+                  [l10n('exobiologyIntelligence.reading.completedAnalyses'), selected.analyses],
+                  [
+                    l10n('exobiologyIntelligence.reading.biologicalSignalsRecorded'),
+                    selected.biologicalSignals,
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.interruptedChains'),
+                    selected.interruptedChains,
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.unsoldBaseEstimate'),
+                    credits(selected.inventory.baseEstimate),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.attributedSaleBase'),
+                    credits(selected.baseSales),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.attributedBonuses'),
+                    credits(selected.bonuses),
+                  ],
                 ]}
               />
               <div className="tactical-hud-actions">
                 {(['json', 'csv', 'txt'] as const).map((format) => (
                   <Button key={format} variant="outline" onClick={() => exportTrip(format)}>
-                    {l10n('exobiologyIntelligence.action.export')}
-                    {format.toUpperCase()}
+                    {l10n('exobiologyIntelligence.action.exportFormat', {
+                      format: format.toUpperCase(),
+                    })}
                   </Button>
                 ))}
               </div>
@@ -755,27 +1015,27 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             className="tactical-hud-actions"
             aria-label={l10n('exobiologyIntelligence.accessible.exobiologyPresets')}
           >
-            {Object.entries(presets).map(([label, preset]) => (
+            {Object.entries(presets).map(([id, preset]) => (
               <Button
-                key={label}
+                key={id}
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                onClick={() => void control('settings', { ...settings, ...preset })}
+                onClick={() => void control('settings', { ...settings, ...preset.values })}
               >
-                {label}
+                {l10n(preset.name)}
               </Button>
             ))}
           </div>
           {(
             [
-              ['guidance', 'Calculate sample separation'],
-              ['heading', 'Display estimated exit headings'],
-              ['estimates', 'Show biological estimates'],
-              ['notices', 'Show Exobiology notifications'],
-              ['conditionalBonus', 'Show conditional first-logged estimate'],
-              ['showEnvironment', 'Show environmental HUD readings'],
-              ['northUp', 'Keep north at the top of the compass'],
+              ['guidance', 'exobiologyIntelligence.preference.guidance'],
+              ['heading', 'exobiologyIntelligence.preference.heading'],
+              ['estimates', 'exobiologyIntelligence.preference.estimates'],
+              ['notices', 'exobiologyIntelligence.preference.notices'],
+              ['conditionalBonus', 'exobiologyIntelligence.preference.conditionalBonus'],
+              ['showEnvironment', 'exobiologyIntelligence.preference.showEnvironment'],
+              ['northUp', 'exobiologyIntelligence.preference.northUp'],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="tactical-hud-toggle">
@@ -785,7 +1045,7 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 disabled={busy}
                 onChange={(event) => toggle(key, event.target.checked)}
               />
-              <span>{label}</span>
+              <span>{l10n(label)}</span>
             </label>
           ))}
           <Field label={l10n('exobiologyIntelligence.label.distanceUnits')}>
@@ -799,19 +1059,31 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             >
               {keysOf(distanceUnitLabels).map((unit) => (
                 <option key={unit} value={unit}>
-                  {distanceUnitLabels[unit]}
+                  {l10n(distanceUnitLabels[unit])}
                 </option>
               ))}
             </select>
           </Field>
           {(
             [
-              ['marginM', 'Minimum separation margin (m)', [5, 12, 25, 50, 100, 250, 500]],
-              ['freshnessSeconds', 'Maximum position age (seconds)', [2, 5, 10, 15, 20, 30]],
-              ['historyLimit', 'Completed expeditions retained', [5, 10, 20, 30, 50]],
+              [
+                'marginM',
+                'exobiologyIntelligence.preference.marginM',
+                [5, 12, 25, 50, 100, 250, 500],
+              ],
+              [
+                'freshnessSeconds',
+                'exobiologyIntelligence.preference.freshnessSeconds',
+                [2, 5, 10, 15, 20, 30],
+              ],
+              [
+                'historyLimit',
+                'exobiologyIntelligence.preference.historyLimit',
+                [5, 10, 20, 30, 50],
+              ],
             ] as const
           ).map(([key, label, options]) => (
-            <Field key={key} label={label}>
+            <Field key={key} label={l10n(label)}>
               <select
                 value={settings[key]}
                 disabled={busy}
@@ -836,10 +1108,16 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
           {details && (
             <Readout
               values={[
-                ['Last biological observation', moment(details.eventAt)],
-                ['Ignored or duplicate events', details.ignored],
-                ['Samples without coordinates', details.missingCoordinates],
-                ['Stored ledger entries', details.ledgerCount],
+                [
+                  l10n('exobiologyIntelligence.reading.lastBiologicalObservation'),
+                  moment(details.eventAt),
+                ],
+                [l10n('exobiologyIntelligence.reading.ignoredEvents'), details.ignored],
+                [
+                  l10n('exobiologyIntelligence.reading.samplesWithoutCoordinates'),
+                  details.missingCoordinates,
+                ],
+                [l10n('exobiologyIntelligence.reading.storedLedgerEntries'), details.ledgerCount],
               ]}
             />
           )}
@@ -860,9 +1138,9 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
                 setReplayStep(0);
               }}
             >
-              {Object.entries(fixtures).map(([key, title]) => (
+              {keysOf(fixtures).map((key) => (
                 <option key={key} value={key}>
-                  {title}
+                  {l10n(fixtures[key])}
                 </option>
               ))}
             </select>
@@ -890,9 +1168,18 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
             <>
               <Readout
                 values={[
-                  ['Simulated event', replayStep + ' / ' + replay.eventCount],
-                  ['Recorded sales', credits(replay.baseSales + replay.bonuses)],
-                  ['Uncertain records', replay.inventory?.uncertain ?? 0],
+                  [
+                    l10n('exobiologyIntelligence.reading.simulatedEvent'),
+                    replayStep + ' / ' + replay.eventCount,
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.recordedSales'),
+                    credits(replay.baseSales + replay.bonuses),
+                  ],
+                  [
+                    l10n('exobiologyIntelligence.reading.uncertainRecords'),
+                    replay.inventory?.uncertain ?? 0,
+                  ],
                 ]}
               />
               {replay.chain && <SampleReadout chain={replay.chain} />}
@@ -904,8 +1191,13 @@ export const ExobiologyIntelligence = memo(function ExobiologyIntelligence({
               <summary>{l10n('exobiologyIntelligence.text.reconciliationHistory')}</summary>
               {details.audit.map((row, i) => (
                 <p key={row.at + ':' + i}>
-                  {moment(row.at)} · {row.event}
-                  {row.status ? ' · ' + row.status : ''}
+                  {moment(row.at)} · {auditLabel(row.event)}
+                  {row.status
+                    ? ' · ' +
+                      (isOneOf(keysOf(balanceLabels), row.status)
+                        ? l10n(balanceLabels[row.status])
+                        : row.status)
+                    : ''}
                 </p>
               ))}
             </details>

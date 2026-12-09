@@ -228,7 +228,9 @@
       "average": "média galáctica · {{source}} · {{date}}",
       "averageHistorical": "Média galáctica histórica · {{source}} · {{date}}",
       "recordedMarket": "mercado registrado",
-      "manualEstimate": "Estimativa manual"
+      "manualEstimate": "Estimativa manual",
+      "marketData": "Dados do mercado",
+      "marketSale": "Venda registrada"
     }
   },
   "combatChart": {
@@ -377,16 +379,50 @@
       "nextJournalEvent": "Próximo evento do diário"
     },
     "text": {
-      "combatReplayCould": "Não foi possível carregar a reprodução de combate."
+      "combatReplayCould": "Não foi possível carregar a reprodução de combate.",
+      "startOfReplay": "Início da reprodução",
+      "reported": "Relatado"
+    },
+    "label": {
+      "demoData": "Dados de demonstração",
+      "event": "Evento",
+      "targetLock": "Travamento de alvo",
+      "bountiesEarned": "Recompensas obtidas",
+      "bondsEarned": "Títulos de combate obtidos",
+      "recordedBountiesRedeemed": "Recompensas resgatadas registradas",
+      "estimatedMissionProgress": "Progresso estimado da missão"
+    },
+    "message": {
+      "eventCount": "{{cursor}} / {{total}} eventos"
     }
   },
   "missionDetails": {
     "text": {
       "deadlinePassed": "Prazo expirado",
-      "countCheckedGame": "Contagem verificada no jogo"
+      "countCheckedGame": "Contagem verificada no jogo",
+      "wing": "Esquadrilha",
+      "soloOrUnreported": "Solo ou não relatado"
     },
     "action": {
       "recordCheckedCount": "Registrar contagem verificada"
+    },
+    "label": {
+      "issuer": "Contratante",
+      "targetFaction": "Facção-alvo",
+      "destination": "Destino",
+      "deadline": "Prazo",
+      "requiredCount": "Quantidade exigida",
+      "estimatedProgress": "Progresso estimado",
+      "manuallyVerifiedCount": "Contagem verificada manualmente",
+      "assignment": "Atribuição"
+    },
+    "status": {
+      "active": "Ativa",
+      "notInLatestSnapshot": "Fora do último registro de missões ativas",
+      "completed": "Concluída",
+      "failed": "Falhou",
+      "abandoned": "Abandonada",
+      "unknown": "Desconhecido"
     }
   },
   "profiles": {
@@ -396,13 +432,27 @@
       "showOlderScans": "Mostrar escaneamentos antigos com rótulo de desatualizado",
       "showMissionSession": "Mostrar a faixa de missão e sessão",
       "showPilotNames": "Mostrar nomes dos pilotos no histórico de alvos",
-      "savedProfileName": "Nome de perfil salvo"
+      "savedProfileName": "Nome de perfil salvo",
+      "showTargetCondition": "Mostrar registros do estado do alvo",
+      "showReportedBounty": "Mostrar recompensa no escaneamento",
+      "showPips": "Mostrar distribuição de energia",
+      "showWing": "Mostrar contexto da esquadrilha",
+      "hullWarningPercent": "Limite de alerta do casco (%)",
+      "missionExpiryMinutes": "Alerta de prazo da missão (minutos, 0 para desativar)",
+      "highValueAward": "Limite de recompensa alta (Cr, 0 para desativar)"
     },
     "action": {
       "saveCombatProfile": "Salvar perfil de combate",
       "saveUnderName": "Salvar com este nome",
       "restoreDefaultSettings": "Restaurar configurações padrão",
       "load": "Carregar"
+    },
+    "option": {
+      "balanced": "Equilibrado",
+      "defensive": "Voo defensivo",
+      "bountyHunting": "Caça a recompensas",
+      "conflictZone": "Zona de conflito",
+      "mission": "Missões de combate"
     }
   },
   "combatIntelligence": {
@@ -428,7 +478,24 @@
       "filterTransactions": "Filtrar transações",
       "systemUnreported": "Sistema não relatado",
       "recentCombatEvents": "Eventos de combate recentes",
-      "currentShipLoadout": "Nenhuma configuração da nave atual foi relatada."
+      "currentShipLoadout": "Nenhuma configuração da nave atual foi relatada.",
+      "unreported": "Não relatado",
+      "unconfirmed": "Não confirmado",
+      "unavailable": "Indisponível",
+      "online": "Ativos",
+      "offline": "Inativos",
+      "on": "Ligada",
+      "off": "Desligada",
+      "deployed": "Implantados",
+      "retracted": "Recolhidos",
+      "charging": "Carregando",
+      "cooldown": "Resfriamento",
+      "active": "Ativa",
+      "idle": "Inativa",
+      "player": "Jogador",
+      "npc": "Piloto NPC",
+      "lastRecordedLoadout": "Última configuração registrada",
+      "unavailableFromJournal": "Indisponível no diário"
     },
     "heading": {
       "defensiveStatus": "Estado defensivo",
@@ -446,7 +513,112 @@
       "unmatchedRedemptions": "Resgates sem correspondência"
     },
     "message": {
-      "mission": "Missão {{missionId}} · {{reportedProgress}} relatado"
+      "mission": "Missão {{missionId}} · {{reportedProgress}} relatado",
+      "saveFailed": "A Inteligência de combate não conseguiu salvar a alteração.",
+      "brokerRate": "Taxa do corretor de {{percent}}%"
+    },
+    "tab": {
+      "overview": "Visão geral",
+      "targetHistory": "Histórico de alvos",
+      "missions": "Missões",
+      "rewardLedger": "Registro de recompensas",
+      "sessions": "Sessões",
+      "ship": "Nave",
+      "profiles": "Perfis",
+      "diagnostics": "Diagnóstico"
+    },
+    "label": {
+      "shieldState": "Estado dos escudos",
+      "lastReportedHull": "Casco · último relato",
+      "hullObservation": "Observação do casco",
+      "pipAllocation": "Distribuição SYS / ENG / WEP",
+      "controlledVehicle": "Veículo controlado",
+      "fireGroup": "Grupo de disparo (índice do diário)",
+      "flightAssist": "Assistência de voo",
+      "hardpoints": "Pontos de armamento",
+      "fsd": "FSD",
+      "wingmatesReported": "Membros da esquadrilha registrados",
+      "fighterCondition": "Estado do caça no relato",
+      "scanStage": "Etapa do escaneamento",
+      "legalStatusAtScan": "Status legal no escaneamento",
+      "rank": "Classificação de combate",
+      "faction": "Facção",
+      "bountyAtScan": "Recompensa no escaneamento",
+      "shieldsAtScan": "Escudos no escaneamento",
+      "hullAtScan": "Casco no escaneamento",
+      "subsystemAtScan": "Subsistema no escaneamento",
+      "subsystemHealthAtScan": "Integridade do subsistema no escaneamento",
+      "powerAffiliation": "Afiliação a um Poder",
+      "pilot": "Piloto",
+      "bountiesEarned": "Recompensas obtidas",
+      "bondsEarned": "Títulos de combate obtidos",
+      "combatBondsEarned": "Títulos de combate obtidos",
+      "bountiesRedeemedNet": "Recompensas resgatadas (líquido)",
+      "combatBondsRedeemedNet": "Títulos de combate resgatados (líquido)",
+      "pendingEstimate": "Pendente segundo registros do diário correspondentes (estimativa)",
+      "valueAtRisk": "Valor em risco após perdas",
+      "combatMissionsPaid": "Missões de combate pagas",
+      "rebuysRecorded": "Recompras registradas",
+      "sessionExpenses": "Despesas de reparo, reabastecimento e munição registradas durante as sessões",
+      "netCashFlow": "Fluxo de caixa líquido registrado",
+      "unmatchedRedemptions": "Resgates sem correspondência",
+      "session": "Sessão",
+      "started": "Iniciada",
+      "bountyAwards": "Recompensas concedidas",
+      "bondAwards": "Títulos de combate concedidos",
+      "pvpKills": "Abates PvP",
+      "attacksReported": "Ataques relatados",
+      "ownLosses": "Perdas próprias",
+      "ended": "Encerrada",
+      "losses": "Perdas",
+      "ship": "Nave",
+      "loadoutEvidence": "Evidência da configuração",
+      "observation": "Observação",
+      "rebuyQuote": "Custo de recompra relatado",
+      "hudLifecycle": "Ciclo de vida do HUD",
+      "lastTargetObservation": "Última observação de alvo",
+      "statusAge": "Idade do status",
+      "hudProcessing": "Processamento do HUD",
+      "unjournaledReadings": "Distância do alvo, carga dos próprios escudos, carga do capacitor"
+    },
+    "vehicle": {
+      "cockpit": "Cabine",
+      "onFoot": "A pé",
+      "srv": "Veículo de superfície",
+      "fighter": "Caça",
+      "taxi": "Táxi",
+      "multicrew": "Multitripulação",
+      "mothership": "Nave-mãe",
+      "unknown": "Desconhecido"
+    },
+    "lifecycle": {
+      "initialising": "Inicializando",
+      "replaying": "Reproduzindo",
+      "discovering": "Procurando",
+      "live": "Ao vivo",
+      "degraded": "Degradado"
+    },
+    "transaction": {
+      "award": "Recompensa registrada",
+      "matchedRedemption": "Resgate correspondente",
+      "unmatchedRedemption": "Resgate sem correspondência",
+      "lossUncertain": "Possível perda de vouchers",
+      "cost": "Recompra registrada",
+      "sessionExpense": "Despesa de sessão registrada",
+      "missionPayout": "Missão paga"
+    },
+    "outcome": {
+      "submitted": "Submeteu-se à interdição",
+      "forcedDrop": "A interdição forçou uma saída",
+      "interdicted": "Interdição relatada",
+      "interdictionSucceeded": "Interdição bem-sucedida",
+      "interdictionFailed": "Tentativa de interdição falhou",
+      "interdictionAttempted": "Interdição tentada",
+      "escaped": "Interdição evitada",
+      "attackReported": "Ataque relatado",
+      "pvpKill": "Abate PvP registrado",
+      "fighterDestroyed": "Caça destruído",
+      "commanderLoss": "Perda do comandante"
     }
   },
   "format": {

@@ -1,15 +1,22 @@
 import { useTranslation } from 'react-i18next';
+import { journalEventText } from '../../lib/tactical-hud/copy';
+import type { ParseKeys } from 'i18next';
 import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { desktop } from '../../lib/bridge';
+import { journalSlotText } from '../../lib/catalog';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
+import { localizedText } from '../../lib/localized-text';
+import { useModuleNames } from '../../lib/module-names';
 import type { CombatIntelligenceView } from '../../lib/generated/CombatIntelligenceView';
 import type { CombatChange } from '../../lib/generated/CombatChange';
 import type { CombatMissionView } from '../../lib/generated/CombatMissionView';
 import type { CombatPreferences } from '../../lib/generated/CombatPreferences';
 import type { CombatProfile } from '../../lib/generated/CombatProfile';
 import type { CombatTransactionKind } from '../../lib/generated/CombatTransactionKind';
+import type { Lifecycle } from '../../lib/generated/Lifecycle';
+import type { MissionStatus } from '../../lib/generated/MissionStatus';
 import { operationsControl } from '../../lib/operations-control';
 import { useApp } from '../../lib/store';
 import {
@@ -23,6 +30,7 @@ import { useHud } from '../../lib/tactical-hud/store';
 import { Button } from '../ui/button';
 import { displayLocale } from '../../lib/utils';
 
+type CombatKey = ParseKeys<'combat'>;
 const tabs = [
   'Overview',
   'Target history',
@@ -33,28 +41,88 @@ const tabs = [
   'Profiles',
   'Diagnostics',
 ] as const;
-const profileLabels: Record<CombatProfile, string> = {
-  balanced: 'Balanced',
-  defensive: 'Defensive flight',
-  bountyHunting: 'Bounty hunting',
-  conflictZone: 'Conflict zone',
-  mission: 'Combat missions',
-};
-const transactionLabels: Record<CombatTransactionKind, string> = {
-  award: 'Award recorded',
-  matchedRedemption: 'Matched redemption',
-  unmatchedRedemption: 'Unmatched redemption',
-  lossUncertain: 'Potential voucher loss',
-  cost: 'Rebuy recorded',
-  sessionExpense: 'Session expense recorded',
-  missionPayout: 'Mission paid',
-};
-const credits = (value: number | null | undefined) =>
-  value == null ? 'Unconfirmed' : value.toLocaleString(displayLocale()) + ' Cr';
-const moment = (value: number | string | null | undefined) =>
-  value == null ? 'Unreported' : new Date(value).toLocaleString(displayLocale());
-const percent = (value: number | null | undefined) =>
-  value == null ? 'Unreported' : value.toFixed(0) + '%';
+const tabLabels = {
+  Overview: 'combatIntelligence.tab.overview',
+  'Target history': 'combatIntelligence.tab.targetHistory',
+  Missions: 'combatIntelligence.tab.missions',
+  'Reward ledger': 'combatIntelligence.tab.rewardLedger',
+  Sessions: 'combatIntelligence.tab.sessions',
+  Ship: 'combatIntelligence.tab.ship',
+  Profiles: 'combatIntelligence.tab.profiles',
+  Diagnostics: 'combatIntelligence.tab.diagnostics',
+} as const satisfies Record<(typeof tabs)[number], CombatKey>;
+const profileLabels = {
+  balanced: 'profiles.option.balanced',
+  defensive: 'profiles.option.defensive',
+  bountyHunting: 'profiles.option.bountyHunting',
+  conflictZone: 'profiles.option.conflictZone',
+  mission: 'profiles.option.mission',
+} as const satisfies Record<CombatProfile, CombatKey>;
+const transactionLabels = {
+  award: 'combatIntelligence.transaction.award',
+  matchedRedemption: 'combatIntelligence.transaction.matchedRedemption',
+  unmatchedRedemption: 'combatIntelligence.transaction.unmatchedRedemption',
+  lossUncertain: 'combatIntelligence.transaction.lossUncertain',
+  cost: 'combatIntelligence.transaction.cost',
+  sessionExpense: 'combatIntelligence.transaction.sessionExpense',
+  missionPayout: 'combatIntelligence.transaction.missionPayout',
+} as const satisfies Record<CombatTransactionKind, CombatKey>;
+const missionStatuses = {
+  Active: 'missionDetails.status.active',
+  'Not in latest active snapshot': 'missionDetails.status.notInLatestSnapshot',
+  Completed: 'missionDetails.status.completed',
+  Failed: 'missionDetails.status.failed',
+  Abandoned: 'missionDetails.status.abandoned',
+  Unknown: 'missionDetails.status.unknown',
+} as const satisfies Record<MissionStatus, CombatKey>;
+const lifecycles = {
+  Disconnected: 'telemetry.disconnected',
+  Initialising: 'combatIntelligence.lifecycle.initialising',
+  Replaying: 'combatIntelligence.lifecycle.replaying',
+  Discovering: 'combatIntelligence.lifecycle.discovering',
+  Live: 'combatIntelligence.lifecycle.live',
+  Degraded: 'combatIntelligence.lifecycle.degraded',
+  'Simulated replay': 'telemetry.simulated',
+} as const satisfies Record<Lifecycle, CombatKey>;
+/** What Status.json's flags make of the player's whereabouts, and what VehicleSwitch reports (`Mothership`). */
+const vehicles = {
+  Cockpit: 'combatIntelligence.vehicle.cockpit',
+  'On foot': 'combatIntelligence.vehicle.onFoot',
+  SRV: 'combatIntelligence.vehicle.srv',
+  Fighter: 'combatIntelligence.vehicle.fighter',
+  Taxi: 'combatIntelligence.vehicle.taxi',
+  Multicrew: 'combatIntelligence.vehicle.multicrew',
+  Mothership: 'combatIntelligence.vehicle.mothership',
+  Unknown: 'combatIntelligence.vehicle.unknown',
+} as const satisfies Record<string, CombatKey>;
+/** What the backend records about a loadout's freshness (`Ship.loadout_status`), with its words in the catalogue. */
+const loadoutStatuses = {
+  'Cached journal loadout': 'fleetView.loadoutStatus.cachedJournal',
+  'Verified at event time': 'fleetView.loadoutStatus.verified',
+  'Stored ship; cached or unknown loadout': 'fleetView.loadoutStatus.storedShip',
+  'Changed since last Loadout; cached': 'fleetView.loadoutStatus.changed',
+} as const satisfies Record<string, ParseKeys<'commander'>>;
+const lookup = <T extends Record<string, string>>(map: T, value: string): T[keyof T] | undefined =>
+  Object.hasOwn(map, value) ? map[value as keyof T] : undefined;
+
+/** The panel's words and its credit, time and percentage readings, in the display language. */
+function useCombatText() {
+  const { t: l10n } = useTranslation(['combat', 'common']);
+  const unreported = l10n('combatIntelligence.text.unreported');
+  return {
+    l10n,
+    unreported,
+    unavailable: l10n('combatIntelligence.text.unavailable'),
+    credits: (value: number | null | undefined) =>
+      value == null
+        ? l10n('combatIntelligence.text.unconfirmed')
+        : value.toLocaleString(displayLocale()) + ' Cr',
+    moment: (value: number | string | null | undefined) =>
+      value == null ? unreported : new Date(value).toLocaleString(displayLocale()),
+    percent: (value: number | null | undefined) =>
+      value == null ? unreported : value.toFixed(0) + '%',
+  };
+}
 
 function saveLedger(data: CombatIntelligenceView) {
   const { totals, transactions, sessions, estimatedPendingCredits } = data;
@@ -72,7 +140,7 @@ function saveLedger(data: CombatIntelligenceView) {
 }
 
 function CombatReplay() {
-  const { t: l10n } = useTranslation('combat');
+  const { l10n, credits, unavailable } = useCombatText();
   const [cursor, setCursor] = useState<number | null>(null);
   const query = useQuery({
     queryKey: ['combat-intelligence-replay', cursor],
@@ -109,13 +177,31 @@ function CombatReplay() {
       {frame && (
         <Readout
           values={[
-            ['Demo data', `${frame.cursor} / ${frame.total} events`],
-            ['Event', frame.last || 'Start of replay'],
-            ['Target lock', frame.view.facts['combat.target'] ? 'Reported' : 'Unavailable'],
-            ['Bounties earned', credits(detail?.totals.bountiesEarned)],
-            ['Bonds earned', credits(detail?.totals.bondsEarned)],
-            ['Recorded bounties redeemed', credits(detail?.totals.bountiesRedeemed)],
-            ['Estimated mission progress', detail?.summary.mission?.estimate ?? 'Unavailable'],
+            [
+              l10n('combatReplay.label.demoData'),
+              l10n('combatReplay.message.eventCount', {
+                cursor: frame.cursor,
+                total: frame.total,
+              }),
+            ],
+            [
+              l10n('combatReplay.label.event'),
+              frame.last ? journalEventText(frame.last) : l10n('combatReplay.text.startOfReplay'),
+            ],
+            [
+              l10n('combatReplay.label.targetLock'),
+              frame.view.facts['combat.target'] ? l10n('combatReplay.text.reported') : unavailable,
+            ],
+            [l10n('combatReplay.label.bountiesEarned'), credits(detail?.totals.bountiesEarned)],
+            [l10n('combatReplay.label.bondsEarned'), credits(detail?.totals.bondsEarned)],
+            [
+              l10n('combatReplay.label.recordedBountiesRedeemed'),
+              credits(detail?.totals.bountiesRedeemed),
+            ],
+            [
+              l10n('combatReplay.label.estimatedMissionProgress'),
+              detail?.summary.mission?.estimate ?? unavailable,
+            ],
           ]}
         />
       )}
@@ -143,29 +229,37 @@ function MissionDetails({
   mission: CombatMissionView;
   reconcile?: (count: number) => void;
 }) {
-  const { t: l10n } = useTranslation(['combat', 'common']);
+  const { l10n, moment, unreported, unavailable } = useCombatText();
   const progress =
-    mission.estimate == null
-      ? 'Unavailable'
-      : mission.estimate + ' / ' + (mission.objective ?? '?');
+    mission.estimate == null ? unavailable : mission.estimate + ' / ' + (mission.objective ?? '?');
   return (
     <details>
       <summary>
         {mission.name} ·{' '}
         {mission.expired
           ? l10n('missionDetails.text.deadlinePassed')
-          : (mission.status ?? l10n('common:status.unknown'))}
+          : mission.status
+            ? l10n(missionStatuses[mission.status])
+            : l10n('common:status.unknown')}
       </summary>
       <Readout
         values={[
-          ['Issuer', mission.issuer ?? 'Unreported'],
-          ['Target faction', mission.targetFaction ?? 'Unreported'],
-          ['Destination', mission.destination ?? 'Unreported'],
-          ['Deadline', moment(mission.expiresAt)],
-          ['Required count', mission.objective ?? 'Unreported'],
-          ['Estimated progress', progress],
-          ['Manually verified count', mission.adjustment?.reportedProgress ?? 'Unreported'],
-          ['Assignment', mission.wing ? 'Wing' : 'Solo or unreported'],
+          [l10n('missionDetails.label.issuer'), mission.issuer ?? unreported],
+          [l10n('missionDetails.label.targetFaction'), mission.targetFaction ?? unreported],
+          [l10n('missionDetails.label.destination'), mission.destination ?? unreported],
+          [l10n('missionDetails.label.deadline'), moment(mission.expiresAt)],
+          [l10n('missionDetails.label.requiredCount'), mission.objective ?? unreported],
+          [l10n('missionDetails.label.estimatedProgress'), progress],
+          [
+            l10n('missionDetails.label.manuallyVerifiedCount'),
+            mission.adjustment?.reportedProgress ?? unreported,
+          ],
+          [
+            l10n('missionDetails.label.assignment'),
+            mission.wing
+              ? l10n('missionDetails.text.wing')
+              : l10n('missionDetails.text.soloOrUnreported'),
+          ],
         ]}
       />
       {reconcile && mission.status === 'Active' && !mission.expired && (
@@ -240,7 +334,7 @@ function Profiles({
         >
           {profiles.map((profile) => (
             <option key={profile} value={profile}>
-              {profileLabels[profile]}
+              {l10n(profileLabels[profile])}
             </option>
           ))}
         </select>
@@ -268,10 +362,10 @@ function Profiles({
       </label>
       {(
         [
-          ['showTargetCondition', 'Show target condition snapshots'],
-          ['showReportedBounty', 'Show bounty at scan'],
-          ['showPips', 'Show power allocation'],
-          ['showWing', 'Show wing context'],
+          ['showTargetCondition', 'profiles.text.showTargetCondition'],
+          ['showReportedBounty', 'profiles.text.showReportedBounty'],
+          ['showPips', 'profiles.text.showPips'],
+          ['showWing', 'profiles.text.showWing'],
         ] as const
       ).map(([field, label]) => (
         <label key={field}>
@@ -280,18 +374,18 @@ function Profiles({
             checked={values[field]}
             onChange={(event) => setValues({ ...values, [field]: event.target.checked })}
           />{' '}
-          {label}
+          {l10n(label)}
         </label>
       ))}
       {(
         [
-          ['hullWarningPercent', 'Hull warning threshold (%)', 25, 100],
-          ['missionExpiryMinutes', 'Mission deadline warning (minutes, 0 to disable)', 0, 1440],
-          ['highValueAward', 'High-value bounty threshold (Cr, 0 to disable)', 0, 100_000_000],
+          ['hullWarningPercent', 'profiles.text.hullWarningPercent', 25, 100],
+          ['missionExpiryMinutes', 'profiles.text.missionExpiryMinutes', 0, 1440],
+          ['highValueAward', 'profiles.text.highValueAward', 0, 100_000_000],
         ] as const
       ).map(([field, label, min, max]) => (
         <label key={field} className="tactical-hud-field">
-          <span>{label}</span>
+          <span>{l10n(label)}</span>
           <input
             type="number"
             min={min}
@@ -382,8 +476,10 @@ function Profiles({
 }
 
 export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
-  const { t: l10n } = useTranslation('combat');
+  const { l10n, credits, moment, percent, unreported, unavailable } = useCombatText();
+  const { t: commander, i18n } = useTranslation('commander');
   const termLocale = useGameTermLocale();
+  const moduleNames = useModuleNames();
   const [tab, setTab] = useState<(typeof tabs)[number]>('Overview');
   const selected = useApp((s) => s.selected ?? s.snapshot?.state.active ?? null);
   const active = useApp((s) => s.snapshot?.state.active ?? null);
@@ -409,7 +505,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
       await query.refetch();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : 'Combat Intelligence could not save the change.',
+        error instanceof Error ? error.message : l10n('combatIntelligence.message.saveFailed'),
       );
     } finally {
       setBusy(false);
@@ -425,6 +521,16 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
   const pipAllocation = value('ship.pips');
   const vehicle = value('player.context');
   const fireGroup = value('ship.fireGroup');
+  const loadoutStatus = (status: string | undefined) => {
+    if (status == null) return l10n('combatIntelligence.text.lastRecordedLoadout');
+    const key = lookup(loadoutStatuses, status);
+    return key ? commander(key) : status;
+  };
+  const vehicleName = (name: string | null | undefined) => {
+    if (name == null) return unreported;
+    const key = lookup(vehicles, name);
+    return key ? l10n(key) : name;
+  };
   return (
     <div className="tactical-combat-intel">
       <div className="tactical-hud-actions">
@@ -443,7 +549,7 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
             aria-pressed={section === tab}
             onClick={() => setTab(section)}
           >
-            {section}
+            {l10n(tabLabels[section])}
           </button>
         ))}
       </nav>
@@ -465,53 +571,62 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           <Readout
             values={[
               [
-                'Shield state',
+                l10n('combatIntelligence.label.shieldState'),
                 vehicle === 'Cockpit' && typeof shield === 'boolean'
                   ? shield
-                    ? 'Online'
-                    : 'Offline'
-                  : 'Unreported',
-              ],
-              ['Last reported hull', data.hull ? percent(data.hull.value * 100) : 'Unreported'],
-              ['Hull observation', moment(data.hull?.timestamp)],
-              [
-                'SYS / ENG / WEP allocation',
-                Array.isArray(pipAllocation) ? pipAllocation.join(' / ') : 'Unreported',
+                    ? l10n('combatIntelligence.text.online')
+                    : l10n('combatIntelligence.text.offline')
+                  : unreported,
               ],
               [
-                'Controlled vehicle',
-                typeof vehicle === 'string' ? vehicle : (data.crew.reportedVehicle ?? 'Unreported'),
+                l10n('combatIntelligence.label.lastReportedHull'),
+                data.hull ? percent(data.hull.value * 100) : unreported,
+              ],
+              [l10n('combatIntelligence.label.hullObservation'), moment(data.hull?.timestamp)],
+              [
+                l10n('combatIntelligence.label.pipAllocation'),
+                Array.isArray(pipAllocation) ? pipAllocation.join(' / ') : unreported,
               ],
               [
-                'Fire group (journal index)',
-                typeof fireGroup === 'number' ? fireGroup : 'Unreported',
+                l10n('combatIntelligence.label.controlledVehicle'),
+                vehicleName(typeof vehicle === 'string' ? vehicle : data.crew.reportedVehicle),
               ],
               [
-                'Flight assist',
+                l10n('combatIntelligence.label.fireGroup'),
+                typeof fireGroup === 'number' ? fireGroup : unreported,
+              ],
+              [
+                l10n('combatIntelligence.label.flightAssist'),
                 value('ship.flightAssist') === true
-                  ? 'On'
+                  ? l10n('combatIntelligence.text.on')
                   : value('ship.flightAssist') === false
-                    ? 'Off'
-                    : 'Unreported',
+                    ? l10n('combatIntelligence.text.off')
+                    : unreported,
               ],
               [
-                'Hardpoints',
+                l10n('combatIntelligence.label.hardpoints'),
                 value('ship.hardpoints') === true
-                  ? 'Deployed'
+                  ? l10n('combatIntelligence.text.deployed')
                   : value('ship.hardpoints') === false
-                    ? 'Retracted'
-                    : 'Unreported',
+                    ? l10n('combatIntelligence.text.retracted')
+                    : unreported,
               ],
               [
-                'FSD',
+                l10n('combatIntelligence.label.fsd'),
                 value('ship.fsdCharging') === true
-                  ? 'Charging'
+                  ? l10n('combatIntelligence.text.charging')
                   : value('ship.fsdCooldown') === true
-                    ? 'Cooldown'
-                    : 'Unreported',
+                    ? l10n('combatIntelligence.text.cooldown')
+                    : unreported,
               ],
-              ['Wingmates reported', data.crew.wing?.length ?? 'Unreported'],
-              ['Fighter condition at report', percent(data.crew.fighterHullPercent)],
+              [
+                l10n('combatIntelligence.label.wingmatesReported'),
+                data.crew.wing?.length ?? unreported,
+              ],
+              [
+                l10n('combatIntelligence.label.fighterCondition'),
+                percent(data.crew.fighterHullPercent),
+              ],
             ]}
           />
           {data.summary.mission && <MissionDetails mission={data.summary.mission} />}
@@ -534,24 +649,35 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               </summary>
               <Readout
                 values={[
-                  ['Scan stage', scan.stage ?? 'Unreported'],
-                  ['Legal status at scan', scan.legalStatus ?? 'Unreported'],
+                  [l10n('combatIntelligence.label.scanStage'), scan.stage ?? unreported],
                   [
-                    'Rank',
-                    gameLabel(termLocale, 'combatRank', scan.rank, scan.rank ?? 'Unreported'),
+                    l10n('combatIntelligence.label.legalStatusAtScan'),
+                    scan.legalStatus ?? unreported,
                   ],
-                  ['Faction', scan.faction ?? 'Unreported'],
-                  ['Bounty at scan', credits(scan.bounty)],
-                  ['Shields at scan', percent(scan.shieldPercent)],
-                  ['Hull at scan', percent(scan.hullPercent)],
-                  ['Subsystem at scan', scan.subsystem ?? 'Unreported'],
-                  ['Subsystem health at scan', percent(scan.subsystemPercent)],
                   [
-                    'Power affiliation',
-                    gameLabel(termLocale, 'power', scan.power, scan.power ?? 'Unreported'),
+                    l10n('combatIntelligence.label.rank'),
+                    gameLabel(termLocale, 'combatRank', scan.rank, scan.rank ?? unreported),
+                  ],
+                  [l10n('combatIntelligence.label.faction'), scan.faction ?? unreported],
+                  [l10n('combatIntelligence.label.bountyAtScan'), credits(scan.bounty)],
+                  [l10n('combatIntelligence.label.shieldsAtScan'), percent(scan.shieldPercent)],
+                  [l10n('combatIntelligence.label.hullAtScan'), percent(scan.hullPercent)],
+                  [l10n('combatIntelligence.label.subsystemAtScan'), scan.subsystem ?? unreported],
+                  [
+                    l10n('combatIntelligence.label.subsystemHealthAtScan'),
+                    percent(scan.subsystemPercent),
+                  ],
+                  [
+                    l10n('combatIntelligence.label.powerAffiliation'),
+                    gameLabel(termLocale, 'power', scan.power, scan.power ?? unreported),
                   ],
                   ...(data.summary.preferences.showPilotNames
-                    ? [['Pilot', scan.pilot ?? 'Unreported'] as [string, ReactNode]]
+                    ? [
+                        [l10n('combatIntelligence.label.pilot'), scan.pilot ?? unreported] as [
+                          string,
+                          ReactNode,
+                        ],
+                      ]
                     : []),
                 ]}
               />
@@ -610,23 +736,41 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           </div>
           <Readout
             values={[
-              ['Bounties earned', credits(data.totals.bountiesEarned)],
-              ['Combat bonds earned', credits(data.totals.bondsEarned)],
-              ['Bounties redeemed (net)', credits(data.totals.bountiesRedeemed)],
-              ['Combat bonds redeemed (net)', credits(data.totals.bondsRedeemed)],
               [
-                'Pending from matched journal records (estimate)',
+                l10n('combatIntelligence.label.bountiesEarned'),
+                credits(data.totals.bountiesEarned),
+              ],
+              [
+                l10n('combatIntelligence.label.combatBondsEarned'),
+                credits(data.totals.bondsEarned),
+              ],
+              [
+                l10n('combatIntelligence.label.bountiesRedeemedNet'),
+                credits(data.totals.bountiesRedeemed),
+              ],
+              [
+                l10n('combatIntelligence.label.combatBondsRedeemedNet'),
+                credits(data.totals.bondsRedeemed),
+              ],
+              [
+                l10n('combatIntelligence.label.pendingEstimate'),
                 credits(data.estimatedPendingCredits),
               ],
-              ['Value at risk after losses', credits(data.totals.uncertainAfterLoss)],
-              ['Combat missions paid', credits(data.totals.missionPayouts)],
-              ['Rebuys recorded', credits(data.totals.rebuyCosts)],
               [
-                'Repair, refuel and ammo expenses recorded during sessions',
+                l10n('combatIntelligence.label.valueAtRisk'),
+                credits(data.totals.uncertainAfterLoss),
+              ],
+              [
+                l10n('combatIntelligence.label.combatMissionsPaid'),
+                credits(data.totals.missionPayouts),
+              ],
+              [l10n('combatIntelligence.label.rebuysRecorded'), credits(data.totals.rebuyCosts)],
+              [
+                l10n('combatIntelligence.label.sessionExpenses'),
                 credits(data.totals.sessionExpenses),
               ],
               [
-                'Recorded net cash flow',
+                l10n('combatIntelligence.label.netCashFlow'),
                 credits(
                   data.totals.bountiesRedeemed +
                     data.totals.bondsRedeemed +
@@ -635,7 +779,10 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                     data.totals.sessionExpenses,
                 ),
               ],
-              ['Unmatched redemptions', data.totals.unmatchedRedemptions],
+              [
+                l10n('combatIntelligence.label.unmatchedRedemptions'),
+                data.totals.unmatchedRedemptions,
+              ],
             ]}
           />
           <label className="tactical-hud-field">
@@ -660,14 +807,18 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               .map((row) => (
                 <li key={row.id}>
                   <strong>
-                    {transactionLabels[row.kind]} · {credits(row.credits)}
+                    {l10n(transactionLabels[row.kind])} · {credits(row.credits)}
                   </strong>
                   <small>
                     {[
                       moment(row.at),
                       row.system,
                       row.faction,
-                      row.brokerPercent == null ? null : `${row.brokerPercent}% broker rate`,
+                      row.brokerPercent == null
+                        ? null
+                        : l10n('combatIntelligence.message.brokerRate', {
+                            percent: row.brokerPercent,
+                          }),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -695,15 +846,26 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           </div>
           <Readout
             values={[
-              ['Session', running ? 'Active' : 'Idle'],
-              ['Started', moment(session.started)],
-              ['Bounty awards', session.counts.bounty_awards ?? 0],
-              ['Bond awards', session.counts.bond_awards ?? 0],
-              ['PvP kills', session.counts.pvp_kills ?? 0],
-              ['Attacks reported', session.counts.attacks ?? 0],
-              ['Own losses', session.counts.own_losses ?? 0],
-              ['Bounties earned', credits(session.counts.bounty_credits ?? 0)],
-              ['Bonds earned', credits(session.counts.bond_credits ?? 0)],
+              [
+                l10n('combatIntelligence.label.session'),
+                running
+                  ? l10n('combatIntelligence.text.active')
+                  : l10n('combatIntelligence.text.idle'),
+              ],
+              [l10n('combatIntelligence.label.started'), moment(session.started)],
+              [l10n('combatIntelligence.label.bountyAwards'), session.counts.bounty_awards ?? 0],
+              [l10n('combatIntelligence.label.bondAwards'), session.counts.bond_awards ?? 0],
+              [l10n('combatIntelligence.label.pvpKills'), session.counts.pvp_kills ?? 0],
+              [l10n('combatIntelligence.label.attacksReported'), session.counts.attacks ?? 0],
+              [l10n('combatIntelligence.label.ownLosses'), session.counts.own_losses ?? 0],
+              [
+                l10n('combatIntelligence.label.bountiesEarned'),
+                credits(session.counts.bounty_credits ?? 0),
+              ],
+              [
+                l10n('combatIntelligence.label.bondsEarned'),
+                credits(session.counts.bond_credits ?? 0),
+              ],
             ]}
           />
           {data.sessions.map((row) => (
@@ -714,10 +876,16 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               </summary>
               <Readout
                 values={[
-                  ['Ended', moment(row.session.ended)],
-                  ['Bounty awards', row.session.counts.bounty_awards ?? 0],
-                  ['Bond awards', row.session.counts.bond_awards ?? 0],
-                  ['Losses', row.session.counts.own_losses ?? 0],
+                  [l10n('combatIntelligence.label.ended'), moment(row.session.ended)],
+                  [
+                    l10n('combatIntelligence.label.bountyAwards'),
+                    row.session.counts.bounty_awards ?? 0,
+                  ],
+                  [
+                    l10n('combatIntelligence.label.bondAwards'),
+                    row.session.counts.bond_awards ?? 0,
+                  ],
+                  [l10n('combatIntelligence.label.losses'), row.session.counts.own_losses ?? 0],
                 ]}
               />
             </details>
@@ -727,39 +895,39 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
               <summary>{l10n('combatIntelligence.text.recentCombatEvents')}</summary>
               <ul className="tactical-combat-entries">
                 {data.engagements.map((row) => {
-                  const outcome =
+                  const outcome: CombatKey =
                     row.event === 'Interdicted'
                       ? row.data.Submitted === true
-                        ? 'Submitted to interdiction'
+                        ? 'combatIntelligence.outcome.submitted'
                         : row.data.Submitted === false
-                          ? 'Interdiction forced a drop'
-                          : 'Interdiction reported'
+                          ? 'combatIntelligence.outcome.forcedDrop'
+                          : 'combatIntelligence.outcome.interdicted'
                       : row.event === 'Interdiction'
                         ? row.data.Success === true
-                          ? 'Interdiction succeeded'
+                          ? 'combatIntelligence.outcome.interdictionSucceeded'
                           : row.data.Success === false
-                            ? 'Interdiction attempt failed'
-                            : 'Interdiction attempted'
+                            ? 'combatIntelligence.outcome.interdictionFailed'
+                            : 'combatIntelligence.outcome.interdictionAttempted'
                         : row.event === 'EscapeInterdiction'
-                          ? 'Escaped interdiction'
+                          ? 'combatIntelligence.outcome.escaped'
                           : row.event === 'UnderAttack'
-                            ? 'Attack reported'
+                            ? 'combatIntelligence.outcome.attackReported'
                             : row.event === 'PVPKill'
-                              ? 'PvP kill recorded'
+                              ? 'combatIntelligence.outcome.pvpKill'
                               : row.event === 'FighterDestroyed'
-                                ? 'Fighter destroyed'
-                                : 'Commander loss';
+                                ? 'combatIntelligence.outcome.fighterDestroyed'
+                                : 'combatIntelligence.outcome.commanderLoss';
                   const source =
                     row.data.IsThargoid === true
-                      ? 'Thargoid'
+                      ? gameLabel(termLocale, 'allegiance', 'Thargoid', 'Thargoid')
                       : row.data.IsPlayer === true
-                        ? 'Player'
+                        ? l10n('combatIntelligence.text.player')
                         : row.data.IsPlayer === false
-                          ? 'NPC'
+                          ? l10n('combatIntelligence.text.npc')
                           : undefined;
                   return (
                     <li key={row.id}>
-                      <strong>{outcome}</strong>
+                      <strong>{l10n(outcome)}</strong>
                       <small>
                         {[moment(row.timestamp), row.system, source, row.data.Target]
                           .filter(Boolean)
@@ -780,18 +948,28 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
             <>
               <Readout
                 values={[
-                  ['Ship', data.loadout.ShipName || data.loadout.Ship || 'Unreported'],
-                  ['Loadout evidence', data.loadout.loadout_status ?? 'Last recorded loadout'],
-                  ['Observation', moment(data.loadout.timestamp)],
-                  ['Reported rebuy quote', credits(data.loadout.Rebuy)],
+                  [
+                    l10n('combatIntelligence.label.ship'),
+                    data.loadout.ShipName ||
+                      (data.loadout.Ship &&
+                        gameLabel(termLocale, 'ship', data.loadout.Ship, data.loadout.Ship)) ||
+                      unreported,
+                  ],
+                  [
+                    l10n('combatIntelligence.label.loadoutEvidence'),
+                    loadoutStatus(data.loadout.loadout_status),
+                  ],
+                  [l10n('combatIntelligence.label.observation'), moment(data.loadout.timestamp)],
+                  [l10n('combatIntelligence.label.rebuyQuote'), credits(data.loadout.Rebuy)],
                 ]}
               />
               <ul className="tactical-combat-entries">
                 {data.loadout.Modules?.map((module) => (
                   <li key={module.Slot}>
-                    <strong>{module.Slot}</strong>
+                    <strong>{localizedText(i18n, journalSlotText(module.Slot))}</strong>
                     <small>
-                      {module.Item} · {percent(module.Health == null ? null : module.Health * 100)}
+                      {moduleNames.label(module.Item)} ·{' '}
+                      {percent(module.Health == null ? null : module.Health * 100)}
                     </small>
                   </li>
                 ))}
@@ -818,12 +996,14 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
           <Readout
             values={[
               [
-                'HUD lifecycle',
-                demo ? 'Simulated replay' : (production?.lifecycle ?? 'Disconnected'),
+                l10n('combatIntelligence.label.hudLifecycle'),
+                l10n(
+                  lifecycles[demo ? 'Simulated replay' : (production?.lifecycle ?? 'Disconnected')],
+                ),
               ],
-              ['Last target observation', moment(data?.scans[0]?.at)],
+              [l10n('combatIntelligence.label.lastTargetObservation'), moment(data?.scans[0]?.at)],
               [
-                'Status age',
+                l10n('combatIntelligence.label.statusAge'),
                 !demo && production?.diagnostics.statusAt != null
                   ? Math.max(
                       0,
@@ -834,17 +1014,21 @@ export function CombatIntelligence({ openLayout }: { openLayout: () => void }) {
                           1000,
                       ),
                     ) + ' s'
-                  : 'Unavailable',
+                  : unavailable,
               ],
               [
-                'HUD processing',
+                l10n('combatIntelligence.label.hudProcessing'),
                 !demo && production
-                  ? production.diagnostics.processingMs.toFixed(2) + ' ms'
-                  : 'Unavailable',
+                  ? production.diagnostics.processingMs.toLocaleString(displayLocale() ?? 'en-IE', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                      useGrouping: false,
+                    }) + ' ms'
+                  : unavailable,
               ],
               [
-                'Target distance, own shield charge, capacitor charge',
-                'Unavailable from the journal',
+                l10n('combatIntelligence.label.unjournaledReadings'),
+                l10n('combatIntelligence.text.unavailableFromJournal'),
               ],
             ]}
           />

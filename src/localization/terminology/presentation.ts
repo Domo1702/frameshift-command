@@ -21,7 +21,13 @@ export function gameLabel(
   return resolveGameTerm(category, id, locale, { fallback, journal }).label;
 }
 
-export function miningGameLabel(locale: LocaleId, id: string, fallback?: string) {
+/**
+ * FrameShift's mining ids (`miningName`) that are not the game's commodity symbol: Void Opals are `Opal`. Read only
+ * for another language, so English keeps the name each screen gave.
+ */
+const miningSymbols: Readonly<Record<string, string>> = { voidopal: 'Opal', voidopals: 'Opal' };
+export function miningGameLabel(locale: LocaleId, mineral: string, fallback?: string) {
+  const id = (locale !== englishLocale && miningSymbols[mineral]) || mineral;
   const category = findGameTerm('commodity', id)
     ? 'commodity'
     : findGameTerm('material', id)

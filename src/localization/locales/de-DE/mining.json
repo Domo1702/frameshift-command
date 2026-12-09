@@ -561,6 +561,42 @@
       "attributed": "{{credits}} dieser Tour zugeordnet",
       "refined_one": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scan",
       "refined_other": "{{tonnes}} t raffiniert bei {{count}} Prospektor-Scans"
+    },
+    "content": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "reason": {
+      "cargoFull": "Der gemeldete Frachtraum ist voll.",
+      "noRemaining": "Der Scan meldet keinen verbleibenden Gehalt.",
+      "remainingBelow": "Verbleibender Gehalt unter {{percent}} % für {{mineral}}.",
+      "remainingMissing": "Verbleibender Gehalt fehlt für die Regel {{mineral}}.",
+      "concentration": "{{mineral}} {{percent}} % · Minimum {{minimum}} % · bevorzugt {{preferred}} % · ausgezeichnet {{excellent}} %.",
+      "rulesMissing": "Konzentrationen oder Profilregeln fehlen.",
+      "noPreferred": "Keine bevorzugten Mineralien gemeldet.",
+      "motherlodeIgnored": "Die gemeldete Hauptader wird ignoriert.",
+      "preferredMotherlode": "Bevorzugte Hauptader gemeldet: {{mineral}}.",
+      "motherlodeOutside": "Hauptader außerhalb der Vorlieben dieses Profils gemeldet.",
+      "noMotherlode": "Der Scan meldet keine Hauptader.",
+      "materialContent": "Der Scan enthält Angaben zum Materialgehalt.",
+      "noMethodDetails": "Der Scan liefert keine methodenspezifischen Angaben zu Vorkommen oder Abbau.",
+      "cargoUnverified": "Frachtraum nicht bestätigt.",
+      "noLimpets": "Keine Drohnen gemeldet."
+    },
+    "limpet": {
+      "Prospector": "Prospektor-Drohne",
+      "Collection": "Sammeldrohne",
+      "Hatchbreaker": "Ladeluken-Knacker-Drohne",
+      "FuelTransfer": "Treibstofftransfer-Drohne",
+      "Repair": "Reparaturdrohne",
+      "Research": "Forschungsdrohne",
+      "Decontamination": "Dekontaminationsdrohne",
+      "Recon": "Aufklärungsdrohne"
+    },
+    "quoteSource": {
+      "marketData": "Marktdaten",
+      "marketSale": "Erfasster Verkauf"
     }
   },
   "reserveLevel": {

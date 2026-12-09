@@ -1,5 +1,8 @@
-import { tHud } from './copy';
+import { englishCopy, tCopy, tHud } from './copy';
 import { translator } from '../../localization/i18n';
+import { formatters } from '../../localization/formatters';
+import { englishLocale, isLocale } from '../../localization/locale-registry';
+import { gameLabel } from '../../localization/terminology/presentation';
 import { referenceSize } from './model';
 import { projectPanelArtwork, context2d } from './perspective';
 import { tones, type Card, type Icon } from './skin';
@@ -29,6 +32,11 @@ function artwork() {
 }
 
 type Context = CanvasRenderingContext2D;
+const language = () =>
+  isLocale(translator.engine.language) ? translator.engine.language : englishLocale;
+/** Demonstration credits; English keeps the figures it has always shown. */
+const credits = (value: number) =>
+  (englishCopy() ? value.toLocaleString('en-US') : formatters(language()).integer(value)) + ' CR';
 type Graphic = Card['graphic'];
 class Painter {
   constructor(
@@ -286,10 +294,10 @@ class Painter {
     this.header('dna');
     this.insetImage('species', 23, 62, 123, 116);
     const right = 163;
-    this.text('SPECIES (CONFIRMED)', right, 76, 15, light, this.w - right - 17);
+    this.text(tCopy('demoHud.text.speciesConfirmed'), right, 76, 15, light, this.w - right - 17);
     this.text('Stratum Tectonicas', right, 102, 23, light, this.w - right - 15, 'left', 500, true);
     this.line(right, 122, this.w - 22, 122, this.accent + '44');
-    this.text('SAMPLE PROGRESS', right, 141, 15, light, this.w - right - 62);
+    this.text(tCopy('demoHud.text.sampleProgress'), right, 141, 15, light, this.w - right - 62);
     this.text(progress + ' / 3', this.w - 25, 142, 17, light, undefined, 'right');
     this.meter(right, 164, this.w - right - 22, progress / 3, 3, '#39fcb0', false);
     for (const [i, [icon, label, value]] of (
@@ -298,11 +306,13 @@ class Painter {
         ['planet', tHud('currentBody'), body],
         [
           'info',
-          progress === 3
-            ? 'Sample chain complete.'
-            : progress === 2
-              ? 'One more valid sample required.'
-              : 'Two more valid samples required.',
+          tCopy(
+            progress === 3
+              ? 'demoHud.text.chainComplete'
+              : progress === 2
+                ? 'demoHud.text.oneMoreSample'
+                : 'demoHud.text.twoMoreSamples',
+          ),
           '',
         ],
       ] as const
@@ -318,16 +328,25 @@ class Painter {
   target(graphic: Extract<Graphic, { kind: 'target' }>) {
     this.bevel(5, 6, this.w - 11, this.h - 12, { cut: 20 });
     this.header('aim');
-    this.text('◢  S C A N   S N A P S H O T  //', 23, 67, 14, light, 214);
+    const snapshot = [...tCopy('demoHud.text.scanSnapshot')].join(' ');
+    this.text('◢  ' + snapshot + '  //', 23, 67, 14, light, 214);
     this.text(graphic.age, this.w - 23, 69, 12, tones.muted, 70, 'right');
     if (graphic.name === 'Federal Gunship') this.insetImage('ship', 22, 88, 128, 93);
     else this.insetImage('cobra', 22, 88, 128, 93);
     for (const [i, [name, value, color]] of (
       [
-        ['TYPE:', graphic.name, light],
-        ['STATUS:', graphic.scan ? 'Wanted' : '—', tones.red],
-        ['COMBAT RANK:', graphic.scan ? 'Dangerous' : '—', tones.red],
-        ['BOUNTY VALUE:', graphic.scan ? '2,460,000 CR' : '—', tones.amber],
+        [tCopy('demoHud.text.type'), graphic.name, light],
+        [
+          tCopy('demoHud.text.status'),
+          graphic.scan ? tCopy('demoHud.text.wanted') : '—',
+          tones.red,
+        ],
+        [
+          tCopy('demoHud.text.combatRank'),
+          graphic.scan ? gameLabel(language(), 'combatRank', 'Dangerous', 'Dangerous') : '—',
+          tones.red,
+        ],
+        [tCopy('demoHud.text.bountyValue'), graphic.scan ? credits(2460000) : '—', tones.amber],
       ] as const
     ).entries()) {
       const y = 101 + i * 22;
@@ -337,9 +356,23 @@ class Painter {
       this.text(value, readingStart, y, 15, color, this.w - readingStart - 19);
     }
     const values = [
-      { icon: 'molecule', title: 'SUBSYSTEM: Power Plant', value: 63, color: '#ff9b34' },
-      { icon: 'shield', title: 'TARGET HULL', value: 78, color: '#ffcf8a' },
-      { icon: 'shieldBlue', title: 'TARGET SHIELDS', value: 42, color: '#73dffa' },
+      {
+        icon: 'molecule',
+        title: tCopy('demoHud.text.subsystem', {
+          value: englishCopy()
+            ? 'Power Plant'
+            : gameLabel(language(), 'module', 'int_powerplant_size2_class1', 'Power Plant'),
+        }),
+        value: 63,
+        color: '#ff9b34',
+      },
+      { icon: 'shield', title: tCopy('demoHud.text.targetHull'), value: 78, color: '#ffcf8a' },
+      {
+        icon: 'shieldBlue',
+        title: tCopy('demoHud.text.targetShields'),
+        value: 42,
+        color: '#73dffa',
+      },
     ] as const;
     for (const [i, row] of values.entries()) {
       const y = 202 + i * 47;
@@ -367,18 +400,18 @@ class Painter {
       this.text(text, this.w - 21, y, 18, color, max, 'right');
     };
     value(
-      'OWN SHIELDS',
+      tCopy('demoHud.text.ownShields'),
       graphic.shields ? tHud('online') : tHud('offline'),
       'shieldBlue',
       75,
       graphic.shields ? tones.cyan : tones.red,
     );
     this.line(19, 89, this.w - 18, 89, this.accent + '44');
-    value('OWN HULL', graphic.hull + '%', 'hull', 107, tones.amber);
+    value(tCopy('demoHud.text.ownHull'), graphic.hull + '%', 'hull', 107, tones.amber);
     this.meter(this.w - 185, 113, 116, graphic.hull / 100, 6, '#ffbb49');
     this.line(19, 128, this.w - 18, 128, this.accent + '44');
     this.icon('pips', 23, 141, 29, 25);
-    this.text('PIPS (SYS / ENG / WEP)', 63, 151, 15);
+    this.text(tCopy('demoHud.text.pips'), 63, 151, 15);
     for (const [i, system] of ['SYS', 'ENG', 'WEP'].entries()) {
       const x = 69 + i * 96;
       this.meter(x + 4, 170, 53, i === 1 ? 0.67 : 0.8, 3, '#ffbb49');
@@ -386,9 +419,9 @@ class Painter {
     }
     for (const [i, [name, reading, icon]] of (
       [
-        ['BOUNTIES EARNED (SESSION)', graphic.bounties, 'credits'],
-        ['REWARDED KILLS', String(graphic.kills), 'aim'],
-        ['WING (2)', '', 'pips'],
+        [tCopy('demoHud.text.bountiesEarnedSession'), graphic.bounties, 'credits'],
+        [tCopy('demoHud.text.rewardedKills'), String(graphic.kills), 'aim'],
+        [tCopy('demoHud.text.wingCount', { value: 2 }), '', 'pips'],
       ] as const
     ).entries()) {
       const y = 223 + i * 33;
@@ -598,8 +631,24 @@ class Painter {
       case 'prospect-cue':
         this.bevel(5, 6, this.w - 10, this.h - 13, { cut: 13, soft: true });
         this.icon('aim', 17, 32, 31);
-        this.text('PROSPECTOR  //', 56, 37, 18, tones.amber, 131, 'left', 500);
-        this.text(graphic.subject ?? 'Metallic asteroid', 57, 59, 16, light, this.w - 72);
+        this.text(
+          tCopy('demoHud.text.prospector') + '  //',
+          56,
+          37,
+          18,
+          tones.amber,
+          131,
+          'left',
+          500,
+        );
+        this.text(
+          graphic.subject ?? tCopy('demoHud.text.metallicAsteroid'),
+          57,
+          59,
+          16,
+          light,
+          this.w - 72,
+        );
         this.text(
           graphic.advice,
           57,

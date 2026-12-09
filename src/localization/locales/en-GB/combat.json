@@ -228,7 +228,9 @@
       "average": "galactic average · {{source}} · {{date}}",
       "averageHistorical": "Historical galactic average · {{source}} · {{date}}",
       "recordedMarket": "recorded market",
-      "manualEstimate": "Manual estimate"
+      "manualEstimate": "Manual estimate",
+      "marketData": "Market data",
+      "marketSale": "Recorded sale"
     }
   },
   "combatChart": {
@@ -377,16 +379,50 @@
       "nextJournalEvent": "Next journal event"
     },
     "text": {
-      "combatReplayCould": "Combat replay could not be loaded."
+      "combatReplayCould": "Combat replay could not be loaded.",
+      "startOfReplay": "Start of replay",
+      "reported": "Reported"
+    },
+    "label": {
+      "demoData": "Demo data",
+      "event": "Event",
+      "targetLock": "Target lock",
+      "bountiesEarned": "Bounties earned",
+      "bondsEarned": "Bonds earned",
+      "recordedBountiesRedeemed": "Recorded bounties redeemed",
+      "estimatedMissionProgress": "Estimated mission progress"
+    },
+    "message": {
+      "eventCount": "{{cursor}} / {{total}} events"
     }
   },
   "missionDetails": {
     "text": {
       "deadlinePassed": "Deadline passed",
-      "countCheckedGame": "Count checked in-game"
+      "countCheckedGame": "Count checked in-game",
+      "wing": "Wing",
+      "soloOrUnreported": "Solo or unreported"
     },
     "action": {
       "recordCheckedCount": "Record checked count"
+    },
+    "label": {
+      "issuer": "Issuer",
+      "targetFaction": "Target faction",
+      "destination": "Destination",
+      "deadline": "Deadline",
+      "requiredCount": "Required count",
+      "estimatedProgress": "Estimated progress",
+      "manuallyVerifiedCount": "Manually verified count",
+      "assignment": "Assignment"
+    },
+    "status": {
+      "active": "Active",
+      "notInLatestSnapshot": "Not in latest active snapshot",
+      "completed": "Completed",
+      "failed": "Failed",
+      "abandoned": "Abandoned",
+      "unknown": "Unknown"
     }
   },
   "profiles": {
@@ -396,13 +432,27 @@
       "showOlderScans": "Show older scans with a stale label",
       "showMissionSession": "Show the mission and session strip",
       "showPilotNames": "Show pilot names in target history",
-      "savedProfileName": "Saved profile name"
+      "savedProfileName": "Saved profile name",
+      "showTargetCondition": "Show target condition snapshots",
+      "showReportedBounty": "Show bounty at scan",
+      "showPips": "Show power allocation",
+      "showWing": "Show wing context",
+      "hullWarningPercent": "Hull warning threshold (%)",
+      "missionExpiryMinutes": "Mission deadline warning (minutes, 0 to disable)",
+      "highValueAward": "High-value bounty threshold (Cr, 0 to disable)"
     },
     "action": {
       "saveCombatProfile": "Save combat profile",
       "saveUnderName": "Save under this name",
       "restoreDefaultSettings": "Restore default settings",
       "load": "Load"
+    },
+    "option": {
+      "balanced": "Balanced",
+      "defensive": "Defensive flight",
+      "bountyHunting": "Bounty hunting",
+      "conflictZone": "Conflict zone",
+      "mission": "Combat missions"
     }
   },
   "combatIntelligence": {
@@ -428,7 +478,24 @@
       "filterTransactions": "Filter transactions",
       "systemUnreported": "System unreported",
       "recentCombatEvents": "Recent combat events",
-      "currentShipLoadout": "A current ship loadout has not been reported."
+      "currentShipLoadout": "A current ship loadout has not been reported.",
+      "unreported": "Unreported",
+      "unconfirmed": "Unconfirmed",
+      "unavailable": "Unavailable",
+      "online": "Online",
+      "offline": "Offline",
+      "on": "On",
+      "off": "Off",
+      "deployed": "Deployed",
+      "retracted": "Retracted",
+      "charging": "Charging",
+      "cooldown": "Cooldown",
+      "active": "Active",
+      "idle": "Idle",
+      "player": "Player",
+      "npc": "NPC",
+      "lastRecordedLoadout": "Last recorded loadout",
+      "unavailableFromJournal": "Unavailable from the journal"
     },
     "heading": {
       "defensiveStatus": "Defensive status",
@@ -446,7 +513,112 @@
       "unmatchedRedemptions": "Unmatched redemptions"
     },
     "message": {
-      "mission": "Mission {{missionId}} · {{reportedProgress}} reported"
+      "mission": "Mission {{missionId}} · {{reportedProgress}} reported",
+      "saveFailed": "Combat Intelligence could not save the change.",
+      "brokerRate": "{{percent}}% broker rate"
+    },
+    "tab": {
+      "overview": "Overview",
+      "targetHistory": "Target history",
+      "missions": "Missions",
+      "rewardLedger": "Reward ledger",
+      "sessions": "Sessions",
+      "ship": "Ship",
+      "profiles": "Profiles",
+      "diagnostics": "Diagnostics"
+    },
+    "label": {
+      "shieldState": "Shield state",
+      "lastReportedHull": "Last reported hull",
+      "hullObservation": "Hull observation",
+      "pipAllocation": "SYS / ENG / WEP allocation",
+      "controlledVehicle": "Controlled vehicle",
+      "fireGroup": "Fire group (journal index)",
+      "flightAssist": "Flight assist",
+      "hardpoints": "Hardpoints",
+      "fsd": "FSD",
+      "wingmatesReported": "Wingmates reported",
+      "fighterCondition": "Fighter condition at report",
+      "scanStage": "Scan stage",
+      "legalStatusAtScan": "Legal status at scan",
+      "rank": "Rank",
+      "faction": "Faction",
+      "bountyAtScan": "Bounty at scan",
+      "shieldsAtScan": "Shields at scan",
+      "hullAtScan": "Hull at scan",
+      "subsystemAtScan": "Subsystem at scan",
+      "subsystemHealthAtScan": "Subsystem health at scan",
+      "powerAffiliation": "Power affiliation",
+      "pilot": "Pilot",
+      "bountiesEarned": "Bounties earned",
+      "bondsEarned": "Bonds earned",
+      "combatBondsEarned": "Combat bonds earned",
+      "bountiesRedeemedNet": "Bounties redeemed (net)",
+      "combatBondsRedeemedNet": "Combat bonds redeemed (net)",
+      "pendingEstimate": "Pending from matched journal records (estimate)",
+      "valueAtRisk": "Value at risk after losses",
+      "combatMissionsPaid": "Combat missions paid",
+      "rebuysRecorded": "Rebuys recorded",
+      "sessionExpenses": "Repair, refuel and ammo expenses recorded during sessions",
+      "netCashFlow": "Recorded net cash flow",
+      "unmatchedRedemptions": "Unmatched redemptions",
+      "session": "Session",
+      "started": "Started",
+      "bountyAwards": "Bounty awards",
+      "bondAwards": "Bond awards",
+      "pvpKills": "PvP kills",
+      "attacksReported": "Attacks reported",
+      "ownLosses": "Own losses",
+      "ended": "Ended",
+      "losses": "Losses",
+      "ship": "Ship",
+      "loadoutEvidence": "Loadout evidence",
+      "observation": "Observation",
+      "rebuyQuote": "Reported rebuy quote",
+      "hudLifecycle": "HUD lifecycle",
+      "lastTargetObservation": "Last target observation",
+      "statusAge": "Status age",
+      "hudProcessing": "HUD processing",
+      "unjournaledReadings": "Target distance, own shield charge, capacitor charge"
+    },
+    "vehicle": {
+      "cockpit": "Cockpit",
+      "onFoot": "On foot",
+      "srv": "SRV",
+      "fighter": "Fighter",
+      "taxi": "Taxi",
+      "multicrew": "Multicrew",
+      "mothership": "Mothership",
+      "unknown": "Unknown"
+    },
+    "lifecycle": {
+      "initialising": "Initialising",
+      "replaying": "Replaying",
+      "discovering": "Discovering",
+      "live": "Live",
+      "degraded": "Degraded"
+    },
+    "transaction": {
+      "award": "Award recorded",
+      "matchedRedemption": "Matched redemption",
+      "unmatchedRedemption": "Unmatched redemption",
+      "lossUncertain": "Potential voucher loss",
+      "cost": "Rebuy recorded",
+      "sessionExpense": "Session expense recorded",
+      "missionPayout": "Mission paid"
+    },
+    "outcome": {
+      "submitted": "Submitted to interdiction",
+      "forcedDrop": "Interdiction forced a drop",
+      "interdicted": "Interdiction reported",
+      "interdictionSucceeded": "Interdiction succeeded",
+      "interdictionFailed": "Interdiction attempt failed",
+      "interdictionAttempted": "Interdiction attempted",
+      "escaped": "Escaped interdiction",
+      "attackReported": "Attack reported",
+      "pvpKill": "PvP kill recorded",
+      "fighterDestroyed": "Fighter destroyed",
+      "commanderLoss": "Commander loss"
     }
   },
   "format": {

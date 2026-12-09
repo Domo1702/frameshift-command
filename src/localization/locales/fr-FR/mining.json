@@ -566,6 +566,42 @@
       "refined_one": "{{tonnes}} t raffinées sur {{count}} scan de prospection",
       "refined_many": "{{tonnes}} t raffinées sur {{count}} de scans de prospection",
       "refined_other": "{{tonnes}} t raffinées sur {{count}} scans de prospection"
+    },
+    "content": {
+      "high": "Élevé",
+      "medium": "Moyen",
+      "low": "Faible"
+    },
+    "reason": {
+      "cargoFull": "La soute signalée est pleine.",
+      "noRemaining": "Le scan n'indique aucune teneur restante.",
+      "remainingBelow": "Teneur restante inférieure à {{percent}} % pour {{mineral}}.",
+      "remainingMissing": "Teneur restante manquante pour la règle {{mineral}}.",
+      "concentration": "{{mineral}} {{percent}} % · minimum {{minimum}} % · préféré {{preferred}} % · excellent {{excellent}} %.",
+      "rulesMissing": "Les concentrations ou les règles du profil sont manquantes.",
+      "noPreferred": "Aucun minéral préféré signalé.",
+      "motherlodeIgnored": "Le filon mère signalé est ignoré.",
+      "preferredMotherlode": "Filon mère préféré signalé : {{mineral}}.",
+      "motherlodeOutside": "Filon mère signalé hors des préférences de ce profil.",
+      "noMotherlode": "Le scan n'indique aucun filon mère.",
+      "materialContent": "La teneur en matériaux est disponible dans le scan.",
+      "noMethodDetails": "Le scan ne fournit aucun détail de gisement ou d'extraction propre à la méthode.",
+      "cargoUnverified": "L'espace de soute n'est pas vérifié.",
+      "noLimpets": "Aucun drone signalé."
+    },
+    "limpet": {
+      "Prospector": "Drone de prospection",
+      "Collection": "Drone collecteur",
+      "Hatchbreaker": "Drone brise-soute",
+      "FuelTransfer": "Drone de transfert de carburant",
+      "Repair": "Drone de réparation",
+      "Research": "Drone de recherche",
+      "Decontamination": "Drone de décontamination",
+      "Recon": "Drone de reconnaissance"
+    },
+    "quoteSource": {
+      "marketData": "Données du marché",
+      "marketSale": "Vente enregistrée"
     }
   },
   "reserveLevel": {
