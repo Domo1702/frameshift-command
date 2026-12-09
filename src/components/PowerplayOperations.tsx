@@ -370,8 +370,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                 <div>
                   <span>{l10n('powerplayOperations.text.nextScheduledTerritorial')}</span>
                   <strong>
-                    {format.date(bounds.next, 'UTC')}{' '}
-                    {format.time(bounds.next, 'UTC')}
+                    {format.date(bounds.next, 'UTC')} {format.time(bounds.next, 'UTC')}
                   </strong>
                   <small title={l10n('powerplayOperations.title.cycleIdentifierUnavailable')}>
                     {l10n('powerplayOperations.text.referenceSchedule')}
