@@ -73,3 +73,31 @@ describe('build engineering for Elite Intel', () => {
     expect(german.engineering.modules[0].blueprintName).not.toBe('Increased range');
   });
 });
+
+describe('finding an engineer for Elite Intel', () => {
+  const fsd = catalog.modules.find(
+    (m) => m.group === 'fsd' && m.class === 5 && m.rating === 'A' && !m.preEngineered,
+  )!;
+  it('refuses in the simulated replay or with no commander', async () => {
+    snapshot(true, 'F1:Live');
+    expect(await engineeringVoice.findEngineer(fsd.symbol)).toMatchObject({ code: 'simulated' });
+    snapshot(false);
+    expect(await engineeringVoice.findEngineer(fsd.symbol)).toMatchObject({
+      code: 'no_commander',
+    });
+  });
+  it('answers for the running commander, the module named in the client language asked', async () => {
+    mocked.mockResolvedValue([]);
+    const english = await engineeringVoice.findEngineer(fsd.symbol, 5);
+    if (!('engineers' in english)) throw Error('expected engineers');
+    expect(english.fid).toBe('F1');
+    expect(english.module.name).toBe('Frame Shift Drive');
+    expect(english.engineers.length).toBeGreaterThan(0);
+    const german = await engineeringVoice.findEngineer(fsd.symbol, 5, 'de');
+    if (!('engineers' in german)) throw Error('expected engineers');
+    expect(german.module.name).toBe('Frameshiftantrieb');
+    expect(await engineeringVoice.findEngineer('Int_Nothing')).toMatchObject({
+      code: 'unknown_module',
+    });
+  });
+});

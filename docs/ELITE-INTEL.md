@@ -370,9 +370,31 @@ Registration also declares `{ "name": "frameshift_build_engineering" }`. Elite I
 
 Errors are the build-parts ones. The logic is `buildEngineering` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
 
+## Find an engineer
+
+Registration also declares `{ "name": "frameshift_find_engineer" }`. Elite Intel asks it who can engineer a module fitted on the commander's ship ("who can engineer my FSD to grade 5?"). Elite Intel matches what the commander said against the fitted modules and sends that module's journal symbol, so no list of module names crosses the socket.
+
+```json
+{ "tool": "frameshift_find_engineer", "arguments": { "symbol": "Int_Hyperdrive_Size5_Class5", "grade": 5, "language": "de" } }
+```
+
+`symbol` is a journal module symbol, any case, at most 128 characters. `grade` is optional, an integer from 1 to 5. `language` is as for the other tools. It opens Engineering on its Overview tab and changes nothing. It answers:
+
+```json
+{ "fid": "F1234567",
+  "module": { "symbol": "Int_Hyperdrive_Size5_Class5", "name": "Frameshift-Antrieb" },
+  "engineers": [ { "name": "Felicity Farseer", "system": "Deciat", "address": "6681123623626", "station": "Farseer Inc",
+                   "access": "unlocked", "rank": 5, "maxGrade": 5, "distance": 92.4 } ] }
+```
+
+- `engineers` are the ship engineers whose services include the module's kind at `grade` or above (any grade without one), unlocked first, then nearest, at most 12. Each has the build-engineering `engineer` fields; `maxGrade` is the grade that engineer offers for this module. An empty list means none offers it at that grade.
+- `module.name` is the module in `language`, as for build parts.
+
+Errors: `unknown_module` when no catalog module has that symbol, `not_engineerable` when no engineer works on that module at all, and the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` and `invalid_arguments`. The logic is `findEngineers` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
+
 ## Languages
 
-A tool that answers names of game things takes an optional `language`: the game client's language, which Elite Intel reads from the journal header. It is one of `en`, `fr`, `de`, `es`, `ru` and `pt-BR`, the languages the game ships in. Another value is `invalid_arguments`. Without it, FrameShift answers in English. Today `frameshift_find_hge`, `frameshift_build_parts` and `frameshift_build_engineering` take it.
+A tool that answers names of game things takes an optional `language`: the game client's language, which Elite Intel reads from the journal header. It is one of `en`, `fr`, `de`, `es`, `ru` and `pt-BR`, the languages the game ships in. Another value is `invalid_arguments`. Without it, FrameShift answers in English. Today `frameshift_find_hge`, `frameshift_build_parts`, `frameshift_build_engineering` and `frameshift_find_engineer` take it.
 
 A module or material is named, in this order:
 
@@ -426,7 +448,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
@@ -435,7 +457,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, saved routes and the Tactical HUD switch. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `route-voice`, `hud-voice`). Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, saved routes and the Tactical HUD switch. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `route-voice`, `hud-voice`). Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

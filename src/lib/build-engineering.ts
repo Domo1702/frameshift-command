@@ -3,6 +3,7 @@ import {
   engineeringName,
   materialByName,
   moduleById,
+  moduleBySymbol,
   normalize,
   shipCatalogKey,
   type Material,
@@ -12,7 +13,14 @@ import type { Refusal } from './build-parts';
 import { engineerServices, moduleNames } from './engineer-services';
 import { engineerDistance } from './engineer-distances';
 import { engineerReference } from './engineers';
-import { accessStatus, engineerObservation, engineersFor, recordedStock } from './engineer-planner';
+import {
+  accessStatus,
+  engineerObservation,
+  engineersFor,
+  engineersOffering,
+  recordedStock,
+  type EngineerReference,
+} from './engineer-planner';
 import { planTrade, tradableMaterials } from './intelligence';
 import { recordedDraft } from './ships-studio';
 import { journalSlots } from './slef';
@@ -144,10 +152,20 @@ function engineerFor(
   grade: number,
 ): EngineeringEngineer | undefined {
   const [chosen] = engineersFor(c, module, blueprint, grade);
-  if (!chosen) return undefined;
+  return chosen ? engineeringEngineer(c, chosen, module, grade) : undefined;
+}
+
+/** An engineer as the protocol sends one; `maxGrade` is their grade for `module`, `fallbackGrade` when unlisted. */
+function engineeringEngineer(
+  c: Commander,
+  chosen: EngineerReference,
+  module: { readonly group: string },
+  fallbackGrade: number,
+): EngineeringEngineer {
   const reference = engineerReference(chosen.name);
   const maxGrade =
-    engineerServices(chosen.name).find((s) => s.name === moduleNames[module.group])?.grade ?? grade;
+    engineerServices(chosen.name).find((s) => s.name === moduleNames[module.group])?.grade ??
+    fallbackGrade;
   const rank = engineerObservation(c, chosen.name)?.Rank;
   const distance = engineerDistance(c, chosen.name).distance;
   const address = systemAddresses.get(chosen.system.trim().toLowerCase());
@@ -374,5 +392,39 @@ export function buildEngineering(
     modules,
     materials,
     trades,
+  };
+}
+
+/** At most this many engineers are listed for a module, so the overlay card and the reply stay small. */
+export const maxFoundEngineers = 12;
+
+export type FoundEngineers = {
+  module: { symbol: string; name: string };
+  engineers: EngineeringEngineer[];
+};
+
+/**
+ * Who can engineer the module with journal `symbol` at `grade` or above (any grade without one): the ship engineers
+ * whose services include its kind, unlocked first, then nearest. Refuses a symbol no module has, and a module no
+ * engineer works on at all; an empty list means only that none offers that grade.
+ */
+export function findEngineers(
+  c: Commander,
+  symbol: string,
+  grade: number | undefined,
+  moduleName: (symbol: string, english: string) => string,
+): FoundEngineers | Refusal {
+  const key = symbol.toLowerCase();
+  const module =
+    moduleBySymbol.get(key) ?? catalog.modules.find((m) => m.symbol.toLowerCase() === key);
+  if (!module) return { ok: false, code: 'unknown_module', message: 'No module has that symbol.' };
+  if (!engineersOffering(c, module, 1).length)
+    return { ok: false, code: 'not_engineerable', message: 'No engineer works on that module.' };
+  const engineers = engineersOffering(c, module, grade ?? 1)
+    .slice(0, maxFoundEngineers)
+    .map((e) => engineeringEngineer(c, e, module, grade ?? 1));
+  return {
+    module: { symbol: module.symbol, name: moduleName(module.symbol, module.name) },
+    engineers,
   };
 }

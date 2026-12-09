@@ -830,14 +830,33 @@ export function engineersFor(
           ?.engineers ?? []
       ).some((n: string) => engineerKey(n) === engineerKey(r.name)),
   );
-  return engineers.sort(
-    (a, b) =>
-      (accessStatus(c, a.name) === 'Unlocked' ? 0 : 1) -
-        (accessStatus(c, b.name) === 'Unlocked' ? 0 : 1) ||
-      (engineerDistance(c, a.name).distance ?? Infinity) -
-        (engineerDistance(c, b.name).distance ?? Infinity),
-  );
+  return engineers.sort(unlockedThenNearest(c));
 }
+/**
+ * The ship engineers who offer `module`'s kind at `grade` or above, whatever the blueprint, as the game's own engineer
+ * list reads: unlocked first, then nearest.
+ */
+export function engineersOffering(
+  c: Commander | undefined,
+  module: { readonly group: string },
+  grade: number,
+): EngineerReference[] {
+  return engineerReferences
+    .filter(
+      (r) =>
+        r.kind === 'ship' &&
+        engineerServices(r.name).some(
+          (s) => s.name === moduleNames[module.group] && (s.grade ?? 0) >= grade,
+        ),
+    )
+    .sort(unlockedThenNearest(c));
+}
+const unlockedThenNearest =
+  (c: Commander | undefined) => (a: EngineerReference, b: EngineerReference) =>
+    (accessStatus(c, a.name) === 'Unlocked' ? 0 : 1) -
+      (accessStatus(c, b.name) === 'Unlocked' ? 0 : 1) ||
+    (engineerDistance(c, a.name).distance ?? Infinity) -
+      (engineerDistance(c, b.name).distance ?? Infinity);
 export function buildEngineerPlan(c: Commander | undefined, build: Build) {
   const chosen = new Set<string>();
   for (const assignment of Object.values(build.modules)) {

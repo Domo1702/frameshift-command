@@ -1,7 +1,12 @@
 import { expect, it } from 'vitest';
 import { catalog, type Module } from './catalog';
 import { newBuild, type Build } from './builder';
-import { buildEngineering, type EngineeringNames } from './build-engineering';
+import {
+  buildEngineering,
+  findEngineers,
+  maxFoundEngineers,
+  type EngineeringNames,
+} from './build-engineering';
 import type { Commander, ShipModule } from './types';
 
 const fsd5A: Module = catalog.modules.find(
@@ -189,5 +194,53 @@ it('refuses a ship that is not in the fleet, of another hull, or with no loadout
   });
   expect(buildEngineering({ broken: true }, commander(), undefined)).toMatchObject({
     code: 'build_needs_review',
+  });
+});
+
+const found = (result: ReturnType<typeof findEngineers>) => {
+  if ('ok' in result) throw Error(result.code);
+  return result;
+};
+const english = (_symbol: string, name: string) => name;
+
+it('finds the engineers who offer a module at the grade, unlocked first', () => {
+  const c = commander({ engineers: felicity });
+  const result = found(findEngineers(c, fsd5A.symbol, 5, english));
+  expect(result.module).toEqual({ symbol: fsd5A.symbol, name: fsd5A.name });
+  expect(result.engineers.length).toBeGreaterThan(1);
+  expect(result.engineers.length).toBeLessThanOrEqual(maxFoundEngineers);
+  expect(result.engineers[0]).toMatchObject({
+    name: 'Felicity Farseer',
+    system: 'Deciat',
+    access: 'unlocked',
+    rank: 5,
+    maxGrade: 5,
+  });
+  expect(result.engineers.every((e) => e.maxGrade >= 5)).toBe(true);
+  expect(result.engineers.slice(1).every((e) => e.access === 'unknown')).toBe(true);
+});
+
+it('without a grade lists every engineer who offers the module, and takes the symbol in any case', () => {
+  const c = commander();
+  const atFive = found(findEngineers(c, fsd5A.symbol, 5, english)).engineers;
+  const any = found(findEngineers(c, fsd5A.symbol.toLowerCase(), undefined, english)).engineers;
+  expect(any.length).toBeGreaterThanOrEqual(atFive.length);
+  expect(any.every((e) => e.maxGrade >= 1)).toBe(true);
+});
+
+it('names the module as asked', () => {
+  const result = found(findEngineers(commander(), fsd5A.symbol, 3, () => 'Frameshift-Antrieb'));
+  expect(result.module.name).toBe('Frameshift-Antrieb');
+});
+
+it('refuses a symbol no module has, and a module no engineer works on', () => {
+  expect(findEngineers(commander(), 'Int_Nothing_Size9_Class9', 5, english)).toMatchObject({
+    ok: false,
+    code: 'unknown_module',
+  });
+  const booster = catalog.modules.find((m) => m.group === 'gfsb')!;
+  expect(findEngineers(commander(), booster.symbol, undefined, english)).toMatchObject({
+    ok: false,
+    code: 'not_engineerable',
   });
 });

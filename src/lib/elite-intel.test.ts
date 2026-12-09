@@ -827,6 +827,12 @@ async function engineeringReady(
       fid: 'F1',
       engineering: { build: { id: 'x' }, modules: [], materials: [], trades: [] },
     }),
+    findEngineer: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      module: { symbol: 'Int_Hyperdrive_Size5_Class5', name: 'Frame Shift Drive' },
+      engineers: [],
+    }),
   },
 ) {
   const sockets: FakeSocket[] = [],
@@ -851,7 +857,10 @@ async function engineeringReady(
 
 it('declares the build-engineering tool only when it can answer it', async () => {
   const { socket } = await engineeringReady();
-  expect(field(socket.sent[0], 'tools')).toEqual([{ name: 'frameshift_build_engineering' }]);
+  expect(field(socket.sent[0], 'tools')).toEqual([
+    { name: 'frameshift_build_engineering' },
+    { name: 'frameshift_find_engineer' },
+  ]);
   const { socket: builds } = await buildsReady();
   expect(field(builds.sent[0], 'tools')).not.toContainEqual({
     name: 'frameshift_build_engineering',
@@ -898,6 +907,60 @@ it('refuses bad build-engineering arguments before reading anything', async () =
     expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   }
   expect(engineering.engineering).not.toHaveBeenCalled();
+});
+
+it('finds engineers for a module on the Engineering overview, and passes refusals back', async () => {
+  const { socket, navigate, engineering } = await engineeringReady();
+  socket.message(
+    buildRequest('frameshift_find_engineer', {
+      symbol: 'Int_Hyperdrive_Size5_Class5',
+      grade: 5,
+      language: 'de',
+    }),
+  );
+  expect(navigate).toHaveBeenLastCalledWith('Engineers', 'overview');
+  expect(engineering.findEngineer).toHaveBeenCalledWith('Int_Hyperdrive_Size5_Class5', 5, 'de');
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
+  expect(field(socket.sent.at(-1), 'data')).toEqual({
+    fid: 'F1',
+    module: { symbol: 'Int_Hyperdrive_Size5_Class5', name: 'Frame Shift Drive' },
+    engineers: [],
+  });
+
+  engineering.findEngineer.mockResolvedValueOnce({
+    ok: false,
+    code: 'not_engineerable',
+    message: 'no',
+  });
+  socket.message(
+    buildRequest('frameshift_find_engineer', { symbol: 'Int_CargoRack_Size4_Class1' }, 'f2'),
+  );
+  await vi.waitFor(() =>
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('not_engineerable'),
+  );
+
+  engineering.findEngineer.mockRejectedValueOnce(Error('db'));
+  socket.message(buildRequest('frameshift_find_engineer', { symbol: 'x' }, 'f3'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
+});
+
+it('refuses bad find-engineer arguments before reading anything', async () => {
+  const { socket, engineering } = await engineeringReady();
+  for (const args of [
+    {},
+    { symbol: '' },
+    { symbol: 'Int Hyperdrive' },
+    { symbol: 'x'.repeat(129) },
+    { symbol: 'x', grade: 0 },
+    { symbol: 'x', grade: 6 },
+    { symbol: 'x', grade: 2.5 },
+    { symbol: 'x', language: 'Deutsch' },
+    { symbol: 'x', blueprint: 'FSD_LongRange' },
+  ]) {
+    socket.message(buildRequest('frameshift_find_engineer', args, `f${JSON.stringify(args)}`));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(engineering.findEngineer).not.toHaveBeenCalled();
 });
 
 async function routesReady(

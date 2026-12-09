@@ -231,6 +231,7 @@ export const eliteIntelListBuildsTool = 'frameshift_list_builds';
 export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
 /** What a saved build still needs engineered, and who can do it; declared at registration. */
 export const eliteIntelBuildEngineeringTool = 'frameshift_build_engineering';
+export const eliteIntelFindEngineerTool = 'frameshift_find_engineer';
 /** The saved routes Elite Intel may list, read and ask FrameShift to track; declared at registration. */
 export const eliteIntelListRoutesTool = 'frameshift_list_routes';
 export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
@@ -836,6 +837,10 @@ export class EliteIntelClient {
       this.engineeringCall(id, value.arguments, fail, engineering);
       return;
     }
+    if (value.tool === eliteIntelFindEngineerTool && engineering) {
+      this.findEngineerCall(id, value.arguments, fail, engineering);
+      return;
+    }
     if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
       this.routeCall(id, value.tool, value.arguments, fail, routes);
       return;
@@ -1012,7 +1017,9 @@ export class EliteIntelClient {
       ...(this.deps.shipBuilds
         ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
         : []),
-      ...(this.deps.engineering ? [{ name: eliteIntelBuildEngineeringTool }] : []),
+      ...(this.deps.engineering
+        ? [{ name: eliteIntelBuildEngineeringTool }, { name: eliteIntelFindEngineerTool }]
+        : []),
       ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
       ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
     ];
@@ -1221,6 +1228,61 @@ export class EliteIntelClient {
         } satisfies Result);
       },
       () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
+    );
+  }
+  /**
+   * Who can engineer a module the commander has fitted, shown on Engineering's Overview while answering. Elite Intel
+   * names the module by its journal symbol.
+   */
+  private findEngineerCall(
+    id: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+    voice: EngineeringVoice,
+  ) {
+    const allowed = ['symbol', 'grade', 'language'];
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => !allowed.includes(k)) ||
+      typeof args.symbol !== 'string' ||
+      !/^[A-Za-z0-9_]{1,128}$/.test(args.symbol) ||
+      ('grade' in args &&
+        (!Number.isInteger(args.grade) || Number(args.grade) < 1 || Number(args.grade) > 5)) ||
+      ('language' in args && !isClientLanguage(args.language))
+    ) {
+      fail(
+        'invalid_arguments',
+        'Supply a module journal symbol, and optionally a grade from 1 to 5 and a client language.',
+      );
+      return;
+    }
+    const answer = voice.findEngineer(
+      args.symbol,
+      typeof args.grade === 'number' ? args.grade : undefined,
+      isClientLanguage(args.language) ? args.language : undefined,
+    );
+    try {
+      this.deps.navigate('Engineers', 'overview');
+    } catch {
+      // WHY: The answer does not depend on the page.
+    }
+    answer.then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('lookup_failed', 'FrameShift could not read its engineers.'),
     );
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
