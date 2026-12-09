@@ -8,7 +8,7 @@ vi.mock('../lib/notifications', () => ({
   emitNotification: emit,
   notificationSystemKey: () => 'Sol',
 }));
-vi.mock('../lib/bridge', () => ({ command: vi.fn() }));
+vi.mock('../lib/bridge', () => ({ command: vi.fn(), desktop: false }));
 it('baseline, replay and profile switches are silent; fresh notices are opt-in and deduplicated', async () => {
   const c: Commander = {
     id: 'A',

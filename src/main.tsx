@@ -37,6 +37,11 @@ const queryClient = new QueryClient({
 });
 const view = new URLSearchParams(window.location.search).get('view');
 const trackerView = view === 'surface-tracker' || view === 'exobiology-tracker';
+const overlayView =
+  trackerView ||
+  view === 'navigation-overlay' ||
+  view === 'carrier-overlay' ||
+  view === 'notification-overlay';
 document.documentElement.classList.toggle('carrier-overlay-window', view === 'carrier-overlay');
 document.documentElement.classList.toggle(
   'navigation-overlay-window',
@@ -47,7 +52,6 @@ document.documentElement.classList.toggle(
   'explorer-overlay-window',
   view === 'notification-overlay',
 );
-// Settings come from the database before the first render, so screens never draw with defaults and then jump.
 const pseudo =
   import.meta.env.DEV && new URLSearchParams(location.search).get('pseudoLocale') === '1';
 const settings = loadSettings()
@@ -67,16 +71,17 @@ const settings = loadSettings()
     useSettingsStorage.setState({
       error: failureText(translator.engine, 'errors:storage.settingsLoad', e),
     }),
-  );
-void Promise.all([
-  settings,
-  localization.start(pseudo).catch(() => {
-    console.warn('Could not initialize localization');
-  }),
-]).then(() => {
-  window.addEventListener('pagehide', (event) => {
-    if (!event.persisted) localization.stop();
-  });
+  )
+  .finally(() => useSettingsStorage.setState({ hydrated: true }));
+const language = localization.start(pseudo).catch(() => {
+  console.warn('Could not initialize localization');
+});
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) localization.stop();
+});
+
+// The main shell needs only its bundled translations. Overlays can wait for their saved settings.
+void (overlayView ? Promise.all([settings, language]) : localization.prepare(pseudo)).then(() => {
   const root = document.getElementById('root');
   if (!root) throw new Error('index.html has no #root element');
   ReactDOM.createRoot(root).render(

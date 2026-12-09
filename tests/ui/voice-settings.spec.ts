@@ -165,7 +165,7 @@ test('preview and stop are explicit, and missing voices/devices have truthful la
   await page.getByLabel('Speech output device').selectOption('qa-headphones');
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
   await page.getByRole('button', { name: 'Preview Exobiology voice', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Voice preview');
+  await expect(page.getByRole('status').filter({ hasText: 'Voice preview' })).toBeVisible();
   await page.getByRole('button', { name: 'Stop Playback', exact: true }).click();
   await page.getByLabel('Exobiology voice', { exact: true }).selectOption('supertonic:NOVA');
   await page.evaluate(() => {

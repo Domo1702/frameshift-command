@@ -122,13 +122,18 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
   };
   localStorage.setItem('frameshift-updates-v1', 'false');
   const calls = [];
+  const emit = (event, payload) => {
+    for (const listener of listeners.values()) {
+      if (listener.event === event) callbacks.get(listener.handler)?.({ event, payload });
+    }
+  };
   scope.__dashboardFixture = {
     calls,
     update(value, frame = value) {
       current = value;
-      for (const handler of listeners.values())
-        callbacks.get(handler)?.({ event: 'commander-state', payload: frame });
+      emit('commander-state', frame);
     },
+    startup: (phase) => emit('startup-phase', phase),
     copied: () => copied,
     snapshot: () => structuredClone(current),
   };
@@ -155,13 +160,14 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       calls.push({ name, args });
       if (name === 'plugin:event|listen') {
         const id = ++sequence;
-        if (args.event === 'commander-state') listeners.set(id, args.handler);
+        listeners.set(id, { event: args.event, handler: args.handler });
         return id;
       }
       if (name === 'plugin:event|unlisten') {
         listeners.delete(args.eventId);
         return;
       }
+      if (name === 'get_startup_phase') return 'ready';
       if (name === 'get_snapshot') return structuredClone(current);
       if (name === 'select_commander') return;
       if (name === 'get_preference') {

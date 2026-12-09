@@ -22,6 +22,7 @@
       "journal": "Journal · ",
       "simulated": "Simulé",
       "starting": "Démarrage",
+      "storageStartupFailed": "Impossible d’ouvrir les données locales. Vérifie le dossier de données ou restaure une sauvegarde, puis redémarre FrameShift.",
       "explore": "EXPLORER",
       "discover": "DÉCOUVRIR",
       "galaxy": "Votre galaxie.",
@@ -50,6 +51,8 @@
       "journalSource": "Journal",
       "disconnected": "Déconnecté",
       "importing": "Importation en cours",
+      "archiveIndexing": "Indexation de l’archive",
+      "archiveIncomplete": "Archive incomplète",
       "watching": "Surveillance active",
       "connectionError": "Erreur",
       "browserConnectionPreview": "Aperçu dans le navigateur",
@@ -230,6 +233,53 @@
       "rename": "Renommer",
       "previousStop": "Étape précédente",
       "setNextStop": "Définir la prochaine étape"
+    }
+  },
+  "journalSync": {
+    "details": "Détails de synchronisation",
+    "lastLive": "Dernière vérification en direct réussie",
+    "lastArchive": "Dernière vérification d’archive terminée",
+    "noSync": "Aucune observation pour l’instant",
+    "source": "Dossier des journaux",
+    "scope": "Périmètre d’importation",
+    "fromUtc": "Depuis le {{date}} UTC",
+    "discovered": "Fichiers journaux trouvés",
+    "retryFiles": "Fichiers sélectionnés pour réessai",
+    "examined": "Fichiers d’archive vérifiés",
+    "committed": "Octets enregistrés pendant cette tâche",
+    "rate": "Débit moyen de l’archive (o/s)",
+    "failedFiles": "Fichiers avec des erreurs ou des entrées incomplètes",
+    "readiness": "État des modules",
+    "coverage": "La couverture concerne les fichiers du dossier et du périmètre sélectionnés. Les données importées auparavant peuvent aussi être disponibles.",
+    "live": {
+      "initializing": "Initialisation du suivi en direct",
+      "connected": "Suivi en direct connecté",
+      "idle": "Suivi en direct inactif",
+      "unavailable": "Suivi en direct indisponible",
+      "simulated": "Relecture active"
+    },
+    "archive": {
+      "Discovering": "Recherche des journaux",
+      "Indexing": "Importation de l’archive",
+      "Reconciling": "Application de l’historique",
+      "Paused": "Archive en pause",
+      "Degraded": "Archive partielle",
+      "Ready": "Archive terminée",
+      "Retrying": "Nouvelle tentative d’archivage",
+      "Failed": "Échec de l’archive"
+    },
+    "scopes": {
+      "All": "Tout l’historique disponible",
+      "Last12Months": "12 derniers mois",
+      "Last30Days": "30 derniers jours",
+      "CurrentSession": "Session en cours"
+    },
+    "readinessStates": {
+      "current": "Données actuelles du journal",
+      "cached": "Données en cache",
+      "partial": "Couverture partielle",
+      "complete": "Périmètre sélectionné indexé",
+      "unavailable": "Indisponible"
     }
   },
   "pages": {

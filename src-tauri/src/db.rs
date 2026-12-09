@@ -1,14 +1,15 @@
 use crate::journal_fields::text;
+use crate::shared::Shared;
 use crate::state::GalaxyState;
 use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::path::Path;
 
 pub type Result<T> = std::result::Result<T, String>;
+pub(crate) const BUSY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
@@ -20,55 +21,34 @@ const MAP_PARTS: [&str; 5] = [
     "explorer.organics",
     "explorer.sales",
 ];
-/// The keys of one large map (`MAP_PARTS[part]`).
-fn map_keys(c: &crate::state::Commander, part: usize) -> Vec<&String> {
-    match part {
-        0 => c.surface_bodies.keys().collect(),
-        1 => c.known_systems.keys().collect(),
-        2 => c.explorer.systems.keys().collect(),
-        3 => c.explorer.organics.keys().collect(),
-        _ => c.explorer.sales.keys().collect(),
+/// Compare typed values. A single new system can clone the map without changing thousands of its entries.
+fn persist_map<T: PartialEq + serde::Serialize>(
+    statements: (&mut rusqlite::Statement<'_>, &mut rusqlite::Statement<'_>),
+    id: &str,
+    part: &str,
+    before: Option<&Shared<BTreeMap<String, T>>>,
+    map: &Shared<BTreeMap<String, T>>,
+) -> Result<()> {
+    if before.is_some_and(|old| Shared::same(old, map)) {
+        return Ok(());
     }
-}
-/// One entry of a large map as JSON: borrowed where the map holds JSON, serialised where it holds typed records, so
-/// only entries that may have changed are ever serialised.
-fn map_entry<'a>(c: &'a crate::state::Commander, part: usize, key: &str) -> Option<Cow<'a, Value>> {
-    match part {
-        0 => c
-            .surface_bodies
-            .get(key)
-            .map(|b| Cow::Owned(serde_json::json!(&**b))),
-        1 => c
-            .known_systems
-            .get(key)
-            .map(|s| Cow::Owned(serde_json::json!(s))),
-        2 => c
-            .explorer
-            .systems
-            .get(key)
-            .map(|s| Cow::Owned(serde_json::json!(s))),
-        3 => c
-            .explorer
-            .organics
-            .get(key)
-            .map(|o| Cow::Owned(serde_json::json!(o))),
-        _ => c
-            .explorer
-            .sales
-            .get(key)
-            .map(|s| Cow::Owned(serde_json::json!(s))),
+    let (upsert, delete) = statements;
+    for (key, value) in map.iter() {
+        if before.and_then(|old| old.get(key)) != Some(value) {
+            let data = serde_json::to_string(value).map_err(|error| error.to_string())?;
+            upsert
+                .execute(params![id, part, key, data])
+                .map_err(|error| error.to_string())?;
+        }
     }
-}
-/// Whether a large map is certainly unchanged: still the very same allocation as in the previous save.
-fn same_map(part: &str, before: &crate::state::Commander, after: &crate::state::Commander) -> bool {
-    use crate::shared::Shared;
-    match part {
-        "surface_bodies" => Shared::same(&before.surface_bodies, &after.surface_bodies),
-        "known_systems" => Shared::same(&before.known_systems, &after.known_systems),
-        "explorer.systems" => Shared::same(&before.explorer.systems, &after.explorer.systems),
-        "explorer.organics" => Shared::same(&before.explorer.organics, &after.explorer.organics),
-        _ => Shared::same(&before.explorer.sales, &after.explorer.sales),
+    for key in before.into_iter().flat_map(|old| old.keys()) {
+        if !map.contains_key(key) {
+            delete
+                .execute(params![id, part, key])
+                .map_err(|error| error.to_string())?;
+        }
     }
+    Ok(())
 }
 /// A commander's fields other than the large maps, as JSON.
 fn light_fields(c: &crate::state::Commander) -> Result<serde_json::Map<String, Value>> {
@@ -102,25 +82,31 @@ fn persist_projection(
     previous: Option<&Saved>,
     state: &GalaxyState,
 ) -> Result<Saved> {
+    persist_projection_in(tx, previous, state, "")
+}
+
+fn persist_projection_in(
+    tx: &Connection,
+    previous: Option<&Saved>,
+    state: &GalaxyState,
+    prefix: &str,
+) -> Result<Saved> {
     let meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
         "events_processed":state.events_processed,"last_source":state.last_source});
-    tx.execute("INSERT INTO projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",[meta.to_string()]).map_err(|e|e.to_string())?;
-    let write = |commander: &str, part: &str, key: &str, value: &Value| -> Result<()> {
-        tx.execute("INSERT INTO projection_parts(commander,part,key,data) VALUES(?,?,?,?) ON CONFLICT(commander,part,key) DO UPDATE SET data=excluded.data",params![commander,part,key,value.to_string()]).map_err(|e|e.to_string())?;
-        Ok(())
-    };
-    let remove = |commander: &str, part: &str, key: &str| -> Result<()> {
-        tx.execute(
-            "DELETE FROM projection_parts WHERE commander=? AND part=? AND key=?",
-            params![commander, part, key],
-        )
-        .map_err(|e| e.to_string())?;
-        Ok(())
-    };
+    tx.execute(&format!("INSERT INTO {prefix}projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data"),[meta.to_string()]).map_err(|e|e.to_string())?;
+    let upsert = format!("INSERT INTO {prefix}projection_parts(commander,part,key,data) VALUES(?,?,?,?) ON CONFLICT(commander,part,key) DO UPDATE SET data=excluded.data");
+    let delete =
+        format!("DELETE FROM {prefix}projection_parts WHERE commander=? AND part=? AND key=?");
     if previous.is_none() {
-        tx.execute("DELETE FROM projection_parts", [])
+        tx.execute(&format!("DELETE FROM {prefix}projection_parts"), [])
             .map_err(|e| e.to_string())?;
     }
+    let mut upsert = tx
+        .prepare_cached(&upsert)
+        .map_err(|error| error.to_string())?;
+    let mut delete = tx
+        .prepare_cached(&delete)
+        .map_err(|error| error.to_string())?;
     let mut light = BTreeMap::new();
     for (id, c) in &state.commanders {
         let before = previous.and_then(|p| p.state.commanders.get(id));
@@ -128,45 +114,55 @@ fn persist_projection(
         let old_fields = previous.and_then(|p| p.light.get(id));
         for (field, value) in &fields {
             if old_fields.and_then(|old| old.get(field)) != Some(value) {
-                write(id, field, "", value)?;
+                upsert
+                    .execute(params![id, field, "", value.to_string()])
+                    .map_err(|error| error.to_string())?;
             }
         }
         light.insert(id.clone(), fields);
-        for (i, part) in MAP_PARTS.into_iter().enumerate() {
-            if before.is_some_and(|b| same_map(part, b, c)) {
-                continue;
-            }
-            let keys = map_keys(c, i);
-            for key in &keys {
-                // A body still shared with the previous save is unchanged; skip serialising it.
-                let shared = i == 0
-                    && before
-                        .and_then(|b| b.surface_bodies.get(*key))
-                        .zip(c.surface_bodies.get(*key))
-                        .is_some_and(|(a, b)| crate::shared::Shared::same(a, b));
-                if shared {
-                    continue;
-                }
-                let value = map_entry(c, i, key).expect("a listed key");
-                if before.and_then(|b| map_entry(b, i, key)).as_deref() != Some(&*value) {
-                    write(id, part, key, &value)?;
-                }
-            }
-            if let Some(before) = before {
-                let new: std::collections::BTreeSet<&String> = keys.iter().copied().collect();
-                for key in map_keys(before, i)
-                    .into_iter()
-                    .filter(|k| !new.contains(*k))
-                {
-                    remove(id, part, key)?;
-                }
-            }
-        }
+        persist_map(
+            (&mut upsert, &mut delete),
+            id,
+            "surface_bodies",
+            before.map(|c| &c.surface_bodies),
+            &c.surface_bodies,
+        )?;
+        persist_map(
+            (&mut upsert, &mut delete),
+            id,
+            "known_systems",
+            before.map(|c| &c.known_systems),
+            &c.known_systems,
+        )?;
+        persist_map(
+            (&mut upsert, &mut delete),
+            id,
+            "explorer.systems",
+            before.map(|c| &c.explorer.systems),
+            &c.explorer.systems,
+        )?;
+        persist_map(
+            (&mut upsert, &mut delete),
+            id,
+            "explorer.organics",
+            before.map(|c| &c.explorer.organics),
+            &c.explorer.organics,
+        )?;
+        persist_map(
+            (&mut upsert, &mut delete),
+            id,
+            "explorer.sales",
+            before.map(|c| &c.explorer.sales),
+            &c.explorer.sales,
+        )?;
     }
     for id in previous.into_iter().flat_map(|p| p.state.commanders.keys()) {
         if !state.commanders.contains_key(id) {
-            tx.execute("DELETE FROM projection_parts WHERE commander=?", [id])
-                .map_err(|e| e.to_string())?;
+            tx.execute(
+                &format!("DELETE FROM {prefix}projection_parts WHERE commander=?"),
+                [id],
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
     Ok(Saved {
@@ -232,24 +228,59 @@ fn write_explorer_record(
     key: &str,
     record: &Value,
 ) -> Result<()> {
-    tx.execute("INSERT INTO explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data",params![commander,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()]).map_err(|e|e.to_string())?;
+    write_explorer_record_in(tx, commander, kind, key, record, "")
+}
+
+fn write_explorer_record_in(
+    tx: &Connection,
+    commander: &str,
+    kind: &str,
+    key: &str,
+    record: &Value,
+    prefix: &str,
+) -> Result<()> {
+    tx.prepare_cached(&format!("INSERT INTO {prefix}explorer_records(commander,kind,id,system,body,timestamp,data) VALUES(?,?,?,?,?,?,?) ON CONFLICT(commander,kind,id) DO UPDATE SET system=excluded.system,body=excluded.body,timestamp=excluded.timestamp,data=excluded.data"))
+        .and_then(|mut statement| statement.execute(params![commander,kind,key,record["system"].as_str().or(record["name"].as_str()).unwrap_or(""),text(record,"body"),record["timestamp"].as_str().or(record["last_recorded"].as_str()).or(record["visited_at"].as_str()).unwrap_or(""),record.to_string()])).map_err(|e|e.to_string())?;
     Ok(())
 }
 /// Writes the explorer records that changed, and the history observations recorded since the last save (which live
 /// only in `explorer_records`, not in the projection).
 fn index_explorer(tx: &Connection, previous: &GalaxyState, next: &mut GalaxyState) -> Result<()> {
+    index_explorer_in(tx, previous, next, "")
+}
+
+fn index_explorer_in(
+    tx: &Connection,
+    previous: &GalaxyState,
+    next: &mut GalaxyState,
+    prefix: &str,
+) -> Result<()> {
     for (id, c) in &mut next.commanders {
         for (key, record) in std::mem::take(&mut c.explorer.new_history) {
-            write_explorer_record(tx, id, "history", &key, &serde_json::json!(record))?;
+            write_explorer_record_in(tx, id, "history", &key, &serde_json::json!(record), prefix)?;
         }
         let old = previous.commanders.get(id).map(|c| &c.explorer);
         if old.is_some_and(|o| o.revision == c.explorer.revision) {
             continue;
         }
         let e = &c.explorer;
-        write_changed(tx, id, "system", &e.systems, old.map(|o| &*o.systems))?;
-        write_changed(tx, id, "organic", &e.organics, old.map(|o| &*o.organics))?;
-        write_changed(tx, id, "sale", &e.sales, old.map(|o| &*o.sales))?;
+        write_changed(
+            tx,
+            id,
+            "system",
+            &e.systems,
+            old.map(|o| &*o.systems),
+            prefix,
+        )?;
+        write_changed(
+            tx,
+            id,
+            "organic",
+            &e.organics,
+            old.map(|o| &*o.organics),
+            prefix,
+        )?;
+        write_changed(tx, id, "sale", &e.sales, old.map(|o| &*o.sales), prefix)?;
     }
     Ok(())
 }
@@ -260,10 +291,11 @@ fn write_changed<T: serde::Serialize + PartialEq>(
     kind: &str,
     records: &BTreeMap<String, T>,
     before: Option<&BTreeMap<String, T>>,
+    prefix: &str,
 ) -> Result<()> {
     for (key, record) in records {
         if before.and_then(|b| b.get(key)) != Some(record) {
-            write_explorer_record(tx, commander, kind, key, &serde_json::json!(record))?;
+            write_explorer_record_in(tx, commander, kind, key, &serde_json::json!(record), prefix)?;
         }
     }
     Ok(())
@@ -301,6 +333,16 @@ fn index_powerplay_event(
     event: &Value,
     source: &str,
 ) -> Result<()> {
+    index_powerplay_event_in(tx, state, event, source, "")
+}
+
+fn index_powerplay_event_in(
+    tx: &Connection,
+    state: &GalaxyState,
+    event: &Value,
+    source: &str,
+    prefix: &str,
+) -> Result<()> {
     let Some(c) = state
         .active
         .as_ref()
@@ -309,7 +351,10 @@ fn index_powerplay_event(
         return Ok(());
     };
     if let Some(row) = c.powerplay.recent.last().filter(|r| r.id == source) {
-        tx.execute("INSERT OR REPLACE INTO powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)", params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+        let data = serde_json::to_string(row).map_err(|error| error.to_string())?;
+        tx.prepare_cached(&format!("INSERT OR REPLACE INTO {prefix}powerplay_activity(commander,id,timestamp,session,system,event,power,data) VALUES(?,?,?,?,?,?,?,?)"))
+            .and_then(|mut statement| statement.execute(params![c.id,row.id,row.timestamp,row.session,row.system.as_deref().unwrap_or(""),row.event,row.power.as_deref().unwrap_or(""),data]))
+            .map_err(|error| error.to_string())?;
     }
     if ["Location", "FSDJump", "CarrierJump"].contains(&event["event"].as_str().unwrap_or("")) {
         // The same key Powerplay stored the system under.
@@ -318,7 +363,10 @@ fn index_powerplay_event(
             &text(event, "StarSystem"),
         );
         if let Some(row) = c.powerplay.systems.get(&id) {
-            tx.execute("INSERT OR REPLACE INTO powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)",params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),serde_json::to_string(row).map_err(|e|e.to_string())?]).map_err(|e|e.to_string())?;
+            let data = serde_json::to_string(row).map_err(|error| error.to_string())?;
+            tx.prepare_cached(&format!("INSERT OR REPLACE INTO {prefix}powerplay_systems(commander,id,name,observed,power,state,data) VALUES(?,?,?,?,?,?,?)"))
+                .and_then(|mut statement| statement.execute(params![c.id,row.id,row.name,row.observed_at,row.power.as_deref().unwrap_or(""),row.state.as_deref().unwrap_or(""),data]))
+                .map_err(|error| error.to_string())?;
         }
     }
     Ok(())
@@ -351,7 +399,11 @@ pub fn demo(read_time: Option<DateTime<Utc>>) -> Result<Database> {
     )?;
     Ok(db)
 }
+pub(crate) mod explorer_history;
+pub(crate) mod journal_projection;
 /// Schema migrations, in order. Each runs once and is never edited after it ships; a change is a new file.
+mod journal_write;
+
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../migrations/001_initial.sql")),
     (2, include_str!("../migrations/002_explorer.sql")),
@@ -362,6 +414,12 @@ const MIGRATIONS: &[(i64, &str)] = &[
         include_str!("../migrations/005_drop_commander_profiles.sql"),
     ),
     (6, include_str!("../migrations/006_projection_parts.sql")),
+    (7, include_str!("../migrations/007_journal_manifest.sql")),
+    (8, include_str!("../migrations/008_journal_scheduling.sql")),
+    (
+        9,
+        include_str!("../migrations/009_explorer_history_order.sql"),
+    ),
 ];
 
 /// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
@@ -380,7 +438,21 @@ fn migrate(connection: &Connection) -> Result<()> {
             |r| r.get(0),
         )
         .map_err(|e| e.to_string())?;
+    if current > MIGRATIONS.last().expect("schema has migrations").0 {
+        return Err(
+            "Database was created by a newer FrameShift version. Restore a compatible backup."
+                .into(),
+        );
+    }
+    if (1..7).contains(&current) {
+        backup_before_journal_upgrade(connection, 1..7, "pre-j2")?;
+    } else if current == 7 {
+        backup_before_journal_upgrade(connection, 1..8, "pre-j3")?;
+    }
     for (version, sql) in MIGRATIONS.iter().filter(|(v, _)| *v > current) {
+        if *version == 9 && current > 0 {
+            backup_before_journal_upgrade(connection, 8..9, "pre-j5")?;
+        }
         let record = "INSERT OR IGNORE INTO schema_version(version) VALUES(?1)";
         if *version == 1 {
             // WHY: migration 1 switches the file to WAL, which SQLite refuses inside a transaction. It only creates
@@ -391,15 +463,88 @@ fn migrate(connection: &Connection) -> Result<()> {
                 .map_err(|e| e.to_string())?;
             continue;
         }
-        let tx = connection
-            .unchecked_transaction()
+        let tx = rusqlite::Transaction::new_unchecked(
+            connection,
+            rusqlite::TransactionBehavior::Immediate,
+        )
+        .map_err(|e| e.to_string())?;
+        let applied = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM schema_version WHERE version=?1)",
+                [version],
+                |row| row.get::<_, bool>(0),
+            )
             .map_err(|e| e.to_string())?;
+        if applied {
+            continue;
+        }
         tx.execute_batch(sql)
             .map_err(|e| format!("Database migration {version} failed: {e}"))?;
         tx.execute(record, [version]).map_err(|e| e.to_string())?;
         tx.commit().map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+fn backup_before_journal_upgrade(
+    connection: &Connection,
+    versions: std::ops::Range<i64>,
+    suffix: &str,
+) -> Result<()> {
+    let Some(path) = connection.path().filter(|path| !path.is_empty()) else {
+        return Ok(());
+    };
+    let backup = std::path::PathBuf::from(format!("{path}.{suffix}.sqlite3"));
+    let verify = || -> Result<()> {
+        let copy = Connection::open_with_flags(&backup, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(|error| error.to_string())?;
+        let version: i64 = copy
+            .query_row(
+                "SELECT COALESCE(MAX(version),0) FROM schema_version",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|error| error.to_string())?;
+        let health: String = copy
+            .query_row("PRAGMA quick_check", [], |row| row.get(0))
+            .map_err(|error| error.to_string())?;
+        if !versions.contains(&version) || health != "ok" {
+            return Err("The pre-upgrade backup is incompatible or unreadable".into());
+        }
+        Ok(())
+    };
+    if !backup.exists() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|error| error.to_string())?
+            .as_nanos();
+        let scratch = format!("{path}.{suffix}.{}.{nonce}.tmp", std::process::id());
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&scratch)
+            .map_err(|error| format!("Could not create {suffix} backup: {error}"))?;
+        let publish = (|| {
+            connection
+                .backup("main", &scratch, rusqlite::backup::NO_PROGRESS)
+                .map_err(|error| error.to_string())?;
+            // Publish without overwriting an earlier recovery copy, even with concurrent opens.
+            match std::fs::hard_link(&scratch, &backup) {
+                Ok(()) => Ok(()),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+                Err(error) => Err(error.to_string()),
+            }
+        })();
+        if let Err(error) = std::fs::remove_file(&scratch) {
+            tracing::warn!(%error, "Could not remove the journal upgrade backup staging file");
+        }
+        publish.map_err(|error| format!("Could not create {suffix} backup: {error}"))?;
+    }
+    verify().map_err(|error| {
+        format!(
+            "Could not verify {suffix} backup. Preserve it and restore a compatible copy: {error}"
+        )
+    })
 }
 
 /// Which stored journal events a replay reads.
@@ -416,7 +561,7 @@ fn replay(
     connection: &Connection,
     events: Events,
     mut state: GalaxyState,
-    mut each: impl FnMut(&GalaxyState, &Value, &str) -> Result<()>,
+    mut each: impl FnMut(&mut GalaxyState, &Value, &str) -> Result<()>,
 ) -> Result<GalaxyState> {
     let marks = |n: usize| vec!["?"; n].join(",");
     let (filter, args): (String, Vec<String>) = match events {
@@ -436,10 +581,10 @@ fn replay(
     };
     let mut stmt = connection
         .prepare(&format!(
-            // Databases from before the copied-journal rule may hold a copy: the first file holding an event owns it.
-            "SELECT source,position,data FROM journal_events AS e WHERE {filter} AND NOT EXISTS \
-             (SELECT 1 FROM journal_events AS earlier WHERE earlier.digest=e.digest AND earlier.source<e.source) \
-             ORDER BY source,position"
+            // Legacy rows retain the old interpretation until their source has been adopted from the raw journal.
+            "SELECT source,position,data FROM journal_events AS e WHERE {filter} AND (e.file_generation IS NOT NULL OR NOT EXISTS \
+             (SELECT 1 FROM journal_events AS earlier WHERE earlier.digest=e.digest AND earlier.source<e.source)) \
+             ORDER BY source,position,digest"
         ))
         .map_err(|e| e.to_string())?;
     let rows = stmt
@@ -456,13 +601,47 @@ fn replay(
         let (source, position, raw) = row.map_err(|e| e.to_string())?;
         let event: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
         let key = format!("{source}:{position}");
-        state.apply_at(&event, &key, true, read_at);
-        each(&state, &event, &key)?;
+        apply_journal_event(&mut state, &event, &source, &key, true, read_at);
+        each(&mut state, &event, &key)?;
     }
     Ok(state)
 }
+fn source_scope(source: &str) -> &str {
+    let parent = Path::new(source)
+        .parent()
+        .and_then(Path::to_str)
+        .unwrap_or_default();
+    #[cfg(windows)]
+    let parent = parent.strip_prefix(r"\\?\").unwrap_or(parent);
+    parent
+}
+
+fn observation_path(key: &str) -> &str {
+    key.rsplit_once(':')
+        .filter(|(_, suffix)| suffix.parse::<u64>().is_ok())
+        .map_or(key, |(path, _)| path)
+}
+
+fn apply_journal_event(
+    state: &mut GalaxyState,
+    event: &Value,
+    source: &str,
+    key: &str,
+    historical: bool,
+    at: DateTime<Utc>,
+) {
+    if let Some(previous) = state.last_source.as_deref() {
+        if source_scope(source) != source_scope(observation_path(previous)) {
+            // A continuation in a new root cannot inherit the last commander from the old root.
+            state.active = None;
+            state.mode = Default::default();
+        }
+    }
+    state.apply_at(event, key, historical, at);
+}
+
 /// No per-event work during a replay.
-fn nothing(_: &GalaxyState, _: &Value, _: &str) -> Result<()> {
+fn nothing(_: &mut GalaxyState, _: &Value, _: &str) -> Result<()> {
     Ok(())
 }
 
@@ -496,6 +675,7 @@ pub fn is_backend_preference(key: &str) -> bool {
         || matches!(
             key,
             "journal_directory"
+                | "journal_archive_v1"
                 | "selected_commander"
                 | "tactical_hud_activity_history_v1"
                 | crate::localization::PREF
@@ -520,6 +700,32 @@ fn keep_companion_snapshots(previous: &GalaxyState, next: &mut GalaxyState) {
         commander.explorer.route_updated = old.explorer.route_updated.clone();
     }
 }
+
+fn keep_dashboard_artwork(previous: &GalaxyState, next: &mut GalaxyState) {
+    // History may add old jumps without changing the displayed location. Keep its saved selection.
+    for (id, commander) in &mut next.commanders {
+        if let (Some(previous), Some(art)) = (
+            previous
+                .commanders
+                .get(id)
+                .and_then(|c| c.companion.dashboard_artwork.as_ref()),
+            commander.companion.dashboard_artwork.as_mut(),
+        ) {
+            if previous.system_key.is_some()
+                && previous.system_key == art.system_key
+                && previous.system_index.is_some()
+            {
+                art.system_index = previous.system_index;
+            }
+            if previous.station_key.is_some()
+                && previous.station_key == art.station_key
+                && previous.station_index.is_some()
+            {
+                art.station_index = previous.station_index;
+            }
+        }
+    }
+}
 pub struct Database {
     pub connection: Connection,
     pub state: GalaxyState,
@@ -530,6 +736,7 @@ pub struct Database {
     /// projection on disk is not in parts yet. Kept apart from `state`, so a change made to `state` in place is still
     /// saved. Cheap to hold: the large maps are shared with `state`.
     saved: Option<Saved>,
+    journal_epoch: i64,
 }
 impl Database {
     #[cfg(test)]
@@ -544,18 +751,32 @@ impl Database {
     pub fn open(path: &Path) -> Result<Self> {
         Self::from_connection(Connection::open(path).map_err(|e| e.to_string())?)
     }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn prepare_file(path: &Path) -> Result<Connection> {
+        Self::prepare(Connection::open(path).map_err(|e| e.to_string())?)
+    }
     pub fn memory() -> Result<Self> {
         Self::from_connection(Connection::open_in_memory().map_err(|e| e.to_string())?)
     }
     fn from_connection(connection: Connection) -> Result<Self> {
+        Self::load_prepared(Self::prepare(connection)?)
+    }
+
+    fn prepare(connection: Connection) -> Result<Connection> {
         connection
-            .busy_timeout(std::time::Duration::from_secs(5))
+            .busy_timeout(BUSY_TIMEOUT)
             .map_err(|e| e.to_string())?;
         let health: String=connection.query_row("PRAGMA quick_check",[],|r|r.get(0)).map_err(|e|format!("Database health check failed. Preserve database and reimport from journals: {e}"))?;
         if health != "ok" {
             return Err(format!("Database is unhealthy ({health}); original file preserved. Restore a backup or move it aside and reimport."));
         }
         migrate(&connection)?;
+        Ok(connection)
+    }
+
+    pub(crate) fn load_prepared(connection: Connection) -> Result<Self> {
+        let journal_epoch = journal_write::epoch(&connection)?;
         prune_caches(&connection, Utc::now())?;
         let (mut state, in_parts) = match load_projection(&connection)? {
             Some((value, parts)) => (
@@ -571,6 +792,7 @@ impl Database {
             state,
             read_time: None,
             saved: None,
+            journal_epoch,
         };
         if in_parts {
             let light = db
@@ -1127,6 +1349,23 @@ impl Database {
         errors: &[(u64, String)],
         historical: bool,
     ) -> Result<usize> {
+        self.ingest_cancellable(source, end, prefix, lines, errors, historical, &|| false)
+    }
+
+    #[allow(clippy::too_many_arguments)] // The existing journal batch and its cancellation boundary.
+    pub(crate) fn ingest_cancellable(
+        &mut self,
+        source: &str,
+        end: u64,
+        prefix: &str,
+        lines: &[(u64, Value)],
+        errors: &[(u64, String)],
+        historical: bool,
+        cancelled: &impl Fn() -> bool,
+    ) -> Result<usize> {
+        if cancelled() {
+            return Ok(0);
+        }
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
         let latest: Option<String> = tx
             .query_row("SELECT MAX(source) FROM journal_events", [], |r| r.get(0))
@@ -1137,6 +1376,9 @@ impl Database {
         let read_at = self.read_time.unwrap_or_else(Utc::now);
         let mut copied = 0;
         for (position, event) in lines {
+            if cancelled() {
+                return Ok(0);
+            }
             let raw = event.to_string();
             let event_digest = digest(raw.as_bytes());
             // A copied journal counts once: an event already stored from another file is skipped. Identical lines
@@ -1154,8 +1396,9 @@ impl Database {
             }
             let n=tx.execute("INSERT OR IGNORE INTO journal_events(source,position,digest,timestamp,event,data) VALUES(?,?,?,?,?,?)",params![source,*position,event_digest,event["timestamp"].as_str().unwrap_or(""),event["event"].as_str().unwrap_or("Unknown"),raw]).map_err(|e|e.to_string())?;
             if n > 0 {
-                next.apply_at(event, &format!("{source}:{position}"), historical, read_at);
-                index_powerplay_event(&tx, &next, event, &format!("{source}:{position}"))?;
+                let key = format!("{source}:{position}");
+                apply_journal_event(&mut next, event, source, &key, historical, read_at);
+                index_powerplay_event(&tx, &next, event, &key)?;
                 added += 1;
             }
         }
@@ -1174,36 +1417,18 @@ impl Database {
             crate::operations::seed_controls(&self.state, &mut seed);
             crate::navigation::seed(&self.state, &mut seed);
             next = replay(&tx, Events::All, seed, |state, event, key| {
+                if cancelled() {
+                    return Err("Journal scan cancelled".into());
+                }
                 index_powerplay_event(&tx, state, event, key)
             })?;
             keep_companion_snapshots(&self.state, &mut next);
-            // Late history can add old jumps without changing the current location.
-            // Preserve the displayed selection for that same identity; the next
-            // actual transition still advances normally from this persisted index.
-            for (id, commander) in &mut next.commanders {
-                if let (Some(previous), Some(art)) = (
-                    self.state
-                        .commanders
-                        .get(id)
-                        .and_then(|c| c.companion.dashboard_artwork.as_ref()),
-                    commander.companion.dashboard_artwork.as_mut(),
-                ) {
-                    if previous.system_key.is_some()
-                        && previous.system_key == art.system_key
-                        && previous.system_index.is_some()
-                    {
-                        art.system_index = previous.system_index;
-                    }
-                    if previous.station_key.is_some()
-                        && previous.station_key == art.station_key
-                        && previous.station_index.is_some()
-                    {
-                        art.station_index = previous.station_index;
-                    }
-                }
-            }
+            keep_dashboard_artwork(&self.state, &mut next);
         }
         for (position, message) in errors {
+            if cancelled() {
+                return Ok(0);
+            }
             tx.execute(
                 "INSERT INTO diagnostics(source,position,message,created) VALUES(?,?,?,?)",
                 params![source, *position, message, Utc::now().to_rfc3339()],
@@ -1213,7 +1438,14 @@ impl Database {
         tx.execute("INSERT INTO checkpoints(source,position,prefix) VALUES(?,?,?) ON CONFLICT(source) DO UPDATE SET position=excluded.position,prefix=excluded.prefix",params![source,end,prefix]).map_err(|e|e.to_string())?;
         let saved = persist_projection(&tx, self.saved.as_ref(), &next)?;
         index_explorer(&tx, &self.state, &mut next)?;
+        if cancelled() {
+            return Ok(0);
+        }
+        tx.execute("UPDATE journal_index_state SET epoch=epoch+1", [])
+            .map_err(|e| e.to_string())?;
+        let epoch = journal_write::epoch(&tx)?;
         tx.commit().map_err(|e| e.to_string())?;
+        self.journal_epoch = epoch;
         self.saved = Some(saved);
         self.state = next;
         Ok(added)
@@ -1224,25 +1456,7 @@ impl Database {
         &self,
         commander: &str,
     ) -> Result<Vec<crate::explorer_records::Observation>> {
-        let mut statement = self
-            .connection
-            .prepare(
-                "SELECT data FROM explorer_records WHERE commander=? AND kind='history' ORDER BY timestamp DESC, id",
-            )
-            .map_err(|e| e.to_string())?;
-        let rows = statement
-            .query_map([commander], |r| r.get::<_, String>(0))
-            .map_err(|e| e.to_string())?;
-        let mut history = vec![];
-        for row in rows {
-            let text = row.map_err(|e| e.to_string())?;
-            match serde_json::from_str(&text) {
-                Ok(observation) => history.push(observation),
-                // WHY: one unreadable stored observation must not hide the rest of the history.
-                Err(e) => tracing::warn!(error = %e, "A stored explorer observation was skipped"),
-            }
-        }
-        Ok(history)
+        explorer_history::observations(&self.connection, commander)
     }
     /// When the commander died, from the explorer history in `explorer_records`.
     fn recorded_deaths(&self, commander: &str) -> Result<Vec<String>> {
@@ -1280,14 +1494,28 @@ impl Database {
             tx.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         }
         index_explorer(&tx, &self.state, &mut state)?;
+        if preferences.is_empty()
+            || preferences
+                .iter()
+                .any(|(key, _)| !key.starts_with("companion:"))
+        {
+            tx.execute(
+                "UPDATE journal_projection_work SET controls=controls+1 WHERE id=1",
+                [],
+            )
+            .map_err(|error| error.to_string())?;
+        }
         tx.commit().map_err(|e| e.to_string())?;
         self.saved = Some(saved);
         self.state = state;
         Ok(())
     }
     pub fn get_pref(&self, key: &str) -> Result<Option<Value>> {
-        let raw: Option<String> = self
-            .connection
+        Self::read_pref(&self.connection, key)
+    }
+
+    pub(crate) fn read_pref(connection: &Connection, key: &str) -> Result<Option<Value>> {
+        let raw: Option<String> = connection
             .query_row("SELECT data FROM preferences WHERE key=?", [key], |r| {
                 r.get(0)
             })
@@ -1340,7 +1568,11 @@ impl Database {
         Ok(())
     }
     pub fn set_pref(&self, key: &str, value: &Value) -> Result<()> {
-        self.connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
+        Self::write_pref(&self.connection, key, value)
+    }
+
+    pub(crate) fn write_pref(connection: &Connection, key: &str, value: &Value) -> Result<()> {
+        connection.execute("INSERT INTO preferences(key,data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",params![key,value.to_string()]).map_err(|e|e.to_string())?;
         Ok(())
     }
     pub fn diagnostics(&self) -> Result<Vec<ParseWarning>> {
@@ -1526,9 +1758,9 @@ mod tests {
                 .unwrap()
         };
         let fresh = Database::memory().unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
         super::migrate(&fresh.connection).unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
         // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
         let old = Connection::open_in_memory().unwrap();
         old.execute_batch(super::MIGRATIONS[0].1).unwrap();
@@ -1536,7 +1768,7 @@ mod tests {
         old.execute_batch(super::MIGRATIONS[1].1).unwrap();
         assert_eq!(versions(&old), [1, 2]);
         super::migrate(&old).unwrap();
-        assert_eq!(versions(&old), [1, 2, 3, 4, 5, 6]);
+        assert_eq!(versions(&old), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
         let foreign_keys: i64 = old
             .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
             .unwrap();

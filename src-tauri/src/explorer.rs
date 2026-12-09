@@ -44,7 +44,7 @@ pub struct ExplorerState {
     /// The events already applied, by digest (see `apply`). Kept in memory only: rebuilt from `explorer_records` when
     /// the database opens, so it is never saved into the projection or sent to the screens.
     #[serde(skip)]
-    pub seen: HashSet<u128>,
+    pub seen: Shared<HashSet<u128>>,
     /// Observations recorded since the last save; the save writes them to `explorer_records` and clears this.
     #[serde(skip)]
     pub new_history: Vec<(String, Observation)>,

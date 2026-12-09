@@ -60,22 +60,27 @@ take plain arguments and return values, so they test without Tauri.
 
 ### Journal pipeline
 
-1. **Ingestion** (`journal.rs`). Finds the journal folder (Windows default or Proton/Steam on Linux), reads files in
-   filename (chronological) order, frames complete lines only, and keeps byte checkpoints per file. Incomplete lines
-   wait for their newline; malformed complete lines become diagnostics and are skipped. Truncated or replaced files
-   restart; stored source hashes stop double application. Companion files (`Status.json`, `Cargo.json`, ...) are
-   reconciled after replay against a matching commander and a newer timestamp. The watcher thread in `desktop.rs`
-   (`connect`) feeds changed paths through a bounded channel. On Windows, a 250 ms fallback checks the active
-   journal, its previous file and companion snapshots. Journal discovery refreshes once a second during quiet
-   periods and filesystem notifications can deliver new files immediately. The fallback reads journal contents
-   through the byte checkpoint and compares companion contents before reconciling an idle snapshot. A full scan
-   remains the overflow and periodic recovery path. On Windows, `game_clock.rs` uses advancing live timestamps
+1. **Ingestion** (`journal.rs`, `journal_index.rs`). Finds the journal folder (Windows default or Proton/Steam on
+   Linux), reads files in filename order, and validates a per-generation byte checkpoint with a scoped file ID and
+   bounded fingerprints. Unchanged files skip parsing. Incomplete lines wait for their newline and malformed
+   complete lines become diagnostics. Truncation and replacement stage a new generation before switching the
+   visible history. A missing file keeps its committed data. Companion files (`Status.json`, `Cargo.json`, ...) are
+   reconciled after replay against a matching commander and a newer timestamp. The owned worker in
+   `journal_worker.rs` runs discovery, catch-up and the watcher loop in `desktop.rs`. A new connection cancels
+   the active request and replaces the single pending selection. The watcher feeds changed paths through a bounded
+   channel. The scheduler services the current tail before a recent or historical slice and checks the active file
+   every 125 ms on both platforms. Bounded directory enumeration repairs lost hints and detects rotation. A
+   generation's first observed extent is silent. The next complete records can be admitted to live dispatch
+   through the existing freshness checks. On Windows, `game_clock.rs` uses advancing live timestamps
    to estimate the PC clock offset. Confirmed samples expire and a wall-clock step clears the estimate. The watcher
    uses corrected game time for freshness comparisons and reports large offsets in Journal Connection settings.
 2. **Reduction** (`state.rs`). `GalaxyState::apply` folds one event into the authoritative state. It is deterministic:
-   new historical files trigger a replay of stored events in timestamp and source-position order, never deltas on top
-   of current balances. Source position is identity, so two identical legitimate events at different offsets both
-   count. State is per commander (FID) with separate `:Live` and `:Legacy` namespaces. Large maps are `Shared<T>`
+   live and current-session records update the active projection. Earlier history is indexed without reducing it
+   into that projection. The ordered worker pins a generation and rowid ceiling, then reads bounded pages in source,
+   byte and digest order. It releases each SQLite read transaction before reducing the page into its private database.
+   Generation and byte position
+   identify an event, so independent records with the same payload still count. State is per commander (FID) with
+   separate `:Live` and `:Legacy` namespaces. A directory switch starts with its own journal context. Large maps are `Shared<T>`
    (`shared.rs`, copy on write) so cloning the state is cheap.
 3. **Projections.** Feature state is built from the same events by focused modules: `current_system.rs`, `ships.rs`,
    `missions.rs`, `inventory.rs`, `profile.rs`, `signals.rs`, `carrier.rs`, `explorer.rs`, `powerplay.rs`,
@@ -83,12 +88,17 @@ take plain arguments and return values, so they test without Tauri.
    `surface_body.rs`, `route_knowledge.rs`. Journal field reading goes through `journal_fields.rs`; system and body keys
    through `system_address.rs`; Status flags through `status_flags.rs`. Journal fields a module does not declare stay
    in `other`, with the journal's own spelling.
-4. **Persistence** (`db.rs`, `migrations/`). SQLite in WAL mode. Accepted events, checkpoints and affected projections
-   commit in one transaction. Preferences are durable in SQLite (decision D5); the front end reads and writes them
+4. **Persistence** (`db.rs`, `db/journal_write.rs`, `migrations/`). SQLite in WAL mode. Live events, checkpoints and
+   affected projections commit in one transaction. An archive batch commits its events and offset with durable
+   projection work. Resource profiles bound archive records, bytes, parsing time and polling delay. Shadow
+   projection rows transfer in bounded transactions. A revision barrier exchanges the
+   projection and its indexes after reconciling live appends. Preferences are durable in SQLite (decision D5); the front end reads and writes them
    through commands. Schema changes are a new numbered migration; applied migrations are never edited. A corrupt
    database is never overwritten: it can be exported or moved aside for a reimport.
-5. **Publication** (`desktop.rs` `publish`). After a change, the main window gets a snapshot diff
-   (`snapshot_stream.rs`, transport only; stored state is never pruned) and each open overlay gets its own projection
+5. **Publication** (`desktop.rs` `publish`). The snapshot reports live readiness separately from archive progress
+   and errors. The archive publishes its ordered baseline at the projection barrier.
+   The main window receives revisioned snapshot diffs or fetches a large snapshot in bounded chunks.
+   `snapshot_stream.rs` keeps the full transport state. Each open overlay gets its own projection
    (`surface.rs`, `explorer_overlay.rs`, `carrier_overlay.rs`, `navigation_overlay.rs`).
 
 The replay ("simulated") mode runs the same pipeline on a separate in-memory database (`Runtime::replay`), so a replay
@@ -129,6 +139,10 @@ can never touch real data. Commands that must not act on replay data return the 
 
 - Commands are registered in `desktop.rs`; `npm run types` regenerates `src/lib/generated/commands.ts`, so the front
   end can only call commands that exist.
+- `desktop_startup.rs` opens and prepares SQLite on an owned background worker. The existing preference table is
+  available on its own WAL connection while cached projections load. The local runtime becomes ready independently
+  of journal discovery and archive completion. Separate bounded command queues keep feature, preference, and Explorer history
+  commands off the WebView event loop. Startup, command and journal workers share a shutdown deadline.
 - Every command fails with `AppError` (`error.rs`): a stable `ErrorCode` the front end and integrations may branch on,
   the English message (for logs, bug reports and Elite Intel), and, for a failure the commander can act on, a
   `LocalizedMessage`: a catalogue key and its values, which the front end translates when it shows the error
@@ -146,8 +160,10 @@ can never touch real data. Commands that must not act on replay data return the 
 React 19, TypeScript in strict mode, Vite, Tailwind, Zustand, TanStack Query. ESLint (typescript-eslint, react-hooks)
 covers all of `src`, `tests` and `scripts`; non-null assertions are forbidden in production `src`.
 
-- **Entry** (`main.tsx`). Loads settings from SQLite before the first render, then rehydrates the stores. The same
-  bundle serves the main window and the overlay windows; `?view=` picks which (`surface-tracker`,
+- **Entry** (`main.tsx`). Renders the main shell with bundled translations, then applies the saved locale and
+  rehydrates settings independently of the journal. Startup and connection state tell the active view when its data
+  is pending. Until hydration, shell navigation does not persist defaults over existing settings. The same bundle
+  serves the main window and overlay windows; `?view=` picks which (`surface-tracker`,
   `exobiology-tracker`, `notification-overlay`, `carrier-overlay`, `navigation-overlay`).
 - **Shell and pages** (`App.tsx`). The sidebar and page switch; the `Page` union in `src/lib/types.ts` lists every
   page. Pages that expose tabs to integrations use `useRoutedTab` (`src/lib/routed-tab.ts`).

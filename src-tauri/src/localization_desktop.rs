@@ -1,6 +1,6 @@
 use crate::{
     db::Database,
-    desktop::Runtime,
+    desktop_startup::Preferences,
     error::{AppError, CommandResult, ErrorCode},
     localization::{
         normalize, resolve, LanguagePreferences, LocalizationSnapshot, LocalizedMessage, PREF,
@@ -46,15 +46,19 @@ struct LanguageState {
     directory: Option<PathBuf>,
 }
 
-pub fn initial(db: &Database, fresh: bool, directory: Option<&Path>) -> LocalizationRuntime {
+pub fn initial(
+    connection: &rusqlite::Connection,
+    fresh: bool,
+    directory: Option<&Path>,
+) -> LocalizationRuntime {
     let defaults = LanguagePreferences::initial(fresh);
-    let preferences = match db.get_pref(PREF) {
+    let preferences = match Database::read_pref(connection, PREF) {
         Ok(Some(saved)) => LanguagePreferences::from_stored(saved).unwrap_or_else(|| {
             tracing::warn!("Stored localization preferences are invalid or newer than this build");
             defaults.clone()
         }),
         Ok(None) => {
-            if let Err(error) = db.set_pref(PREF, &defaults.stored()) {
+            if let Err(error) = Database::write_pref(connection, PREF, &defaults.stored()) {
                 tracing::warn!(%error, "Could not persist the initial localization preferences");
             }
             defaults
@@ -65,7 +69,7 @@ pub fn initial(db: &Database, fresh: bool, directory: Option<&Path>) -> Localiza
         }
     };
     let system = system_language();
-    let game = directory.and_then(|path| read_game_language(db, path));
+    let game = directory.and_then(|path| read_game_language(connection, path));
     let current = resolve(&preferences, game, system, cfg!(feature = "preview"), 1);
     LocalizationRuntime(Mutex::new(LanguageState {
         current,
@@ -105,7 +109,7 @@ pub fn get_localization(
 pub fn set_localization(
     app: tauri::AppHandle,
     window: tauri::WebviewWindow,
-    runtime: State<Runtime>,
+    storage: State<Preferences>,
     localization: State<LocalizationRuntime>,
     preferences: LanguagePreferences,
 ) -> CommandResult<LocalizationSnapshot> {
@@ -121,19 +125,17 @@ pub fn set_localization(
             LocalizedMessage::LanguageUnsupported,
         ));
     }
-    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     let mut language = localization.0.lock().map_err(|_| {
         AppError::localized(ErrorCode::Internal, LocalizedMessage::LanguageUnavailable)
     })?;
     let update_captions = if language.current.preferences != preferences {
-        db.set_pref(PREF, &preferences.stored())?;
+        storage.write(PREF, &preferences.stored())?;
         update(&app, &mut language, &preferences)
     } else {
         false
     };
     let current = language.current.clone();
     drop(language);
-    drop(db);
     if update_captions {
         sync_overlay_captions(&app);
     }
@@ -207,12 +209,12 @@ pub fn track_directory(app: &tauri::AppHandle, directory: &Path) {
 /// Read metadata from already accepted rows after journal scans. No second journal reader.
 pub fn observe_game_language(
     app: &tauri::AppHandle,
-    db: &Database,
+    detected: Option<&'static str>,
     directory: &Path,
     stopped: &AtomicBool,
 ) {
     // WHY: incomplete, unknown or temporarily unavailable headers must not overwrite a valid reading.
-    let Some(detected) = read_game_language(db, directory) else {
+    let Some(detected) = detected else {
         return;
     };
     let localization = app.state::<LocalizationRuntime>();
@@ -234,8 +236,11 @@ pub fn observe_game_language(
     }
 }
 
-fn read_game_language(db: &Database, directory: &Path) -> Option<&'static str> {
-    match latest_game_language(db, directory) {
+pub(crate) fn read_game_language(
+    connection: &rusqlite::Connection,
+    directory: &Path,
+) -> Option<&'static str> {
+    match latest_game_language(connection, directory) {
         Ok(locale) => locale,
         Err(error) => {
             tracing::warn!(%error, "Could not read the journal language");
@@ -244,9 +249,12 @@ fn read_game_language(db: &Database, directory: &Path) -> Option<&'static str> {
     }
 }
 
-fn latest_game_language(db: &Database, directory: &Path) -> rusqlite::Result<Option<&'static str>> {
+fn latest_game_language(
+    connection: &rusqlite::Connection,
+    directory: &Path,
+) -> rusqlite::Result<Option<&'static str>> {
     let (lo, hi) = crate::journal::source_range(directory);
-    let mut query = db.connection.prepare_cached(
+    let mut query = connection.prepare_cached(
         "SELECT data,timestamp FROM journal_events WHERE source>=?1 AND source<?2
          AND event IN ('Fileheader','FileHeader','fileheader')
          ORDER BY timestamp DESC,source DESC,position DESC,rowid DESC",
@@ -404,7 +412,10 @@ mod tests {
                 rusqlite::params![Path::new(dir).join(filename).to_string_lossy(), time, json!({"language":language,"gameversion":version}).to_string()],
             ).unwrap();
         }
-        assert_eq!(latest_game_language(&db, directory).unwrap(), Some("fr-FR"));
+        assert_eq!(
+            latest_game_language(&db.connection, directory).unwrap(),
+            Some("fr-FR")
+        );
     }
 
     #[test]
@@ -415,7 +426,7 @@ mod tests {
         {
             let db = Database::open(&path).unwrap();
             db.set_pref("voice_announcements_v1", &voice).unwrap();
-            let runtime = initial(&db, false, None);
+            let runtime = initial(&db.connection, false, None);
             assert_eq!(
                 runtime.0.lock().unwrap().current.application_locale,
                 "en-GB"
@@ -428,7 +439,7 @@ mod tests {
             db.set_pref(PREF, &preferences.stored()).unwrap();
         }
         let db = Database::open(&path).unwrap();
-        let runtime = initial(&db, false, None);
+        let runtime = initial(&db.connection, false, None);
         let state = runtime.0.lock().unwrap();
         assert_eq!(state.current.speech_locale, "pt-BR");
         assert!(state.current.speech_implemented);

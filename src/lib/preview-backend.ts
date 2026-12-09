@@ -5,6 +5,7 @@ import demoState from './generated/demo-state.json';
 import demoHistory from './generated/demo-explorer-history.json';
 import type { Snapshot } from './types';
 import type { CommandName } from './generated/commands';
+import type { ExplorerHistoryFilter } from './generated/ExplorerHistoryFilter';
 import { previewLanguage, savePreviewLanguage } from '../localization/preview';
 import { isPreferences } from '../localization/contract';
 
@@ -92,6 +93,27 @@ export function previewCommand(name: CommandName, args: Record<string, unknown> 
     }
     case 'explorer_history':
       return preview.state.commanders[String(args.commander)] ? structuredClone(demoHistory) : [];
+    case 'explorer_history_page': {
+      const { page, category, date, search } = args.filter as ExplorerHistoryFilter;
+      const rows = preview.state.commanders[String(args.commander)] ? demoHistory : [];
+      const needle = search.toLowerCase();
+      const matching = rows.filter(
+        (row) =>
+          (!category || row.event === category) &&
+          row.timestamp.startsWith(date) &&
+          (!needle ||
+            [row.system, row.body, row.species, row.name].some((field) =>
+              field.toLowerCase().includes(needle),
+            )),
+      );
+      const current = Math.min(page, Math.max(0, Math.ceil(matching.length / 30) - 1));
+      return {
+        rows: matching.slice(current * 30, (current + 1) * 30),
+        categories: [...new Set(rows.map((row) => row.event))].sort(),
+        total: matching.length,
+        page: current,
+      };
+    }
     case 'detect_directory':
       return null;
     case 'get_preference':

@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { explorerHistory } from '../../lib/explorer-workspace';
+import { explorerHistory, explorerHistoryPage } from '../../lib/explorer-workspace';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import type { Commander, Observation, Organic, Sale } from '../../lib/types';
+import type { Commander, Organic, Sale } from '../../lib/types';
+import type { ExplorerHistoryRow } from '../../lib/generated/ExplorerHistoryRow';
 import { csv, known, organicName, type ExplorerIndex } from '../../lib/explorer';
 import { exportCsv } from '../../lib/explorer-workspace';
+import { useApp } from '../../lib/store';
 import { StudioModal } from '../studio/StudioModal';
 import { CopyText, Note, Status } from './ExplorerShared';
 import { useExplorerText } from '../../lib/use-explorer-text';
@@ -33,7 +35,7 @@ type HistoryRow = {
   search: string[];
 };
 const unidentified = 'Unidentified organism';
-const observationRow = (o: Observation): HistoryRow => ({
+const observationRow = (o: ExplorerHistoryRow): HistoryRow => ({
   id: o.id,
   event: o.event,
   timestamp: o.timestamp,
@@ -89,52 +91,81 @@ export function ExplorerHistory({
 }) {
   const { t: l10n } = useTranslation(['exploration', 'common']);
   const text = useExplorerText();
-  // The full history stays in the database; it is read when this view opens, and again when a new observation arrives.
-  const history = useQuery({
-    queryKey: ['explorer_history', commander?.id, commander?.explorer?.latest_id],
-    queryFn: () => explorerHistory(commander?.id),
-    enabled: !!commander,
-    placeholderData: (previous) => previous,
-  });
-  const historyRows = useMemo(() => (history.data ?? []).map(observationRow), [history.data]);
   const [tab, setTab] = useState<(typeof historyTabs)[number]>('history'),
     [search, setSearch] = useState(''),
-    [category, setCategory] = useState('All categories'),
+    [category, setCategory] = useState(''),
     [date, setDate] = useState(''),
     [page, setPage] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string>();
+  const archiveJob = useApp((state) => {
+    const archive = state.snapshot?.connection.archive;
+    return archive?.projected ? archive.job : undefined;
+  });
+  const filter = { page, search, category, date };
+  const history = useQuery({
+    queryKey: [
+      'explorer_history_page',
+      commander?.id,
+      commander?.explorer?.latest_id,
+      archiveJob,
+      filter,
+    ],
+    queryFn: () => explorerHistoryPage(commander?.id, filter),
+    enabled: !!commander && tab === 'history',
+  });
   const checklist = useMemo(() => [...index.organics.values()].flat().map(organicRow), [index]);
   const sales = useMemo(() => index.sales.map(saleRow), [index]);
-  const rows = (tab === 'checklist' ? checklist : tab === 'sales' ? sales : historyRows).filter(
-    (r) =>
-      (category === 'All categories' || r.event === category) &&
-      (!date || r.timestamp.startsWith(date)) &&
-      (!search || r.search.some((s) => s.toLowerCase().includes(search.toLowerCase()))),
-  );
-  const p = Math.min(page, Math.max(0, Math.ceil(rows.length / 30) - 1));
-  const exportRows = () =>
-    exportCsv(
-      'frameshift-explorer-history.csv',
-      csv([
-        [
-          'Category',
-          'Timestamp',
-          'System',
-          'Body',
-          'Species / entry',
-          'Recorded progress',
-          'Confirmed sale Cr',
-        ],
-        ...rows.map((r) => [
-          r.event || 'ScanOrganic',
-          r.timestamp,
-          r.system,
-          r.body,
-          r.entry,
-          r.progress,
-          r.total,
+  const needle = search.toLowerCase();
+  const matches = (row: HistoryRow) =>
+    (!category || row.event === category) &&
+    row.timestamp.startsWith(date) &&
+    (!needle || row.search.some((field) => field.toLowerCase().includes(needle)));
+  const localRows = (tab === 'checklist' ? checklist : sales).filter(matches);
+  const isHistory = tab === 'history';
+  const total = isHistory ? (history.data?.total ?? 0) : localRows.length;
+  const p = isHistory
+    ? (history.data?.page ?? page)
+    : Math.min(page, Math.max(0, Math.ceil(total / 30) - 1));
+  const visible = isHistory
+    ? (history.data?.rows ?? []).map(observationRow)
+    : localRows.slice(p * 30, p * 30 + 30);
+  const loadingHistory = isHistory && !!commander && history.isPending;
+  async function exportRows() {
+    setExporting(true);
+    setExportError(undefined);
+    try {
+      const historyRows = isHistory && commander ? await explorerHistory(commander.id) : [];
+      const rows = isHistory ? historyRows.map(observationRow).filter(matches) : localRows;
+      exportCsv(
+        'frameshift-explorer-history.csv',
+        csv([
+          [
+            'Category',
+            'Timestamp',
+            'System',
+            'Body',
+            'Species / entry',
+            'Recorded progress',
+            'Confirmed sale Cr',
+          ],
+          ...rows.map((r) => [
+            r.event || 'ScanOrganic',
+            r.timestamp,
+            r.system,
+            r.body,
+            r.entry,
+            r.progress,
+            r.total,
+          ]),
         ]),
-      ]),
-    );
+      );
+    } catch (error) {
+      setExportError(String(error));
+    } finally {
+      setExporting(false);
+    }
+  }
   return (
     <StudioModal
       title={l10n('explorerHistory.title.explorationHistoryDiscoveries')}
@@ -142,7 +173,7 @@ export function ExplorerHistory({
       onClose={onClose}
       actions={
         <>
-          <button onClick={exportRows}>
+          <button disabled={exporting || loadingHistory} onClick={() => void exportRows()}>
             <Download size={15} />
             {l10n('explorerHistory.action.exportFilteredCsv')}
           </button>
@@ -158,7 +189,7 @@ export function ExplorerHistory({
               aria-pressed={tab === t}
               onClick={() => {
                 setTab(t);
-                setCategory('All categories');
+                setCategory('');
                 setPage(0);
               }}
             >
@@ -191,21 +222,19 @@ export function ExplorerHistory({
             <label>
               {l10n('explorerHistory.text.category')}
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value={'All categories'}>
-                  {l10n('explorerHistory.option.allCategories')}
-                </option>
-                {[...new Set(historyRows.map((r) => r.event))].sort().map((e) => (
-                  <option key={e} value={e}>
-                    {text.event(e)}
-                  </option>
+                <option value="">{l10n('explorerHistory.option.allCategories')}</option>
+                {(history.data?.categories ?? (category ? [category] : [])).map((e) => (
+                  <option key={e} value={e}>{text.event(e)}</option>
                 ))}
               </select>
             </label>
           )}
         </div>
-        {tab === 'history' && history.isError && (
+        {((isHistory && history.isError) || exportError) && (
           <Note>
-            {l10n('explorerHistory.message.historyCouldNot', { value: String(history.error) })}
+            {l10n('explorerHistory.message.historyCouldNot', {
+              value: exportError ?? String(history.error),
+            })}
           </Note>
         )}
         <Note>{l10n('explorerHistory.text.personalJournalObservations')}</Note>
@@ -221,7 +250,7 @@ export function ExplorerHistory({
               </tr>
             </thead>
             <tbody>
-              {rows.slice(p * 30, p * 30 + 30).map((r) => (
+              {visible.map((r) => (
                 <tr key={r.id}>
                   <td>{formatTime(r.timestamp)}</td>
                   <td>
@@ -256,16 +285,17 @@ export function ExplorerHistory({
             </tbody>
           </table>
         </div>
-        {!rows.length && <Note>{l10n('explorerHistory.text.noMatchingRecorded')}</Note>}
+        {loadingHistory && <p role="status">{l10n('common:status.loading')}</p>}
+        {!loadingHistory && !(isHistory && history.isError) && !visible.length && (
+          <Note>{l10n('explorerHistory.text.noMatchingRecorded')}</Note>
+        )}
         <div className="ex-pagination">
-          <span>{l10n('explorerHistory.message.observations', { length: rows.length })}</span>
-          <button disabled={!p} onClick={() => setPage(p - 1)}>
+          <span>{l10n('explorerHistory.message.observations', { length: total })}</span>
+          <button disabled={!p || loadingHistory} onClick={() => setPage(p - 1)}>
             {l10n('explorerHistory.action.previous')}
           </button>
-          <span>
-            {p + 1} / {Math.max(1, Math.ceil(rows.length / 30))}
-          </span>
-          <button disabled={(p + 1) * 30 >= rows.length} onClick={() => setPage(p + 1)}>
+          <span>{loadingHistory ? '—' : `${p + 1} / ${Math.max(1, Math.ceil(total / 30))}`}</span>
+          <button disabled={loadingHistory || (p + 1) * 30 >= total} onClick={() => setPage(p + 1)}>
             {l10n('common:actions.next')}
           </button>
         </div>

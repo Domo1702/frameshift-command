@@ -22,6 +22,7 @@
       "journal": "Diario · ",
       "simulated": "Simulado",
       "starting": "Iniciando",
+      "storageStartupFailed": "No se pudieron abrir los datos locales. Comprueba la carpeta de datos o restaura una copia de seguridad y vuelve a iniciar FrameShift.",
       "explore": "EXPLORAR",
       "discover": "DESCUBRIR",
       "galaxy": "Su galaxia.",
@@ -50,6 +51,8 @@
       "journalSource": "Diario",
       "disconnected": "Desconectado",
       "importing": "Importando",
+      "archiveIndexing": "Indexando el archivo",
+      "archiveIncomplete": "Archivo incompleto",
       "watching": "Supervisión activa",
       "connectionError": "Error",
       "browserConnectionPreview": "Vista previa en el navegador",
@@ -230,6 +233,53 @@
       "rename": "Renombrar",
       "previousStop": "Parada anterior",
       "setNextStop": "Fijar siguiente parada"
+    }
+  },
+  "journalSync": {
+    "details": "Detalles de sincronización",
+    "lastLive": "Última comprobación en directo correcta",
+    "lastArchive": "Última comprobación del archivo completada",
+    "noSync": "Todavía sin datos",
+    "source": "Carpeta del diario",
+    "scope": "Alcance de importación",
+    "fromUtc": "Desde el {{date}} UTC",
+    "discovered": "Archivos de diario encontrados",
+    "retryFiles": "Archivos seleccionados para reintentar",
+    "examined": "Archivos históricos comprobados",
+    "committed": "Bytes guardados en esta tarea",
+    "rate": "Velocidad media del archivo (B/s)",
+    "failedFiles": "Archivos con errores o registros incompletos",
+    "readiness": "Estado de los módulos",
+    "coverage": "La cobertura corresponde a los archivos de la carpeta y el alcance seleccionados. También pueden estar disponibles datos de importaciones anteriores.",
+    "live": {
+      "initializing": "Iniciando conexión en directo",
+      "connected": "En directo",
+      "idle": "En directo, sin actividad",
+      "unavailable": "Conexión en directo no disponible",
+      "simulated": "Repetición activa"
+    },
+    "archive": {
+      "Discovering": "Buscando diarios",
+      "Indexing": "Importando el archivo",
+      "Reconciling": "Aplicando el historial",
+      "Paused": "Archivo en pausa",
+      "Degraded": "Archivo parcial",
+      "Ready": "Archivo completado",
+      "Retrying": "Reintentando el archivo",
+      "Failed": "Error en el archivo"
+    },
+    "scopes": {
+      "All": "Todo el historial disponible",
+      "Last12Months": "Últimos 12 meses",
+      "Last30Days": "Últimos 30 días",
+      "CurrentSession": "Sesión actual"
+    },
+    "readinessStates": {
+      "current": "Datos actuales del diario",
+      "cached": "Datos en caché",
+      "partial": "Cobertura parcial",
+      "complete": "Alcance seleccionado indexado",
+      "unavailable": "No disponible"
     }
   },
   "pages": {

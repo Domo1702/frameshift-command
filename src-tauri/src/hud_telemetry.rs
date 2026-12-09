@@ -596,6 +596,8 @@ pub struct Poll<'a> {
     pub session_ms: i64,
     /// True while replaying older journals; replayed events never notify.
     pub historical: bool,
+    /// Rebuild the HUD's session facts when the importer replaced persisted history.
+    pub history_reconciled: bool,
     /// True when this poll read new journal lines.
     pub journal_changed: bool,
     /// PC UTC minus game time, used only for game timestamp comparisons.
@@ -873,7 +875,8 @@ impl Production {
     fn boundary(db: &Database, directory: &Path) -> Result<Option<Boundary>> {
         let (lo, hi) = source_range(directory);
         db.connection.query_row("SELECT source,position,event,timestamp FROM journal_events
-            WHERE source>=?1 AND source<?2 AND (event='LoadGame' OR event='Shutdown' OR event='ShutDown' OR event='Died' OR event='Resurrect')
+            WHERE source>=?1 AND source<?2 AND origin IN (0,1,2,5)
+              AND (event='LoadGame' OR event='Shutdown' OR event='ShutDown' OR event='Died' OR event='Resurrect')
             ORDER BY source DESC,position DESC,rowid DESC LIMIT 1",params![lo,hi],|r| {
             let event:String=r.get(2)?;
             let at:String=r.get(3)?;
@@ -895,6 +898,7 @@ impl Production {
             status,
             session_ms,
             historical,
+            history_reconciled,
             journal_changed,
             clock_correction_ms,
         } = poll;
@@ -921,7 +925,7 @@ impl Production {
             self.changed();
         }
         if journal_changed || historical || self.cursor == 0 || self.session_ms != session_ms {
-            self.ingest(db, directory, historical, eligible, now)?;
+            self.ingest(db, directory, historical, history_reconciled, eligible, now)?;
         }
         let before = self.engine.active.len();
         self.engine.maintain(&self.prefs, now);
@@ -938,9 +942,10 @@ impl Production {
                     .is_some()
                 && stamp(v).is_some_and(|at| at <= game_now + 10_000)
         });
-        self.read_status(status, historical, eligible, now);
-        self.refresh_adaptive(status, now, !historical, eligible);
-        if eligible && self.prefs.missed_summary && !historical {
+        let live_observations = !historical && !history_reconciled;
+        self.read_status(status, !live_observations, eligible, now);
+        self.refresh_adaptive(status, now, live_observations, eligible);
+        if eligible && self.prefs.missed_summary && live_observations {
             let count = self.engine.take_missed(now);
             if count > 0 {
                 self.deliver(
@@ -1003,7 +1008,7 @@ impl Production {
                     .then_some((at, destination))
             });
         if let Some((at, destination)) = route {
-            if !historical
+            if live_observations
                 && timely(game_now, at)
                 && self.text("nav.destination") != Some(&destination)
             {
@@ -1031,10 +1036,10 @@ impl Production {
         } else {
             self.clear(&["nav.destination"]);
         }
-        self.refresh_mining(db, now, !historical, eligible);
-        self.refresh_exobiology(db, now, !historical, eligible);
+        self.refresh_mining(db, now, live_observations, eligible);
+        self.refresh_exobiology(db, now, live_observations, eligible);
         self.refresh_combat(db, now);
-        if !historical {
+        if live_observations {
             self.combat_mission_expiry(now, eligible);
         }
         self.phase(if self.session_ms == 0 {
@@ -1635,6 +1640,7 @@ impl Production {
         db: &Database,
         directory: &Path,
         historical: bool,
+        history_reconciled: bool,
         eligible: bool,
         now: i64,
     ) -> Result<()> {
@@ -1647,7 +1653,7 @@ impl Production {
             let session = digest(format!("{}:{}:{}", b.source, b.position, b.stamp).as_bytes())
                 [..24]
                 .to_owned();
-            let reset = self.session != session || historical;
+            let reset = self.session != session || historical || history_reconciled;
             if reset {
                 if self.session == session {
                     // WHY: importing older rows for the same live session must not erase the active resolver.
@@ -1675,23 +1681,26 @@ impl Production {
             }
             let cutoff = if reset { 0 } else { previous };
             let mut query=db.connection.prepare(
-                "SELECT rowid,source,position,digest,CASE WHEN length(data)<262144 THEN data END FROM journal_events
-                 WHERE source>=?1 AND source<?2 AND (source>?3 OR (source=?3 AND position>=?4)) AND rowid>?5
+                "SELECT rowid,source,position,digest,CASE WHEN length(data)<262144 THEN data END,reconciled FROM journal_events
+                 WHERE source>=?1 AND source<?2 AND origin IN (0,1,2,5)
+                   AND (source>?3 OR (source=?3 AND position>=?4)) AND rowid>?5
                  ORDER BY source,position,rowid").map_err(|e|e.to_string())?;
             let mut rows = query
                 .query(params![lo, hi, b.source, b.position, cutoff])
                 .map_err(|e| e.to_string())?;
             while let Some(row) = rows.next().map_err(|e| e.to_string())? {
-                let read = || -> rusqlite::Result<(i64, String, i64, String, Option<String>)> {
+                let read = || -> rusqlite::Result<_> {
                     Ok((
-                        row.get(0)?,
-                        row.get(1)?,
-                        row.get(2)?,
-                        row.get(3)?,
-                        row.get(4)?,
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, i64>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, Option<String>>(4)?,
+                        row.get::<_, bool>(5)?,
                     ))
                 };
-                let (rowid, source, position, hash, raw) = read().map_err(|e| e.to_string())?;
+                let (rowid, source, position, hash, raw, reconciled) =
+                    read().map_err(|e| e.to_string())?;
                 self.diagnostics.received += 1;
                 if self
                     .order
@@ -1719,7 +1728,7 @@ impl Production {
                     self.diagnostics.out_of_order += 1;
                     continue;
                 }
-                let replay = historical || rowid <= previous || !timely(game_now, at);
+                let replay = historical || reconciled || rowid <= previous || !timely(game_now, at);
                 if replay {
                     self.diagnostics.replayed += 1;
                 }
@@ -2796,6 +2805,7 @@ mod tests {
             status: s,
             session_ms: session,
             historical: past,
+            history_reconciled: false,
             journal_changed: added > 0,
             clock_correction_ms: 0,
         };
@@ -2805,6 +2815,149 @@ mod tests {
         let mut p = Production::default();
         p.prefs.enabled = true;
         p
+    }
+
+    #[test]
+    fn scheduled_archive_and_startup_rows_never_enqueue_hud_effects() {
+        let now = 1_791_600_000_000;
+        let temp = tempfile::tempdir().unwrap();
+        let directory = temp.path().canonicalize().unwrap();
+        let data = directory.join("engine.sqlite");
+        let old = directory.join("Journal.001.log");
+        let current = directory.join("Journal.002.log");
+        let load = |at, fid| {
+            event(
+                "LoadGame",
+                at,
+                json!({"FID":fid,"Commander":fid,"Ship":"CobraMkIV"}),
+            )
+        };
+        let shield = |at| event("ShieldState", at, json!({"ShieldsUp":false}));
+        append(&old, &[load(now - 4_000, "ARCHIVE"), shield(now - 1_000)]);
+        append(&current, &[load(now - 3_000, "LIVE"), shield(now - 1_000)]);
+        let mut db = Database::open(&data)
+            .unwrap()
+            .with_read_time(DateTime::from_timestamp_millis(now).unwrap());
+        let mut worker =
+            crate::journal_scheduler::Scheduler::open(directory.clone(), data).unwrap();
+        worker.lower_slice(&mut db, &|| false).unwrap();
+        worker.live_slice(&mut db, 0, &|| false).unwrap();
+        worker.lower_slice(&mut db, &|| false).unwrap();
+        let mut hud = enabled();
+        hud.prefs.voice = true;
+        hud.prefs.categories.insert(
+            "safety".into(),
+            Category {
+                voice: true,
+                ..Category::default()
+            },
+        );
+        let poll = |hud: &mut Production, db: &Database| {
+            hud.advance(
+                Poll {
+                    db,
+                    directory: &directory,
+                    status: None,
+                    session_ms: Production::session_boundary(db, &directory).unwrap(),
+                    historical: false,
+                    history_reconciled: false,
+                    journal_changed: true,
+                    clock_correction_ms: 0,
+                },
+                true,
+                now,
+            )
+            .unwrap();
+        };
+        poll(&mut hud, &db);
+        assert!(hud.engine.speech.is_empty() && hud.engine.active.is_empty());
+        assert_eq!(hud.text("session.commander"), Some("LIVE"));
+        append(
+            &current,
+            &[event(
+                "HullDamage",
+                now,
+                json!({"Health":0.2,"PlayerPilot":true,"Fighter":false}),
+            )],
+        );
+        assert_eq!(
+            worker.live_slice(&mut db, 0, &|| false).unwrap().live_added,
+            1
+        );
+        poll(&mut hud, &db);
+        assert_eq!(hud.engine.speech.len(), 1);
+        assert_eq!(hud.engine.active.len(), 1);
+        worker.hint(&current);
+        assert_eq!(
+            worker.live_slice(&mut db, 0, &|| false).unwrap().live_added,
+            0
+        );
+        poll(&mut hud, &db);
+        assert_eq!(hud.engine.speech.len(), 1);
+        assert_eq!(hud.engine.active.len(), 1);
+    }
+
+    #[test]
+    fn replacement_history_is_silent_and_subsequent_live_events_are_delivered() {
+        let now = 1_791_600_000_000;
+        let temp = tempfile::tempdir().unwrap();
+        let directory = temp.path();
+        let file = directory.join("Journal.001.log");
+        let load = event(
+            "LoadGame",
+            now - 60_000,
+            json!({"FID":"TEST","Commander":"Fixture","Ship":"CobraMkIV"}),
+        );
+        append(&file, std::slice::from_ref(&load));
+        let mut db = Database::memory().unwrap();
+        let mut hud = enabled();
+        hud.prefs.voice = true;
+        hud.prefs.categories.insert(
+            "safety".into(),
+            Category {
+                voice: true,
+                ..Category::default()
+            },
+        );
+        update(&mut hud, &mut db, directory, None, true, true, now);
+        std::fs::rename(&file, directory.join("retained.log")).unwrap();
+        append(
+            &file,
+            &[
+                load,
+                event("ShieldState", now - 1000, json!({"ShieldsUp":false})),
+            ],
+        );
+        let changed = journal::scan_batch(&mut db, directory, false, &|| false).unwrap();
+        assert!(changed.reconciled);
+        hud.advance(
+            Poll {
+                db: &db,
+                directory,
+                status: None,
+                session_ms: Production::session_boundary(&db, directory).unwrap(),
+                historical: false,
+                history_reconciled: true,
+                journal_changed: true,
+                clock_correction_ms: 0,
+            },
+            true,
+            now,
+        )
+        .unwrap();
+        assert!(hud.engine.speech.is_empty());
+        assert!(hud.engine.active.is_empty());
+
+        append(
+            &file,
+            &[event(
+                "HullDamage",
+                now + 1000,
+                json!({"Health":0.2,"PlayerPilot":true,"Fighter":false}),
+            )],
+        );
+        update(&mut hud, &mut db, directory, None, false, true, now + 1000);
+        assert_eq!(hud.engine.speech.len(), 1);
     }
 
     #[test]
@@ -2850,6 +3003,7 @@ mod tests {
                     status: Some(&telemetry),
                     session_ms: Production::session_boundary(&db, dir.path()).unwrap(),
                     historical: false,
+                    history_reconciled: false,
                     journal_changed: added > 0,
                     clock_correction_ms: offset,
                 },

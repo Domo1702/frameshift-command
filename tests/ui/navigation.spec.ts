@@ -76,11 +76,11 @@ test('build preset saves, reloads, and compares without console errors', async (
   await page.getByLabel('Build preset').selectOption('Trading');
   await page.getByLabel('Build name', { exact: true }).fill('Trader test');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   await page.getByLabel('Build name', { exact: true }).fill('Trader comparison');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Saved Builds', exact: true }).click();
   await page.getByLabel('Compare build').selectOption({ label: 'Trader test' });
   await expect(page.locator('main')).toContainText('Cargo Capacity');
