@@ -12,7 +12,7 @@ import { spanshResults, querySpansh } from '../lib/spansh';
 import { miningCatalogue } from '../lib/intelligence';
 import { miningBodyRows, type MiningLocationKind } from '../lib/mining';
 import { useApp } from '../lib/store';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { displayLocale, errorText, formatNumber, formatTime } from '../lib/utils';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
@@ -246,7 +246,7 @@ export function MiningLocations({
                             ? l10n('miningLocations.text.prospectConfirm', {
                                 composition: gameLabel(termLocale, 'ring', r.composition),
                               })
-                            : `${r.subtype || 'Body type unknown'} · ${typeof r.gravity !== 'number' || !Number.isFinite(r.gravity) ? 'Gravity unknown' : r.gravity.toLocaleString(undefined, { maximumSignificantDigits: 3 }) + ' G'}`}
+                            : `${r.subtype || 'Body type unknown'} · ${typeof r.gravity !== 'number' || !Number.isFinite(r.gravity) ? 'Gravity unknown' : r.gravity.toLocaleString(displayLocale(), { maximumSignificantDigits: 3 }) + ' G'}`}
                         </small>
                         {kind === 'raw' && (
                           <small>

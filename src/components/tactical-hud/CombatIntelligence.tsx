@@ -21,6 +21,7 @@ import {
 } from '../../lib/tactical-hud/client';
 import { useHud } from '../../lib/tactical-hud/store';
 import { Button } from '../ui/button';
+import { displayLocale } from '../../lib/utils';
 
 const tabs = [
   'Overview',
@@ -49,9 +50,9 @@ const transactionLabels: Record<CombatTransactionKind, string> = {
   missionPayout: 'Mission paid',
 };
 const credits = (value: number | null | undefined) =>
-  value == null ? 'Unconfirmed' : value.toLocaleString() + ' Cr';
+  value == null ? 'Unconfirmed' : value.toLocaleString(displayLocale()) + ' Cr';
 const moment = (value: number | string | null | undefined) =>
-  value == null ? 'Unreported' : new Date(value).toLocaleString();
+  value == null ? 'Unreported' : new Date(value).toLocaleString(displayLocale());
 const percent = (value: number | null | undefined) =>
   value == null ? 'Unreported' : value.toFixed(0) + '%';
 

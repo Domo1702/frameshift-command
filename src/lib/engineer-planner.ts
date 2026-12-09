@@ -37,8 +37,17 @@ export type PlannerGood = {
 export type PlannerBlueprint = { readonly blueprint: string; readonly english: string };
 /** A combat rank (`Dangerous`) in planner copy. */
 export type PlannerCombatRank = { readonly combatRank: string };
+/** A quantity the screen groups in its language's digits (`5,000`, `5.000`). */
+export type PlannerNumber = { readonly number: number };
 export type PlannerValue =
-  string | number | PlannerCopy | PlannerGood | PlannerBlueprint | PlannerCombatRank;
+  | string
+  | number
+  | PlannerCopy
+  | PlannerGood
+  | PlannerBlueprint
+  | PlannerCombatRank
+  | PlannerNumber;
+const englishNumber = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 1 });
 /**
  * Planner copy for the screen to show in its language: a catalogue key whose values may themselves be copy, or game
  * terms the screen names. {@link plannerEnglish} reads it in the English master's words.
@@ -63,6 +72,7 @@ export function plannerEnglish(value: PlannerValue): string {
     });
   if ('good' in value) return value.good;
   if ('blueprint' in value) return value.english;
+  if ('number' in value) return englishNumber.format(value.number);
   return value.combatRank;
 }
 /** The reference's names for goods the game names otherwise (`Meta Alloy` is the commodity `MetaAlloys`). */
@@ -80,7 +90,10 @@ export function conditionCopy(text: string): PlannerValue {
   if (Object.hasOwn(referencePhrases, text)) return copy(referencePhrases[text]);
   for (const [pattern, key, name] of referencePatterns) {
     const found = pattern.exec(text)?.[1];
-    if (found) return copy(key, { [name]: found });
+    if (found)
+      return copy(key, {
+        [name]: name === 'distance' ? { number: Number(found.replace(/,/g, '')) } : found,
+      });
   }
   const rank = rankCondition(text, true);
   if (rank !== text) return rank;

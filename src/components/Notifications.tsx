@@ -74,6 +74,7 @@ import {
   remainingSignalTime,
   notificationDescription,
 } from '../lib/notification-presentation';
+import { displayLocale } from '../lib/utils';
 
 const names = {
   exobiology: 'Exobiology',
@@ -616,11 +617,11 @@ function NotificationDetails({ event, close }: { event: NotificationEvent; close
       <p>
         {l10n(verificationLabel(event))} · {sourceLabel(event.source)}
       </p>
-      <p>{new Date(event.timestamp).toLocaleString()}</p>
+      <p>{new Date(event.timestamp).toLocaleString(displayLocale())}</p>
       {event.estimatedValue && (
         <p>
           {l10n('notificationDetails.message.baseEstimate', {
-            value: event.estimatedValue.credits.toLocaleString(),
+            value: event.estimatedValue.credits.toLocaleString(displayLocale()),
           })}
         </p>
       )}
@@ -746,11 +747,11 @@ function DiscoveryEntry({
         {r.estimatedValue && (
           <span className="notification-history-value">
             {l10n('discoveryEntry.message.estimatedBase', {
-              value: r.estimatedValue.credits.toLocaleString(),
+              value: r.estimatedValue.credits.toLocaleString(displayLocale()),
             })}
           </span>
         )}
-        <small>{new Date(r.timestamp).toLocaleTimeString()}</small>
+        <small>{new Date(r.timestamp).toLocaleTimeString(displayLocale())}</small>
       </button>
       <div className="notification-history-actions">
         <button

@@ -3,6 +3,7 @@ import { coordinates, distance, type Point } from './routes';
 import { sphericalNavigation, surfaceNavigation, type SurfaceTarget } from './surface-navigation';
 import reference from '../../data/exobiology-reference.json';
 import { environmentPredictions, biologyRuleVersion } from './exobiology-predictions';
+import { displayLocale } from './utils';
 
 export const predictionVersion = biologyRuleVersion;
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -13,7 +14,9 @@ export const symbol = (v: unknown) =>
     .replace(/^\$codex_ent_/, '')
     .replace(/_(?:genus_)?name;$/, '');
 export const known = (v: unknown, suffix = '') =>
-  finite(v) ? `${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}${suffix}` : 'Unknown';
+  finite(v)
+    ? `${v.toLocaleString(displayLocale(), { maximumFractionDigits: 2 })}${suffix}`
+    : 'Unknown';
 /** The names an organism record carries (all optional: a sighting or sale may lack any of them). */
 export type OrganismNames = {
   Genus?: string | null;

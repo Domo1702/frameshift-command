@@ -48,7 +48,7 @@ import {
   type OperationSession,
 } from '../lib/operations';
 import { shipName } from '../lib/catalog';
-import { formatNumber as number } from '../lib/utils';
+import { formatNumber as number, displayLocale } from '../lib/utils';
 import { ShipArtwork } from './studio/ShipArtwork';
 import { CombatShipArt } from './CombatShipArt';
 import { CombatShipStatus } from './CombatShipStatus';
@@ -65,7 +65,7 @@ function useFormat() {
   const { t: l10n } = useTranslation('combat');
   return {
     observed: (stamp?: string) =>
-      stamp ? new Date(stamp).toLocaleTimeString() : l10n('format.timeUnavailable'),
+      stamp ? new Date(stamp).toLocaleTimeString(displayLocale()) : l10n('format.timeUnavailable'),
     credits: (n: unknown) =>
       numeric(n) ? `${number(Math.round(n))} Cr` : l10n('format.valueUnavailable'),
   };
@@ -529,7 +529,7 @@ function SessionSummary({
         r.kind === 'quote'
           ? quoteSource(r.source)
           : (r.source ?? l10n('sessionSummary.reference.recordedMarket')),
-      date: new Date(r.at).toLocaleDateString(),
+      date: new Date(r.at).toLocaleDateString(displayLocale()),
     };
     return r.kind === 'quote'
       ? l10n(
@@ -726,7 +726,7 @@ export function OperationsCockpit({
   const warningDetail = (w: CockpitWarning) =>
     localizedText(i18n, {
       key: w.detailKey,
-      values: w.at ? { time: new Date(w.at).toLocaleTimeString() } : {},
+      values: w.at ? { time: new Date(w.at).toLocaleTimeString(displayLocale()) } : {},
     });
   const watching = useApp(
       (s) => s.snapshot?.connection.status === 'Watching' && s.snapshot.state.active === c?.id,
@@ -1212,8 +1212,8 @@ export function OperationsCockpit({
                     <Clock size={17} />
                     <div>
                       <b>
-                        {new Date(r.session.started ?? '').toLocaleString()} —{' '}
-                        {new Date(r.session.ended ?? '').toLocaleString()}
+                        {new Date(r.session.started ?? '').toLocaleString(displayLocale())} —{' '}
+                        {new Date(r.session.ended ?? '').toLocaleString(displayLocale())}
                       </b>
                       <small>
                         {l10n('operationsCockpit.message.bountiesAwarded', {

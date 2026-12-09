@@ -11,7 +11,7 @@ import {
   supportRadius,
   type PowerSystem,
 } from '../../lib/powerplay';
-import { formatNumber, formatTime } from '../../lib/utils';
+import { formatNumber, formatTime, displayLocale } from '../../lib/utils';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
 
 type Scenario = 'remove' | 'Fortified' | 'Exploited';
@@ -252,7 +252,7 @@ export function PowerplayNetwork({
             <div className="pp-scenario">
               <PPBadge tone="amber">
                 {l10n('powerplayNetwork.message.hypothetical', {
-                  value: new Date().toLocaleDateString(),
+                  value: new Date().toLocaleDateString(displayLocale()),
                 })}
               </PPBadge>
               <h3>{l10n('powerplayNetwork.heading.potentialImpact')}</h3>

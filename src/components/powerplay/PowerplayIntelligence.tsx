@@ -4,7 +4,7 @@ import { RefreshCw, Search, Settings2 } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { profile } from '../../lib/powerplay';
 import { systemScope } from '../../lib/system-workspace';
-import { formatNumber, formatTime } from '../../lib/utils';
+import { formatNumber, formatTime, displayLocale } from '../../lib/utils';
 import {
   sourceDisagreement,
   journalPowerSystem,
@@ -185,7 +185,7 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           >
             {[100, 250, 500, 1000, 5000].map((n) => (
               <option key={n} value={n}>
-                {n.toLocaleString()} LY
+                {n.toLocaleString(displayLocale())} LY
               </option>
             ))}
           </select>

@@ -30,7 +30,7 @@ import { carrierAction, useCarrierView } from '../lib/carrier-client';
 import type { Commander } from '../lib/types';
 import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
-import { formatNumber } from '../lib/utils';
+import { formatNumber, displayLocale } from '../lib/utils';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
@@ -372,7 +372,7 @@ export function FleetCarrier({
               <p className="carrier-note">
                 {l10n('fleetCarrier.text.lastRecordedStatus')}{' '}
                 {carrier.updated
-                  ? new Date(carrier.updated).toLocaleString()
+                  ? new Date(carrier.updated).toLocaleString(displayLocale())
                   : l10n('fleetCarrier.text.updateTimeUnknown')}
               </p>
             </section>
@@ -384,7 +384,7 @@ export function FleetCarrier({
                 {carrier.history.length ? (
                   carrier.history.map((row, i) => (
                     <div key={`${row.timestamp}:${i}`}>
-                      <time>{new Date(row.timestamp ?? '').toLocaleString()}</time>
+                      <time>{new Date(row.timestamp ?? '').toLocaleString(displayLocale())}</time>
                       <strong>
                         {row.destination ?? l10n('fleetCarrier.text.destinationUnknown')}
                       </strong>

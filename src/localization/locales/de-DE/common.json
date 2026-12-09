@@ -313,5 +313,9 @@
       "pending": "Community-Einträge werden im Hintergrund geprüft. Der Entdeckungsstatus ist noch nicht bekannt.",
       "unavailable": "Kein aktuelles, passendes EDSM-Ergebnis verfügbar. Das ist kein Beleg für ein unentdecktes System."
     }
+  },
+  "format": {
+    "notObserved": "Nicht beobachtet",
+    "hoursMinutes": "{{hours}} Std. {{minutes}} Min."
   }
 }

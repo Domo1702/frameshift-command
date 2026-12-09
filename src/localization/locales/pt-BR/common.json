@@ -313,5 +313,9 @@
       "pending": "Verificando registros comunitários em segundo plano. O status de descoberta ainda é desconhecido.",
       "unavailable": "Nenhum resultado atual e correspondente do EDSM. Isso não comprova que o sistema não foi descoberto."
     }
+  },
+  "format": {
+    "notObserved": "Não observado",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

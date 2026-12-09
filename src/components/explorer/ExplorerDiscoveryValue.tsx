@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import './explorer-overlay.css';
+import { displayLocale } from '../../lib/utils';
 export type DiscoveryValue = { credits: number; basis: 'organic' | 'cartographic' };
 
 export function ExplorerDiscoveryValue({ value }: { value?: DiscoveryValue }) {
@@ -14,7 +15,9 @@ export function ExplorerDiscoveryValue({ value }: { value?: DiscoveryValue }) {
       }
     >
       {value
-        ? l10n('explorerDiscoveryValue.text.estBaseCr', { value: value.credits.toLocaleString() })
+        ? l10n('explorerDiscoveryValue.text.estBaseCr', {
+            value: value.credits.toLocaleString(displayLocale()),
+          })
         : l10n('explorerDiscoveryValue.text.estimatedValueUnknown')}
     </strong>
   );

@@ -4,6 +4,7 @@ import type { Commander } from '../lib/types';
 import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '../lib/markets';
 import { useMarkets, useMarketWorkspace, openCommodities } from '../lib/market-workspace';
 import { useApp } from '../lib/store';
+import { displayLocale } from '../lib/utils';
 
 const running = new Set<string>();
 export async function checkMarketAlert(
@@ -190,7 +191,7 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
             <small>
               {l10n('marketAlerts.text.lastChecked')}
               {a.lastChecked
-                ? new Date(a.lastChecked).toLocaleString()
+                ? new Date(a.lastChecked).toLocaleString(displayLocale())
                 : l10n('marketAlerts.text.never')}{' '}
               · {a.lastMatch ?? l10n('marketAlerts.text.noCheckYet')}
             </small>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../lib/utils';
 import {
   engineerServices,
   personalEngineer,
@@ -56,6 +57,7 @@ export function useEngineeringCopy() {
           : miningGameLabel(locale, value.id, value.good);
       }
       if ('blueprint' in value) return names.blueprint(value.blueprint, value.english);
+      if ('number' in value) return formatNumber(value.number);
       return english
         ? value.combatRank
         : gameLabel(locale, 'combatRank', value.combatRank, value.combatRank);

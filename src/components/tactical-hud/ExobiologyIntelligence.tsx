@@ -20,6 +20,7 @@ import {
 } from '../../lib/tactical-hud/exobiology';
 import { Button } from '../ui/button';
 import speciesRules from '../../../data/exobiology-rules.json';
+import { displayLocale } from '../../lib/utils';
 
 const tabs = [
   'Overview',
@@ -76,9 +77,9 @@ const presets: Record<string, Partial<ExobiologyPreferences>> = {
   },
 };
 const credits = (value: number | null | undefined) =>
-  value == null ? 'Unavailable' : value.toLocaleString() + ' Cr';
+  value == null ? 'Unavailable' : value.toLocaleString(displayLocale()) + ' Cr';
 const moment = (at: number | null | undefined) =>
-  at == null ? 'Unavailable' : new Date(at).toLocaleString();
+  at == null ? 'Unavailable' : new Date(at).toLocaleString(displayLocale());
 const duration = (ms: number) =>
   Math.floor(ms / 3_600_000) + ' h ' + (Math.floor(ms / 60_000) % 60) + ' min';
 const coordinates = (point: { latitude: number; longitude: number }) =>

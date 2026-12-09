@@ -49,6 +49,7 @@ import { CandidateSystemName } from './Nearby';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { useStudioNavigation } from '../lib/studio-navigation';
+import { displayLocale } from '../lib/utils';
 
 const tabs = ['Overview', 'Engineering Planner', 'Unlock Tree', 'Pinned Blueprints'] as const;
 /** The tab buttons' names; the tabs themselves stay English, as Elite Intel opens them by id. */
@@ -672,13 +673,19 @@ function RequirementCard({
             ? l10n('requirementCard.text.requirementPending')
             : l10n('requirementCard.text.completionUnknown')}
         {row.required != null
-          ? l10n('requirementCard.text.required', { value: row.required.toLocaleString() })
+          ? l10n('requirementCard.text.required', {
+              value: row.required.toLocaleString(displayLocale()),
+            })
           : ''}
         {row.current != null
-          ? l10n('requirementCard.text.recorded', { value: row.current.toLocaleString() })
+          ? l10n('requirementCard.text.recorded', {
+              value: row.current.toLocaleString(displayLocale()),
+            })
           : l10n('requirementCard.text.progressUnknown')}
         {row.missing != null
-          ? l10n('requirementCard.text.missing', { value: row.missing.toLocaleString() })
+          ? l10n('requirementCard.text.missing', {
+              value: row.missing.toLocaleString(displayLocale()),
+            })
           : ''}
       </p>
       <p className="subtle">{copy.text(row.copy.detail)}</p>
@@ -1077,7 +1084,7 @@ function UpgradePlanner({
         {personal ? (
           <p className="subtle">
             {l10n('upgradePlanner.text.fixedOneTime')}
-            {recipe?.credits.toLocaleString()}
+            {recipe?.credits.toLocaleString(displayLocale())}
             {l10n('upgradePlanner.text.crTargetOwnership')}{' '}
             <a href={recipe?.source} target="_blank" rel="noreferrer">
               {l10n('upgradePlanner.text.recipeSource')}

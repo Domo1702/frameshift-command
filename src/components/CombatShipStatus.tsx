@@ -21,7 +21,7 @@ import {
   shipOperational,
   statusTelemetry,
 } from '../lib/operations';
-import { formatNumber as number } from '../lib/utils';
+import { formatNumber as number, displayLocale } from '../lib/utils';
 import type { Commander } from '../lib/types';
 import { CombatShipArt } from './CombatShipArt';
 import './combat-ship-status.css';
@@ -35,7 +35,7 @@ const damageKeys = {
   '?': 'combatShipStatus.damage.unknown',
 } as const;
 const stamp = (l10n: TFunction<'combat'>, value?: string) =>
-  value ? new Date(value).toLocaleString() : l10n('format.timeUnavailable');
+  value ? new Date(value).toLocaleString(displayLocale()) : l10n('format.timeUnavailable');
 export function CombatShipStatus({
   c,
   telemetry,

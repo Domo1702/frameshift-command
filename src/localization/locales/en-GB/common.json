@@ -313,5 +313,9 @@
       "pending": "Checking community records in the background. Discovery status is not yet known.",
       "unavailable": "No current, matching EDSM result is available. This is not evidence of an undiscovered system."
     }
+  },
+  "format": {
+    "notObserved": "Not observed",
+    "hoursMinutes": "{{hours}}h {{minutes}}m"
   }
 }

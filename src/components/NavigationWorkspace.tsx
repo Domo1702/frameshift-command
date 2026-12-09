@@ -38,9 +38,10 @@ import { useGameTermLocale } from '../localization/terminology/presentation';
 import { NavigationOverlaySettings } from './NavigationOverlay';
 import { importNavigationFile, type NavigationImport } from '../lib/navigation-import';
 import './navigation-simple.css';
+import { displayLocale } from '../lib/utils';
 
 const fmt = (n: number | null | undefined, unit = '') =>
-  n == null ? '—' : `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit}`;
+  n == null ? '—' : `${n.toLocaleString(displayLocale(), { maximumFractionDigits: 1 })}${unit}`;
 const routeStatus = (r: RoutePlan, active: boolean) =>
   active
     ? r.status === 'completed'

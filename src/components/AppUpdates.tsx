@@ -5,6 +5,7 @@ import { appUpdates } from '../lib/updates';
 import { previewBuild } from '../lib/build-info';
 import { Button } from './ui/button';
 import { Panel } from './ui/panel';
+import { displayLocale } from '../lib/utils';
 
 function useUpdates() {
   return useSyncExternalStore(appUpdates.subscribe, appUpdates.getSnapshot);
@@ -133,7 +134,7 @@ export function UpdateSettings() {
       {state.checkedAt && (
         <p className="subtle">
           {l10n('updateSettings.message.lastChecked', {
-            value: new Date(state.checkedAt).toLocaleString(),
+            value: new Date(state.checkedAt).toLocaleString(displayLocale()),
           })}
         </p>
       )}

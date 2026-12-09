@@ -10,7 +10,7 @@ import {
 } from '../../lib/tactical-hud/client';
 import { Crosshair, EyeOff, Play, RefreshCw, Square } from 'lucide-react';
 import { desktop } from '../../lib/bridge';
-import { download } from '../../lib/utils';
+import { download, displayLocale } from '../../lib/utils';
 import {
   activities,
   anchors,
@@ -883,7 +883,9 @@ export default function TacticalHudSettings() {
                     [
                       'Latest status',
                       production.diagnostics.statusAt
-                        ? new Date(production.diagnostics.statusAt).toLocaleTimeString()
+                        ? new Date(production.diagnostics.statusAt).toLocaleTimeString(
+                            displayLocale(),
+                          )
                         : '—',
                     ],
                     ['Events processed', production.diagnostics.processed],
@@ -1461,7 +1463,7 @@ function NotificationControls({
             <li key={item.id}>
               <strong>{item.title}</strong>{' '}
               <time dateTime={new Date(item.createdAt).toISOString()}>
-                {new Date(item.createdAt).toLocaleTimeString()}
+                {new Date(item.createdAt).toLocaleTimeString(displayLocale())}
               </time>
               <span>
                 {[

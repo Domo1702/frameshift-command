@@ -313,5 +313,9 @@
       "pending": "Vérification des fiches communautaires en arrière-plan. Le statut de découverte est encore inconnu.",
       "unavailable": "Aucun résultat EDSM récent et correspondant. Ce n'est pas la preuve d'un système non découvert."
     }
+  },
+  "format": {
+    "notObserved": "Non observé",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }

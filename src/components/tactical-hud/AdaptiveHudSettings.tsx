@@ -28,6 +28,7 @@ import { productionScene } from '../../lib/tactical-hud/live-scene';
 import { applyProduction, useHud } from '../../lib/tactical-hud/store';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
+import { displayLocale } from '../../lib/utils';
 
 const presets = [
   'Intelligent Balanced',
@@ -111,7 +112,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
               <li key={entry.source}>
                 <strong>{entry.explanation}</strong>
                 <small>
-                  {entry.source} · {new Date(entry.observedAt).toLocaleTimeString()}
+                  {entry.source} · {new Date(entry.observedAt).toLocaleTimeString(displayLocale())}
                 </small>
               </li>
             ))}
@@ -128,7 +129,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
                   {activityNames[entry.from]} → {activityNames[entry.to]}
                 </strong>
                 <small>
-                  {entry.reason} · {new Date(entry.at).toLocaleTimeString()}
+                  {entry.reason} · {new Date(entry.at).toLocaleTimeString(displayLocale())}
                 </small>
               </li>
             ))}

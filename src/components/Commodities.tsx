@@ -35,7 +35,7 @@ import {
 } from '../lib/markets';
 import { useMarkets, useMarketWorkspace } from '../lib/market-workspace';
 import { shipReadings } from '../lib/ship-readings';
-import { formatNumber as n } from '../lib/utils';
+import { formatNumber as n, displayLocale } from '../lib/utils';
 import { MarketResults } from './MarketResults';
 import {
   CargoView,
@@ -825,7 +825,7 @@ export function Commodities({
                 ? l10n('commodities.text.cachedReports')
                 : l10n('commodities.text.retrievedReports')}
               {l10n('commodities.text.retrieved')}
-              {new Date(report.retrieved_at).toLocaleString()} · {report.warning}
+              {new Date(report.retrieved_at).toLocaleString(displayLocale())} · {report.warning}
             </p>
           )}
         </details>

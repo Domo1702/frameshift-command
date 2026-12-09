@@ -16,6 +16,7 @@ import {
 import { Button } from '../ui/button';
 import { manualEstimateSource } from '../../lib/operations';
 import { localizedErrorText, LocalizedError } from '../../lib/localized-text';
+import { displayLocale } from '../../lib/utils';
 
 const views = ['Overview', 'Scans', 'Cargo', 'Trips', 'Profiles', 'Diagnostics'] as const;
 const viewLabels = {
@@ -49,8 +50,10 @@ function useReadout() {
   const unavailable = l10n('common:status.unavailable');
   return {
     unavailable,
-    time: (at: number | null) => (at === null ? unavailable : new Date(at).toLocaleString()),
-    credits: (n: number | null) => (n === null ? unavailable : n.toLocaleString() + ' Cr'),
+    time: (at: number | null) =>
+      at === null ? unavailable : new Date(at).toLocaleString(displayLocale()),
+    credits: (n: number | null) =>
+      n === null ? unavailable : n.toLocaleString(displayLocale()) + ' Cr',
     duration: (ms: number) =>
       l10n('miningIntelligence.format.duration', {
         minutes: Math.floor(ms / 60_000),
