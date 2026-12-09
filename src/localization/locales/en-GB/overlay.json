@@ -1041,8 +1041,7 @@
       "settingsUnreadable": "Saved HUD settings could not be read. Defaults are in use.",
       "telemetryUnavailable": "Production telemetry is unavailable.",
       "stateNotDelivered": "Tactical HUD state did not reach the desktop runtime.",
-      "statusUnavailable": "Tactical HUD status unavailable.",
-      "stillLoading": "Tactical HUD preferences are still loading."
+      "statusUnavailable": "Tactical HUD status unavailable."
     },
     "activity": {
       "unknown": "Unknown",
@@ -1054,6 +1053,29 @@
       "combat": "Combat",
       "trading": "Trading",
       "stationActivity": "Station activity"
+    },
+    "activityReason": {
+      "prospectorResult": "Valid prospector result",
+      "miningRefined": "Mining refinery reported production",
+      "asteroidCracked": "Asteroid core was cracked",
+      "geneticSample": "Genetic sampler reported a scan",
+      "attackReported": "The journal reported an attack",
+      "combatAward": "The journal reported a bounty or bond award",
+      "systemSurvey": "System survey recorded discovered bodies",
+      "commodityTransaction": "A commodity transaction was reported",
+      "recentTravel": "Recent ship travel",
+      "travelStatus": "Travel reported by Status",
+      "dockedTrade": "Commodity transaction while docked",
+      "stationContext": "Station or docking context",
+      "attackDuringActivity": "Recent attack during an ongoing activity",
+      "waitingForStatus": "Waiting for a valid Status update",
+      "noSpecialistEvidence": "No recent specialist activity evidence",
+      "noCompatibleEvidence": "No compatible current activity evidence",
+      "waitingForEvidence": "Waiting for current game evidence",
+      "evidenceSettling": "Keeping the current activity while evidence settles",
+      "temporaryDisplay": "Temporary display selection",
+      "manualMode": "Manual mode selected",
+      "defensiveAssistance": "Temporary defensive assistance"
     },
     "interruption": {
       "disabled": "Disabled",

@@ -1,4 +1,7 @@
-use crate::{error::CommandResult as Result, localization::LocalizedMessage as Message};
+use crate::{
+    error::{AppError, CommandResult as Result, ErrorCode},
+    localization::LocalizedMessage as Message,
+};
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -85,7 +88,10 @@ fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String
         .find(|m| m.id == q.module_id)
         .ok_or("Unknown catalog module")?;
     if module.pre_engineered.is_some() {
-        return Err(Message::SearchPreEngineered.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            Message::SearchPreEngineered,
+        ));
     }
     let id = module
         .ed_id
@@ -124,7 +130,10 @@ fn outfitting_module(q: &NearbySearch) -> Result<(String, String, String, String
             ));
         }
     }
-    Err(Message::SearchNoOutfittingIdentity.into())
+    Err(AppError::localized(
+        ErrorCode::InvalidInput,
+        Message::SearchNoOutfittingIdentity,
+    ))
 }
 pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
     if matches!(
@@ -132,7 +141,10 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
         "hge" | "hotspots" | "markets" | "rings" | "raw" | "planetary"
     ) {
         if ![100, 250, 500, 1000, 5000].contains(&q.radius) {
-            return Err(Message::SearchRadius.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::SearchRadius,
+            ));
         }
     } else {
         radius(Some(q.radius))?;
@@ -246,7 +258,10 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
             let resource = mining_resource(&q.mineral)?;
             if q.kind == "hotspots" {
                 if !resource.hotspot {
-                    return Err(Message::SearchNoRingHotspot.into());
+                    return Err(AppError::localized(
+                        ErrorCode::InvalidInput,
+                        Message::SearchNoRingHotspot,
+                    ));
                 }
                 filters["ring_signals"] =
                     json!([{"name":q.mineral,"count":[1,100],"comparison":"<=>"}]);
@@ -270,9 +285,14 @@ pub fn spansh_payload(q: &NearbySearch) -> Result<(&'static str, Value)> {
                 .raw
                 .iter()
                 .find(|r| r.name == q.mineral)
-                .ok_or(Message::SearchChooseRawMaterial)?;
+                .ok_or_else(|| {
+                    AppError::localized(ErrorCode::InvalidInput, Message::SearchChooseRawMaterial)
+                })?;
             if !resource.indexed {
-                return Err(Message::SearchNoPlanetaryComposition.into());
+                return Err(AppError::localized(
+                    ErrorCode::InvalidInput,
+                    Message::SearchNoPlanetaryComposition,
+                ));
             }
             filters["is_landable"] = json!({"value":true});
             filters["materials"] =
@@ -354,7 +374,10 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     }
     if !q.security.is_empty() && q.security != "Any" {
         if !system {
-            return Err(Message::SearchSecuritySystemsOnly.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::SearchSecuritySystemsOnly,
+            ));
         }
         filters["security"] = json!({"value":[q.security]});
     }
@@ -373,13 +396,19 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
     }
     if let Some(value) = q.permit {
         if !system {
-            return Err(Message::SearchPermitSystemsOnly.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::SearchPermitSystemsOnly,
+            ));
         }
         filters["needs_permit"] = json!({"value":value});
     }
     if !q.state.is_empty() && q.state != "All" {
         if !system {
-            return Err(Message::SearchFactionStateSystemsOnly.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::SearchFactionStateSystemsOnly,
+            ));
         }
         filters["minor_faction_presences"] = json!([{"state":{"value":[q.state]}}]);
     }
@@ -408,7 +437,10 @@ fn intelligence_filters(q: &NearbySearch, filters: &mut Value) -> Result<()> {
             .collect();
         if !subtypes.is_empty() {
             if system {
-                return Err(Message::SearchTraderSubtypeStations.into());
+                return Err(AppError::localized(
+                    ErrorCode::InvalidInput,
+                    Message::SearchTraderSubtypeStations,
+                ));
             }
             filters["material_trader"] = json!({"value":subtypes});
         }
@@ -446,7 +478,10 @@ fn hge_conditions(q: &NearbySearch) -> Result<(Vec<String>, Vec<String>)> {
     let allegiances = rule.allegiances.clone();
     if !q.state.is_empty() && q.state != "All" {
         if !states.contains(&q.state) {
-            return Err(Message::SearchHgeState.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                Message::SearchHgeState,
+            ));
         }
         states = vec![q.state.clone()];
     }
@@ -672,14 +707,24 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
     let mut response = crate::spansh_gate::send(|| client.post(&url).json(&payload))
         .await
         .map_err(|e| match e {
-            crate::spansh_gate::GateError::Network(_) => Message::SpanshUnreachable,
-            crate::spansh_gate::GateError::Paused(delay) => Message::SpanshPaused {
-                seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
-            },
+            crate::spansh_gate::GateError::Network(_) => {
+                AppError::localized(ErrorCode::Unavailable, Message::SpanshUnreachable)
+            }
+            crate::spansh_gate::GateError::Paused(delay) => AppError::localized(
+                ErrorCode::Throttled,
+                Message::SpanshPaused {
+                    seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
+                },
+            ),
         })?
         .error_for_status()
-        .map_err(|e| Message::SpanshUnavailable {
-            status: e.status().map_or(0, |s| s.as_u16()),
+        .map_err(|e| {
+            AppError::localized(
+                ErrorCode::Unavailable,
+                Message::SpanshUnavailable {
+                    status: e.status().map_or(0, |s| s.as_u16()),
+                },
+            )
         })?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
@@ -734,13 +779,19 @@ pub fn validate(kind: &str, data: &Value) -> Result<()> {
 pub fn radius(value: Option<u32>) -> Result<u32> {
     let radius = value.unwrap_or(50);
     if !(1..=100).contains(&radius) {
-        return Err(Message::EdsmRadius.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            Message::EdsmRadius,
+        ));
     }
     Ok(radius)
 }
 pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<ProviderResult> {
     if system.trim().is_empty() || system.len() > 200 {
-        return Err(Message::EdsmSystemName.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            Message::EdsmSystemName,
+        ));
     }
     let url = endpoint(kind)?;
     let client = crate::http::client("galaxy lookup", std::time::Duration::from_secs(20))
@@ -766,10 +817,15 @@ pub async fn edsm(kind: &str, system: &str, search_radius: u32) -> Result<Provid
         .query(&params)
         .send()
         .await
-        .map_err(|_| Message::EdsmUnreachable)?
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmUnreachable))?
         .error_for_status()
-        .map_err(|e| Message::EdsmUnavailable {
-            status: e.status().map_or(0, |s| s.as_u16()),
+        .map_err(|e| {
+            AppError::localized(
+                ErrorCode::Unavailable,
+                Message::EdsmUnavailable {
+                    status: e.status().map_or(0, |s| s.as_u16()),
+                },
+            )
         })?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await

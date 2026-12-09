@@ -39,7 +39,8 @@ import { PriorDiscovery } from './PriorDiscovery';
 import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import type { ExplorerOverviewProps } from './ExplorerOverview';
-import { useGameText } from '../system-search/game-text';
+import { useGameText } from '../../localization/use-game-text';
+import { useExplorerText } from '../../lib/use-explorer-text';
 import './explorer-simple.css';
 
 function SystemCopy({ value }: { value: string }) {
@@ -147,6 +148,10 @@ export function ExplorerSimpleOverview({
   const { t: l10n } = useTranslation(['exploration', 'common']);
   const termLocale = useGameTermLocale();
   const { starClass } = useGameText();
+  const { speciesEvidence } = useExplorerText();
+  /** Why a species is listed, for its hover title. */
+  const evidenceTitle = (species?: BiologySpecies) =>
+    species?.evidence.map(speciesEvidence).join(' · ');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const bodyType = (body: BiologyBody['body']) =>
     body.PlanetClass
@@ -205,7 +210,7 @@ export function ExplorerSimpleOverview({
           </div>
         </header>
         <div className="ex-summary-system-name">
-          <span className="ex-summary-star">{primary?.StarType || '?'}</span>
+          <span className="ex-summary-star">{starClass(primary?.StarType) || '?'}</span>
           <h3 title={name}>{name}</h3>
           {systemName && <SystemCopy value={systemName} />}
         </div>
@@ -419,11 +424,12 @@ export function ExplorerSimpleOverview({
                     >
                       <button
                         className="ex-summary-system-link"
-                        title={l10n('explorerSimpleOverview.title.baseCartographics', {
-                          system: w.system,
-                          value: creditLabel(value),
-                          value3: partial ? l10n('explorerSimpleOverview.text.partial') : '',
-                        })}
+                        title={l10n(
+                          partial
+                            ? 'explorerSimpleOverview.title.baseCartographicsPartial'
+                            : 'explorerSimpleOverview.title.baseCartographics',
+                          { system: w.system, value: creditLabel(value) },
+                        )}
                         onClick={() => {
                           update({ waypoint: position });
                           onRoute();
@@ -658,7 +664,7 @@ export function ExplorerSimpleOverview({
                           onClick={() => sampling(row, species)}
                         >
                           <td>
-                            <strong title={species?.evidence.join(' · ')}>
+                            <strong title={evidenceTitle(species)}>
                               {species?.name || l10n('explorerSimpleOverview.text.speciesNotYet')}
                             </strong>
                             <span className="sr-only">
@@ -683,7 +689,7 @@ export function ExplorerSimpleOverview({
                           </td>
                           <td>
                             <span
-                              title={species?.evidence.join(' · ')}
+                              title={evidenceTitle(species)}
                               className={`ex-summary-badge ${evidenceClasses[status]}`}
                             >
                               {l10n(evidenceLabels[status])}

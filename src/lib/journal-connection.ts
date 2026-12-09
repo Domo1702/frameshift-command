@@ -1,4 +1,6 @@
+import type { ParseKeys } from 'i18next';
 import { command } from './bridge';
+import type { Snapshot } from './types';
 
 /** Connecting to the game's journal folder, and the simulated replay used without one. */
 
@@ -14,3 +16,12 @@ export const startDemo = () => command<void>('start_demo');
 export const advanceDemo = () => command<void>('advance_demo');
 /** Tells the backend which commander the screens show (it follows the journal's active one otherwise). */
 export const selectCommander = (id: string) => command<void>('select_commander', { id });
+/** The watcher's state (`Watching`, `Importing`) by its `navigation` catalogue key, as the header names it. */
+export const connectionStatusKeys = {
+  Disconnected: 'app.text.disconnected',
+  Importing: 'app.text.importing',
+  Watching: 'app.text.watching',
+  Simulated: 'app.text.simulated',
+  Error: 'app.text.connectionError',
+  'Browser preview': 'app.text.browserConnectionPreview',
+} as const satisfies Record<Snapshot['connection']['status'], ParseKeys<'navigation'>>;

@@ -1,6 +1,5 @@
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { useModuleNames } from '../lib/module-names';
+import { useModuleNames } from '../lib/use-module-names';
 import {
   Boxes,
   Crosshair,
@@ -13,7 +12,7 @@ import {
   Swords,
   VolumeX,
 } from 'lucide-react';
-import { combatHardpoints } from '../lib/combat-hardpoints';
+import { combatHardpoints, damageTypeKeys } from '../lib/combat-hardpoints';
 import {
   emptyOperations,
   numeric,
@@ -21,21 +20,13 @@ import {
   shipOperational,
   statusTelemetry,
 } from '../lib/operations';
-import { formatNumber as number, displayLocale } from '../lib/utils';
+import { formatNumber as number } from '../lib/utils';
+import { useDisplayFormat } from '../localization/use-display-format';
 import type { Commander } from '../lib/types';
 import { CombatShipArt } from './CombatShipArt';
+import { localizedText } from '../lib/localized-text';
 import './combat-ship-status.css';
 
-const damageKeys = {
-  T: 'combatShipStatus.damage.thermal',
-  K: 'combatShipStatus.damage.kinetic',
-  X: 'combatShipStatus.damage.explosive',
-  A: 'combatShipStatus.damage.absolute',
-  E: 'combatShipStatus.damage.antiXeno',
-  '?': 'combatShipStatus.damage.unknown',
-} as const;
-const stamp = (l10n: TFunction<'combat'>, value?: string) =>
-  value ? new Date(value).toLocaleString(displayLocale()) : l10n('format.timeUnavailable');
 export function CombatShipStatus({
   c,
   telemetry,
@@ -45,7 +36,10 @@ export function CombatShipStatus({
   telemetry: ReturnType<typeof statusTelemetry>;
   ops: ReturnType<typeof emptyOperations>;
 }) {
-  const { t: l10n } = useTranslation('combat');
+  const { t: l10n, i18n } = useTranslation('combat');
+  const format = useDisplayFormat();
+  const stamp = (value?: string) =>
+    value ? format.timestamp(value) : l10n('format.timeUnavailable');
   const moduleLabels = useModuleNames().label;
   const info = shipOperational(c, moduleLabels),
     rows = combatHardpoints(c, moduleLabels);
@@ -85,7 +79,7 @@ export function CombatShipStatus({
                     ? `${number(hull.value * 100)}%`
                     : l10n('combatShipStatus.text.unavailable')}
                 </b>
-                <small className="ops-recorded-badge" title={stamp(l10n, hull?.timestamp)}>
+                <small className="ops-recorded-badge" title={stamp(hull?.timestamp)}>
                   {l10n('combatShipStatus.text.lastReported')}
                 </small>
               </div>
@@ -123,7 +117,7 @@ export function CombatShipStatus({
                 <small>{l10n('combatShipStatus.text.chargeUnavailable')}</small>
               </div>
               {eventNewer && (
-                <small title={stamp(l10n, report.timestamp)}>
+                <small title={stamp(report.timestamp)}>
                   {l10n('combatShipStatus.text.lastReportedShield')}
                 </small>
               )}
@@ -239,7 +233,7 @@ export function CombatShipStatus({
       >
         <header>
           <h3>{l10n('combatShipStatus.heading.fittedHardpointsAmmunition')}</h3>
-          <small className="ops-recorded-badge" title={stamp(l10n, observedTime(info.ship))}>
+          <small className="ops-recorded-badge" title={stamp(observedTime(info.ship))}>
             {info.stale
               ? l10n('combatShipStatus.text.lastRecordedFit')
               : l10n('combatShipStatus.text.lastRecorded')}
@@ -273,17 +267,27 @@ export function CombatShipStatus({
                     </td>
                     <td>
                       {r.damage
-                        ? r.damage.map((code) => l10n(damageKeys[code])).join(' / ')
+                        ? r.damage
+                            .map((code) => localizedText(i18n, { key: damageTypeKeys[code] }))
+                            .join(' / ')
                         : l10n('combatShipStatus.text.unavailable')}
                     </td>
                     <td className="ops-ammo-value">
                       {r.ammo === 'energy'
                         ? l10n('combatShipStatus.text.noAmmunition')
                         : r.ammo === 'fuel'
-                          ? 'Fuel-fed'
+                          ? l10n('combatShipStatus.text.fuelFed')
                           : r.ammo === 'unknown'
                             ? l10n('combatShipStatus.text.unavailable')
-                            : `${r.clip === null ? '—' : number(r.clip)} / ${r.reserve === null ? '—' : number(r.reserve)}${r.count > 1 ? ' each' : ''}`}
+                            : l10n(
+                                r.count > 1
+                                  ? 'combatShipStatus.message.ammunitionEach'
+                                  : 'combatShipStatus.message.ammunition',
+                                {
+                                  clip: r.clip === null ? '—' : number(r.clip),
+                                  reserve: r.reserve === null ? '—' : number(r.reserve),
+                                },
+                              )}
                     </td>
                   </tr>
                 ))}

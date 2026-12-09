@@ -1,4 +1,5 @@
 //! Managed, pinned offline assets. This module never processes a journal or schedules speech.
+use crate::error::{AppError, ErrorCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -119,7 +120,7 @@ pub struct Library {
     pub root: PathBuf,
     pub settings: EngineSettings,
     pub verified: bool,
-    pub error: Option<String>,
+    pub error: Option<crate::error::AppError>,
     pub progress: Value,
     pub busy: bool,
     pub metrics: Value,
@@ -162,7 +163,7 @@ impl Manager {
             l.progress = json!({"phase":phase,"done":done,"total":total});
         }
     }
-    pub fn verify(&self) -> Result<bool, String> {
+    pub fn verify(&self) -> crate::error::CommandResult<bool> {
         let root = self
             .inner
             .lock()
@@ -183,13 +184,16 @@ impl Manager {
         let l = self.library();
         let pack = l.root.join(PACK);
         let upgrade = l.verified && runtime_update(&pack).is_some();
-        json!({"packId":PACK,"installed":l.verified,"present":pack.exists(),"runtimeUpgradeAvailable":upgrade,"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error,"metrics":l.metrics,"downloadBytes":if upgrade {archives()[0].size} else {download_bytes()},"installedBytes":if l.verified{assets().iter().filter(|a| !a.legacy_optional || pack.join(&a.target).is_file()).map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
+        json!({"packId":PACK,"installed":l.verified,"present":pack.exists(),"runtimeUpgradeAvailable":upgrade,"root":l.root,"settings":l.settings,"busy":l.busy,"progress":l.progress,"error":l.error.as_ref().map(|e| &e.message),"errorPresentation":l.error.as_ref().and_then(|e| e.presentation.as_ref()),"metrics":l.metrics,"downloadBytes":if upgrade {archives()[0].size} else {download_bytes()},"installedBytes":if l.verified{assets().iter().filter(|a| !a.legacy_optional || pack.join(&a.target).is_file()).map(|f|f.size).sum::<u64>()}else{0},"cacheBytes":cache_files(&l.root.join("cache")).iter().map(|(_,s,_)|s).sum::<u64>(),"voices":library_voices(l.verified)})
     }
 }
 /// Reject junctions/symlinks in every existing ancestor, including a user-selected storage path.
 pub fn safe_path(path: &Path) -> crate::error::CommandResult<()> {
     if !path.is_absolute() {
-        return Err(crate::localization::LocalizedMessage::VoiceStorageAbsolute.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::VoiceStorageAbsolute,
+        ));
     }
     for p in path.ancestors() {
         if let Ok(m) = fs::symlink_metadata(p) {
@@ -197,17 +201,26 @@ pub fn safe_path(path: &Path) -> crate::error::CommandResult<()> {
             {
                 use std::os::windows::fs::MetadataExt;
                 if m.file_attributes() & 0x400 != 0 {
-                    return Err(crate::localization::LocalizedMessage::VoiceStorageJunctions.into());
+                    return Err(AppError::localized(
+                        ErrorCode::InvalidInput,
+                        crate::localization::LocalizedMessage::VoiceStorageJunctions,
+                    ));
                 }
             }
             if m.file_type().is_symlink() {
-                return Err(crate::localization::LocalizedMessage::VoiceStorageSymlinks.into());
+                return Err(AppError::localized(
+                    ErrorCode::InvalidInput,
+                    crate::localization::LocalizedMessage::VoiceStorageSymlinks,
+                ));
             }
         }
     }
     #[cfg(windows)]
     if path.to_string_lossy().starts_with(r"\\") {
-        return Err(crate::localization::LocalizedMessage::VoiceStorageLocal.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::VoiceStorageLocal,
+        ));
     }
     Ok(())
 }
@@ -216,7 +229,10 @@ pub fn owned(root: &Path, create: bool) -> crate::error::CommandResult<()> {
     if root.exists() {
         let marker = fs::read_to_string(root.join(".frameshift-voice-library"));
         if marker.as_deref().ok() != Some(MARKER) {
-            return Err(crate::localization::LocalizedMessage::VoiceStorageNotOwned.into());
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                crate::localization::LocalizedMessage::VoiceStorageNotOwned,
+            ));
         }
     } else if create {
         fs::create_dir_all(root).map_err(|e| e.to_string())?;
@@ -226,7 +242,7 @@ pub fn owned(root: &Path, create: bool) -> crate::error::CommandResult<()> {
     }
     Ok(())
 }
-pub fn hash_file(path: &Path) -> Result<String, String> {
+pub fn hash_file(path: &Path) -> crate::error::CommandResult<String> {
     safe_path(path)?;
     let mut r = fs::File::open(path).map_err(|e| e.to_string())?;
     let mut hash = Sha256::new();
@@ -240,7 +256,7 @@ pub fn hash_file(path: &Path) -> Result<String, String> {
     }
     Ok(format!("{:x}", hash.finalize()))
 }
-pub fn verify_pack(pack: &Path, stop: impl Fn() -> bool) -> Result<(), String> {
+pub fn verify_pack(pack: &Path, stop: impl Fn() -> bool) -> crate::error::CommandResult<()> {
     verify_assets(pack, stop, false)
 }
 
@@ -253,7 +269,7 @@ fn runtime_update(pack: &Path) -> Option<Asset> {
 }
 
 #[cfg(feature = "desktop")]
-pub fn verify_runtime(pack: &Path, require_utf8: bool) -> Result<(), String> {
+pub fn verify_runtime(pack: &Path, require_utf8: bool) -> crate::error::CommandResult<()> {
     let update = runtime_update(pack);
     if require_utf8 && update.is_some() {
         return Err("Update the Supertonic runtime in Voice Library to use this speech.".into());
@@ -275,7 +291,11 @@ pub fn verify_runtime(pack: &Path, require_utf8: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn verify_assets(pack: &Path, stop: impl Fn() -> bool, installing: bool) -> Result<(), String> {
+fn verify_assets(
+    pack: &Path,
+    stop: impl Fn() -> bool,
+    installing: bool,
+) -> crate::error::CommandResult<()> {
     for a in assets() {
         if stop() {
             return Err("Voice verification cancelled".into());
@@ -292,7 +312,8 @@ fn verify_assets(pack: &Path, stop: impl Fn() -> bool, installing: bool) -> Resu
             return Err(format!(
                 "Voice pack is missing or corrupt: {}. Reinstall the pack.",
                 a.target
-            ));
+            )
+            .into());
         }
     }
     Ok(())
@@ -302,7 +323,11 @@ pub fn archive_path_ok(path: &Path) -> bool {
         && path.components().all(|c| matches!(c, Component::Normal(_)))
         && !path.to_string_lossy().contains(['\\', ':'])
 }
-fn unpack(archive: &Path, stage: &Path, stop: impl Fn() -> bool) -> Result<(), String> {
+fn unpack(
+    archive: &Path,
+    stage: &Path,
+    stop: impl Fn() -> bool,
+) -> crate::error::CommandResult<()> {
     let input = fs::File::open(archive).map_err(|e| e.to_string())?;
     let mut tar = tar::Archive::new(bzip2::read::BzDecoder::new(input));
     let expected = assets();
@@ -355,10 +380,10 @@ fn unpack(archive: &Path, stage: &Path, stop: impl Fn() -> bool) -> Result<(), S
     Ok(())
 }
 /// Writes the files FrameShift ships itself into the staged pack, checked against the manifest like the rest.
-fn write_bundled(stage: &Path) -> Result<(), String> {
+fn write_bundled(stage: &Path) -> crate::error::CommandResult<()> {
     for a in assets().iter().filter(|a| a.source.starts_with("bundled:")) {
         if a.source != BUNDLED_VOICE_STYLES {
-            return Err(format!("Unknown bundled voice asset {}", a.source));
+            return Err(format!("Unknown bundled voice asset {}", a.source).into());
         }
         let dest = stage.join(&a.target);
         fs::create_dir_all(dest.parent().ok_or("Bundled asset has no folder")?)
@@ -379,7 +404,7 @@ fn download(
     dest: &Path,
     offset: u64,
     download_total: u64,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     let policy = reqwest::redirect::Policy::custom(|a| {
         let host = a.url().host_str().unwrap_or("");
         if a.previous().len() < 5
@@ -449,7 +474,10 @@ fn download(
         Ok(())
     })
 }
-pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), String> {
+pub fn install(
+    manager: &Manager,
+    imports: Option<Vec<PathBuf>>,
+) -> crate::error::CommandResult<()> {
     let root = manager.library().root.clone();
     owned(&root, true)?;
     let pack = root.join(PACK);
@@ -588,13 +616,13 @@ pub fn install(manager: &Manager, imports: Option<Vec<PathBuf>>) -> Result<(), S
 /// Removes the Kokoro pack Supertonic replaced (about 183 MiB). Its manifest is gone, so instead of checking every
 /// file it checks the layout every Kokoro pack had: `ATTRIBUTION.txt`, `model/` and `runtime/`, holding only plain
 /// files and folders. Anything else means the commander put files there, and the pack is kept.
-fn remove_legacy_pack(root: &Path) -> Result<(), String> {
+fn remove_legacy_pack(root: &Path) -> crate::error::CommandResult<()> {
     let pack = root.join(LEGACY_PACK);
     if !pack.exists() {
         return Ok(());
     }
     safe_path(&pack)?;
-    fn plain(dir: &Path) -> Result<(), String> {
+    fn plain(dir: &Path) -> crate::error::CommandResult<()> {
         for e in fs::read_dir(dir).map_err(|e| e.to_string())? {
             let e = e.map_err(|e| e.to_string())?;
             let kind = e.file_type().map_err(|e| e.to_string())?;
@@ -616,7 +644,8 @@ fn remove_legacy_pack(root: &Path) -> Result<(), String> {
             _ => return Err("The Kokoro pack contains files FrameShift did not install".into()),
         }
     }
-    fs::remove_dir_all(&pack).map_err(|e| e.to_string())
+    fs::remove_dir_all(&pack).map_err(|e| e.to_string())?;
+    Ok(())
 }
 pub fn remove(root: &Path) -> crate::error::CommandResult<()> {
     owned(root, false)?;
@@ -644,7 +673,10 @@ pub fn remove(root: &Path) -> crate::error::CommandResult<()> {
                     .to_string_lossy()
                     .replace('\\', "/"),
             ) {
-                return Err(crate::localization::LocalizedMessage::VoiceUserFiles.into());
+                return Err(AppError::localized(
+                    ErrorCode::Refused,
+                    crate::localization::LocalizedMessage::VoiceUserFiles,
+                ));
             }
         }
         Ok(())
@@ -681,7 +713,7 @@ pub fn cache_files(root: &Path) -> Vec<(PathBuf, u64, std::time::SystemTime)> {
         })
         .collect()
 }
-pub fn trim_cache(root: &Path, limit: u64) -> Result<(), String> {
+pub fn trim_cache(root: &Path, limit: u64) -> crate::error::CommandResult<()> {
     owned(root, false)?;
     let mut files = cache_files(&root.join("cache"));
     files.sort_by_key(|f| f.2);
@@ -1005,6 +1037,7 @@ mod tests {
         fs::create_dir(&stage).unwrap();
         assert!(unpack(&archive, &stage, || false)
             .unwrap_err()
+            .message
             .contains("Links"));
         assert!(!dir.path().join("outside").exists());
     }

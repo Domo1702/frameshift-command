@@ -39,7 +39,10 @@ pub fn powerplay_history(
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&commander) {
-        return Err(crate::localization::LocalizedMessage::CommanderSelectRecorded.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            crate::localization::LocalizedMessage::CommanderSelectRecorded,
+        ));
     }
     // One filter for live and replay: both databases index Powerplay activity during import.
     let where_sql="commander=:commander AND (:system='' OR instr(lower(system),lower(:system))>0) AND (:event='' OR event=:event) AND (:power='' OR power=:power) AND (:session='' OR session=:session) AND (:from='' OR timestamp>=:from) AND (:to='' OR timestamp<=:to)";
@@ -65,13 +68,19 @@ pub fn set_powerplay_workspace(
         return Err("Invalid Powerplay workspace".into());
     }
     if (mode == "replay") != runtime.simulated.load(std::sync::atomic::Ordering::SeqCst) {
-        return Err(crate::localization::LocalizedMessage::ProfileChangedSaveAgain.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedSaveAgain,
+        ));
     }
     {
         let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if id != "unassigned" && !db.state.commanders.contains_key(id) {
-            return Err(crate::localization::LocalizedMessage::CommanderNotFound.into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::NotFound,
+                crate::localization::LocalizedMessage::CommanderNotFound,
+            ));
         }
     }
     if value["targets"].as_array().is_some_and(|rows| {

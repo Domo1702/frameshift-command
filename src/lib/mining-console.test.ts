@@ -7,7 +7,9 @@ import {
   filterMiningRows,
   miningFilters,
   miningEvidenceKind,
+  reserveLevelText,
 } from './mining-console';
+import { createTranslator } from '../localization/i18n';
 import type { ProviderResult } from './types';
 const stamp = new Date().toISOString();
 const evidence = journalEvidence({ observed_at: stamp, classification: 'CACHED' });
@@ -185,4 +187,13 @@ it('describes journal bodies from their scan: type, gravity, landability and arr
     gravity: 1,
     arrival: 120,
   });
+});
+
+it('names reserve levels in the display language and leaves unknown ones to the caller', async () => {
+  const translation = createTranslator(() => {});
+  await translation.initialize('de-DE');
+  expect(reserveLevelText(translation.engine, 'PristineResources')).toBe('Unberührt');
+  expect(reserveLevelText(translation.engine, 'major')).toBe('Groß');
+  expect(reserveLevelText(translation.engine, 'Abundant')).toBeUndefined();
+  expect(reserveLevelText(translation.engine, null)).toBeUndefined();
 });

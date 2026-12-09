@@ -293,7 +293,32 @@
       "techBrokerUnknown": "Corretor de tecnologia – tipo desconhecido",
       "humanBroker": "Corretor de tecnologia humana",
       "guardianBroker": "Corretor de tecnologia Guardiã",
-      "traders": "Comerciantes"
+      "traders": "Comerciantes",
+      "engineer": "Engenheiro",
+      "livery": "Pinturas",
+      "shop": "Loja",
+      "socialSpace": "Espaço social",
+      "bartender": "Barman",
+      "powerplay": "Contato de Powerplay",
+      "redemptionOffice": "Escritório de resgate",
+      "carrierManagement": "Gestão do porta-naves",
+      "carrierFuel": "Depósito de trítio",
+      "colonisation": "Colonização de sistemas",
+      "docking": "Atracação",
+      "dockingComputer": "Computador de atracação",
+      "stationOperations": "Operações da estação",
+      "flightControl": "Controle de voo",
+      "stationMenu": "Menu da estação",
+      "generatedMissions": "Missões geradas",
+      "docksideMissions": "Missões na doca",
+      "tuning": "Ajustes",
+      "workshop": "Oficina",
+      "carrierVendor": "Vendedor do porta-naves",
+      "colonisationContribution": "Contribuição para colonização",
+      "squadronBank": "Banco do esquadrão",
+      "refinery": "Refinaria",
+      "modulePacks": "Pacotes de módulos",
+      "initiatives": "Iniciativas"
     }
   },
   "routeKnowledge": {
@@ -316,6 +341,14 @@
   },
   "format": {
     "notObserved": "Não observado",
-    "hoursMinutes": "{{hours}} h {{minutes}} min"
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "days": "{{days}} d"
+  },
+  "units": {
+    "lightYears": "{{value}} LY",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} t",
+    "megabytes": "{{value}} MB"
   }
 }

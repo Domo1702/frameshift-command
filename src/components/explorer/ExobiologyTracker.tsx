@@ -10,6 +10,7 @@ import { surfaceWindow, useSurfaceState } from '../../lib/surface-client';
 import { desktop } from '../../lib/bridge';
 import { CopyText, Fact, Note, Status } from './ExplorerShared';
 import './explorer.css';
+import { localizedErrorText } from '../../lib/localized-text';
 export function SamplingCompass({
   record,
   c,
@@ -167,7 +168,7 @@ export function SamplingCompass({
   );
 }
 export function ExobiologyTracker() {
-  const { t: l10n } = useTranslation('overlay');
+  const { t: l10n, i18n } = useTranslation('overlay');
   const termLocale = useGameTermLocale();
   const state = useSurfaceState(),
     [error, setError] = useState('');
@@ -175,7 +176,7 @@ export function ExobiologyTracker() {
   const record = c?.explorer?.organics[state.exobiologyId ?? c?.explorer?.active_sample ?? ''];
   const gameTerms = useJournalGameTerms([record?.evidence]);
   const act = (action: 'close' | 'minimize') =>
-    void surfaceWindow(action, 'exobiology').catch((e) => setError(String(e)));
+    void surfaceWindow(action, 'exobiology').catch((e) => setError(localizedErrorText(i18n, e)));
   return (
     <section
       className="explorer-operations ex-floating"

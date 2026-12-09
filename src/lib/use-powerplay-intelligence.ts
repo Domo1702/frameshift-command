@@ -8,10 +8,15 @@ import { serialQueue } from './serial-queue';
 import {
   intelligencePrefs,
   powerIntelligenceDefaults,
+  refreshPausedUntil,
+  vaultReport,
   type PowerIntelligencePrefs,
+  type SentVaultReport,
   type VaultReport,
   type VaultSearch,
 } from './powerplay-intelligence';
+import { failureText, localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export const usePowerIntelligencePrefs = create<{
   loaded: boolean;
   prefs: PowerIntelligencePrefs;
@@ -32,7 +37,7 @@ export function loadPowerIntelligencePrefs() {
         error: '',
       });
     } catch (e) {
-      usePowerIntelligencePrefs.setState({ error: String(e) });
+      usePowerIntelligencePrefs.setState({ error: localizedErrorText(translator.engine, e) });
     } finally {
       loading = undefined;
     }
@@ -46,7 +51,13 @@ export function savePowerIntelligencePrefs(patch: Partial<PowerIntelligencePrefs
       await command('set_preference', { key: 'powerplay_intelligence', value: prefs });
       usePowerIntelligencePrefs.setState({ error: '' });
     } catch (e) {
-      usePowerIntelligencePrefs.setState({ error: `Settings were not saved: ${String(e)}` });
+      usePowerIntelligencePrefs.setState({
+        error: failureText(
+          translator.engine,
+          'powerplay:powerplayIntelligence.message.settingsNotSaved',
+          e,
+        ),
+      });
       throw e;
     }
   });
@@ -69,6 +80,8 @@ export function usePowerplayIntelligence(
     report?: VaultReport;
     busy: boolean;
     error: string;
+    /** When pacing lets an automatic refresh run again, after a paused refresh with no cached report. */
+    retryAt?: number | undefined;
   }>({ context: '', busy: false, error: '' });
   const context = `${scope}:${location}:${key}`,
     generation = useRef(0),
@@ -97,13 +110,13 @@ export function usePowerplayIntelligence(
       let job = pending.get(jobKey);
       if (!job) {
         const search: unknown = JSON.parse(key);
-        job = command<VaultReport>('query_powerplay_intelligence', {
+        job = command<SentVaultReport>('query_powerplay_intelligence', {
           scope,
           location,
           search,
           refresh: force,
           cacheOnly: !force && !prefs.automatic,
-        });
+        }).then(vaultReport);
         pending.set(jobKey, job);
         void job.finally(() => pending.delete(jobKey)).catch(() => {});
       }
@@ -121,12 +134,13 @@ export function usePowerplayIntelligence(
             ...old,
             context,
             busy: false,
-            error: String(e),
+            error: localizedErrorText(translator.engine, e),
+            retryAt: refreshPausedUntil(e),
             report: old.report
               ? {
                   ...old.report,
                   classification: 'CACHED',
-                  warning: 'Refresh failed; previously retrieved reports retained. ' + String(e),
+                  note: { code: 'refreshFailed', error: e },
                   rows: old.report.rows.map((r) => ({
                     ...r,
                     evidence: { ...r.evidence, classification: 'CACHED' },
@@ -171,16 +185,14 @@ export function usePowerplayIntelligence(
     return () => window.removeEventListener('frameshift-powerplay-cache-cleared', clear);
   }, [context]);
   useEffect(() => {
-    if (!prefs.automatic || !active || state.context !== context) return;
-    const match = state.error.match(/refresh paused until (\S+)/),
-      until = match ? Date.parse(match[1]) : NaN;
-    if (!Number.isFinite(until)) return;
+    const until = state.retryAt;
+    if (!prefs.automatic || !active || state.context !== context || until == null) return;
     const timer = setTimeout(
       () => void refresh(),
       Math.max(1000, Math.min(604800000, until - Date.now() + 300)),
     );
     return () => clearTimeout(timer);
-  }, [state.error, state.context, context, prefs.automatic, active, refresh]);
+  }, [state.retryAt, state.context, context, prefs.automatic, active, refresh]);
   useEffect(() => {
     void loadPowerIntelligencePrefs();
   }, []);

@@ -9,6 +9,7 @@ import { defaultIntelligencePreferences, intelligencePreferences } from './exobi
 import type { Commander, Organic, ProviderResult } from './types';
 import type { CommunityBody } from './generated/CommunityBody';
 import type { BiologyBodyRow } from './exobiology-intelligence';
+import { englishText } from './localized-text';
 let sequence = 0;
 function sample(bodyPatch: BiologyBodyRow = {}, records: Partial<Organic>[] = []) {
   const body = {
@@ -333,7 +334,13 @@ describe('evidence, earnings and recommendations', () => {
     expect(row.body.SurfaceTemperature).toBe(177);
     expect(row.signals).toBe(1);
     expect(row.reportedSignals).toBe(9);
-    expect(row.species.filter((s) => s.status === 'Known from Community')).toHaveLength(1);
+    const community = row.species.filter((s) => s.status === 'Known from Community');
+    expect(community).toHaveLength(1);
+    expect(community[0].evidence.map((e) => ('key' in e ? englishText(e) : e))).toEqual([
+      'Previously reported on this body; retrieved 2026-10-24T12:00:00Z',
+      'Not confirmed by this Commander; discovery/first-footfall status unverified',
+      'DSS confirms this genus only; the species uses the separately labelled evidence.',
+    ]);
     expect(row.estimate).toBe(19010800);
     expect(row.firstFootfall).toBe('Unverified');
     expect(biologyBodies([body], index, undefined, '1', false)[0].status).toBe('Signals Confirmed');

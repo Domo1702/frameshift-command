@@ -26,59 +26,6 @@
       "stopped": "Arrêté. La requête en cours auprès du fournisseur peut encore se terminer dans son cache."
     }
   },
-  "miningLocations": {
-    "text": {
-      "ringTypesSuitable": "Types d'anneaux adaptés à la marchandise sélectionnée. Prospectez les astéroïdes pour vérifier la ressource ; ce sont des candidats, sans point chaud ni rendement confirmé.",
-      "landableBodiesReported": "Corps posables avec un pourcentage de matériau de surface signalé. Il s'agit de la composition du corps, pas d'une probabilité d'obtention ni d'un emplacement exact de gisement.",
-      "landableBodiesReportedPlanetaryMining": "Corps posables avec des sites de minage planétaire signalés, à explorer en Rhino. Ces rapports ne fournissent ni les marchandises propres à chaque site ni les coordonnées des gisements.",
-      "enableSpanshNearby": "Activez « Recherches Spansh à proximité » dans les Paramètres pour rechercher dans les données communautaires.",
-      "externalSearchesDisabled": "Les recherches externes sont désactivées pendant le rejeu simulé.",
-      "referenceSystem": "Système de référence",
-      "radiusLy": "Rayon (LY)",
-      "rawMaterial": "Matériau brut",
-      "commodity": "Marchandise",
-      "grade": " · Grade ",
-      "recordedStock": " · Stock enregistré :",
-      "rhinoCommodities": "Marchandises Rhino :",
-      "searchTheirSelling": ". Recherchez ci-dessous les marchés qui les achètent.",
-      "frontierSurfaceMining": "Référence Frontier du minage de surface",
-      "nearbyRecordsRecent": "Sur cette page, les données proches aux dates de source récentes sont privilégiées.",
-      "systemBody": "Système / corps",
-      "distanceArrival": "Distance / Arrivée",
-      "materialShareSurface": "Part du matériau / surface",
-      "ringComposition": "Anneau / composition",
-      "miningLocationsSurface": "Sites de minage / surface",
-      "signalObservation": "Observation de signaux",
-      "bodyRecordUpdated": "Données du corps mises à jour",
-      "reportedLocations": "{{sites}} sites signalés",
-      "prospectConfirm": "{{composition}} · Prospection requise pour confirmer",
-      "volcanismUnknown": "Volcanisme inconnu",
-      "siteCommoditiesUnknown": "Marchandises du site inconnues"
-    },
-    "accessible": {
-      "referenceSystem": "Système de référence {{title}}",
-      "target": "Cible {{title}}"
-    },
-    "placeholder": {
-      "systemName": "Nom du système"
-    },
-    "option": {
-      "noPlanetaryIndex": " · Pas d'index planétaire"
-    },
-    "action": {
-      "searching": "Recherche…",
-      "searchNearby": "Rechercher à proximité",
-      "refreshResults": "Actualiser les résultats",
-      "previous": "Précédent"
-    },
-    "message": {
-      "reference": "Référence : {{system}} · {{value2}} LY{{value3}} · {{value4}}{{value5}}correspondances indexées · Page {{value6}}",
-      "ls": "{{value}} ls"
-    },
-    "label": {
-      "radius": "Rayon {{title}}"
-    }
-  },
   "modeTabs": {
     "accessible": {
       "method": "Mode de minage",
@@ -152,9 +99,6 @@
       "spanshOffLocal": " Spansh est désactivé ; les observations locales restent disponibles.",
       "externalSearchesDisabled": " Les recherches externes sont désactivées pendant le rejeu.",
       "noCommunityHotspot": " Aucun index communautaire de points chauds pour cette marchandise ; utilisez les sites à prospecter.",
-      "matching": " correspondant à ",
-      "prospects": "pistes de prospection",
-      "observations": "observations",
       "noReference": "Pas de référence",
       "sortBy": "Trier par",
       "systemRing": "Système / anneau",
@@ -190,8 +134,6 @@
       "cargoUnknownSearch": "Cargaison inconnue ; la quantité recherchée reste modifiable",
       "sellCommodity": "Vendre la marchandise",
       "journalConfirmedRecorded": "Confirmé par le journal = scan enregistré · Signalé par la communauté = observation externe · Obsolète = plus de 30 jours · À prospecter = relevé requis · Les dates sont celles de l'observation à la source, pas du téléchargement.",
-      "spanshRetrieved": "Récupéré de Spansh ",
-      "cacheExpires": " ; le cache expire",
       "hotspotsColumn": "Points chauds",
       "unreportedSiteCommodities": "Marchandises du site inconnues"
     },
@@ -229,7 +171,14 @@
       "communityPage": "Page communautaire {{value}} · {{value2}} corps indexés",
       "reportedSites": "{{quantity}} sites",
       "noVerifiedProspects": "Aucun candidat de prospection vérifié disponible.",
-      "localOnly": "Affichage des observations locales correspondantes. Les recherches communautaires exigent le consentement Spansh et le mode journal en direct."
+      "localOnly": "Affichage des observations locales correspondantes. Les recherches communautaires exigent le consentement Spansh et le mode journal en direct.",
+      "spanshRetrieved": "Récupéré de Spansh {{retrieved}} ; le cache expire {{expires}}.",
+      "matchingProspects_one": "{{count}} piste de prospection correspondante · {{reference}} · {{radius}}",
+      "matchingProspects_many": "{{count}} pistes de prospection correspondantes · {{reference}} · {{radius}}",
+      "matchingProspects_other": "{{count}} pistes de prospection correspondantes · {{reference}} · {{radius}}",
+      "matchingObservations_one": "{{count}} observation correspondante · {{reference}} · {{radius}}",
+      "matchingObservations_many": "{{count}} observations correspondantes · {{reference}} · {{radius}}",
+      "matchingObservations_other": "{{count}} observations correspondantes · {{reference}} · {{radius}}"
     },
     "label": {
       "miningSearchRadius": "Rayon de recherche de minage"
@@ -306,8 +255,6 @@
       "source": "Source",
       "distance": "Distance",
       "action": "Action",
-      "hotspot": "point chaud",
-      "hotspots": "points chauds",
       "replay": "Rejeu",
       "replaySearchesOff": "Rejeu · Recherches désactivées",
       "enableSpanshSearches": "Activer les recherches Spansh",
@@ -325,6 +272,11 @@
     },
     "label": {
       "dashboardMiningSearch": "Rayon de recherche de minage du tableau de bord"
+    },
+    "message": {
+      "hotspots_one": "{{count}} point chaud",
+      "hotspots_many": "{{count}} points chauds",
+      "hotspots_other": "{{count}} points chauds"
     }
   },
   "profileEditor": {
@@ -587,7 +539,8 @@
       "materialContent": "La teneur en matériaux est disponible dans le scan.",
       "noMethodDetails": "Le scan ne fournit aucun détail de gisement ou d'extraction propre à la méthode.",
       "cargoUnverified": "L'espace de soute n'est pas vérifié.",
-      "noLimpets": "Aucun drone signalé."
+      "noLimpets": "Aucun drone signalé.",
+      "unrecorded": "Enregistré par une version antérieure ; le motif n'a pas été conservé."
     },
     "limpet": {
       "Prospector": "Drone de prospection",
@@ -602,6 +555,15 @@
     "quoteSource": {
       "marketData": "Données du marché",
       "marketSale": "Vente enregistrée"
+    },
+    "builtInProfile": {
+      "platinum": "Minage laser de platine",
+      "osmium": "Minage d'osmium",
+      "mixed": "Minage de minéraux mixtes",
+      "core": "Minage de cœur",
+      "diamonds": "Diamants basse température",
+      "materials": "Collecte de matériaux",
+      "custom": "Personnalisé"
     }
   },
   "reserveLevel": {

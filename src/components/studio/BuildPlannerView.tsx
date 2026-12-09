@@ -17,7 +17,7 @@ import {
 import { catalog, moduleById } from '../../lib/catalog';
 import { evaluate, optimizeJumpFit, slotsFor, preset, type Build } from '../../lib/builder';
 import { localizedErrorText } from '../../lib/localized-text';
-import { useStudioText } from '../../lib/ships-studio';
+import { useStudioText } from '../../lib/use-studio-text';
 import { defense } from '../../lib/defense';
 import { formatNumber } from '../../lib/utils';
 import { useApp } from '../../lib/store';
@@ -277,13 +277,19 @@ export function BuildPlannerView({
                         {(m && studio.moduleName(m)) || l10n('buildPlannerView.text.emptySlot')}
                       </strong>
                       <small>
-                        {l10n('buildPlannerView.message.size', {
-                          name: studio.slot(s),
-                          size: s.size,
-                          value3: a
-                            ? ` · ${a.enabled ? l10n('common:status.enabled') : l10n('common:status.disabled')} · P${a.priority}`
-                            : '',
-                        })}
+                        {a
+                          ? l10n('buildPlannerView.message.sizeFitted', {
+                              name: studio.slot(s),
+                              size: s.size,
+                              state: a.enabled
+                                ? l10n('common:status.enabled')
+                                : l10n('common:status.disabled'),
+                              priority: a.priority,
+                            })
+                          : l10n('buildPlannerView.message.size', {
+                              name: studio.slot(s),
+                              size: s.size,
+                            })}
                       </small>
                     </span>
                     <span className={a?.blueprint ? 'orange' : 'cyan'}>
@@ -346,13 +352,14 @@ export function BuildPlannerView({
                   value4: formatNumber(stats.ladenMass),
                 })}
               </p>
+              {/* Findings are derived on each render and never reordered; two can read alike, so their place keys them. */}
               {stats.messages.errors.map((e, i) => (
-                <p className="error-line" key={stats.errors[i]}>
+                <p className="error-line" key={i}>
                   {studio.message(e)}
                 </p>
               ))}
               {stats.messages.warnings.map((w, i) => (
-                <p className="studio-caption" key={stats.warnings[i]}>
+                <p className="studio-caption" key={i}>
                   {studio.message(w)}
                 </p>
               ))}

@@ -30,6 +30,7 @@ test('consent, real-data structure, contradictions, selection, copy, filters and
   await open(page);
   expect(await page.evaluate(() => window.__vaultFixture.calls.length)).toBe(0);
   await enable(page);
+  await expect(page.locator('.pp-note')).toContainText('25 reports per page');
   await expect(page.locator('.pp-vault-layout')).toContainText('Sources disagree');
   await page
     .locator('.pp-vault-layout')
@@ -82,12 +83,17 @@ test('provider schema/auth/rate/offline errors, cache labels, cache clear and se
     }, mode);
     await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
     await expect(page.locator('.pp-intelligence').getByRole('alert')).toContainText(message);
+    await expect(page.locator('.pp-note')).toContainText(
+      'Refresh failed; previously retrieved reports retained.',
+    );
+    await expect(page.locator('.pp-note')).toContainText(message);
   }
   await page.evaluate(() => {
     window.__vaultFixture.mode = 'cached';
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await expect(page.locator('.pp-intelligence')).toContainText('Cached community reports');
+  await expect(page.locator('.pp-note')).toContainText('Previously retrieved EliteHub reports');
   await page.getByRole('checkbox', { name: 'Automatic Powerplay refresh' }).uncheck();
   await page.getByLabel('Powerplay search radius', { exact: true }).selectOption('500');
   await page.reload();
@@ -164,7 +170,7 @@ test('merit updates stay silent while significant Powerplay changes still notify
       event: 'PowerplayMerits',
       delta: 50,
       total: p!.merits,
-      detail: 'synthetic',
+      detail: { code: 'reconciled' },
       evidence: {
         classification: 'LIVE_CONFIRMED' as const,
         provider: 'Journal',

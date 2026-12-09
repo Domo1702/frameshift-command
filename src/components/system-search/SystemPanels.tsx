@@ -19,14 +19,11 @@ import {
 } from 'lucide-react';
 import { LocationArtwork } from '../LocationArtwork';
 import { StudioModal } from '../studio/StudioModal';
-import { CandidateSystemName } from '../Nearby';
+import { CandidateSystemName } from '../CandidateSystemName';
 import { formatNumber, formatTime } from '../../lib/utils';
 import { keysOf } from '../../lib/closed-sets';
-import { localizedText } from '../../lib/localized-text';
 import {
   bodyCounts,
-  serviceLabel,
-  serviceLabelKey,
   stationArtwork,
   systemArtwork,
   type BodyIntel,
@@ -36,96 +33,14 @@ import {
   type SystemIntel,
 } from '../../lib/system-intelligence';
 import { type Destination } from '../../lib/system-workspace';
+import { internalServices } from '../../lib/station-services';
 import { coordinates, orderMissionStops } from '../../lib/routes';
 import type { Commander } from '../../lib/types';
-import { gameLabel, useGameTermLocale } from '../../localization/terminology/presentation';
-import { namedKey, spellOut, useGameText } from './game-text';
-import { english } from '../../localization/catalogues';
+import { useSystemText } from '../../lib/use-system-text';
+import type { TermCategory } from '../../lib/system-text';
+import { useDisplayFormat } from '../../localization/use-display-format';
 
 type ExplorationKey = ParseKeys<'exploration'>;
-const serviceStatusKeys: Partial<Record<string, ExplorationKey>> = {
-  absent: 'stationDialog.text.reportedUnavailable',
-  observed: 'stationDialog.text.journalObservation',
-  reported: 'stationDialog.text.communityReported',
-};
-// Provider values name these in English; the security names repeat across ids, so pick the id.
-const termIds: Partial<Record<TermCategory, Record<string, string>>> = {
-  security: {
-    high: 'SYSTEM_SECURITY_high',
-    medium: 'SYSTEM_SECURITY_medium',
-    low: 'SYSTEM_SECURITY_low',
-    anarchy: 'GALAXY_MAP_INFO_state_anarchy',
-    lawless: 'GALAXY_MAP_INFO_state_lawless',
-  },
-  government: { prison: 'PrisonColony' },
-};
-const bodyTypes = english.exploration.explorationTerms.bodyType;
-type TermCategory =
-  | 'starClass'
-  | 'allegiance'
-  | 'economy'
-  | 'government'
-  | 'security'
-  | 'stationType'
-  | 'planetClass'
-  | 'ring'
-  | 'atmosphere';
-
-/** Display text for System Search values; the values themselves stay as the provider reported them. */
-export function useSystemText() {
-  const { t, i18n } = useTranslation(['exploration', 'common']);
-  const locale = useGameTermLocale();
-  const term = (category: TermCategory, value: unknown) => {
-    if (typeof value !== 'string' || !value.trim()) return undefined;
-    const plain = value
-      .trim()
-      .toLowerCase()
-      .replace(/ security$/, '');
-    return gameLabel(locale, category, termIds[category]?.[plain] ?? value, value);
-  };
-  const service = (id: string) => {
-    const key = serviceLabelKey(id);
-    return key ? localizedText(i18n, { key }) : serviceLabel(id);
-  };
-  const serviceStatus = (status: string | undefined) =>
-    t((status && serviceStatusKeys[status]) || 'stationDialog.text.notReportedUnknown');
-  const provider = (name: string) =>
-    name === 'Journal'
-      ? t('sourceNote.text.journal')
-      : name === 'Simulated'
-        ? t('sourceNote.text.simulated')
-        : name === 'Unknown'
-          ? t('common:status.unknown')
-          : name;
-  const source = (origin: Origin) => {
-    let label =
-      origin.provider === 'Journal'
-        ? t('sourceNote.text.journalObservation')
-        : origin.provider === 'Simulated'
-          ? t('sourceNote.text.simulatedFixture')
-          : t('sourceNote.message.providerReport', { provider: provider(origin.provider) });
-    if (origin.cached) label = t('sourceNote.message.cached', { source: label });
-    if (origin.expires && Date.parse(origin.expires) < Date.now())
-      label = t('sourceNote.message.stale', { source: label });
-    return label;
-  };
-  const { factionState, starClass } = useGameText();
-  /** A body's kind (`Planet`, `Star`) and class, as words. */
-  const bodyKind = (body: BodyIntel) => {
-    if (body.type === 'Planet' && body.subtype) return term('planetClass', body.subtype);
-    if (body.type === 'Star' && body.subtype) return starClass(body.subtype);
-    if (body.subtype) return term('planetClass', body.subtype);
-    const type = body.type && namedKey(bodyTypes, body.type);
-    return type ? t(`explorationTerms.bodyType.${type}`) : body.type && spellOut(body.type);
-  };
-  const description = (origin: Origin) =>
-    t('sourceNote.message.description', {
-      source: source(origin),
-      observed: origin.observed ? formatTime(origin.observed) : t('common:status.unknown'),
-      retrieved: origin.retrieved ? formatTime(origin.retrieved) : t('common:status.unknown'),
-    });
-  return { t, term, service, serviceStatus, provider, source, description, factionState, bodyKind };
-}
 
 export const serviceIcons: Record<string, LucideIcon> = {
   repair: Wrench,
@@ -143,15 +58,6 @@ export const serviceIcons: Record<string, LucideIcon> = {
   exploration: Globe2,
   missions: MapPin,
 };
-const hiddenServices = new Set([
-  'dock',
-  'autodock',
-  'flightcontroller',
-  'stationoperations',
-  'stationmenu',
-  'missionsgenerated',
-  'ondockmission',
-]);
 export function SourceNote({ origin }: { origin: Origin }) {
   const { t: l10n, source, description } = useSystemText();
   return (
@@ -194,7 +100,7 @@ export function ServiceIcons({ station }: { station: StationIntel }) {
   const entries = Object.entries(station.services).filter(
     ([id, status]) =>
       status !== 'absent' &&
-      !hiddenServices.has(id) &&
+      !internalServices.has(id) &&
       !['raw', 'manufactured', 'encoded'].includes(id),
   );
   return (
@@ -343,7 +249,7 @@ export function Overview({ system }: { system: SystemIntel }) {
                         ? v.map((n) => formatNumber(n)).join(', ')
                         : typeof v === 'number'
                           ? formatNumber(v)
-                          : v === 'None reported'
+                          : label === 'Power presence' && system.powers?.length === 0
                             ? l10n('overview.text.noneReported')
                             : category
                               ? (term(category, v) ?? v)
@@ -445,6 +351,7 @@ export function FactionsPanel({
   onFaction: (f: FactionIntel) => void;
 }) {
   const { t: l10n, factionState } = useSystemText();
+  const { ratio } = useDisplayFormat();
   return (
     <IntelPanel
       title={l10n('factionsPanel.title.localFactionsBgs')}
@@ -474,11 +381,7 @@ export function FactionsPanel({
                     {f.controlling && <Star size={12} />} {f.name}
                   </button>
                 </td>
-                <td>
-                  {f.influence == null
-                    ? l10n('common:status.unknown')
-                    : `${formatNumber(f.influence * 100)}%`}
-                </td>
+                <td>{f.influence == null ? l10n('common:status.unknown') : ratio(f.influence)}</td>
                 <td>{factionState(f.state) ?? l10n('common:status.unknown')}</td>
               </tr>
             ))}
@@ -598,7 +501,7 @@ export function StationDialog({
       'commodities',
       'materialtrader',
       'techbroker',
-      ...Object.keys(station.services).filter((id) => !hiddenServices.has(id)),
+      ...Object.keys(station.services).filter((id) => !internalServices.has(id)),
     ]),
   ];
   return (
@@ -745,6 +648,7 @@ export function FactionDialog({
   onHge: () => void;
 }) {
   const { t: l10n, term, factionState } = useSystemText();
+  const { ratio } = useDisplayFormat();
   return (
     <StudioModal
       title={l10n('factionDialog.title.factionDetails')}
@@ -770,7 +674,7 @@ export function FactionDialog({
           [l10n('overview.label.government'), term('government', faction.government)],
           [
             l10n('factionsPanel.text.influence'),
-            faction.influence == null ? undefined : `${formatNumber(faction.influence * 100)}%`,
+            faction.influence == null ? undefined : ratio(faction.influence),
           ],
           [l10n('factionsPanel.text.reportedState'), factionState(faction.state)],
         ]}

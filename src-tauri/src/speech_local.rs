@@ -109,11 +109,13 @@ impl SpeechProvider for LocalSpeech {
             || !text.is_ascii();
         #[cfg(not(windows))]
         let use_utf8 = false;
-        verify_runtime(&pack, use_utf8)?;
-        owned(&root, false)?;
-        trim_cache(&root, u64::from(settings.cache_mb) * 1024 * 1024)?;
+        // WHY: a speech provider reports failures as text, which the voice worker records in English with the
+        // job; the Voice Library screen shows the library's own localized status.
+        verify_runtime(&pack, use_utf8).map_err(|e| e.message)?;
+        owned(&root, false).map_err(|e| e.message)?;
+        trim_cache(&root, u64::from(settings.cache_mb) * 1024 * 1024).map_err(|e| e.message)?;
         let cache_dir = root.join("cache");
-        safe_path(&cache_dir)?;
+        safe_path(&cache_dir).map_err(|e| e.message)?;
         fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
         let key = cache_key(&text, voice, locale.id, rate, settings.threads);
         let cache = cache_dir.join(format!("{key}.wav"));
@@ -323,7 +325,8 @@ impl Drop for LocalSpeech {
 }
 fn valid_wav(path: &std::path::Path) -> Result<(), String> {
     use std::io::Read;
-    safe_path(path)?;
+    // WHY: speech provider failures are English text the voice worker records with the job.
+    safe_path(path).map_err(|e| e.message)?;
     let mut f = fs::File::open(path).map_err(|e| e.to_string())?;
     let size = f.metadata().map_err(|e| e.to_string())?.len();
     let mut header = [0u8; 44];

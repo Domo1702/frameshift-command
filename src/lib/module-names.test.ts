@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { componentName } from './catalog';
 import { localizedComponentName } from './module-names';
+import type { CatalogueText } from './localized-text';
 import { gameNames } from './voice-game-names';
 import { gameLabel } from '../localization/terminology/presentation';
 
@@ -88,7 +89,7 @@ it("names blueprints as EDDI does, by the journal's blueprint name or FrameShift
 });
 
 it('translates cosmetics and modules only EDDI lists', () => {
-  const translate = (text: { key: string; values?: Record<string, string | number> }) =>
+  const translate = (text: CatalogueText): string =>
     `<${text.key.replace('commander:shipTerms.', '')}${Object.keys(text.values ?? {}).length ? JSON.stringify(text.values) : ''}>`;
   expect(
     localizedComponentName({ Item: 'paintjob_cobramkiii_default_52' }, 'de-DE', german, translate),

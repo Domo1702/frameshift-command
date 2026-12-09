@@ -1,7 +1,10 @@
 # FrameShift language packs
 
-Phase L4 adds Preview translations for Deutsch (de-DE), Français (fr-FR),
+Phase L4 added translations for Deutsch (de-DE), Français (fr-FR),
 Español de España (es-ES), Русский (ru-RU) and Português (Brasil) (pt-BR).
+All five are available in every build and ship without native-speaker review
+(user decision, 2026-12-09); wording problems are fixed as commanders report
+them.
 English (en-GB) is the authoritative master and visual fallback. All six
 languages use the same application bundle and settings storage.
 

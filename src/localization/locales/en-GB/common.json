@@ -293,7 +293,32 @@
       "techBrokerUnknown": "Technology Broker — type unknown",
       "humanBroker": "Human Technology Broker",
       "guardianBroker": "Guardian Technology Broker",
-      "traders": "Traders"
+      "traders": "Traders",
+      "engineer": "Engineer",
+      "livery": "Livery",
+      "shop": "Shop",
+      "socialSpace": "Social space",
+      "bartender": "Bartender",
+      "powerplay": "Powerplay contact",
+      "redemptionOffice": "Redemption office",
+      "carrierManagement": "Carrier management",
+      "carrierFuel": "Tritium depot",
+      "colonisation": "System colonisation",
+      "docking": "Docking",
+      "dockingComputer": "Docking computer",
+      "stationOperations": "Station operations",
+      "flightControl": "Flight control",
+      "stationMenu": "Station menu",
+      "generatedMissions": "Generated missions",
+      "docksideMissions": "Dockside missions",
+      "tuning": "Tuning",
+      "workshop": "Workshop",
+      "carrierVendor": "Carrier vendor",
+      "colonisationContribution": "Colonisation contribution",
+      "squadronBank": "Squadron bank",
+      "refinery": "Refinery",
+      "modulePacks": "Module packs",
+      "initiatives": "Initiatives"
     }
   },
   "routeKnowledge": {
@@ -316,6 +341,14 @@
   },
   "format": {
     "notObserved": "Not observed",
-    "hoursMinutes": "{{hours}}h {{minutes}}m"
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "minutes": "{{minutes}}m",
+    "days": "{{days}}d"
+  },
+  "units": {
+    "lightYears": "{{value}} LY",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} t",
+    "megabytes": "{{value}} MB"
   }
 }

@@ -1,5 +1,10 @@
 import type { Page } from './types';
-import { isClientLanguage, voiceGameNames, type VoiceGameNames } from './voice-game-names';
+import {
+  isClientLanguage,
+  voiceGameNames,
+  type ClientLanguage,
+  type VoiceGameNames,
+} from './voice-game-names';
 import { coveringRadius, hgeVoiceMaterials, type HgeVoiceOutcome } from './hge-voice-search';
 import type { SearchRadius } from './search-preferences';
 import type { ShipBuildVoice } from './ship-build-voice';
@@ -11,6 +16,7 @@ import type { EngineeringVoice } from './engineering-voice';
 import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
 import type { AlertDestination } from './alert-destination';
+import type { Refusal } from './build-parts';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -21,8 +27,10 @@ type HgeSearch = (
 
 export const eliteIntelPreference = 'elite_intel_integration_v1';
 export const eliteIntelDefaultAddress = 'ws://127.0.0.1:7497';
-/** A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives. */
-/** A tab: its English label, and the translation of the name its button shows, as for a page. */
+/**
+ * A tab Elite Intel may open: `id` is what the page's `useRoutedTab` receives, `label` its English label, and
+ * `labelKey` the translation of the name its button shows, as for a page.
+ */
 export type EliteIntelTab = { id: string; label: string; labelKey?: string };
 export type EliteIntelPage = {
   id: string;
@@ -242,11 +250,6 @@ export const eliteIntelTrackRouteTool = 'frameshift_track_route';
 /** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
 export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
-const routeTools: readonly string[] = [
-  eliteIntelListRoutesTool,
-  eliteIntelRouteWaypointsTool,
-  eliteIntelTrackRouteTool,
-];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = {
@@ -322,6 +325,29 @@ type HgePending = {
   timer: ReturnType<typeof setTimeout>;
   abort: AbortController;
 };
+/** Refuses the tool call being handled. */
+type Fail = (code: string, message: string) => void;
+/** Runs one declared tool for call `id`, refusing it through `fail`. */
+type ToolHandler = (id: string, args: unknown, fail: Fail) => void;
+/** What a voice tool answers: its data, marked `ok`, or a refusal FrameShift passes on as it is. */
+type VoiceOutcome = { ok: true } | Refusal;
+/** The error a tool answers with when its lookup itself fails; it never carries the failure's own text. */
+type LookupFailure = { code: string; message: string };
+/** The page, and the tab of it, a tool shows while it answers. */
+type Showing = { page: Page; tab?: string };
+type BuildArguments = { buildId: string; shipId?: number; language?: ClientLanguage };
+
+const savedBuildsFailure: LookupFailure = {
+  code: 'lookup_failed',
+  message: 'FrameShift could not read its saved builds.',
+};
+const routesFailure: LookupFailure = {
+  code: 'lookup_failed',
+  message: 'FrameShift could not read or track its saved routes.',
+};
+const savedBuildsPage: Showing = { page: 'Ships & Builds', tab: 'saved-builds' };
+const buildArgumentsHelp =
+  'Supply a build id from the list, and optionally the ShipID to compare with and a client language.';
 export function validateEliteIntelAddress(value: string): string {
   if (typeof value !== 'string' || value.length > 256)
     throw Error('Enter a valid local WebSocket address.');
@@ -354,6 +380,68 @@ const defaultConfig = (): EliteIntelConfig => ({
 });
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
+/** `{}`, the arguments of a tool that takes none. */
+const noArguments = (args: unknown) => object(args) && Object.keys(args).length === 0;
+/**
+ * The `{buildId, shipId?, language?}` the build-parts and build-engineering tools take, or undefined when they are
+ * malformed: a build id of 1 to 128 characters, a whole-number ShipID of 0 or more, a client language, nothing else.
+ */
+function buildArguments(args: unknown): BuildArguments | undefined {
+  if (
+    !object(args) ||
+    Object.keys(args).some((k) => !['buildId', 'shipId', 'language'].includes(k))
+  )
+    return undefined;
+  const { buildId, shipId, language } = args;
+  if (typeof buildId !== 'string' || !buildId.length || buildId.length > 128) return undefined;
+  if ('shipId' in args && (typeof shipId !== 'number' || !Number.isInteger(shipId) || shipId < 0))
+    return undefined;
+  if ('language' in args && !isClientLanguage(language)) return undefined;
+  return {
+    buildId,
+    ...(typeof shipId === 'number' ? { shipId } : {}),
+    ...(isClientLanguage(language) ? { language } : {}),
+  };
+}
+/** The route id the waypoint and tracking tools take (`{id}`, 1 to 128 characters), or undefined when malformed. */
+function routeArgument(args: unknown): string | undefined {
+  if (!object(args) || Object.keys(args).some((k) => k !== 'id')) return undefined;
+  return typeof args.id === 'string' && args.id.length > 0 && args.id.length <= 128
+    ? args.id
+    : undefined;
+}
+/**
+ * The page, and tab of it, a `frameshift_open_page` call asks for: one advertised `page` and, optionally, one `tab`
+ * advertised for it, nothing else. The refusal to answer with when it is not.
+ */
+function pageRequest(
+  args: unknown,
+): { destination: EliteIntelPage; tab: EliteIntelTab | undefined } | Refusal {
+  if (
+    !object(args) ||
+    typeof args.page !== 'string' ||
+    ('tab' in args && typeof args.tab !== 'string') ||
+    Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
+  )
+    return {
+      ok: false,
+      code: 'invalid_arguments',
+      message:
+        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
+    };
+  const destination = eliteIntelPages.find((p) => p.id === args.page);
+  if (!destination)
+    return { ok: false, code: 'unsupported_page', message: 'The requested page is unavailable.' };
+  if (typeof args.tab !== 'string') return { destination, tab: undefined };
+  const tab = destination.tabs?.find((t) => t.id === args.tab);
+  if (!tab)
+    return {
+      ok: false,
+      code: 'unsupported_tab',
+      message: 'The requested tab is unavailable on that page.',
+    };
+  return { destination, tab };
+}
 /** Checks a speech request from the speech worker (the `elite-intel-speech` event) before it is trusted. */
 export function isEliteIntelSpeechRequest(value: unknown): value is EliteIntelSpeechRequest {
   if (!object(value) || typeof value.id !== 'string') return false;
@@ -809,30 +897,16 @@ export class EliteIntelClient {
       value.client === 'frameshift-command' &&
       this.state.phase === 'registering'
     ) {
-      if (value.version !== 1 || value.ok !== true) {
-        this.paused = true;
-        this.teardown();
-        this.update({
-          phase: 'error',
-          detail:
-            'Elite Intel rejected protocol version 1 registration. Check that its integration extension is enabled.',
-        });
-        return;
-      }
-      clearTimeout(this.watchdog);
-      this.watchdog = undefined;
-      this.attempts = 0;
-      this.update({
-        phase: 'connected',
-        detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
-        speechLifecycle: value.speechLifecycle === true,
-      });
+      this.registered(value);
       return;
     }
-    if (value.type !== 'tool_call' || value.target !== 'frameshift-command') return;
+    if (value.type === 'tool_call' && value.target === 'frameshift-command') this.call(value);
+  }
+  /** Runs a tool call addressed to FrameShift, or refuses it; a call without a usable id is ignored. */
+  private call(value: Record<string, unknown>) {
     const id = value.id;
     if (typeof id !== 'string' || !id.length || id.length > 128 || /[\x00-\x1f]/.test(id)) return;
-    const fail = (code: string, message: string) => this.send(this.result(id, code, message));
+    const fail: Fail = (code, message) => this.send(this.result(id, code, message));
     if (this.state.phase !== 'connected') {
       fail('not_ready', 'FrameShift registration is not complete.');
       return;
@@ -841,68 +915,52 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    const { findHge, shipBuilds, engineering, routes, hud, powerplay } = this.deps;
-    if (value.tool === eliteIntelHgeTool && findHge) {
-      this.findHge(id, value.arguments, fail, findHge);
-      return;
-    }
-    if (
-      (value.tool === eliteIntelListBuildsTool || value.tool === eliteIntelBuildPartsTool) &&
-      shipBuilds
-    ) {
-      this.shipBuildCall(id, value.tool, value.arguments, fail, shipBuilds);
-      return;
-    }
-    if (value.tool === eliteIntelBuildEngineeringTool && engineering) {
-      this.engineeringCall(id, value.arguments, fail, engineering);
-      return;
-    }
-    if (value.tool === eliteIntelFindEngineerTool && engineering) {
-      this.findEngineerCall(id, value.arguments, fail, engineering);
-      return;
-    }
-    if (value.tool === eliteIntelPowerTargetsTool && powerplay) {
-      this.powerTargetsCall(id, value.arguments, fail, powerplay);
-      return;
-    }
-    if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
-      this.routeCall(id, value.tool, value.arguments, fail, routes);
-      return;
-    }
-    if (value.tool === eliteIntelTacticalHudTool && hud) {
-      this.hudCall(id, value.arguments, fail, hud);
-      return;
-    }
-    if (value.tool !== 'frameshift_open_page') {
+    const handle: ToolHandler | undefined =
+      value.tool === 'frameshift_open_page'
+        ? (...call) => this.openPage(...call)
+        : typeof value.tool === 'string'
+          ? this.toolHandlers().get(value.tool)
+          : undefined;
+    if (!handle) {
       fail('unknown_tool', 'Only the tools FrameShift registered are supported.');
       return;
     }
-    const args = value.arguments;
-    if (
-      !object(args) ||
-      typeof args.page !== 'string' ||
-      ('tab' in args && typeof args.tab !== 'string') ||
-      Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
-    ) {
-      fail(
-        'invalid_arguments',
-        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
-      );
+    handle(id, value.arguments, fail);
+  }
+  /** Elite Intel answered the registration: connected, or stopped for good when it refused it. */
+  private registered(value: Record<string, unknown>) {
+    if (value.version !== 1 || value.ok !== true) {
+      this.paused = true;
+      this.teardown();
+      this.update({
+        phase: 'error',
+        detail:
+          'Elite Intel rejected protocol version 1 registration. Check that its integration extension is enabled.',
+      });
       return;
     }
-    const destination = eliteIntelPages.find((p) => p.id === args.page);
-    if (!destination) {
-      fail('unsupported_page', 'The requested page is unavailable.');
+    clearTimeout(this.watchdog);
+    this.watchdog = undefined;
+    this.attempts = 0;
+    this.update({
+      phase: 'connected',
+      detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
+      speechLifecycle: value.speechLifecycle === true,
+    });
+  }
+  /**
+   * Opens an advertised page, and a tab of it when one is asked, then answers once it is on screen. One opening at a
+   * time; a repeated id answers as the first did.
+   */
+  private openPage(id: string, args: unknown, fail: Fail) {
+    // WHY: longer than most: the cache entry, the pending opening and its timer are one request's state, set up
+    // and settled together; split, each part would hand them back and forth.
+    const request = pageRequest(args);
+    if ('ok' in request) {
+      fail(request.code, request.message);
       return;
     }
-    let tab: EliteIntelTab | undefined;
-    if (typeof args.tab === 'string') {
-      tab = destination.tabs?.find((t) => t.id === args.tab);
-      if (!tab) {
-        fail('unsupported_tab', 'The requested tab is unavailable on that page.');
-        return;
-      }
-    }
+    const { destination, tab } = request;
     const fingerprint = tab ? `${destination.id}/${tab.id}` : destination.id;
     const cached = this.cache.get(id);
     if (cached) {
@@ -954,12 +1012,7 @@ export class EliteIntelClient {
    * Opens the HGE Finder and runs the search there, then answers with the systems it shows, in its order. One
    * search at a time; a repeated id while it runs is ignored.
    */
-  private findHge(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    search: HgeSearch,
-  ) {
+  private findHge(id: string, args: unknown, fail: Fail, search: HgeSearch) {
     if (
       !object(args) ||
       typeof args.material !== 'string' ||
@@ -1034,31 +1087,97 @@ export class EliteIntelClient {
   }
   /** The tools beyond page opening that this FrameShift can run, as declared at registration. */
   private tools() {
-    return [
-      ...(this.deps.findHge
-        ? [{ name: eliteIntelHgeTool, materials: [...hgeVoiceMaterials] }]
-        : []),
-      ...(this.deps.shipBuilds
-        ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
-        : []),
-      ...(this.deps.engineering
-        ? [{ name: eliteIntelBuildEngineeringTool }, { name: eliteIntelFindEngineerTool }]
-        : []),
-      ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
-      ...(this.deps.powerplay ? [{ name: eliteIntelPowerTargetsTool }] : []),
-      ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
-    ];
+    return [...this.toolHandlers().keys()].map((name) =>
+      name === eliteIntelHgeTool ? { name, materials: [...hgeVoiceMaterials] } : { name },
+    );
+  }
+  /**
+   * The handler of each tool beyond page opening, by name, in the order they are declared. A tool is there only when
+   * FrameShift was given what answers it.
+   */
+  private toolHandlers(): ReadonlyMap<string, ToolHandler> {
+    const { findHge, shipBuilds, engineering, routes, powerplay, hud } = this.deps;
+    const handlers = new Map<string, ToolHandler>();
+    if (findHge)
+      handlers.set(eliteIntelHgeTool, (id, args, fail) => this.findHge(id, args, fail, findHge));
+    if (shipBuilds) {
+      handlers.set(eliteIntelListBuildsTool, (id, args, fail) =>
+        this.listBuilds(id, args, fail, shipBuilds),
+      );
+      handlers.set(eliteIntelBuildPartsTool, (id, args, fail) =>
+        this.buildParts(id, args, fail, shipBuilds),
+      );
+    }
+    if (engineering) {
+      handlers.set(eliteIntelBuildEngineeringTool, (id, args, fail) =>
+        this.buildEngineering(id, args, fail, engineering),
+      );
+      handlers.set(eliteIntelFindEngineerTool, (id, args, fail) =>
+        this.findEngineer(id, args, fail, engineering),
+      );
+    }
+    if (routes) {
+      handlers.set(eliteIntelListRoutesTool, (id, args, fail) =>
+        this.listRoutes(id, args, fail, routes),
+      );
+      handlers.set(eliteIntelRouteWaypointsTool, (id, args, fail) =>
+        this.routeById(id, args, fail, (routeId) => routes.waypoints(routeId)),
+      );
+      handlers.set(eliteIntelTrackRouteTool, (id, args, fail) =>
+        this.routeById(id, args, fail, (routeId) => routes.track(routeId)),
+      );
+    }
+    if (powerplay)
+      handlers.set(eliteIntelPowerTargetsTool, (id, args, fail) =>
+        this.powerTargets(id, args, fail, powerplay),
+      );
+    if (hud)
+      handlers.set(eliteIntelTacticalHudTool, (id, args, fail) =>
+        this.tacticalHud(id, args, fail, hud),
+      );
+    return handlers;
+  }
+  /**
+   * Answers call `id` with what `outcome` settles to: its data, or its refusal as it is. A lookup that fails answers
+   * `failure`, never the error's own text. `showing`, when given, is opened while the answer is worked out. An answer
+   * that settles after the connection changed is dropped: the call came over a connection that is gone, and the new
+   * one never asked.
+   */
+  private answer(
+    id: string,
+    outcome: Promise<VoiceOutcome>,
+    failure: LookupFailure,
+    showing?: Showing,
+  ) {
+    const epoch = this.epoch;
+    if (showing) {
+      try {
+        if (showing.tab) this.deps.navigate(showing.page, showing.tab);
+        else this.deps.navigate(showing.page);
+      } catch {
+        // WHY: The answer does not depend on the page.
+      }
+    }
+    const reply = (result: Result) => {
+      if (epoch === this.epoch) this.send(result);
+    };
+    outcome.then(
+      (answered) => {
+        if (!answered.ok) {
+          reply(this.result(id, answered.code, answered.message));
+          return;
+        }
+        const { ok, ...data } = answered;
+        reply({ version: 1, type: 'tool_result', id, source: 'frameshift-command', ok, data });
+      },
+      () => reply(this.result(id, failure.code, failure.message)),
+    );
   }
   /**
    * Turns the whole Tactical HUD on or off, as the Enable Tactical HUD switch does. No page opens: the commander is
    * in the game, and the HUD is what they look at.
    */
-  private hudCall(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: HudVoice,
-  ) {
+  private tacticalHud(id: string, args: unknown, fail: Fail, voice: HudVoice) {
     if (
       !object(args) ||
       Object.keys(args).some((k) => k !== 'action') ||
@@ -1067,208 +1186,86 @@ export class EliteIntelClient {
       fail('invalid_arguments', 'Supply an action of hide or show.');
       return;
     }
-    voice(args.action).then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('hud_failed', 'FrameShift could not change the Tactical HUD.'),
-    );
+    this.answer(id, voice(args.action), {
+      code: 'hud_failed',
+      message: 'FrameShift could not change the Tactical HUD.',
+    });
+  }
+  /** Lists the saved routes, showing the Route Planner meanwhile. Elite Intel never sends a route here. */
+  private listRoutes(id: string, args: unknown, fail: Fail, voice: RouteVoice) {
+    if (!noArguments(args)) {
+      fail('invalid_arguments', 'Supply no arguments.');
+      return;
+    }
+    this.answer(id, voice.list(), routesFailure, { page: 'Navigation' });
   }
   /**
-   * Lists the saved routes, reads one, or tracks one as the Track or Restart button does, showing the Route Planner
+   * Reads one saved route, or tracks it as the Track or Restart button does (`run`), showing the Route Planner
    * meanwhile.
-   * Elite Intel never sends a route here.
    */
-  private routeCall(
+  private routeById(
     id: string,
-    tool: string,
     args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: RouteVoice,
+    fail: Fail,
+    run: (routeId: string) => Promise<VoiceOutcome>,
   ) {
-    const list = tool === eliteIntelListRoutesTool;
-    if (
-      !object(args) ||
-      Object.keys(args).some((k) => k !== 'id') ||
-      (list ? 'id' in args : typeof args.id !== 'string' || !args.id.length || args.id.length > 128)
-    ) {
-      fail('invalid_arguments', list ? 'Supply no arguments.' : 'Supply a route id from the list.');
+    const routeId = routeArgument(args);
+    if (routeId === undefined) {
+      fail('invalid_arguments', 'Supply a route id from the list.');
       return;
     }
-    // Checked above: a string id for every tool but the list.
-    const routeId = String(args.id);
-    const answer = list
-      ? voice.list()
-      : tool === eliteIntelRouteWaypointsTool
-        ? voice.waypoints(routeId)
-        : voice.track(routeId);
-    try {
-      this.deps.navigate('Navigation');
-    } catch {
-      // WHY: The answer does not depend on the page.
-    }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read or track its saved routes.'),
-    );
+    this.answer(id, run(routeId), routesFailure, { page: 'Navigation' });
   }
   /**
-   * Lists the saved builds, or what one still needs, and shows Saved Builds while doing so. The build is not
-   * loaded into the planner: that would replace a draft the commander may not have saved.
+   * Lists the saved builds, showing Saved Builds meanwhile. No build is loaded into the planner: that would replace a
+   * draft the commander may not have saved.
    */
-  private shipBuildCall(
-    id: string,
-    tool: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: ShipBuildVoice,
-  ) {
-    const list = tool === eliteIntelListBuildsTool;
-    const allowed = list ? ['hull'] : ['buildId', 'shipId', 'language'];
+  private listBuilds(id: string, args: unknown, fail: Fail, voice: ShipBuildVoice) {
     if (
       !object(args) ||
-      Object.keys(args).some((k) => !allowed.includes(k)) ||
-      ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64)) ||
-      (!list &&
-        (typeof args.buildId !== 'string' || !args.buildId.length || args.buildId.length > 128)) ||
-      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0)) ||
-      ('language' in args && !isClientLanguage(args.language))
+      Object.keys(args).some((k) => k !== 'hull') ||
+      ('hull' in args && (typeof args.hull !== 'string' || args.hull.length > 64))
     ) {
-      fail(
-        'invalid_arguments',
-        list
-          ? 'Supply only an optional hull.'
-          : 'Supply a build id from the list, and optionally the ShipID to compare with and a client language.',
-      );
+      fail('invalid_arguments', 'Supply only an optional hull.');
       return;
     }
-    // Checked above: an optional text hull, a text build id, and an optional whole-number ShipID.
-    const answer = list
-      ? voice.list(typeof args.hull === 'string' ? args.hull : undefined)
-      : voice.parts(
-          String(args.buildId),
-          typeof args.shipId === 'number' ? args.shipId : undefined,
-          isClientLanguage(args.language) ? args.language : undefined,
-        );
-    try {
-      this.deps.navigate('Ships & Builds', 'saved-builds');
-    } catch {
-      // WHY: The answer does not depend on the page.
+    const hull = typeof args.hull === 'string' ? args.hull : undefined;
+    this.answer(id, voice.list(hull), savedBuildsFailure, savedBuildsPage);
+  }
+  /** What a saved build still needs, showing Saved Builds meanwhile, as {@link listBuilds} does. */
+  private buildParts(id: string, args: unknown, fail: Fail, voice: ShipBuildVoice) {
+    const build = buildArguments(args);
+    if (!build) {
+      fail('invalid_arguments', buildArgumentsHelp);
+      return;
     }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
-    );
+    const parts = voice.parts(build.buildId, build.shipId, build.language);
+    this.answer(id, parts, savedBuildsFailure, savedBuildsPage);
   }
   /**
    * What a saved build still needs engineered, shown on the Engineering Planner while answering. Nothing is created
    * or pinned there: the commander did not ask FrameShift to plan, only Elite Intel to fly.
    */
-  private engineeringCall(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: EngineeringVoice,
-  ) {
-    const allowed = ['buildId', 'shipId', 'language'];
-    if (
-      !object(args) ||
-      Object.keys(args).some((k) => !allowed.includes(k)) ||
-      typeof args.buildId !== 'string' ||
-      !args.buildId.length ||
-      args.buildId.length > 128 ||
-      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0)) ||
-      ('language' in args && !isClientLanguage(args.language))
-    ) {
-      fail(
-        'invalid_arguments',
-        'Supply a build id from the list, and optionally the ShipID to compare with and a client language.',
-      );
+  private buildEngineering(id: string, args: unknown, fail: Fail, voice: EngineeringVoice) {
+    const build = buildArguments(args);
+    if (!build) {
+      fail('invalid_arguments', buildArgumentsHelp);
       return;
     }
-    const answer = voice.engineering(
-      args.buildId,
-      typeof args.shipId === 'number' ? args.shipId : undefined,
-      isClientLanguage(args.language) ? args.language : undefined,
-    );
-    try {
-      this.deps.navigate('Engineers', 'engineering-planner');
-    } catch {
-      // WHY: The answer does not depend on the page.
-    }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
-    );
+    const engineering = voice.engineering(build.buildId, build.shipId, build.language);
+    this.answer(id, engineering, savedBuildsFailure, {
+      page: 'Engineers',
+      tab: 'engineering-planner',
+    });
   }
   /**
    * Who can engineer a module the commander has fitted, shown on Engineering's Overview while answering. Elite Intel
    * names the module by its journal symbol.
    */
-  private findEngineerCall(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: EngineeringVoice,
-  ) {
-    const allowed = ['symbol', 'grade', 'language'];
+  private findEngineer(id: string, args: unknown, fail: Fail, voice: EngineeringVoice) {
     if (
       !object(args) ||
-      Object.keys(args).some((k) => !allowed.includes(k)) ||
+      Object.keys(args).some((k) => !['symbol', 'grade', 'language'].includes(k)) ||
       typeof args.symbol !== 'string' ||
       !/^[A-Za-z0-9_]{1,128}$/.test(args.symbol) ||
       ('grade' in args &&
@@ -1281,69 +1278,29 @@ export class EliteIntelClient {
       );
       return;
     }
-    const answer = voice.findEngineer(
+    const found = voice.findEngineer(
       args.symbol,
       typeof args.grade === 'number' ? args.grade : undefined,
       isClientLanguage(args.language) ? args.language : undefined,
     );
-    try {
-      this.deps.navigate('Engineers', 'overview');
-    } catch {
-      // WHY: The answer does not depend on the page.
-    }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read its engineers.'),
+    this.answer(
+      id,
+      found,
+      { code: 'lookup_failed', message: 'FrameShift could not read its engineers.' },
+      { page: 'Engineers', tab: 'overview' },
     );
   }
-  /** Lists the saved Powerplay targets. Takes no arguments; opens the Powerplay page and changes nothing. */
-  private powerTargetsCall(
-    id: string,
-    args: unknown,
-    fail: (code: string, message: string) => void,
-    voice: PowerplayVoice,
-  ) {
-    if (args !== undefined && (!object(args) || Object.keys(args).length > 0)) {
+  /** Lists the saved Powerplay targets. Takes `{}`; opens the Powerplay page and changes nothing. */
+  private powerTargets(id: string, args: unknown, fail: Fail, voice: PowerplayVoice) {
+    if (!noArguments(args)) {
       fail('invalid_arguments', 'The Powerplay targets tool takes no arguments.');
       return;
     }
-    const answer = voice.targets();
-    try {
-      this.deps.navigate('Powerplay');
-    } catch {
-      // WHY: The answer does not depend on the page.
-    }
-    answer.then(
-      (outcome) => {
-        if (!outcome.ok) {
-          fail(outcome.code, outcome.message);
-          return;
-        }
-        const { ok, ...data } = outcome;
-        this.send({
-          version: 1,
-          type: 'tool_result',
-          id,
-          source: 'frameshift-command',
-          ok: true,
-          data,
-        } satisfies Result);
-      },
-      () => fail('lookup_failed', 'FrameShift could not read its targets.'),
+    this.answer(
+      id,
+      voice.targets(),
+      { code: 'lookup_failed', message: 'FrameShift could not read its targets.' },
+      { page: 'Powerplay' },
     );
   }
   private shows(destination: EliteIntelPage, tab: EliteIntelTab | undefined) {
@@ -1355,6 +1312,7 @@ export class EliteIntelClient {
       this.pending = undefined;
     }
     const label = this.pageLabel(destination);
+    const tabLabel = tab && this.pageLabel(tab);
     const result: Result = {
       version: 1,
       type: 'tool_result',
@@ -1362,12 +1320,12 @@ export class EliteIntelClient {
       source: 'frameshift-command',
       ok: true,
       data: tab
-        ? { page: destination.id, label, tab: tab.id, tabLabel: this.pageLabel(tab) }
+        ? { page: destination.id, label, tab: tab.id, tabLabel }
         : { page: destination.id, label },
     };
     const cached = this.cache.get(id);
     if (cached) cached.result = result;
-    this.update({ lastOpened: tab ? `${label} · ${tab.label}` : label });
+    this.update({ lastOpened: tabLabel ? `${label} · ${tabLabel}` : label });
     this.send(result);
   }
   /** The page now on screen, and the tab id it shows when it reports one (see `useRoutedTab`). */

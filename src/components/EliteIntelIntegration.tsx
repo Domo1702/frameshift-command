@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { localizedErrorText } from '../lib/localized-text';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { readPreference, savePreference } from '../lib/preferences';
@@ -11,7 +12,6 @@ import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
 import { powerplayVoice } from '../lib/powerplay-voice';
 import { hudVoice } from '../lib/hud-voice';
-import { onAlertDestination } from '../lib/alert-destination';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
@@ -77,10 +77,6 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
     void eliteIntel.start();
     return () => eliteIntel.stop();
   }, []);
-  useEffect(
-    () => onAlertDestination((destination) => eliteIntel.alertDestination(destination)),
-    [],
-  );
   useEffect(() => {
     if (!desktop) return;
     let active = true;
@@ -95,6 +91,7 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
       active = false;
       void unsubscribe.then(
         (stop) => stop(),
+        // WHY: listening never started, so there is nothing to stop; that failure was reported when it happened.
         () => undefined,
       );
     };
@@ -127,7 +124,7 @@ const speechTestKeys = {
   unavailable: 'eliteIntelSettings.speech.test.unavailable',
 } as const;
 export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteIntelClient }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const { applicationLocale } = useLocalization();
   const state = useSyncExternalStore(client.subscribe, client.getSnapshot);
   const [address, setAddress] = useState(state.config.address);
@@ -145,7 +142,7 @@ export function EliteIntelSettings({ client = eliteIntel }: { client?: EliteInte
     try {
       await client.configure(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save connection settings.');
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }

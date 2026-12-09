@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { desktop } from '../../lib/bridge';
 import { isOneOf, keysOf } from '../../lib/closed-sets';
@@ -17,12 +17,19 @@ import {
 } from '../../lib/tactical-hud/adaptive';
 import { adaptiveOverride, adaptiveReplay } from '../../lib/tactical-hud/client';
 import { activities, decide, demoGame, modes, type Config } from '../../lib/tactical-hud/model';
-import { journalEventText, modeText, reasonText, tCopy } from '../../lib/tactical-hud/copy';
+import {
+  activityReasonText,
+  journalEventText,
+  modeText,
+  reasonText,
+  tCopy,
+} from '../../lib/tactical-hud/copy';
 import { productionScene } from '../../lib/tactical-hud/live-scene';
 import { applyProduction, useHud } from '../../lib/tactical-hud/store';
 import { Button } from '../ui/button';
 import { HudPreview } from './HudPreview';
-import { displayLocale } from '../../lib/utils';
+import { Readout } from './HudControls';
+import { useDisplayFormat } from '../../localization/use-display-format';
 
 const presets = [
   'Intelligent Balanced',
@@ -50,25 +57,13 @@ const scenarios = ['Adaptive mining', 'Adaptive exobiology'] as const;
 const activityText = (activity: keyof typeof activityNames) =>
   tCopy(`hudTerms.activity.${activity}`);
 
-function Readings({ rows }: { rows: [string, ReactNode][] }) {
-  return (
-    <dl className="tactical-hud-readout">
-      {rows.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibility: string }) {
   const { t: l10n } = useTranslation('overlay');
+  const { timeOfDay } = useDisplayFormat();
   return (
     <>
-      <Readings
-        rows={[
+      <Readout
+        values={[
           [
             l10n('activityReadout.label.vehicle'),
             tCopy(`hudTerms.vehicle.${data.context.vehicle}`),
@@ -112,7 +107,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
             data.layoutProfile ?? l10n('adaptiveHudSettings.option.currentLayout'),
           ],
           [l10n('activityReadout.label.visibility'), visibility],
-          [l10n('activityReadout.label.reason'), data.reason],
+          [l10n('activityReadout.label.reason'), activityReasonText(data.reason)],
         ]}
       />
       {data.evidence.length > 0 && (
@@ -120,11 +115,10 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
           <summary>{l10n('activityReadout.text.activityEvidence')}</summary>
           <ul className="tactical-combat-entries">
             {data.evidence.map((entry) => (
-              <li key={entry.source}>
-                <strong>{entry.explanation}</strong>
+              <li key={entry.events.join()}>
+                <strong>{activityReasonText(entry.explanation)}</strong>
                 <small>
-                  {entry.source.split(' / ').map(journalEventText).join(' / ')} ·{' '}
-                  {new Date(entry.observedAt).toLocaleTimeString(displayLocale())}
+                  {entry.events.map(journalEventText).join(' / ')} · {timeOfDay(entry.observedAt)}
                 </small>
               </li>
             ))}
@@ -141,7 +135,7 @@ function ActivityReadout({ data, visibility }: { data: AdaptiveHudView; visibili
                   {activityText(entry.from)} → {activityText(entry.to)}
                 </strong>
                 <small>
-                  {entry.reason} · {new Date(entry.at).toLocaleTimeString(displayLocale())}
+                  {activityReasonText(entry.reason)} · {timeOfDay(entry.at)}
                 </small>
               </li>
             ))}
@@ -470,7 +464,7 @@ export function AdaptiveHudSettings() {
                 ))}
               </select>
             </label>
-            {adaptiveToggles.map(([key]) => (
+            {adaptiveToggles.map((key) => (
               <label key={key}>
                 <input
                   type="checkbox"
@@ -484,7 +478,7 @@ export function AdaptiveHudSettings() {
           <details>
             <summary>{l10n('adaptiveHudSettings.text.transitionTiming')}</summary>
             <div className="tactical-combat-fields">
-              {timingFields.map(([key, , min, max]) => (
+              {timingFields.map(([key, min, max]) => (
                 <label key={key} className="tactical-hud-field">
                   <span>
                     {l10n('adaptiveHudSettings.message.seconds', {

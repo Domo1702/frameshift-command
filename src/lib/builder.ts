@@ -1,11 +1,11 @@
 import { catalog, moduleById, type Module, type ShipCatalog } from './catalog';
+import { hasKey, keysOf } from './closed-sets';
 import { english } from '../localization/catalogues';
 import {
   englishText,
   LocalizedError,
   type CatalogueKey,
   type CatalogueText,
-  type CatalogueValues,
 } from './localized-text';
 export type Slot = {
   id: string;
@@ -130,7 +130,9 @@ function hullSlots(ship: string): Slot[] {
     })),
   ];
 }
-/** Each hull's slots, built once: their English names are read from the catalogue. */
+// WHY: building a hull's slots reads each slot's English name through the catalogue, about 0.3 ms a hull, and
+// `evaluate` asks for them several times per build on every render; Stored Modules asks for all 48 hulls at once.
+// Hulls and their slots are static bundled data, so the cache never needs invalidating.
 const slotCache = new Map<string, readonly Slot[]>();
 export function slotsFor(ship: string): Slot[] {
   if (!Object.hasOwn(catalog.ships, ship)) return [];
@@ -166,24 +168,11 @@ export function newBuild(ship = 'python'): Build {
     fuel: 0,
   };
 }
-/**
- * A finding about a build, for the screen to translate. `names` are put into its text as they read in the screen's
- * language: a slot's name, or several joined by commas.
- */
-export type BuildMessage = CatalogueText & {
-  readonly names?: Readonly<Record<string, CatalogueText | readonly CatalogueText[]>>;
-};
-/** A {@link BuildMessage}'s words, each catalogue text put in words by `text`. */
-export function buildMessageText(message: BuildMessage, text: (t: CatalogueText) => string) {
-  const values: CatalogueValues = { ...message.values };
-  for (const [name, value] of Object.entries(message.names ?? {}))
-    values[name] = 'key' in value ? text(value) : value.map(text).join(', ');
-  return text({ key: message.key, values });
-}
-const englishMessage = (message: BuildMessage) => buildMessageText(message, englishText);
+/** A finding about a build, for the screen to translate; a slot it names is catalogue text among its values. */
+export type BuildMessage = CatalogueText;
 const inSlot = (key: CatalogueKey, slot: Slot): BuildMessage => ({
   key,
-  names: { slot: slot.text },
+  values: { slot: slot.text },
 });
 /** The module families a ship may carry only one of, each with its own message (never the catalogue's group code). */
 const singletonMessages = {
@@ -217,11 +206,11 @@ export function validateBuildMessages(build: Build): BuildMessage[] {
     if (['sg', 'bsg', 'psg', 'gfsb', 'dc', 'sua', 'ss'].includes(module.group)) {
       const family = ['sg', 'bsg', 'psg'].includes(module.group) ? 'shield' : module.group;
       if (singleton.has(family))
-        errors.push(
-          family === 'shield'
-            ? { key: 'commander:buildCheck.error.onlyOneShield' }
-            : { key: singletonMessages[family as keyof typeof singletonMessages] },
-        );
+        errors.push({
+          key: hasKey(singletonMessages, family)
+            ? singletonMessages[family]
+            : 'commander:buildCheck.error.onlyOneShield',
+        });
       singleton.add(family);
     }
     if (
@@ -287,13 +276,13 @@ export function validateBuildMessages(build: Build): BuildMessage[] {
 }
 /** The problems that make a build invalid, in English. */
 export function validateBuild(build: Build): string[] {
-  return validateBuildMessages(build).map(englishMessage);
+  return validateBuildMessages(build).map(englishText);
 }
 /** The warnings an import stores with a build (`importWarnings`), in English, by their catalogue key. */
 const importWarnings = english.commander.buildCheck.importWarning;
-const importWarningPatterns = Object.entries(importWarnings).map(([name, template]) => {
+const importWarningPatterns = keysOf(importWarnings).map((name) => {
   const names: string[] = [];
-  const source = template
+  const source = importWarnings[name]
     .split(/\{\{\s*(\w+)\s*\}\}/)
     .map((part, i) => {
       if (i % 2 === 0) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -302,7 +291,7 @@ const importWarningPatterns = Object.entries(importWarnings).map(([name, templat
     })
     .join('');
   return {
-    key: `commander:buildCheck.importWarning.${name}` as CatalogueKey,
+    key: `commander:buildCheck.importWarning.${name}` satisfies CatalogueKey,
     names,
     pattern: new RegExp(`^${source}$`),
   };
@@ -447,15 +436,15 @@ export function evaluate(build: Build) {
   if (missingCore.length)
     warningMessages.push({
       key: 'commander:buildCheck.warning.incompleteCore',
-      names: { slots: missingCore.map((s) => s.text) },
+      values: { slots: missingCore.map((s) => s.text) },
     });
   if (build.cargo > cargoCapacity)
     errorMessages.push({ key: 'commander:buildCheck.error.cargoExceedsCapacity' });
   if (build.fuel > fuelCapacity)
     errorMessages.push({ key: 'commander:buildCheck.error.fuelExceedsCapacity' });
-  const errors = errorMessages.map(englishMessage);
+  const errors = errorMessages.map(englishText);
   // One message per wording, as the build shows them.
-  const warnings = new Map(warningMessages.map((m) => [englishMessage(m), m]));
+  const warnings = new Map(warningMessages.map((m) => [englishText(m), m]));
   const reserve = Number(s?.properties.reserveFuelCapacity ?? 0);
   const ladenMass = mass + build.cargo + build.fuel + reserve;
   const range =
@@ -488,6 +477,12 @@ export function evaluate(build: Build) {
     messages: { errors: errorMessages, warnings: [...warnings.values()] },
   };
 }
+/** Refuses an imported build that fails {@link validateBuildMessages}, naming every problem. */
+export function refuseInvalid(build: Build) {
+  const problems = validateBuildMessages(build);
+  if (problems.length)
+    throw new LocalizedError('commander:buildFile.error.failedChecks', { problems });
+}
 export function importBuild(raw: unknown): Build {
   if (!raw || typeof raw !== 'object')
     throw new LocalizedError('commander:buildFile.error.invalid');
@@ -518,8 +513,7 @@ export function importBuild(raw: unknown): Build {
     )
   )
     throw new LocalizedError('commander:buildFile.error.malformedModule');
-  const errors = validateBuild(b);
-  if (errors.length) throw new Error(errors.join('; '));
+  refuseInvalid(b);
   return b;
 }
 

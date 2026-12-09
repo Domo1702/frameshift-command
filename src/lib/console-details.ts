@@ -1,7 +1,8 @@
 import type { Commander } from './types';
 import type { PowerplayPledge } from './generated/PowerplayPledge';
 import { moduleBySymbol, journalSymbol } from './catalog';
-import { formatNumber, humanize } from './utils';
+import { formatNumber } from './utils';
+import { spelledOut } from '../localization/game-text';
 import { loadoutStatAvailable } from './loadout-freshness';
 
 // The pledged Power's superpower, independent of squadron and current-system allegiance.
@@ -34,9 +35,7 @@ function pledgedPower(record?: PowerplayPledge) {
 export const knownNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export function consoleLabel(value: unknown) {
-  return typeof value === 'string' && value.trim()
-    ? humanize(value.replace(/^\$(government|economy|SYSTEM_SECURITY)_/i, ''))
-    : 'Unknown';
+  return typeof value === 'string' && value.trim() ? spelledOut(value) : 'Unknown';
 }
 const commanderFallbackLabels = {
   unknown: 'Unknown',

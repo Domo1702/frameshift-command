@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { fromKeys } from '../lib/closed-sets';
 import { useEffect, useState } from 'react';
 import { Volume2, Square, RefreshCw } from 'lucide-react';
 import { desktop } from '../lib/bridge';
@@ -23,44 +24,18 @@ const sectionKeys = {
   'Voice Library': 'library',
   Advanced: 'advanced',
 } as const satisfies Record<Exclude<VoiceSection, 'Setup'>, string>;
-const styles: Record<VoiceCategory, string> = {
-  hge: 'Calm, authoritative',
-  exobiology: 'Scientific, clear',
-  mining: 'Confident, informative',
-  other: 'Neutral ship computer',
-};
-const options: Record<VoiceCategory, [string, string][]> = {
-  hge: [
-    ['hgeConfirmed', 'Confirmed HGEs'],
-    ['hgePredicted', 'Predicted HGE opportunities'],
-    ['hgeExpiring', 'Expiring confirmed signals'],
-  ],
-  exobiology: [
-    ['bioSignals', 'Biological signals'],
-    ['bioSpecies', 'Speak supported species names'],
-    ['bioSamples', 'Genetic samples'],
-    ['bioAnalysis', 'Completed analysis'],
-    ['bioHighValue', 'High-value findings'],
-  ],
-  mining: [
-    ['miningConfirmed', 'Confirmed hotspots'],
-    ['miningPristine', 'Confirmed pristine reserves'],
-    ['miningCommunity', 'Community-reported prospects'],
-    ['miningOperations', 'Live mining cockpit alerts (opt-in)'],
-  ],
-  other: [
-    ['powerplayImportant', 'Important confirmed Powerplay events'],
-    ['combatOperations', 'Combat cockpit alerts (opt-in)'],
-    ['navigationAnnouncements', 'Navigation guidance (opt-in)'],
-  ],
-};
+/** The announcement types each category offers, by the option id each is stored under. */
+const options = {
+  hge: ['hgeConfirmed', 'hgePredicted', 'hgeExpiring'],
+  exobiology: ['bioSignals', 'bioSpecies', 'bioSamples', 'bioAnalysis', 'bioHighValue'],
+  mining: ['miningConfirmed', 'miningPristine', 'miningCommunity', 'miningOperations'],
+  other: ['powerplayImportant', 'combatOperations', 'navigationAnnouncements'],
+} as const satisfies Record<VoiceCategory, readonly string[]>;
 export function VoiceSettingsPanel() {
   const { t: l10n } = useTranslation('settings');
   const { speechImplemented, speechLocale } = useLocalization();
   const [section, setSection] = useState<VoiceSection>('General');
-  const labels = Object.fromEntries(
-    voiceCategories.map((c) => [c, l10n(`settingsTerms.voiceCategory.${c}`)]),
-  ) as Record<VoiceCategory, string>;
+  const labels = fromKeys(voiceCategories, (c) => l10n(`settingsTerms.voiceCategory.${c}`));
   const [library, setLibrary] = useState<LibraryStatus | null>(null);
   // WHY: the first screen depends on whether the voices are installed, so nothing is shown until that is known.
   const [libraryChecked, setLibraryChecked] = useState(false);
@@ -276,12 +251,11 @@ export function VoiceSettingsPanel() {
                       patch({ categories: { ...s.categories, [category]: e.target.checked } })
                     }
                   />
-                  {l10n('voiceSettingsPanel.text.announce')}
-                  {labels[category]}
+                  {l10n('voiceSettingsPanel.message.announce', { category: labels[category] })}
                 </label>
                 <p className="subtle">
                   {l10n('voiceSettingsPanel.message.voiceCharacterDepends', {
-                    value: styles[category],
+                    value: l10n(`voiceSettingsPanel.style.${category}`),
                   })}
                 </p>
                 <label>
@@ -355,7 +329,7 @@ export function VoiceSettingsPanel() {
                   </label>
                 </div>
                 <div className="voice-types">
-                  {options[category].map(([key, label]) => (
+                  {options[category].map((key) => (
                     <label className="check" key={key}>
                       <input
                         type="checkbox"
@@ -364,7 +338,7 @@ export function VoiceSettingsPanel() {
                           patch({ options: { ...s.options, [key]: e.target.checked } })
                         }
                       />
-                      {label}
+                      {l10n(`voiceSettingsPanel.voiceOption.${key}`)}
                     </label>
                   ))}
                 </div>
@@ -373,9 +347,7 @@ export function VoiceSettingsPanel() {
                   disabled={noVoices}
                 >
                   <Volume2 size={14} />
-                  {l10n('voiceSettingsPanel.action.preview')}
-                  {labels[category]}
-                  {l10n('voiceSettingsPanel.action.voice')}
+                  {l10n('voiceSettingsPanel.message.previewVoice', { category: labels[category] })}
                 </button>
               </fieldset>
             );

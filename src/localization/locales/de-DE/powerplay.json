@@ -138,7 +138,9 @@
       "recordsHaveUnknown": "{{unknownDistances}} Einträge haben unbekannte Koordinaten und können keinen Radiusfilter passieren.",
       "chooseReference": "Wählen Sie ein Referenzsystem mit erfassten Koordinaten: Ihren aktuellen Standort oder ein System aus Ihrem Journal-Verlauf.",
       "selectedNetworkSystem_one": "Ausgewähltes Netzwerksystem · {{count}} passende Beobachtung",
-      "selectedNetworkSystem_other": "Ausgewähltes Netzwerksystem · {{count}} passende Beobachtungen"
+      "selectedNetworkSystem_other": "Ausgewähltes Netzwerksystem · {{count}} passende Beobachtungen",
+      "workspaceLoadFailed": "Powerplay-Arbeitsbereich konnte nicht geladen werden: {{error}}",
+      "workspaceSaveFailed": "Änderungen konnten nicht gespeichert werden: {{error}}"
     },
     "tab": {
       "myPower": "Meine Macht",
@@ -237,7 +239,6 @@
       "retrievedCacheExpires": "Abgerufen {{value}} · Cache läuft ab {{value2}}",
       "enableCommunityData": "Aktivieren Sie oben in den Einstellungen die Community-Daten, um EliteHub zu durchsuchen.",
       "sortReports": "Berichte sortieren",
-      "unavailable": "Nicht verfügbar",
       "cached": "Zwischengespeichert · ",
       "elitehubVault": "EliteHub Vault",
       "loadingReports": "Berichte werden geladen…",
@@ -253,7 +254,9 @@
       "communityReportedElitehub": "Von der Community gemeldet · EliteHub Vault",
       "currentSystemSources": "Aktuelle Systemquellen widersprechen",
       "noCommunityObservation": "Keine Community-Beobachtung für das aktuelle System verfügbar.",
-      "evidenceCached": "Zwischengespeichert"
+      "evidenceCached": "Zwischengespeichert",
+      "olderThanDay": "Älter als 24 Stunden / allgemeiner Systemzeitstempel",
+      "generalTimestamp": "Allgemeiner Systemzeitstempel; Zeitpunkt der Powerplay-Beobachtung nicht verfügbar"
     },
     "action": {
       "useCurrentSystem": "Aktuelles System verwenden",
@@ -281,11 +284,51 @@
     },
     "message": {
       "radiusReportsProvider": "{{length}} Berichte im Radius · Anbieterseiten enthalten bis zu 25",
-      "journal": "Journal {{value}} · Community{{value2}}{{value3}}"
+      "journal": "Journal {{value}} · Community{{value2}}{{value3}}",
+      "powerDisagreement": "Kontrollierende Macht: Journal „{{journal}}“, Community „{{community}}“",
+      "stateDisagreement": "Zustand: Journal „{{journal}}“, Community „{{community}}“",
+      "refreshFailed": "Aktualisierung fehlgeschlagen; zuvor abgerufene Berichte bleiben erhalten. {{error}}",
+      "settingsNotSaved": "Einstellungen wurden nicht gespeichert: {{error}}"
     },
     "label": {
       "copySystem": "System kopieren",
       "copyCoordinates": "Koordinaten kopieren"
+    },
+    "fact": {
+      "commander": "Kommandant",
+      "pledgedPower": "Verpflichtete Macht",
+      "rank": "Rang",
+      "merits": "Verdienste",
+      "currentSystem": "Aktuelles System",
+      "latestJournalUpdate": "Letzte Journal-Aktualisierung",
+      "controllingPower": "Kontrollierende Macht",
+      "state": "Zustand",
+      "controlTierProgress": "Fortschritt der Kontrollstufe",
+      "reinforcement": "Verstärkung",
+      "undermining": "Untergrabung",
+      "vulnerability": "Anfälligkeit",
+      "coordinates": "Koordinaten",
+      "distanceFromReference": "Entfernung vom Bezugssystem",
+      "providerSystemUpdated": "System beim Anbieter aktualisiert",
+      "retrieved": "Abgerufen",
+      "freshness": "Aktualität",
+      "system": "System",
+      "powerplayState": "Powerplay-Zustand",
+      "observed": "Beobachtet",
+      "power": "Macht"
+    },
+    "column": {
+      "systemCopy": "System / Kopieren",
+      "powerState": "Macht / Zustand",
+      "control": "Kontrolle",
+      "vulnerability": "Anfälligkeit",
+      "distance": "Entfernung",
+      "updatedSource": "Aktualisiert / Quelle"
+    },
+    "note": {
+      "providerPaging": "25 Berichte pro Seite, nach Entfernung beim Anbieter sortiert. Der Radius wird lokal auf diese Einträge angewendet. Fehlende Kontrolle/Verwundbarkeit bedeutet nicht verfügbar, nicht unbeansprucht. updatedAt ist ein allgemeiner Systemzeitstempel.",
+      "cached": "Zuvor abgerufene EliteHub-Berichte; prüfen Sie Quell- und Abrufzeiten. Offline oder bei deaktivierter automatischer Aktualisierung können ältere Daten angezeigt werden.",
+      "refreshPaused": "Aktualisierung wegen Anfragelimit/Wartezeit des Anbieters pausiert; zwischengespeicherte Berichte werden angezeigt"
     }
   },
   "powerplayNetwork": {
@@ -320,7 +363,8 @@
       "noLossAll": "Ein Verlust jeglicher bekannten Unterstützung wurde nicht festgestellt. Andere beobachtete Anker können bestehen bleiben.",
       "selectSystemInspect": "Wählen Sie ein System, um sein erfasstes Netzwerk zu prüfen.",
       "insufficientGeographicCoverage": "Unzureichende geografische Abdeckung für eine vollständige Kaskadenprognose. Dieses Modell sagt weder den Fall eines Systems noch künftigen Einfluss, Kontrollwerte oder Erfolgswahrscheinlichkeiten voraus. Unbeobachtete Anker und spätere Zyklusänderungen können das Ergebnis ändern.",
-      "publicMechanicsReference": "Öffentliche Referenz zur Spielmechanik"
+      "publicMechanicsReference": "Öffentliche Referenz zur Spielmechanik",
+      "notSupportAnchor": "Kein beobachteter Unterstützungsanker"
     },
     "heading": {
       "supportDependencies": "Unterstützungsabhängigkeiten",
@@ -330,6 +374,18 @@
       "lySupportRange": "{{value}} LY · Unterstützungsreichweite {{radius}} LY",
       "hypothetical": "Hypothetisch · {{value}}",
       "recordedDependentsLose": "{{length}} erfasste abhängige Systeme verlieren in diesem Szenario jede beobachtete Unterstützung"
+    },
+    "option": {
+      "removeAnchor": "Ausgewählten Anker entfernen",
+      "fortifyAnchor": "Ausgewählten Anker auf Befestigt ändern",
+      "exploitAnchor": "Ausgewählten Anker auf Ausgebeutet ändern"
+    },
+    "fact": {
+      "recordedPower": "Erfasste Macht",
+      "supportRange": "Unterstützungsreichweite",
+      "observed": "Beobachtet",
+      "freshness": "Aktualität",
+      "knownRelationships": "Bekannte Beziehungen"
     }
   },
   "pPSource": {

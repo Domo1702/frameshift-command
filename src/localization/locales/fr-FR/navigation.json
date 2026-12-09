@@ -276,6 +276,41 @@
       "tooLarge": "Le fichier importé dépasse {{size}}",
       "notFrameShift": "Choisissez un fichier JSON de navigation FrameShift",
       "unsupportedVersion": "Format ou version de navigation non pris en charge"
+    },
+    "importError": {
+      "empty": "Le fichier d’itinéraire est vide",
+      "invalidJson": "Fichier d’itinéraire JSON non valide",
+      "galaxyPlotter": "Ceci est un export du Galaxy Plotter. Utilisez ici un export du Neutron Plotter ou du planificateur de porte-vaisseaux.",
+      "noSpanshRoute": "Aucun itinéraire Spansh trouvé. Téléchargez l’itinéraire Neutron ou porte-vaisseaux terminé au format JSON ou CSV en anglais.",
+      "duplicateHeadings": "Le CSV contient des en-têtes de colonnes en double",
+      "missingSystemColumn": "Colonne « System Name » manquante. Téléchargez le JSON ou réglez les exports CSV de Spansh en anglais.",
+      "bodyList": "Ceci est une liste de corps d’exploration. Utilisez un export d’itinéraire Neutron ou porte-vaisseaux.",
+      "fieldCount": "La ligne CSV {{row}} n’a pas le même nombre de champs que l’en-tête",
+      "invalidRow": "Ligne d’itinéraire {{row}} non valide",
+      "invalidNumber": "Ligne {{row}} : valeur non valide pour {{field}}",
+      "invalidFlag": "Ligne {{row}} : indicateur non valide pour {{field}} ; utilisez le JSON ou un CSV en anglais",
+      "missingSystem": "Ligne {{row}} : nom du système manquant",
+      "originLeg": "La première ligne doit être l’origine de l’itinéraire, avec une distance du segment précédent nulle ou vide",
+      "unexpectedQuote": "Guillemet inattendu dans le CSV",
+      "textAfterQuote": "Texte inattendu après un champ CSV entre guillemets",
+      "routeTooLong": "L’itinéraire dépasse {{max}} systèmes",
+      "unterminatedQuote": "Champ CSV entre guillemets non fermé"
+    },
+    "importField": {
+      "legDistance": "distance du segment",
+      "jumpCount": "nombre de sauts",
+      "tritiumEstimate": "estimation de tritium par saut",
+      "neutron": "étoile à neutrons",
+      "refuel": "ravitaillement",
+      "icyRing": "anneau de glace",
+      "pristine": "vierge"
+    },
+    "importWarning": {
+      "origin": "La première ligne est l’origine. Les points de passage gardent l’ordre du fichier ; les systèmes répétés sont conservés.",
+      "neutronWaypoints": "Les entrées Neutron sont des points de passage, pas forcément chaque saut. Vérifiez les choix de boost et de ravitaillement dans Spansh.",
+      "csvNoAddresses": "Le JSON conserve les adresses et coordonnées des systèmes. Le CSV non, et Elite Intel ne peut pas suivre un itinéraire sans elles.",
+      "tritiumEstimates": "Les valeurs de tritium sont des estimations importées, pas des relevés actuels du réservoir. Recalculez si la charge du porte-vaisseaux change. L’heure du calcul est inconnue ; la date de source correspond à l’import du fichier.",
+      "noTritium": "Ce fichier ne contient pas d’estimation de tritium par saut. Les besoins en carburant restent inconnus."
     }
   },
   "schedule": {

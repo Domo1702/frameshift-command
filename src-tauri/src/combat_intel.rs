@@ -250,50 +250,57 @@ pub fn apply_change(
     c: &mut Commander,
     change: CombatChange,
     now: i64,
-) -> Result<(), crate::localization::LocalizedMessage> {
-    use crate::localization::LocalizedMessage as Message;
+) -> crate::error::CommandResult<()> {
+    use crate::{
+        error::{AppError, ErrorCode},
+        localization::LocalizedMessage as Message,
+    };
     let intel = &mut c.operations.combat_intel;
     match change {
         CombatChange::Preferences { preferences } => intel.preferences = preferences.normalize(),
         CombatChange::SaveProfile { name, preferences } => {
-            let name = display_name(&name, 40).ok_or(Message::CombatProfileName)?;
+            let name = display_name(&name, 40).ok_or_else(|| {
+                AppError::localized(ErrorCode::InvalidInput, Message::CombatProfileName)
+            })?;
             if intel.saved_profiles.len() >= 16 && !intel.saved_profiles.contains_key(&name) {
-                return Err(Message::CombatProfileLimit);
+                return Err(AppError::localized(
+                    ErrorCode::Refused,
+                    Message::CombatProfileLimit,
+                ));
             }
             let preferences = preferences.normalize();
             intel.saved_profiles.insert(name, preferences.clone());
             intel.preferences = preferences;
         }
         CombatChange::LoadProfile { name } => {
-            intel.preferences = intel
-                .saved_profiles
-                .get(&name)
-                .cloned()
-                .ok_or(Message::CombatProfileNotFound)?;
+            intel.preferences = intel.saved_profiles.get(&name).cloned().ok_or_else(|| {
+                AppError::localized(ErrorCode::NotFound, Message::CombatProfileNotFound)
+            })?;
         }
         CombatChange::DeleteProfile { name } => {
-            intel
-                .saved_profiles
-                .remove(&name)
-                .ok_or(Message::CombatProfileNotFound)?;
+            intel.saved_profiles.remove(&name).ok_or_else(|| {
+                AppError::localized(ErrorCode::NotFound, Message::CombatProfileNotFound)
+            })?;
         }
         CombatChange::ResetProfile => intel.preferences = CombatPreferences::default(),
         CombatChange::Reconcile {
             mission_id,
             reported_progress,
         } => {
-            let mission = c
-                .missions
-                .get(&mission_id)
-                .ok_or(Message::CombatMissionNotFound)?;
-            let row = intel
-                .mission(&mission_id, mission, now)
-                .ok_or(Message::CombatMissionNotFound)?;
+            let mission = c.missions.get(&mission_id).ok_or_else(|| {
+                AppError::localized(ErrorCode::NotFound, Message::CombatMissionNotFound)
+            })?;
+            let row = intel.mission(&mission_id, mission, now).ok_or_else(|| {
+                AppError::localized(ErrorCode::NotFound, Message::CombatMissionNotFound)
+            })?;
             if !mission.is_active()
                 || row.expired
                 || reported_progress > row.objective.unwrap_or(10_000)
             {
-                return Err(Message::CombatMissionCount);
+                return Err(AppError::localized(
+                    ErrorCode::InvalidInput,
+                    Message::CombatMissionCount,
+                ));
             }
             intel.adjustments.push_front(CombatProgressAdjustment {
                 mission_id,

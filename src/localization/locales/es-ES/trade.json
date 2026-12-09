@@ -38,16 +38,8 @@
       "allowEddataQueries": "Permitir consultas a EDData (sistema y filtros)",
       "cachedReports": "Informes en caché",
       "retrievedReports": "Informes obtenidos",
-      "retrieved": " · Obtenido ",
-      "observed": " · Observado ",
-      "buy": "Compra ",
-      "crTSell": " Cr/t · Venta ",
-      "crTSupply": " Cr/t · Oferta ",
-      "tDemand": " t · Demanda",
-      "permits": "Permisos",
       "required": "Necesario",
-      "notReportedRequired": "No consta como necesario",
-      "accessRequiresGame": " · El acceso requiere verificación en el juego."
+      "notReportedRequired": "No consta como necesario"
     },
     "accessible": {
       "commodityType": "Tipo de mercancía",
@@ -101,7 +93,11 @@
       "findSourceFirst": "Busca primero una fuente verificada en Rutas comerciales antes de emparejar a este comprador.",
       "noTradeFits": "Ningún intercambio se ajusta a las restricciones conocidas de carga, presupuesto, oferta y demanda.",
       "eddataConsentFailed": "No se pudo guardar el consentimiento de EDData: {{reason}}",
-      "searchSaved": "Búsqueda guardada en Alertas del mercado. Define allí un umbral de precio y activa las comprobaciones."
+      "searchSaved": "Búsqueda guardada en Alertas del mercado. Define allí un umbral de precio y activa las comprobaciones.",
+      "detailSource": "{{source}} · Observado {{time}}",
+      "detailPrices": "Compra {{buy}} Cr/t · Venta {{sell}} Cr/t · Oferta {{supply}} t · Demanda {{demand}} t",
+      "detailPermits": "Permisos: {{permit}} · El acceso requiere verificación en el juego.",
+      "reportSource": "{{provider}} · {{kind}} · Obtenido {{time}} · {{note}}"
     },
     "tab": {
       "buy": "Comprar",
@@ -119,6 +115,11 @@
       "grossMargin": "Margen bruto",
       "straightLine": "Línea recta (AL)",
       "jumpLowerBound": "Saltos (mínimo)"
+    },
+    "reportNote": {
+      "community": "Los precios notificados pueden cambiar. Comprueba en el juego la antigüedad, la demanda, el efecto de las ventas al por mayor, los permisos y el acceso a la estación. Las distancias son en línea recta, no rutas trazadas.",
+      "local": "Modo sin conexión: solo está disponible la instantánea Market.json actual de la estación coincidente.",
+      "simulated": "Datos de mercado SIMULADOS. No son precios reales."
     }
   },
   "carrierCountdown": {
@@ -233,6 +234,9 @@
     },
     "accessible": {
       "dismissMarketNotice": "Descartar aviso del mercado"
+    },
+    "message": {
+      "marketReport": "Informe de mercado: {{alert}} · {{station}}, {{system}}. Precio notificado {{price}} Cr/t; compruébalo en el juego."
     }
   },
   "marketAlerts": {
@@ -256,13 +260,17 @@
       "supply": "oferta",
       "checkInterval": "Intervalo de comprobación",
       "scheduledChecks": "Comprobaciones programadas",
-      "lastChecked": "Última comprobación: ",
       "never": "Nunca",
       "noCheckYet": "Sin comprobaciones aún",
-      "noSavedAlerts": "No hay alertas guardadas para este comandante. Guarde una búsqueda desde Mercancías para fijar sus condiciones de precio y volumen."
+      "noSavedAlerts": "No hay alertas guardadas para este comandante. Guarde una búsqueda desde Mercancías para fijar sus condiciones de precio y volumen.",
+      "noMatchingReports": "No hay informes coincidentes"
     },
     "message": {
-      "minutes": "{{n}} minutos"
+      "minutes": "{{n}} minutos",
+      "lastChecked": "Última comprobación: {{time}} · {{result}}",
+      "matchingMarkets_one": "{{count}} mercado notificado coincidente",
+      "matchingMarkets_many": "{{count}} mercados notificados coincidentes",
+      "matchingMarkets_other": "{{count}} mercados notificados coincidentes"
     }
   },
   "dockedMarket": {
@@ -498,11 +506,6 @@
       "given": "{{pay}} entregados → {{receive}} recibidos",
       "tradeForAt": "Intercambiar por al menos {{wanted}}",
       "exchangeAmounts": "Entregar {{given}} · Recibir {{received}}"
-    },
-    "option": {
-      "raw": "En bruto",
-      "manufactured": "Fabricados",
-      "encoded": "Codificados"
     }
   },
   "searchTerms": {

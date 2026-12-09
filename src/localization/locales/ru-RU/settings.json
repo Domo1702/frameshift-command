@@ -13,6 +13,7 @@
     "speechLanguage": "Выбранный язык озвучивания: {{language}}",
     "preview": "Предварительный перевод · ожидает проверки носителями языка",
     "pending": "Предварительный перевод доступен только в сборках Preview",
+    "reviewPending": "Ожидает проверки носителями языка. Сообщайте о неудачных формулировках.",
     "runtimeUpdateRequired": "Обновите среду Supertonic в библиотеке голосов, чтобы использовать этот язык.",
     "runtimeUpdateAction": "Обновить среду Supertonic",
     "runtimeImportAction": "Импортировать архив среды Windows",
@@ -180,7 +181,6 @@
       "voicePackProgress": "Ход установки голосового пакета",
       "voiceSampleText": "Текст образца голоса",
       "searchVoices": "Поиск голосов",
-      "voiceFilter": "Фильтр голосов: {{key}}",
       "libraryAssignmentCategory": "Категория назначения голоса",
       "availableVoices": "Доступные голоса"
     },
@@ -254,7 +254,6 @@
       "globalSpeechRate": "Общая скорость речи · ",
       "suppressRepeatedAnnouncements": "Не повторять объявления во время текущего посещения системы",
       "onlyApplicationS": "Перенаправляется только речь этого приложения. Настройки Windows, GoXLR, игры и Discord не меняются. Если выбранное устройство пропало, речь прекращается, пока вы не выберете другой вывод.",
-      "announce": "Объявлять ",
       "installedVoice": "Установленный голос",
       "effective": "Действует:",
       "noCompatibleInstalled": "Нет совместимого установленного голоса",
@@ -278,9 +277,7 @@
       "stopPlayback": "Остановить воспроизведение",
       "testAnnouncement": "Тестовое объявление",
       "stopSpeaking": "Остановить речь",
-      "refreshVoicesOutputs": "Обновить голоса и устройства вывода",
-      "preview": "Прослушать ",
-      "voice": " голос"
+      "refreshVoicesOutputs": "Обновить голоса и устройства вывода"
     },
     "option": {
       "importantDiscoveriesSamples": "Важные открытия и образцы",
@@ -294,7 +291,32 @@
     "message": {
       "preferred": "{{value}} · предпочтительно: {{preferred}}",
       "voiceCharacterDepends": "{{value}}. Характер голоса зависит от установленного голоса; скорость не меняет его пол.",
-      "prefer": "{{automatic}} · предпочитать {{value2}}"
+      "prefer": "{{automatic}} · предпочитать {{value2}}",
+      "announce": "Объявлять: {{category}}",
+      "previewVoice": "Прослушать голос: {{category}}"
+    },
+    "style": {
+      "hge": "Спокойный, уверенный",
+      "exobiology": "Научный, чёткий",
+      "mining": "Уверенный, информативный",
+      "other": "Нейтральный бортовой компьютер"
+    },
+    "voiceOption": {
+      "hgeConfirmed": "Подтверждённые HGE",
+      "hgePredicted": "Прогнозируемые возможности HGE",
+      "hgeExpiring": "Истекающие подтверждённые сигналы",
+      "bioSignals": "Биологические сигналы",
+      "bioSpecies": "Озвучивать поддерживаемые названия видов",
+      "bioSamples": "Генетические образцы",
+      "bioAnalysis": "Завершённый анализ",
+      "bioHighValue": "Ценные находки",
+      "miningConfirmed": "Подтверждённые горячие точки",
+      "miningPristine": "Подтверждённые нетронутые запасы",
+      "miningCommunity": "Месторождения из отчётов сообщества",
+      "miningOperations": "Оповещения панели добычи в реальном времени (по желанию)",
+      "powerplayImportant": "Важные подтверждённые события Powerplay",
+      "combatOperations": "Оповещения боевой панели (по желанию)",
+      "navigationAnnouncements": "Навигационные подсказки (по желанию)"
     }
   },
   "exobiologySettings": {

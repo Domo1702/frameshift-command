@@ -106,7 +106,10 @@ pub fn normalize_system(v: &Value, id: &str) -> navigation::Result<Value> {
 }
 fn access(runtime: &Runtime, commander_id: &str, demo: bool) -> navigation::Result<()> {
     if demo || runtime.simulated.load(Ordering::SeqCst) {
-        return Err(Message::NavigationNetworkReplay.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::ReplayActive,
+            Message::NavigationNetworkReplay,
+        ));
     }
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
@@ -117,7 +120,10 @@ fn access(runtime: &Runtime, commander_id: &str, demo: bool) -> navigation::Resu
         .is_some_and(|c| c.navigation.settings.network)
         || db.get_pref("spansh_opt_in")? != Some(json!(true))
     {
-        return Err(Message::NavigationNetworkConsent.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::ConsentRequired,
+            Message::NavigationNetworkConsent,
+        ));
     }
     Ok(())
 }
@@ -168,7 +174,10 @@ pub async fn navigation_lookup(
             .lock()
             .map_err(|_| "Lookup registry unavailable")?;
         if pending.len() >= 4 || pending.contains_key(&key) {
-            return Err(Message::NavigationLookupBusy.into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Refused,
+                Message::NavigationLookupBusy,
+            ));
         }
         let job = tauri::async_runtime::spawn(async move {
             let client =
@@ -228,21 +237,26 @@ async fn fetch_system(
     let mut response = crate::spansh_gate::send(|| client.get(url))
         .await
         .map_err(|e| match e {
-            crate::spansh_gate::GateError::Network(e) => {
-                crate::error::AppError::from(format!("System lookup failed: {e}"))
-            }
-            crate::spansh_gate::GateError::Paused(delay) => Message::SpanshPaused {
-                seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
-            }
-            .into(),
+            crate::spansh_gate::GateError::Network(e) => crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                format!("System lookup failed: {e}"),
+            ),
+            crate::spansh_gate::GateError::Paused(delay) => crate::error::AppError::localized(
+                crate::error::ErrorCode::Throttled,
+                Message::SpanshPaused {
+                    seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
+                },
+            ),
         })?;
     let status = response.status().as_u16();
     if !response.status().is_success() {
-        return Err(Message::ProviderHttp {
-            provider: "Spansh".into(),
-            status,
-        }
-        .into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            Message::ProviderHttp {
+                provider: "Spansh".into(),
+                status,
+            },
+        ));
     }
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await

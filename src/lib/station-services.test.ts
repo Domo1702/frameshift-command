@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { currentStation, stationKind } from './station-location';
-import { matchStationReport, stationServices } from './station-services';
+import {
+  matchStationReport,
+  stationServiceName,
+  stationServiceText,
+  stationServices,
+} from './station-services';
+import { createTranslator } from '../localization/i18n';
 import {
   systemBackground,
   stationBackground,
@@ -145,5 +151,35 @@ describe('Docked location evidence', () => {
     }
     expect(stationBackground(c, { StationType: 'Coriolis' })).toContain('/orbital-coriolis.');
     expect(stationBackground(c, { StationType: 'Future unknown' })).toBeUndefined();
+  });
+});
+
+describe('station service names', () => {
+  it('names a service by any of its ids, with brands as the game shows them', () => {
+    expect(stationServiceName('crewlounge')).toEqual({
+      key: 'common:stationServices.label.crewLounge',
+    });
+    expect(stationServiceName('$stationservice_SearchAndRescue')).toEqual({
+      key: 'common:stationServices.label.searchRescue',
+    });
+    expect(stationServiceName('VistaGenomics')).toEqual({
+      key: 'common:stationServices.label.genomics',
+    });
+    expect(stationServiceName('RegisteringColonisation')).toEqual({
+      key: 'common:stationServices.label.colonisation',
+    });
+    expect(stationServiceName('PioneerSupplies')).toEqual({ brand: 'Pioneer Supplies' });
+    expect(stationServiceName('somefutureservice')).toBeUndefined();
+    expect(stationServiceName('constructor')).toBeUndefined();
+  });
+  it('reads names in the display language and spells out a service it does not know', async () => {
+    const translation = createTranslator(() => {});
+    await translation.initialize('en-GB');
+    expect(stationServiceText(translation.engine, 'socialspace')).toBe('Social space');
+    expect(stationServiceText(translation.engine, 'Commodities')).toBe('Commodities Market');
+    expect(stationServiceText(translation.engine, 'FrontlineSolutions')).toBe(
+      'Frontline Solutions',
+    );
+    expect(stationServiceText(translation.engine, '$stationservice_NewThing;')).toBe('New thing');
   });
 });

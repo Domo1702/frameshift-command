@@ -36,16 +36,8 @@
       "allowEddataQueries": "EDData-Abfragen erlauben (System und Filter)",
       "cachedReports": "Zwischengespeicherte Berichte",
       "retrievedReports": "Abgerufene Berichte",
-      "retrieved": " · Abgerufen ",
-      "observed": " · Beobachtet ",
-      "buy": "Kaufen ",
-      "crTSell": " Cr/t · Verkaufen ",
-      "crTSupply": " Cr/t · Angebot ",
-      "tDemand": " t · Nachfrage",
-      "permits": "Genehmigungen",
       "required": "Erforderlich",
-      "notReportedRequired": "Nicht als erforderlich gemeldet",
-      "accessRequiresGame": " · Zugang muss im Spiel geprüft werden."
+      "notReportedRequired": "Nicht als erforderlich gemeldet"
     },
     "accessible": {
       "commodityType": "Warentyp",
@@ -99,7 +91,11 @@
       "findSourceFirst": "Suche zuerst unter Handelsrouten eine bestätigte Bezugsquelle, bevor du diesen Käufer zuordnest.",
       "noTradeFits": "Kein Handel passt zu den bekannten Vorgaben für Fracht, Budget, Angebot und Nachfrage.",
       "eddataConsentFailed": "EDData-Einwilligung konnte nicht gespeichert werden: {{reason}}",
-      "searchSaved": "Suche in den Marktmeldungen gespeichert. Lege dort eine Preisschwelle fest und aktiviere die Prüfungen."
+      "searchSaved": "Suche in den Marktmeldungen gespeichert. Lege dort eine Preisschwelle fest und aktiviere die Prüfungen.",
+      "detailSource": "{{source}} · Beobachtet {{time}}",
+      "detailPrices": "Kaufen {{buy}} Cr/t · Verkaufen {{sell}} Cr/t · Angebot {{supply}} t · Nachfrage {{demand}} t",
+      "detailPermits": "Genehmigungen: {{permit}} · Zugang muss im Spiel geprüft werden.",
+      "reportSource": "{{provider}} · {{kind}} · Abgerufen {{time}} · {{note}}"
     },
     "tab": {
       "buy": "Kaufen",
@@ -117,6 +113,11 @@
       "grossMargin": "Bruttomarge",
       "straightLine": "Luftlinie (Lj)",
       "jumpLowerBound": "Mindestanzahl Sprünge"
+    },
+    "reportNote": {
+      "community": "Gemeldete Preise können sich ändern. Prüfen Sie Aktualität, Nachfrage, Auswirkungen von Großverkäufen, Genehmigungen und Stationszugang im Spiel. Entfernungen sind Luftlinie, keine geplotteten Routen.",
+      "local": "Offlinemodus: Nur der aktuelle passende Market.json-Snapshot der Station ist verfügbar.",
+      "simulated": "SIMULIERTE Marktdaten. Dies sind keine echten Preise."
     }
   },
   "carrierCountdown": {
@@ -231,6 +232,9 @@
     },
     "accessible": {
       "dismissMarketNotice": "Markthinweis ausblenden"
+    },
+    "message": {
+      "marketReport": "Marktbericht: {{alert}} · {{station}}, {{system}}. Gemeldeter Preis {{price}} Cr/t; im Spiel prüfen."
     }
   },
   "marketAlerts": {
@@ -254,13 +258,16 @@
       "supply": "Angebot",
       "checkInterval": "Prüfintervall",
       "scheduledChecks": "Geplante Überprüfungen",
-      "lastChecked": "Letzte Überprüfung: ",
       "never": "Niemals",
       "noCheckYet": "Noch keine Prüfung",
-      "noSavedAlerts": "Keine gespeicherten Alarme für diesen Kommandanten. Speichern Sie eine Suche unter Handelswaren, um Preis- und Mengenbedingungen festzulegen."
+      "noSavedAlerts": "Keine gespeicherten Alarme für diesen Kommandanten. Speichern Sie eine Suche unter Handelswaren, um Preis- und Mengenbedingungen festzulegen.",
+      "noMatchingReports": "Keine passenden Berichte"
     },
     "message": {
-      "minutes": "{{n}} Minuten"
+      "minutes": "{{n}} Minuten",
+      "lastChecked": "Letzte Überprüfung: {{time}} · {{result}}",
+      "matchingMarkets_one": "{{count}} passender gemeldeter Markt",
+      "matchingMarkets_other": "{{count}} passende gemeldete Märkte"
     }
   },
   "dockedMarket": {
@@ -496,11 +503,6 @@
       "given": "{{pay}} abgeben → {{receive}} erhalten",
       "tradeForAt": "Tauschen für mindestens {{wanted}}",
       "exchangeAmounts": "{{given}} abgeben · {{received}} erhalten"
-    },
-    "option": {
-      "raw": "Roh",
-      "manufactured": "Hergestellt",
-      "encoded": "Kodiert"
     }
   },
   "searchTerms": {

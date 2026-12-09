@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { reserveLevelKey } from '../lib/mining-console';
+import { reserveLevelText } from '../lib/mining-console';
 import { useState } from 'react';
 import { Gem, RefreshCw } from 'lucide-react';
 import {
@@ -12,11 +12,11 @@ import type { Commander } from '../lib/types';
 import { normalizeSearchRadius } from '../lib/search-preferences';
 import { useApp } from '../lib/store';
 import { formatNumber, formatTime } from '../lib/utils';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
 import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { Button } from './ui/button';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 
 export function NearbyMiningSpots({
   scan,
@@ -29,11 +29,8 @@ export function NearbyMiningSpots({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['mining', 'common']);
-  const reserveName = (value: string) => {
-    const key = reserveLevelKey(value);
-    return key ? l10n(key) : value;
-  };
+  const { t: l10n, i18n } = useTranslation(['mining', 'common']);
+  const reserveName = (value: string) => reserveLevelText(i18n, value) ?? value;
   const termLocale = useGameTermLocale();
   const spotSource = (source: 'Mapped' | 'Reported') =>
     source === 'Mapped'
@@ -158,10 +155,8 @@ export function NearbyMiningSpots({
                       <div role="cell" className="mining-candidate-location">
                         <span className="mining-spot-ring">{row.spot.ring}</span>
                         <small className="mining-candidate-name">
-                          <span>{row.spot.system}</span> · {formatNumber(row.spot.count)}{' '}
-                          {row.spot.count === 1
-                            ? l10n('nearbyMiningSpots.text.hotspot')
-                            : l10n('nearbyMiningSpots.text.hotspots')}
+                          <span>{row.spot.system}</span> ·{' '}
+                          {l10n('nearbyMiningSpots.message.hotspots', { count: row.spot.count })}
                         </small>
                       </div>
                       <span
@@ -182,7 +177,9 @@ export function NearbyMiningSpots({
                         </span>
                       </div>
                       <span role="cell" className="mining-candidate-distance">
-                        {formatNumber(row.spot.distance)} LY
+                        {l10n('common:units.lightYears', {
+                          value: formatNumber(row.spot.distance),
+                        })}
                       </span>
                       <div role="cell" className="opportunity-copy">
                         <CandidateSystemName

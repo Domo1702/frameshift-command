@@ -27,59 +27,6 @@
       "stopped": "Остановлено. Текущий запрос к поставщику может завершиться в его кэше."
     }
   },
-  "miningLocations": {
-    "text": {
-      "ringTypesSuitable": "Типы колец, подходящие для выбранного товара. Изучите астероиды дроном-изыскателем, чтобы подтвердить ресурс: это лишь кандидаты, без подтверждённой горячей точки или выхода.",
-      "landableBodiesReported": "Тела с возможностью посадки, для которых известна доля материала на поверхности. Это состав тела, а не вероятность выпадения и не точное место залежи.",
-      "landableBodiesReportedPlanetaryMining": "Тела с возможностью посадки, на которых отмечены места планетарной добычи для исследования на Rhino. Товары конкретных мест и координаты залежей в этих отчётах не указываются.",
-      "enableSpanshNearby": "Включите «Поиск поблизости через Spansh» в настройках, чтобы искать по записям сообщества.",
-      "externalSearchesDisabled": "Внешний поиск отключён во время воспроизведения симуляции.",
-      "referenceSystem": "Опорная система",
-      "radiusLy": "Радиус (св. лет)",
-      "rawMaterial": "Сырьевой материал",
-      "commodity": "Товар",
-      "grade": " · Класс ",
-      "recordedStock": " · Зафиксированный запас:",
-      "rhinoCommodities": "Товары Rhino:",
-      "searchTheirSelling": ". Найдите рынки для их продажи ниже.",
-      "frontierSurfaceMining": "Справка Frontier по наземной добыче",
-      "nearbyRecordsRecent": "На этой странице в первую очередь показаны ближайшие записи со свежими датами источника.",
-      "systemBody": "Система / тело",
-      "distanceArrival": "Расстояние / от точки прибытия",
-      "materialShareSurface": "Доля материала / поверхность",
-      "ringComposition": "Кольцо / состав",
-      "miningLocationsSurface": "Места добычи / поверхность",
-      "signalObservation": "Наблюдение сигнала",
-      "bodyRecordUpdated": "Запись тела обновлена",
-      "reportedLocations": "Отмечено мест: {{sites}}",
-      "prospectConfirm": "{{composition}} · Требуется разведка",
-      "volcanismUnknown": "Вулканизм неизвестен",
-      "siteCommoditiesUnknown": "Товары места неизвестны"
-    },
-    "accessible": {
-      "referenceSystem": "{{title}}: опорная система",
-      "target": "{{title}}: цель"
-    },
-    "placeholder": {
-      "systemName": "Название системы"
-    },
-    "option": {
-      "noPlanetaryIndex": " · Нет планетарного индекса"
-    },
-    "action": {
-      "searching": "Поиск…",
-      "searchNearby": "Искать поблизости",
-      "refreshResults": "Обновить результаты",
-      "previous": "Назад"
-    },
-    "message": {
-      "reference": "Опорная система: {{system}} · {{value2}} св. лет{{value3}} · {{value4}}{{value5}}совпадений в индексе · Страница {{value6}}",
-      "ls": "{{value}} св. с"
-    },
-    "label": {
-      "radius": "{{title}}: радиус"
-    }
-  },
   "modeTabs": {
     "accessible": {
       "method": "Режим добычи",
@@ -153,9 +100,6 @@
       "spanshOffLocal": " Spansh выключен; локальные наблюдения по-прежнему доступны.",
       "externalSearchesDisabled": " Внешний поиск отключён при воспроизведении.",
       "noCommunityHotspot": " Для этого товара нет индекса горячих точек от сообщества; используйте «Места для разведки».",
-      "matching": " подходящих ",
-      "prospects": "кандидатов",
-      "observations": "наблюдения",
       "noReference": "Нет опорной системы",
       "sortBy": "Сортировка",
       "systemRing": "Система / кольцо",
@@ -191,8 +135,6 @@
       "cargoUnknownSearch": "Груз неизвестен; количество для поиска можно изменить",
       "sellCommodity": "Продать товар",
       "journalConfirmedRecorded": "Подтверждено журналом = зафиксированное сканирование · Отчёт сообщества = внешнее наблюдение · Устарело = старше 30 дней · Кандидат = требуется разведка · Даты — это даты наблюдения в источнике, а не время загрузки.",
-      "spanshRetrieved": "Получено из Spansh ",
-      "cacheExpires": "; кэш истекает",
       "hotspotsColumn": "Горячие точки",
       "unreportedSiteCommodities": "Товары места неизвестны"
     },
@@ -230,7 +172,16 @@
       "communityPage": "Страница сообщества {{value}} · тел в индексе: {{value2}}",
       "reportedSites": "Мест: {{quantity}}",
       "noVerifiedProspects": "Нет подтверждённых кандидатов для разведки.",
-      "localOnly": "Показаны подходящие локальные наблюдения. Для поиска по данным сообщества нужны согласие на Spansh и режим живого журнала."
+      "localOnly": "Показаны подходящие локальные наблюдения. Для поиска по данным сообщества нужны согласие на Spansh и режим живого журнала.",
+      "spanshRetrieved": "Получено из Spansh {{retrieved}}; кэш истекает {{expires}}.",
+      "matchingProspects_one": "{{count}} подходящий кандидат · {{reference}} · {{radius}}",
+      "matchingProspects_few": "{{count}} подходящих кандидата · {{reference}} · {{radius}}",
+      "matchingProspects_many": "{{count}} подходящих кандидатов · {{reference}} · {{radius}}",
+      "matchingProspects_other": "{{count}} подходящего кандидата · {{reference}} · {{radius}}",
+      "matchingObservations_one": "{{count}} подходящее наблюдение · {{reference}} · {{radius}}",
+      "matchingObservations_few": "{{count}} подходящих наблюдения · {{reference}} · {{radius}}",
+      "matchingObservations_many": "{{count}} подходящих наблюдений · {{reference}} · {{radius}}",
+      "matchingObservations_other": "{{count}} подходящего наблюдения · {{reference}} · {{radius}}"
     },
     "label": {
       "miningSearchRadius": "Радиус поиска мест добычи"
@@ -307,8 +258,6 @@
       "source": "Источник",
       "distance": "Расстояние",
       "action": "Действие",
-      "hotspot": "горячая точка",
-      "hotspots": "горячие точки",
       "replay": "Воспроизведение",
       "replaySearchesOff": "Воспроизведение · Поиск отключён",
       "enableSpanshSearches": "Включите поиск через Spansh",
@@ -326,6 +275,12 @@
     },
     "label": {
       "dashboardMiningSearch": "Радиус поиска мест добычи на панели"
+    },
+    "message": {
+      "hotspots_one": "{{count}} горячая точка",
+      "hotspots_few": "{{count}} горячие точки",
+      "hotspots_many": "{{count}} горячих точек",
+      "hotspots_other": "{{count}} горячей точки"
     }
   },
   "profileEditor": {
@@ -592,7 +547,8 @@
       "materialContent": "В скане есть содержание материалов.",
       "noMethodDetails": "Скан не содержит сведений о залежи или добыче для этого метода.",
       "cargoUnverified": "Свободное место в грузовом отсеке не подтверждено.",
-      "noLimpets": "Дроны не обнаружены."
+      "noLimpets": "Дроны не обнаружены.",
+      "unrecorded": "Записано более ранней версией; причина не сохранена."
     },
     "limpet": {
       "Prospector": "Дрон-разведчик",
@@ -607,6 +563,15 @@
     "quoteSource": {
       "marketData": "Данные рынка",
       "marketSale": "Записанная продажа"
+    },
+    "builtInProfile": {
+      "platinum": "Лазерная добыча платины",
+      "osmium": "Добыча осмия",
+      "mixed": "Добыча смешанных минералов",
+      "core": "Добыча из ядер",
+      "diamonds": "Низкотемпературные алмазы",
+      "materials": "Сбор материалов",
+      "custom": "Пользовательский"
     }
   },
   "reserveLevel": {

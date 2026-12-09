@@ -81,9 +81,8 @@
       "replayObservation": "Replay observation",
       "journalConfirmed": "Journal confirmed",
       "sourceUnknown": "Source unknown",
-      "threat": "Threat ",
-      "unknown": "unknown",
       "lifetimeUnknown": "Lifetime unknown",
+      "timeLeft": "{{time}} left",
       "factionUnknown": "Faction unknown",
       "materialsUnknownUntil": "Materials unknown until visited",
       "noConfirmedHge": "No confirmed HGE recorded in this system.",
@@ -100,11 +99,7 @@
       "manualReference": "Manual reference: {{reference}}",
       "followingJournal": "Following journal: {{value}}",
       "sortBy": "Sort by",
-      "previousSavedResults": " Previous saved results remain below.",
       "searchingSupportedCommunity": "Searching supported community records…",
-      "reference": "Reference: ",
-      "ly": " LY · ",
-      "providerPage": " · Provider page ",
       "predicted": "Predicted",
       "factionNameNot": "Faction name not reported",
       "allegianceUnknown": "Allegiance unknown",
@@ -159,7 +154,11 @@
       "candidate": "{{material}} candidate",
       "indexedCandidateRecords": "{{value}} indexed candidate records; not a verified matching-destination count.",
       "reportedInfluence": "Reported influence:{{value}}{{value2}}%",
-      "unrecognisedReport": "Unrecognised HGE report; results were not displayed."
+      "unrecognisedReport": "Unrecognised HGE report; results were not displayed.",
+      "threat": "Threat {{level}}",
+      "threatUnknown": "Threat unknown",
+      "searchContext": "Reference: {{system}} · {{radius}} LY · {{material}} · {{state}} · Provider page {{page}}",
+      "searchFailed": "{{error}} Previous saved results remain below."
     },
     "label": {
       "predictedHgeCandidates": "Predicted HGE Candidates radius",
@@ -199,77 +198,6 @@
     "text": {
       "systemNameCopied": "System name copied",
       "clipboardUnavailableSelect": "Clipboard unavailable. Select the system name and press Ctrl+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "External searches are disabled during simulated replay.",
-      "referenceSystem": "Reference system",
-      "radiusLy": "Radius (LY)",
-      "traderCategory": "Trader category",
-      "factionState": "Faction state",
-      "desiredMaterial": "Desired material",
-      "suggestedState": "Suggested state",
-      "commodity": "Commodity",
-      "requireLargePad": "Require large pad",
-      "excludePlanetaryStations": "Exclude planetary stations",
-      "excludePermitSystems": "Exclude permit systems",
-      "predictionRules": "Prediction rules ",
-      "newpEngineeringGuide": "NEWP engineering guide",
-      "matchesIndicatePromising": ". Matches indicate promising faction conditions, not a discovered signal or guaranteed drop. None/Election is a conservative subset for allegiance drops; other conditions can also produce them.",
-      "maximumObservationAge": "Maximum observation age (hours)",
-      "cargoSellTonnes": "Cargo to sell (tonnes)",
-      "nearbyMatchingReports": "Nearby matching reports ranked by distance and source observation age within this page. Unknown dates remain unknown.",
-      "systemDistance": "System / distance",
-      "matchingFactionConditions": "Matching faction conditions",
-      "populationPermit": "Population / permit",
-      "recordUpdated": "Record updated",
-      "stationSystem": "Station / system",
-      "distanceArrival": "Distance / arrival",
-      "categoryPads": "Category / pads",
-      "systemRing": "System / ring",
-      "reportedHotspotComposition": "Reported hotspot / composition",
-      "signalObservation": "Signal observation",
-      "marketSystem": "Market / system",
-      "priceDemand": "Price / demand",
-      "distancePads": "Distance / pads",
-      "marketObservation": "Market observation",
-      "predictedCandidate": "Predicted candidate",
-      "permitUnknown": "Permit unknown",
-      "permitRequired": "Permit required",
-      "noPermitReported": "No permit reported",
-      "landingUnknown": "Landing unknown",
-      "planetary": "Planetary",
-      "orbital": "Orbital",
-      "compositionUnknown": "Composition unknown",
-      "demandBelowCargo": "Demand below cargo",
-      "crT": " Cr/t",
-      "nearbyMarketsRecent": "Nearby markets with recent observations are preferred on this page. Demand, docking access, permits and bulk-sale price changes must be checked in game. Listed gross is an estimate; it excludes travel costs and price changes."
-    },
-    "accessible": {
-      "referenceSystem": "{{title}} reference system",
-      "radius": "{{title}} radius"
-    },
-    "placeholder": {
-      "systemName": "System name"
-    },
-    "action": {
-      "searching": "Searching…",
-      "searchNearby": "Search nearby",
-      "refreshResults": "Refresh results",
-      "previous": "Previous"
-    },
-    "message": {
-      "enableSpanshNearby": "Enable “Spansh nearby searches” in Settings to search community records within{{value}}{{value2}} LY.",
-      "commodities": "Open {{mineral}} in Commodities",
-      "reference": "Reference: {{system}} · {{radius}} LY · {{value3}}{{value4}}indexed matches · Page {{value5}}{{value6}}{{value7}}",
-      "ls": "{{value}} ls",
-      "demand": "Demand {{value}} t",
-      "listedGross": "Listed gross {{value}} Cr",
-      "pads": "{{value}} ls · {{r}} pads"
-    },
-    "label": {
-      "radius": "{{title}} radius"
     }
   },
   "predictedHgeCandidates": {
@@ -513,6 +441,16 @@
     },
     "message": {
       "recordedBodies": "{{length}} recorded bodies"
+    },
+    "column": {
+      "body": "Body",
+      "type": "Type",
+      "arrival": "Arrival",
+      "scanState": "Scan state",
+      "bio": "Bio",
+      "atmosphereGravity": "Atmosphere / gravity",
+      "baseEstimate": "Base est.",
+      "actions": "Actions"
     }
   },
   "explorerDiscoveryValue": {
@@ -796,7 +734,7 @@
       "retryEdsmRoute": "Retry EDSM route checks",
       "knownPreviouslyDiscovered": "Known: previously discovered. New: undiscovered when recorded. Unknown: no recorded discovery flag.",
       "starClass": "Star class {{value}}",
-      "baseCartographics": "{{system}} · Base Cartographics {{value}}{{value3}}",
+      "baseCartographics": "{{system}} · Base Cartographics {{value}}",
       "knownSubtotalSome": "Known subtotal; some bodies have no supported estimate",
       "recordedBaseEstimate": "Recorded base estimate",
       "greyNamesKnown": "Grey names: known to EDSM. Warm red names: no EDSM record, not proof of no previous visitors. Discovery icons describe recorded planet or arrival-star evidence.",
@@ -804,7 +742,8 @@
       "supportedBodyBase": "Supported body base range. Alternatives are not added together. * Incomplete subtotal or genus reference range; no discovery bonuses or collected credits assumed.",
       "referenceRewardRange": "Reference reward range across known species in this genus. Not a body-specific prediction or collected credits.",
       "perSpeciesBase": "{{value}} · Per-species base estimate; candidates are not collected credits",
-      "starClassUnknown": "Star class unknown"
+      "starClassUnknown": "Star class unknown",
+      "baseCartographicsPartial": "{{system}} · Base Cartographics {{value}} · partial"
     },
     "action": {
       "viewAllBodies": " View all bodies",
@@ -1192,6 +1131,21 @@
     },
     "value": {
       "notRecorded": "Not recorded"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Observation age unknown",
+      "justNow": "Observed just now",
+      "minutes": "Observed {{minutes}}m ago",
+      "hours": "Observed {{hours}}h ago",
+      "days": "Observed {{days}}d ago"
+    },
+    "reportStatus": {
+      "stale": "Stale cache",
+      "cached": "Cached report",
+      "community": "Community report",
+      "unknown": "Source classification unknown"
     }
   }
 }

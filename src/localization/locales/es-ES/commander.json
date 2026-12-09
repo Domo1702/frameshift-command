@@ -209,12 +209,13 @@
       "buildLayout": "Distribución de la configuración"
     },
     "message": {
-      "size": "{{name}} · tamaño {{size}}{{value3}}",
+      "size": "{{name}} · tamaño {{size}}",
       "localPlanningWorkspace": "{{name}} · espacio de trabajo de planificación local",
       "plannedModules": "{{length}} módulos planificados",
       "capacity": "Capacidad {{cargoCapacity}} t de carga / {{fuelCapacity}} t de combustible · Masa cargada{{value3}}{{value4}} t",
       "priority": "Prioridad {{priority}}",
-      "candidate": "Candidata: {{value}} LY ·{{value2}}{{value3}} Cr"
+      "candidate": "Candidata: {{value}} LY ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · tamaño {{size}} · {{state}} · P{{priority}}"
     },
     "preset": {
       "combat": "Combate",
@@ -340,10 +341,10 @@
       "findWhereBuy": "Buscar dónde comprar"
     },
     "heading": {
-      "class": " · clase ",
-      "emptySlot": "— Ranura vacía",
       "availableEngineersFor": "Ingenieros disponibles para este plano y grado",
-      "requiredMaterials": "Materiales necesarios"
+      "requiredMaterials": "Materiales necesarios",
+      "slotModule": "{{slot}} · clase {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · clase {{size}} — Ranura vacía"
     },
     "accessible": {
       "compatibleModule": "Módulo compatible",
@@ -592,7 +593,8 @@
       "unsupportedSchema": "Esquema de configuración de FrameShift no compatible",
       "invalidMetadata": "Metadatos de configuración no válidos: {{field}}",
       "invalidWarnings": "Advertencias de importación no válidas",
-      "malformedModule": "Asignación de módulo mal formada"
+      "malformedModule": "Asignación de módulo mal formada",
+      "failedChecks": "La configuración no supera las comprobaciones: {{problems}}"
     }
   },
   "buildPlanner": {
@@ -804,15 +806,13 @@
       "bobblehead": "Muñeco cabezón {{number}}"
     },
     "carrier": {
-      "service": {
-        "market": "Mercado",
-        "redemptionOffice": "Oficina de canje",
-        "bartender": "Camarero"
-      },
       "state": {
         "active": "Activo",
         "suspended": "Suspendido",
         "notInstalled": "No instalado"
+      },
+      "service": {
+        "market": "Mercado"
       },
       "dockingAccess": {
         "all": "Todos",
@@ -828,18 +828,6 @@
         "damaged": "Dañada",
         "construction": "En construcción",
         "underAttack": "Bajo ataque"
-      },
-      "service": {
-        "socialSpace": "Espacio social",
-        "bartender": "Camarero",
-        "powerplay": "Contacto de Powerplay",
-        "engineer": "Ingeniero",
-        "livery": "Libreas",
-        "shop": "Tienda",
-        "carrierManagement": "Gestión del transportista",
-        "carrierFuel": "Depósito de tritio",
-        "redemptionOffice": "Oficina de canje",
-        "colonisation": "Colonización de sistemas"
       }
     },
     "records": {

@@ -22,6 +22,7 @@ import type { Commander } from './types';
 import type { Market } from './generated/Market';
 import type { StationLocation } from './generated/StationLocation';
 import { journalEvidence } from '../test/arrival-fixtures';
+import { englishText } from './localized-text';
 it('recognises rare goods by journal symbol and name without treating salvage artwork as a rare trade good', () => {
   expect(rareCommodities).toHaveLength(142);
   expect(new Set(commodities.map((c) => c.id)).size).toBe(commodities.length);
@@ -115,7 +116,7 @@ describe('shared commodity markets', () => {
     expect(observationAge(row.observedAt, now)).toBe(3600000);
     expect(observationAge(null, now)).toBeNull();
     expect(observationAge('2030-01-01', now)).toBeNull();
-    expect(ageLabel(row.observedAt, now)).toBe('1h 0m');
+    expect(englishText(ageLabel(row.observedAt, now))).toBe('1h 0m');
   });
   it('enforces radius, pads, planet, minimum demand and freshness', () => {
     const invalid = [

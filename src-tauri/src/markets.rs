@@ -40,9 +40,18 @@ pub fn validate(q: &MarketSearch) -> crate::error::CommandResult<()> {
         return Err("Invalid market filters".into());
     }
     if commodity(&q.commodity).is_none() {
-        return Err(crate::localization::LocalizedMessage::MarketsChooseCommodity.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::MarketsChooseCommodity,
+        ));
     }
     Ok(())
+}
+/// `validate` again inside the provider steps, for callers that skipped it.
+fn revalidate(q: &MarketSearch) -> Result<()> {
+    // WHY: `query_markets` validates first and returns the localized error; a provider step's error only joins the
+    // English provider diagnostics.
+    validate(q).map_err(|error| error.message)
 }
 /// The bundled commodity (regular or rare) with this name or symbol, ignoring case.
 pub fn commodity(name: &str) -> Option<&'static Commodity> {
@@ -52,7 +61,7 @@ pub fn commodity(name: &str) -> Option<&'static Commodity> {
         .find(|r| r.name.eq_ignore_ascii_case(name) || r.symbol.eq_ignore_ascii_case(name))
 }
 pub fn payload(q: &MarketSearch) -> Result<Value> {
-    validate(q)?;
+    revalidate(q)?;
     let mut filters = json!({"distance":{"min":0,"max":q.radius},"type":{"value":["Coriolis Starport","Ocellus Starport","Orbis Starport","Outpost","Planetary Port","Planetary Outpost","Asteroid Base","Mega ship"]}});
     let price = if q.side == "buy" {
         "buy_price"
@@ -84,7 +93,7 @@ fn stamp(v: &Value) -> Value {
         .map_or(Value::Null, |t| json!(t.to_rfc3339()))
 }
 pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> {
-    validate(q)?;
+    revalidate(q)?;
     let rows = if provider == "Spansh" {
         raw["results"].as_array()
     } else {
@@ -191,7 +200,7 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
     )
 }
 pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
-    validate(q)?;
+    revalidate(q)?;
     let client = crate::http::client("commodity search", std::time::Duration::from_secs(25))
         .build()
         .map_err(|e| e.to_string())?;

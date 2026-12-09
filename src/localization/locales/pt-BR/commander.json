@@ -209,12 +209,13 @@
       "buildLayout": "Layout da montagem"
     },
     "message": {
-      "size": "{{name}} · tamanho {{size}}{{value3}}",
+      "size": "{{name}} · tamanho {{size}}",
       "localPlanningWorkspace": "{{name}} · área de planejamento local",
       "plannedModules": "{{length}} módulos planejados",
       "capacity": "Capacidade {{cargoCapacity}} t de carga / {{fuelCapacity}} t de combustível · Massa carregada{{value3}}{{value4}} t",
       "priority": "Prioridade {{priority}}",
-      "candidate": "Candidato: {{value}} LY ·{{value2}}{{value3}} Cr"
+      "candidate": "Candidato: {{value}} LY ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · tamanho {{size}} · {{state}} · P{{priority}}"
     },
     "preset": {
       "combat": "Combate",
@@ -340,10 +341,10 @@
       "findWhereBuy": "Encontrar onde comprar"
     },
     "heading": {
-      "class": " · classe ",
-      "emptySlot": "— Encaixe vazio",
       "availableEngineersFor": "Engenheiros disponíveis para este projeto e grau",
-      "requiredMaterials": "Materiais necessários"
+      "requiredMaterials": "Materiais necessários",
+      "slotModule": "{{slot}} · classe {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · classe {{size}} — Encaixe vazio"
     },
     "accessible": {
       "compatibleModule": "Módulo compatível",
@@ -592,7 +593,8 @@
       "unsupportedSchema": "Esquema de configuração do FrameShift não suportado",
       "invalidMetadata": "Metadados de configuração inválidos: {{field}}",
       "invalidWarnings": "Avisos de importação inválidos",
-      "malformedModule": "Atribuição de módulo malformada"
+      "malformedModule": "Atribuição de módulo malformada",
+      "failedChecks": "A configuração não passou nas verificações: {{problems}}"
     }
   },
   "buildPlanner": {
@@ -804,15 +806,13 @@
       "bobblehead": "Boneco de mola {{number}}"
     },
     "carrier": {
-      "service": {
-        "market": "Mercado",
-        "redemptionOffice": "Escritório de resgate",
-        "bartender": "Barman"
-      },
       "state": {
         "active": "Ativo",
         "suspended": "Suspenso",
         "notInstalled": "Não instalado"
+      },
+      "service": {
+        "market": "Mercado"
       },
       "dockingAccess": {
         "all": "Todos",
@@ -828,18 +828,6 @@
         "damaged": "Danificada",
         "construction": "Em construção",
         "underAttack": "Sob ataque"
-      },
-      "service": {
-        "socialSpace": "Espaço social",
-        "bartender": "Barman",
-        "powerplay": "Contato de Powerplay",
-        "engineer": "Engenheiro",
-        "livery": "Pinturas",
-        "shop": "Loja",
-        "carrierManagement": "Gestão do porta-naves",
-        "carrierFuel": "Depósito de trítio",
-        "redemptionOffice": "Escritório de resgate",
-        "colonisation": "Colonização de sistemas"
       }
     },
     "records": {

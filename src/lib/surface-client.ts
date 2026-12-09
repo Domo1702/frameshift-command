@@ -5,6 +5,8 @@ import { command, desktop } from './bridge';
 import { useApp } from './store';
 import { validateTarget, type SurfaceTarget } from './surface-navigation';
 import type { Snapshot } from './types';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export type SurfaceSettings = {
   arrival: number;
   compact: boolean;
@@ -96,7 +98,7 @@ export function useSurfaceState() {
           }
         })
         .catch((e) => {
-          if (!disposed) setError(String(e));
+          if (!disposed) setError(localizedErrorText(translator.engine, e));
         });
     };
     refresh();

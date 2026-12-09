@@ -13,7 +13,7 @@ import {
   materialDemand,
   type InventoryMaterial,
 } from '../lib/materials-inventory';
-import { useModuleNames } from '../lib/module-names';
+import { useModuleNames } from '../lib/use-module-names';
 import type { EngineeringGoal } from '../lib/engineer-planner';
 import {
   materialSources,
@@ -32,6 +32,7 @@ import { useApp } from '../lib/store';
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { formatNumber, formatTime } from '../lib/utils';
 import { MaterialArtwork } from './MaterialArtwork';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { useConsent } from '../lib/consent';
 import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 
@@ -71,6 +72,7 @@ export function MaterialDetails({
   const materialName = gameLabel(termLocale, 'material', m.symbol, m.name);
   const category = localizedText(i18n, materialCategoryText(m.category));
   const blueprintName = useModuleNames().blueprint;
+  const engineeringCopy = useEngineeringCopy();
   const opener = useRef(document.activeElement);
   const dialog = useRef<HTMLDialogElement>(null),
     [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]),
@@ -510,10 +512,15 @@ export function MaterialDetails({
               .filter((r) => r.materialId === m.symbol)
               .map((row, i) => (
                 <p key={`goal:${i}`}>
-                  {l10n('materialDetails.message.sourceRequired', {
-                    source: row.source,
-                    required: row.required,
-                  })}
+                  {'goal' in row.source
+                    ? l10n('materialDetails.message.goalRequired', {
+                        name: engineeringCopy.text(row.source.goal),
+                        required: row.required,
+                      })
+                    : l10n('materialDetails.message.sourceRequired', {
+                        source: row.source.build,
+                        required: row.required,
+                      })}
                 </p>
               ))}
             <h3>{l10n('materialDetails.heading.savedBuilds')}</h3>
@@ -688,7 +695,7 @@ function MaterialTraderLocations({
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
 }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n, i18n } = useTranslation('engineering');
   const spansh = useConsent('spansh_opt_in'),
     consent = spansh.enabled,
     [busy, setBusy] = useState(false),
@@ -710,7 +717,7 @@ function MaterialTraderLocations({
         }),
       );
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -738,12 +745,14 @@ function MaterialTraderLocations({
       {result && (
         <>
           <p>
-            {result.provider} ·{' '}
-            {result.classification === 'CACHED'
-              ? l10n('materialTraderLocations.text.cachedCommunityReports')
-              : l10n('materialTraderLocations.text.communityReports')}{' '}
-            {l10n('materialTraderLocations.text.retrieved')}
-            {formatTime(result.retrieved_at)}
+            {l10n('materialTraderLocations.message.source', {
+              provider: result.provider,
+              kind:
+                result.classification === 'CACHED'
+                  ? l10n('materialTraderLocations.text.cachedCommunityReports')
+                  : l10n('materialTraderLocations.text.communityReports'),
+              time: formatTime(result.retrieved_at),
+            })}
           </p>
           {!spanshRows(result).length && (
             <p>{l10n('materialTraderLocations.text.noMatchingTrader')}</p>
@@ -758,13 +767,15 @@ function MaterialTraderLocations({
                 </button>
               )}{' '}
               ·{' '}
-              {typeof r.distance === 'number'
-                ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
-                : l10n('materialTraderLocations.text.distanceUnavailable')}{' '}
-              {l10n('materialTraderLocations.text.updated')}
-              {r.updated_at
-                ? formatTime(r.updated_at)
-                : l10n('materialTraderLocations.text.unknown')}
+              {l10n('materialTraderLocations.message.distanceUpdated', {
+                distance:
+                  typeof r.distance === 'number'
+                    ? l10n('materialTraderLocations.text.ly', { value: formatNumber(r.distance) })
+                    : l10n('materialTraderLocations.text.distanceUnavailable'),
+                time: r.updated_at
+                  ? formatTime(r.updated_at)
+                  : l10n('materialTraderLocations.text.unknown'),
+              })}
             </p>
           ))}
         </>

@@ -88,7 +88,7 @@ describe('the carrier view on the desktop', () => {
     const { result } = renderHook(() => useCarrierView());
     await waitFor(() => expect(result.current.commanderId).toBe('A'));
     await act(() => result.current.configure({ ...carrierDefaults, visible: true }));
-    expect(result.current.error).toBe('Error: overlay unavailable');
+    expect(result.current.error).toBe('overlay unavailable');
   });
 });
 

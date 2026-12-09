@@ -10,6 +10,9 @@ import {
   miningLocation,
   contentClass,
   collectorEstimate,
+  combatActivityBuckets,
+  reportedPercent,
+  type OperationRecord,
 } from './operations';
 import { alertNotification } from './operations-alerts';
 const now = Date.parse('2026-11-01T12:00:00Z'),
@@ -220,5 +223,47 @@ describe('trustworthy operations telemetry', () => {
       destination: { module: 'Combat Operations' },
       operation: { kind: 'hull', speech: true },
     });
+  });
+});
+describe('combatActivityBuckets', () => {
+  const record = (event: string, minutesAgo: number): OperationRecord => ({
+    id: `${event}:${minutesAgo}`,
+    kind: 'combat',
+    event,
+    timestamp: new Date(now - minutesAgo * 60000).toISOString(),
+    ship: '1',
+    system: 'Sol',
+    historical: false,
+    data: {},
+  });
+  it('counts bounties, bonds and PvP kills in two-minute windows, oldest first', () => {
+    const buckets = combatActivityBuckets(
+      [
+        record('Bounty', 0),
+        record('Bounty', 1),
+        record('FactionKillBond', 3),
+        record('CapShipBond', 3),
+        record('PVPKill', 19),
+        record('RedeemVoucher', 0),
+      ],
+      now,
+    );
+    expect(buckets).toHaveLength(10);
+    expect(buckets[9]).toEqual({ bounty: 2, bond: 0, pvp: 0 });
+    expect(buckets[8]).toEqual({ bounty: 0, bond: 2, pvp: 0 });
+    expect(buckets[0]).toEqual({ bounty: 0, bond: 0, pvp: 1 });
+  });
+  it('leaves out events older than twenty minutes or later than now', () => {
+    const buckets = combatActivityBuckets([record('Bounty', 20), record('Bounty', -1)], now);
+    expect(buckets.every((b) => b.bounty === 0)).toBe(true);
+  });
+});
+describe('reportedPercent', () => {
+  it('keeps a percentage from 0 to 100 and nothing else', () => {
+    expect(reportedPercent(0)).toBe(0);
+    expect(reportedPercent(42.5)).toBe(42.5);
+    expect(reportedPercent(100)).toBe(100);
+    for (const value of [101, -1, Number.NaN, '50', null, undefined])
+      expect(reportedPercent(value)).toBeNull();
   });
 });

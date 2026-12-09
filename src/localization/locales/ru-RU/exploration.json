@@ -81,9 +81,8 @@
       "replayObservation": "Наблюдение из воспроизведения",
       "journalConfirmed": "Подтверждено журналом",
       "sourceUnknown": "Источник неизвестен",
-      "threat": "Угроза ",
-      "unknown": "неизвестно",
       "lifetimeUnknown": "Время жизни неизвестно",
+      "timeLeft": "Осталось {{time}}",
       "factionUnknown": "Фракция неизвестна",
       "materialsUnknownUntil": "Материалы неизвестны до посещения",
       "noConfirmedHge": "В этой системе не записано подтверждённых HGE.",
@@ -100,11 +99,7 @@
       "manualReference": "Опорная система вручную: {{reference}}",
       "followingJournal": "По журналу: {{value}}",
       "sortBy": "Сортировать по",
-      "previousSavedResults": " Предыдущие сохранённые результаты остаются ниже.",
       "searchingSupportedCommunity": "Поиск в поддерживаемых базах сообщества…",
-      "reference": "Опорная система: ",
-      "ly": " св. лет · ",
-      "providerPage": " · Страница источника ",
       "predicted": "Прогноз",
       "factionNameNot": "Название фракции не сообщается",
       "allegianceUnknown": "Принадлежность неизвестна",
@@ -159,7 +154,11 @@
       "candidate": "Кандидат: {{material}}",
       "indexedCandidateRecords": "Записей-кандидатов в индексе: {{value}}; это не проверенное число подходящих пунктов назначения.",
       "reportedInfluence": "Влияние по отчёту:{{value}}{{value2}}%",
-      "unrecognisedReport": "Нераспознанный отчёт о HGE; результаты не показаны."
+      "unrecognisedReport": "Нераспознанный отчёт о HGE; результаты не показаны.",
+      "threat": "Угроза {{level}}",
+      "threatUnknown": "Угроза неизвестна",
+      "searchContext": "Опорная система: {{system}} · {{radius}} св. лет · {{material}} · {{state}} · Страница источника {{page}}",
+      "searchFailed": "{{error}} Предыдущие сохранённые результаты остаются ниже."
     },
     "label": {
       "predictedHgeCandidates": "Радиус прогноза кандидатов HGE",
@@ -199,77 +198,6 @@
     "text": {
       "systemNameCopied": "Название системы скопировано",
       "clipboardUnavailableSelect": "Буфер обмена недоступен. Выделите название системы и нажмите Ctrl+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "Внешние поиски отключены во время воспроизведения симуляции.",
-      "referenceSystem": "Опорная система",
-      "radiusLy": "Радиус (св. лет)",
-      "traderCategory": "Тип торговца",
-      "factionState": "Состояние фракции",
-      "desiredMaterial": "Желаемый материал",
-      "suggestedState": "Рекомендуемое состояние",
-      "commodity": "Товар",
-      "requireLargePad": "Нужна большая площадка",
-      "excludePlanetaryStations": "Исключить планетарные станции",
-      "excludePermitSystems": "Исключить системы с допуском",
-      "predictionRules": "Правила прогнозирования ",
-      "newpEngineeringGuide": "Руководство по модификациям NEWP",
-      "matchesIndicatePromising": ". Совпадения указывают на перспективные состояния фракций, а не на обнаруженный сигнал или гарантированное выпадение. «Нет»/«Выборы» — консервативная выборка для материалов по принадлежности; их могут давать и другие состояния.",
-      "maximumObservationAge": "Макс. давность наблюдения (часы)",
-      "cargoSellTonnes": "Груз на продажу (т)",
-      "nearbyMatchingReports": "Подходящие отчёты поблизости отсортированы по расстоянию и давности наблюдения в пределах этой страницы. Неизвестные даты остаются неизвестными.",
-      "systemDistance": "Система / расстояние",
-      "matchingFactionConditions": "Подходящие состояния фракций",
-      "populationPermit": "Население / допуск",
-      "recordUpdated": "Запись обновлена",
-      "stationSystem": "Станция / система",
-      "distanceArrival": "Расстояние / до прибытия",
-      "categoryPads": "Тип / площадки",
-      "systemRing": "Система / кольцо",
-      "reportedHotspotComposition": "Горячая точка / состав по отчёту",
-      "signalObservation": "Наблюдение сигнала",
-      "marketSystem": "Рынок / система",
-      "priceDemand": "Цена / спрос",
-      "distancePads": "Расстояние / площадки",
-      "marketObservation": "Наблюдение рынка",
-      "predictedCandidate": "Прогнозируемый кандидат",
-      "permitUnknown": "Допуск неизвестен",
-      "permitRequired": "Нужен допуск",
-      "noPermitReported": "Допуск не указан",
-      "landingUnknown": "Посадка неизвестна",
-      "planetary": "Планетарный",
-      "orbital": "Орбитальный",
-      "compositionUnknown": "Состав неизвестен",
-      "demandBelowCargo": "Спрос меньше груза",
-      "crT": " Cr/т",
-      "nearbyMarketsRecent": "На этой странице в приоритете ближайшие рынки со свежими наблюдениями. Спрос, доступ к стыковке, допуски и падение цены при оптовой продаже проверяйте в игре. Указанная выручка — оценка без учёта затрат на перелёт и изменения цен."
-    },
-    "accessible": {
-      "referenceSystem": "{{title}}: опорная система",
-      "radius": "{{title}}: радиус"
-    },
-    "placeholder": {
-      "systemName": "Название системы"
-    },
-    "action": {
-      "searching": "Поиск…",
-      "searchNearby": "Искать поблизости",
-      "refreshResults": "Обновить результаты",
-      "previous": "Назад"
-    },
-    "message": {
-      "enableSpanshNearby": "Включите в настройках «Поиск поблизости через Spansh», чтобы искать в базах сообщества в пределах{{value}}{{value2}} св. лет.",
-      "commodities": "Открыть {{mineral}} в разделе «Товары»",
-      "reference": "Опорная система: {{system}} · {{radius}} св. лет · совпадений в индексе:{{value3}}{{value4}} · Страница {{value5}}{{value6}}{{value7}}",
-      "ls": "{{value}} св. с",
-      "demand": "Спрос {{value}} т",
-      "listedGross": "Выручка {{value}} Cr",
-      "pads": "{{value}} св. с · площадки: {{r}}"
-    },
-    "label": {
-      "radius": "{{title}}: радиус"
     }
   },
   "predictedHgeCandidates": {
@@ -513,6 +441,16 @@
     },
     "message": {
       "recordedBodies": "Записано тел: {{length}}"
+    },
+    "column": {
+      "body": "Тело",
+      "type": "Тип",
+      "arrival": "От точки прибытия",
+      "scanState": "Состояние сканирования",
+      "bio": "Био",
+      "atmosphereGravity": "Атмосфера / гравитация",
+      "baseEstimate": "Базовая оценка",
+      "actions": "Действия"
     }
   },
   "explorerDiscoveryValue": {
@@ -814,7 +752,7 @@
       "retryEdsmRoute": "Повторить проверку маршрута в EDSM",
       "knownPreviouslyDiscovered": "Известно: открыто ранее. Новое: не открыто на момент записи. Неизвестно: нет записанного признака открытия.",
       "starClass": "Класс звезды {{value}}",
-      "baseCartographics": "{{system}} · Базовая стоимость картографии {{value}}{{value3}}",
+      "baseCartographics": "{{system}} · Базовая стоимость картографии {{value}}",
       "knownSubtotalSome": "Известная сумма; для некоторых тел нет оценки",
       "recordedBaseEstimate": "Записанная базовая оценка",
       "greyNamesKnown": "Серые названия: известны EDSM. Красные названия: нет записи в EDSM, что не доказывает отсутствие прежних посетителей. Значки открытия показывают записанные данные о планете или звезде прибытия.",
@@ -822,7 +760,8 @@
       "supportedBodyBase": "Диапазон базовой стоимости тела. Альтернативы не суммируются. * Неполная сумма или справочный диапазон по роду; бонусы за открытие и полученные кредиты не учитываются.",
       "referenceRewardRange": "Справочный диапазон наград по известным видам этого рода. Это не прогноз для конкретного тела и не полученные кредиты.",
       "perSpeciesBase": "{{value}} · Базовая оценка по видам; кандидаты — это ещё не полученные кредиты",
-      "starClassUnknown": "Класс звезды неизвестен"
+      "starClassUnknown": "Класс звезды неизвестен",
+      "baseCartographicsPartial": "{{system}} · Базовая стоимость картографии {{value}} · частично"
     },
     "action": {
       "viewAllBodies": " Показать все тела",
@@ -1210,6 +1149,21 @@
     },
     "value": {
       "notRecorded": "Не записано"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Давность наблюдения неизвестна",
+      "justNow": "Зафиксировано только что",
+      "minutes": "Зафиксировано {{minutes}} мин назад",
+      "hours": "Зафиксировано {{hours}} ч назад",
+      "days": "Зафиксировано {{days}} д назад"
+    },
+    "reportStatus": {
+      "stale": "Устаревший кеш",
+      "cached": "Кешированный отчёт",
+      "community": "Отчёт сообщества",
+      "unknown": "Классификация источника неизвестна"
     }
   }
 }

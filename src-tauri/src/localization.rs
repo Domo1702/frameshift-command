@@ -544,6 +544,9 @@ pub enum LocalizedMessage {
     CanonnNoBodies,
     #[serde(rename = "errors:elitehub.unavailable")]
     ElitehubUnavailable,
+    /// EliteHub pacing holds refresh back until `until` (RFC 3339), when asking again is fine.
+    #[serde(rename = "errors:elitehub.paused")]
+    ElitehubPaused { until: String },
     #[serde(rename = "errors:spansh.unreachable")]
     SpanshUnreachable,
     #[serde(rename = "errors:spansh.unavailable")]
@@ -582,8 +585,11 @@ impl LocalizedMessage {
             ))
             .expect("the bundled English errors catalogue must be valid JSON")
         });
-        let value = serde_json::to_value(self).unwrap_or_default();
-        let key = value["messageKey"].as_str().unwrap_or_default();
+        let value = serde_json::to_value(self)
+            .expect("a LocalizedMessage serializes: its arguments are plain strings and numbers");
+        let key = value["messageKey"]
+            .as_str()
+            .expect("serde tags every LocalizedMessage variant with its messageKey");
         let template = key
             .strip_prefix("errors:")
             .and_then(|path| {
@@ -596,12 +602,9 @@ impl LocalizedMessage {
         };
         let mut text = template.to_owned();
         for (name, argument) in value["arguments"].as_object().into_iter().flatten() {
+            // WHY: `errors:` arguments are text and whole numbers (HTTP status, seconds), which print as written.
             let shown = match argument {
                 Value::String(text) => text.clone(),
-                Value::Number(number) => match number.as_f64() {
-                    Some(n) if n.fract() == 0.0 && n.abs() < 1e15 => format!("{}", n as i64),
-                    _ => number.to_string(),
-                },
                 other => other.to_string(),
             };
             text = text.replace(&format!("{{{{{name}}}}}"), &shown);
@@ -757,6 +760,22 @@ mod tests {
         assert_eq!(
             LocalizedMessage::HullTitle.english_error(),
             "notifications:hull.title"
+        );
+        assert_eq!(
+            LocalizedMessage::AiHttp { status: 429 }.english_error(),
+            "OpenAI returned HTTP 429. Check model access, API key and account balance."
+        );
+        assert_eq!(
+            LocalizedMessage::ProviderHttp {
+                provider: "Spansh".into(),
+                status: 503
+            }
+            .english_error(),
+            "Spansh returned HTTP 503"
+        );
+        assert_eq!(
+            LocalizedMessage::SpanshPaused { seconds: 30 }.english_error(),
+            "Spansh asked FrameShift Command to slow down; requests resume in about 30 s"
         );
         assert_eq!(
             crate::speech_messages::Utterance::template(

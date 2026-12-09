@@ -1,7 +1,8 @@
 import type { DownloadEvent } from '@tauri-apps/plugin-updater';
 import { desktop } from './bridge';
 import { previewBuild } from './build-info';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export type UpdatePackage = {
   version: string;
@@ -87,7 +88,7 @@ export function createUpdateController(
         });
       } catch (error) {
         // WHY: A temporary network failure does not discard an already discovered update.
-        set({ phase: 'error', error: errorText(error) });
+        set({ phase: 'error', error: localizedErrorText(translator.engine, error) });
       } finally {
         busy = false;
       }
@@ -116,7 +117,7 @@ export function createUpdateController(
         set({ phase: 'installing' });
         await update.install();
       } catch (error) {
-        set({ phase: 'error', error: errorText(error) });
+        set({ phase: 'error', error: localizedErrorText(translator.engine, error) });
       } finally {
         busy = false;
       }

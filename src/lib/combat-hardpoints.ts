@@ -2,9 +2,21 @@ import type { SourceRow } from './source-row';
 import { componentName, journalSymbol, moduleBySymbol } from './catalog';
 import { numeric, shipOperational } from './operations';
 import type { Commander } from './types';
+import { isOneOf } from './closed-sets';
+import { englishText, type CatalogueKey } from './localized-text';
 
-export type DamageCode = 'T' | 'K' | 'X' | 'A' | 'E' | '?';
-const damageCodes: readonly DamageCode[] = ['T', 'K', 'X', 'A', 'E'];
+const damageCodes = ['T', 'K', 'X', 'A', 'E'] as const;
+/** A damage type by the code FDevIDs' `damagedist` uses; `?` for a code FrameShift does not know. */
+export type DamageCode = (typeof damageCodes)[number] | '?';
+/** The damage types' names in the catalogue, by code. */
+export const damageTypeKeys = {
+  T: 'combat:combatShipStatus.damage.thermal',
+  K: 'combat:combatShipStatus.damage.kinetic',
+  X: 'combat:combatShipStatus.damage.explosive',
+  A: 'combat:combatShipStatus.damage.absolute',
+  E: 'combat:combatShipStatus.damage.antiXeno',
+  '?': 'combat:combatShipStatus.damage.unknown',
+} as const satisfies Record<DamageCode, CatalogueKey>;
 
 export type CombatHardpoint = {
   key: string;
@@ -46,20 +58,13 @@ export function combatHardpoints(
           ? 'recorded'
           : 'unknown';
     const damage = model?.damagedist;
-    const names: Record<string, string> = {
-      T: 'Thermal',
-      K: 'Kinetic',
-      X: 'Explosive',
-      A: 'Absolute',
-      E: 'Anti-xeno',
-    };
     const kinds = damage
       ? Object.entries(damage)
           .filter(([, n]) => numeric(n) && n > 0)
-          .map(([k]) => ((damageCodes as readonly string[]).includes(k) ? (k as DamageCode) : '?'))
+          .map(([k]): DamageCode => (isOneOf(damageCodes, k) ? k : '?'))
       : null;
     const baseDamage = kinds
-      ? kinds.map((k) => (k === '?' ? 'Unknown' : names[k])).join(' / ')
+      ? kinds.map((k) => englishText({ key: damageTypeKeys[k] })).join(' / ')
       : 'Unavailable';
     const key = JSON.stringify([symbol, r.Engineering ?? null, m.enabled, clip, reserve, ammo]);
     const group = groups.get(key);

@@ -7,6 +7,8 @@ import type { MarketAlert, MarketQuery, TradeRoute, TradingTab } from './markets
 import { marketScope } from './markets';
 import { serialQueue } from './serial-queue';
 import { isOneOf } from './closed-sets';
+import { localizedErrorText, type CatalogueText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export type Workspace = {
   alerts: MarketAlert[];
@@ -28,7 +30,7 @@ type Request = {
 type State = {
   entries: Record<string, Entry>;
   request?: Request;
-  notice?: string;
+  notice?: CatalogueText;
   activeScope?: string;
   load: (scope: string) => Promise<void>;
   save: (scope: string, change: Partial<Workspace>) => void;
@@ -60,7 +62,7 @@ export const useMarkets = create<State>((set, get) => ({
           [scope]: {
             ready: true,
             value: { alerts: [], routes: [] },
-            error: String(e),
+            error: localizedErrorText(translator.engine, e),
             loadFailed: true,
           },
         },
@@ -77,7 +79,10 @@ export const useMarkets = create<State>((set, get) => ({
       .run(scope, () => command('set_preference', { key: scope, value }))
       .catch((e) =>
         set((s) => ({
-          entries: { ...s.entries, [scope]: { ...s.entries[scope], error: String(e) } },
+          entries: {
+            ...s.entries,
+            [scope]: { ...s.entries[scope], error: localizedErrorText(translator.engine, e) },
+          },
         })),
       );
   },

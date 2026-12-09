@@ -3,8 +3,10 @@ import { useRef, useState } from 'react';
 import { Ship, Boxes, FilePlus2, Layers3, Eye } from 'lucide-react';
 import { catalog, componentSize, shipCatalogKey, shipName } from '../../lib/catalog';
 import { newBuild, type Build } from '../../lib/builder';
-import { LocalizedError, localizedErrorText } from '../../lib/localized-text';
-import { recordedDraft, storedBase, useStudioText } from '../../lib/ships-studio';
+import { LocalizedError, localizedErrorText, localizedText } from '../../lib/localized-text';
+import { loadoutStatusKey } from '../../lib/loadout-freshness';
+import { recordedDraft, storedBase } from '../../lib/ships-studio';
+import { useStudioText } from '../../lib/use-studio-text';
 import { shipReadings } from '../../lib/ship-readings';
 import { commanderDetails } from '../../lib/console-details';
 import { shipJournalSymbol } from '../../lib/catalog';
@@ -21,13 +23,6 @@ function storedSize(m: Parameters<typeof storedBase>[0]) {
   const base = storedBase(m);
   return base ? `${base.class}${base.rating}` : componentSize(m);
 }
-/** What the backend records about a loadout's freshness (`Ship.loadout_status`), with its words in the catalogue. */
-const loadoutStatuses = {
-  'Cached journal loadout': 'fleetView.loadoutStatus.cachedJournal',
-  'Verified at event time': 'fleetView.loadoutStatus.verified',
-  'Stored ship; cached or unknown loadout': 'fleetView.loadoutStatus.storedShip',
-  'Changed since last Loadout; cached': 'fleetView.loadoutStatus.changed',
-} as const;
 
 export function FleetView({
   c,
@@ -48,10 +43,10 @@ export function FleetView({
   const studio = useStudioText();
   const moduleNames = studio.moduleNames;
   const unknown = l10n('common:status.unknown');
-  const loadoutStatus = (status: string | null | undefined) =>
-    status && Object.hasOwn(loadoutStatuses, status)
-      ? l10n(loadoutStatuses[status as keyof typeof loadoutStatuses])
-      : status;
+  const loadoutStatus = (status: string | null | undefined) => {
+    const key = status ? loadoutStatusKey(status) : undefined;
+    return key ? localizedText(i18n, { key }) : status;
+  };
   const [sort, setSort] = useState('type');
   const [viewer, setViewer] = useState(false);
   const loadout = useRef<HTMLDivElement>(null);

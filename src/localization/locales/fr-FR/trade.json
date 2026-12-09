@@ -38,16 +38,8 @@
       "allowEddataQueries": "Autoriser les requêtes EDData (système et filtres)",
       "cachedReports": "Rapports en cache",
       "retrievedReports": "Rapports récupérés",
-      "retrieved": " · Récupéré ",
-      "observed": " · Observé ",
-      "buy": "Acheter ",
-      "crTSell": " Cr/t · Vente ",
-      "crTSupply": " Cr/t · Offre ",
-      "tDemand": " t · Demande",
-      "permits": "Permis",
       "required": "Requis",
-      "notReportedRequired": "Non signalé comme requis",
-      "accessRequiresGame": " · L'accès doit être vérifié en jeu."
+      "notReportedRequired": "Non signalé comme requis"
     },
     "accessible": {
       "commodityType": "Type de marchandise",
@@ -101,7 +93,11 @@
       "findSourceFirst": "Cherchez d'abord une source vérifiée dans Routes commerciales avant d'associer ce client.",
       "noTradeFits": "Aucun échange ne respecte les contraintes connues de cargaison, de budget, d'offre et de demande.",
       "eddataConsentFailed": "Impossible d'enregistrer le consentement EDData : {{reason}}",
-      "searchSaved": "Recherche enregistrée dans Alertes commerciales. Définissez-y un seuil de prix et activez les vérifications."
+      "searchSaved": "Recherche enregistrée dans Alertes commerciales. Définissez-y un seuil de prix et activez les vérifications.",
+      "detailSource": "{{source}} · Observé {{time}}",
+      "detailPrices": "Acheter {{buy}} Cr/t · Vente {{sell}} Cr/t · Offre {{supply}} t · Demande {{demand}} t",
+      "detailPermits": "Permis : {{permit}} · L'accès doit être vérifié en jeu.",
+      "reportSource": "{{provider}} · {{kind}} · Récupéré {{time}} · {{note}}"
     },
     "tab": {
       "buy": "Acheter",
@@ -119,6 +115,11 @@
       "grossMargin": "Marge brute",
       "straightLine": "Ligne droite (AL)",
       "jumpLowerBound": "Sauts (minimum)"
+    },
+    "reportNote": {
+      "community": "Les prix signalés peuvent changer. Vérifiez en jeu la fraîcheur, la demande, l'effet des ventes en gros, les permis et l'accès à la station. Les distances sont en ligne droite, pas des itinéraires tracés.",
+      "local": "Mode hors ligne : seul l'instantané Market.json actuel de la station correspondante est disponible.",
+      "simulated": "Données de marché SIMULÉES. Ce ne sont pas de vrais prix."
     }
   },
   "carrierCountdown": {
@@ -233,6 +234,9 @@
     },
     "accessible": {
       "dismissMarketNotice": "Ignorer l'avis de marché"
+    },
+    "message": {
+      "marketReport": "Rapport de marché : {{alert}} · {{station}}, {{system}}. Prix signalé {{price}} Cr/t ; à vérifier en jeu."
     }
   },
   "marketAlerts": {
@@ -256,13 +260,17 @@
       "supply": "offre",
       "checkInterval": "Intervalle de vérification",
       "scheduledChecks": "Vérifications programmées",
-      "lastChecked": "Dernière vérification : ",
       "never": "Jamais",
       "noCheckYet": "Pas encore de vérification",
-      "noSavedAlerts": "Aucune alerte enregistrée pour ce commandant. Enregistrez une recherche depuis Marchandises pour définir ses conditions de prix et de volume."
+      "noSavedAlerts": "Aucune alerte enregistrée pour ce commandant. Enregistrez une recherche depuis Marchandises pour définir ses conditions de prix et de volume.",
+      "noMatchingReports": "Aucun rapport correspondant"
     },
     "message": {
-      "minutes": "{{n}} minutes"
+      "minutes": "{{n}} minutes",
+      "lastChecked": "Dernière vérification : {{time}} · {{result}}",
+      "matchingMarkets_one": "{{count}} marché signalé correspondant",
+      "matchingMarkets_many": "{{count}} marchés signalés correspondants",
+      "matchingMarkets_other": "{{count}} marchés signalés correspondants"
     }
   },
   "dockedMarket": {
@@ -498,11 +506,6 @@
       "given": "{{pay}} cédés → {{receive}} reçus",
       "tradeForAt": "Échanger pour au moins {{wanted}}",
       "exchangeAmounts": "Céder {{given}} · Recevoir {{received}}"
-    },
-    "option": {
-      "raw": "Bruts",
-      "manufactured": "Manufacturés",
-      "encoded": "Encodés"
     }
   },
   "searchTerms": {

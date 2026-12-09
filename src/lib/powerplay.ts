@@ -1,5 +1,6 @@
 import reference from '../../data/powerplay-reference.json';
 import type { Commander, Evidence } from './types';
+import type { PowerplayActivityDetail } from './generated/PowerplayActivityDetail';
 import { coordinates, distance, type Point } from './routes';
 /** A message in the powerplay catalogue; the screen translates it. */
 export type PowerplayKey = import('i18next').ParseKeys<'powerplay'>;
@@ -37,7 +38,8 @@ export type PowerActivity = {
   delta?: number | null;
   total?: number | null;
   reported_gain?: number | null;
-  detail: string;
+  /** What the record adds to its event (`powerplay.rs` `ActivityDetail`); null when it says nothing more. */
+  detail: PowerplayActivityDetail | null;
   evidence: Evidence;
 };
 export type PowerProfile = {

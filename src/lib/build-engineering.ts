@@ -30,8 +30,8 @@ import engineerSystems from '../../data/engineer-systems.json';
 /**
  * What Elite Intel asks about a saved build's engineering by voice: which of its modules are still to engineer
  * compared with a ship the commander owns, the engineer who can do each, the materials short and trades that cover
- * some. Elite Intel flies there; this only says what and who. Protocol in Elite Intel's
- * `docs/integration/FrameShiftIntegration.md`, "Build engineering".
+ * some. Elite Intel flies there; this only says what and who. Protocol in `docs/ELITE-INTEL.md`, "Build engineering"
+ * and "Find an engineer".
  */
 
 /** How far the commander has got with an engineer, the journal's `EngineerProgress` state in lower case. */
@@ -234,19 +234,24 @@ function suggestTrades(
   for (const want of short) {
     if (trades.length === maxSuggestedTrades) break;
     const target = materialByName.get(normalize(want.name));
-    if (!target || want.missing == null || want.missing < 1 || want.missing > 1000) continue;
+    // WHY: planTrade throws outside these: a tradable material wanted, a whole number from 1 to 1,000. Each source
+    // below is tradable, of the target's category and not the target, so planTrade can always price the trade.
+    if (
+      !target ||
+      !tradableMaterials.includes(target) ||
+      want.missing == null ||
+      !Number.isInteger(want.missing) ||
+      want.missing < 1 ||
+      want.missing > 1000
+    )
+      continue;
     let best: { from: Material; cost: number; gained: number } | undefined;
     for (const from of tradableMaterials) {
       if (from.category !== target.category || from.symbol === target.symbol) continue;
       if (needed.has(from.symbol)) continue;
       const held = (recordedStock(c, from.name) ?? 0) - (spent.get(from.symbol) ?? 0);
       if (held <= 0) continue;
-      let trade;
-      try {
-        trade = planTrade(from, target, want.missing, held, want.owned);
-      } catch {
-        continue;
-      }
+      const trade = planTrade(from, target, want.missing, held, want.owned);
       if (!trade.affordable || trade.fits === false) continue;
       if (!best || trade.cost < best.cost) best = { from, cost: trade.cost, gained: trade.gained };
     }
@@ -331,8 +336,9 @@ export function buildEngineering(
         message: 'The build asks for engineering the catalog no longer has.',
       };
     }
-    for (const [name, qty] of Object.entries(cost)) required[name] = (required[name] ?? 0) + qty;
+    // WHY: materials count the listed modules only, so the shortfall is what the modules Elite Intel is sent need.
     if (modules.length === maxEngineeringModules) continue;
+    for (const [name, qty] of Object.entries(cost)) required[name] = (required[name] ?? 0) + qty;
     const special = left.experimentalDone ? undefined : assignment.experimental;
     const engineer = engineerFor(commander, module, assignment.blueprint, assignment.grade);
     const journalSlot = journalSlotOf.get(slot);

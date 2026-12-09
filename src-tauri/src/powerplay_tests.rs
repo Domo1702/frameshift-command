@@ -1,4 +1,4 @@
-use crate::{db::Database, state::GalaxyState};
+use crate::{db::Database, powerplay::ActivityDetail, state::GalaxyState};
 use serde_json::{json, Value};
 fn init() -> GalaxyState {
     let mut s = GalaxyState::default();
@@ -104,6 +104,25 @@ fn switching_leaving_missing_fields_rank_and_legacy_are_safe() {
         json!({"event":"PowerplayDeliver","Power":"Aisling Duval","Count":100}),
     );
     assert_eq!(s.commanders["P1:Live"].powerplay.merits, Some(500));
+    let details: Vec<_> = s.commanders["P1:Live"]
+        .powerplay
+        .recent
+        .iter()
+        .map(|row| row.detail.clone())
+        .collect();
+    assert_eq!(
+        details,
+        [
+            None,
+            Some(ActivityDetail::Reconciled),
+            None,
+            Some(ActivityDetail::Quantity {
+                amount: 100,
+                kind: "Test resource".into()
+            }),
+            Some(ActivityDetail::QuantityUnknown),
+        ]
+    );
     event(
         &mut s,
         "missing",
@@ -238,5 +257,24 @@ fn indexed_history_restart_and_upgrade_preserve_inventory_preferences_and_offset
             .unwrap()
             .unwrap()["targets"][0]["note"],
         "Keep my plan"
+    );
+}
+#[test]
+fn activities_saved_with_english_details_still_load() {
+    let mut saved = json!({"id":"j:1","timestamp":"2026-10-23T10:00:00Z","session":"s","event":"PowerplayMerits",
+        "power":null,"system":null,"location_context":null,"delta":null,"total":null,"reported_gain":null,
+        "detail":"Merit balance reconciled; activity attribution unavailable",
+        "evidence":{"provider":"Journal","classification":"LIVE_CONFIRMED","observed_at":"2026-10-23T10:00:00Z",
+            "retrieved_at":"2026-10-23T10:00:00Z","source_id":"j:1"}});
+    let row: crate::powerplay::Activity = serde_json::from_value(saved.clone()).unwrap();
+    assert_eq!(row.detail, None);
+    saved["detail"] = json!({"code":"quantity","amount":3,"kind":"Goods"});
+    let row: crate::powerplay::Activity = serde_json::from_value(saved).unwrap();
+    assert_eq!(
+        row.detail,
+        Some(ActivityDetail::Quantity {
+            amount: 3,
+            kind: "Goods".into()
+        })
     );
 }

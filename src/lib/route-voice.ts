@@ -146,9 +146,9 @@ export const routeVoice: RouteVoice = {
       // WHY: a refusal carries the route rules' own text ("Switch to the plan's ship ..."), which the commander
       // should hear. Anything else is a failure, not a refusal, and must not be spoken as one: it reaches
       // lookup_failed. Elite Intel's protocol code for a refusal stays `track_refused`, and its text stays the
-      // backend's English (`english`, not the display-language `message`): Elite Intel speaks it in its own voice.
+      // backend's English (`message`, never the display language): Elite Intel speaks it in its own voice.
       if (!(e instanceof CommandError) || e.code !== 'refused') throw e;
-      return { ok: false, code: 'track_refused', message: e.english };
+      return { ok: false, code: 'track_refused', message: e.message };
     }
     return { ok: true, fid: commanderFid(commander), id };
   },

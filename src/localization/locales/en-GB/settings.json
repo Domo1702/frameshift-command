@@ -13,6 +13,7 @@
     "speechLanguage": "Selected speech language: {{language}}",
     "preview": "Preview translation · native-speaker review pending",
     "pending": "Translation preview available only in Preview builds",
+    "reviewPending": "Native-speaker review pending. Please report wording problems.",
     "runtimeUpdateRequired": "Update the Supertonic runtime in Voice Library to use this speech language.",
     "runtimeUpdateAction": "Update Supertonic runtime",
     "runtimeImportAction": "Import Windows runtime archive",
@@ -180,7 +181,6 @@
       "voicePackProgress": "Voice pack progress",
       "voiceSampleText": "Voice sample text",
       "searchVoices": "Search voices",
-      "voiceFilter": "Voice {{key}} filter",
       "libraryAssignmentCategory": "Library assignment category",
       "availableVoices": "Available voices"
     },
@@ -254,7 +254,6 @@
       "globalSpeechRate": "Global speech rate · ",
       "suppressRepeatedAnnouncements": "Suppress repeated announcements during this system visit",
       "onlyApplicationS": "Only this application's speech is routed. Windows, GoXLR, game and Discord settings remain unchanged. A missing selected device stops speech until you choose another output.",
-      "announce": "Announce ",
       "installedVoice": "Installed voice",
       "effective": "Effective:",
       "noCompatibleInstalled": "No compatible installed voice",
@@ -278,9 +277,7 @@
       "stopPlayback": "Stop Playback",
       "testAnnouncement": "Test announcement",
       "stopSpeaking": "Stop speaking",
-      "refreshVoicesOutputs": "Refresh voices & outputs",
-      "preview": "Preview ",
-      "voice": " voice"
+      "refreshVoicesOutputs": "Refresh voices & outputs"
     },
     "option": {
       "importantDiscoveriesSamples": "Important discoveries and samples",
@@ -294,7 +291,32 @@
     "message": {
       "preferred": "{{value}} · {{preferred}} preferred",
       "voiceCharacterDepends": "{{value}}. Voice character depends on the installed voice; rate does not change its gender.",
-      "prefer": "{{automatic}} · prefer {{value2}}"
+      "prefer": "{{automatic}} · prefer {{value2}}",
+      "announce": "Announce {{category}}",
+      "previewVoice": "Preview {{category}} voice"
+    },
+    "style": {
+      "hge": "Calm, authoritative",
+      "exobiology": "Scientific, clear",
+      "mining": "Confident, informative",
+      "other": "Neutral ship computer"
+    },
+    "voiceOption": {
+      "hgeConfirmed": "Confirmed HGEs",
+      "hgePredicted": "Predicted HGE opportunities",
+      "hgeExpiring": "Expiring confirmed signals",
+      "bioSignals": "Biological signals",
+      "bioSpecies": "Speak supported species names",
+      "bioSamples": "Genetic samples",
+      "bioAnalysis": "Completed analysis",
+      "bioHighValue": "High-value findings",
+      "miningConfirmed": "Confirmed hotspots",
+      "miningPristine": "Confirmed pristine reserves",
+      "miningCommunity": "Community-reported prospects",
+      "miningOperations": "Live mining cockpit alerts (opt-in)",
+      "powerplayImportant": "Important confirmed Powerplay events",
+      "combatOperations": "Combat cockpit alerts (opt-in)",
+      "navigationAnnouncements": "Navigation guidance (opt-in)"
     }
   },
   "exobiologySettings": {

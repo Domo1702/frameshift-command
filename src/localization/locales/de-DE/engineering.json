@@ -248,8 +248,6 @@
       "desiredGrade": "Gewünschte Stufe",
       "experimentalEffect": "Experimenteller Effekt",
       "goalName": "Zielname",
-      "fixedOneTime": "Feste einmalige Ingenieurmodifikation · ",
-      "crTargetOwnership": " Cr. Besitz des Ziels und freie Modifikationsplätze müssen im Spiel geprüft werden. Es wird nur in der Referenz bestätigte kompatible Ausrüstung angeboten; experimentelle Stufen gibt es hier nicht.",
       "recipeSource": "Rezeptquelle",
       "catalogPlanningTarget": "Planungsziel aus dem Katalog; Besitz wird nicht erfasst.",
       "lastLoadoutEngineering": " · Letztes Engineering laut Ausstattung: {{value}} G{{value2}}. Dieser Snapshot kann veraltet sein; verbleibende Durchläufe werden unten eingetragen.",
@@ -258,7 +256,8 @@
       "recordedWorkshopAccess": "Der erfasste Werkstattzugang liegt unter der geplanten Stufe. Verbessern Sie den Zugang, bevor Sie dieses Ziel anwenden.",
       "combinedStockShortages": "Gesamtbestand und Fehlmengen",
       "noCompatibleVerified": "Für diese Auswahl ist kein kompatibles bestätigtes Rezept oder Modul verfügbar.",
-      "goalSaved": "Engineering-Ziel lokal gespeichert. Inventar und Ausstattung bleiben unverändert."
+      "goalSaved": "Engineering-Ziel lokal gespeichert. Inventar und Ausstattung bleiben unverändert.",
+      "personalRecipeNote": "Feste einmalige Ingenieurmodifikation · {{credits}} Cr. Besitz des Ziels und freie Modifikationsplätze müssen im Spiel geprüft werden. Es wird nur in der Referenz bestätigte kompatible Ausrüstung angeboten; experimentelle Stufen gibt es hier nicht."
     },
     "option": {
       "none": "Keiner"
@@ -553,7 +552,8 @@
       "noReliableSite": "Für dieses Material gibt es in der mitgelieferten Referenz derzeit keinen verlässlichen Fundort. Unter Details findest du Beschaffungswege, oder füge einen selbst überprüften Fundort hinzu.",
       "noReliableSiteOfType": "Für dieses Material gibt es in der mitgelieferten Referenz derzeit keinen verlässlichen Fundort dieser Art. Unter Details findest du Beschaffungswege, oder füge einen selbst überprüften Fundort hinzu.",
       "buildRequires": "{{build}} · {{amount}} benötigt",
-      "addedToWatchlist": "Zur Merkliste hinzugefügt"
+      "addedToWatchlist": "Zur Merkliste hinzugefügt",
+      "goalRequired": "Ziel: {{name}} · {{required}} benötigt"
     },
     "tab": {
       "bestLocations": "Beste Fundorte",
@@ -582,15 +582,15 @@
       "currentSystemUnknown": "Das aktuelle System ist unbekannt.",
       "cachedCommunityReports": "Zwischengespeicherte Community-Berichte",
       "communityReports": "Community-Berichte",
-      "retrieved": "· Abgerufen ",
       "noMatchingTrader": "Keine passenden Händlerberichte gefunden.",
       "ly": "{{value}} LY",
       "distanceUnavailable": "Entfernung nicht verfügbar",
-      "updated": "· Aktualisiert ",
       "unknown": "unbekannt"
     },
     "message": {
-      "nearby": "{{value}}-Händler in der Nähe"
+      "nearby": "{{value}}-Händler in der Nähe",
+      "source": "{{provider}} · {{kind}} · Abgerufen {{time}}",
+      "distanceUpdated": "{{distance}} · Aktualisiert {{time}}"
     }
   },
   "materialTile": {
@@ -757,7 +757,8 @@
         "combat": "{{rank}}",
         "trade": "{{rank}}",
         "federalNavy": "{{rank}}",
-        "index": "Rangstufe {{value}}"
+        "index": "Rangstufe {{value}}",
+        "imperialNavy": "{{rank}}"
       }
     },
     "next": {
@@ -876,9 +877,27 @@
       "consumables": "Verbrauchsgüter",
       "data": "Daten",
       "empty": "Nichts erfasst",
-      "stolen": "{{count}} gestohlen",
       "missionCargo": "Missionsfracht",
-      "incomplete": "Mengen können unvollständig sein"
+      "incomplete": "Mengen können unvollständig sein",
+      "stolen_one": "{{count}} gestohlen",
+      "stolen_other": "{{count}} gestohlen"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Upgrade aus dem Schiffs-Build",
+      "focusUnlock": "Fortschritt: {{focus}}",
+      "engineerUnlock": "{{engineer}} freischalten",
+      "buildEngineering": "Engineering für {{build}}"
+    },
+    "desired": {
+      "unlock": "Die gewählten Ingenieure und ihre tatsächlichen Voraussetzungen freischalten",
+      "buildEngineering": "Das in {{build}} bereits geplante Engineering anwenden; Besitz nicht bestätigt",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Vorgeschlagene Werkstätten aus kompatiblen Ingenieuren, bevorzugt nach erfasstem Zugang und Nähe. Alternativen bleiben im Baum verfügbar."
     }
   }
 }

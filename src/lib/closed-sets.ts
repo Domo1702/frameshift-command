@@ -6,6 +6,14 @@ export function isOneOf<const T>(values: readonly T[], value: unknown): value is
   return list.includes(value);
 }
 
+/**
+ * True when `key` is one of the table's own keys (not an inherited one such as `toString`), and narrows it so the
+ * table can be indexed with it: for looking up outside text in a table written in this code.
+ */
+export function hasKey<T extends object>(table: T, key: PropertyKey): key is keyof T {
+  return Object.hasOwn(table, key);
+}
+
 /** A record with one entry for every key, its value given by `value`. */
 export function fromKeys<K extends PropertyKey, V>(
   keys: readonly K[],

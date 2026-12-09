@@ -147,12 +147,9 @@ describe('routeVoice', () => {
       message: 'This plan belongs to another carrier',
     });
     vi.mocked(command).mockRejectedValueOnce(
-      new CommandError(
-        'refused',
-        'Dieser Plan gehört zu einem anderen Flottenträger',
-        undefined,
-        'This plan belongs to another carrier',
-      ),
+      new CommandError('refused', 'This plan belongs to another carrier', {
+        messageKey: 'errors:navigation.otherCarrier',
+      }),
     );
     expect(await routeVoice.track('a')).toMatchObject({
       message: 'This plan belongs to another carrier',

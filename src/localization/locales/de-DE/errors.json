@@ -175,7 +175,8 @@
     "usageLimit": "EliteHub-Nutzungslimit erreicht; Aktualisierung pausiert",
     "rejected": "EliteHub-GraphQL-Fehler; Abfrage, Schema oder Nutzungskontingent abgelehnt. Zwischengespeicherte Beobachtungen bleiben verfügbar.",
     "noCache": "Keine zwischengespeicherten EliteHub-Berichte für diese Suche",
-    "unavailable": "Der EliteHub-Dienst ist nicht verfügbar"
+    "unavailable": "Der EliteHub-Dienst ist nicht verfügbar",
+    "paused": "EliteHub-Aktualisierung pausiert bis {{until}}"
   },
   "ai": {
     "consent": "Erteilen Sie zuerst in den Einstellungen die Einwilligung zur KI-Datenfreigabe auf Anfrage",
@@ -210,5 +211,14 @@
     "unreachable": "Spansh war nicht erreichbar; die lokalen Journal-Einträge bleiben verfügbar",
     "unavailable": "Spansh ist nicht verfügbar (HTTP {{status}})",
     "paused": "Spansh hat FrameShift Command gebeten, langsamer zu werden; Anfragen werden in etwa {{seconds}} s fortgesetzt"
+  },
+  "storage": {
+    "settingsLoad": "Einstellungen konnten nicht geladen werden: {{error}}",
+    "settingsMigrate": "Einstellungen konnten nicht in die Datenbank übertragen werden: {{error}}",
+    "settingsSave": "Einstellungen konnten nicht gespeichert werden: {{error}}",
+    "voicePreferences": "Spracheinstellungen konnten nicht gespeichert werden: {{error}}",
+    "notificationsSave": "Benachrichtigungsverlauf/-einstellungen konnten nicht gespeichert werden: {{error}}",
+    "notificationsLoad": "Benachrichtigungsverlauf konnte nicht geladen werden: {{error}}",
+    "voiceAnnouncement": "Sprachansage: {{error}}"
   }
 }

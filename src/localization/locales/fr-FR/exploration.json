@@ -81,9 +81,8 @@
       "replayObservation": "Observation du rejeu",
       "journalConfirmed": "Confirmé par le journal",
       "sourceUnknown": "Source inconnue",
-      "threat": "Menace ",
-      "unknown": "inconnu",
       "lifetimeUnknown": "Durée de vie inconnue",
+      "timeLeft": "Reste {{time}}",
       "factionUnknown": "Faction inconnue",
       "materialsUnknownUntil": "Matériaux inconnus avant la visite",
       "noConfirmedHge": "Aucune HGE confirmée enregistrée dans ce système.",
@@ -100,11 +99,7 @@
       "manualReference": "Référence manuelle : {{reference}}",
       "followingJournal": "Suivi du journal : {{value}}",
       "sortBy": "Trier par",
-      "previousSavedResults": " Les résultats enregistrés précédents restent affichés ci-dessous.",
       "searchingSupportedCommunity": "Recherche dans les relevés communautaires pris en charge…",
-      "reference": "Référence : ",
-      "ly": " LY · ",
-      "providerPage": " · Page du fournisseur ",
       "predicted": "Prédit",
       "factionNameNot": "Nom de faction non communiqué",
       "allegianceUnknown": "Allégeance inconnue",
@@ -159,7 +154,11 @@
       "candidate": "Candidat {{material}}",
       "indexedCandidateRecords": "{{value}} enregistrements candidats indexés ; ce n’est pas un nombre vérifié de destinations correspondantes.",
       "reportedInfluence": "Influence signalée :{{value}}{{value2}} %",
-      "unrecognisedReport": "Rapport HGE non reconnu ; les résultats n'ont pas été affichés."
+      "unrecognisedReport": "Rapport HGE non reconnu ; les résultats n'ont pas été affichés.",
+      "threat": "Menace {{level}}",
+      "threatUnknown": "Menace inconnue",
+      "searchContext": "Référence : {{system}} · {{radius}} LY · {{material}} · {{state}} · Page du fournisseur {{page}}",
+      "searchFailed": "{{error}} Les résultats enregistrés précédents restent ci-dessous."
     },
     "label": {
       "predictedHgeCandidates": "Rayon des candidats HGE prédits",
@@ -199,77 +198,6 @@
     "text": {
       "systemNameCopied": "Nom du système copié",
       "clipboardUnavailableSelect": "Presse-papiers indisponible. Sélectionnez le nom du système et appuyez sur Ctrl+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "Les recherches externes sont désactivées pendant le rejeu simulé.",
-      "referenceSystem": "Système de référence",
-      "radiusLy": "Rayon (LY)",
-      "traderCategory": "Catégorie de négociant",
-      "factionState": "État de faction",
-      "desiredMaterial": "Matériau souhaité",
-      "suggestedState": "État proposé",
-      "commodity": "Marchandise",
-      "requireLargePad": "Exiger une grande plateforme",
-      "excludePlanetaryStations": "Exclure les stations planétaires",
-      "excludePermitSystems": "Exclure les systèmes sous permis",
-      "predictionRules": "Règles de prédiction ",
-      "newpEngineeringGuide": "Guide d’ingénierie NEWP",
-      "matchesIndicatePromising": ". Les correspondances indiquent des conditions de faction prometteuses, pas un signal découvert ni un butin garanti. None/Election est un sous-ensemble prudent pour les butins liés à l’allégeance ; d’autres conditions peuvent aussi les produire.",
-      "maximumObservationAge": "Âge maximum d’observation (heures)",
-      "cargoSellTonnes": "Cargaison à vendre (tonnes)",
-      "nearbyMatchingReports": "Rapports correspondants à proximité, classés par distance et par ancienneté de l’observation à la source sur cette page. Les dates inconnues restent inconnues.",
-      "systemDistance": "Système / distance",
-      "matchingFactionConditions": "Conditions de faction correspondantes",
-      "populationPermit": "Population / permis",
-      "recordUpdated": "Relevé mis à jour",
-      "stationSystem": "Station / système",
-      "distanceArrival": "Distance / arrivée",
-      "categoryPads": "Catégorie / plateformes",
-      "systemRing": "Système / anneau",
-      "reportedHotspotComposition": "Point chaud / composition signalés",
-      "signalObservation": "Observation du signal",
-      "marketSystem": "Marché / système",
-      "priceDemand": "Prix / demande",
-      "distancePads": "Distance / plateformes",
-      "marketObservation": "Observation du marché",
-      "predictedCandidate": "Candidat prédit",
-      "permitUnknown": "Permis inconnu",
-      "permitRequired": "Permis requis",
-      "noPermitReported": "Aucun permis signalé",
-      "landingUnknown": "Atterrissage inconnu",
-      "planetary": "Planétaire",
-      "orbital": "En orbite",
-      "compositionUnknown": "Composition inconnue",
-      "demandBelowCargo": "Demande inférieure à la cargaison",
-      "crT": " Cr/t",
-      "nearbyMarketsRecent": "Cette page privilégie les marchés proches aux observations récentes. La demande, l’accès à l’amarrage, les permis et la baisse des prix lors des ventes en gros doivent être vérifiés en jeu. Le montant brut affiché est une estimation ; il exclut les frais de voyage et les variations de prix."
-    },
-    "accessible": {
-      "referenceSystem": "Système de référence ({{title}})",
-      "radius": "Rayon ({{title}})"
-    },
-    "placeholder": {
-      "systemName": "Nom du système"
-    },
-    "action": {
-      "searching": "Recherche…",
-      "searchNearby": "Rechercher à proximité",
-      "refreshResults": "Actualiser les résultats",
-      "previous": "Précédent"
-    },
-    "message": {
-      "enableSpanshNearby": "Activez « Recherches Spansh à proximité » dans les Paramètres pour chercher les relevés communautaires dans un rayon de{{value}}{{value2}} LY.",
-      "commodities": "Ouvrir {{mineral}} dans Marchandises",
-      "reference": "Référence : {{system}} · {{radius}} LY · {{value3}}{{value4}}correspondances indexées · Page {{value5}}{{value6}}{{value7}}",
-      "ls": "{{value}} ls",
-      "demand": "Demande {{value}} t",
-      "listedGross": "Brut affiché {{value}} Cr",
-      "pads": "{{value}} ls · plateformes {{r}}"
-    },
-    "label": {
-      "radius": "Rayon ({{title}})"
     }
   },
   "predictedHgeCandidates": {
@@ -513,6 +441,16 @@
     },
     "message": {
       "recordedBodies": "{{length}} corps enregistrés"
+    },
+    "column": {
+      "body": "Corps",
+      "type": "Type",
+      "arrival": "Arrivée",
+      "scanState": "État du scan",
+      "bio": "Signaux bio",
+      "atmosphereGravity": "Atmosphère / gravité",
+      "baseEstimate": "Est. de base",
+      "actions": "Actions"
     }
   },
   "explorerDiscoveryValue": {
@@ -805,7 +743,7 @@
       "retryEdsmRoute": "Relancer les vérifications EDSM de l’itinéraire",
       "knownPreviouslyDiscovered": "Connu : déjà découvert. Nouveau : non découvert lors de l’enregistrement. Inconnu : aucun indicateur de découverte enregistré.",
       "starClass": "Classe d’étoile {{value}}",
-      "baseCartographics": "{{system}} · Données cartographiques de base {{value}}{{value3}}",
+      "baseCartographics": "{{system}} · Données cartographiques de base {{value}}",
       "knownSubtotalSome": "Sous-total connu ; certains corps n’ont pas d’estimation prise en charge",
       "recordedBaseEstimate": "Estimation de base enregistrée",
       "greyNamesKnown": "Noms gris : connus d’EDSM. Noms rouge chaud : aucun relevé EDSM, ce qui ne prouve pas l’absence de visiteurs précédents. Les icônes de découverte décrivent les indices enregistrés sur la planète ou l’étoile d’arrivée.",
@@ -813,7 +751,8 @@
       "supportedBodyBase": "Fourchette de base du corps prise en charge. Les alternatives ne s’additionnent pas. * Sous-total incomplet ou fourchette de référence du genre ; aucun bonus de découverte ni crédit encaissé n’est supposé.",
       "referenceRewardRange": "Fourchette de récompense de référence pour les espèces connues de ce genre. Ce n’est ni une prédiction propre au corps ni des crédits encaissés.",
       "perSpeciesBase": "{{value}} · Estimation de base par espèce ; les candidats ne sont pas des crédits encaissés",
-      "starClassUnknown": "Classe d'étoile inconnue"
+      "starClassUnknown": "Classe d'étoile inconnue",
+      "baseCartographicsPartial": "{{system}} · Données cartographiques de base {{value}} · partiel"
     },
     "action": {
       "viewAllBodies": " Voir tous les corps",
@@ -1201,6 +1140,21 @@
     },
     "value": {
       "notRecorded": "Non enregistré"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Âge de l’observation inconnu",
+      "justNow": "Observé à l’instant",
+      "minutes": "Observé il y a {{minutes}} min",
+      "hours": "Observé il y a {{hours}} h",
+      "days": "Observé il y a {{days}} j"
+    },
+    "reportStatus": {
+      "stale": "Cache périmé",
+      "cached": "Rapport en cache",
+      "community": "Rapport communautaire",
+      "unknown": "Classification de la source inconnue"
     }
   }
 }

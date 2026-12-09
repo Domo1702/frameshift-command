@@ -7,7 +7,8 @@ import type { Commander } from './types';
  */
 export type AlertDestination = { fid: string; system: string; address: string };
 
-const addressPattern = /^\d{1,20}$/;
+/** Elite Intel reads an address as a Java `long`, which has at most 19 digits. */
+const addressPattern = /^\d{1,19}$/;
 const maxSystemName = 64;
 
 /**
@@ -26,20 +27,4 @@ export function alertDestination(
   if (here?.StarSystem && here.StarSystem.trim().toLowerCase() === system.toLowerCase())
     return null;
   return { fid: commanderFid(commander), system, address };
-}
-
-type Listener = (destination: AlertDestination) => void;
-const listeners = new Set<Listener>();
-
-/** Hands a destination to whoever passes it to Elite Intel; nothing happens when no one listens. */
-export function sendAlertDestination(destination: AlertDestination) {
-  for (const listener of listeners) listener(destination);
-}
-
-/** Listens for alert destinations; returns the function that stops listening. */
-export function onAlertDestination(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
 }

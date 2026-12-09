@@ -35,8 +35,10 @@ import {
 } from '../lib/markets';
 import { useMarkets, useMarketWorkspace } from '../lib/market-workspace';
 import { shipReadings } from '../lib/ship-readings';
-import { formatNumber as n, displayLocale, formatTime } from '../lib/utils';
-import { MarketResults, useMarketText } from './MarketResults';
+import { formatNumber as n, formatTime } from '../lib/utils';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { MarketResults } from './MarketResults';
+import { useMarketText } from '../lib/use-market-text';
 import {
   CargoView,
   DockedMarket,
@@ -46,6 +48,7 @@ import {
 } from './MarketPanels';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { useConsent } from '../lib/consent';
+import { localizedErrorText } from '../lib/localized-text';
 
 const commodityKinds = ['All', 'Rare', 'Standard'] as const;
 /** The market sources; the two providers are named as they are, the other two choices from the catalogue. */
@@ -92,6 +95,13 @@ export const defaultMarketQuery = (system = ''): MarketQuery => ({
   page: 0,
   provider: 'auto',
 });
+/** The screen's own note on a market report: the backend's `warning` is English and stays in the report. */
+const reportNoteKey = (report: MarketReport) =>
+  report.classification === 'LOCAL_ONLY'
+    ? 'commodities.reportNote.local'
+    : report.classification === 'SIMULATED'
+      ? 'commodities.reportNote.simulated'
+      : 'commodities.reportNote.community';
 export function Commodities({
   c,
   demo,
@@ -105,7 +115,8 @@ export function Commodities({
   aiReady: boolean;
   model: AiModel;
 }) {
-  const { t: l10n } = useTranslation(['trade', 'common']);
+  const { t: l10n, i18n } = useTranslation(['trade', 'common']);
+  const format = useDisplayFormat();
   const text = useMarketText();
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
@@ -291,7 +302,7 @@ export function Commodities({
       setSelected(filtered[0]);
       return filtered;
     } catch (e) {
-      if (token === generation.current) setError(String(e));
+      if (token === generation.current) setError(localizedErrorText(i18n, e));
       return [];
     } finally {
       if (token === generation.current) setBusy(false);
@@ -347,7 +358,7 @@ export function Commodities({
       setRoute(found[0]);
       if (!found.length) setError(l10n('commodities.message.noQualifyingRoute'));
     } catch (e) {
-      if (token === generation.current) setError(String(e));
+      if (token === generation.current) setError(localizedErrorText(i18n, e));
     } finally {
       if (token === generation.current) setBusy(false);
     }
@@ -788,7 +799,7 @@ export function Commodities({
                   eddataConsent.set(e.target.checked).catch((failure) =>
                     setError(
                       l10n('commodities.message.eddataConsentFailed', {
-                        reason: String(failure),
+                        reason: localizedErrorText(i18n, failure),
                       }),
                     ),
                   );
@@ -820,13 +831,16 @@ export function Commodities({
             </button>
           </div>
           {report && (
-            <p className="market-source" title={report.warning ?? undefined}>
-              {report.provider} ·{' '}
-              {report.classification === 'CACHED'
-                ? l10n('commodities.text.cachedReports')
-                : l10n('commodities.text.retrievedReports')}
-              {l10n('commodities.text.retrieved')}
-              {new Date(report.retrieved_at).toLocaleString(displayLocale())} · {report.warning}
+            <p className="market-source" title={l10n(reportNoteKey(report))}>
+              {l10n('commodities.message.reportSource', {
+                provider: report.provider,
+                kind:
+                  report.classification === 'CACHED'
+                    ? l10n('commodities.text.cachedReports')
+                    : l10n('commodities.text.retrievedReports'),
+                time: format.timestamp(report.retrieved_at),
+                note: l10n(reportNoteKey(report)),
+              })}
             </p>
           )}
         </details>
@@ -897,24 +911,26 @@ export function Commodities({
               <p key={r.id}>
                 {r.station}, {r.system}
                 <br />
-                {text.source(r.source)}
-                {l10n('commodities.text.observed')}
-                {r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown')}
+                {l10n('commodities.message.detailSource', {
+                  source: text.source(r.source),
+                  time: r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown'),
+                })}
                 <br />
-                {l10n('commodities.text.buy')}
-                {n(r.buy)}
-                {l10n('commodities.text.crTSell')}
-                {n(r.sell)}
-                {l10n('commodities.text.crTSupply')}
-                {n(r.supply)}
-                {l10n('commodities.text.tDemand')} {n(r.demand)} t<br />
-                {l10n('commodities.text.permits')}{' '}
-                {r.permit == null
-                  ? l10n('common:status.unknown')
-                  : r.permit
-                    ? l10n('commodities.text.required')
-                    : l10n('commodities.text.notReportedRequired')}
-                {l10n('commodities.text.accessRequiresGame')}
+                {l10n('commodities.message.detailPrices', {
+                  buy: n(r.buy),
+                  sell: n(r.sell),
+                  supply: n(r.supply),
+                  demand: n(r.demand),
+                })}
+                <br />
+                {l10n('commodities.message.detailPermits', {
+                  permit:
+                    r.permit == null
+                      ? l10n('common:status.unknown')
+                      : r.permit
+                        ? l10n('commodities.text.required')
+                        : l10n('commodities.text.notReportedRequired'),
+                })}
               </p>
             ))}
           </section>

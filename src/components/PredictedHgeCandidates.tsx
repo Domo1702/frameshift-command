@@ -4,10 +4,10 @@ import type { HgeCandidateScan } from '../lib/hge-candidates';
 import { hgeRadius, pinpointedHge } from '../lib/hge-candidates';
 import { hgeRules } from '../lib/intelligence';
 import { formatNumber, formatTime } from '../lib/utils';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
 import { Button } from './ui/button';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import type { Commander } from '../lib/types';
 
 export function PredictedHgeCandidates({

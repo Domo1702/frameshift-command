@@ -276,6 +276,41 @@
       "tooLarge": "El archivo importado supera {{size}}",
       "notFrameShift": "Elige un archivo JSON de navegación de FrameShift",
       "unsupportedVersion": "Formato o versión de navegación no compatible"
+    },
+    "importError": {
+      "empty": "El archivo de ruta está vacío",
+      "invalidJson": "Archivo de ruta JSON no válido",
+      "galaxyPlotter": "Esto es una exportación del Galaxy Plotter. Usa aquí una exportación del Neutron Plotter o del planificador de portanaves.",
+      "noSpanshRoute": "No se encontró ninguna ruta de Spansh. Descarga la ruta de neutrones o de portanaves completada como JSON o CSV en inglés.",
+      "duplicateHeadings": "El CSV tiene encabezados de columna duplicados",
+      "missingSystemColumn": "Falta la columna «System Name». Descarga JSON o configura las exportaciones CSV de Spansh en inglés.",
+      "bodyList": "Esto es una lista de cuerpos de exploración. Usa una exportación de ruta de neutrones o de portanaves.",
+      "fieldCount": "La fila CSV {{row}} tiene un número de campos distinto al del encabezado",
+      "invalidRow": "Fila de ruta {{row}} no válida",
+      "invalidNumber": "Fila {{row}}: valor no válido para {{field}}",
+      "invalidFlag": "Fila {{row}}: indicador no válido para {{field}}; usa JSON o CSV en inglés",
+      "missingSystem": "Fila {{row}}: falta el nombre del sistema",
+      "originLeg": "La primera fila debe ser el origen de la ruta, con distancia del tramo anterior cero o en blanco",
+      "unexpectedQuote": "Comillas inesperadas en el CSV",
+      "textAfterQuote": "Texto inesperado tras un campo CSV entre comillas",
+      "routeTooLong": "La ruta supera los {{max}} sistemas",
+      "unterminatedQuote": "Campo CSV entre comillas sin cerrar"
+    },
+    "importField": {
+      "legDistance": "distancia del tramo",
+      "jumpCount": "número de saltos",
+      "tritiumEstimate": "estimación de tritio por salto",
+      "neutron": "estrella de neutrones",
+      "refuel": "repostaje",
+      "icyRing": "anillo helado",
+      "pristine": "prístino"
+    },
+    "importWarning": {
+      "origin": "La primera fila es el origen. Los puntos de ruta mantienen el orden del archivo; los sistemas repetidos se conservan.",
+      "neutronWaypoints": "Las entradas de neutrones son puntos de ruta, no necesariamente cada salto. Comprueba en Spansh las decisiones de impulso y repostaje.",
+      "csvNoAddresses": "JSON conserva las direcciones y coordenadas de los sistemas. CSV no, y Elite Intel no puede volar una ruta sin ellas.",
+      "tritiumEstimates": "Los valores de tritio son estimaciones importadas, no lecturas actuales del depósito. Vuelve a trazar si cambia la carga del portanaves. Se desconoce la hora del cálculo; la fecha de origen es la de importación del archivo.",
+      "noTritium": "Este archivo no tiene estimaciones de tritio por salto. Las necesidades de combustible siguen siendo desconocidas."
     }
   },
   "schedule": {

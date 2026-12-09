@@ -248,8 +248,6 @@
       "desiredGrade": "Grau desejado",
       "experimentalEffect": "Efeito experimental",
       "goalName": "Nome do objetivo",
-      "fixedOneTime": "Modificação fixa e única de engenheiro · ",
-      "crTargetOwnership": " Cr. A posse do item e os espaços de modificação disponíveis devem ser verificados no jogo. Só equipamentos compatíveis verificados na referência são oferecidos; graus de efeito experimental não se aplicam.",
       "recipeSource": "Fonte da receita",
       "catalogPlanningTarget": "Alvo de planejamento do catálogo; a posse não é registrada.",
       "lastLoadoutEngineering": " · Última engenharia da configuração: {{value}} G{{value2}}. Este registro pode estar desatualizado; as aplicações restantes são informadas abaixo.",
@@ -258,7 +256,8 @@
       "recordedWorkshopAccess": "O acesso registrado à oficina está abaixo do grau planejado. Melhore o acesso antes de aplicar este objetivo.",
       "combinedStockShortages": "Estoque e faltas combinados",
       "noCompatibleVerified": "Nenhuma receita ou módulo verificado compatível disponível para esta seleção.",
-      "goalSaved": "Objetivo de engenharia salvo localmente. Inventário e configuração não foram alterados."
+      "goalSaved": "Objetivo de engenharia salvo localmente. Inventário e configuração não foram alterados.",
+      "personalRecipeNote": "Modificação fixa e única de engenheiro · {{credits}} Cr. A posse do item e os espaços de modificação disponíveis devem ser verificados no jogo. Só equipamentos compatíveis verificados na referência são oferecidos; graus de efeito experimental não se aplicam."
     },
     "option": {
       "none": "Nenhuma"
@@ -553,7 +552,8 @@
       "noReliableSite": "A referência incluída ainda não tem um local confiável para este material. Veja Detalhes para formas de obtenção ou adicione um local verificado por você.",
       "noReliableSiteOfType": "A referência incluída ainda não tem um local confiável deste tipo para este material. Veja Detalhes para formas de obtenção ou adicione um local verificado por você.",
       "buildRequires": "{{build}} · requer {{amount}}",
-      "addedToWatchlist": "Adicionado à lista de acompanhamento"
+      "addedToWatchlist": "Adicionado à lista de acompanhamento",
+      "goalRequired": "Meta: {{name}} · {{required}} necessários"
     },
     "tab": {
       "bestLocations": "Melhores locais",
@@ -582,15 +582,15 @@
       "currentSystemUnknown": "Sistema atual desconhecido.",
       "cachedCommunityReports": "Relatórios da comunidade em cache",
       "communityReports": "Relatórios da comunidade",
-      "retrieved": "· Obtido em ",
       "noMatchingTrader": "Nenhum relatório de comerciante correspondente retornado.",
       "ly": "{{value}} LY",
       "distanceUnavailable": "Distância indisponível",
-      "updated": "· Atualizado em ",
       "unknown": "desconhecido"
     },
     "message": {
-      "nearby": "Comerciantes de {{value}} próximos"
+      "nearby": "Comerciantes de {{value}} próximos",
+      "source": "{{provider}} · {{kind}} · Obtido em {{time}}",
+      "distanceUpdated": "{{distance}} · Atualizado em {{time}}"
     }
   },
   "materialTile": {
@@ -757,7 +757,8 @@
         "combat": "{{rank}}",
         "trade": "{{rank}}",
         "federalNavy": "{{rank}}",
-        "index": "classificação {{value}}"
+        "index": "classificação {{value}}",
+        "imperialNavy": "{{rank}}"
       }
     },
     "next": {
@@ -876,9 +877,28 @@
       "consumables": "Consumíveis",
       "data": "Dados",
       "empty": "Nada registrado",
-      "stolen": "{{count}} roubados",
       "missionCargo": "Carga de missão",
-      "incomplete": "As quantidades podem estar incompletas"
+      "incomplete": "As quantidades podem estar incompletas",
+      "stolen_one": "{{count}} roubado",
+      "stolen_many": "{{count}} roubados",
+      "stolen_other": "{{count}} roubados"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Melhoria da montagem de nave",
+      "focusUnlock": "Progressão: {{focus}}",
+      "engineerUnlock": "Desbloquear {{engineer}}",
+      "buildEngineering": "Engenharia de {{build}}"
+    },
+    "desired": {
+      "unlock": "Desbloquear os engenheiros selecionados e seus pré-requisitos reais",
+      "buildEngineering": "Aplicar a engenharia já planejada em {{build}}; posse não verificada",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Oficinas sugeridas entre engenheiros compatíveis, priorizando o acesso registrado e a proximidade. As alternativas continuam disponíveis na árvore."
     }
   }
 }

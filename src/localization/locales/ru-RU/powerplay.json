@@ -140,7 +140,9 @@
       "selectedNetworkSystem_one": "Выбранная система сети · {{count}} подходящее наблюдение",
       "selectedNetworkSystem_other": "Выбранная система сети · {{count}} подходящего наблюдения",
       "selectedNetworkSystem_many": "Выбранная система сети · {{count}} подходящих наблюдений",
-      "selectedNetworkSystem_few": "Выбранная система сети · {{count}} подходящих наблюдения"
+      "selectedNetworkSystem_few": "Выбранная система сети · {{count}} подходящих наблюдения",
+      "workspaceLoadFailed": "Не удалось загрузить рабочую область Powerplay: {{error}}",
+      "workspaceSaveFailed": "Не удалось сохранить изменения: {{error}}"
     },
     "tab": {
       "myPower": "Моя держава",
@@ -239,7 +241,6 @@
       "retrievedCacheExpires": "Получено {{value}} · кэш истекает {{value2}}",
       "enableCommunityData": "Включите данные сообщества в настройках выше, чтобы искать в EliteHub.",
       "sortReports": "Сортировка отчётов",
-      "unavailable": "Недоступно",
       "cached": "Из кэша · ",
       "elitehubVault": "EliteHub Vault",
       "loadingReports": "Загрузка отчётов…",
@@ -255,7 +256,9 @@
       "communityReportedElitehub": "По отчётам сообщества · EliteHub Vault",
       "currentSystemSources": "Источники по текущей системе расходятся",
       "noCommunityObservation": "Наблюдений сообщества по текущей системе нет.",
-      "evidenceCached": "Из кэша"
+      "evidenceCached": "Из кэша",
+      "olderThanDay": "Старше 24 часов / общая отметка времени системы",
+      "generalTimestamp": "Общая отметка времени системы; время наблюдения Powerplay недоступно"
     },
     "action": {
       "useCurrentSystem": "Текущая система",
@@ -283,11 +286,51 @@
     },
     "message": {
       "radiusReportsProvider": "Отчётов в радиусе: {{length}} · на странице источника до 25",
-      "journal": "Журнал {{value}} · сообщество{{value2}}{{value3}}"
+      "journal": "Журнал {{value}} · сообщество{{value2}}{{value3}}",
+      "powerDisagreement": "Контролирующая держава: журнал «{{journal}}», сообщество «{{community}}»",
+      "stateDisagreement": "Состояние: журнал «{{journal}}», сообщество «{{community}}»",
+      "refreshFailed": "Не удалось обновить; ранее полученные отчёты сохранены. {{error}}",
+      "settingsNotSaved": "Настройки не сохранены: {{error}}"
     },
     "label": {
       "copySystem": "Копировать систему",
       "copyCoordinates": "Копировать координаты"
+    },
+    "fact": {
+      "commander": "Командир",
+      "pledgedPower": "Держава присяги",
+      "rank": "Ранг",
+      "merits": "Заслуги",
+      "currentSystem": "Текущая система",
+      "latestJournalUpdate": "Последнее обновление журнала",
+      "controllingPower": "Контролирующая держава",
+      "state": "Состояние",
+      "controlTierProgress": "Прогресс уровня контроля",
+      "reinforcement": "Укрепление",
+      "undermining": "Подрыв",
+      "vulnerability": "Уязвимость",
+      "coordinates": "Координаты",
+      "distanceFromReference": "Расстояние от опорной системы",
+      "providerSystemUpdated": "Система обновлена у поставщика",
+      "retrieved": "Получено",
+      "freshness": "Актуальность",
+      "system": "Система",
+      "powerplayState": "Состояние Powerplay",
+      "observed": "Зафиксировано",
+      "power": "Держава"
+    },
+    "column": {
+      "systemCopy": "Система / Копировать",
+      "powerState": "Держава / Состояние",
+      "control": "Контроль",
+      "vulnerability": "Уязвимость",
+      "distance": "Расстояние",
+      "updatedSource": "Обновлено / Источник"
+    },
+    "note": {
+      "providerPaging": "25 отчётов на страницу, по расстоянию у поставщика. Радиус применяется к этим записям локально. Отсутствие контролирующей державы или уязвимости означает «недоступно», а не «не занято». updatedAt — общая временная метка системы.",
+      "cached": "Ранее полученные отчёты EliteHub; проверьте время источника и получения. Без сети или при отключённом автообновлении могут отображаться более старые данные.",
+      "refreshPaused": "Обновление приостановлено из-за лимита запросов или паузы поставщика; показаны отчёты из кэша"
     }
   },
   "powerplayNetwork": {
@@ -322,7 +365,8 @@
       "noLossAll": "Потеря всей известной поддержки не установлена. Могут оставаться другие зафиксированные опоры.",
       "selectSystemInspect": "Выберите систему, чтобы просмотреть её записанную сеть.",
       "insufficientGeographicCoverage": "Географического охвата недостаточно для полного прогноза каскада. Эта модель не предсказывает падение системы, будущее влияние, очки контроля или вероятность успеха. Ненаблюдаемые опоры и изменения в следующих циклах могут изменить результат.",
-      "publicMechanicsReference": "Открытый справочник по механикам"
+      "publicMechanicsReference": "Открытый справочник по механикам",
+      "notSupportAnchor": "Не является наблюдаемой опорой поддержки"
     },
     "heading": {
       "supportDependencies": "Зависимости поддержки",
@@ -332,6 +376,18 @@
       "lySupportRange": "{{value}} св. лет · радиус поддержки {{radius}} св. лет",
       "hypothetical": "Гипотетический · {{value}}",
       "recordedDependentsLose": "Записанных зависимых систем, теряющих всю наблюдаемую поддержку в этом сценарии: {{length}}"
+    },
+    "option": {
+      "removeAnchor": "Убрать выбранную опору",
+      "fortifyAnchor": "Сделать выбранную опору укреплённой",
+      "exploitAnchor": "Сделать выбранную опору эксплуатируемой"
+    },
+    "fact": {
+      "recordedPower": "Записанная держава",
+      "supportRange": "Радиус поддержки",
+      "observed": "Зафиксировано",
+      "freshness": "Актуальность",
+      "knownRelationships": "Известные связи"
     }
   },
   "pPSource": {

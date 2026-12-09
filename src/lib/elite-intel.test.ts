@@ -78,7 +78,12 @@ const config = {
   autoReconnect: true,
   hudSpeech: true,
 };
-function fixture(saved: unknown = config) {
+/** What answers the tools beyond page opening; a tool is declared only when its answerer is given. */
+type Tools = Pick<
+  ConstructorParameters<typeof EliteIntelClient>[0],
+  'findHge' | 'shipBuilds' | 'engineering' | 'routes' | 'powerplay' | 'hud'
+>;
+function fixture(saved: unknown = config, tools: Tools = {}) {
   const sockets: FakeSocket[] = [],
     navigate = vi.fn(),
     speechFinished = vi.fn(),
@@ -88,6 +93,7 @@ function fixture(saved: unknown = config) {
     save,
     navigate,
     speechFinished,
+    ...tools,
     createSocket: () => {
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -106,12 +112,13 @@ const request = (page = 'materials', id: unknown = '123', extra = {}) => ({
   arguments: { page },
   ...extra,
 });
-async function ready() {
-  const f = fixture();
+/** A client Elite Intel has accepted, answering with `tools`, which the result hands back as given. */
+async function ready<T extends Tools>(tools: T) {
+  const f = fixture(config, tools);
   await f.client.start();
   f.sockets[0].open();
   f.sockets[0].acknowledge();
-  return { ...f, socket: f.sockets[0] };
+  return { ...f, ...tools, socket: f.sockets[0] };
 }
 
 const line = (id: string, critical = false) =>
@@ -125,7 +132,7 @@ async function speaking() {
 }
 
 it('hands lines to Elite Intel only when it offers the speech lifecycle and the switch is on', async () => {
-  const { client, socket, speechFinished } = await ready();
+  const { client, socket, speechFinished } = await ready({});
   await client.configure({ ...config, hudSpeech: true });
   expect(eliteIntelSpeechReady(client.getSnapshot())).toBe(false);
   client.announce(line('sp-1'));
@@ -305,7 +312,7 @@ it('registers labels and IDs only, and requires acknowledgement before execution
 });
 
 it('one handler opens every advertised page and replies only after its UI commit', async () => {
-  const { client, socket, navigate } = await ready();
+  const { client, socket, navigate } = await ready({});
   for (const [i, destination] of eliteIntelPages.entries()) {
     const before = socket.sent.length;
     socket.message(request(destination.id, String(i)));
@@ -332,7 +339,7 @@ const tabRequest = (page: string, tab: string, id = 't1') =>
   request(page, id, { arguments: { page, tab } });
 
 it('opens a tab and replies only once that tab, not just the page, is on screen', async () => {
-  const { client, socket, navigate } = await ready();
+  const { client, socket, navigate } = await ready({});
   socket.message(tabRequest('commodities', 'my-cargo'));
   expect(navigate).toHaveBeenLastCalledWith('Commodities', 'my-cargo');
   const before = socket.sent.length;
@@ -351,7 +358,7 @@ it('opens a tab and replies only once that tab, not just the page, is on screen'
 });
 
 it('confirms a tab already on screen without navigating, and still navigates to another tab', async () => {
-  const { client, socket, navigate } = await ready();
+  const { client, socket, navigate } = await ready({});
   client.pageCommitted('Materials', 'raw');
   socket.message(tabRequest('materials', 'raw'));
   expect(navigate).not.toHaveBeenCalled();
@@ -361,7 +368,7 @@ it('confirms a tab already on screen without navigating, and still navigates to 
 });
 
 it('rejects a tab the page does not have, and a tab that is not a string', async () => {
-  const { socket, navigate } = await ready();
+  const { socket, navigate } = await ready({});
   socket.message(tabRequest('materials', 'my-cargo'));
   expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unsupported_tab');
   socket.message(tabRequest('dashboard', 'raw', 't2'));
@@ -372,7 +379,7 @@ it('rejects a tab the page does not have, and a tab that is not a string', async
 });
 
 it('treats the same request ID for another tab as a different request', async () => {
-  const { socket } = await ready();
+  const { socket } = await ready({});
   socket.message(tabRequest('materials', 'raw', 'same'));
   socket.message(tabRequest('materials', 'encoded', 'same'));
   expect(field(socket.sent.at(-1), 'error', 'code')).toBe('duplicate_request_id');
@@ -431,7 +438,7 @@ it('names pages in the display language and registers again when it changes', as
 });
 
 it('can confirm an already visible page without another navigation', async () => {
-  const { client, socket, navigate } = await ready();
+  const { client, socket, navigate } = await ready({});
   client.pageCommitted('Materials');
   socket.message(request());
   expect(navigate).not.toHaveBeenCalled();
@@ -439,7 +446,7 @@ it('can confirm an already visible page without another navigation', async () =>
 });
 
 it('ignores chatter and other clients; rejects invalid tools, versions and arguments', async () => {
-  const { socket, navigate } = await ready();
+  const { socket, navigate } = await ready({});
   const before = socket.sent.length;
   for (const value of [
     'not json',
@@ -466,7 +473,7 @@ it('ignores chatter and other clients; rejects invalid tools, versions and argum
 });
 
 it('deduplicates pending and completed requests and rejects conflicting IDs and concurrent actions', async () => {
-  const { client, socket, navigate } = await ready();
+  const { client, socket, navigate } = await ready({});
   socket.message(request());
   socket.message(request());
   expect(navigate).toHaveBeenCalledTimes(1);
@@ -482,7 +489,7 @@ it('deduplicates pending and completed requests and rejects conflicting IDs and 
 });
 
 it('times out uncommitted navigation without a fabricated late success', async () => {
-  const { client, socket } = await ready();
+  const { client, socket } = await ready({});
   socket.message(request());
   vi.advanceTimersByTime(2000);
   expect(field(socket.sent.at(-1), 'error', 'code')).toBe('navigation_timeout');
@@ -494,7 +501,7 @@ it('times out uncommitted navigation without a fabricated late success', async (
 });
 
 it('disconnect cancels pending work, retry timers and late messages without replaying on reconnect', async () => {
-  const { client, sockets, socket, navigate } = await ready();
+  const { client, sockets, socket, navigate } = await ready({});
   socket.message(request());
   const stale = socket.onmessage;
   client.disconnect();
@@ -515,7 +522,7 @@ it('disconnect cancels pending work, retry timers and late messages without repl
 });
 
 it('reconnects transport failures with bounded backoff and honors the reconnect preference', async () => {
-  const { client, sockets, socket } = await ready();
+  const { client, sockets, socket } = await ready({});
   socket.close();
   expect(client.getSnapshot().phase).toBe('reconnecting');
   vi.advanceTimersByTime(999);
@@ -556,7 +563,7 @@ it('explains a chatter-only server and rejected registration without endless pro
 });
 
 it('disable closes immediately even while saving, and app stop/start ignores an old load result', async () => {
-  const { client, socket, navigate, save } = await ready();
+  const { client, socket, navigate, save } = await ready({});
   let finish!: () => void;
   save.mockReturnValueOnce(new Promise<void>((r) => (finish = r)));
   const saving = client.configure({ ...config, enabled: false });
@@ -608,33 +615,14 @@ const hgeOutcome = {
 };
 const hgeRequest = (args: unknown, id = 'h1') =>
   request('hge-finder', id, { tool: 'frameshift_find_hge', arguments: args });
-async function hgeReady(findHge = vi.fn().mockResolvedValue(hgeOutcome)) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    findHge,
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
-    },
-  });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { client, socket: sockets[0], navigate, findHge };
-}
+const hgeReady = (findHge = vi.fn().mockResolvedValue(hgeOutcome)) => ready({ findHge });
 
 it('declares the HGE search with its materials only when it can run one', async () => {
   const { socket } = await hgeReady();
   expect(field(socket.sent[0], 'tools')).toEqual([
     { name: 'frameshift_find_hge', materials: [...hgeVoiceMaterials] },
   ]);
-  const plain = await ready();
+  const plain = await ready({});
   expect(field(plain.socket.sent[0], 'tools')).toBeUndefined();
 });
 
@@ -724,39 +712,19 @@ it('passes the page refusal on, and answers a search that never finishes before 
 
 const buildRequest = (tool: string, args: unknown, id = 'b1') =>
   request('ships-builds', id, { tool, arguments: args });
-async function buildsReady(
-  shipBuilds = {
-    list: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      builds: [{ id: 'x', name: 'Core mining', hull: 'anaconda', shipId: 12 }],
-    }),
-    parts: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      parts: { build: { id: 'x' }, hullOwned: true, toBuy: [], inStorage: [], engineeringOnly: 0 },
-    }),
-  },
-) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    shipBuilds,
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
-    },
-  });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { socket: sockets[0], navigate, shipBuilds };
-}
+const shipBuildsFake = () => ({
+  list: vi.fn().mockResolvedValue({
+    ok: true,
+    fid: 'F1',
+    builds: [{ id: 'x', name: 'Core mining', hull: 'anaconda', shipId: 12 }],
+  }),
+  parts: vi.fn().mockResolvedValue({
+    ok: true,
+    fid: 'F1',
+    parts: { build: { id: 'x' }, hullOwned: true, toBuy: [], inStorage: [], engineeringOnly: 0 },
+  }),
+});
+const buildsReady = () => ready({ shipBuilds: shipBuildsFake() });
 
 it('declares the two ship-build tools only when it can answer them', async () => {
   const { socket } = await buildsReady();
@@ -820,40 +788,22 @@ it('refuses bad ship-build arguments before reading anything', async () => {
   expect(shipBuilds.parts).not.toHaveBeenCalled();
 });
 
-async function engineeringReady(
-  engineering = {
-    engineering: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      engineering: { build: { id: 'x' }, modules: [], materials: [], trades: [] },
-    }),
-    findEngineer: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      module: { symbol: 'Int_Hyperdrive_Size5_Class5', name: 'Frame Shift Drive' },
-      engineers: [],
-    }),
-  },
-) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    engineering,
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
+const engineeringReady = () =>
+  ready({
+    engineering: {
+      engineering: vi.fn().mockResolvedValue({
+        ok: true,
+        fid: 'F1',
+        engineering: { build: { id: 'x' }, modules: [], materials: [], trades: [] },
+      }),
+      findEngineer: vi.fn().mockResolvedValue({
+        ok: true,
+        fid: 'F1',
+        module: { symbol: 'Int_Hyperdrive_Size5_Class5', name: 'Frame Shift Drive' },
+        engineers: [],
+      }),
     },
   });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { socket: sockets[0], navigate, engineering };
-}
 
 it('declares the build-engineering tool only when it can answer it', async () => {
   const { socket } = await engineeringReady();
@@ -963,52 +913,34 @@ it('refuses bad find-engineer arguments before reading anything', async () => {
   expect(engineering.findEngineer).not.toHaveBeenCalled();
 });
 
-async function routesReady(
-  routes = {
-    list: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      routes: [
-        {
-          id: 'r1',
-          position: 1,
-          name: 'Colonia',
-          kind: 'carrier',
-          origin: 'Sol',
-          destination: 'Colonia',
-          waypoints: 46,
-        },
-      ],
-    }),
-    waypoints: vi.fn().mockResolvedValue({
-      ok: true,
-      fid: 'F1',
-      id: 'r1',
-      kind: 'carrier',
-      waypoints: [{ system: 'Sol', address: '10477373803' }],
-    }),
-    track: vi.fn().mockResolvedValue({ ok: true, fid: 'F1', id: 'r1' }),
-  },
-) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    routes,
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
+const routesReady = () =>
+  ready({
+    routes: {
+      list: vi.fn().mockResolvedValue({
+        ok: true,
+        fid: 'F1',
+        routes: [
+          {
+            id: 'r1',
+            position: 1,
+            name: 'Colonia',
+            kind: 'carrier',
+            origin: 'Sol',
+            destination: 'Colonia',
+            waypoints: 46,
+          },
+        ],
+      }),
+      waypoints: vi.fn().mockResolvedValue({
+        ok: true,
+        fid: 'F1',
+        id: 'r1',
+        kind: 'carrier',
+        waypoints: [{ system: 'Sol', address: '10477373803' }],
+      }),
+      track: vi.fn().mockResolvedValue({ ok: true, fid: 'F1', id: 'r1' }),
     },
   });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { socket: sockets[0], navigate, routes };
-}
 
 it('declares the three route tools only when it can answer them', async () => {
   const { socket } = await routesReady();
@@ -1067,28 +999,8 @@ it('refuses bad route arguments before reading anything', async () => {
   expect(routes.track).not.toHaveBeenCalled();
 });
 
-async function hudReady(
-  hud = vi.fn().mockResolvedValue({ ok: true, enabled: false, visible: false }),
-) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    hud,
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
-    },
-  });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { socket: sockets[0], navigate, hud };
-}
+const hudReady = () =>
+  ready({ hud: vi.fn().mockResolvedValue({ ok: true, enabled: false, visible: false }) });
 
 it('declares the Tactical HUD tool only when it can answer it', async () => {
   const { socket } = await hudReady();
@@ -1132,6 +1044,33 @@ it('refuses bad Tactical HUD arguments before touching the HUD', async () => {
   expect(hud).not.toHaveBeenCalled();
 });
 
+it('drops a tool answer that arrives after the connection changed, and never sends it to the new one', async () => {
+  let answerLate!: (outcome: { ok: true; fid: string; builds: [] }) => void;
+  let failLate!: (error: Error) => void;
+  const late = new Promise((resolve) => (answerLate = resolve));
+  const failed = new Promise((_, reject) => (failLate = reject));
+  const shipBuilds = shipBuildsFake();
+  shipBuilds.list.mockReturnValueOnce(late).mockReturnValueOnce(failed);
+  const { client, sockets, socket } = await ready({ shipBuilds });
+  socket.message(buildRequest('frameshift_list_builds', {}, 'late'));
+  socket.message(buildRequest('frameshift_list_builds', {}, 'failed'));
+  socket.close();
+  await vi.advanceTimersByTimeAsync(1000);
+  sockets[1].open();
+  sockets[1].acknowledge();
+  expect(client.getSnapshot().phase).toBe('connected');
+  answerLate({ ok: true, fid: 'F1', builds: [] });
+  failLate(Error('db'));
+  await vi.advanceTimersByTimeAsync(0);
+  const answered = (s: FakeSocket) =>
+    s.sent.filter((m) => field(m, 'type') === 'tool_result').map((m) => field(m, 'id'));
+  expect(answered(sockets[1])).toEqual([]);
+  expect(answered(socket)).toEqual([]);
+
+  sockets[1].message(buildRequest('frameshift_list_builds', {}, 'fresh'));
+  await vi.waitFor(() => expect(answered(sockets[1])).toEqual(['fresh']));
+});
+
 it('tells Elite Intel where an alert points only once it has accepted the registration', async () => {
   const destination = { fid: 'F1234567', system: 'Diaguandri', address: '670417429889' };
   const f = fixture();
@@ -1139,7 +1078,7 @@ it('tells Elite Intel where an alert points only once it has accepted the regist
   f.sockets[0].open();
   expect(f.client.alertDestination(destination)).toBe(false);
 
-  const { client, socket } = await ready();
+  const { client, socket } = await ready({});
   expect(client.alertDestination(destination)).toBe(true);
   expect(socket.sent.at(-1)).toEqual({
     version: 1,
@@ -1151,27 +1090,9 @@ it('tells Elite Intel where an alert points only once it has accepted the regist
   });
 });
 
-async function powerplayReady(
-  targets = vi.fn().mockResolvedValue({ ok: true, fid: 'F1', count: 0, targets: [] }),
-) {
-  const sockets: FakeSocket[] = [],
-    navigate = vi.fn();
-  const client = new EliteIntelClient({
-    load: vi.fn().mockResolvedValue(config),
-    save: vi.fn(),
-    navigate,
-    powerplay: { targets },
-    createSocket: () => {
-      const socket = new FakeSocket();
-      sockets.push(socket);
-      return socket;
-    },
-  });
-  clients.push(client);
-  await client.start();
-  sockets[0].open();
-  sockets[0].acknowledge();
-  return { socket: sockets[0], navigate, targets };
+async function powerplayReady() {
+  const targets = vi.fn().mockResolvedValue({ ok: true, fid: 'F1', count: 0, targets: [] });
+  return { ...(await ready({ powerplay: { targets } })), targets };
 }
 
 it('declares the Powerplay targets tool only when it can answer it', async () => {
@@ -1196,8 +1117,14 @@ it('lists the Powerplay targets on the Powerplay page, passing refusals back', a
   socket.message(buildRequest('frameshift_list_power_targets', {}, 'p3'));
   await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
 
-  socket.message(buildRequest('frameshift_list_power_targets', { power: 'Aisling Duval' }, 'p4'));
-  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  for (const [args, id] of [
+    [{ power: 'Aisling Duval' }, 'p4'],
+    [undefined, 'p5'],
+    [[], 'p6'],
+  ] as const) {
+    socket.message(buildRequest('frameshift_list_power_targets', args, id));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
   expect(targets).toHaveBeenCalledTimes(3);
 });
 

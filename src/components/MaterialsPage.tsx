@@ -9,7 +9,9 @@ import { isOneOf, keysOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readPreference, savePreference } from '../lib/preferences';
 import { Boxes, Database, Gem, Search, Star, Wrench, RotateCcw, Compass } from 'lucide-react';
-import { catalog, journalSymbol, spelledOut } from '../lib/catalog';
+import { catalog, journalSymbol } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
 import { formatNumber } from '../lib/utils';
 import type { Cargo } from '../lib/generated/Cargo';
 import type { Inventory } from '../lib/generated/Inventory';
@@ -18,6 +20,7 @@ import {
   materialRows,
   materialFamilies,
   materialCategories,
+  materialCategoryText,
   familyName,
   materialDisplayFamily,
   defaultMaterialFilters,
@@ -39,13 +42,6 @@ import { SurfaceTracker } from './SurfaceTracker';
 import { useSurfaceState, surfaceWindow } from '../lib/surface-client';
 import { MaterialArtwork } from './MaterialArtwork';
 import { useStudioNavigation } from '../lib/studio-navigation';
-
-/** The tab buttons' names; the categories themselves stay English, as Elite Intel opens them by id. */
-const categoryTabLabels = {
-  Raw: 'materials.tab.raw',
-  Manufactured: 'materials.tab.manufactured',
-  Encoded: 'materials.tab.encoded',
-} as const;
 
 const sortLabels = {
   trader: 'materialTerms.sort.trader',
@@ -126,7 +122,7 @@ function MaterialTile({
   );
 }
 export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; builds: Build[] }) {
-  const { t: l10n } = useTranslation('engineering');
+  const { t: l10n, i18n } = useTranslation('engineering');
   const termLocale = useGameTermLocale();
   const plans = useEngineeringPlanner(plannerPreference(c?.id, demo));
   const [category, setCategory] = useState<MaterialCategory>('Raw'),
@@ -162,16 +158,18 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
         setLoadedScope(scope);
       })
       .catch((e) => {
-        if (ticket === tickets.current) setError(String(e));
+        if (ticket === tickets.current) setError(localizedErrorText(i18n, e));
       });
     return () => {
       tickets.current++;
     };
-  }, [scope]);
+  }, [scope, i18n]);
   useEffect(() => {
     if (!ready) return;
-    void savePreference(scope, { category, filter }).catch((e) => setError(String(e)));
-  }, [category, filter, scope, ready]);
+    void savePreference(scope, { category, filter }).catch((e) =>
+      setError(localizedErrorText(i18n, e)),
+    );
+  }, [category, filter, scope, ready, i18n]);
   const inventory = useMemo(
     () => materialInventory(c, builds, plans.value.goals),
     [c, builds, plans.value.goals],
@@ -283,7 +281,11 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
             {l10n('materials.action.tradePlanner')}
           </button>
           {surface.target && (
-            <button onClick={() => void surfaceWindow('open').catch((e) => setError(String(e)))}>
+            <button
+              onClick={() =>
+                void surfaceWindow('open').catch((e) => setError(localizedErrorText(i18n, e)))
+              }
+            >
               <Compass size={15} />
               {l10n('materials.action.tracker')}
             </button>
@@ -318,7 +320,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
                   onClick={() => selectCategory(type)}
                 >
                   <TypeIcon size={18} />
-                  {l10n(categoryTabLabels[type]).toUpperCase()}
+                  {localizedText(i18n, materialCategoryText(type)).toUpperCase()}
                 </button>
               );
             })}
@@ -425,7 +427,7 @@ export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; b
             <h2>
               <Icon size={18} />{' '}
               {l10n('materials.message.categoryTitle', {
-                category: l10n(categoryTabLabels[category]),
+                category: localizedText(i18n, materialCategoryText(category)),
               })}
             </h2>
             <span>
@@ -521,8 +523,7 @@ function itemName(
 ) {
   const own = item.Name_Localised?.trim();
   if (own && !/^\$|;$/.test(own)) return own;
-  const words = spelledOut(journalSymbol(item.Name) || item.Name);
-  const fallback = words.charAt(0).toUpperCase() + words.slice(1);
+  const fallback = spelledOut(journalSymbol(item.Name));
   return commodity ? gameLabel(locale, 'commodity', item.Name, fallback) : fallback;
 }
 function SnapshotList({ rows }: { rows: { key: string; name: string; detail: string[] }[] }) {

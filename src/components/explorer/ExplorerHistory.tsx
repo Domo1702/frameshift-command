@@ -8,7 +8,7 @@ import { csv, known, organicName, type ExplorerIndex } from '../../lib/explorer'
 import { exportCsv } from '../../lib/explorer-workspace';
 import { StudioModal } from '../studio/StudioModal';
 import { CopyText, Note, Status } from './ExplorerShared';
-import { useExplorerText } from './explorer-text';
+import { useExplorerText } from '../../lib/use-explorer-text';
 import { formatTime } from '../../lib/utils';
 
 const historyTabs = ['history', 'checklist', 'sales'] as const;

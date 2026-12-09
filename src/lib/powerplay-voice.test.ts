@@ -1,7 +1,20 @@
-import { expect, it } from 'vitest';
-import { maxVoicePowerTargets, voicePowerTargets } from './powerplay-voice';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { maxVoicePowerTargets, powerplayVoice, voicePowerTargets } from './powerplay-voice';
 import type { PowerSystem } from './powerplay';
-import type { SavedPowerTarget } from './powerplay-workspace';
+import {
+  freshPowerWorkspace,
+  usePowerWorkspace,
+  type SavedPowerTarget,
+} from './powerplay-workspace';
+import { systemScope } from './system-workspace';
+import { useApp } from './store';
+import type { Commander, Snapshot } from './types';
+
+// WHY: the workspace is read from the backend's preferences; here a test decides what loaded instead.
+vi.mock('./powerplay-workspace', async (original) => ({
+  ...(await original<typeof import('./powerplay-workspace')>()),
+  loadPowerWorkspace: vi.fn(() => Promise.resolve()),
+}));
 
 const system = (id: string, name: string, x: number | null, extra: Partial<PowerSystem> = {}) =>
   ({
@@ -15,6 +28,7 @@ const system = (id: string, name: string, x: number | null, extra: Partial<Power
     observed_at: '2026-12-01T00:00:00Z',
     model: 'powerplay-2',
     ...extra,
+    // WHY: a test record carries the fields the voice list reads, not every field of a live one.
   }) as unknown as PowerSystem;
 const saved = (
   record: PowerSystem,
@@ -80,4 +94,65 @@ it(`sends at most ${maxVoicePowerTargets} and counts them all`, () => {
   const { count, targets } = voicePowerTargets(many, {}, [0, 0, 0]);
   expect(count).toBe(60);
   expect(targets).toHaveLength(maxVoicePowerTargets);
+});
+
+describe('powerplayVoice.targets', () => {
+  // WHY: the voice tool reads only the commander's id, system and Powerplay record from a snapshot.
+  const commander = {
+    id: 'F1234567:Jameson',
+    system: { StarSystem: 'Sol', StarPos: [0, 0, 0] },
+  } as unknown as Commander;
+  const snapshot = (demo: boolean) =>
+    // WHY: as above, only the active commander and the replay flag are read.
+    ({
+      demo,
+      state: { active: commander.id, commanders: { [commander.id]: commander } },
+    }) as unknown as Snapshot;
+  const scope = systemScope(commander, false);
+  afterEach(() => {
+    useApp.setState({ snapshot: null });
+    usePowerWorkspace.setState({ entries: {}, loaded: {} });
+  });
+
+  it('passes the commander refusals on as they are', async () => {
+    await expect(powerplayVoice.targets()).resolves.toMatchObject({ ok: false, code: 'not_ready' });
+    useApp.setState({ snapshot: snapshot(true) });
+    await expect(powerplayVoice.targets()).resolves.toMatchObject({ ok: false, code: 'simulated' });
+  });
+
+  it('answers lookup_failed when the saved targets did not load', async () => {
+    useApp.setState({ snapshot: snapshot(false) });
+    await expect(powerplayVoice.targets()).resolves.toEqual({
+      ok: false,
+      code: 'lookup_failed',
+      message: 'FrameShift could not read its targets.',
+    });
+  });
+
+  it('lists the loaded targets for the game account playing', async () => {
+    useApp.setState({ snapshot: snapshot(false) });
+    usePowerWorkspace.setState({
+      entries: {
+        [scope]: {
+          ...freshPowerWorkspace(),
+          targets: [saved(system('670417429889', 'Diaguandri', 3), 'High', 'Acquisition')],
+        },
+      },
+      loaded: { [scope]: true },
+    });
+    await expect(powerplayVoice.targets()).resolves.toEqual({
+      ok: true,
+      fid: 'F1234567',
+      count: 1,
+      targets: [
+        {
+          system: 'Diaguandri',
+          address: '670417429889',
+          priority: 'high',
+          type: 'acquisition',
+          distance: 3,
+        },
+      ],
+    });
+  });
 });

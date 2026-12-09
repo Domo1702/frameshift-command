@@ -13,10 +13,10 @@ import {
   type Slot,
 } from '../../lib/builder';
 import { localizedErrorText } from '../../lib/localized-text';
-import { useStudioText } from '../../lib/ships-studio';
+import { useStudioText } from '../../lib/use-studio-text';
 import { engineerReference } from '../../lib/engineers';
 import { accessStatus, engineerObservation } from '../../lib/engineer-planner';
-import { useEngineeringCopy } from '../EngineerServices';
+import { useEngineeringCopy } from '../../lib/use-engineering-copy';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import { formatNumber } from '../../lib/utils';
 import type { Commander } from '../../lib/types';
@@ -98,12 +98,16 @@ export function ModuleConfiguration({
       }
     >
       <h3 className="cyan">
-        {studio.slot(slot)}
-        {l10n('moduleConfiguration.heading.class')}
-        {slot.size}{' '}
         {module
-          ? `— ${module.class}${module.rating} ${studio.moduleName(module)}`
-          : l10n('moduleConfiguration.heading.emptySlot')}
+          ? l10n('moduleConfiguration.heading.slotModule', {
+              slot: studio.slot(slot),
+              size: slot.size,
+              module: `${module.class}${module.rating} ${studio.moduleName(module)}`,
+            })
+          : l10n('moduleConfiguration.heading.slotEmpty', {
+              slot: studio.slot(slot),
+              size: slot.size,
+            })}
       </h3>
       <label>
         {l10n('moduleConfiguration.text.compatibleModule')}

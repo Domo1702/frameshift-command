@@ -41,22 +41,43 @@ fn header_locale(timestamp: &str, data: &str) -> Option<&'static str> {
     journal_term_locale(header["language"].as_str()?)
 }
 
-fn headers(db: &Database, source: &str) -> rusqlite::Result<Headers> {
-    let mut statement = db.connection.prepare_cached(
-        "SELECT position,timestamp,data FROM journal_events WHERE source=?1
-         AND event IN ('Fileheader','FileHeader','fileheader')",
-    )?;
-    let mut rows = statement.query([source])?;
-    let mut result = BTreeMap::new();
+/// The client language of every file header, by source and position; `source` limits the read to one file. A
+/// position holding two headers names no language.
+fn headers(db: &Database, source: Option<&str>) -> rusqlite::Result<BTreeMap<String, Headers>> {
+    // WHY: two statements, so each uses its index: the primary key for one file, the event index for all files.
+    let mut statement = match source {
+        Some(_) => db.connection.prepare_cached(
+            "SELECT source,position,timestamp,data FROM journal_events WHERE source=?1
+             AND event IN ('Fileheader','FileHeader','fileheader')",
+        )?,
+        None => db.connection.prepare_cached(
+            "SELECT source,position,timestamp,data FROM journal_events
+             WHERE event IN ('Fileheader','FileHeader','fileheader')",
+        )?,
+    };
+    let mut rows = match source {
+        Some(source) => statement.query([source])?,
+        None => statement.query([])?,
+    };
+    let mut result: BTreeMap<String, Headers> = BTreeMap::new();
     while let Some(row) = rows.next()? {
-        let position = row.get(0)?;
-        let locale = header_locale(row.get_ref(1)?.as_str()?, row.get_ref(2)?.as_str()?);
+        let locale = header_locale(row.get_ref(2)?.as_str()?, row.get_ref(3)?.as_str()?);
         result
-            .entry(position)
+            .entry(row.get(0)?)
+            .or_default()
+            .entry(row.get(1)?)
             .and_modify(|previous| *previous = None)
             .or_insert(locale);
     }
     Ok(result)
+}
+
+/// The client language of the file at `position`: the one its nearest earlier header names.
+fn locale_at(headers: Option<&Headers>, position: i64) -> Option<&'static str> {
+    headers?
+        .range(..position)
+        .next_back()
+        .and_then(|(_, locale)| *locale)
 }
 
 fn fields(event: &str) -> &'static [(&'static str, &'static str)] {
@@ -93,6 +114,17 @@ fn valid_text(value: &Value) -> Option<&str> {
     })
 }
 
+/// The identifier in `field` and the name the game wrote beside it in `<field>_Localised`. A label the game left
+/// as its own `$...;` token is not a name.
+fn localized_name<'a>(value: &'a Value, field: &str) -> Option<(&'a str, &'a str)> {
+    let id = valid_text(&value[field])?;
+    let label = valid_text(&value[format!("{field}_Localised")])?;
+    if label.starts_with('$') && label.ends_with(';') {
+        return None;
+    }
+    Some((id, label))
+}
+
 fn term(
     source_id: &str,
     category: &'static str,
@@ -100,11 +132,7 @@ fn term(
     value: &Value,
     locale: &'static str,
 ) -> Option<JournalGameTerm> {
-    let id = valid_text(&value[field])?;
-    let label = valid_text(&value[format!("{field}_Localised")])?;
-    if label.starts_with('$') && label.ends_with(';') {
-        return None;
-    }
+    let (id, label) = localized_name(value, field)?;
     Some(JournalGameTerm {
         source_id: source_id.into(),
         category,
@@ -149,13 +177,11 @@ pub fn read(
         };
         let source_headers = match headers_by_source.entry(source) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-            std::collections::btree_map::Entry::Vacant(entry) => entry.insert(headers(db, source)?),
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(headers(db, Some(source))?.remove(source))
+            }
         };
-        let Some(locale) = source_headers
-            .range(..position)
-            .next_back()
-            .and_then(|(_, locale)| *locale)
-        else {
+        let Some(locale) = locale_at(source_headers.as_ref(), position) else {
             continue;
         };
         let Ok(value) = serde_json::from_str::<Value>(&data) else {
@@ -169,7 +195,7 @@ pub fn read(
 }
 
 /// A name the game wrote in a journal, in the client language of the file it came from.
-#[derive(Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct LearnedGameName {
@@ -197,6 +223,14 @@ fn learned_fields(event: &str) -> &'static [(&'static str, &'static str)] {
     }
 }
 
+/// The events of `learned_fields`, as an SQL list, so the query and the cache's mark read the same rows.
+macro_rules! learned_events {
+    () => {
+        "'ModuleBuy','ModuleSell','ModuleSellRemote','ModuleStore','ModuleRetrieve','ModuleSwap',\
+         'FetchRemoteModule','StoredModules','MassModuleStore','MaterialCollected','MaterialDiscarded'"
+    };
+}
+
 /// `$int_hyperdrive_size5_class5_name;` and `Int_Hyperdrive_Size5_Class5` both become `int_hyperdrive_size5_class5`.
 fn learned_symbol(raw: &str) -> String {
     let lower = raw.trim().to_ascii_lowercase();
@@ -206,43 +240,21 @@ fn learned_symbol(raw: &str) -> String {
 }
 
 /// Every module and material name the game wrote in journals whose header names `locale`, the newest name of each.
-/// A label the game left as its own `$...;` token is not a name. One query reads the file headers, one the events.
-pub fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameName>> {
-    let mut headers: BTreeMap<String, Headers> = BTreeMap::new();
-    let mut statement = db.connection.prepare_cached(
-        "SELECT source,position,timestamp,data FROM journal_events
-         WHERE event IN ('Fileheader','FileHeader','fileheader')",
-    )?;
-    let mut rows = statement.query([])?;
-    while let Some(row) = rows.next()? {
-        let found = header_locale(row.get_ref(2)?.as_str()?, row.get_ref(3)?.as_str()?);
-        headers
-            .entry(row.get(0)?)
-            .or_default()
-            .entry(row.get(1)?)
-            .and_modify(|previous| *previous = None)
-            .or_insert(found);
-    }
-    let mut statement = db.connection.prepare_cached(
-        "SELECT source,position,event,data FROM journal_events
-         WHERE event IN ('ModuleBuy','ModuleSell','ModuleSellRemote','ModuleStore','ModuleRetrieve','ModuleSwap',
-                         'FetchRemoteModule','StoredModules','MassModuleStore','MaterialCollected','MaterialDiscarded')
-         ORDER BY timestamp DESC, source, position DESC",
-    )?;
+/// One query reads the file headers, one the events.
+fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameName>> {
+    let headers = headers(db, None)?;
+    let mut statement = db.connection.prepare_cached(concat!(
+        "SELECT source,position,event,data FROM journal_events WHERE event IN (",
+        learned_events!(),
+        ") ORDER BY timestamp DESC, source, position DESC"
+    ))?;
     let mut rows = statement.query([])?;
     let mut seen = BTreeSet::new();
     let mut names = Vec::new();
     while let Some(row) = rows.next()? {
         let source: String = row.get(0)?;
         let position: i64 = row.get(1)?;
-        let Some(file_locale) = headers
-            .get(&source)
-            .and_then(|found| found.range(..position).next_back())
-            .and_then(|(_, found)| *found)
-        else {
-            continue;
-        };
-        if file_locale != locale {
+        if locale_at(headers.get(&source), position) != Some(locale) {
             continue;
         }
         let event: String = row.get(2)?;
@@ -263,15 +275,15 @@ pub fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameN
                     .map(|item| ("module", item, "Name")),
             );
         for (category, row, field) in named {
-            let Some(found) = term("", category, field, row, file_locale) else {
+            let Some((id, label)) = localized_name(row, field) else {
                 continue;
             };
-            let id = learned_symbol(&found.id);
+            let id = learned_symbol(id);
             if seen.insert((category, id.clone())) {
                 names.push(LearnedGameName {
                     category,
                     id,
-                    label: found.label,
+                    label: label.into(),
                 });
             }
         }
@@ -281,6 +293,55 @@ pub fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameN
         }
     }
     Ok(names)
+}
+
+/// The answers of `learned`, one per locale, each kept until ingestion stores a row it reads. Locales come from
+/// `journal_term_locale`, so it holds at most one answer per supported journal language.
+#[derive(Debug, Default)]
+pub struct LearnedNames(BTreeMap<&'static str, (LearnedMark, Vec<LearnedGameName>)>);
+
+/// Which rows an answer was read from: the database (live or replay) and the newest file header or naming event.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct LearnedMark {
+    replay: bool,
+    newest_row: i64,
+}
+
+impl LearnedNames {
+    /// `learned(db, locale)`, read from the journal again only when `db` is the other database (`replay`) or has
+    /// stored a file header or naming event since the last answer for `locale`.
+    pub fn read(
+        &mut self,
+        db: &Database,
+        replay: bool,
+        locale: &'static str,
+    ) -> rusqlite::Result<Vec<LearnedGameName>> {
+        let mark = LearnedMark {
+            replay,
+            newest_row: newest_learned_row(db)?,
+        };
+        if let Some((cached, names)) = self.0.get(locale) {
+            if *cached == mark {
+                return Ok(names.clone());
+            }
+        }
+        let names = learned(db, locale)?;
+        self.0.insert(locale, (mark, names.clone()));
+        Ok(names)
+    }
+}
+
+/// The row id of the newest stored file header or naming event. Journal rows are only ever added, so it changes
+/// exactly when ingestion stores a row `learned` reads. The event index answers it without reading the rows.
+fn newest_learned_row(db: &Database) -> rusqlite::Result<i64> {
+    db.connection
+        .prepare_cached(concat!(
+            "SELECT COALESCE(MAX(rowid),0) FROM journal_events WHERE event IN (",
+            "'Fileheader','FileHeader','fileheader',",
+            learned_events!(),
+            ")"
+        ))?
+        .query_row([], |row| row.get(0))
 }
 
 #[cfg(test)]
@@ -429,5 +490,74 @@ mod tests {
             )]
         );
         assert!(learned(&db, "fr-FR").unwrap().is_empty());
+    }
+
+    #[test]
+    fn learned_names_are_read_again_only_after_a_header_or_naming_event_is_stored() {
+        fn ingest(db: &mut Database, position: u64, event: Value) {
+            db.ingest(
+                "Journal.de.log",
+                position + 1,
+                "a",
+                &[(position, event)],
+                &[],
+                false,
+            )
+            .unwrap();
+        }
+        fn rename(db: &Database, from: &str, to: &str) {
+            db.connection
+                .execute(
+                    "UPDATE journal_events SET data=replace(data,?1,?2)",
+                    [from, to],
+                )
+                .unwrap();
+        }
+        let mut db = Database::memory().unwrap();
+        ingest(
+            &mut db,
+            0,
+            json!({"event":"Fileheader","timestamp":"2026-03-01T10:00:00Z","language":"German/DE"}),
+        );
+        ingest(
+            &mut db,
+            10,
+            json!({"event":"ModuleBuy","timestamp":"2026-03-01T10:01:00Z",
+                "BuyItem":"$int_hyperdrive_size5_class5_name;","BuyItem_Localised":"Frameshift-Antrieb"}),
+        );
+        let mut cache = LearnedNames::default();
+        let mut labels = |db: &Database, replay: bool| -> Vec<String> {
+            cache
+                .read(db, replay, "de-DE")
+                .unwrap()
+                .into_iter()
+                .map(|name| name.label)
+                .collect()
+        };
+        assert_eq!(labels(&db, false), ["Frameshift-Antrieb"]);
+        // A row changed in place is no ingest, and an event that names nothing changes no answer: the kept one stands.
+        rename(&db, "Frameshift-Antrieb", "Renamed");
+        ingest(
+            &mut db,
+            20,
+            json!({"event":"Music","timestamp":"2026-03-01T10:02:00Z","MusicTrack":"Exploration"}),
+        );
+        assert_eq!(labels(&db, false), ["Frameshift-Antrieb"]);
+        ingest(
+            &mut db,
+            30,
+            json!({"event":"MaterialCollected","timestamp":"2026-03-01T10:03:00Z",
+                "Name":"pharmaceuticalisolators","Name_Localised":"Pharmazeutische Isolatoren"}),
+        );
+        assert_eq!(
+            labels(&db, false),
+            ["Pharmazeutische Isolatoren", "Renamed"]
+        );
+        // The replay database is another database, whatever its rows.
+        rename(&db, "Renamed", "Replayed");
+        assert_eq!(
+            labels(&db, true),
+            ["Pharmazeutische Isolatoren", "Replayed"]
+        );
     }
 }

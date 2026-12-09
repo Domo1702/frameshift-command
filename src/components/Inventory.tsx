@@ -9,7 +9,8 @@ import { EngineerPortrait } from './EngineerPortrait';
 import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
-import { EngineerServices, EngineerPinnedBlueprint, useEngineeringCopy } from './EngineerServices';
+import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import {
   engineerBlueprints,
   engineerServices,
@@ -19,7 +20,9 @@ import {
 import { useEngineerPins, engineerPinPreference } from '../lib/use-engineer-pins';
 import type { Build } from '../lib/builder';
 import { formatNumber, formatTime } from '../lib/utils';
-import { journalSymbol, spelledOut } from '../lib/catalog';
+import { journalSymbol } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { missionNameText } from '../lib/mission-names';
 import type { MissionStatus } from '../lib/generated/MissionStatus';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { Panel } from './ui/panel';
@@ -218,7 +221,7 @@ function EngineersOverview({
   );
 }
 export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; enabled: boolean }) {
-  const { t: l10n } = useTranslation(['engineering', 'common']);
+  const { t: l10n, i18n } = useTranslation(['engineering', 'common']);
   const termLocale = useGameTermLocale();
   const [query, setQuery] = useState(''),
     [showHistory, setShowHistory] = useState(false),
@@ -233,7 +236,7 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
     const key =
       group === 'Destination'
         ? (m.DestinationSystem ?? l10n('missions.groupBy.unknownDestination'))
-        : missionName(m) || l10n('missions.text.mission');
+        : missionNameText(i18n, m) || l10n('missions.text.mission');
     groups.set(key, [...(groups.get(key) ?? []), m]);
   }
   return (
@@ -303,7 +306,7 @@ export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; e
                   {rows.map((m) => (
                     <tr key={m.MissionID}>
                       <td data-label={l10n('missions.text.mission')}>
-                        <strong>{missionName(m) || l10n('missions.text.mission')}</strong>
+                        <strong>{missionNameText(i18n, m) || l10n('missions.text.mission')}</strong>
                         <small>
                           {m.Commodity
                             ? `${m.Count ?? '?'} ${missionCommodity(termLocale, m.Commodity, m.Commodity_Localised)}`
@@ -372,17 +375,6 @@ const missionStatusLabels = {
   Abandoned: 'missions.status.abandoned',
   Unknown: 'missions.status.unknown',
 } as const satisfies Record<MissionStatus, string>;
-/** A mission's name: the game's words, else its symbol (`Mission_Courier_Elections_name`) spelled out. */
-function missionName(m: Mission) {
-  if (m.LocalisedName?.trim()) return m.LocalisedName;
-  const symbol = (m.Name ?? '')
-    .trim()
-    .replace(/^\$/, '')
-    .replace(/;$/, '')
-    .replace(/_name$/i, '')
-    .replace(/^Mission_/i, '');
-  return symbol ? spelledOut(symbol) : '';
-}
 /** A mission's goods: the game's words, else the commodity's name, else its symbol spelled out. */
 function missionCommodity(
   locale: ReturnType<typeof useGameTermLocale>,
@@ -390,8 +382,7 @@ function missionCommodity(
   localised?: string,
 ) {
   if (localised?.trim() && !/^\$|;$/.test(localised.trim())) return localised;
-  const words = spelledOut(journalSymbol(symbol) || symbol);
-  return gameLabel(locale, 'commodity', symbol, words.charAt(0).toUpperCase() + words.slice(1));
+  return gameLabel(locale, 'commodity', symbol, spelledOut(journalSymbol(symbol)));
 }
 export function ViewHeading({
   eyebrow,

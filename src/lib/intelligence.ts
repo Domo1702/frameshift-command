@@ -7,7 +7,6 @@ export { default as hgeRules } from '../../data/hge-rules.json';
 export const hgeRuleSource = 'https://newp.io/engineeringguide';
 export const hgeRuleVersion = '2026-10-11.1';
 export const miningCatalogue = mining;
-export const miningCommodities = mining.commodities.map((c) => c.name);
 export const hotspotCommodities = mining.commodities.filter((c) => c.hotspot).map((c) => c.name);
 export const miningName = (name: string) =>
   name
@@ -43,12 +42,6 @@ export function reportedHotspots(bodies: SpanshRow[], mineral: string) {
           observed: ring.signals_updated_at ?? null,
         })),
     ),
-  );
-}
-export function marketFreshness(time: unknown, maxHours: number, now = Date.now()) {
-  const observed = typeof time === 'string' ? Date.parse(time) : NaN;
-  return (
-    Number.isFinite(observed) && observed <= now + 300_000 && now - observed <= maxHours * 3_600_000
   );
 }
 export const tradableMaterials = catalog.materials.filter(

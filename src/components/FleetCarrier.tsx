@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { useEffect, useState } from 'react';
 import {
   Ship,
@@ -30,10 +31,11 @@ import { carrierAction, useCarrierView } from '../lib/carrier-client';
 import type { Commander } from '../lib/types';
 import { desktop } from '../lib/bridge';
 import { CopyButton } from './MarketResults';
-import { formatNumber, displayLocale } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
+import { stationServiceText } from '../lib/station-services';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
-import { localizedText, type CatalogueKey } from '../lib/localized-text';
-import { spelledOut } from '../lib/catalog';
+import { localizedErrorText, localizedText, type CatalogueKey } from '../lib/localized-text';
+import { spelledOut } from '../localization/game-text';
 import './fleet-carrier.css';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 const carrierTabs = ['Overview', 'Services', 'Jump history'] as const;
@@ -52,19 +54,6 @@ const serviceIcons: Record<string, typeof Ship> = {
   Outfitting: Settings2,
   Commodities: ShoppingCart,
   Exploration: BookOpen,
-};
-/** The services' names; a service's role is the journal's and stays English. Pioneer Supplies keeps its own name. */
-const serviceNames: Partial<Record<string, CatalogueKey>> = {
-  Repair: 'common:stationServices.label.repair',
-  Refuel: 'common:stationServices.label.refuel',
-  Rearm: 'common:stationServices.label.rearm',
-  Shipyard: 'common:stationServices.label.shipyard',
-  Outfitting: 'common:stationServices.label.outfitting',
-  Commodities: 'commander:shipTerms.carrier.service.market',
-  Exploration: 'common:stationServices.label.exploration',
-  VoucherRedemption: 'commander:shipTerms.carrier.service.redemptionOffice',
-  VistaGenomics: 'common:stationServices.label.genomics',
-  Bartender: 'commander:shipTerms.carrier.service.bartender',
 };
 /** {@link serviceStatus}'s states, which also name the tiles' styles, in words. */
 const serviceStates: Record<string, CatalogueKey> = {
@@ -92,18 +81,21 @@ function ServiceTiles({
 }) {
   const { i18n } = useTranslation();
   const services = compact
-    ? carrierServices.filter((s) => ['Repair', 'Refuel', 'Rearm', 'Commodities'].includes(s.role))
+    ? carrierServices.filter((role) => ['Repair', 'Refuel', 'Rearm', 'Commodities'].includes(role))
     : full
       ? carrierServices
       : carrierServices.slice(0, 6);
   return (
     <div className={`carrier-services ${compact ? 'compact' : ''}`}>
-      {services.map(({ role, name: english }) => {
+      {services.map((role) => {
         const Icon = serviceIcons[role] ?? CircleHelp,
           state = serviceStatus(carrier?.services[role]);
-        const nameKey = serviceNames[role],
-          stateKey = serviceStates[state];
-        const name = nameKey ? localizedText(i18n, { key: nameKey }) : english;
+        const stateKey = serviceStates[state];
+        // WHY: a carrier tile has room for one short word; the carrier's market is its Commodities service.
+        const name =
+          role === 'Commodities'
+            ? localizedText(i18n, { key: 'commander:shipTerms.carrier.service.market' })
+            : stationServiceText(i18n, role);
         const stateText = stateKey ? localizedText(i18n, { key: stateKey }) : state;
         return (
           <div
@@ -180,7 +172,7 @@ function OverlaySettings({
   settings: CarrierSettings;
   configure: (s: CarrierSettings) => Promise<void>;
 }) {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const [error, setError] = useState('');
   const update = (patch: Partial<CarrierSettings>) => void configure({ ...settings, ...patch });
   return (
@@ -264,16 +256,24 @@ function OverlaySettings({
         onClick={() =>
           void carrierAction('recover')
             .then(() => setError(''))
-            .catch((e) => setError(String(e)))
+            .catch((e) => setError(localizedErrorText(i18n, e)))
         }
       >
         <UnlockKeyhole size={16} />
         {l10n('overlaySettings.action.unlockRecenterOverlay')}
       </button>
-      <button onClick={() => void carrierAction('top-right').catch((e) => setError(String(e)))}>
+      <button
+        onClick={() =>
+          void carrierAction('top-right').catch((e) => setError(localizedErrorText(i18n, e)))
+        }
+      >
         {l10n('overlaySettings.action.topRight')}
       </button>
-      <button onClick={() => void carrierAction('bottom-right').catch((e) => setError(String(e)))}>
+      <button
+        onClick={() =>
+          void carrierAction('bottom-right').catch((e) => setError(localizedErrorText(i18n, e)))
+        }
+      >
         {l10n('overlaySettings.action.bottomRight')}
       </button>
       <p>{l10n('overlaySettings.text.dragOverlayHeader')}</p>
@@ -291,6 +291,7 @@ export function FleetCarrier({
   settingsRequest?: number;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const format = useDisplayFormat();
   const view = useCarrierView();
   const carrier = ownedCarrier(c?.carrier);
   const [tab, setTab] = useState('Overview'),
@@ -416,7 +417,7 @@ export function FleetCarrier({
               <p className="carrier-note">
                 {l10n('fleetCarrier.text.lastRecordedStatus')}{' '}
                 {carrier.updated
-                  ? new Date(carrier.updated).toLocaleString(displayLocale())
+                  ? format.timestamp(carrier.updated)
                   : l10n('fleetCarrier.text.updateTimeUnknown')}
               </p>
             </section>
@@ -428,7 +429,7 @@ export function FleetCarrier({
                 {carrier.history.length ? (
                   carrier.history.map((row, i) => (
                     <div key={`${row.timestamp}:${i}`}>
-                      <time>{new Date(row.timestamp ?? '').toLocaleString(displayLocale())}</time>
+                      <time>{format.timestamp(row.timestamp)}</time>
                       <strong>
                         {row.destination ?? l10n('fleetCarrier.text.destinationUnknown')}
                       </strong>
@@ -475,12 +476,12 @@ export function FleetCarrier({
   );
 }
 export function CarrierOverlay() {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const view = useCarrierView(),
     { carrier, settings } = view;
   const [error, setError] = useState('');
   const action = (name: 'settings' | 'drag') =>
-    void carrierAction(name).catch((e) => setError(String(e)));
+    void carrierAction(name).catch((e) => setError(localizedErrorText(i18n, e)));
   return (
     <section
       className="carrier-floating"

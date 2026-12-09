@@ -857,9 +857,9 @@ impl Production {
             .map(|row| json!({"from":row.from,"to":row.to,"reason":row.reason}))
             .collect();
         let evidence: Vec<_> = self.adaptive.view.evidence.iter()
-            .map(|item| json!({"source":item.source,"activity":item.activity,"explanation":item.explanation}))
+            .map(|item| json!({"events":item.events,"activity":item.activity,"explanation":item.explanation}))
             .collect();
-        json!({"schemaVersion":2,"lifecycle":self.lifecycle,"revision":self.revision,"events":self.recent,
+        json!({"schemaVersion":3,"lifecycle":self.lifecycle,"revision":self.revision,"events":self.recent,
             "adaptive":{"activity":self.adaptive.view.activity,"confidence":self.adaptive.view.confidence,
               "requested":self.adaptive.view.requested,"layout":self.adaptive.view.layout,
               "hybrid":self.adaptive.view.hybrid,"reason":self.adaptive.view.reason,
@@ -1077,7 +1077,11 @@ impl Production {
     ) -> crate::error::CommandResult<()> {
         self.adaptive_tick =
             u64::try_from(self.adaptive_origin.elapsed().as_millis()).unwrap_or(u64::MAX);
-        self.adaptive.temporary(mode, self.adaptive_tick)?;
+        self.adaptive
+            .temporary(mode, self.adaptive_tick)
+            .map_err(|message| {
+                crate::error::AppError::localized(crate::error::ErrorCode::Refused, message)
+            })?;
         let context = self.adaptive.view.context.clone();
         if self.adaptive.evaluate(
             context,
@@ -1199,7 +1203,7 @@ impl Production {
     }
 
     pub fn refresh_exobiology(&mut self, db: &Database, now: i64, notify: bool, eligible: bool) {
-        use crate::hud_exobiology::{ChainStatus, GuidanceStatus, TripStatus};
+        use crate::hud_exobiology::{AuditRow, ChainStatus, GuidanceStatus, TripStatus};
         let game_now = self.game_now(now);
         let next = db
             .state
@@ -1294,12 +1298,13 @@ impl Production {
                 format!("exo-sale-{}", json!(sale.id)),
             ));
         }
-        // Audit rows are still untyped JSON.
-        if let Some(loss) = current.last_loss.as_ref().filter(|loss| {
-            previous.and_then(|view| view.last_loss.as_ref()) != Some(*loss)
-                && fresh(loss["at"].as_i64())
-                && loss["affected"].as_u64().is_some_and(|n| n > 0)
-        }) {
+        if let Some(AuditRow::DeathObserved { source, .. }) =
+            current.last_loss.as_ref().filter(|loss| {
+                previous.and_then(|view| view.last_loss.as_ref()) != Some(*loss)
+                    && matches!(loss, AuditRow::DeathObserved { at, affected, .. }
+                        if fresh(Some(*at)) && *affected > 0)
+            })
+        {
             notices.push((
                 Candidate::new(
                     "exobiology",
@@ -1309,7 +1314,7 @@ impl Production {
                     "dna",
                     "bio-loss",
                 ),
-                format!("exo-loss-{}", loss["source"]),
+                format!("exo-loss-{}", json!(source)),
             ));
         }
         let previous_trip = previous.and_then(|view| view.trip.as_ref());
@@ -1388,8 +1393,13 @@ impl Production {
             if let Some(title) = title {
                 let reason = scan
                     .motherlode_name
-                    .as_deref()
-                    .or(current.advice.as_ref().map(|advice| advice.reason.as_str()))
+                    .clone()
+                    .or_else(|| {
+                        current
+                            .advice
+                            .as_ref()
+                            .map(|advice| advice.english_reason())
+                    })
                     .unwrap_or_default();
                 let success = scan.motherlode.is_some()
                     || matches!(tier, Some(Tier::Excellent | Tier::Recommended));
@@ -1402,7 +1412,7 @@ impl Production {
                             Priority::Information
                         },
                         title,
-                        reason.into(),
+                        reason,
                         "limpet",
                         "prospector",
                     ),

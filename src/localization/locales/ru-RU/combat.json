@@ -53,7 +53,8 @@
       "disabledRecordedFit": "Отключено в записанном оснащении",
       "noAmmunition": "Без боеприпасов",
       "noRecordedHardpoints": "Для этого корабля нет записанных точек подвеса.",
-      "ammoLastRecorded": "Боезапас — по последней записи, стрельба не отслеживается. Базовый урон не учитывает изменения от модификаций."
+      "ammoLastRecorded": "Боезапас — по последней записи, стрельба не отслеживается. Базовый урон не учитывает изменения от модификаций.",
+      "fuelFed": "Питание от топлива"
     },
     "accessible": {
       "hullLastReported": "Корпус · последние данные",
@@ -80,6 +81,10 @@
       "absolute": "Абсолютный",
       "antiXeno": "Антиксено",
       "unknown": "Неизвестно"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} каждое"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "средняя по галактике · {{source}} · {{date}}",
       "averageHistorical": "Прошлая средняя по галактике · {{source}} · {{date}}",
       "recordedMarket": "записанный рынок",
-      "manualEstimate": "Ручная оценка",
-      "marketData": "Данные рынка",
-      "marketSale": "Записанная продажа"
+      "manualEstimate": "Ручная оценка"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "Состав не получен.",
       "materialProportionsAs": "Доли материалов — как в отчёте, без расчётного остатка.",
       "timedEstimateEarly": "Оценка по таймеру, ранние потери не учитываются. Ёмкость нескольких контроллеров общая.",
-      "unit": "ед.",
-      "units": "ед.",
       "noRecordedRefinery": "Записей о завершённой переработке нет.",
       "cargoInventoryUnavailable": "Содержимое грузового отсека этого корабля недоступно.",
       "refineryBinFill": "Заполнение ячеек устройства переработки / число фрагментов: недоступно",
@@ -331,7 +332,11 @@
       "bountiesAwarded": "Получено наград за голову: {{value}} · военных облигаций: {{value2}}",
       "bountiesRedeemed": "Погашено наград за голову: {{value}} · военных облигаций: {{value2}}",
       "sessionHistory": "История сеансов ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · переработано: {{value5}} ед."
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · переработано: {{value5}} ед.",
+      "refinedUnitCount_one": "{{count}} ед.",
+      "refinedUnitCount_few": "{{count}} ед.",
+      "refinedUnitCount_many": "{{count}} ед.",
+      "refinedUnitCount_other": "{{count}} ед."
     },
     "tab": {
       "liveCombat": "Текущий бой",

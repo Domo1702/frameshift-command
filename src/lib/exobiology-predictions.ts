@@ -1,8 +1,13 @@
 import rules from '../../data/exobiology-rules.json';
 import reference from '../../data/exobiology-reference.json';
 import type { BodyFacts } from './explorer';
-import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditions';
+import {
+  occurrenceConditions,
+  type ConditionGap,
+  type OccurrenceRule,
+} from './exobiology-conditions';
 import { contextVersion, speciesContext } from './exobiology-context';
+import type { CatalogueText } from './localized-text';
 
 export const biologyRuleVersion = `${rules.version}+${contextVersion}`;
 export const biologyRuleSource = rules.source;
@@ -10,6 +15,20 @@ export const biologyRuleSource = rules.source;
 // bundled, and the desktop app parses the same file strictly at start-up (`reference_data::SpeciesRule`).
 const occurrenceRules = rules.rules as unknown as OccurrenceRule[];
 const species = new Map(reference.species.map((s) => [s.id, s]));
+/**
+ * One reason a species is listed, for the screen to put into words: catalogue text, or the body's class and
+ * atmosphere as the journal names them, which the screen shows as game terms.
+ */
+export type SpeciesEvidence =
+  | CatalogueText
+  | { readonly landable: { readonly planetClass: string; readonly atmosphere: string } };
+// WHY: the rules file names the advisories a prediction may carry in the model's English wording, which the desktop
+// model (`exobiology_intelligence.rs`) compares too; each gap that is an advisory is matched through that wording.
+const advisoryWording: Partial<Record<ConditionGap, string>> = {
+  temperatureAdvisory: 'Outside published temperature band; tentative OD-style possibility',
+};
+const allowedAdvisory = (gap: ConditionGap) =>
+  rules.predictionPolicy.allowedAdvisories.includes(advisoryWording[gap] ?? '');
 export type PredictionContext = { bodies?: readonly BodyFacts[]; coords?: unknown };
 export type EnvironmentPrediction = {
   id: string;
@@ -17,7 +36,7 @@ export type EnvironmentPrediction = {
   genus: string;
   value: number;
   confidence: 'Supported' | 'Environmental';
-  evidence: string[];
+  evidence: SpeciesEvidence[];
   source: string;
   model: string;
   tentative?: boolean;
@@ -58,6 +77,7 @@ export function environmentPredictions(
     typeof body.Atmosphere !== 'string'
   )
     return [];
+  const landable = { planetClass: body.PlanetClass, atmosphere: body.Atmosphere };
   const described = bioNormalize(body.Atmosphere)
     .replace(/^(hotthick|thick|thin)/, '')
     .replace(/atmosphere$/, '')
@@ -89,8 +109,7 @@ export function environmentPredictions(
     const missing = [...new Set([...conditions.missing, ...extra.missing])];
     // Unknown is not evidence that a required condition holds. The only
     // exception is a documented model advisory, with all real inputs present.
-    if (missing.some((reason) => !rules.predictionPolicy.allowedAdvisories.includes(reason)))
-      return [];
+    if (!missing.every(allowedAdvisory)) return [];
     return [
       {
         id: s.id,
@@ -100,15 +119,17 @@ export function environmentPredictions(
         confidence:
           genusMatch && !missing.length ? ('Supported' as const) : ('Environmental' as const),
         evidence: [
-          'Landable ' + body.PlanetClass + '; ' + body.Atmosphere,
-          genusMatch
-            ? 'DSS genus matches; species still unconfirmed'
-            : signalCount != null
-              ? 'Biological signals present; genus/species unconfirmed'
-              : 'No biological survey yet; environmental candidate only',
-          'Audited species-specific body, atmosphere and environmental conditions',
+          { landable },
+          {
+            key: genusMatch
+              ? 'exobiology:speciesEvidence.dssGenusMatches'
+              : signalCount != null
+                ? 'exobiology:speciesEvidence.signalsPresent'
+                : 'exobiology:speciesEvidence.noSurvey',
+          },
+          { key: 'exobiology:speciesEvidence.auditedConditions' },
           ...extra.evidence,
-          ...missing,
+          ...missing.map((gap) => ({ key: `exobiology:speciesEvidence.missing.${gap}` as const })),
         ],
         source: rules.source,
         model: biologyRuleVersion,

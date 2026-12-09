@@ -36,16 +36,8 @@
       "allowEddataQueries": "Allow EDData queries (system and filters)",
       "cachedReports": "Cached reports",
       "retrievedReports": "Retrieved reports",
-      "retrieved": " · Retrieved ",
-      "observed": " · Observed ",
-      "buy": "Buy ",
-      "crTSell": " Cr/t · Sell ",
-      "crTSupply": " Cr/t · Supply ",
-      "tDemand": " t · Demand",
-      "permits": "Permits",
       "required": "Required",
-      "notReportedRequired": "Not reported required",
-      "accessRequiresGame": " · Access requires in-game verification."
+      "notReportedRequired": "Not reported required"
     },
     "accessible": {
       "commodityType": "Commodity type",
@@ -99,7 +91,11 @@
       "findSourceFirst": "Search Trade Routes to find a verified source before pairing this buyer.",
       "noTradeFits": "No trade fits the known cargo, budget, supply and demand constraints.",
       "eddataConsentFailed": "Could not save EDData consent: {{reason}}",
-      "searchSaved": "Saved search in Market Alerts. Set a price threshold and enable checks there."
+      "searchSaved": "Saved search in Market Alerts. Set a price threshold and enable checks there.",
+      "detailSource": "{{source}} · Observed {{time}}",
+      "detailPrices": "Buy {{buy}} Cr/t · Sell {{sell}} Cr/t · Supply {{supply}} t · Demand {{demand}} t",
+      "detailPermits": "Permits {{permit}} · Access requires in-game verification.",
+      "reportSource": "{{provider}} · {{kind}} · Retrieved {{time}} · {{note}}"
     },
     "tab": {
       "buy": "Buy",
@@ -117,6 +113,11 @@
       "grossMargin": "Gross margin",
       "straightLine": "Straight-line LY",
       "jumpLowerBound": "Jump lower bound"
+    },
+    "reportNote": {
+      "community": "Reported prices can change. Check freshness, demand, bulk-sale effects, permits and station access in game. Distances are straight-line, not plotted routes.",
+      "local": "Offline mode: only the current matching station Market.json snapshot is available.",
+      "simulated": "SIMULATED market data. These are not real quotes."
     }
   },
   "carrierCountdown": {
@@ -231,6 +232,9 @@
     },
     "accessible": {
       "dismissMarketNotice": "Dismiss market notice"
+    },
+    "message": {
+      "marketReport": "Market report: {{alert}} · {{station}}, {{system}}. Reported price {{price}} Cr/t; verify in game."
     }
   },
   "marketAlerts": {
@@ -254,13 +258,16 @@
       "supply": "supply",
       "checkInterval": "Check interval",
       "scheduledChecks": "Scheduled checks",
-      "lastChecked": "Last checked: ",
       "never": "Never",
       "noCheckYet": "No check yet",
-      "noSavedAlerts": "No saved alerts for this Commander. Save a search from Commodities to set its price and volume conditions."
+      "noSavedAlerts": "No saved alerts for this Commander. Save a search from Commodities to set its price and volume conditions.",
+      "noMatchingReports": "No matching reports"
     },
     "message": {
-      "minutes": "{{n}} minutes"
+      "minutes": "{{n}} minutes",
+      "lastChecked": "Last checked: {{time}} · {{result}}",
+      "matchingMarkets_one": "{{count}} matching reported market",
+      "matchingMarkets_other": "{{count}} matching reported markets"
     }
   },
   "dockedMarket": {
@@ -496,11 +503,6 @@
       "given": "{{pay}} given → {{receive}} received",
       "tradeForAt": "Trade for at least {{wanted}}",
       "exchangeAmounts": "Give {{given}} · Receive {{received}}"
-    },
-    "option": {
-      "raw": "Raw",
-      "manufactured": "Manufactured",
-      "encoded": "Encoded"
     }
   },
   "searchTerms": {

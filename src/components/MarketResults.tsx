@@ -18,36 +18,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { MarketRow, MarketSide, MarketSort } from '../lib/markets';
-import { ageLabel, marketImage, observationAge, findCommodity } from '../lib/markets';
+import { marketImage, observationAge, findCommodity } from '../lib/markets';
 import { formatNumber as n, formatTime } from '../lib/utils';
-import { english } from '../localization/catalogues';
-import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
-import { namedKey, spellOut } from './system-search/game-text';
+import { useMarketText } from '../lib/use-market-text';
 
-const categories = english.trade.searchTerms.category;
-const sources = english.trade.searchTerms.source;
-/** Words for market values: commodity names and categories, where a price came from, landing pads. */
-export function useMarketText() {
-  const { t } = useTranslation(['trade', 'common']);
-  const locale = useGameTermLocale();
-  /** A commodity row's name in the display language. */
-  const commodity = (row: Pick<MarketRow, 'commodity' | 'commodityId'>) =>
-    gameLabel(locale, 'commodity', row.commodityId ?? row.commodity, row.commodity);
-  /** A commodity category as the catalogue files it (`Legal Drugs`, `NonMarketable`). */
-  const category = (value: string) => {
-    const key = namedKey(categories, value);
-    return key ? t(`searchTerms.category.${key}`) : spellOut(value);
-  };
-  /** Where a market row came from: the journal, a replay, or a provider named as it is. */
-  const source = (value: string) => {
-    const key = namedKey(sources, value);
-    return key ? t(`searchTerms.source.${key}`) : value;
-  };
-  /** The largest landing pad, `L`/`M`/`S` as the game writes them. */
-  const pad = (value?: string | null) =>
-    value && ['S', 'M', 'L'].includes(value) ? value : t('common:status.unknown');
-  return { commodity, category, source, pad };
-}
 export function CopyButton({ text, label }: { text: string; label?: string }) {
   const { t: l10n } = useTranslation('trade');
   const [message, setMessage] = useState<'' | 'copied' | 'unavailable'>('');
@@ -273,7 +247,7 @@ export function MarketResults({
                             : '#00e795',
                     }}
                   />{' '}
-                  {ageLabel(r.observedAt)}
+                  {text.age(r.observedAt)}
                 </td>
                 <td>
                   <CopyButton text={r.system} />

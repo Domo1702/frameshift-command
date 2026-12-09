@@ -35,6 +35,8 @@ pub struct Runtime {
     pub status: Mutex<Connection>,
     pub database_path: PathBuf,
     pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
+    /// Names learned from the journal, per locale, for Elite Intel's answers.
+    pub learned_names: Mutex<crate::journal_terminology::LearnedNames>,
 }
 impl Runtime {
     pub(crate) fn state_db(&self) -> Arc<Mutex<Database>> {
@@ -107,6 +109,10 @@ pub struct Connection {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub message: Option<String>,
+    /// The error in `message`, for the display language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub presentation: Option<Message>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub last_sync: Option<String>,
@@ -136,9 +142,10 @@ impl Connection {
         self.last_sync = Some(Utc::now().to_rfc3339());
         self
     }
-    fn error(message: impl std::fmt::Display) -> Self {
+    fn error(error: crate::error::AppError) -> Self {
         Self {
-            message: Some(message.to_string()),
+            message: Some(error.message),
+            presentation: error.presentation,
             ..Self::new(ConnectionStatus::Error)
         }
     }
@@ -168,9 +175,12 @@ fn connection(app: &tauri::AppHandle, value: Connection) {
     publish(app);
 }
 fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandResult<()> {
-    let directory = directory
-        .canonicalize()
-        .map_err(|_| Message::JournalChooseDirectory)?;
+    let directory = directory.canonicalize().map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::JournalChooseDirectory,
+        )
+    })?;
     journal::journal_files(&directory)?;
     let runtime = app.state::<Runtime>();
     runtime.stop();
@@ -204,12 +214,12 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandR
             }) {
                 Ok(w) => w,
                 Err(e) => {
-                    connection(&app, Connection::error(&e));
+                    connection(&app, Connection::error(e.to_string().into()));
                     return;
                 }
             };
         if let Err(e) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
-            connection(&app, Connection::error(&e));
+            connection(&app, Connection::error(e.to_string().into()));
             return;
         }
         let mut hud_session = 0;
@@ -223,7 +233,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandR
                              changed: Option<&[PathBuf]>,
                              idle_poll: bool,
                              active_file: Option<&Path>|
-         -> Result<(bool, Option<String>)> {
+         -> crate::error::CommandResult<(bool, Option<String>)> {
             if flag.load(Ordering::SeqCst) {
                 return Ok((false, None));
             }
@@ -320,7 +330,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandR
             Ok((added > 0 || snapshots, warning))
         };
         if let Err(e) = scan_once(true, None, false, None) {
-            connection(&app, Connection::error(&e));
+            connection(&app, Connection::error(e));
             return;
         }
         if flag.load(Ordering::SeqCst) {
@@ -442,7 +452,7 @@ fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandR
                 }
                 Ok(_) => {}
                 Err(e) => {
-                    connection(&app, Connection::error(&e).in_directory(&directory));
+                    connection(&app, Connection::error(e).in_directory(&directory));
                     watching_failed = true;
                 }
             }
@@ -498,20 +508,39 @@ fn explorer_history(
 /// The module and material names the game wrote in the journals of one client language (`locale`, a FrameShift
 /// locale id), so a voice answer names game things as the game does.
 #[tauri::command]
-fn journal_learned_names(
-    runtime: State<Runtime>,
+async fn journal_learned_names(
+    app: tauri::AppHandle,
     locale: String,
 ) -> crate::error::CommandResult<Vec<crate::journal_terminology::LearnedGameName>> {
     use crate::error::{AppError, ErrorCode};
     let Some(locale) = crate::localization::journal_term_locale(&locale) else {
         return Err(AppError::new(ErrorCode::InvalidInput, "Unknown locale"));
     };
-    let db = runtime.state_db();
-    let db = db.lock().map_err(|_| "Database lock failed")?;
-    crate::journal_terminology::learned(&db, locale).map_err(|error| {
-        tracing::warn!(%error, "Could not read names learned from the journal");
-        AppError::new(ErrorCode::Storage, "Could not read journal names")
+    // WHY: a cache miss reads every naming event in the journal history; that waits on the database lock and the
+    // disk, so it runs off the async runtime's threads.
+    tauri::async_runtime::spawn_blocking(move || {
+        let runtime = app.state::<Runtime>();
+        let replay = runtime.simulated.load(Ordering::SeqCst);
+        let db = if replay {
+            runtime.replay.clone()
+        } else {
+            runtime.disk.clone()
+        };
+        let db = db.lock().map_err(|_| "Database lock failed")?;
+        let mut cache = runtime
+            .learned_names
+            .lock()
+            .map_err(|_| "Learned names lock failed")?;
+        cache.read(&db, replay, locale).map_err(|error| {
+            tracing::warn!(%error, "Could not read names learned from the journal");
+            AppError::new(ErrorCode::Storage, "Could not read journal names")
+        })
     })
+    .await
+    .map_err(|error| {
+        tracing::error!(%error, "The journal names task failed");
+        AppError::new(ErrorCode::Internal, "Could not read journal names")
+    })?
 }
 #[tauri::command]
 fn journal_game_terms(
@@ -544,7 +573,10 @@ fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandR
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(&id) {
-        return Err(Message::CommanderNotFound.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CommanderNotFound,
+        ));
     }
     // Selected display profile is separate from ingestion attribution.
     db.set_pref("selected_commander", &json!(id))?;
@@ -608,12 +640,18 @@ fn set_explorer_workspace(
         return Err("Invalid Explorer preferences or size limit exceeded".into());
     }
     if (mode == "replay") != runtime.simulated.load(Ordering::SeqCst) {
-        return Err(Message::ProfileChangedSavePlan.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::StateChanged,
+            Message::ProfileChangedSavePlan,
+        ));
     }
     let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     if !db.state.commanders.contains_key(id) && id != "unassigned" {
-        return Err(Message::CommanderNotFound.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CommanderNotFound,
+        ));
     }
     drop(db);
     runtime
@@ -644,19 +682,33 @@ fn diagnostics(runtime: State<Runtime>) -> crate::error::CommandResult<crate::db
 fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::CommandResult<()> {
     let target = PathBuf::from(path);
     if target.extension().and_then(|x| x.to_str()) != Some("sqlite") {
-        return Err(Message::BackupSqliteFile.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::BackupSqliteFile,
+        ));
     }
     // Compare real locations, so `..` segments and links cannot slip a backup into a journal folder.
     if target.file_name().is_none() {
-        return Err(Message::BackupFileName.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            Message::BackupFileName,
+        ));
     }
     let folder = match target.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent,
-        _ => return Err(Message::BackupFolder.into()),
+        _ => {
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::InvalidInput,
+                Message::BackupFolder,
+            ))
+        }
     };
-    let folder = folder
-        .canonicalize()
-        .map_err(|_| Message::BackupFolderMissing)?;
+    let folder = folder.canonicalize().map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::BackupFolderMissing,
+        )
+    })?;
     let connected = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         db.get_pref("journal_directory")?
@@ -668,7 +720,10 @@ fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::Command
         .filter_map(|dir| dir.canonicalize().ok());
     for journals in journal_folders {
         if folder.starts_with(&journals) {
-            return Err(Message::BackupJournalFolder.into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Refused,
+                Message::BackupJournalFolder,
+            ));
         }
     }
     let db = runtime.state_db();
@@ -730,7 +785,12 @@ fn exobiology_access(
         .state
         .commanders
         .get(scope.trim_start_matches("live:"))
-        .ok_or(Message::CommanderNotFound)?;
+        .ok_or_else(|| {
+            crate::error::AppError::localized(
+                crate::error::ErrorCode::NotFound,
+                Message::CommanderNotFound,
+            )
+        })?;
     if c.system_name()
         .is_none_or(|s| !s.eq_ignore_ascii_case(system))
         || (!address.is_empty() && c.explorer.current_system != address)
@@ -892,7 +952,10 @@ async fn query_route_systems(
             return Ok(provider_cache::as_cached(report, None));
         }
         if cache_only {
-            return Err(Message::EdsmRouteNoCache.into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Unavailable,
+                Message::EdsmRouteNoCache,
+            ));
         }
         if !provider_cache::try_start(&db, "route_edsm_last_request", THROTTLE, Utc::now())? {
             return cached
@@ -1267,7 +1330,10 @@ async fn ask_ai(
     let commander = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         if db.get_pref("ai_opt_in")? != Some(json!(true)) {
-            return Err(Message::AiConsent.into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::ConsentRequired,
+                Message::AiConsent,
+            ));
         }
         drop(db);
         let active = runtime.state_db();
@@ -1276,7 +1342,12 @@ async fn ask_ai(
             .commanders
             .get(&commander_id)
             .cloned()
-            .ok_or(Message::CommanderSelectImported)?
+            .ok_or_else(|| {
+                crate::error::AppError::localized(
+                    crate::error::ErrorCode::NotFound,
+                    Message::CommanderSelectImported,
+                )
+            })?
     };
     let (builds, reports) = {
         let active = runtime.state_db();
@@ -1421,6 +1492,7 @@ pub fn run() {
                 status: Mutex::new(Connection::default()),
                 database_path,
                 publication: Mutex::new(Default::default()),
+                learned_names: Mutex::new(Default::default()),
             });
             #[cfg(windows)]
             if let Some(window) = app.get_webview_window("main") {
@@ -1433,7 +1505,7 @@ pub fn run() {
             crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
             if let Some(path) = saved.filter(|p| p.is_dir()) {
                 if let Err(e) = connect(app.handle(), path) {
-                    connection(app.handle(), Connection::error(&e.message));
+                    connection(app.handle(), Connection::error(e));
                 }
             }
             Ok(())

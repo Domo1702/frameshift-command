@@ -70,7 +70,10 @@ pub fn source(system: &str, address: &str) -> Result<String> {
 }
 pub fn normalize(data: &Value, system: &str, address: &str) -> crate::error::CommandResult<Value> {
     if data.get("error").is_some() {
-        return Err(Message::CanonnNoBodies.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::NotFound,
+            Message::CanonnNoBodies,
+        ));
     }
     let s = &data["system"];
     let name = s["name"].as_str().ok_or("Unknown Canonn response schema")?;

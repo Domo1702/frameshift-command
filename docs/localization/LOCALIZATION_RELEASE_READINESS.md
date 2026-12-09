@@ -1,6 +1,6 @@
 # Localization release readiness
 
-**Public release is blocked.** Phase L8 verified the translation and contribution gates and the Windows Preview reference run. Native Linux desktop and playback, full installer lifecycle, and linguistic review still require evidence. The five additional UI languages were released on 2026-12-08 (`readiness: "available"`), so ordinary builds show them; native-speaker review is still pending and the language setting says so.
+The five additional UI languages (German, French, Spanish, Russian and Brazilian Portuguese) are `readiness: "available"`, so every build shows them. By the user's decision of 2026-12-09 they ship without native-speaker review: the language setting says the review is pending and asks commanders to report wording problems, which are fixed as they are reported. Linguistic review is therefore not a release gate. Phase L8 verified the translation and contribution gates and the Windows Preview reference run; native Linux desktop and playback and the full installer lifecycle still require evidence. A public release still needs the user's release authorisation (`AGENTS.md`).
 
 | Gate | Status | Evidence required to change status |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 | Performance | NOT TESTED | Compare like-for-like Linux and Windows gameplay, latency and resource usage |
 | Stability | NOT TESTED | Run sustained idle, mixed event, notification and speech workloads at the durations in the acceptance plan |
 | Preview packaging | PASS | Windows NSIS and Linux DEB, RPM and AppImage builds passed resource checks. The Ubuntu runner installed the DEB and started it under Xvfb |
-| Linguistic review | NOT TESTED | Native speakers review UI copy, terms and the real speech recordings in context |
+| Linguistic review | NOT REQUIRED | Waived by the user on 2026-12-09. Native speakers may still review UI copy, terms and speech recordings in context; reported wording problems are fixed as they arrive |
 | Maintenance tooling | PASS | Combined catalogue, terminology, JSX and speech gates passed, along with four Node tooling test groups |
 | CI/CD integration | PASS | Frontend, browser, Rust and private Preview package workflows passed after the runner and packaging fixes |
 | Repository delivery | PASS | Implementation and CI correction verified on private `origin/2.0.0` |

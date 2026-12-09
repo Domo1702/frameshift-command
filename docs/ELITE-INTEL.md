@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Elite Intel can open FrameShift pages, including Tactical HUD settings, and use the paired route, HGE and ship-build tools. The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
@@ -363,9 +363,10 @@ Registration also declares `{ "name": "frameshift_build_engineering" }`. Elite I
 ```
 
 - `modules` holds each engineered module of the build not yet engineered as asked on the compared ship: the same base module in that slot, the same blueprint, at least the grade, and the experimental effect when one is asked, leaves it out. With no `shipId`, every engineered module is listed. `journalSlot` is the slot as the journal names it, lower case, which Elite Intel matches `EngineerCraft` on. `experimental` is there only while it is still to apply. `fittedBlueprint` and `fittedGrade` describe the engineering now on the same base module in that slot.
-- `engineer` is the planner's pick (`buildEngineerPlan`'s rule): offers that module up to the grade and works that blueprint, unlocked first, then nearest. Absent when none can. `access` is the `EngineerProgress` state in lower case, `unknown` without a record. `rank` is the workshop grade the commander has unlocked with them. `maxGrade` is the grade that engineer offers for the module. `distance` is light years from the current system, absent when unknown.
-- `materials` is the shortfall across the listed modules: the blueprint grades above the fitted one on the same blueprint (all planned grades otherwise), plus the experimental. Only short materials, and those whose count is unknown (`owned` and `missing` then absent). `category` is `raw`, `manufactured`, `encoded` or `other`.
-- `trades` suggests at most one trade per short material, from a same-category material the plan does not need, held in enough quantity, fewest given up; a source is not spent twice.
+- `engineer` is the planner's pick (`buildEngineerPlan`'s rule): offers that module up to the grade and works that blueprint, unlocked first, then nearest. Absent when none can. `address` is the engineer's system address as digits, absent when FrameShift does not know it. `access` is the `EngineerProgress` state in lower case, `unknown` without a record. `rank` is the workshop grade the commander has unlocked with them, absent when the journal has not given one. `maxGrade` is the grade that engineer offers for the module. `distance` is light years from the current system, absent when unknown.
+- `materials` is the shortfall across every listed module: the blueprint grades above the fitted one on the same blueprint (all planned grades otherwise), plus the experimental. A module past the 64 listed is not counted. Only short materials, and those whose count is unknown (`owned` and `missing` then absent). `category` is `raw`, `manufactured`, `encoded` or `other`.
+- `trades` suggests at most one trade per short material, from a same-category material the plan does not need, held in enough quantity, fewest given up; a source is not spent twice. A material short by more than 1,000, or by an unknown count, gets no trade.
+- At most 64 modules, 64 materials and 16 trades are sent, the limits Elite Intel keeps.
 - Names are in `language` ([Languages](#languages)): modules and materials as for build parts, blueprints from EDDI, experimental effects in English (no source translates them yet).
 
 Errors are the build-parts ones. The logic is `buildEngineering` in `src/lib/build-engineering.ts`, wired in `src/lib/engineering-voice.ts`.
@@ -378,7 +379,7 @@ Registration also declares `{ "name": "frameshift_find_engineer" }`. Elite Intel
 { "tool": "frameshift_find_engineer", "arguments": { "symbol": "Int_Hyperdrive_Size5_Class5", "grade": 5, "language": "de" } }
 ```
 
-`symbol` is a journal module symbol, any case, at most 128 characters. `grade` is optional, an integer from 1 to 5. `language` is as for the other tools. It opens Engineering on its Overview tab and changes nothing. It answers:
+`symbol` is a journal module symbol: letters, digits and `_` (`[A-Za-z0-9_]`), any case, 1 to 128 characters. `grade` is optional, an integer from 1 to 5. `language` is as for the other tools. It opens Engineering on its Overview tab and changes nothing. It answers:
 
 ```json
 { "fid": "F1234567",
@@ -394,7 +395,7 @@ Errors: `unknown_module` when no catalog module has that symbol, `not_engineerab
 
 ## Powerplay targets
 
-Registration also declares `{ "name": "frameshift_list_power_targets" }`. Elite Intel asks it for the commander's saved Powerplay targets ("show my Powerplay targets"), numbers them on its overlay, and plots a route to one by number. It takes no arguments (`{}`), opens the Powerplay page and changes nothing. It answers:
+Registration also declares `{ "name": "frameshift_list_power_targets" }`. Elite Intel asks it for the commander's saved Powerplay targets ("show my Powerplay targets"), numbers them on its overlay, and plots a route to one by number. It takes no arguments: `arguments` is `{}`, as Elite Intel always sends it. It opens the Powerplay page and changes nothing. It answers:
 
 ```json
 { "fid": "F1234567", "count": 2,
@@ -404,10 +405,11 @@ Registration also declares `{ "name": "frameshift_list_power_targets" }`. Elite 
 
 - Every saved target is listed, whatever the Targets view filters: highest priority first, then nearest to the commander's system, then by name. The page sorts by its own filters from its reference system, so the two orders can differ; a voice list must not leave out a target a forgotten page filter hides.
 - `count` is every saved target; `targets` holds the first 50.
-- `address` is the system's address (id64) as digits, or null for a target saved without one. `priority` is `high`, `normal` or `low`. `type` is what the target was saved for, `acquisition`, `reinforcement`, `undermining` or `defence`, or null when it was saved from an unfiltered list. `distance` is light years from the commander's system, one decimal, from the newest position the journal or the saved record shows, or null when either position is unknown.
+- `address` is the system's address (id64) as digits, or null for a target saved without one. `priority` is `high`, `normal` or `low`. `type` is what the target was saved for, `acquisition`, `reinforcement`, `undermining` or `defence`, or null when it was saved from an unfiltered list. `distance` is light years from the commander's system, one decimal, or null when either position is unknown.
+- `system` and the position `distance` is measured to come from FrameShift's journal record of that system when it has one, else from the record saved with the target. Dates are not compared: a field the journal's record has replaces the saved one, and a field it lacks keeps the saved value.
 - The note is the commander's own text and is not sent. Nor are the system's power and state: Elite Intel shows neither.
 
-Errors: the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` and `invalid_arguments` (any argument). The logic is `voicePowerTargets` in `src/lib/powerplay-voice.ts`.
+Errors: the shared `simulated`, `not_ready`, `no_commander`, `lookup_failed` (also when the saved targets cannot be loaded) and `invalid_arguments` (`arguments` missing, not an object, or with any field). The logic is `voicePowerTargets` in `src/lib/powerplay-voice.ts`.
 
 ## Take me there
 
@@ -418,11 +420,13 @@ When a market alert's pop-up shows a station in another system, FrameShift tells
   "system": "Diaguandri", "address": "670417429889" }
 ```
 
+- `fid` is the game account, as for the other tools. `system` is the market row's system name, trimmed.
 - `address` is the system's address (id64) as digits, a string because a JavaScript number loses digits past 2^53. It comes from the market search: Spansh's `system_id64`, EDData's `systemAddress`. A row without one sends nothing.
+- A system name over 64 characters, or an address that is not 1 to 19 digits (Elite Intel reads it as a 64-bit number), sends nothing.
 - It is sent only when the pop-up is shown (Market Alerts on, the alert enabled, a new match), only for a system other than the commander's, by address or by name, and only while Elite Intel has accepted the registration. Nothing is kept to send later.
 - Elite Intel holds the last destination for two minutes and ignores one from an unregistered connection, for another commander, or with a name or address it cannot use.
 
-The destination is `alertDestination` in `src/lib/alert-destination.ts`, sent from `checkMarketAlert` (`src/components/MarketAlerts.tsx`) through `EliteIntelClient.alertDestination`. Another notice that names a different system can use the same sender.
+The destination is `alertDestination` in `src/lib/alert-destination.ts`. `checkMarketAlert` (`src/components/MarketAlerts.tsx`) sends it with `EliteIntelClient.alertDestination`.
 
 ## Languages
 
@@ -435,7 +439,7 @@ A module or material is named, in this order:
 3. the game's English name (FDevIDs)
 4. FrameShift's catalog name
 
-The journal names are `learned` in `src-tauri/src/journal_terminology.rs`, read through the `journal_learned_names` command; the order is `voiceGameNames` in `src/lib/voice-game-names.ts`. FrameShift's own words, the page labels, are in FrameShift's display language instead ([Advertised pages](#advertised-pages)). Names the commander chose (builds, routes) and proper nouns (systems, stations, engineers) are never translated.
+The journal names are `learned` in `src-tauri/src/journal_terminology.rs`, read through the `journal_learned_names` command (`learnedNames`, which checks the answer); when they cannot be read, the other three name it. The order is `voiceGameNames` in `src/lib/voice-game-names.ts`. FrameShift's own words, the page labels, are in FrameShift's display language instead ([Advertised pages](#advertised-pages)). Names the commander chose (builds, routes) and proper nouns (systems, stations, engineers) are never translated.
 
 ## Advertised pages
 
@@ -480,16 +484,16 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift's one unasked message, `alert_destination`, carries a system name and address and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
-- The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting.
+- The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting. A tool answer that is ready only after the connection dropped is not sent, not even on the new connection.
 - Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch, and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `alert-destination`), and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

@@ -1,4 +1,5 @@
 import { catalog, normalize } from './catalog';
+import { isOneOf } from './closed-sets';
 import type { Commander } from './types';
 import media from '../../data/engineer-media.json';
 export const engineerReferenceSource = 'https://inara.cz/elite/engineers/';
@@ -339,7 +340,7 @@ const specialtyGroups = [
 ] as const;
 const specialties = new Map<string, Set<string>>();
 for (const [group, data] of Object.entries(catalog.engineeringModules)) {
-  if (!(specialtyGroups as readonly string[]).includes(group)) continue;
+  if (!isOneOf(specialtyGroups, group)) continue;
   for (const blueprint of Object.values(data.blueprints)) {
     for (const grade of Object.values(blueprint.grades))
       for (const name of grade.engineers) {

@@ -39,7 +39,7 @@ it('names what a ship scan reports in words, never by the journal value', async 
   expect(subsystemText('$hpt_beamlaser_gimbal_medium_name;')).not.toMatch(/[_$;]/);
   expect(attackTargetText('You')).toBe('Your vehicle');
   expect(attackTargetText('Other')).toBeUndefined();
-  expect(contentText('High')).toBe('High');
+  expect(contentText('high')).toBe('High');
   await translator.change('de-DE');
   expect(legalStatusText('Wanted')).toBe('Gesucht');
   expect(subsystemText('$int_powerplant_name;')).toBe('Kraftwerk');

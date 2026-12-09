@@ -12,6 +12,8 @@ import {
   type NotificationCurrent,
   type NotificationSettings,
 } from './notification-core';
+import { failureText, localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export * from './notification-core';
 export type OverlayStatus = {
   supported: boolean;
@@ -45,7 +47,7 @@ function persist(key: string, value: unknown) {
     .catch((e) => {
       saved.delete(key);
       useNotifications.setState({
-        error: `Notification history/settings could not be saved: ${String(e)}`,
+        error: failureText(translator.engine, 'errors:storage.notificationsSave', e),
       });
     });
 }
@@ -67,7 +69,9 @@ export const notificationManager = new NotificationManager(
     if (!desktop || event.test) return;
     // Hand off the accepted event once, independently of visibility and popup duration.
     const decision = command<boolean>('voice_enqueue', { event }).catch((e) => {
-      useNotifications.setState({ error: `Voice announcement: ${String(e)}` });
+      useNotifications.setState({
+        error: failureText(translator.engine, 'errors:storage.voiceAnnouncement', e),
+      });
       return false;
     });
     voiceDecisions.set(event.id, decision);
@@ -99,7 +103,9 @@ export async function loadNotifications(scope: string) {
         notificationManager.restore(scope, raw);
       }
     } catch (e) {
-      useNotifications.setState({ error: `Could not load notification history: ${String(e)}` });
+      useNotifications.setState({
+        error: failureText(translator.engine, 'errors:storage.notificationsLoad', e),
+      });
     }
   })();
   loads.set(scope, job);
@@ -133,7 +139,7 @@ export async function refreshOverlayStatus() {
         gameDetected: false,
         gameAvailable: false,
         displays: [],
-        error: String(e),
+        error: localizedErrorText(translator.engine, e),
       },
     });
   }

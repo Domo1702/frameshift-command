@@ -17,6 +17,7 @@ import { Note } from './ExplorerShared';
 import { useExobiologyCommunity } from '../../lib/use-exobiology-community';
 import { communityBodies } from '../../lib/exobiology-intelligence';
 import { useConsent } from '../../lib/consent';
+import { localizedErrorText } from '../../lib/localized-text';
 
 const entriesOf = <T extends object>(labels: T) =>
   keysOf(labels).map((key) => [key, labels[key]] as const);
@@ -28,7 +29,7 @@ export function ExobiologySettings({
   commander?: Commander;
   replay?: boolean;
 }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const snapshot = useApp((s) => s.snapshot),
     selected = useApp((s) => s.selected);
   const c = commander ?? snapshot?.state.commanders[selected || snapshot.state.active || ''];
@@ -42,13 +43,13 @@ export function ExobiologySettings({
     [notice, setNotice] = useState('');
   const consent = useConsent('exobiology_canonn_opt_in');
   useEffect(() => {
-    void loadExplorerWorkspace(scope).catch((e) => setError(String(e)));
-  }, [scope]);
+    void loadExplorerWorkspace(scope).catch((e) => setError(localizedErrorText(i18n, e)));
+  }, [scope, i18n]);
   function update(patch: Partial<IntelligencePreferences>) {
     useExplorerWorkspace
       .getState()
       .update(scope, { intelligence: intelligencePreferences({ ...prefs, ...patch }) });
-    void saveExplorerWorkspace(scope).catch((e) => setError(String(e)));
+    void saveExplorerWorkspace(scope).catch((e) => setError(localizedErrorText(i18n, e)));
   }
   async function provider(enabled: boolean) {
     setBusy(true);
@@ -56,7 +57,7 @@ export function ExobiologySettings({
     try {
       await consent.set(enabled);
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -69,7 +70,7 @@ export function ExobiologySettings({
       client.setQueriesData({ queryKey: ['exobiology-community'] }, () => null);
       setNotice(l10n('exobiologySettings.message.cacheCleared'));
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }

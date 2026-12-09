@@ -2,12 +2,16 @@ import { describe, it, expect } from 'vitest';
 import {
   intelligencePrefs,
   journalPowerNotice,
+  refreshPausedUntil,
   sourceDisagreement,
+  vaultReport,
   vaultRows,
   vaultSearch,
+  type SentVaultReport,
   type VaultReport,
   type VaultSystem,
 } from './powerplay-intelligence';
+import { CommandError } from './command-error';
 import { emptyPowerplay } from './powerplay';
 import type { Commander } from './types';
 const stamp = new Date().toISOString();
@@ -97,7 +101,7 @@ describe('Powerplay community integrity', () => {
     expect(sourceDisagreement(row('x', [0, 0, 0], null), row('x', [0, 0, 0]))).toEqual([]);
     expect(
       sourceDisagreement(row('x', [0, 0, 0], 'Jerome Archer'), row('x', [0, 0, 0]))[0],
-    ).toContain('journal “Jerome Archer”');
+    ).toMatchObject({ field: 'power', journal: 'Jerome Archer' });
   });
   it('requires fresh live changes and suppresses baseline, duplicate, cached and partial notices', () => {
     const before = c(),
@@ -109,7 +113,7 @@ describe('Powerplay community integrity', () => {
         timestamp: stamp,
         evidence: { ...row('x', [0, 0, 0]).evidence, classification: 'LIVE_CONFIRMED' },
         session: 'test',
-        detail: '',
+        detail: null,
         delta: 50,
         total: 550,
       },
@@ -145,5 +149,68 @@ describe('Powerplay community integrity', () => {
     before.powerplay!.systems.Cubeo.state = null;
     after.powerplay!.systems.Cubeo.state = null;
     expect(journalPowerNotice(before, after, 'live:QA')?.kind).toBe('powerplay-significant');
+  });
+});
+describe('Powerplay report notes', () => {
+  const sent = (extra: Record<string, unknown>): SentVaultReport => ({
+    provider: 'EliteHub Vault',
+    source_id: 'public',
+    retrieved_at: stamp,
+    expires_at: stamp,
+    classification: 'CACHED',
+    powers: [],
+    reference: row('Cubeo', [0, 0, 0]),
+    rows: [],
+    page: { hasNextPage: false },
+    ...extra,
+  });
+  it('reads the note codes and turns a failed refresh into a command error', () => {
+    expect(vaultReport(sent({ note: { code: 'providerPaging' } })).note).toEqual({
+      code: 'providerPaging',
+    });
+    const failed = vaultReport(
+      sent({
+        note: {
+          code: 'refreshFailed',
+          error: {
+            code: 'unavailable',
+            message: 'EliteHub is offline or timed out',
+            presentation: { messageKey: 'errors:elitehub.offline' },
+          },
+        },
+      }),
+    ).note;
+    expect(failed?.code).toBe('refreshFailed');
+    const error = failed?.code === 'refreshFailed' ? failed.error : undefined;
+    expect(error).toBeInstanceOf(CommandError);
+    expect(error).toMatchObject({ presentation: { messageKey: 'errors:elitehub.offline' } });
+  });
+  it('shows no English warning from an earlier version and no note it does not know', () => {
+    const old = vaultReport(
+      sent({ warning: '25 reports per page, ordered by provider distance.' }),
+    );
+    expect(old.note).toBeUndefined();
+    expect(vaultReport(sent({ note: { code: 'somethingNew' } })).note).toBeUndefined();
+    expect(vaultReport(sent({ note: 'Offline' })).note).toBeUndefined();
+  });
+  it('reads when a paused refresh may run again, and nothing from any other failure', () => {
+    const until = '2026-12-09T10:00:00+00:00';
+    expect(
+      refreshPausedUntil(
+        new CommandError('throttled', `EliteHub refresh paused until ${until}`, {
+          messageKey: 'errors:elitehub.paused',
+          arguments: { until },
+        }),
+      ),
+    ).toBe(Date.parse(until));
+    expect(
+      refreshPausedUntil(
+        new CommandError('throttled', 'Spansh paused', {
+          messageKey: 'errors:spansh.paused',
+          arguments: { seconds: 30 },
+        }),
+      ),
+    ).toBeUndefined();
+    expect(refreshPausedUntil(new Error(`EliteHub refresh paused until ${until}`))).toBeUndefined();
   });
 });

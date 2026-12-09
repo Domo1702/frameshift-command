@@ -11,8 +11,12 @@ const SERVICE: &str = if cfg!(feature = "preview") {
 
 /// The credential stored for `account` (for example "OpenAI") under this build's service name.
 pub fn entry(account: &str) -> Result<keyring::Entry> {
-    keyring::Entry::new(SERVICE, account)
-        .map_err(|_| crate::localization::LocalizedMessage::CredentialsUnavailable.into())
+    keyring::Entry::new(SERVICE, account).map_err(|_| {
+        crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::CredentialsUnavailable,
+        )
+    })
 }
 
 /// The Preview OpenAI key used to live under the retired per-feature identity.

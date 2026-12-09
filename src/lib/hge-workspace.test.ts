@@ -10,6 +10,7 @@ import {
   type HgeSearch,
 } from './hge-workspace';
 import { hgeRules } from './intelligence';
+import { englishText } from './localized-text';
 
 const now = Date.parse('2026-10-17T12:00:00Z');
 const row = (name: string, distance: number, updated_at?: string) => ({
@@ -93,20 +94,20 @@ describe('HGE operations evidence and workspace', () => {
     expect(hgeRows(report, 'age', now).map((r) => r.name)).toEqual(['Recent', 'Old', 'Unknown']);
   });
   it('keeps unknown/future observations separate from retrieval and stale TTL', () => {
-    expect(observationAge(undefined, now)).toBe('Observation age unknown');
-    expect(observationAge('broken', now)).toBe('Observation age unknown');
-    expect(observationAge(new Date(now + 600000).toISOString(), now)).toBe(
+    expect(englishText(observationAge(undefined, now))).toBe('Observation age unknown');
+    expect(englishText(observationAge('broken', now))).toBe('Observation age unknown');
+    expect(englishText(observationAge(new Date(now + 600000).toISOString(), now))).toBe(
       'Observation age unknown',
     );
-    expect(observationAge('2026-10-17T10:00:00Z', now)).toBe('Observed 2h ago');
-    expect(reportStatus(search([]).report, now)).toBe('Community report');
-    expect(reportStatus({ ...search([]).report, classification: 'CACHED' }, now)).toBe(
+    expect(englishText(observationAge('2026-10-17T10:00:00Z', now))).toBe('Observed 2h ago');
+    expect(englishText(reportStatus(search([]).report, now))).toBe('Community report');
+    expect(englishText(reportStatus({ ...search([]).report, classification: 'CACHED' }, now))).toBe(
       'Cached report',
     );
-    expect(reportStatus(search([]).report, now + 3600001)).toBe('Stale cache');
-    expect(reportStatus({ ...search([]).report, classification: 'UNKNOWN' }, now)).toBe(
-      'Source classification unknown',
-    );
+    expect(englishText(reportStatus(search([]).report, now + 3600001))).toBe('Stale cache');
+    expect(
+      englishText(reportStatus({ ...search([]).report, classification: 'UNKNOWN' }, now)),
+    ).toBe('Source classification unknown');
   });
   it('persists filters and reports without leaking to another commander or replay', async () => {
     useHgeWorkspace

@@ -5,6 +5,8 @@ import {
   type CatalogueText,
   type CatalogueValues,
 } from './localized-text';
+import { hasKey } from './closed-sets';
+import { spelledOut } from '../localization/game-text';
 import eddi from '../localization/terminology/eddi.json';
 import raw from '../../data/catalog.json';
 import outfittingText from '../../data/outfitting.csv?raw';
@@ -367,27 +369,6 @@ const hullArmour = (key: string) => {
     ? catalog.ships[hull].bulkheads.find((b) => journalSymbol(b.symbol) === key)
     : undefined;
 };
-/**
- * An identifier the game or a backend sent (`UnknownFutureHull`, `Weapon_LongRange`) spelled out as words, for the
- * open-ended sets no catalogue lists: `Unknown future hull`. Text that already reads as words is kept as it is.
- */
-export function spelledOut(value: string): string {
-  const text = value
-    .trim()
-    .replace(/^\$/, '')
-    .replace(/;$/, '')
-    .replace(/_name$/i, '')
-    .replace(/^(?:int|hpt)_/i, '');
-  if (!/_|[a-z][A-Z]/.test(text)) return text;
-  const words = text
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-    .replace(/_+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 /** A name the journal sent, as against a symbol: no localisation syntax, module prefix or snake_case token. */
 const isReadable = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -431,8 +412,8 @@ const shipKitParts = {
 } as const satisfies Record<string, CatalogueKey>;
 /** A colour customisation (`weaponcustomisation_red`): the kind, with its colour where it is one FrameShift knows. */
 function colourWords(colour: string, plain: CatalogueKey, named: CatalogueKey): ComponentWords {
-  return Object.hasOwn(cosmeticColours, colour)
-    ? { key: named, terms: { colour: cosmeticColours[colour as keyof typeof cosmeticColours] } }
+  return hasKey(cosmeticColours, colour)
+    ? { key: named, terms: { colour: cosmeticColours[colour] } }
     : { key: plain };
 }
 /** Cosmetics and other journal items the fitting data leaves out, by their symbol's family. */
@@ -468,9 +449,10 @@ function cosmeticWords(key: string): ComponentWords | undefined {
   if (/_shipkit/.test(key)) {
     const part = key.match(/_(spoiler|wings|tail|bumper)\d*$/)?.[1];
     return {
-      key: part
-        ? shipKitParts[part as keyof typeof shipKitParts]
-        : 'commander:shipTerms.cosmetic.shipKit',
+      key:
+        part && hasKey(shipKitParts, part)
+          ? shipKitParts[part]
+          : 'commander:shipTerms.cosmetic.shipKit',
     };
   }
   return undefined;
@@ -658,9 +640,7 @@ export function componentType(value?: string | SourceRow | null): string {
 }
 /** The words for a {@link componentType} that is not a module's name; undefined for a module's name. */
 export function componentTypeText(type: string): CatalogueText | undefined {
-  return Object.hasOwn(ownModuleTypes, type)
-    ? { key: ownModuleTypes[type as keyof typeof ownModuleTypes] }
-    : undefined;
+  return hasKey(ownModuleTypes, type) ? { key: ownModuleTypes[type] } : undefined;
 }
 export function componentSize(value?: string | SourceRow | null): number | 'hull' | null {
   const record: SourceRow = typeof value === 'object' && value ? value : {};
@@ -726,8 +706,7 @@ const sizedHardpoints = {
 export function journalSlotText(value: unknown): CatalogueText {
   if (typeof value !== 'string' || !value.trim()) return { key: 'commander:shipSlot.unknown' };
   const key = journalSymbol(value);
-  if (Object.hasOwn(coreJournalSlots, key))
-    return { key: coreJournalSlots[key as keyof typeof coreJournalSlots] };
+  if (hasKey(coreJournalSlots, key)) return { key: coreJournalSlots[key] };
   const optional = key.match(/^slot(\d+)_size(\d+)$/);
   if (optional)
     return {
@@ -735,13 +714,10 @@ export function journalSlotText(value: unknown): CatalogueText {
       values: { number: Number(optional[1]), size: optional[2] },
     };
   const hardpoint = key.match(/^(tiny|small|medium|large|huge)hardpoint(\d+)$/);
-  if (hardpoint)
-    return hardpoint[1] === 'tiny'
-      ? { key: 'commander:shipSlot.utilityMount', values: { number: hardpoint[2] } }
-      : {
-          key: sizedHardpoints[hardpoint[1] as keyof typeof sizedHardpoints],
-          values: { number: hardpoint[2] },
-        };
+  if (hardpoint?.[1] === 'tiny')
+    return { key: 'commander:shipSlot.utilityMount', values: { number: hardpoint[2] } };
+  if (hardpoint && hasKey(sizedHardpoints, hardpoint[1]))
+    return { key: sizedHardpoints[hardpoint[1]], values: { number: hardpoint[2] } };
   const military = key.match(/^military(\d+)$/);
   return military
     ? { key: 'commander:shipSlot.militaryInternal', values: { number: Number(military[1]) } }
@@ -768,24 +744,22 @@ const fixedJournalSlots = {
   shipcockpit: 'commander:shipTerms.slot.cockpit',
   colonisationsuite: 'commander:shipTerms.slot.colonisationSuite',
 } as const satisfies Record<string, CatalogueKey>;
+/** The numbered cosmetic slots, by the journal's slot name without its number. */
+const numberedJournalSlots = {
+  decal: 'commander:shipTerms.slot.decal',
+  shipname: 'commander:shipTerms.slot.nameplate',
+  shipid: 'commander:shipTerms.slot.idPlate',
+  bobble: 'commander:shipTerms.slot.bobblehead',
+} as const satisfies Record<string, CatalogueKey>;
 function otherJournalSlot(key: string): CatalogueText | undefined {
-  if (Object.hasOwn(fixedJournalSlots, key))
-    return { key: fixedJournalSlots[key as keyof typeof fixedJournalSlots] };
+  if (hasKey(fixedJournalSlots, key)) return { key: fixedJournalSlots[key] };
   const numbered = key.match(/^(decal|shipname|shipid|bobble)(\d+)$/);
-  if (!numbered) return undefined;
+  if (!numbered || !hasKey(numberedJournalSlots, numbered[1])) return undefined;
   const number = Number(numbered[2]);
   // Nameplates count from 0 in the journal, decals and bobbleheads from 1.
   const shown = numbered[1] === 'shipname' || numbered[1] === 'shipid' ? number + 1 : number;
-  const slot = {
-    decal: 'commander:shipTerms.slot.decal',
-    shipname: 'commander:shipTerms.slot.nameplate',
-    shipid: 'commander:shipTerms.slot.idPlate',
-    bobble: 'commander:shipTerms.slot.bobblehead',
-  } as const satisfies Record<string, CatalogueKey>;
-  return { key: slot[numbered[1] as keyof typeof slot], values: { number: shown } };
+  return { key: numberedJournalSlots[numbered[1]], values: { number: shown } };
 }
-/** A journal slot's English name: `Optional internal 3 (class 6)`. */
-export const journalSlotName = (value: unknown): string => englishText(journalSlotText(value));
 export const engineeringName = (value: unknown) => {
   const name = typeof value === 'string' ? value : '';
   const blueprint = Object.entries(catalog.blueprints).find(

@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
-import { alertDestination, onAlertDestination, sendAlertDestination } from './alert-destination';
+import { describe, expect, it } from 'vitest';
+import { alertDestination } from './alert-destination';
 import type { Commander } from './types';
 
 const commander = (system: { StarSystem?: string; SystemAddress?: number } | null) =>
+  // WHY: the destination reads only the commander's id and system; the rest of a Commander is not needed here.
   ({ id: 'F1234567:Jameson', system }) as unknown as Commander;
 const inSol = commander({ StarSystem: 'Sol', SystemAddress: 10477373803 });
 
@@ -15,6 +16,9 @@ describe('alertDestination', () => {
       system: 'Diaguandri',
       address: '670417429889',
     });
+    expect(
+      alertDestination(inSol, { system: 'Diaguandri', systemAddress: '9'.repeat(19) }),
+    ).toMatchObject({ address: '9'.repeat(19) });
     expect(
       alertDestination(commander(null), { system: 'Sol', systemAddress: '10477373803' }),
     ).not.toBeNull();
@@ -37,16 +41,8 @@ describe('alertDestination', () => {
     expect(alertDestination(inSol, { system: 'Diaguandri', systemAddress: '12a' })).toBeNull();
     expect(alertDestination(inSol, { system: '  ', systemAddress: '670417429889' })).toBeNull();
     expect(alertDestination(inSol, { system: 'x'.repeat(65), systemAddress: '1' })).toBeNull();
+    expect(
+      alertDestination(inSol, { system: 'Diaguandri', systemAddress: '1'.repeat(20) }),
+    ).toBeNull();
   });
-});
-
-it('hands each destination to the listeners until they stop listening', () => {
-  const listener = vi.fn();
-  const stop = onAlertDestination(listener);
-  const destination = { fid: 'F1', system: 'Diaguandri', address: '670417429889' };
-  sendAlertDestination(destination);
-  stop();
-  sendAlertDestination(destination);
-  expect(listener).toHaveBeenCalledTimes(1);
-  expect(listener).toHaveBeenCalledWith(destination);
 });

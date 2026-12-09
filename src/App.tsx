@@ -39,10 +39,10 @@ import {
 } from './lib/journal-connection';
 import { applicationVersion, previewBuild } from './lib/build-info';
 import { useApp } from './lib/store';
-import type { Page, Snapshot } from './lib/types';
+import type { Page } from './lib/types';
 import type { Build } from './lib/builder';
 import { shipName } from './lib/catalog';
-import { errorText, formatNumber, formatTime } from './lib/utils';
+import { localizedErrorText } from './lib/localized-text';
 import { Button } from './components/ui/button';
 import { Dashboard } from './components/Dashboard';
 import { Materials, Engineers, Missions } from './components/Inventory';
@@ -60,8 +60,9 @@ import { appUpdates } from './lib/updates';
 import { PowerplayOperations } from './components/PowerplayOperations';
 import { SurfaceTrackerLauncher } from './components/SurfaceTracker';
 import { useTranslation } from 'react-i18next';
-import { formatters } from './localization/formatters';
-import { englishLocale, isLocale } from './localization/locale-registry';
+import { useDisplayFormat } from './localization/use-display-format';
+import { pageNameKeys } from './lib/page-names';
+import { connectionStatusKeys } from './lib/journal-connection';
 import { useMiningSpots } from './lib/mining-spots';
 import { Commodities } from './components/Commodities';
 import { MarketAlerts, MarketAlertMonitor } from './components/MarketAlerts';
@@ -85,7 +86,6 @@ const navigation = [
     name: 'Live Galaxy',
     title: 'pages.systemSearch',
     icon: Search,
-    accessible: 'aria.liveGalaxy',
     section: 'sections.galaxyIntelligence',
   },
   { name: 'HGE Finder', title: 'pages.hgeFinder', icon: Radar },
@@ -96,7 +96,6 @@ const navigation = [
     name: 'Engineers',
     title: 'pages.engineering',
     icon: Shield,
-    accessible: 'aria.engineers',
     section: 'sections.operations',
   },
   { name: 'Ships & Builds', title: 'pages.shipsBuilds', icon: Ship },
@@ -110,6 +109,7 @@ const navigation = [
     name: 'AI Search',
     title: 'pages.aiSearch',
     icon: Sparkles,
+    // WHY: the button also shows an "AI" tag, so its accessible name includes it.
     accessible: 'aria.aiSearchAi',
     section: 'sections.utilities',
   },
@@ -125,7 +125,7 @@ const navigation = [
 }[];
 export function App() {
   const { t: l10n, i18n } = useTranslation('navigation');
-  const locale = isLocale(i18n.language) ? i18n.language : englishLocale;
+  const format = useDisplayFormat();
   useTacticalHudRuntime();
   const [navigationSettingsRequest, setNavigationSettingsRequest] = useState(0);
   useTauriEvent('navigation-settings', () => {
@@ -152,23 +152,11 @@ export function App() {
     setError = useApp((s) => s.setError);
   const eventCount = snapshot?.state.events_processed ?? 0;
   const connectionStatus = snapshot?.connection.status;
-  const connectionLabels = {
-    Disconnected: 'app.text.disconnected',
-    Importing: 'app.text.importing',
-    Watching: 'app.text.watching',
-    Simulated: 'app.text.simulated',
-    Error: 'app.text.connectionError',
-    'Browser preview': 'app.text.browserConnectionPreview',
-  } as const satisfies Record<Snapshot['connection']['status'], string>;
   const connectionLabel = l10n(
-    connectionStatus ? connectionLabels[connectionStatus] : 'app.text.starting',
+    connectionStatus ? connectionStatusKeys[connectionStatus] : 'app.text.starting',
   );
   const lastSync = snapshot?.connection.last_sync;
-  const syncTime = lastSync
-    ? locale === englishLocale
-      ? formatTime(lastSync)
-      : formatters(locale).timestamp(lastSync)
-    : l10n('app.text.notObserved');
+  const syncTime = lastSync ? format.timestamp(lastSync) : l10n('app.text.notObserved');
   const [preferences, setPreferences] = useState<Preferences>({
       external: false,
       spansh: false,
@@ -206,8 +194,9 @@ export function App() {
     setBuilds([]);
   }
   useEffect(() => {
-    if (desktop && c?.id) void selectCommander(c.id).catch((e) => setError(errorText(e)));
-  }, [c?.id, demo, setError]);
+    if (desktop && c?.id)
+      void selectCommander(c.id).catch((e) => setError(localizedErrorText(i18n, e)));
+  }, [c?.id, demo, setError, i18n]);
   const settingsError = useSettingsStorage((s) => s.error);
   useEffect(() => {
     if (settingsError) setError(settingsError);
@@ -231,7 +220,7 @@ export function App() {
         const initial = await refreshSnapshot();
         if (!disposed) setSnapshot(initial);
       } catch (e) {
-        if (!disposed) setError(errorText(e));
+        if (!disposed) setError(localizedErrorText(i18n, e));
       }
     })();
     void Promise.all([
@@ -255,13 +244,13 @@ export function App() {
         }
       })
       .catch((e) => {
-        if (!disposed) setError(errorText(e));
+        if (!disposed) setError(localizedErrorText(i18n, e));
       });
     return () => {
       disposed = true;
       unlisten?.();
     };
-  }, [setSnapshot, setError]);
+  }, [setSnapshot, setError, i18n]);
   async function refreshBuilds() {
     const context = buildContext;
     const next = await listBuilds(activeId ?? null);
@@ -273,16 +262,16 @@ export function App() {
       .then((b) => {
         if (!disposed) setBuilds(b);
       })
-      .catch((e) => setError(errorText(e)));
+      .catch((e) => setError(localizedErrorText(i18n, e)));
     return () => {
       disposed = true;
     };
-  }, [activeId, demo, setError]);
+  }, [activeId, demo, setError, i18n]);
   async function act(task: () => Promise<unknown>) {
     try {
       await task();
     } catch (e) {
-      setError(errorText(e));
+      setError(localizedErrorText(i18n, e));
     }
   }
   function ask(q: string) {
@@ -488,11 +477,7 @@ export function App() {
             </select>
           </label>
           <span className="credits" title={l10n('app.title.estimateReconcilesLoadgame')}>
-            {c?.credits == null
-              ? l10n('app.text.unknownCredits')
-              : locale === englishLocale
-                ? formatNumber(c.credits)
-                : formatters(locale).decimal(c.credits)}{' '}
+            {c?.credits == null ? l10n('app.text.unknownCredits') : format.decimal(c.credits)}{' '}
             <small>Cr</small>
           </span>
           <span className="header-location">
@@ -525,7 +510,7 @@ export function App() {
                 aria-current={
                   page === name || (page === 'Data' && name === 'Settings') ? 'page' : undefined
                 }
-                aria-label={l10n(accessible ?? title)}
+                aria-label={accessible ? l10n(accessible) : i18n.t(pageNameKeys[name])}
                 title={l10n(title)}
                 onClick={() => setPage(name)}
               >
@@ -655,10 +640,7 @@ export function App() {
           <span>
             {l10n('app.message.eventsProcessed', {
               count: eventCount,
-              displayCount:
-                locale === englishLocale
-                  ? formatNumber(eventCount)
-                  : formatters(locale).integer(eventCount),
+              displayCount: format.integer(eventCount),
             })}
           </span>
           <span>

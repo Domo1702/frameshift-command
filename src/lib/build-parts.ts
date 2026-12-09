@@ -7,7 +7,7 @@ import type { Commander } from './types';
 /**
  * What Elite Intel asks about ship builds by voice: which saved builds there are, and what one of them still needs
  * bought compared with a ship the commander owns. Elite Intel decides where to buy it; this only says what.
- * Protocol in Elite Intel's `docs/integration/FrameShiftIntegration.md`.
+ * Protocol in `docs/ELITE-INTEL.md`, "Ship builds".
  */
 
 /** A saved build as Elite Intel lists it; `shipId` is set only for a build made from that ship's loadout. */

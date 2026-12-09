@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import type { ParseKeys } from 'i18next';
-import { useEffect, useState } from 'react';
+import { useNow } from '../lib/use-now';
 import { ArrowRight, Orbit, Radar } from 'lucide-react';
 import type { Commander, Evidence, Page } from '../lib/types';
 import { formatNumber, formatTime } from '../lib/utils';
-import { catalog, shipName, spelledOut } from '../lib/catalog';
-import type { CatalogueKey } from '../lib/localized-text';
+import { catalog, shipName } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { pageNameKeys } from '../lib/page-names';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import type { GameTermCategory } from '../localization/terminology/identity';
 import type { LocaleId } from '../localization/locale-registry';
@@ -15,30 +15,6 @@ import { ShipVisual } from './ShipVisual';
 import { materialCategories, replenishmentRows } from '../lib/replenishment';
 import { currentSignals, isHighGradeSignal } from '../lib/signals';
 import { MaterialArtwork } from './MaterialArtwork';
-/** The pages' names, for a button that opens one; a page's id is a setting and stays English. */
-const pageNames: Record<Page, CatalogueKey | `navigation:${ParseKeys<'navigation'>}`> = {
-  Navigation: 'navigation:pages.navigation',
-  Powerplay: 'navigation:pages.powerplay',
-  'Combat Operations': 'navigation:pages.combatOperations',
-  Commodities: 'navigation:pages.commodities',
-  'Market Alerts': 'navigation:pages.marketAlerts',
-  'Galaxy Map': 'navigation:pages.galaxyMap',
-  Data: 'commander:shipTerms.records.page.data',
-  'Fleet Carrier': 'navigation:pages.fleetCarrier',
-  Dashboard: 'navigation:pages.dashboard',
-  Materials: 'navigation:pages.materials',
-  'Ships & Builds': 'navigation:pages.shipsBuilds',
-  Components: 'commander:shipTerms.records.page.components',
-  Traders: 'common:stationServices.label.traders',
-  Engineers: 'navigation:aria.engineers',
-  'Live Galaxy': 'navigation:aria.liveGalaxy',
-  'HGE Finder': 'navigation:pages.hgeFinder',
-  Mining: 'navigation:pages.mining',
-  Explorer: 'navigation:pages.explorer',
-  Missions: 'navigation:pages.missions',
-  'AI Search': 'navigation:pages.aiSearch',
-  Settings: 'navigation:settings',
-};
 /** A journal value (`$economy_HighTech;`, `PilotsFederation`) by the game's name for it; empty when there is none. */
 function systemTerm(locale: LocaleId, category: GameTermCategory, value: unknown) {
   return typeof value === 'string' && value.trim()
@@ -61,7 +37,7 @@ export function Empty({ text, detail, page }: { text: string; detail?: string; p
       {page && (
         <Button variant="outline" size="sm" onClick={() => navigate(page)}>
           {l10n('empty.action.open')}
-          {i18n.t(pageNames[page])}
+          {i18n.t(pageNameKeys[page])}
           <ArrowRight size={13} />
         </Button>
       )}
@@ -399,18 +375,8 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
     </div>
   );
 }
-/** The current time, updated every `interval` milliseconds (every second by default). */
-export function useNow(interval = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), interval);
-    return () => clearInterval(timer);
-  }, [interval]);
-  return now;
-}
 /** A signal the journal named without its localised name: its symbol spelled out, never shown as it is. */
-const signalName = (value?: string | null) =>
-  value ? spelledOut(value.replace(/^\$?(?:USS_(?:Type_)?)?/i, '')) : '';
+const signalName = (value?: string | null) => (value ? spelledOut(value) : '');
 export function confirmedSignals(c: Commander | undefined, now: number, expired = false) {
   return currentSignals(c, now, expired).filter(isHighGradeSignal);
 }

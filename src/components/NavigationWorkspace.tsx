@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useNow } from './records';
+import type { TFunction } from 'i18next';
+import { useNow } from '../lib/use-now';
 import { useEffect, useRef, useState } from 'react';
 import {
   Compass,
@@ -29,19 +30,18 @@ import {
   downloadPlan,
   emptyNavigation,
   routeTotals,
-  NavigationPlanError,
   scheduleStatus,
   type RoutePlan,
 } from '../lib/navigation-plan';
-import { formatters } from '../localization/formatters';
-import { useGameTermLocale } from '../localization/terminology/presentation';
 import { NavigationOverlaySettings } from './NavigationOverlay';
 import { importNavigationFile, type NavigationImport } from '../lib/navigation-import';
+import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 import './navigation-simple.css';
-import { displayLocale } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
 
-const fmt = (n: number | null | undefined, unit = '') =>
-  n == null ? '—' : `${n.toLocaleString(displayLocale(), { maximumFractionDigits: 1 })}${unit}`;
+/** A distance in light years, or "—" when it is not known. */
+const lightYears = (l10n: TFunction<['navigation', 'common']>, n: number | null | undefined) =>
+  n == null ? '—' : l10n('common:units.lightYears', { value: formatNumber(n) });
 const routeStatus = (r: RoutePlan, active: boolean) =>
   active
     ? r.status === 'completed'
@@ -61,21 +61,7 @@ export function NavigationWorkspace({
   demo: boolean;
   settingsRequest?: number;
 }) {
-  const { t: l10n } = useTranslation('navigation');
-  const format = formatters(useGameTermLocale());
-  /** A refused route names its reason in the catalogue; anything else keeps its own text. */
-  const failure = (e: unknown) =>
-    e instanceof NavigationPlanError
-      ? l10n(e.key, {
-          ...Object.fromEntries(
-            Object.entries(e.values).map(([k, v]) => [
-              k,
-              typeof v === 'number' ? format.integer(v) : v,
-            ]),
-          ),
-          defaultValue: e.message,
-        })
-      : String(e);
+  const { t: l10n, i18n } = useTranslation(['navigation', 'common']);
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [acting, setActing] = useState(false),
@@ -129,7 +115,7 @@ export function NavigationWorkspace({
       await navigationAction({ commanderId: c.id, demo, request });
       return true;
     } catch (e) {
-      if (scopeRef.current === owner) setError(String(e));
+      if (scopeRef.current === owner) setError(localizedErrorText(i18n, e));
       return false;
     } finally {
       if (scopeRef.current === owner) setActing(false);
@@ -155,21 +141,19 @@ export function NavigationWorkspace({
     setPending(null);
     try {
       if (f.size > 2_000_000)
-        throw new NavigationPlanError('Import exceeds 2 MB', 'routePlan.error.tooLarge', {
-          size: '2 MB',
+        throw new LocalizedError('navigation:routePlan.error.tooLarge', {
+          size: { key: 'common:units.megabytes', values: { value: 2 } },
         });
       const text = await f.text();
       if (owner !== scopeRef.current || ticket !== generation.current) return;
       const result = importNavigationFile(text);
       if (result.chooseKind)
-        throw new NavigationPlanError(
-          'This CSV does not identify the route type. Download the Spansh JSON file instead.',
-          'navigationWorkspace.message.csvKindUnknown',
-        );
+        throw new LocalizedError('navigation:navigationWorkspace.message.csvKindUnknown');
       result.plan.name = f.name.replace(/\.(json|csv)$/i, '').slice(0, 120) || result.plan.name;
       setPending({ scope: owner, result });
     } catch (e) {
-      if (owner === scopeRef.current && ticket === generation.current) setError(failure(e));
+      if (owner === scopeRef.current && ticket === generation.current)
+        setError(localizedErrorText(i18n, e));
     } finally {
       if (owner === scopeRef.current && ticket === generation.current) setReading(false);
     }
@@ -363,8 +347,8 @@ export function NavigationWorkspace({
                 <details className="nav-file-details">
                   <summary>{l10n('navigationWorkspace.text.fileDetails')}</summary>
                   {imported.warnings.map((w) => (
-                    <p className="nav-note" key={w}>
-                      {w}
+                    <p className="nav-note" key={w.key}>
+                      {localizedText(i18n, w)}
                     </p>
                   ))}
                 </details>
@@ -470,7 +454,7 @@ export function NavigationWorkspace({
                     </span>
                     <small>
                       {l10n('navigationWorkspace.message.remaining', {
-                        value: fmt(totals?.distance, ' LY'),
+                        value: lightYears(l10n, totals?.distance),
                       })}
                     </small>
                   </div>
@@ -556,7 +540,7 @@ export function RouteRows({
   plan: RoutePlan;
   onCopy: (name: string) => void;
 }) {
-  const { t: l10n } = useTranslation('navigation');
+  const { t: l10n } = useTranslation(['navigation', 'common']);
   const [limit, setLimit] = useState(50);
   return (
     <article
@@ -601,7 +585,7 @@ export function RouteRows({
                 </small>
               </div>
               <span className="nav-leg-distance">
-                {i ? fmt(distance(r.waypoints[i - 1], w), ' LY') : '—'}
+                {i ? lightYears(l10n, distance(r.waypoints[i - 1], w)) : '—'}
               </span>
               <button
                 aria-label={l10n('routeRows.accessible.copy', { system: w.system })}

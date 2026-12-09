@@ -1,5 +1,7 @@
 //! Language-independent announcement copy, rendered only when the speech worker dispatches it.
-use crate::localization::{speech_locale, ENGLISH};
+use crate::localization::speech_locale;
+#[cfg(any(feature = "desktop", test))]
+use crate::localization::ENGLISH;
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::LazyLock};
 

@@ -209,12 +209,13 @@
       "buildLayout": "Build Layout"
     },
     "message": {
-      "size": "{{name}} · size {{size}}{{value3}}",
+      "size": "{{name}} · size {{size}}",
       "localPlanningWorkspace": "{{name}} · local planning workspace",
       "plannedModules": "{{length}} planned modules",
       "capacity": "Capacity {{cargoCapacity}} t cargo / {{fuelCapacity}} t fuel · Laden mass{{value3}}{{value4}} t",
       "priority": "Priority {{priority}}",
-      "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr"
+      "candidate": "Candidate: {{value}} LY ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · size {{size}} · {{state}} · P{{priority}}"
     },
     "preset": {
       "combat": "Combat",
@@ -340,10 +341,10 @@
       "findWhereBuy": "Find Where To Buy"
     },
     "heading": {
-      "class": " · class ",
-      "emptySlot": "— Empty slot",
       "availableEngineersFor": "Available Engineers For This Blueprint & Grade",
-      "requiredMaterials": "Required Materials"
+      "requiredMaterials": "Required Materials",
+      "slotModule": "{{slot}} · class {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · class {{size}} — Empty slot"
     },
     "accessible": {
       "compatibleModule": "Compatible module",
@@ -591,7 +592,8 @@
       "unsupportedSchema": "Unsupported FrameShift build schema",
       "invalidMetadata": "Invalid build metadata: {{field}}",
       "invalidWarnings": "Invalid import warnings",
-      "malformedModule": "Malformed module assignment"
+      "malformedModule": "Malformed module assignment",
+      "failedChecks": "Build does not pass its checks: {{problems}}"
     }
   },
   "buildPlanner": {
@@ -803,15 +805,13 @@
       "bobblehead": "Bobblehead {{number}}"
     },
     "carrier": {
-      "service": {
-        "market": "Market",
-        "redemptionOffice": "Redemption office",
-        "bartender": "Bartender"
-      },
       "state": {
         "active": "Active",
         "suspended": "Suspended",
         "notInstalled": "Not installed"
+      },
+      "service": {
+        "market": "Market"
       },
       "dockingAccess": {
         "all": "Everyone",
@@ -827,18 +827,6 @@
         "damaged": "Damaged",
         "construction": "Under construction",
         "underAttack": "Under attack"
-      },
-      "service": {
-        "socialSpace": "Social space",
-        "bartender": "Bartender",
-        "powerplay": "Powerplay contact",
-        "engineer": "Engineer",
-        "livery": "Livery",
-        "shop": "Shop",
-        "carrierManagement": "Carrier management",
-        "carrierFuel": "Tritium depot",
-        "redemptionOffice": "Redemption office",
-        "colonisation": "System colonisation"
       }
     },
     "records": {

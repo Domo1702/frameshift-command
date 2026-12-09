@@ -1,5 +1,7 @@
 import table from '../../data/exobiology-context.json';
 import type { BodyFacts } from './explorer';
+import type { ConditionGap } from './exobiology-conditions';
+import type { CatalogueText } from './localized-text';
 import { galacticRegion } from './galactic-region';
 
 export type ContextRule = {
@@ -31,39 +33,56 @@ const starClass = (s: unknown) => {
 };
 export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], coords?: unknown) {
   const rule = contextRules[id],
-    evidence: string[] = [],
-    missing: string[] = [];
+    evidence: CatalogueText[] = [],
+    missing: ConditionGap[] = [];
   if (!rule) return { excluded: false, evidence, missing };
   const region = galacticRegion(coords);
   if (rule.regions) {
-    if (!region) missing.push('Galactic region unavailable');
+    if (!region) missing.push('galacticRegion');
     else if (!rule.regions.includes(region.id)) return { excluded: true, evidence, missing };
-    else evidence.push(`Regional conditions match ${region.name} (approximate raster)`);
+    else
+      evidence.push({
+        key: 'exobiology:speciesEvidence.regionMatches',
+        values: { region: region.name },
+      });
   }
-  for (const [field, scale, min, max, label] of [
-    ['SurfacePressure', 101325, rule.pressureMin, rule.pressureMax, 'Surface pressure'],
-    ['SurfaceGravity', 9.80665, rule.gravityMin, rule.gravityMax, 'Gravity'],
+  for (const [field, scale, min, max, input, matches] of [
+    [
+      'SurfacePressure',
+      101325,
+      rule.pressureMin,
+      rule.pressureMax,
+      'surfacePressure',
+      'exobiology:speciesEvidence.pressureMatches',
+    ],
+    [
+      'SurfaceGravity',
+      9.80665,
+      rule.gravityMin,
+      rule.gravityMax,
+      'gravity',
+      'exobiology:speciesEvidence.gravityMatches',
+    ],
   ] as const) {
     if (min == null && max == null) continue;
     const raw = body[field];
     if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) {
-      missing.push(`${label} unavailable`);
+      missing.push(input);
       continue;
     }
     const value = raw / scale;
     if ((min != null && value < min) || (max != null && value > max))
       return { excluded: true, evidence, missing };
-    evidence.push(`${label} matches species limits`);
+    evidence.push({ key: matches });
   }
   if (rule.noVolcanism) {
-    if (typeof body.Volcanism !== 'string') missing.push('Volcanism unavailable');
+    if (typeof body.Volcanism !== 'string') missing.push('volcanism');
     else if (!['', 'none', 'novolcanism'].includes(norm(body.Volcanism)))
       return { excluded: true, evidence, missing };
   }
   if (rule.compositionAny) {
     const composition = body.AtmosphereComposition;
-    if (!Array.isArray(composition) || !composition.length)
-      missing.push('Atmospheric composition unavailable');
+    if (!Array.isArray(composition) || !composition.length) missing.push('atmosphereComposition');
     else if (
       !rule.compositionAny.some((c) =>
         composition.some(
@@ -78,20 +97,20 @@ export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], 
       )
     )
       return { excluded: true, evidence, missing };
-    else evidence.push('Recorded atmospheric composition matches');
+    else evidence.push({ key: 'exobiology:speciesEvidence.compositionMatches' });
   }
   if (rule.variantStars?.length) {
-    if (!stars.length) missing.push('Parent star class unavailable');
+    if (!stars.length) missing.push('parentStar');
     else if (
       !stars.some((s) =>
         (rule.variantStars ?? []).some((v) => starClass(v) === starClass(s.StarType)),
       )
     )
       return { excluded: true, evidence, missing };
-    else evidence.push('An eligible star-dependent variant remains possible; colour unconfirmed');
+    else evidence.push({ key: 'exobiology:speciesEvidence.starVariantPossible' });
   }
   if (rule.variantMaterials?.length) {
-    if (!Array.isArray(body.Materials)) missing.push('Surface material composition unavailable');
+    if (!Array.isArray(body.Materials)) missing.push('surfaceMaterials');
     else if (
       !body.Materials.some(
         (m) =>
@@ -103,7 +122,7 @@ export function speciesContext(id: string, body: BodyFacts, stars: BodyFacts[], 
       )
     )
       return { excluded: true, evidence, missing };
-    else evidence.push('A material-dependent variant remains possible; colour unconfirmed');
+    else evidence.push({ key: 'exobiology:speciesEvidence.materialVariantPossible' });
   }
   return { excluded: false, evidence, missing };
 }

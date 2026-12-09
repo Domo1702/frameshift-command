@@ -1,13 +1,15 @@
 import { speechPreviewSample } from '../localization/catalogues';
+import { fromKeys, isOneOf, keysOf } from '../lib/closed-sets';
 import { useLocalization } from '../localization/session';
 import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { command } from '../lib/bridge';
 import type { CommandName } from '../lib/generated/commands';
 import type { TFunction } from 'i18next';
-import { errorText } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import {
   configureVoice,
   voiceCategories,
@@ -86,8 +88,9 @@ export function VoiceLibrary({
   refresh: () => Promise<void>;
   speechImplemented: boolean;
 }) {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const { speechLocale } = useLocalization();
+  const libraryError = readLocalizedMessage(library?.errorPresentation);
   const sampleDefault = isLocale(speechLocale) ? speechPreviewSample(speechLocale) : '';
   const speechAvailable =
     speechImplemented && !(library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB');
@@ -104,7 +107,7 @@ export function VoiceLibrary({
       await command(name, args);
       await refresh();
     } catch (e) {
-      setError(errorText(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setPending(false);
     }
@@ -167,7 +170,7 @@ export function VoiceLibrary({
                   await action('voice_library_install', {
                     archives: Array.isArray(files) ? files : [files],
                   });
-              })().catch((e) => setError(errorText(e)))
+              })().catch((e) => setError(localizedErrorText(i18n, e)))
             }
           >
             {l10n(
@@ -211,7 +214,13 @@ export function VoiceLibrary({
           />
         </div>
       )}
-      {library.error && <p className="error-text">{library.error}</p>}
+      {library.error && (
+        <p className="error-text">
+          {libraryError && isLocale(i18n.language)
+            ? messageText(i18n, i18n.language, libraryError)
+            : library.error}
+        </p>
+      )}
       <details className="subtle">
         <summary>{l10n('voiceLibrary.text.importDetailsSources')}</summary>
         <p>
@@ -256,18 +265,10 @@ export function VoiceLibrary({
                     const recommended = status.defaultProfiles;
                     configureVoice({
                       ...status.settings,
-                      profiles: Object.fromEntries(
-                        voiceCategories.map((c) => [
-                          c,
-                          {
-                            ...withVoiceAssignment(
-                              status.settings.profiles[c],
-                              recommended[c].voice,
-                            ),
-                            rate: recommended[c].rate,
-                          },
-                        ]),
-                      ) as VoiceStatus['settings']['profiles'],
+                      profiles: fromKeys(voiceCategories, (c) => ({
+                        ...withVoiceAssignment(status.settings.profiles[c], recommended[c].voice),
+                        rate: recommended[c].rate,
+                      })),
                     });
                     void action('voice_library_configure', {
                       settings: { ...library.settings, recommendationsDismissed: true },
@@ -305,7 +306,7 @@ export function VoiceLibrary({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            {(Object.keys(filterOptions) as (keyof typeof filterOptions)[]).map((key) => (
+            {keysOf(filterOptions).map((key) => (
               <label key={key}>
                 {l10n(`settingsTerms.voiceFilter.${key}`)}
                 <select
@@ -329,7 +330,9 @@ export function VoiceLibrary({
               <select
                 aria-label={l10n('voiceLibrary.accessible.libraryAssignmentCategory')}
                 value={category}
-                onChange={(e) => setCategory(e.target.value as VoiceCategory)}
+                onChange={(e) => {
+                  if (isOneOf(voiceCategories, e.target.value)) setCategory(e.target.value);
+                }}
               >
                 {voiceCategories.map((c) => (
                   <option key={c} value={c}>
@@ -440,7 +443,7 @@ export function VoiceLibrary({
                         folder,
                         settings: library.settings,
                       });
-                  })().catch((e) => setError(errorText(e)))
+                  })().catch((e) => setError(localizedErrorText(i18n, e)))
                 }
               >
                 {l10n('voiceLibrary.action.chooseModelStorage')}

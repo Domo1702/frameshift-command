@@ -175,7 +175,8 @@
     "usageLimit": "EliteHub usage limit reached; refresh paused",
     "rejected": "EliteHub GraphQL error; query/schema or usage allowance rejected. Cached observations remain available.",
     "noCache": "No cached EliteHub reports for this search",
-    "unavailable": "EliteHub service unavailable"
+    "unavailable": "EliteHub service unavailable",
+    "paused": "EliteHub refresh paused until {{until}}"
   },
   "ai": {
     "consent": "Enable on-demand AI sharing consent in Settings first",
@@ -210,5 +211,14 @@
     "unreachable": "Spansh could not be reached; local journal records remain available",
     "unavailable": "Spansh unavailable (HTTP {{status}})",
     "paused": "Spansh asked FrameShift Command to slow down; requests resume in about {{seconds}} s"
+  },
+  "storage": {
+    "settingsLoad": "Settings could not be loaded: {{error}}",
+    "settingsMigrate": "Settings could not be moved to the database: {{error}}",
+    "settingsSave": "Settings could not be saved: {{error}}",
+    "voicePreferences": "Could not save voice preferences: {{error}}",
+    "notificationsSave": "Notification history/settings could not be saved: {{error}}",
+    "notificationsLoad": "Could not load notification history: {{error}}",
+    "voiceAnnouncement": "Voice announcement: {{error}}"
   }
 }

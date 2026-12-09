@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { engineerPortrait, engineerReference, engineerReferenceSource } from '../lib/engineers';
 import { conditionCopy, referenceCopy } from '../lib/engineer-planner';
-import { useEngineeringCopy } from './EngineerServices';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 
 export function EngineerRequirements({
   name,

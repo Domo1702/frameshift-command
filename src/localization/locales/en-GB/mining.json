@@ -25,59 +25,6 @@
       "stopped": "Stopped. The current provider request may finish in its cache."
     }
   },
-  "miningLocations": {
-    "text": {
-      "ringTypesSuitable": "Ring types suitable for the selected commodity. Prospect asteroids to verify the resource; these are candidates, without a confirmed hotspot or yield.",
-      "landableBodiesReported": "Landable bodies with a reported surface-material percentage. This is body composition, not a drop probability or an exact deposit location.",
-      "landableBodiesReportedPlanetaryMining": "Landable bodies with reported Planetary Mining Locations for Rhino exploration. Site-specific commodities and deposit coordinates are not supplied by these reports.",
-      "enableSpanshNearby": "Enable “Spansh nearby searches” in Settings to search community records.",
-      "externalSearchesDisabled": "External searches are disabled during simulated replay.",
-      "referenceSystem": "Reference system",
-      "radiusLy": "Radius (LY)",
-      "rawMaterial": "Raw material",
-      "commodity": "Commodity",
-      "grade": " · Grade ",
-      "recordedStock": " · Recorded stock:",
-      "rhinoCommodities": "Rhino commodities:",
-      "searchTheirSelling": ". Search their selling markets below.",
-      "frontierSurfaceMining": "Frontier surface-mining reference",
-      "nearbyRecordsRecent": "Nearby records with recent source dates are preferred within this page.",
-      "systemBody": "System / body",
-      "distanceArrival": "Distance / arrival",
-      "materialShareSurface": "Material share / surface",
-      "ringComposition": "Ring / composition",
-      "miningLocationsSurface": "Mining locations / surface",
-      "signalObservation": "Signal observation",
-      "bodyRecordUpdated": "Body record updated",
-      "reportedLocations": "{{sites}} reported locations",
-      "prospectConfirm": "{{composition}} · Prospect to confirm",
-      "volcanismUnknown": "Volcanism unknown",
-      "siteCommoditiesUnknown": "Site commodities unknown"
-    },
-    "accessible": {
-      "referenceSystem": "{{title}} reference system",
-      "target": "{{title}} target"
-    },
-    "placeholder": {
-      "systemName": "System name"
-    },
-    "option": {
-      "noPlanetaryIndex": " · No planetary index"
-    },
-    "action": {
-      "searching": "Searching…",
-      "searchNearby": "Search nearby",
-      "refreshResults": "Refresh results",
-      "previous": "Previous"
-    },
-    "message": {
-      "reference": "Reference: {{system}} · {{value2}} LY{{value3}} · {{value4}}{{value5}}indexed matches · Page {{value6}}",
-      "ls": "{{value}} ls"
-    },
-    "label": {
-      "radius": "{{title}} radius"
-    }
-  },
   "modeTabs": {
     "accessible": {
       "method": "Mining mode",
@@ -151,9 +98,6 @@
       "spanshOffLocal": " Spansh is off; local observations remain available.",
       "externalSearchesDisabled": " External searches are disabled in replay.",
       "noCommunityHotspot": " No community hotspot index for this commodity; use Prospect Locations.",
-      "matching": " matching ",
-      "prospects": "prospects",
-      "observations": "observations",
       "noReference": "No reference",
       "sortBy": "Sort by",
       "systemRing": "System / Ring",
@@ -189,8 +133,6 @@
       "cargoUnknownSearch": "Cargo unknown; search amount remains editable",
       "sellCommodity": "Sell commodity",
       "journalConfirmedRecorded": "Journal confirmed = recorded scan · Community reported = external observation · Stale = over 30 days · Prospect = survey required · Dates are source observation dates, not download times.",
-      "spanshRetrieved": "Spansh retrieved ",
-      "cacheExpires": "; cache expires",
       "hotspotsColumn": "Hotspots",
       "unreportedSiteCommodities": "Site commodities unknown"
     },
@@ -228,7 +170,12 @@
       "communityPage": "Community page {{value}} · {{value2}} indexed bodies",
       "reportedSites": "{{quantity}} sites",
       "noVerifiedProspects": "No verified prospect candidates available.",
-      "localOnly": "Showing matching local observations. Community searches require Spansh consent and live journal mode."
+      "localOnly": "Showing matching local observations. Community searches require Spansh consent and live journal mode.",
+      "spanshRetrieved": "Spansh retrieved {{retrieved}}; cache expires {{expires}}.",
+      "matchingProspects_one": "{{count}} matching prospect · {{reference}} · {{radius}}",
+      "matchingProspects_other": "{{count}} matching prospects · {{reference}} · {{radius}}",
+      "matchingObservations_one": "{{count}} matching observation · {{reference}} · {{radius}}",
+      "matchingObservations_other": "{{count}} matching observations · {{reference}} · {{radius}}"
     },
     "label": {
       "miningSearchRadius": "Mining search radius"
@@ -305,8 +252,6 @@
       "source": "Source",
       "distance": "Distance",
       "action": "Action",
-      "hotspot": "hotspot",
-      "hotspots": "hotspots",
       "replay": "Replay",
       "replaySearchesOff": "Replay · Searches off",
       "enableSpanshSearches": "Enable Spansh searches",
@@ -324,6 +269,10 @@
     },
     "label": {
       "dashboardMiningSearch": "Dashboard mining search radius"
+    },
+    "message": {
+      "hotspots_one": "{{count}} hotspot",
+      "hotspots_other": "{{count}} hotspots"
     }
   },
   "profileEditor": {
@@ -582,7 +531,8 @@
       "materialContent": "Material content is available in the scan.",
       "noMethodDetails": "The scan supplies no method-specific deposit or extraction details.",
       "cargoUnverified": "Cargo space is unverified.",
-      "noLimpets": "No limpets reported."
+      "noLimpets": "No limpets reported.",
+      "unrecorded": "Recorded by an earlier version; the reason was not kept."
     },
     "limpet": {
       "Prospector": "Prospector limpet",
@@ -597,6 +547,15 @@
     "quoteSource": {
       "marketData": "Market data",
       "marketSale": "Recorded sale"
+    },
+    "builtInProfile": {
+      "platinum": "Platinum Laser Mining",
+      "osmium": "Osmium Mining",
+      "mixed": "Mixed Mineral Mining",
+      "core": "Core Mining",
+      "diamonds": "Low Temperature Diamonds",
+      "materials": "Materials Collection",
+      "custom": "Custom"
     }
   },
   "reserveLevel": {

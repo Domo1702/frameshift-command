@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { hasKey } from '../lib/closed-sets';
 import { useGameTermLocale } from '../localization/terminology/presentation';
-import { useModuleNames } from '../lib/module-names';
+import { useModuleNames } from '../lib/use-module-names';
 import { findGameTerm, searchGameTerms } from '../localization/terminology/resolve';
 import { termSearchText } from '../localization/terminology/identity';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
@@ -17,11 +19,13 @@ import {
 } from '../lib/catalog';
 import { englishLocale } from '../localization/locale-registry';
 import type { Commander, ProviderResult } from '../lib/types';
-import { displayLocale, errorText, formatNumber, formatTime } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
-import { Empty, useNow } from './records';
+import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 import { useStudioNavigation } from '../lib/studio-navigation';
 import { stationIntel, type StationIntel } from '../lib/system-intelligence';
 import { systemScope, useSystemWorkspace } from '../lib/system-workspace';
@@ -68,12 +72,13 @@ export function Components({
   onStation?: (station: StationIntel) => void;
 }) {
   const { t: l10n } = useTranslation(['common', 'commander']);
+  const format = useDisplayFormat();
   const termLocale = useGameTermLocale();
   const moduleNames = useModuleNames();
   const moduleName = moduleNames.label;
   const typeLabel = (type: string) =>
-    Object.hasOwn(categoryLabels, type)
-      ? l10n(categoryLabels[type as keyof typeof categoryLabels])
+    hasKey(categoryLabels, type)
+      ? l10n(categoryLabels[type])
       : moduleNames.name({ symbol: typeModules.get(type)?.symbol ?? '', name: type });
   // English keeps the catalogue's order; another language lists the categories by their names there.
   const typeOptions =
@@ -343,9 +348,7 @@ export function Components({
           <p className="subtle">{l10n('components.text.baseCataloguePrices')}</p>
           <p className="subtle">
             {l10n('components.message.catalogueSource', {
-              retrieved: new Date(catalog.retrieved).toLocaleDateString(displayLocale(), {
-                dateStyle: 'long',
-              }),
+              retrieved: format.date(catalog.retrieved),
             })}
           </p>
         </details>
@@ -372,7 +375,7 @@ function ComponentTable({
   pad?: 'Any' | 'S' | 'M' | 'L';
   onStation?: (station: StationIntel) => void;
 }) {
-  const { t: l10n } = useTranslation(['common', 'commander']);
+  const { t: l10n, i18n } = useTranslation(['common', 'commander']);
   const moduleName = useModuleNames().label;
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -417,7 +420,7 @@ function ComponentTable({
       const more = !data?.results.length && (page + 1) * 50 < (data?.count ?? 0) && page < 19;
       update(module.id, { result, nextPage: more ? page + 1 : undefined });
     } catch (e) {
-      if (generation.current === ticket) update(module.id, { error: errorText(e) });
+      if (generation.current === ticket) update(module.id, { error: localizedErrorText(i18n, e) });
     } finally {
       if (generation.current === ticket) setBusy(null);
     }

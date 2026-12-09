@@ -284,77 +284,124 @@ enum Signal {
 
 struct Rule {
     signal: Signal,
-    source: &'static str,
+    events: &'static [&'static str],
     activity: HudActivity,
-    explanation: &'static str,
+    explanation: HudActivityReason,
     strong: bool,
 }
 
 const RULES: &[Rule] = &[
     Rule {
         signal: Signal::Prospect,
-        source: "ProspectedAsteroid",
+        events: &["ProspectedAsteroid"],
         activity: HudActivity::Mining,
-        explanation: "Valid prospector result",
+        explanation: HudActivityReason::ProspectorResult,
         strong: true,
     },
     Rule {
         signal: Signal::Refine,
-        source: "MiningRefined",
+        events: &["MiningRefined"],
         activity: HudActivity::Mining,
-        explanation: "Mining refinery reported production",
+        explanation: HudActivityReason::MiningRefined,
         strong: true,
     },
     Rule {
         signal: Signal::Core,
-        source: "AsteroidCracked",
+        events: &["AsteroidCracked"],
         activity: HudActivity::Mining,
-        explanation: "Asteroid core was cracked",
+        explanation: HudActivityReason::AsteroidCracked,
         strong: true,
     },
     Rule {
         signal: Signal::Sample,
-        source: "ScanOrganic",
+        events: &["ScanOrganic"],
         activity: HudActivity::Exobiology,
-        explanation: "Genetic sampler reported a scan",
+        explanation: HudActivityReason::GeneticSample,
         strong: true,
     },
     Rule {
         signal: Signal::Attack,
-        source: "UnderAttack",
+        events: &["UnderAttack"],
         activity: HudActivity::Combat,
-        explanation: "The journal reported an attack",
+        explanation: HudActivityReason::AttackReported,
         strong: true,
     },
     Rule {
         signal: Signal::Reward,
-        source: "Combat award",
+        events: &["Bounty", "FactionKillBond", "CapShipBond"],
         activity: HudActivity::Combat,
-        explanation: "The journal reported a bounty or bond award",
+        explanation: HudActivityReason::CombatAward,
         strong: true,
     },
     Rule {
         signal: Signal::Survey,
-        source: "FSSDiscoveryScan",
+        events: &["FSSDiscoveryScan"],
         activity: HudActivity::Exploration,
-        explanation: "System survey recorded discovered bodies",
+        explanation: HudActivityReason::SystemSurvey,
         strong: false,
     },
     Rule {
         signal: Signal::Market,
-        source: "MarketBuy / MarketSell",
+        events: &["MarketBuy", "MarketSell"],
         activity: HudActivity::Trading,
-        explanation: "A commodity transaction was reported",
+        explanation: HudActivityReason::CommodityTransaction,
         strong: false,
     },
     Rule {
         signal: Signal::Jump,
-        source: "StartJump / FSDJump",
+        events: &["StartJump", "FSDJump"],
         activity: HudActivity::Travel,
-        explanation: "Recent ship travel",
+        explanation: HudActivityReason::RecentTravel,
         strong: true,
     },
 ];
+
+/// Why the HUD shows the activity and layout it does. The screens put it into words through
+/// `overlay:hudTerms.activityReason.<code>`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum HudActivityReason {
+    // WHY: the saved transition history (`HISTORY_PREF`) named its reasons in English before they were codes.
+    #[serde(alias = "Valid prospector result")]
+    ProspectorResult,
+    #[serde(alias = "Mining refinery reported production")]
+    MiningRefined,
+    #[serde(alias = "Asteroid core was cracked")]
+    AsteroidCracked,
+    #[serde(alias = "Genetic sampler reported a scan")]
+    GeneticSample,
+    #[serde(alias = "The journal reported an attack")]
+    AttackReported,
+    #[serde(alias = "The journal reported a bounty or bond award")]
+    CombatAward,
+    #[serde(alias = "System survey recorded discovered bodies")]
+    SystemSurvey,
+    #[serde(alias = "A commodity transaction was reported")]
+    CommodityTransaction,
+    #[serde(alias = "Recent ship travel")]
+    RecentTravel,
+    #[serde(alias = "Travel reported by Status")]
+    TravelStatus,
+    #[serde(alias = "Commodity transaction while docked")]
+    DockedTrade,
+    #[serde(alias = "Station or docking context")]
+    StationContext,
+    #[serde(alias = "Recent attack during an ongoing activity")]
+    AttackDuringActivity,
+    #[serde(alias = "Waiting for a valid Status update")]
+    WaitingForStatus,
+    #[serde(alias = "No recent specialist activity evidence")]
+    NoSpecialistEvidence,
+    #[serde(alias = "No compatible current activity evidence")]
+    NoCompatibleEvidence,
+    #[default]
+    WaitingForEvidence,
+    EvidenceSettling,
+    TemporaryDisplay,
+    ManualMode,
+    DefensiveAssistance,
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -371,11 +418,11 @@ pub enum HudConfidence {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct HudActivityEvidence {
-    #[ts(type = "string")]
-    pub source: &'static str,
+    /// The journal events that are this evidence.
+    #[ts(type = "Array<string>")]
+    pub events: &'static [&'static str],
     pub activity: HudActivity,
-    #[ts(type = "string")]
-    pub explanation: &'static str,
+    pub explanation: HudActivityReason,
     #[ts(type = "number")]
     pub observed_at: i64,
     #[ts(type = "number")]
@@ -390,7 +437,7 @@ pub struct HudActivityTransition {
     pub to: HudActivity,
     #[ts(type = "number")]
     pub at: i64,
-    pub reason: String,
+    pub reason: HudActivityReason,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[ts(skip)]
     pub scope: String,
@@ -410,7 +457,7 @@ pub struct AdaptiveHudView {
     pub layout_profile: Option<String>,
     pub hybrid: bool,
     pub previous_activity: Option<HudActivity>,
-    pub reason: String,
+    pub reason: HudActivityReason,
     pub evidence: Vec<HudActivityEvidence>,
     pub history: Vec<HudActivityTransition>,
     #[ts(type = "number")]
@@ -470,7 +517,7 @@ impl AdaptiveHud {
             } else {
                 self.requested
             },
-            reason: "Waiting for current game evidence".into(),
+            reason: HudActivityReason::WaitingForEvidence,
             presentation_revision: self.view.presentation_revision.wrapping_add(1),
             context_generation: self.view.context_generation.wrapping_add(1),
             ..Default::default()
@@ -705,26 +752,30 @@ impl AdaptiveHud {
             })
             .max_by_key(|(r, o)| (r.strong, o.game_ms, r.signal));
         let (want, strength, explanation) = if travel {
-            (A::Travel, HudConfidence::High, "Travel reported by Status")
+            (
+                A::Travel,
+                HudConfidence::High,
+                HudActivityReason::TravelStatus,
+            )
         } else if station {
             if eligible.iter().any(|(rule, _)| rule.activity == A::Trading) {
                 (
                     A::Trading,
                     HudConfidence::Medium,
-                    "Commodity transaction while docked",
+                    HudActivityReason::DockedTrade,
                 )
             } else {
                 (
                     A::StationActivity,
                     HudConfidence::High,
-                    "Station or docking context",
+                    HudActivityReason::StationContext,
                 )
             }
         } else if interrupted {
             (
                 self.current,
                 HudConfidence::High,
-                "Recent attack during an ongoing activity",
+                HudActivityReason::AttackDuringActivity,
             )
         } else if context.vehicle == V::Unknown
             && self.signals.keys().any(|signal| {
@@ -736,7 +787,7 @@ impl AdaptiveHud {
             (
                 self.current,
                 HudConfidence::Medium,
-                "Waiting for a valid Status update",
+                HudActivityReason::WaitingForStatus,
             )
         } else if let Some((r, _)) = best {
             (
@@ -752,13 +803,13 @@ impl AdaptiveHud {
             (
                 A::Idle,
                 HudConfidence::Low,
-                "No recent specialist activity evidence",
+                HudActivityReason::NoSpecialistEvidence,
             )
         } else {
             (
                 A::Unknown,
                 HudConfidence::Unknown,
-                "No compatible current activity evidence",
+                HudActivityReason::NoCompatibleEvidence,
             )
         };
 
@@ -823,25 +874,24 @@ impl AdaptiveHud {
         let profile = (requested == HudMode::Automatic)
             .then(|| self.settings.layout_profiles.get(&self.current).cloned())
             .flatten();
-        let mut reason = if want != self.current {
-            "Keeping the current activity while evidence settles"
+        let reason = if hybrid {
+            HudActivityReason::DefensiveAssistance
+        } else if want != self.current {
+            HudActivityReason::EvidenceSettling
         } else if temporary_mode.is_some() {
-            "Temporary display selection"
+            HudActivityReason::TemporaryDisplay
         } else if requested != HudMode::Automatic {
-            "Manual mode selected"
+            HudActivityReason::ManualMode
         } else {
             explanation
         };
-        if hybrid {
-            reason = "Temporary defensive assistance";
-        }
         let changed_activity = before != self.current;
         if record && !scope.is_empty() && changed_activity {
             self.history.push_front(HudActivityTransition {
                 from: before,
                 to: self.current,
                 at: wall_ms,
-                reason: explanation.into(),
+                reason: explanation,
                 scope: scope.into(),
             });
             self.history.truncate(HISTORY_LIMIT);
@@ -865,11 +915,11 @@ impl AdaptiveHud {
             layout_profile: profile,
             hybrid,
             previous_activity: self.interruption.map(|(activity, _)| activity),
-            reason: reason.into(),
+            reason,
             evidence: eligible
                 .iter()
                 .map(|(rule, o)| HudActivityEvidence {
-                    source: rule.source,
+                    events: rule.events,
                     activity: rule.activity,
                     explanation: rule.explanation,
                     observed_at: o.game_ms,

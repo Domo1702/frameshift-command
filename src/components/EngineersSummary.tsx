@@ -5,7 +5,7 @@ import { EngineerDistance } from './EngineerDistance';
 import { groupEngineers } from '../lib/engineer-distances';
 import { EngineerRequirements } from './EngineerRequirements';
 import { engineerSpecialtyCodes } from '../lib/engineers';
-import { useEngineeringCopy } from './EngineerServices';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { Empty } from './records';
 export function EngineersSummary({ c, compact = false }: { c?: Commander; compact?: boolean }) {
   const { t: l10n } = useTranslation('engineering');

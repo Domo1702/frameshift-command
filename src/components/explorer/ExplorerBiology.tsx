@@ -24,8 +24,9 @@ import { ExplorerPanel, Fact, Note, Status, BodyArt, MiniProgress } from './Expl
 import { SamplingCompass } from './ExobiologyTracker';
 import { StudioModal } from '../studio/StudioModal';
 import { biologyBodies, biologyRangeLabel } from '../../lib/exobiology-intelligence';
-import { useExplorerText } from './explorer-text';
+import { useExplorerText } from '../../lib/use-explorer-text';
 import { formatTime } from '../../lib/utils';
+import { localizedErrorText } from '../../lib/localized-text';
 
 const surveyStages = {
   FSS: 'explorationTerms.surveyStage.fss',
@@ -61,7 +62,7 @@ export function ExplorerBiology({
   onDetails: (b: IndexedBody) => void;
   onError: (e: string) => void;
 }) {
-  const { t: l10n } = useTranslation('exobiology');
+  const { t: l10n, i18n } = useTranslation('exobiology');
   const text = useExplorerText();
   const termLocale = useGameTermLocale();
   /** The species, or the genus when only that is known; never the journal's `$…;` key. */
@@ -89,7 +90,7 @@ export function ExplorerBiology({
       await trackExobiology(c.id, demo, selected.id);
       await surfaceWindow('open', 'exobiology');
     } catch (e) {
-      onError(String(e));
+      onError(localizedErrorText(i18n, e));
     }
   }
   return (
@@ -157,7 +158,7 @@ export function ExplorerBiology({
               value={
                 biology
                   ? `${biologyRangeLabel(biology.valueRange)}${biology.valueRange.incomplete && biology.valueRange.max != null ? '*' : ''}`
-                  : 'No estimate'
+                  : l10n('explorerBiology.text.noEstimate')
               }
             />
             <Note>{l10n('explorerBiology.text.possibilitiesNarrowAfter')}</Note>

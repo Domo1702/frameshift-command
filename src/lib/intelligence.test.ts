@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { materialBySymbol } from './catalog';
-import {
-  matchingFactions,
-  reportedHotspots,
-  marketFreshness,
-  tradeRatio,
-  planTrade,
-} from './intelligence';
+import { matchingFactions, reportedHotspots, tradeRatio, planTrade } from './intelligence';
 const material = (name: string) => materialBySymbol.get(name)!;
 describe('Community intelligence and integer trade planning', () => {
   it('matches active states on the same faction and excludes pending/recovering conditions', () => {
@@ -42,13 +36,6 @@ describe('Community intelligence and integer trade planning', () => {
     expect(reportedHotspots(rows, 'Platinum')).toEqual([
       expect.objectContaining({ ring: 'B Ring', count: 2, observed: null }),
     ]);
-  });
-  it('excludes unknown, stale and future market observations', () => {
-    const now = Date.parse('2026-10-11T12:00:00Z');
-    expect(marketFreshness('2026-10-11T11:00:00Z', 2, now)).toBe(true);
-    expect(marketFreshness('2026-10-10T11:00:00Z', 2, now)).toBe(false);
-    expect(marketFreshness(undefined, 24, now)).toBe(false);
-    expect(marketFreshness('2026-10-12T12:00:00Z', 24, now)).toBe(false);
   });
   it('calculates same-family up/down and cross-family bundle rates', () => {
     expect(tradeRatio(material('iron'), material('zinc'))).toEqual({ pay: 6, receive: 1 });

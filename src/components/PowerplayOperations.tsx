@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useEffectEvent } from 'react';
 import { Flag, RefreshCw, Search, Shield, Star } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { coordinates } from '../lib/routes';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
 import { formatters } from '../localization/formatters';
@@ -51,7 +51,7 @@ import {
 import { StudioModal } from './studio/StudioModal';
 import './powerplay/powerplay.css';
 import { PowerplayIntelligence } from './powerplay/PowerplayIntelligence';
-import { usePowerplayText } from './powerplay/powerplay-text';
+import { usePowerplayText } from '../lib/use-powerplay-text';
 
 const freshnessLabels: Record<PowerFilters['freshness'], PowerplayKey> = {
   all: 'powerplayOperations.option.freshnessAll',

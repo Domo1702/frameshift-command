@@ -138,7 +138,9 @@
       "recordsHaveUnknown": "{{unknownDistances}} records have unknown coordinates and cannot pass a radius filter.",
       "chooseReference": "Choose a reference system with recorded coordinates. Use your current location or a system in your journal history.",
       "selectedNetworkSystem_one": "Selected network system · {{count}} matching observation",
-      "selectedNetworkSystem_other": "Selected network system · {{count}} matching observations"
+      "selectedNetworkSystem_other": "Selected network system · {{count}} matching observations",
+      "workspaceLoadFailed": "Could not load Powerplay workspace: {{error}}",
+      "workspaceSaveFailed": "Changes could not be saved: {{error}}"
     },
     "tab": {
       "myPower": "My Power",
@@ -237,7 +239,6 @@
       "retrievedCacheExpires": "Retrieved {{value}} · cache expires {{value2}}",
       "enableCommunityData": "Enable community data in the settings above to search EliteHub.",
       "sortReports": "Sort reports",
-      "unavailable": "Unavailable",
       "cached": "Cached · ",
       "elitehubVault": "EliteHub Vault",
       "loadingReports": "Loading reports…",
@@ -253,7 +254,9 @@
       "communityReportedElitehub": "Community Reported · EliteHub Vault",
       "currentSystemSources": "Current-system sources disagree",
       "noCommunityObservation": "No community observation available for the current system.",
-      "evidenceCached": "Cached"
+      "evidenceCached": "Cached",
+      "olderThanDay": "Older than 24 hours / general system timestamp",
+      "generalTimestamp": "General system timestamp; Powerplay observation time unavailable"
     },
     "action": {
       "useCurrentSystem": "Use current system",
@@ -281,11 +284,51 @@
     },
     "message": {
       "radiusReportsProvider": "{{length}} in-radius reports · provider pages contain up to 25",
-      "journal": "Journal {{value}} · community{{value2}}{{value3}}"
+      "journal": "Journal {{value}} · community{{value2}}{{value3}}",
+      "powerDisagreement": "Controlling Power: journal “{{journal}}”, community “{{community}}”",
+      "stateDisagreement": "State: journal “{{journal}}”, community “{{community}}”",
+      "refreshFailed": "Refresh failed; previously retrieved reports retained. {{error}}",
+      "settingsNotSaved": "Settings were not saved: {{error}}"
     },
     "label": {
       "copySystem": "Copy system",
       "copyCoordinates": "Copy coordinates"
+    },
+    "fact": {
+      "commander": "Commander",
+      "pledgedPower": "Pledged Power",
+      "rank": "Rank",
+      "merits": "Merits",
+      "currentSystem": "Current system",
+      "latestJournalUpdate": "Latest journal update",
+      "controllingPower": "Controlling Power",
+      "state": "State",
+      "controlTierProgress": "Control tier progress",
+      "reinforcement": "Reinforcement",
+      "undermining": "Undermining",
+      "vulnerability": "Vulnerability",
+      "coordinates": "Coordinates",
+      "distanceFromReference": "Distance from reference",
+      "providerSystemUpdated": "Provider system updated",
+      "retrieved": "Retrieved",
+      "freshness": "Freshness",
+      "system": "System",
+      "powerplayState": "Powerplay state",
+      "observed": "Observed",
+      "power": "Power"
+    },
+    "column": {
+      "systemCopy": "System / Copy",
+      "powerState": "Power / State",
+      "control": "Control",
+      "vulnerability": "Vulnerability",
+      "distance": "Distance",
+      "updatedSource": "Updated / Source"
+    },
+    "note": {
+      "providerPaging": "25 reports per page, ordered by provider distance. Radius is applied to these records locally. Missing controller/vulnerability is unavailable, not unclaimed. updatedAt is a general system timestamp.",
+      "cached": "Previously retrieved EliteHub reports; inspect source/retrieval times. Offline or automatic refresh disabled may show older data.",
+      "refreshPaused": "Refresh paused for provider rate limit/backoff; showing cached reports"
     }
   },
   "powerplayNetwork": {
@@ -320,7 +363,8 @@
       "noLossAll": "No loss of all known support was established. Alternative observed anchors may remain.",
       "selectSystemInspect": "Select a system to inspect its recorded network.",
       "insufficientGeographicCoverage": "Insufficient geographic coverage for a complete cascade forecast. This model does not predict a system will fall, future influence, control scores or success probabilities. Unobserved anchors and later cycle changes may alter the result.",
-      "publicMechanicsReference": "Public mechanics reference"
+      "publicMechanicsReference": "Public mechanics reference",
+      "notSupportAnchor": "Not an observed support anchor"
     },
     "heading": {
       "supportDependencies": "Support dependencies",
@@ -330,6 +374,18 @@
       "lySupportRange": "{{value}} LY · {{radius}} LY support range",
       "hypothetical": "Hypothetical · {{value}}",
       "recordedDependentsLose": "{{length}} recorded dependents lose all observed support in this scenario"
+    },
+    "option": {
+      "removeAnchor": "Remove selected anchor",
+      "fortifyAnchor": "Change selected anchor to Fortified",
+      "exploitAnchor": "Change selected anchor to Exploited"
+    },
+    "fact": {
+      "recordedPower": "Recorded power",
+      "supportRange": "Support range",
+      "observed": "Observed",
+      "freshness": "Freshness",
+      "knownRelationships": "Known relationships"
     }
   },
   "pPSource": {

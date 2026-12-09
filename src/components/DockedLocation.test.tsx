@@ -83,5 +83,7 @@ it('names station types, states, economies and services in words, never as journ
   expect(screen.getByText('Under repairs')).toBeVisible();
   expect(screen.getByText('Pilots Federation')).toBeVisible();
   expect(screen.getByText('Social space')).toBeVisible();
-  expect(screen.queryByText(/CraterOutpost|UnderRepairs|Socialspace|Somefutureservice/)).toBeNull();
+  // A service FrameShift cannot name is still listed, spelled out from the journal's id.
+  expect(screen.getByText('Somefutureservice')).toBeVisible();
+  expect(screen.queryByText(/CraterOutpost|UnderRepairs|Socialspace|somefutureservice/)).toBeNull();
 });

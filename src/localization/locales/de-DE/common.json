@@ -293,7 +293,32 @@
       "techBrokerUnknown": "Technologiemakler – Typ unbekannt",
       "humanBroker": "Technologiemakler (Menschen)",
       "guardianBroker": "Technologiemakler (Wächter)",
-      "traders": "Händler"
+      "traders": "Händler",
+      "engineer": "Ingenieur",
+      "livery": "Lackierungen",
+      "shop": "Laden",
+      "socialSpace": "Gemeinschaftsbereich",
+      "bartender": "Barkeeper",
+      "powerplay": "Powerplay-Kontakt",
+      "redemptionOffice": "Einlösestelle",
+      "carrierManagement": "Trägerverwaltung",
+      "carrierFuel": "Tritiumdepot",
+      "colonisation": "Systemkolonisierung",
+      "docking": "Andocken",
+      "dockingComputer": "Andockcomputer",
+      "stationOperations": "Stationsbetrieb",
+      "flightControl": "Flugkontrolle",
+      "stationMenu": "Stationsmenü",
+      "generatedMissions": "Generierte Missionen",
+      "docksideMissions": "Missionen am Dock",
+      "tuning": "Feinabstimmung",
+      "workshop": "Werkstatt",
+      "carrierVendor": "Trägerhändler",
+      "colonisationContribution": "Kolonisierungsbeitrag",
+      "squadronBank": "Staffelbank",
+      "refinery": "Raffinerie",
+      "modulePacks": "Modulpakete",
+      "initiatives": "Initiativen"
     }
   },
   "routeKnowledge": {
@@ -316,6 +341,14 @@
   },
   "format": {
     "notObserved": "Nicht beobachtet",
-    "hoursMinutes": "{{hours}} Std. {{minutes}} Min."
+    "hoursMinutes": "{{hours}} Std. {{minutes}} Min.",
+    "minutes": "{{minutes}} Min.",
+    "days": "{{days}} T."
+  },
+  "units": {
+    "lightYears": "{{value}} LY",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} t",
+    "megabytes": "{{value}} MB"
   }
 }

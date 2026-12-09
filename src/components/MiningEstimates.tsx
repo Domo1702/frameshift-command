@@ -10,7 +10,7 @@ import {
   type MiningPriceQuote,
 } from '../lib/operations';
 import type { Commander } from '../lib/types';
-import { errorText } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 export function MiningEstimates({
   c,
@@ -23,7 +23,7 @@ export function MiningEstimates({
   prefs: CockpitPreferences;
   save: (p: CockpitPreferences) => Promise<void>;
 }) {
-  const { t: l10n } = useTranslation('mining');
+  const { t: l10n, i18n } = useTranslation('mining');
   const termLocale = useGameTermLocale();
   const nameOf = (symbol: string) => miningGameLabel(termLocale, symbol, commodityName(symbol));
   const quoteSource = (source?: string) =>
@@ -107,7 +107,7 @@ export function MiningEstimates({
         errors.push(
           l10n('miningEstimates.message.lookupFailed', {
             commodity: nameOf(symbol),
-            reason: errorText(e),
+            reason: localizedErrorText(i18n, e),
           }),
         );
       }
@@ -131,7 +131,7 @@ export function MiningEstimates({
             .join(' '),
         );
     } catch (e) {
-      if (run === ticket.current) setMessage(errorText(e));
+      if (run === ticket.current) setMessage(localizedErrorText(i18n, e));
     } finally {
       if (run === ticket.current) setBusy(false);
     }
@@ -159,7 +159,7 @@ export function MiningEstimates({
       setDraft({});
       setMessage(l10n('miningEstimates.message.manualSaved'));
     } catch (e) {
-      setMessage(errorText(e));
+      setMessage(localizedErrorText(i18n, e));
     }
   }
   return (

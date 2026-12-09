@@ -5,9 +5,13 @@ import {
   componentName,
   componentSize,
   shipName,
-  journalSlotName,
+  journalSlotText,
   engineeringName,
 } from './catalog';
+import { englishText } from './localized-text';
+
+/** A journal slot's name in the English master's words. */
+const journalSlotName = (value: unknown) => englishText(journalSlotText(value));
 
 describe('Journal component display names', () => {
   it('resolves the reported localization token and all armour finishes on new hull aliases', () => {

@@ -1,6 +1,12 @@
-//! The error every Tauri command returns: a stable code the front end can act on, and the message it shows
-//! (CODING_STANDARD.md, "Consistent error contract"). Modules keep using `crate::db::Result` with string
-//! messages; a plain message becomes `internal` until its module classifies it.
+//! The error every Tauri command returns: a stable code the front end and integrations can act on, the English
+//! message, and for a failure the commander can act on its `LocalizedMessage`, the domain-level presentation the
+//! front end shows in the display language (CODING_STANDARD.md, "Consistent error contract").
+//!
+//! The model is mixed. Logic modules that report something the commander can act on return `CommandResult` and
+//! build the error with `AppError::localized(code, message)`. Modules that only report diagnostics keep
+//! `crate::db::Result` with English text, which becomes `internal` at the command boundary unless the caller gives
+//! it a code with `Classify::code`. Nothing turns an `AppError` back into plain text implicitly: a caller that
+//! keeps only the English message says so with `.map_err(|e| e.message)` and a `// WHY:`.
 
 use serde::Serialize;
 
@@ -35,7 +41,7 @@ pub enum ErrorCode {
 #[ts(export)]
 pub struct AppError {
     pub code: ErrorCode,
-    /// What the commander sees.
+    /// The English message, for logs and as the fallback when `presentation` is absent; screens show `presentation`.
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -87,13 +93,6 @@ impl From<&str> for AppError {
 impl From<crate::localization::LocalizedMessage> for AppError {
     fn from(presentation: crate::localization::LocalizedMessage) -> Self {
         Self::localized(ErrorCode::Internal, presentation)
-    }
-}
-
-/// Lets a module that still reports plain text pass a localized error on; the English message is kept.
-impl From<AppError> for String {
-    fn from(error: AppError) -> Self {
-        error.message
     }
 }
 

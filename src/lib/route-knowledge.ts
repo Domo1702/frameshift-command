@@ -1,9 +1,4 @@
-import {
-  englishText,
-  type CatalogueKey,
-  type CatalogueText,
-  type CatalogueValues,
-} from './localized-text';
+import type { CatalogueKey, CatalogueText, CatalogueValues } from './localized-text';
 import { normalize, type Waypoint } from './explorer';
 import type { ProviderResult } from './types';
 import type { RouteSystems } from './generated/RouteSystems';
@@ -18,10 +13,6 @@ function routeSystems(report: ProviderResult) {
 
 export type RouteKnowledge = {
   state: 'known' | 'unreported' | 'pending' | 'unavailable' | 'off';
-  /** The English master's wording of `labelText`, for screens that show it as it is. */
-  label: string;
-  /** The English master's wording of `descriptionText`. */
-  description: string;
   labelText: CatalogueText;
   descriptionText: CatalogueText;
 };
@@ -33,17 +24,11 @@ const knowledge = (
   label: CatalogueKey,
   description: CatalogueKey,
   values?: CatalogueValues,
-): RouteKnowledge => {
-  const labelText = { key: label },
-    descriptionText = { key: description, values };
-  return {
-    state,
-    label: englishText(labelText),
-    description: englishText(descriptionText),
-    labelText,
-    descriptionText,
-  };
-};
+): RouteKnowledge => ({
+  state,
+  labelText: { key: label },
+  descriptionText: { key: description, values },
+});
 
 export function routeKnowledge(
   waypoint: Waypoint,

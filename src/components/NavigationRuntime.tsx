@@ -18,7 +18,7 @@ import {
 } from '../lib/navigation-plan';
 import type { Commander } from '../lib/types';
 import type { NavigationNotice } from '../lib/generated/NavigationNotice';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import { fnv1a32 } from '../lib/utils';
 export function navigationAlert(
   c: Commander,

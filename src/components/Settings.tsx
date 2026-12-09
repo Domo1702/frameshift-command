@@ -13,7 +13,10 @@ import { savePreference } from '../lib/preferences';
 import { useTranslation } from 'react-i18next';
 import type { english } from '../localization/catalogues';
 import { LanguageSettings } from './LanguageSettings';
+import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
 import { useRoutedTab } from '../lib/routed-tab';
+import { connectionStatusKeys } from '../lib/journal-connection';
 import {
   Bell,
   ChevronRight,
@@ -35,7 +38,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
 import type { Snapshot } from '../lib/types';
-import { errorText } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { navigationLayouts, textSizes, useApp } from '../lib/store';
 import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
@@ -150,7 +153,8 @@ export function Settings({
   update: (p: Partial<Preferences>) => void;
 }) {
   const queryClient = useQueryClient();
-  const { t: l10n } = useTranslation(['settings', 'navigation']);
+  const { t: l10n, i18n } = useTranslation(['settings', 'navigation']);
+  const connectionError = readLocalizedMessage(snapshot?.connection.presentation);
   const categoryName = (category: Category) =>
     category === languageSection
       ? l10n('language.title')
@@ -186,19 +190,19 @@ export function Settings({
         if (!cancelled && path) setDirectory((current) => current ?? path);
       })
       .catch((error) => {
-        if (!cancelled) setError(errorText(error));
+        if (!cancelled) setError(localizedErrorText(i18n, error));
       });
     return () => {
       cancelled = true;
     };
-  }, [journalOpen, directoryDraft, savedDirectory, setError]);
+  }, [journalOpen, directoryDraft, savedDirectory, setError, i18n]);
   async function action(fn: () => Promise<unknown>, success?: string) {
     setBusy(true);
     try {
       await fn();
       if (success) setNotice(success);
     } catch (e) {
-      setError(errorText(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -214,20 +218,9 @@ export function Settings({
   }
   // The watcher's state (`Watching`, `Importing`) in words, as the header names it.
   const connectionStatus = snapshot?.connection.status;
-  const connectionLabel = l10n(
-    connectionStatus
-      ? (
-          {
-            Disconnected: 'navigation:app.text.disconnected',
-            Importing: 'navigation:app.text.importing',
-            Watching: 'navigation:app.text.watching',
-            Simulated: 'navigation:app.text.simulated',
-            Error: 'navigation:app.text.connectionError',
-            'Browser preview': 'navigation:app.text.browserConnectionPreview',
-          } as const
-        )[connectionStatus]
-      : 'settings.text.starting',
-  );
+  const connectionLabel = connectionStatus
+    ? l10n(`navigation:${connectionStatusKeys[connectionStatus]}`)
+    : l10n('settings.text.starting');
   const groups: Record<Category, SettingsGroup[]> = {
     'Journal Connection': [
       {
@@ -287,7 +280,11 @@ export function Settings({
               {l10n('settings.text.importingHistoricalRecords')}
             </p>
             {snapshot?.connection.message && (
-              <p className="error-line">{snapshot.connection.message}</p>
+              <p className="error-line">
+                {connectionError && isLocale(i18n.language)
+                  ? messageText(i18n, i18n.language, connectionError)
+                  : snapshot.connection.message}
+              </p>
             )}
           </>
         ),

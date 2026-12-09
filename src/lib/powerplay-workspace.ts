@@ -7,6 +7,8 @@ import {
   type PowerSystem,
 } from './powerplay';
 import { serialQueue } from './serial-queue';
+import { failureText } from './localized-text';
+import { translator } from '../localization/i18n';
 export const powerViews = ['My Power', 'Intelligence', 'Systems', 'Targets', 'Strategy'] as const;
 export type SavedPowerTarget = {
   id: string;
@@ -65,7 +67,14 @@ export function loadPowerWorkspace(scope: string, force = false) {
       }));
     } catch (e) {
       usePowerWorkspace.setState((s) => ({
-        errors: { ...s.errors, [scope]: `Could not load Powerplay workspace: ${String(e)}` },
+        errors: {
+          ...s.errors,
+          [scope]: failureText(
+            translator.engine,
+            'powerplay:powerplayOperations.message.workspaceLoadFailed',
+            e,
+          ),
+        },
       }));
     } finally {
       loads.delete(scope);
@@ -91,7 +100,14 @@ export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspac
     .then(() => true)
     .catch((e) => {
       usePowerWorkspace.setState((s) => ({
-        errors: { ...s.errors, [scope]: `Changes could not be saved: ${String(e)}` },
+        errors: {
+          ...s.errors,
+          [scope]: failureText(
+            translator.engine,
+            'powerplay:powerplayOperations.message.workspaceSaveFailed',
+            e,
+          ),
+        },
       }));
       return false;
     });

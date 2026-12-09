@@ -81,9 +81,8 @@
       "replayObservation": "Wiedergabe-Beobachtung",
       "journalConfirmed": "Journal bestätigt",
       "sourceUnknown": "Quelle unbekannt",
-      "threat": "Bedrohung ",
-      "unknown": "unbekannt",
       "lifetimeUnknown": "Lebensdauer unbekannt",
+      "timeLeft": "Noch {{time}}",
       "factionUnknown": "Fraktion unbekannt",
       "materialsUnknownUntil": "Materialien bis zum Besuch unbekannt",
       "noConfirmedHge": "Keine bestätigten HGE in diesem System erfasst.",
@@ -100,11 +99,7 @@
       "manualReference": "Manuelle Referenz: {{reference}}",
       "followingJournal": "Folgt dem Journal: {{value}}",
       "sortBy": "Sortieren nach",
-      "previousSavedResults": " Frühere gespeicherte Ergebnisse bleiben unten.",
       "searchingSupportedCommunity": "Unterstützte Community-Daten werden durchsucht…",
-      "reference": "Referenz: ",
-      "ly": " LY · ",
-      "providerPage": " · Anbieterseite ",
       "predicted": "Vorhergesagt",
       "factionNameNot": "Fraktionsname nicht gemeldet",
       "allegianceUnknown": "Zugehörigkeit unbekannt",
@@ -159,7 +154,11 @@
       "candidate": "Kandidat für {{material}}",
       "indexedCandidateRecords": "{{value}} indizierte Kandidateneinträge; keine bestätigte Zahl passender Ziele.",
       "reportedInfluence": "Gemeldeter Einfluss:{{value}}{{value2}}%",
-      "unrecognisedReport": "Unbekannter HGE-Bericht; die Ergebnisse wurden nicht angezeigt."
+      "unrecognisedReport": "Unbekannter HGE-Bericht; die Ergebnisse wurden nicht angezeigt.",
+      "threat": "Bedrohung {{level}}",
+      "threatUnknown": "Bedrohung unbekannt",
+      "searchContext": "Referenz: {{system}} · {{radius}} LY · {{material}} · {{state}} · Anbieterseite {{page}}",
+      "searchFailed": "{{error}} Frühere gespeicherte Ergebnisse bleiben unten erhalten."
     },
     "label": {
       "predictedHgeCandidates": "Radius für vorhergesagte HGE-Kandidaten",
@@ -199,77 +198,6 @@
     "text": {
       "systemNameCopied": "Systemname kopiert",
       "clipboardUnavailableSelect": "Zwischenablage nicht verfügbar. Markieren Sie den Systemnamen und drücken Sie Strg+C."
-    }
-  },
-  "nearby": {
-    "text": {
-      "externalSearchesDisabled": "Externe Suchanfragen werden während der simulierten Wiedergabe deaktiviert.",
-      "referenceSystem": "Referenzsystem",
-      "radiusLy": "Radius (LY)",
-      "traderCategory": "Händlerkategorie",
-      "factionState": "Fraktionszustand",
-      "desiredMaterial": "Gewünschtes Material",
-      "suggestedState": "Empfohlener Zustand",
-      "commodity": "Ware",
-      "requireLargePad": "Großer Landeplatz erforderlich",
-      "excludePlanetaryStations": "Planetare Stationen ausschließen",
-      "excludePermitSystems": "Genehmigungspflichtige Systeme ausschließen",
-      "predictionRules": "Vorhersageregeln ",
-      "newpEngineeringGuide": "NEWP-Engineering-Leitfaden",
-      "matchesIndicatePromising": ". Treffer weisen auf vielversprechende Fraktionsbedingungen hin, nicht auf ein entdecktes Signal oder einen garantierten Drop. None/Election ist eine vorsichtige Teilmenge für Zugehörigkeits-Drops; andere Bedingungen können sie ebenfalls liefern.",
-      "maximumObservationAge": "Maximales Beobachtungsalter (Stunden)",
-      "cargoSellTonnes": "Zu verkaufende Fracht (Tonnen)",
-      "nearbyMatchingReports": "Passende Berichte in der Nähe, sortiert nach Entfernung und Alter der Quellbeobachtung auf dieser Seite. Unbekannte Daten bleiben unbekannt.",
-      "systemDistance": "System / Entfernung",
-      "matchingFactionConditions": "Passende Fraktionsbedingungen",
-      "populationPermit": "Bevölkerung / Genehmigung",
-      "recordUpdated": "Eintrag aktualisiert",
-      "stationSystem": "Station / System",
-      "distanceArrival": "Entfernung / Ankunft",
-      "categoryPads": "Kategorie / Landeplätze",
-      "systemRing": "System / Ring",
-      "reportedHotspotComposition": "Gemeldeter Hotspot / Zusammensetzung",
-      "signalObservation": "Signalbeobachtung",
-      "marketSystem": "Markt / System",
-      "priceDemand": "Preis / Nachfrage",
-      "distancePads": "Entfernung / Landeplätze",
-      "marketObservation": "Marktbeobachtung",
-      "predictedCandidate": "Vorhergesagter Kandidat",
-      "permitUnknown": "Genehmigung unbekannt",
-      "permitRequired": "Genehmigung erforderlich",
-      "noPermitReported": "Keine Genehmigung gemeldet",
-      "landingUnknown": "Landung unbekannt",
-      "planetary": "Planetarisch",
-      "orbital": "Orbital",
-      "compositionUnknown": "Zusammensetzung unbekannt",
-      "demandBelowCargo": "Nachfrage unter Frachtmenge",
-      "crT": " Cr/t",
-      "nearbyMarketsRecent": "Märkte in der Nähe mit aktuellen Beobachtungen werden auf dieser Seite bevorzugt. Nachfrage, Andockzugang, Genehmigungen und Preisänderungen bei Großverkäufen müssen im Spiel geprüft werden. Der angegebene Bruttoerlös ist eine Schätzung ohne Reisekosten und Preisänderungen."
-    },
-    "accessible": {
-      "referenceSystem": "Referenzsystem: {{title}}",
-      "radius": "Radius: {{title}}"
-    },
-    "placeholder": {
-      "systemName": "Systemname"
-    },
-    "action": {
-      "searching": "Suchen…",
-      "searchNearby": "In der Nähe suchen",
-      "refreshResults": "Ergebnisse aktualisieren",
-      "previous": "Vorheriger"
-    },
-    "message": {
-      "enableSpanshNearby": "Aktivieren Sie in den Einstellungen „Spansh-Suchen in der Nähe“, um Community-Daten im Umkreis von{{value}}{{value2}} LY zu durchsuchen.",
-      "commodities": "{{mineral}} unter Handelswaren öffnen",
-      "reference": "Referenz: {{system}} · {{radius}} LY · {{value3}}{{value4}}indizierte Treffer · Seite {{value5}}{{value6}}{{value7}}",
-      "ls": "{{value}} ls",
-      "demand": "Nachfrage {{value}} t",
-      "listedGross": "Angegebener Bruttoerlös {{value}} Cr",
-      "pads": "{{value}} ls · {{r}} Landeplätze"
-    },
-    "label": {
-      "radius": "Radius: {{title}}"
     }
   },
   "predictedHgeCandidates": {
@@ -513,6 +441,16 @@
     },
     "message": {
       "recordedBodies": "{{length}} erfasste Himmelskörper"
+    },
+    "column": {
+      "body": "Himmelskörper",
+      "type": "Typ",
+      "arrival": "Ankunft",
+      "scanState": "Scanstatus",
+      "bio": "Biosignale",
+      "atmosphereGravity": "Atmosphäre / Schwerkraft",
+      "baseEstimate": "Basisschätzung",
+      "actions": "Aktionen"
     }
   },
   "explorerDiscoveryValue": {
@@ -796,7 +734,7 @@
       "retryEdsmRoute": "EDSM-Routenprüfung wiederholen",
       "knownPreviouslyDiscovered": "Bekannt: bereits entdeckt. Neu: beim Erfassen unentdeckt. Unbekannt: kein Entdeckungsvermerk erfasst.",
       "starClass": "Sternklasse {{value}}",
-      "baseCartographics": "{{system}} · Kartografie-Basiswert {{value}}{{value3}}",
+      "baseCartographics": "{{system}} · Kartografie-Basiswert {{value}}",
       "knownSubtotalSome": "Bekannte Zwischensumme; für einige Himmelskörper gibt es keine unterstützte Schätzung",
       "recordedBaseEstimate": "Erfasste Basisschätzung",
       "greyNamesKnown": "Graue Namen: bei EDSM bekannt. Warmrote Namen: kein EDSM-Eintrag, aber kein Beweis, dass niemand dort war. Entdeckungssymbole beschreiben erfasste Nachweise zu Planeten oder Ankunftssternen.",
@@ -804,7 +742,8 @@
       "supportedBodyBase": "Unterstützte Basisspanne des Himmelskörpers. Alternativen werden nicht addiert. * Unvollständige Zwischensumme oder Referenzspanne der Gattung; keine Entdeckungsboni oder eingenommenen Credits angenommen.",
       "referenceRewardRange": "Referenzspanne der Belohnung über bekannte Arten dieser Gattung. Keine Vorhersage für den Himmelskörper und keine eingenommenen Credits.",
       "perSpeciesBase": "{{value}} · Basisschätzung pro Art; Kandidaten sind keine eingenommenen Credits",
-      "starClassUnknown": "Sternklasse unbekannt"
+      "starClassUnknown": "Sternklasse unbekannt",
+      "baseCartographicsPartial": "{{system}} · Kartografie-Basiswert {{value}} · teilweise"
     },
     "action": {
       "viewAllBodies": " Alle Himmelskörper ansehen",
@@ -1192,6 +1131,21 @@
     },
     "value": {
       "notRecorded": "Nicht erfasst"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Alter der Beobachtung unbekannt",
+      "justNow": "Gerade eben beobachtet",
+      "minutes": "Vor {{minutes}} Min. beobachtet",
+      "hours": "Vor {{hours}} Std. beobachtet",
+      "days": "Vor {{days}} T. beobachtet"
+    },
+    "reportStatus": {
+      "stale": "Veralteter Zwischenspeicher",
+      "cached": "Zwischengespeicherter Bericht",
+      "community": "Community-Bericht",
+      "unknown": "Einstufung der Quelle unbekannt"
     }
   }
 }

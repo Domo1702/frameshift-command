@@ -53,7 +53,8 @@
       "disabledRecordedFit": "In erfasster Ausstattung deaktiviert",
       "noAmmunition": "Keine Munition",
       "noRecordedHardpoints": "Keine Waffenhalterungen für dieses Schiff erfasst.",
-      "ammoLastRecorded": "Munition ist der zuletzt erfasste Stand; Schüsse werden nicht verfolgt. Grundschaden ohne Engineering-Umbauten."
+      "ammoLastRecorded": "Munition ist der zuletzt erfasste Stand; Schüsse werden nicht verfolgt. Grundschaden ohne Engineering-Umbauten.",
+      "fuelFed": "Treibstoffgespeist"
     },
     "accessible": {
       "hullLastReported": "Rumpf · zuletzt gemeldet",
@@ -80,6 +81,10 @@
       "absolute": "Absolut",
       "antiXeno": "Anti-Xeno",
       "unknown": "Unbekannt"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "je {{clip}} / {{reserve}}"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "galaktischer Durchschnitt · {{source}} · {{date}}",
       "averageHistorical": "Historischer galaktischer Durchschnitt · {{source}} · {{date}}",
       "recordedMarket": "erfasster Markt",
-      "manualEstimate": "Manuelle Schätzung",
-      "marketData": "Marktdaten",
-      "marketSale": "Erfasster Verkauf"
+      "manualEstimate": "Manuelle Schätzung"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "Keine gemeldete Zusammensetzung.",
       "materialProportionsAs": "Materialanteile wie gemeldet; kein synthetischer Rest.",
       "timedEstimateEarly": "Zeitbasierte Schätzung; frühe Verluste werden nicht gemeldet. Die Kapazität von Multi-Drohnensteuerungen wird geteilt.",
-      "unit": "Einheit",
-      "units": "Einheiten",
       "noRecordedRefinery": "Keine erfassten Raffinerievorgänge.",
       "cargoInventoryUnavailable": "Frachtinventar für dieses Schiff nicht verfügbar.",
       "refineryBinFill": "Füllstand der Raffineriebehälter / Fragmentanzahl: nicht verfügbar",
@@ -331,7 +332,9 @@
       "bountiesAwarded": "Kopfgelder zugesprochen {{value}} · Kampfanleihen zugesprochen {{value2}}",
       "bountiesRedeemed": "Kopfgelder eingelöst {{value}} · Kampfanleihen eingelöst {{value2}}",
       "sessionHistory": "Sitzungsverlauf ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} raffinierte Einheiten"
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} raffinierte Einheiten",
+      "refinedUnitCount_one": "{{count}} Einheit",
+      "refinedUnitCount_other": "{{count}} Einheiten"
     },
     "tab": {
       "liveCombat": "Live-Kampf",

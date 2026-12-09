@@ -4,6 +4,6 @@ import type { LocalizedMessage } from "./LocalizedMessage";
 
 export type AppError = { code: ErrorCode, 
 /**
- * What the commander sees.
+ * The English message, for logs and as the fallback when `presentation` is absent; screens show `presentation`.
  */
 message: string, presentation?: LocalizedMessage, };

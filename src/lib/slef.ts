@@ -3,13 +3,14 @@ import {
   newBuild,
   slotsFor,
   compatible,
+  refuseInvalid,
   validateBuild,
   type Assignment,
   type Build,
 } from './builder';
 import { record, scalar } from './source-row';
 import { applicationVersion } from './build-info';
-import { LocalizedError } from './localized-text';
+import { englishText, LocalizedError, type CatalogueText } from './localized-text';
 const core = [
   'PowerPlant',
   'MainEngines',
@@ -131,7 +132,7 @@ export function importSlef(raw: unknown): Build[] {
       build.cargo = plannedAmount(custom, 'plannedCargo');
     }
     const mapping = journalSlots(ship),
-      warnings: string[] = [],
+      warnings: CatalogueText[] = [],
       seen = new Set<string>();
     const moduleRows: unknown[] = modules;
     for (const value of moduleRows) {
@@ -144,7 +145,8 @@ export function importSlef(raw: unknown): Build[] {
         throw new LocalizedError('commander:slef.error.duplicateSlot', { slot: row.Slot });
       seen.add(slotName);
       if (slotName === 'cargohatch') {
-        if (row.On === false) warnings.push('Cargo hatch power setting is not modeled');
+        if (row.On === false)
+          warnings.push({ key: 'commander:buildCheck.importWarning.cargoHatchPower' });
         continue;
       }
       if (slotName === 'armour') {
@@ -166,7 +168,10 @@ export function importSlef(raw: unknown): Build[] {
                 );
               });
         if (index < 0 || row.Engineering)
-          warnings.push(`Armour assignment or engineering not modeled: ${item}`);
+          warnings.push({
+            key: 'commander:buildCheck.importWarning.armourNotModelled',
+            values: { item },
+          });
         else build.bulkhead = index;
         continue;
       }
@@ -178,7 +183,10 @@ export function importSlef(raw: unknown): Build[] {
           )
         : undefined;
       if (!id || !module || !slot || !compatible(slot, module)) {
-        warnings.push(`Unsupported assignment: ${row.Slot} / ${item}`);
+        warnings.push({
+          key: 'commander:buildCheck.importWarning.unsupportedAssignment',
+          values: { slot: row.Slot, item },
+        });
         continue;
       }
       const a: Assignment = {
@@ -210,19 +218,23 @@ export function importSlef(raw: unknown): Build[] {
           (a.experimental &&
             !catalog.engineeringModules[module.group]?.specials?.includes(a.experimental))
         ) {
-          warnings.push(`Unsupported engineering: ${row.Slot}`);
+          warnings.push({
+            key: 'commander:buildCheck.importWarning.unsupportedEngineering',
+            values: { slot: row.Slot },
+          });
           continue;
         }
         if (e.Quality < 1)
-          warnings.push(
-            `Partial engineering quality preserved for ${row.Slot}; calculations require full grade quality`,
-          );
+          warnings.push({
+            key: 'commander:buildCheck.importWarning.partialQuality',
+            values: { slot: row.Slot },
+          });
       }
       build.modules[id] = a;
     }
-    build.importWarnings = warnings;
-    const errors = validateBuild(build);
-    if (errors.length) throw new Error(errors.join('; '));
+    // WHY: a build stores its import warnings in English (`importWarningMessage` reads them back for the screen).
+    build.importWarnings = warnings.map(englishText);
+    refuseInvalid(build);
     return build;
   });
 }

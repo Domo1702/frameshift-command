@@ -269,6 +269,41 @@
       "tooLarge": "Import exceeds {{size}}",
       "notFrameShift": "Choose a FrameShift Navigation JSON file",
       "unsupportedVersion": "Unsupported navigation format or version"
+    },
+    "importError": {
+      "empty": "The route file is empty",
+      "invalidJson": "Invalid JSON route file",
+      "galaxyPlotter": "This is a Galaxy Plotter export. Use a Neutron Plotter or Fleet Carrier export here.",
+      "noSpanshRoute": "No Spansh route found. Download the completed Neutron or Fleet Carrier route as JSON or English CSV.",
+      "duplicateHeadings": "CSV has duplicate column headings",
+      "missingSystemColumn": "Missing System Name column. Download JSON or set Spansh CSV exports to English.",
+      "bodyList": "This is an exploration body list. Use a Neutron or Fleet Carrier route export.",
+      "fieldCount": "CSV row {{row}} has a different number of fields from its header",
+      "invalidRow": "Invalid route row {{row}}",
+      "invalidNumber": "Row {{row}}: invalid {{field}}",
+      "invalidFlag": "Row {{row}}: invalid {{field}} flag; use JSON or English CSV",
+      "missingSystem": "Row {{row}}: missing system name",
+      "originLeg": "The first row must be the route origin, with zero or blank previous-leg distance",
+      "unexpectedQuote": "Unexpected quote in CSV",
+      "textAfterQuote": "Unexpected text after quoted CSV field",
+      "routeTooLong": "Route exceeds {{max}} systems",
+      "unterminatedQuote": "Unterminated quoted CSV field"
+    },
+    "importField": {
+      "legDistance": "leg distance",
+      "jumpCount": "jump count",
+      "tritiumEstimate": "per-jump Tritium estimate",
+      "neutron": "neutron",
+      "refuel": "refuel",
+      "icyRing": "icy ring",
+      "pristine": "pristine"
+    },
+    "importWarning": {
+      "origin": "First row is the origin. Waypoints stay in file order; repeated systems are retained.",
+      "neutronWaypoints": "Neutron entries are waypoints, not necessarily every jump. Verify boost and refuelling choices in Spansh.",
+      "csvNoAddresses": "JSON keeps system addresses and coordinates. CSV does not, and Elite Intel cannot fly a route without them.",
+      "tritiumEstimates": "Tritium values are imported estimates, not current tank readings. Replot if carrier load changes. Calculation time is unknown; source date records file import time.",
+      "noTritium": "This file has no per-jump Tritium estimates. Fuel requirements remain unknown."
     }
   },
   "schedule": {

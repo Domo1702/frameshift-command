@@ -134,21 +134,31 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
 test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switch, build engineering, finding an engineer and Powerplay targets', async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const server = await eliteIntelServer();
   try {
     await page.goto('/');
     await connect(page, server.address);
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    const engineeringTab = (name: string) =>
+      page
+        .getByRole('navigation', { name: 'Engineers sections' })
+        .getByRole('button', { name, exact: true });
     server.send({
       ...openPage('settings', 'hud-settings'),
       arguments: { page: 'settings', tab: 'tactical-hud' },
     });
-    await expect(page.getByRole('heading', { name: 'Tactical HUD', exact: true })).toBeVisible();
     await expect
       .poll(() => server.messages.find((m) => m.id === 'hud-settings'))
       .toMatchObject({
         ok: true,
         data: { tab: 'tactical-hud' },
       });
+    // WHY: the answer shows the tab was opened. The tab's code is loaded on first use, and the dev server compiles it
+    // then; on a busy machine that takes longer than an assertion's usual wait, so the heading gets the time it needs.
+    await expect(page.getByRole('heading', { name: 'Tactical HUD', exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
     server.send({ ...openPage('settings', 'hud-write'), tool: 'frameshift_hud_control' });
     await expect
       .poll(() => server.messages.find((m) => m.id === 'hud-write'))
@@ -171,7 +181,12 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     // The preview's replay is simulated, so the tool refuses; it still shows the Engineering Planner.
     await expect
       .poll(() => server.messages.find((m) => m.id === 'build-engineering'))
-      .toMatchObject({ ok: false });
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(nav.getByRole('button', { name: 'Engineers', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(engineeringTab('Engineering Planner')).toHaveAttribute('aria-pressed', 'true');
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_find_engineer');
@@ -183,7 +198,8 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     // Simulated replay again: refused, with Engineering's Overview shown.
     await expect
       .poll(() => server.messages.find((m) => m.id === 'find-engineer'))
-      .toMatchObject({ ok: false });
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(engineeringTab('Overview')).toHaveAttribute('aria-pressed', 'true');
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_list_power_targets');
@@ -195,7 +211,11 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     // Simulated replay: refused, with the Powerplay page shown.
     await expect
       .poll(() => server.messages.find((m) => m.id === 'power-targets'))
-      .toMatchObject({ ok: false });
+      .toMatchObject({ ok: false, error: { code: 'simulated' } });
+    await expect(nav.getByRole('button', { name: 'Powerplay', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     server.send({
       ...openPage('settings', 'hud-hide'),
       tool: 'frameshift_tactical_hud',

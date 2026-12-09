@@ -1042,8 +1042,7 @@
       "settingsUnreadable": "Les paramètres du HUD enregistrés n'ont pas pu être lus. Les valeurs par défaut sont utilisées.",
       "telemetryUnavailable": "La télémétrie de production est indisponible.",
       "stateNotDelivered": "L'état du HUD tactique n'a pas atteint l'exécution de bureau.",
-      "statusUnavailable": "Statut du HUD tactique indisponible.",
-      "stillLoading": "Les préférences du HUD tactique sont encore en cours de chargement."
+      "statusUnavailable": "Statut du HUD tactique indisponible."
     },
     "activity": {
       "unknown": "Inconnue",
@@ -1055,6 +1054,29 @@
       "combat": "Combat",
       "trading": "Commerce",
       "stationActivity": "Activité en station"
+    },
+    "activityReason": {
+      "prospectorResult": "Résultat de prospection valide",
+      "miningRefined": "La raffinerie a signalé une production",
+      "asteroidCracked": "Le cœur de l'astéroïde a été fracturé",
+      "geneticSample": "L'échantillonneur génétique a signalé un scan",
+      "attackReported": "Le journal a signalé une attaque",
+      "combatAward": "Le journal a signalé une prime ou une obligation de combat",
+      "systemSurvey": "Le relevé du système a enregistré des corps découverts",
+      "commodityTransaction": "Une transaction de marchandises a été signalée",
+      "recentTravel": "Voyage récent du vaisseau",
+      "travelStatus": "Voyage signalé par Status",
+      "dockedTrade": "Transaction de marchandises en étant amarré",
+      "stationContext": "Contexte de station ou d'amarrage",
+      "attackDuringActivity": "Attaque récente pendant une activité en cours",
+      "waitingForStatus": "En attente d'une mise à jour Status valide",
+      "noSpecialistEvidence": "Aucun indice récent d'activité spécialisée",
+      "noCompatibleEvidence": "Aucun indice compatible avec l'activité actuelle",
+      "waitingForEvidence": "En attente d'indices de jeu actuels",
+      "evidenceSettling": "Activité actuelle maintenue le temps que les indices se confirment",
+      "temporaryDisplay": "Sélection d'affichage temporaire",
+      "manualMode": "Mode manuel sélectionné",
+      "defensiveAssistance": "Assistance défensive temporaire"
     },
     "interruption": {
       "disabled": "Désactivé",

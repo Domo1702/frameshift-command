@@ -3,6 +3,7 @@ use crate::db::Result;
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use ts_rs::TS;
 pub const ENDPOINT: &str = "https://vault.elitehub.eu/graphql";
 const FIELDS: &str = "id name systemAddress x y z updatedAt controllingPower { name } powerplayState powerplayStateControlProgress powerplayStateReinforcement powerplayStateUndermining";
 
@@ -34,6 +35,22 @@ impl Search {
 }
 pub use crate::http::FetchError;
 use crate::localization::LocalizedMessage as Message;
+
+/// What the commander should know about where a Powerplay report came from. The screen puts it into words through
+/// `powerplay:powerplayIntelligence.note.<code>`.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(tag = "code", rename_all = "camelCase")]
+#[ts(export, rename = "PowerplayReportNote")]
+pub enum ReportNote {
+    /// A fresh report: one page in the provider's distance order, with the provider's gaps and timestamps.
+    ProviderPaging,
+    /// Reports retrieved earlier, shown because they are still fresh or automatic refresh is off.
+    Cached,
+    /// Reports retrieved earlier, shown while the provider's rate limit or backoff holds refresh back.
+    RefreshPaused,
+    /// Reports retrieved earlier, shown because this refresh failed with `error`.
+    RefreshFailed { error: crate::error::AppError },
+}
 fn error(message: &str) -> FetchError {
     FetchError::new(message, Some(30))
 }
@@ -121,7 +138,10 @@ pub fn graphql_data(raw: Value) -> crate::error::CommandResult<Value> {
         .get("errors")
         .is_some_and(|e| e.as_array().is_none_or(|a| !a.is_empty()))
     {
-        return Err(Message::ElitehubRejected.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            Message::ElitehubRejected,
+        ));
     }
     raw.get("data")
         .filter(|d| d.is_object())
@@ -278,7 +298,7 @@ pub async fn fetch(search: &Search, key: Option<&str>) -> std::result::Result<Va
     };
     let normalized: Result<Vec<_>> = rows.iter().map(|r| normalize(r, &retrieved)).collect();
     Ok(
-        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError::new(s,Some(300)))?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError::new(s,Some(300)))?,"page":page,"warning":"25 reports per page, ordered by provider distance. Radius is applied to these records locally. Missing controller/vulnerability is unavailable, not unclaimed. updatedAt is a general system timestamp."}),
+        json!({"provider":"EliteHub Vault","source_id":ENDPOINT,"retrieved_at":retrieved,"expires_at":(Utc::now()+Duration::minutes(10)).to_rfc3339(),"classification":"COMMUNITY_REPORTED","powers":powers,"rows":normalized.map_err(|s|FetchError::new(s,Some(300)))?,"reference":normalize(reference,&retrieved).map_err(|s|FetchError::new(s,Some(300)))?,"page":page,"note":ReportNote::ProviderPaging}),
     )
 }
 

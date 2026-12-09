@@ -35,7 +35,7 @@ import {
   rhinoResources,
   miningModes,
   miningSearches,
-  reserveLevelKey,
+  reserveLevelText,
   miningScope,
   miningView,
   miningFilters,
@@ -52,7 +52,8 @@ import {
 import { spanshResults, querySpansh } from '../lib/spansh';
 import { cargoRows } from '../lib/markets';
 import { openCommodities } from '../lib/market-workspace';
-import { errorText, formatNumber as n, formatTime } from '../lib/utils';
+import { formatNumber as n, formatTime } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { CommodityIcon } from './MarketResults';
 import './mining-operations.css';
@@ -62,7 +63,7 @@ import {
   useGameTermLocale,
 } from '../localization/terminology/presentation';
 
-function ModeTabs<T extends string>({
+function ModeTabs<T extends MiningMode | MiningSearch>({
   values,
   value,
   select,
@@ -102,7 +103,7 @@ function ModeTabs<T extends string>({
         >
           {icons[index]}
           <span>
-            {l10n(modeTabLabels[name as string] ?? 'modeTabs.label.asteroid')}
+            {l10n(modeTabLabel(name))}
             <small>
               {variant === 'method'
                 ? index === 0
@@ -119,10 +120,9 @@ function ModeTabs<T extends string>({
   );
 }
 /** The tabs' values are saved settings and stay English; these name them. */
-const modeTabLabels: Record<
-  string,
-  `modeTabs.label.${'asteroid' | 'surface' | 'reported' | 'prospect'}`
-> = {
+type ModeTabLabel = `modeTabs.label.${'asteroid' | 'surface' | 'reported' | 'prospect'}`;
+const modeTabLabel = (tab: MiningMode | MiningSearch): ModeTabLabel => modeTabLabels[tab];
+const modeTabLabels: Record<MiningMode | MiningSearch, ModeTabLabel> = {
   'Asteroid Mining': 'modeTabs.label.asteroid',
   'Rhino Surface Mining': 'modeTabs.label.surface',
   'Reported Sites': 'modeTabs.label.reported',
@@ -130,7 +130,6 @@ const modeTabLabels: Record<
 };
 const countLabel = (row: MiningRow, unknown: string) =>
   row.count === undefined ? unknown : n(row.count);
-const ly = (row: MiningRow) => `${n(row.distance)} LY`;
 const artwork = (mode: MiningMode) =>
   mode === 'Asteroid Mining'
     ? '/art/console/system-dense-asteroids.webp'
@@ -146,12 +145,9 @@ export function MiningOperations({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['mining', 'common']);
+  const { t: l10n, i18n } = useTranslation(['mining', 'common']);
   const termLocale = useGameTermLocale();
-  const reserveName = (value: string) => {
-    const key = reserveLevelKey(value);
-    return key ? l10n(key) : value;
-  };
+  const reserveName = (value: string) => reserveLevelText(i18n, value) ?? value;
   const scope = miningScope(c, demo);
   const saved = useMiningWorkspace((s) => s.entries[scope]);
   const mode = miningModes.includes(saved?.mode) ? saved.mode : miningModes[0];
@@ -283,7 +279,7 @@ export function MiningOperations({
         setRemote({ context: key, result });
     } catch (e) {
       if (request === sequence.current && currentContext.current === key)
-        setError({ context: key, text: errorText(e) });
+        setError({ context: key, text: localizedErrorText(i18n, e) });
     } finally {
       if (request === sequence.current) setPending(undefined);
     }
@@ -593,12 +589,16 @@ export function MiningOperations({
             {l10n('miningOperations.heading.miningLocations')}
           </h2>
           <span>
-            {rows.length}
-            {l10n('miningOperations.text.matching')}
-            {prospect
-              ? l10n('miningOperations.text.prospects')
-              : l10n('miningOperations.text.observations')}{' '}
-            · {reference || l10n('miningOperations.text.noReference')} · {n(radius)} LY
+            {l10n(
+              prospect
+                ? 'miningOperations.message.matchingProspects'
+                : 'miningOperations.message.matchingObservations',
+              {
+                count: rows.length,
+                reference: reference || l10n('miningOperations.text.noReference'),
+                radius: l10n('common:units.lightYears', { value: n(radius) }),
+              },
+            )}
           </span>
           <label>
             {l10n('miningOperations.text.sortBy')}
@@ -733,12 +733,12 @@ export function MiningOperations({
                       <td>
                         {r.gravity === undefined
                           ? l10n('common:status.unknown')
-                          : `${n(r.gravity)} G`}
+                          : l10n('common:units.gravity', { value: n(r.gravity) })}
                       </td>
                     </>
                   )}
                   <td className="mining-distance">
-                    {ly(r)}
+                    {l10n('common:units.lightYears', { value: n(r.distance) })}
                     <small>
                       {r.arrival === undefined
                         ? l10n('miningOperations.text.arrivalUnknown')
@@ -894,9 +894,10 @@ export function MiningOperations({
         {result && (
           <>
             {' '}
-            {l10n('miningOperations.text.spanshRetrieved')}
-            {formatTime(result.retrieved_at)}
-            {l10n('miningOperations.text.cacheExpires')} {formatTime(result.expires_at)}.{' '}
+            {l10n('miningOperations.message.spanshRetrieved', {
+              retrieved: formatTime(result.retrieved_at),
+              expires: formatTime(result.expires_at),
+            })}{' '}
             {result.classification === 'CACHED'
               ? l10n('miningTerms.providerNote.cached', { time: formatTime(result.retrieved_at) })
               : l10n('miningTerms.providerNote.community')}
@@ -942,7 +943,7 @@ function MiningDetails({
   sell: () => void;
   close: () => void;
 }) {
-  const { t: l10n } = useTranslation(['mining', 'common']);
+  const { t: l10n, i18n } = useTranslation(['mining', 'common']);
   const termLocale = useGameTermLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef(document.activeElement);
@@ -966,7 +967,6 @@ function MiningDetails({
   }
   const unknown = l10n('common:status.unknown');
   const time = (at?: string) => (at ? formatTime(at) : unknown);
-  const reserveKey = reserveLevelKey(row.reserve);
   const facts: [string, string, string | number][] = [
     [
       'resource',
@@ -984,7 +984,11 @@ function MiningDetails({
           ? l10n('miningDetails.text.mappedHotspot')
           : l10n('miningDetails.text.mappedPlanetarySite'),
     ],
-    ['distance', l10n('miningDetails.fact.distance'), ly(row)],
+    [
+      'distance',
+      l10n('miningDetails.fact.distance'),
+      l10n('common:units.lightYears', { value: n(row.distance) }),
+    ],
     [
       'arrival',
       l10n('miningDetails.fact.arrivalDistance'),
@@ -997,7 +1001,11 @@ function MiningDetails({
       l10n('miningDetails.fact.ringComposition'),
       gameLabel(termLocale, 'ring', row.composition, row.composition) || unknown,
     ],
-    ['reserve', l10n('miningDetails.fact.reserveLevel'), reserveKey ? l10n(reserveKey) : unknown],
+    [
+      'reserve',
+      l10n('miningDetails.fact.reserveLevel'),
+      reserveLevelText(i18n, row.reserve) ?? unknown,
+    ],
     [
       'count',
       l10n('miningDetails.fact.reportedCount'),
@@ -1020,7 +1028,7 @@ function MiningDetails({
     [
       'gravity',
       l10n('miningDetails.fact.gravity'),
-      row.gravity === undefined ? unknown : `${n(row.gravity)} G`,
+      row.gravity === undefined ? unknown : l10n('common:units.gravity', { value: n(row.gravity) }),
     ],
     [
       'source',

@@ -1,4 +1,5 @@
 import { command } from './bridge';
+import type { LocalizedMessage } from './generated/LocalizedMessage';
 export type LibraryVoice = {
   id: string;
   name: string;
@@ -26,6 +27,8 @@ export type LibraryStatus = {
   busy: boolean;
   progress: { phase: string; done: number; total: number } | null;
   error: string | null;
+  /** `error` for the display language, when the backend has one. */
+  errorPresentation?: LocalizedMessage | null;
   voices: LibraryVoice[];
   downloadBytes: number;
   installedBytes: number;

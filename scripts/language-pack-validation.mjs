@@ -61,6 +61,7 @@ const invariant = new Set([
   'MW',
   't',
   'px',
+  'MB',
   'CMDR',
   'EDData',
   'Shinrarta Dezhra, Sol, HIP 11241',

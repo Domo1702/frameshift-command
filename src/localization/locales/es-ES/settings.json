@@ -13,6 +13,7 @@
     "speechLanguage": "Idioma elegido para los avisos: {{language}}",
     "preview": "Traducción preliminar · pendiente de revisión por hablantes nativos",
     "pending": "Traducción preliminar disponible solo en las versiones Preview",
+    "reviewPending": "Pendiente de revisión por hablantes nativos. Informe de los problemas de redacción.",
     "runtimeUpdateRequired": "Actualice el motor Supertonic en la biblioteca de voces para usar este idioma.",
     "runtimeUpdateAction": "Actualizar el motor Supertonic",
     "runtimeImportAction": "Importar el archivo del motor de Windows",
@@ -180,7 +181,6 @@
       "voicePackProgress": "Progreso del paquete de voces",
       "voiceSampleText": "Texto de muestra de voz",
       "searchVoices": "Buscar voces",
-      "voiceFilter": "Filtro de voz: {{key}}",
       "libraryAssignmentCategory": "Categoría de asignación de la biblioteca",
       "availableVoices": "Voces disponibles"
     },
@@ -254,7 +254,6 @@
       "globalSpeechRate": "Velocidad general de voz · ",
       "suppressRepeatedAnnouncements": "No repetir avisos durante esta visita al sistema",
       "onlyApplicationS": "Solo se redirige la voz de esta aplicación. Los ajustes de Windows, GoXLR, el juego y Discord no cambian. Si falta el dispositivo seleccionado, la voz se detiene hasta que elija otra salida.",
-      "announce": "Avisar ",
       "installedVoice": "Voz instalada",
       "effective": "Efectiva:",
       "noCompatibleInstalled": "No hay ninguna voz compatible instalada",
@@ -278,9 +277,7 @@
       "stopPlayback": "Detener reproducción",
       "testAnnouncement": "Probar aviso",
       "stopSpeaking": "Dejar de hablar",
-      "refreshVoicesOutputs": "Actualizar voces y salidas",
-      "preview": "Escuchar ",
-      "voice": " (voz)"
+      "refreshVoicesOutputs": "Actualizar voces y salidas"
     },
     "option": {
       "importantDiscoveriesSamples": "Descubrimientos y muestras importantes",
@@ -294,7 +291,32 @@
     "message": {
       "preferred": "{{value}} · {{preferred}} preferido",
       "voiceCharacterDepends": "{{value}}. El carácter de la voz depende de la voz instalada; la velocidad no cambia su género.",
-      "prefer": "{{automatic}} · preferir {{value2}}"
+      "prefer": "{{automatic}} · preferir {{value2}}",
+      "announce": "Avisar: {{category}}",
+      "previewVoice": "Escuchar voz: {{category}}"
+    },
+    "style": {
+      "hge": "Tranquila, autoritaria",
+      "exobiology": "Científica, clara",
+      "mining": "Segura, informativa",
+      "other": "Ordenador de a bordo neutral"
+    },
+    "voiceOption": {
+      "hgeConfirmed": "HGE confirmados",
+      "hgePredicted": "Oportunidades de HGE previstas",
+      "hgeExpiring": "Señales confirmadas a punto de caducar",
+      "bioSignals": "Señales biológicas",
+      "bioSpecies": "Decir los nombres de especies compatibles",
+      "bioSamples": "Muestras genéticas",
+      "bioAnalysis": "Análisis completado",
+      "bioHighValue": "Hallazgos de alto valor",
+      "miningConfirmed": "Puntos calientes confirmados",
+      "miningPristine": "Reservas prístinas confirmadas",
+      "miningCommunity": "Yacimientos notificados por la comunidad",
+      "miningOperations": "Alertas en directo de la cabina de minería (opcional)",
+      "powerplayImportant": "Eventos importantes de Powerplay confirmados",
+      "combatOperations": "Alertas de la cabina de combate (opcional)",
+      "navigationAnnouncements": "Guía de navegación (opcional)"
     }
   },
   "exobiologySettings": {

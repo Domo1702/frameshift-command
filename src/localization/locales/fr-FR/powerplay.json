@@ -139,7 +139,9 @@
       "chooseReference": "Choisissez un système de référence aux coordonnées enregistrées : votre position actuelle ou un système de l’historique de votre journal.",
       "selectedNetworkSystem_one": "Système du réseau sélectionné · {{count}} observation correspondante",
       "selectedNetworkSystem_other": "Système du réseau sélectionné · {{count}} observations correspondantes",
-      "selectedNetworkSystem_many": "Système du réseau sélectionné · {{count}} observations correspondantes"
+      "selectedNetworkSystem_many": "Système du réseau sélectionné · {{count}} observations correspondantes",
+      "workspaceLoadFailed": "Impossible de charger l'espace de travail Powerplay : {{error}}",
+      "workspaceSaveFailed": "Les modifications n'ont pas pu être enregistrées : {{error}}"
     },
     "tab": {
       "myPower": "Ma puissance",
@@ -238,7 +240,6 @@
       "retrievedCacheExpires": "Récupéré {{value}} · le cache expire {{value2}}",
       "enableCommunityData": "Activez les données communautaires dans les paramètres ci-dessus pour effectuer une recherche dans EliteHub.",
       "sortReports": "Trier les rapports",
-      "unavailable": "Indisponible",
       "cached": "En cache · ",
       "elitehubVault": "EliteHub Vault",
       "loadingReports": "Chargement des rapports…",
@@ -254,7 +255,9 @@
       "communityReportedElitehub": "Signalé par la communauté · EliteHub Vault",
       "currentSystemSources": "Les sources du système actuel ne sont pas d'accord",
       "noCommunityObservation": "Aucune observation communautaire disponible pour le système actuel.",
-      "evidenceCached": "En cache"
+      "evidenceCached": "En cache",
+      "olderThanDay": "Plus de 24 heures / horodatage général du système",
+      "generalTimestamp": "Horodatage général du système ; heure de l'observation Powerplay indisponible"
     },
     "action": {
       "useCurrentSystem": "Utiliser le système actuel",
@@ -282,11 +285,51 @@
     },
     "message": {
       "radiusReportsProvider": "{{length}} rapports dans le rayon · les pages du fournisseur en contiennent jusqu'à 25",
-      "journal": "Journal {{value}} · communauté {{value2}} {{value3}}"
+      "journal": "Journal {{value}} · communauté {{value2}} {{value3}}",
+      "powerDisagreement": "Puissance dominante : journal « {{journal}} », communauté « {{community}} »",
+      "stateDisagreement": "État : journal « {{journal}} », communauté « {{community}} »",
+      "refreshFailed": "Échec de l'actualisation ; les rapports récupérés précédemment sont conservés. {{error}}",
+      "settingsNotSaved": "Les paramètres n'ont pas été enregistrés : {{error}}"
     },
     "label": {
       "copySystem": "Copier le système",
       "copyCoordinates": "Copier les coordonnées"
+    },
+    "fact": {
+      "commander": "Commandant",
+      "pledgedPower": "Puissance engagée",
+      "rank": "Rang",
+      "merits": "Mérites",
+      "currentSystem": "Système actuel",
+      "latestJournalUpdate": "Dernière mise à jour du journal",
+      "controllingPower": "Puissance dominante",
+      "state": "État",
+      "controlTierProgress": "Progression du palier de contrôle",
+      "reinforcement": "Renforcement",
+      "undermining": "Sabotage",
+      "vulnerability": "Vulnérabilité",
+      "coordinates": "Coordonnées",
+      "distanceFromReference": "Distance depuis la référence",
+      "providerSystemUpdated": "Système mis à jour chez le fournisseur",
+      "retrieved": "Récupéré",
+      "freshness": "Fraîcheur",
+      "system": "Système",
+      "powerplayState": "État Powerplay",
+      "observed": "Observé",
+      "power": "Puissance"
+    },
+    "column": {
+      "systemCopy": "Système / Copier",
+      "powerState": "Puissance / État",
+      "control": "Contrôle",
+      "vulnerability": "Vulnérabilité",
+      "distance": "Distance",
+      "updatedSource": "Mise à jour / Source"
+    },
+    "note": {
+      "providerPaging": "25 rapports par page, triés par distance chez le fournisseur. Le rayon est appliqué localement à ces enregistrements. Un contrôleur ou une vulnérabilité manquants signifient indisponible, pas non revendiqué. updatedAt est un horodatage général du système.",
+      "cached": "Rapports EliteHub récupérés précédemment ; vérifiez les heures de source et de récupération. Hors ligne ou sans actualisation automatique, des données plus anciennes peuvent s’afficher.",
+      "refreshPaused": "Actualisation suspendue en raison de la limite de requêtes ou du délai d’attente du fournisseur ; rapports en cache affichés"
     }
   },
   "powerplayNetwork": {
@@ -321,7 +364,8 @@
       "noLossAll": "Aucune perte totale du soutien connu n'a été établie. D'autres ancres observées peuvent subsister.",
       "selectSystemInspect": "Sélectionnez un système pour examiner son réseau enregistré.",
       "insufficientGeographicCoverage": "Couverture géographique insuffisante pour une prévision complète des effets en cascade. Ce modèle ne prédit ni la chute d'un système, ni l'influence future, ni les scores de contrôle, ni les probabilités de succès. Des ancres non observées et des changements lors des cycles suivants peuvent modifier le résultat.",
-      "publicMechanicsReference": "Référence publique sur les mécanismes"
+      "publicMechanicsReference": "Référence publique sur les mécanismes",
+      "notSupportAnchor": "Pas une ancre de soutien observée"
     },
     "heading": {
       "supportDependencies": "Dépendances de soutien",
@@ -331,6 +375,18 @@
       "lySupportRange": "{{value}} LY · portée de soutien de {{radius}} LY",
       "hypothetical": "Hypothétique · {{value}}",
       "recordedDependentsLose": "{{length}} dépendants enregistrés perdent tout le soutien observé dans ce scénario"
+    },
+    "option": {
+      "removeAnchor": "Retirer l'ancre sélectionnée",
+      "fortifyAnchor": "Passer l'ancre sélectionnée en Fortifié",
+      "exploitAnchor": "Passer l'ancre sélectionnée en Exploité"
+    },
+    "fact": {
+      "recordedPower": "Puissance enregistrée",
+      "supportRange": "Portée de soutien",
+      "observed": "Observé",
+      "freshness": "Fraîcheur",
+      "knownRelationships": "Relations connues"
     }
   },
   "pPSource": {

@@ -22,10 +22,11 @@ import { catalog, moduleBySymbol } from '../../lib/catalog';
 import { openSystemSearch } from '../../lib/system-workspace';
 import { useApp } from '../../lib/store';
 import { openCommodities } from '../../lib/market-workspace';
-import { CandidateSystemName } from '../Nearby';
+import { CandidateSystemName } from '../CandidateSystemName';
 import { savePowerTarget, usePowerWorkspace } from '../../lib/powerplay-workspace';
-import { useGameText } from '../system-search/game-text';
-import { usePowerplayText } from './powerplay-text';
+import { useGameText } from '../../localization/use-game-text';
+import { usePowerplayText } from '../../lib/use-powerplay-text';
+import { localizedErrorText } from '../../lib/localized-text';
 export function PPPanel({
   title,
   children,
@@ -290,7 +291,7 @@ type HistoryFilter = {
   page: number;
 };
 export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?: boolean }) {
-  const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
   const text = usePowerplayText();
   const p = profile(c);
   const [filters, setFilters] = useState<HistoryFilter>({
@@ -330,7 +331,7 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
         if (!cancelled) setResult(r);
       })
       .catch((e) => {
-        if (!cancelled) setError(String(e));
+        if (!cancelled) setError(localizedErrorText(i18n, e));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -338,7 +339,7 @@ export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?
     return () => {
       cancelled = true;
     };
-  }, [fetching, commanderId, revision, filters]);
+  }, [fetching, commanderId, revision, filters, i18n]);
   const recent = (c?.powerplay ?? emptyPowerplay).recent;
   const local = useMemo(
     () =>

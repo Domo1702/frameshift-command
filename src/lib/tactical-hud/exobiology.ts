@@ -1,4 +1,6 @@
 import { formatters } from '../../localization/formatters';
+import type { ExobiologyAuditRow } from '../generated/ExobiologyAuditRow';
+import type { ExobiologyBalance } from '../generated/ExobiologyBalance';
 import { displayLocale } from '../utils';
 
 export type BodyKey = { address: string; id: number };
@@ -53,7 +55,7 @@ type Expedition = {
   baseSales: number;
   bonuses: number;
 };
-type DetailedExpedition = Expedition & {
+export type DetailedExpedition = Expedition & {
   startedAt: number;
   endedAt: number | null;
   trackedMs: number;
@@ -123,7 +125,7 @@ export type ExobiologyPreferences = {
   freshnessSeconds: number;
   historyLimit: number;
 };
-type Balance = 'unsold' | 'uncertain' | 'lost' | 'sold';
+type Balance = ExobiologyBalance;
 type LedgerEntry = {
   id: string;
   species: string;
@@ -170,13 +172,13 @@ export type ExobiologyDetail = Omit<ExobiologyView, 'trip'> & {
     ledgerCount: number;
     sales: Sale[];
     expeditions: DetailedExpedition[];
-    audit: { at: number; event: string; affected?: number; status?: string }[];
+    audit: ExobiologyAuditRow[];
     ignored: number;
     missingCoordinates: number;
     eventAt: number | null;
   };
 };
-type ExobiologyKey = import('i18next').ParseKeys<'exobiology'>;
+export type ExobiologyKey = import('i18next').ParseKeys<'exobiology'>;
 /** The catalogue key naming each expedition state (`exobiology` namespace). */
 export const expeditionLabels = {
   active: 'exobiologyIntelligence.expedition.active',
@@ -224,4 +226,90 @@ export function surfaceDistance(
   return unit === 'kilometres' || value >= 1000
     ? fixed(value / 1000, 2) + ' km'
     : (locale ? fixed(value, 0) : Math.round(value)) + ' m';
+}
+
+/**
+ * Whether a reference species matches the catalogue search: in the chosen genus (any when empty), and the search text
+ * found among its names regardless of case.
+ */
+export function matchesReference(
+  names: readonly string[],
+  speciesGenus: string,
+  search: string,
+  genus: string,
+) {
+  return (
+    (!genus || speciesGenus === genus) &&
+    names.join(' ').toLowerCase().includes(search.trim().toLowerCase())
+  );
+}
+
+/** An exported expedition measure: its name, its value, and its evidence (a catalogue key or a journal event). */
+export type ExpeditionMeasure = readonly [
+  ExobiologyKey,
+  string,
+  ExobiologyKey | { journal: string },
+];
+
+/** The measures an expedition export lists, with credits written by `credits`. */
+export function expeditionMeasures(
+  expedition: DetailedExpedition,
+  credits: (value: number | null) => string,
+): ExpeditionMeasure[] {
+  // WHY: one list of an expedition's measures in display order; splitting it would scatter the order.
+  const journal = 'exobiologyIntelligence.export.playerJournal';
+  return [
+    [
+      'exobiologyIntelligence.export.name',
+      expedition.name,
+      'exobiologyIntelligence.export.commanderSetting',
+    ],
+    [
+      'exobiologyIntelligence.reading.completedAnalyses',
+      String(expedition.analyses),
+      { journal: 'ScanOrganic Analyse' },
+    ],
+    ['exobiologyIntelligence.reading.systemsVisited', String(expedition.systemCount), journal],
+    ['exobiologyIntelligence.reading.bodiesSurveyed', String(expedition.bodyCount), journal],
+    [
+      'exobiologyIntelligence.reading.biologicalSignals',
+      String(expedition.biologicalSignals),
+      'exobiologyIntelligence.export.signalReports',
+    ],
+    [
+      'exobiologyIntelligence.reading.unsoldBaseEstimate',
+      credits(expedition.inventory.baseEstimate),
+      'exobiologyIntelligence.export.eddiEstimate',
+    ],
+    [
+      'exobiologyIntelligence.export.recordsUnresolved',
+      String(expedition.inventory.uncertain),
+      'exobiologyIntelligence.export.unresolvedLedger',
+    ],
+    [
+      'exobiologyIntelligence.export.attributedRecordedBase',
+      credits(expedition.baseSales),
+      { journal: 'SellOrganicData Value' },
+    ],
+    [
+      'exobiologyIntelligence.export.attributedRecordedBonuses',
+      credits(expedition.bonuses),
+      { journal: 'SellOrganicData Bonus' },
+    ],
+  ];
+}
+
+/** The redacted diagnostics export: counts and states only, no names or positions. */
+export function exobiologyDiagnostics(data: ExobiologyDetail) {
+  const { details } = data;
+  return {
+    version: 1,
+    ignoredEvents: details.ignored,
+    missingCoordinates: details.missingCoordinates,
+    ledgerCount: details.ledgerCount,
+    hasFreshPosition: data.position != null,
+    chainStatus: data.chain?.status ?? null,
+    guidanceStatus: data.guidance?.status ?? null,
+    unresolvedSaleLines: data.incompleteSales,
+  };
 }

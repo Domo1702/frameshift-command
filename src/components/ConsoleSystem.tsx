@@ -14,14 +14,14 @@ import type { Commander } from '../lib/types';
 import { systemCounts } from '../lib/console-details';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import type { GameTermCategory } from '../localization/terminology/identity';
-import { spellOut } from './system-search/game-text';
+import { spelledOut } from '../localization/game-text';
 import { text } from '../lib/source-row';
 import { systemBackground } from '../lib/console-artwork';
 import { formatNumber, formatTime } from '../lib/utils';
 import { useApp } from '../lib/store';
 import { openSystemSearch } from '../lib/system-workspace';
 import { LocationArtwork } from './LocationArtwork';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
 
 export function ConsoleSystemCounts({ c }: { c?: Commander }) {
   const { t: l10n } = useTranslation('dashboard');
@@ -59,7 +59,7 @@ export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   /** A journal value (`$economy_HighTech;`) by its game term, else its localised text, else spelled out. */
   const term = (category: GameTermCategory, value: unknown, localised?: unknown) => {
     const id = text(value)?.trim();
-    return id ? gameLabel(locale, category, id, text(localised) ?? spellOut(id)) : unknown;
+    return id ? gameLabel(locale, category, id, text(localised) ?? spelledOut(id)) : unknown;
   };
   const favorites = useApp((s) => s.favoriteSystems);
   const toggle = useApp((s) => s.toggleFavoriteSystem);

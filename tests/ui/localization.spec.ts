@@ -15,6 +15,12 @@ test('changes and persists the interface language across browser preview windows
   await expect(overlay.getByRole('heading', { name: 'Surface Tracker' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose manually', exact: true }).selectOption('de-DE');
   await expect(page.getByRole('heading', { name: 'Sprache & Stimme' })).toBeVisible();
+  await expect(
+    page.getByText(
+      'Muttersprachliche Prüfung ausstehend. Bitte melden Sie Probleme mit Formulierungen.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByText('Übersetzungsvorschau', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Einstellungen', exact: true })).toHaveAttribute(
     'aria-current',
     'page',

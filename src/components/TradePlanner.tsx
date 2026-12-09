@@ -6,9 +6,11 @@ import { ArrowRightLeft } from 'lucide-react';
 import { tradableMaterials, planTrade } from '../lib/intelligence';
 import type { Commander } from '../lib/types';
 import { formatNumber } from '../lib/utils';
+import { materialCategories, materialCategoryText } from '../lib/materials-inventory';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
 import { Panel } from './ui/panel';
 export function TradePlanner({ c }: { c?: Commander }) {
-  const { t: l10n } = useTranslation(['trade', 'common']);
+  const { t: l10n, i18n } = useTranslation(['trade', 'common']);
   const termLocale = useGameTermLocale();
   const [category, setCategory] = useState('Raw'),
     [fromId, setFrom] = useState('polonium'),
@@ -35,7 +37,7 @@ export function TradePlanner({ c }: { c?: Commander }) {
         c?.materials[to.symbol]?.count,
       );
   } catch (e) {
-    error = e instanceof Error ? e.message : String(e);
+    error = localizedErrorText(i18n, e);
   }
   return (
     <Panel title={l10n('tradePlanner.title.materialTradePlanner')} icon={ArrowRightLeft}>
@@ -51,15 +53,9 @@ export function TradePlanner({ c }: { c?: Commander }) {
               setTo(rows[1].symbol);
             }}
           >
-            {(['Raw', 'Manufactured', 'Encoded'] as const).map((v) => (
+            {materialCategories.map((v) => (
               <option key={v} value={v}>
-                {l10n(
-                  v === 'Raw'
-                    ? 'tradePlanner.option.raw'
-                    : v === 'Manufactured'
-                      ? 'tradePlanner.option.manufactured'
-                      : 'tradePlanner.option.encoded',
-                )}
+                {localizedText(i18n, materialCategoryText(v))}
               </option>
             ))}
           </select>

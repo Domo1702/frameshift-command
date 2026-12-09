@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { useModuleNames } from '../lib/module-names';
+import { useModuleNames } from '../lib/use-module-names';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { isOneOf } from '../lib/closed-sets';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { GitBranch, Wrench, Compass, Target, Shield, ArrowRight, Plus, Pin } from 'lucide-react';
 import { engineerReferences, engineerReference, engineerKey } from '../lib/engineers';
 import { engineerBlueprints, engineerServices, moduleNames } from '../lib/engineer-services';
-import { catalog, componentName, moduleById, engineeringName } from '../lib/catalog';
+import { catalog, moduleById, engineeringName } from '../lib/catalog';
 import { progressionBudget, type Assignment, type Build } from '../lib/builder';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
@@ -23,6 +23,8 @@ import {
   checkKey,
   depth,
   focuses,
+  focusKeys,
+  goalCopy,
   materialPlan,
   goalModuleProgress,
   goalNextActionCopy,
@@ -37,15 +39,17 @@ import {
   suggestedOrder,
   type EngineeringGoal,
   type EngineerReference,
+  type GoalWording,
   type Focus,
   type Requirement,
 } from '../lib/engineer-planner';
 import { engineerDistance } from '../lib/engineer-distances';
 import { EngineerPortrait } from './EngineerPortrait';
-import { EngineerServices, EngineerPinnedBlueprint, useEngineeringCopy } from './EngineerServices';
+import { EngineerServices, EngineerPinnedBlueprint } from './EngineerServices';
+import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { EngineerPlans } from './EngineerPlans';
 import { EngineerDistance } from './EngineerDistance';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { useStudioNavigation } from '../lib/studio-navigation';
@@ -59,21 +63,6 @@ const tabLabels = {
   'Unlock Tree': 'engineeringWorkbench.tab.unlockTree',
   'Pinned Blueprints': 'engineeringWorkbench.tab.pinnedBlueprints',
 } as const;
-/** The focus choices' names; the focus itself stays English, as saved goals and the unlock tree read it. */
-const focusLabels = {
-  'Jump Range / FSD': 'engineeringWorkbench.focus.jumpRange',
-  Thrusters: 'engineeringWorkbench.focus.thrusters',
-  Shields: 'engineeringWorkbench.focus.shields',
-  'Weapons & Combat': 'engineeringWorkbench.focus.weapons',
-  'Power Plant': 'engineeringWorkbench.focus.powerPlant',
-  'Power Distributor': 'engineeringWorkbench.focus.powerDistributor',
-  'Armour & Hull': 'engineeringWorkbench.focus.armour',
-  'Sensors & Utilities': 'engineeringWorkbench.focus.sensors',
-  'Other Ship Engineering': 'engineeringWorkbench.focus.otherShip',
-  'Odyssey Suits': 'engineeringWorkbench.focus.odysseySuits',
-  'Odyssey Weapons': 'engineeringWorkbench.focus.odysseyWeapons',
-  'All Engineers': 'engineeringWorkbench.focus.allEngineers',
-} as const satisfies Record<Focus, string>;
 const evidenceLabels = {
   'Journal confirmed': 'engineeringPlanner.evidence.journalConfirmed',
   'Manually recorded': 'engineeringPlanner.evidence.manuallyRecorded',
@@ -145,8 +134,9 @@ export function EngineeringWorkbench({
     if (studioRequest.assignment)
       setEditing({
         id: studioRequest.id,
-        name: 'Ship build upgrade',
-        desired: 'Upgrade the selected draft module',
+        name: '',
+        desired: '',
+        wording: { kind: 'draftUpgrade' },
         state: 'active',
         engineers: [studioRequest.engineer],
         created: studioRequest.at,
@@ -197,15 +187,16 @@ export function EngineeringWorkbench({
     if (saved) setEditing(null);
     return saved;
   }
-  function addUnlock(names: string[], label: string) {
+  function addUnlock(names: string[], wording: GoalWording) {
     void planner.update((value) => ({
       ...value,
       goals: [
         ...value.goals,
         {
           id: crypto.randomUUID(),
-          name: label,
-          desired: 'Unlock the selected engineers and their real prerequisites',
+          name: '',
+          desired: '',
+          wording,
           state: 'active',
           engineers: names,
           created: new Date().toISOString(),
@@ -269,7 +260,7 @@ export function EngineeringWorkbench({
               >
                 {focuses.map((f) => (
                   <option key={f} value={f}>
-                    {l10n(focusLabels[f])}
+                    {copy.text({ key: focusKeys[f] })}
                   </option>
                 ))}
               </select>
@@ -298,7 +289,7 @@ export function EngineeringWorkbench({
             <Button
               size="sm"
               disabled={!planner.ready || planner.saving || !c}
-              onClick={() => addUnlock([...relevant.direct], `${focus} progression`)}
+              onClick={() => addUnlock([...relevant.direct], { kind: 'focusUnlock', focus })}
             >
               <Plus size={14} />
               {l10n('engineeringWorkbench.action.saveFocusGoal')}
@@ -401,7 +392,7 @@ export function EngineeringWorkbench({
               <Button
                 size="sm"
                 disabled={!planner.ready || planner.saving || !c}
-                onClick={() => addUnlock([name], `Unlock ${name}`)}
+                onClick={() => addUnlock([name], { kind: 'engineerUnlock' })}
               >
                 <Target size={14} />
                 {l10n('engineeringWorkbench.action.addUnlockGoal')}
@@ -923,16 +914,14 @@ function UpgradePlanner({
   }
   async function submit() {
     if (!supported) return;
-    const desired = personal
-      ? `${recipe.name} · ${recipe.equipment}`
-      : `${chosen.name} G${grade}${experimental ? ` + ${engineeringName(experimental)}` : ''} · ${module ? componentName(module.symbol) : ''}`;
     const goal: EngineeringGoal = {
       id: editing?.id ?? crypto.randomUUID(),
       created: editing?.created ?? new Date().toISOString(),
       state: 'active',
       engineers: [name],
-      name: goalName.trim() || desired,
-      desired,
+      name: goalName.trim(),
+      desired: '',
+      wording: editing?.wording?.kind === 'draftUpgrade' ? editing.wording : { kind: 'upgrade' },
       notes: editing?.notes ?? '',
       assignment,
       moduleSource: personal ? undefined : moduleSource,
@@ -1064,7 +1053,7 @@ function UpgradePlanner({
                   <option value="">{l10n('upgradePlanner.option.none')}</option>
                   {specials.map((s) => (
                     <option key={s} value={s}>
-                      {copy.experimental(s, catalog.specials[s]?.name ?? engineeringName(s))}
+                      {catalog.specials[s]?.name ?? engineeringName(s)}
                     </option>
                   ))}
                 </select>
@@ -1077,19 +1066,22 @@ function UpgradePlanner({
               maxLength={120}
               value={goalName}
               onChange={(e) => setGoalName(e.target.value)}
-              placeholder={l10n('upgradePlanner.placeholder.useUpgradeName')}
+              placeholder={
+                editing?.wording?.kind === 'draftUpgrade'
+                  ? l10n('engineeringGoal.name.draftUpgrade')
+                  : l10n('upgradePlanner.placeholder.useUpgradeName')
+              }
             />
           </label>
         </div>
         {personal ? (
           <p className="subtle">
-            {l10n('upgradePlanner.text.fixedOneTime')}
-            {recipe?.credits.toLocaleString(displayLocale())}
-            {l10n('upgradePlanner.text.crTargetOwnership')}{' '}
+            {l10n('upgradePlanner.text.personalRecipeNote', {
+              credits: recipe?.credits.toLocaleString(displayLocale()) ?? '',
+            })}{' '}
             <a href={recipe?.source} target="_blank" rel="noreferrer">
               {l10n('upgradePlanner.text.recipeSource')}
             </a>
-            .
           </p>
         ) : (
           <>
@@ -1265,11 +1257,13 @@ function MaterialBudget({ title, rows }: { title: string; rows: ReturnType<typeo
                   ? l10n('materialBudget.text.grade', { grade: r.grade })
                   : l10n('materialBudget.text.personalEquipmentMaterial')}
               </small>
-              {r.tradeCopy.map((trade, i) => (
-                <small className="cyan" key={r.trades[i]}>
-                  {l10n('materialBudget.message.possibleTrade', { trade: copy.text(trade) })}
-                </small>
-              ))}
+              {r.tradeCopy
+                .map((trade) => copy.text(trade))
+                .map((trade) => (
+                  <small className="cyan" key={trade}>
+                    {l10n('materialBudget.message.possibleTrade', { trade })}
+                  </small>
+                ))}
             </div>
             <dl>
               <div>
@@ -1347,13 +1341,13 @@ function GoalList({
                 ...value.goals,
                 {
                   id: crypto.randomUUID(),
-                  name: `Engineer ${build.name}`,
-                  desired: `Apply the engineering already planned in ${build.name}; ownership unverified`,
+                  name: '',
+                  desired: '',
+                  wording: { kind: 'buildEngineering', build: build.name },
                   state: 'active',
                   engineers,
                   created: new Date().toISOString(),
-                  notes:
-                    'Suggested workshops chosen from compatible engineers, favouring recorded access and proximity. Alternatives remain available in the tree.',
+                  notes: '',
                   buildId: build.id,
                 },
               ],
@@ -1398,6 +1392,10 @@ function GoalCard({
 }) {
   const { t: l10n } = useTranslation('engineering');
   const copy = useEngineeringCopy();
+  const moduleLabels = useModuleNames().label;
+  const words = goalCopy(goal, moduleLabels);
+  // FrameShift's own words, shown until the commander writes theirs.
+  const generated = goalCopy({ ...goal, name: '', notes: '' }, moduleLabels);
   const [title, setTitle] = useState(goal.name),
     [notes, setNotes] = useState(goal.notes);
   const names = new Set(goal.engineers);
@@ -1424,10 +1422,10 @@ function GoalCard({
   return (
     <article
       className="engineering-goal"
-      aria-label={l10n('goalCard.accessible.engineeringGoal', { name: goal.name })}
+      aria-label={l10n('goalCard.accessible.engineeringGoal', { name: copy.text(words.name) })}
     >
       <div className="engineering-goal-heading">
-        <h3>{goal.name}</h3>
+        <h3>{copy.text(words.name)}</h3>
         <span
           className={`engineering-status ${goal.state === 'complete' ? 'unlocked' : 'invited'}`}
         >
@@ -1436,7 +1434,7 @@ function GoalCard({
             : l10n(goalStates[goal.state])}
         </span>
       </div>
-      <p>{goal.desired}</p>
+      <p>{copy.text(words.desired)}</p>
       {moduleProgress && <p className="cyan">{copy.text(moduleProgress.copy)}</p>}
       <ul>
         {order.map((r) => (
@@ -1473,16 +1471,27 @@ function GoalCard({
           className="engineering-manual"
           onSubmit={(e) => {
             e.preventDefault();
-            update({ name: title.trim() || goal.name, notes });
+            // A goal FrameShift words falls back to its words when the name is cleared; an older goal keeps its name.
+            update({ name: title.trim() || (goal.wording ? '' : goal.name), notes });
           }}
         >
           <label>
             {l10n('goalCard.text.goalName')}
-            <input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input
+              maxLength={120}
+              value={title}
+              placeholder={copy.text(generated.name)}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </label>
           <label>
             {l10n('goalCard.text.planningNotes')}
-            <textarea maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <textarea
+              maxLength={1000}
+              value={notes}
+              placeholder={copy.text(generated.notes)}
+              onChange={(e) => setNotes(e.target.value)}
+            />
           </label>
           <Button type="submit" size="sm" disabled={planner.saving}>
             {l10n('goalCard.action.saveNameNotes')}

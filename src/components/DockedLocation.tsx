@@ -31,12 +31,17 @@ import {
 } from 'lucide-react';
 import type { Commander, Page } from '../lib/types';
 import { currentStation, stationKind, stationTypeKey } from '../lib/station-location';
-import { matchStationReport, stationServices, type ServiceSubtype } from '../lib/station-services';
+import {
+  matchStationReport,
+  stationServiceName,
+  stationServices,
+  type ServiceSubtype,
+} from '../lib/station-services';
 import { localizedText, type CatalogueKey } from '../lib/localized-text';
 import { record, text } from '../lib/source-row';
 import { stationBackground } from '../lib/console-artwork';
 import { formatNumber, formatTime } from '../lib/utils';
-import { spelledOut } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import type { GameTermCategory } from '../localization/terminology/identity';
 import type { LocaleId } from '../localization/locale-registry';
@@ -77,22 +82,6 @@ const stationStates: Record<string, CatalogueKey> = {
   damaged: 'commander:shipTerms.docked.stationState.damaged',
   construction: 'commander:shipTerms.docked.stationState.construction',
   underattack: 'commander:shipTerms.docked.stationState.underAttack',
-};
-/** Services FrameShift has no tile of its own for, by the journal's id; the brands keep the names the game shows. */
-const otherServiceNames: Record<string, { key: CatalogueKey } | { name: string }> = {
-  socialspace: { key: 'commander:shipTerms.docked.service.socialSpace' },
-  bartender: { key: 'commander:shipTerms.docked.service.bartender' },
-  powerplay: { key: 'commander:shipTerms.docked.service.powerplay' },
-  engineer: { key: 'commander:shipTerms.docked.service.engineer' },
-  livery: { key: 'commander:shipTerms.docked.service.livery' },
-  shop: { key: 'commander:shipTerms.docked.service.shop' },
-  carriermanagement: { key: 'commander:shipTerms.docked.service.carrierManagement' },
-  carrierfuel: { key: 'commander:shipTerms.docked.service.carrierFuel' },
-  voucherredemption: { key: 'commander:shipTerms.docked.service.redemptionOffice' },
-  registeringcolonisation: { key: 'commander:shipTerms.docked.service.colonisation' },
-  pioneersupplies: { name: 'Pioneer Supplies' },
-  apexinterstellar: { name: 'Apex Interstellar' },
-  frontlinesolutions: { name: 'Frontline Solutions' },
 };
 const subtypeIcons: Partial<Record<ServiceSubtype, LucideIcon>> = {
   raw: Gem,
@@ -242,13 +231,11 @@ export function DockedLocation({
     const key = stationStates[value.toLowerCase()];
     return key ? localizedText(i18n, { key }) : spelledOut(value);
   };
-  // A service FrameShift cannot name is left out rather than shown as the journal's id; a report's own readable
-  // name (`Social Space`) stays.
-  const otherServices = services.other.flatMap((service) => {
-    const name = otherServiceNames[service.id];
-    if (name)
-      return [{ ...service, ...('key' in name ? { labelKey: name.key } : { label: name.name }) }];
-    return service.label.includes(' ') ? [service] : [];
+  // A service FrameShift cannot name keeps the words `stationServices` spelled out from its id.
+  const otherServices = services.other.map((service) => {
+    const name = stationServiceName(service.id);
+    if (!name) return service;
+    return { ...service, ...('key' in name ? { labelKey: name.key } : { label: name.brand }) };
   });
   const pads = station.LandingPads;
   const stationFavoriteKey = `${station.StarSystem}:${station.MarketID ?? station.StationName}`;

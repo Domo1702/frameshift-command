@@ -5,9 +5,9 @@ import { coordinates, distance, type Point } from './routes';
 import { consoleLabel, knownNumber } from './console-details';
 import { stationBackground, systemBackgrounds } from './console-artwork';
 import { stationKind } from './station-location';
-import { serviceDefinitions, serviceAliases } from './station-services';
-import { englishText, type CatalogueKey } from './localized-text';
-import { humanize } from './utils';
+import type { i18n } from 'i18next';
+import { serviceDefinitions, serviceAliases, stationServiceText } from './station-services';
+import { englishText, localizedText, type CatalogueKey } from './localized-text';
 
 export const systemKey = (name: string) => name.trim().toLowerCase();
 export type Origin = {
@@ -104,14 +104,11 @@ export const searchServices = [
     ].includes(s.id),
   ),
 ];
-/** The catalogue name of a service id, when FrameShift knows the service. */
-export const serviceLabelKey = (id: string): CatalogueKey | undefined =>
-  searchServices.find((s) => s.id === id)?.labelKey ??
-  serviceDefinitions.find((s) => s.id === id)?.labelKey;
-export const serviceLabel = (id: string) => {
-  const key = serviceLabelKey(id);
-  return key ? englishText({ key }) : humanize(id);
-};
+/** A service System Search shows, in the display language: a trader by its type, else the station service's name. */
+export function searchServiceText(engine: i18n, id: string) {
+  const trader = traderSearchServices.find((s) => s.id === id);
+  return trader ? localizedText(engine, { key: trader.labelKey }) : stationServiceText(engine, id);
+}
 const strings = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 const number = (v: unknown) => (knownNumber(v) ? v : undefined);
 const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
@@ -134,13 +131,6 @@ export function originOf(report?: ProviderResult, row: SourceRow = {}): Origin {
     expires: stamp(e?.expires_at ?? report?.expires_at),
     cached: report?.classification === 'CACHED',
   };
-}
-export function sourceLabel(origin: Origin) {
-  const stale = origin.expires && Date.parse(origin.expires) < Date.now();
-  return `${origin.provider}${origin.provider === 'Journal' ? ' observation' : origin.provider === 'Simulated' ? ' fixture' : ' report'}${origin.cached ? ' · cached' : ''}${stale ? ' · stale' : ''}`;
-}
-export function sourceDescription(origin: Origin) {
-  return `${sourceLabel(origin)} · Observed: ${origin.observed ?? 'Unknown'} · Retrieved: ${origin.retrieved ?? 'Unknown'}`;
 }
 const cleanService = (v: string) =>
   v
@@ -269,7 +259,7 @@ export function systemIntel(row: SourceRow, report?: ProviderResult): SystemInte
     : typeof rawPowers === 'string'
       ? [rawPowers]
       : undefined;
-  if (powers) fields['Power presence'] = powers.length ? powers.join(', ') : 'None reported';
+  if (powers?.length) fields['Power presence'] = powers.join(', ');
   const coords =
     coordinates(row.StarPos ?? row.coords) ??
     coordinates({ x: row.x, y: row.y, z: row.z }) ??
@@ -286,6 +276,8 @@ export function systemIntel(row: SourceRow, report?: ProviderResult): SystemInte
             : undefined;
     if (fact !== undefined) facts[key] = { value: fact, origin };
   }
+  // WHY: an empty list is a report too (no power present); the screen words it from the empty `powers`.
+  if (powers?.length === 0) facts['Power presence'] = { value: '', origin };
   const controlling = text(fields['Controlling faction']) ?? '';
   const factions: FactionIntel[] = rows(row.Factions ?? row.minor_faction_presences).flatMap(
     (f) => {

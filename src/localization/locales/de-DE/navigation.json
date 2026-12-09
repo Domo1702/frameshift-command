@@ -269,6 +269,41 @@
       "tooLarge": "Die Importdatei ist größer als {{size}}",
       "notFrameShift": "Wählen Sie eine FrameShift-Navigationsdatei im JSON-Format",
       "unsupportedVersion": "Nicht unterstütztes Navigationsformat oder nicht unterstützte Version"
+    },
+    "importError": {
+      "empty": "Die Routendatei ist leer",
+      "invalidJson": "Ungültige JSON-Routendatei",
+      "galaxyPlotter": "Dies ist ein Export des Galaxy Plotters. Verwenden Sie hier einen Export des Neutron Plotters oder des Fleet-Carrier-Planers.",
+      "noSpanshRoute": "Keine Spansh-Route gefunden. Laden Sie die fertige Neutronen- oder Fleet-Carrier-Route als JSON oder englische CSV herunter.",
+      "duplicateHeadings": "Die CSV enthält doppelte Spaltenüberschriften",
+      "missingSystemColumn": "Die Spalte „System Name“ fehlt. Laden Sie JSON herunter oder stellen Sie die CSV-Exporte von Spansh auf Englisch.",
+      "bodyList": "Dies ist eine Liste von Himmelskörpern zur Erkundung. Verwenden Sie einen Export einer Neutronen- oder Fleet-Carrier-Route.",
+      "fieldCount": "CSV-Zeile {{row}} hat eine andere Anzahl von Feldern als die Kopfzeile",
+      "invalidRow": "Ungültige Routenzeile {{row}}",
+      "invalidNumber": "Zeile {{row}}: ungültiger Wert für {{field}}",
+      "invalidFlag": "Zeile {{row}}: ungültige Markierung für {{field}}; verwenden Sie JSON oder englische CSV",
+      "missingSystem": "Zeile {{row}}: Systemname fehlt",
+      "originLeg": "Die erste Zeile muss der Startpunkt der Route sein, mit null oder leerer Entfernung zum vorherigen Abschnitt",
+      "unexpectedQuote": "Unerwartetes Anführungszeichen in der CSV",
+      "textAfterQuote": "Unerwarteter Text nach einem CSV-Feld in Anführungszeichen",
+      "routeTooLong": "Die Route umfasst mehr als {{max}} Systeme",
+      "unterminatedQuote": "Nicht abgeschlossenes CSV-Feld in Anführungszeichen"
+    },
+    "importField": {
+      "legDistance": "Abschnittsentfernung",
+      "jumpCount": "Anzahl der Sprünge",
+      "tritiumEstimate": "geschätztes Tritium pro Sprung",
+      "neutron": "Neutronenstern",
+      "refuel": "Auftanken",
+      "icyRing": "Eisring",
+      "pristine": "unberührt"
+    },
+    "importWarning": {
+      "origin": "Die erste Zeile ist der Startpunkt. Wegpunkte bleiben in der Reihenfolge der Datei; wiederholte Systeme bleiben erhalten.",
+      "neutronWaypoints": "Neutronen-Einträge sind Wegpunkte, nicht unbedingt jeder Sprung. Prüfen Sie Boost- und Tankentscheidungen in Spansh.",
+      "csvNoAddresses": "JSON behält Systemadressen und Koordinaten. CSV nicht, und Elite Intel kann ohne sie keine Route fliegen.",
+      "tritiumEstimates": "Tritiumwerte sind importierte Schätzungen, keine aktuellen Tankstände. Planen Sie neu, wenn sich die Beladung des Carriers ändert. Der Berechnungszeitpunkt ist unbekannt; das Quelldatum ist der Importzeitpunkt der Datei.",
+      "noTritium": "Diese Datei enthält keine Tritiumschätzungen pro Sprung. Der Treibstoffbedarf bleibt unbekannt."
     }
   },
   "schedule": {

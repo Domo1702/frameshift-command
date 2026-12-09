@@ -11,7 +11,7 @@ Phase L8 runs the existing canonical entity, locale and provenance validator wit
 
 ## Refresh the EDDI snapshot
 
-Obtain the exact upstream RESX files listed in eddi-source.json. Preserve their original bytes so Git blob SHA-1 validation succeeds. The import tool takes that directory as input. It has no network access code.
+Obtain the exact upstream files listed in eddi-source.json: the RESX files from `DataDefinitions/Properties/` and the C# source `DataDefinitions/ModuleDefinitions.cs`, which maps journal module symbols to EDDI's module kinds. Put them in one directory and preserve their original bytes so Git blob SHA-1 validation succeeds. The import tool takes that directory as input. It has no network access code.
 
     node scripts/import-terminology.mjs <resx-dir> --dry-run
     node scripts/import-terminology.mjs <resx-dir> --write

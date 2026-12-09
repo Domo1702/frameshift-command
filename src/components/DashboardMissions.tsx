@@ -3,34 +3,12 @@ import { ArrowRight, ClipboardList, Clock } from 'lucide-react';
 import type { Commander } from '../lib/types';
 import { formatNumber, formatTime, formatTransferTime } from '../lib/utils';
 import { useApp } from '../lib/store';
-import { Empty, useNow } from './records';
-
-/** The journal's mission families (`Mission_Massacre_Conflict_name`), by the word after `Mission_`. */
-const missionTypes = [
-  ['massacre', 'massacre'],
-  ['assassinate', 'assassination'],
-  ['courier', 'courier'],
-  ['delivery', 'delivery'],
-  ['collect', 'collect'],
-  ['mining', 'mining'],
-  ['salvage', 'salvage'],
-  ['passenger', 'passenger'],
-  ['sightseeing', 'passenger'],
-  ['longdistanceexpedition', 'passenger'],
-  ['altruism', 'donation'],
-  ['rescue', 'rescue'],
-  ['scan', 'scan'],
-  ['onfoot', 'onFoot'],
-] as const;
-/** A mission's type, when the journal gives no readable name: never the mission symbol itself. */
-function missionType(name: unknown) {
-  if (typeof name !== 'string') return undefined;
-  const family = /^\$?Mission_([A-Za-z]+)/i.exec(name)?.[1]?.toLowerCase();
-  return family ? missionTypes.find(([prefix]) => family.startsWith(prefix))?.[1] : undefined;
-}
+import { missionNameText } from '../lib/mission-names';
+import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 
 export function DashboardMissions({ c }: { c?: Commander }) {
-  const { t: l10n } = useTranslation('dashboard');
+  const { t: l10n, i18n } = useTranslation('dashboard');
   const now = useNow();
   const navigate = useApp((s) => s.setPage);
   const missions = Object.values(c?.missions ?? {}).filter((m) => m.status === 'Active');
@@ -52,7 +30,6 @@ export function DashboardMissions({ c }: { c?: Commander }) {
                 : l10n('opsTerms.mission.remaining', {
                     time: formatTransferTime((expiry - now) / 1000),
                   });
-            const type = missionType(mission.Name);
             return (
               <article
                 className="dashboard-mission-row"
@@ -62,10 +39,7 @@ export function DashboardMissions({ c }: { c?: Commander }) {
                 <ClipboardList size={20} aria-hidden="true" />
                 <div className="dashboard-mission-name">
                   <strong>
-                    {mission.LocalisedName ||
-                      (type
-                        ? l10n(`opsTerms.missionType.${type}`)
-                        : l10n('dashboardMissions.text.mission'))}
+                    {missionNameText(i18n, mission) || l10n('dashboardMissions.text.mission')}
                   </strong>
                   <span>
                     {[mission.DestinationSystem, mission.DestinationStation]

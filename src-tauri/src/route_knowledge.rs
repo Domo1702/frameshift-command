@@ -1,5 +1,6 @@
 use crate::{
-    error::CommandResult as Result, localization::LocalizedMessage as Message,
+    error::{AppError, CommandResult as Result, ErrorCode},
+    localization::LocalizedMessage as Message,
     providers::ProviderResult,
 };
 use chrono::{Duration, Utc};
@@ -86,9 +87,9 @@ pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
         .get(source.clone())
         .send()
         .await
-        .map_err(|_| Message::EdsmRouteUnreachable)?
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnreachable))?
         .error_for_status()
-        .map_err(|_| Message::EdsmRouteUnavailable)?;
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnavailable))?;
     let bytes = crate::http::read_capped(&mut response, 8_000_000)
         .await
         .map_err(|e| match e {

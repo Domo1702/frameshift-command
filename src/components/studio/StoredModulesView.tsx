@@ -3,12 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { Boxes, Wrench, MapPin, Clock, Copy, type LucideIcon } from 'lucide-react';
 import { catalog, componentSize, componentType } from '../../lib/catalog';
 import { compatible, slotsFor, type Build } from '../../lib/builder';
-import {
-  moduleInformation,
-  storedBase,
-  storedEngineering,
-  useStudioText,
-} from '../../lib/ships-studio';
+import { moduleInformation, storedBase, storedEngineering } from '../../lib/ships-studio';
+import { useStudioText } from '../../lib/use-studio-text';
 import { formatNumber, formatTime, formatTransferTime } from '../../lib/utils';
 import { openStudioFeature } from '../../lib/studio-navigation';
 import type { Commander, StoredModule } from '../../lib/types';
@@ -75,7 +71,7 @@ export function StoredModulesView({
           ? (a.m.TransferTime ?? Infinity) - (b.m.TransferTime ?? Infinity)
           : sort === 'location'
             ? String(a.m.StarSystem ?? '').localeCompare(String(b.m.StarSystem ?? ''))
-            : moduleNames.label(a.m).localeCompare(moduleNames.label(b.m)),
+            : moduleNames.label(a.m).localeCompare(moduleNames.label(b.m), locale),
     );
   const record = selected != null ? rows[selected] : undefined;
   const base = record ? storedBase(record) : undefined;
@@ -88,8 +84,7 @@ export function StoredModulesView({
   async function copy(m: StoredModule) {
     try {
       await navigator.clipboard.writeText(
-        // The blueprint as recorded, unless the display language has a name for it.
-        moduleInformation(m, moduleNames.label, studio.text, (id) => moduleNames.blueprint(id, id)),
+        moduleInformation(m, moduleNames.label, studio.text, studio.blueprint),
       );
       setNotice(l10n('storedModulesView.message.copied'));
     } catch {

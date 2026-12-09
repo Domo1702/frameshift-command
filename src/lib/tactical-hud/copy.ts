@@ -5,6 +5,11 @@ import { messageText, readLocalizedMessage } from '../../localization/messages';
 import { englishLocale, isLocale, type LocaleId } from '../../localization/locale-registry';
 import { gameLabel } from '../../localization/terminology/presentation';
 import { journalSymbol } from '../catalog';
+import { hasKey } from '../closed-sets';
+import { displayFormat } from '../../localization/formatters';
+import { spelledOut } from '../../localization/game-text';
+import type { HudActivityReason } from '../generated/HudActivityReason';
+import type { MiningContent } from '../generated/MiningContent';
 import type { Category, Notice, Preset } from './production';
 import type { anchors, Mode, Panel, Priority } from './model';
 
@@ -35,7 +40,8 @@ export function tCopy(
   if (engine.isInitialized)
     return engine.t(`overlay:${key}`, { ...arguments_, ...(locale ? { lng: locale } : {}) });
   let value: unknown = english.overlay;
-  for (const part of key.split('.')) value = (value as Record<string, unknown>)[part];
+  for (const part of key.split('.'))
+    value = value && typeof value === 'object' ? Reflect.get(value, part) : undefined;
   return String(value).replace(/{{(\w+)}}/g, (_, name: string) => String(arguments_[name] ?? '—'));
 }
 
@@ -61,9 +67,7 @@ const menuKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.menu>;
 /** A game interface name from `menuNames`, in the display language. */
 export function menuText(name: string) {
-  return Object.hasOwn(menuKeys, name)
-    ? tCopy(`hudTerms.menu.${menuKeys[name as keyof typeof menuKeys]}`)
-    : name;
+  return hasKey(menuKeys, name) ? tCopy(`hudTerms.menu.${menuKeys[name]}`) : name;
 }
 
 // The visibility reasons are stored and exchanged in English (`decide`, the renderer and the Rust runtime).
@@ -95,10 +99,9 @@ const reasonKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.reason>;
 /** A visibility reason in the display language; one this code does not know is shown as reported. */
 export function reasonText(reason: string) {
-  if (Object.hasOwn(reasonKeys, reason))
-    return tCopy(`hudTerms.reason.${reasonKeys[reason as keyof typeof reasonKeys]}`);
+  if (hasKey(reasonKeys, reason)) return tCopy(`hudTerms.reason.${reasonKeys[reason]}`);
   const menu = reason.endsWith(' suppression') ? reason.slice(0, -' suppression'.length) : '';
-  return Object.hasOwn(menuKeys, menu)
+  return hasKey(menuKeys, menu)
     ? tCopy('hudTerms.reason.menuSuppression', { value: menuText(menu) })
     : reason;
 }
@@ -123,8 +126,7 @@ const runtimeKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.runtime>;
 /** A renderer status value (process, connection, telemetry, last IPC result) in the display language. */
 export function runtimeText(value: string) {
-  if (Object.hasOwn(runtimeKeys, value))
-    return tCopy(`hudTerms.runtime.${runtimeKeys[value as keyof typeof runtimeKeys]}`);
+  if (hasKey(runtimeKeys, value)) return tCopy(`hudTerms.runtime.${runtimeKeys[value]}`);
   const update = /^HUD update (\d+) acknowledged$/.exec(value);
   return update ? tCopy('hudTerms.runtime.updateAcknowledged', { value: update[1] }) : value;
 }
@@ -140,25 +142,19 @@ const lifecycleKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.lifecycle>;
 /** The journal source lifecycle in the display language. */
 export function lifecycleText(value: string) {
-  return Object.hasOwn(lifecycleKeys, value)
-    ? tCopy(`hudTerms.lifecycle.${lifecycleKeys[value as keyof typeof lifecycleKeys]}`)
-    : value;
+  return hasKey(lifecycleKeys, value) ? tCopy(`hudTerms.lifecycle.${lifecycleKeys[value]}`) : value;
 }
 
-const errorKeys = {
-  'Tactical HUD runtime action failed.': 'actionFailed',
-  'The Tactical HUD preference could not be saved.': 'preferenceNotSaved',
-  'Saved HUD settings could not be read. Defaults are in use.': 'settingsUnreadable',
-  'Production telemetry is unavailable.': 'telemetryUnavailable',
-  'Tactical HUD state did not reach the desktop runtime.': 'stateNotDelivered',
-  'Tactical HUD status unavailable.': 'statusUnavailable',
-  'Tactical HUD preferences are still loading.': 'stillLoading',
-} as const satisfies Record<string, keyof typeof english.overlay.hudTerms.error>;
-/** A Tactical HUD store error in the display language; a runtime's own message is shown as reported. */
-export function hudErrorText(message: string) {
-  return Object.hasOwn(errorKeys, message)
-    ? tCopy(`hudTerms.error.${errorKeys[message as keyof typeof errorKeys]}`)
-    : message;
+/** Why the adaptive HUD shows its activity and layout (`hud_adaptive.rs` `HudActivityReason`), in words. */
+export function activityReasonText(reason: HudActivityReason, locale?: string) {
+  return tCopy(`hudTerms.activityReason.${reason}`, {}, locale);
+}
+
+/** A Tactical HUD store error: one of the HUD's own (`hudTerms.error`), or a runtime's message as it reported it. */
+export type HudError = { key: keyof typeof english.overlay.hudTerms.error } | { reported: string };
+/** A Tactical HUD store error in the display language. */
+export function hudErrorText(error: HudError) {
+  return 'key' in error ? tCopy(`hudTerms.error.${error.key}`) : error.reported;
 }
 
 const contextKeys = {
@@ -172,8 +168,8 @@ const contextKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.playerContext>;
 /** The reported player context (`player.context`) in the display language. */
 export function playerContextText(value: string | undefined, locale?: string) {
-  return value !== undefined && Object.hasOwn(contextKeys, value)
-    ? tCopy(`hudTerms.playerContext.${contextKeys[value as keyof typeof contextKeys]}`, {}, locale)
+  return value !== undefined && hasKey(contextKeys, value)
+    ? tCopy(`hudTerms.playerContext.${contextKeys[value]}`, {}, locale)
     : value;
 }
 
@@ -254,26 +250,10 @@ const replayRecordKeys: Readonly<
  * event without words of its own is spelled out from its name (`CarrierJump` reads "Carrier jump").
  */
 export function journalEventText(event: string) {
-  const events: Readonly<Record<string, string>> = english.overlay.hudTerms.journalEvent;
-  const key = replayRecordKeys[event] ?? (Object.hasOwn(events, event) ? event : undefined);
-  if (key) return tCopy(`hudTerms.journalEvent.${key}` as HudCopyKey);
+  const events = english.overlay.hudTerms.journalEvent;
+  const key = replayRecordKeys[event] ?? (hasKey(events, event) ? event : undefined);
+  if (key) return tCopy(`hudTerms.journalEvent.${key}`);
   return spelledOut(event);
-}
-
-/**
- * A token this code has no words for, spelled out so it reads as words rather than a symbol: `CarrierJumpRequest`
- * reads "Carrier jump request", `$int_powerplant_name;` "Int powerplant". English only, as a last resort.
- */
-export function spelledOut(token: string) {
-  const words = token
-    .replace(/^\$/, '')
-    .replace(/(_name)?;$/i, '')
-    .replace(/[_:#=]+/g, ' ')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-    .trim()
-    .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 const legalStatusKeys = {
@@ -294,12 +274,8 @@ const legalStatusKeys = {
 /** A ship's legal status as `ShipTargeted` reports it (`WantedEnemy`), in words in the display language. */
 export function legalStatusText(status: string, locale?: string) {
   const id = status.toLowerCase().replace(/[^a-z]/g, '');
-  if (Object.hasOwn(legalStatusKeys, id))
-    return tCopy(
-      `hudTerms.legalStatus.${legalStatusKeys[id as keyof typeof legalStatusKeys]}`,
-      {},
-      locale,
-    );
+  if (hasKey(legalStatusKeys, id))
+    return tCopy(`hudTerms.legalStatus.${legalStatusKeys[id]}`, {}, locale);
   if (id === 'thargoid') return gameLabel(hudLocale(locale), 'allegiance', 'Thargoid', 'Thargoid');
   return spelledOut(status);
 }
@@ -346,12 +322,8 @@ export function subsystemText(subsystem: string, locale?: string) {
   if (!subsystem.startsWith('$') && !/^[a-z]+_[a-z0-9_]+$/.test(subsystem)) return subsystem;
   const symbol = journalSymbol(subsystem);
   const core = /^(?:int_|ext_)?([a-z]+?)(?:_size\d+.*)?$/.exec(symbol)?.[1] ?? symbol;
-  if (Object.hasOwn(subsystemKeys, core))
-    return tCopy(
-      `hudTerms.subsystem.${subsystemKeys[core as keyof typeof subsystemKeys]}`,
-      {},
-      locale,
-    );
+  if (hasKey(subsystemKeys, core))
+    return tCopy(`hudTerms.subsystem.${subsystemKeys[core]}`, {}, locale);
   const module = gameLabel(hudLocale(locale), 'module', symbol, '');
   return module && module.toLowerCase() !== symbol.replaceAll('_', ' ')
     ? module
@@ -365,21 +337,14 @@ const attackTargetKeys = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.attackTarget>;
 /** What `UnderAttack` says was hit (`Fighter`, `Mothership`, `You`), in words; anything else is left out. */
 export function attackTargetText(target: unknown, locale?: string) {
-  return typeof target === 'string' && Object.hasOwn(attackTargetKeys, target)
-    ? tCopy(
-        `hudTerms.attackTarget.${attackTargetKeys[target as keyof typeof attackTargetKeys]}`,
-        {},
-        locale,
-      )
+  return typeof target === 'string' && hasKey(attackTargetKeys, target)
+    ? tCopy(`hudTerms.attackTarget.${attackTargetKeys[target]}`, {}, locale)
     : undefined;
 }
 
-/** A prospector's material content (`Low`, `Medium`, `High`, as the backend stores it) in the display language. */
-export function contentText(content: string, locale?: string) {
-  const id = content.toLowerCase();
-  return id === 'low' || id === 'medium' || id === 'high'
-    ? tCopy(`hudTerms.content.${id}`, {}, locale)
-    : spelledOut(content);
+/** A prospector's material content (`mining_intel.rs` `Content`) in the display language. */
+export function contentText(content: MiningContent, locale?: string) {
+  return tCopy(`hudTerms.content.${content}`, {}, locale);
 }
 
 const capabilityClasses = {
@@ -393,23 +358,25 @@ const capabilityClasses = {
 } as const satisfies Record<string, keyof typeof english.overlay.hudTerms.capability.class>;
 /** How a HUD telemetry field is known (`DIRECT`, `SNAPSHOT`, ...), in words. */
 export function capabilityClassText(classification: string) {
-  return Object.hasOwn(capabilityClasses, classification)
-    ? tCopy(
-        `hudTerms.capability.class.${capabilityClasses[classification as keyof typeof capabilityClasses]}`,
-      )
+  return hasKey(capabilityClasses, classification)
+    ? tCopy(`hudTerms.capability.class.${capabilityClasses[classification]}`)
     : spelledOut(classification);
 }
 /** A HUD telemetry field (`combat.target.legalStatus`) in words; an unnamed one is spelled out from its last part. */
 export function capabilityFieldText(field: string) {
-  const fields: Readonly<Record<string, string>> = english.overlay.hudTerms.capability.field;
+  const fields = english.overlay.hudTerms.capability.field;
   const key = field.replaceAll('.', '_');
-  return Object.hasOwn(fields, key)
-    ? tCopy(`hudTerms.capability.field.${key}` as HudCopyKey)
+  return hasKey(fields, key)
+    ? tCopy(`hudTerms.capability.field.${key}`)
     : spelledOut(field.split('.').pop() ?? field);
 }
 
-/** The display language the HUD copy is in, for the game-term lookups. */
-function hudLocale(locale?: string): LocaleId {
+/** The display language the HUD copy is in (`locale` when given), for game terms and number formats. */
+export function hudLocale(locale?: string): LocaleId {
   const language = locale ?? translator.engine.language;
   return isLocale(language) ? language : englishLocale;
 }
+
+/** Credits on the HUD (`2,460,000 CR`), in the display language's number format. */
+export const hudCredits = (value: number, locale?: string) =>
+  displayFormat(hudLocale(locale)).integer(value) + ' CR';

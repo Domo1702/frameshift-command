@@ -15,9 +15,10 @@ import { formatters } from '../localization/formatters';
 import { englishLocale } from '../localization/locale-registry';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { MaterialArtwork } from './MaterialArtwork';
+import { localizedErrorText } from '../lib/localized-text';
 
 export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
-  const { t: l10n } = useTranslation('overlay');
+  const { t: l10n, i18n } = useTranslation('overlay');
   const { t } = useTranslation('overlay');
   const locale = useGameTermLocale();
   const format = formatters(locale);
@@ -41,7 +42,8 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   const direction = l10n(
     nav.turn != null && nav.turn < 0 ? 'surfaceLabels.left' : 'surfaceLabels.right',
   );
-  const action = (fn: () => Promise<unknown>) => void fn().catch((e) => setError(String(e)));
+  const action = (fn: () => Promise<unknown>) =>
+    void fn().catch((e) => setError(localizedErrorText(i18n, e)));
   return (
     <section
       className={`surface-tracker ${state.settings.compact ? 'surface-compact' : ''}`}
@@ -309,7 +311,7 @@ export function SurfaceTracker({ preview = false }: { preview?: boolean }) {
   );
 }
 export function SurfaceTrackerLauncher() {
-  const { t: l10n } = useTranslation('overlay');
+  const { t: l10n, i18n } = useTranslation('overlay');
   const state = useSurfaceState(),
     checked = useRef(false),
     [error, setError] = useState('');
@@ -317,12 +319,16 @@ export function SurfaceTrackerLauncher() {
     if (!state.snapshot || checked.current) return;
     checked.current = true;
     if (desktop && state.settings.restore && state.target)
-      void surfaceWindow('open').catch((e) => setError(String(e)));
-  }, [state.snapshot, state.settings.restore, state.target]);
+      void surfaceWindow('open').catch((e) => setError(localizedErrorText(i18n, e)));
+  }, [state.snapshot, state.settings.restore, state.target, i18n]);
   if (!state.target) return null;
   return (
     <div className="surface-launcher">
-      <button onClick={() => void surfaceWindow('open').catch((e) => setError(String(e)))}>
+      <button
+        onClick={() =>
+          void surfaceWindow('open').catch((e) => setError(localizedErrorText(i18n, e)))
+        }
+      >
         <Compass size={16} />
         {l10n('surfaceTrackerLauncher.action.surfaceTracker')}{' '}
         {materialBySymbol.get(state.target.materialId)?.name ??

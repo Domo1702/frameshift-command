@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { command } from './bridge';
 import { emptyPlanner, validatePlanner, type PlannerRecord } from './engineer-planner';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export function useEngineeringPlanner(preference: string) {
   const [value, setValue] = useState(emptyPlanner),
@@ -35,7 +36,7 @@ export function useEngineeringPlanner(preference: string) {
         setReady(true);
       })
       .catch((e) => {
-        if (ticket === generation.current) setError(errorText(e));
+        if (ticket === generation.current) setError(localizedErrorText(translator.engine, e));
       });
     return () => {
       tickets.current++;
@@ -55,7 +56,7 @@ export function useEngineeringPlanner(preference: string) {
       setValue(next);
       return true;
     } catch (e) {
-      if (ticket === generation.current) setError(errorText(e));
+      if (ticket === generation.current) setError(localizedErrorText(translator.engine, e));
       return false;
     } finally {
       if (ticket === generation.current) {

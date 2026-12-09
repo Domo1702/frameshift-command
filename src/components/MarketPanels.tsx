@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { i18n } from 'i18next';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import { searchGameTerms, findGameTerm } from '../localization/terminology/resolve';
 import { termSearchText } from '../localization/terminology/identity';
@@ -20,14 +21,31 @@ import {
 import { currentStation } from '../lib/station-location';
 import { stationBackground } from '../lib/console-artwork';
 import { formatNumber as n } from '../lib/utils';
-import { stationServices } from '../lib/station-services';
-import { localizedText } from '../lib/localized-text';
-import { spellOut } from './system-search/game-text';
+import { stationServiceName, stationServices, stationServiceText } from '../lib/station-services';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
+import { spelledOut } from '../localization/game-text';
 import { shipName } from '../lib/catalog';
 import { useApp } from '../lib/store';
-import { CopyButton, CommodityIcon, useMarketText } from './MarketResults';
+import { CopyButton, CommodityIcon } from './MarketResults';
+import { useMarketText } from '../lib/use-market-text';
 
 type Navigate = (tab: TradingTab, commodity?: string) => void;
+/**
+ * Up to five of the station's services by name: its main services, or, at a station with none of them, the others
+ * the journal lists, so the cell is not empty.
+ */
+function serviceSummary(engine: i18n, station: Parameters<typeof stationServices>[0]) {
+  const services = stationServices(station);
+  const primary = services.primary.filter((service) => service.available);
+  const names = primary.length
+    ? primary.map((service) => localizedText(engine, { key: service.labelKey }))
+    : services.other.map((service) =>
+        // An unknown service keeps the words the journal spelled it in.
+        stationServiceName(service.id) ? stationServiceText(engine, service.id) : service.label,
+      );
+  return names.slice(0, 5).join(' | ');
+}
+
 export function DockedMarket({
   c,
   demo,
@@ -85,7 +103,7 @@ export function DockedMarket({
                       termLocale,
                       'stationType',
                       station.StationType,
-                      spellOut(station.StationType),
+                      spelledOut(station.StationType),
                     )
                   : l10n('common:status.unknown')}{' '}
                 | {station.StarSystem}
@@ -107,7 +125,8 @@ export function DockedMarket({
                         termLocale,
                         'government',
                         station.StationGovernment,
-                        station.StationGovernment_Localised ?? spellOut(station.StationGovernment),
+                        station.StationGovernment_Localised ??
+                          spelledOut(station.StationGovernment),
                       )
                     : l10n('common:status.unknown')}
                 </dd>
@@ -116,11 +135,7 @@ export function DockedMarket({
                 <dt>{l10n('dockedMarket.text.services')}</dt>
                 <dd>
                   {Array.isArray(station.StationServices)
-                    ? stationServices(station)
-                        .primary.filter((service) => service.available)
-                        .slice(0, 5)
-                        .map((service) => localizedText(i18n, { key: service.labelKey }))
-                        .join(' | ')
+                    ? serviceSummary(i18n, station)
                     : l10n('common:status.unknown')}
                 </dd>
               </div>
@@ -222,7 +237,7 @@ export function DockedMarket({
           </div>
           <small className="market-caveat">
             {l10n('dockedMarket.message.localJournal', {
-              value: ageLabel(rows[0]?.observedAt ?? null),
+              value: text.age(rows[0]?.observedAt ?? null),
             })}
           </small>
           <div className="market-actions">
@@ -347,7 +362,7 @@ export function MiningBuyers({
                 <td>{n(r.sell)}</td>
                 <td>{n(r.demand)}</td>
                 <td>{n(r.distance)}</td>
-                <td title={text.source(r.source)}>{ageLabel(r.observedAt)}</td>
+                <td title={text.source(r.source)}>{text.age(r.observedAt)}</td>
               </tr>
             ))}
             {!rows.length && (
@@ -513,7 +528,7 @@ export function MarketAssistant({
   model: AiModel;
   inspect: (row: MarketRow) => void;
 }) {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const [question, setQuestion] = useState(''),
     [answer, setAnswer] = useState(''),
     [busy, setBusy] = useState(false),
@@ -567,7 +582,7 @@ export function MarketAssistant({
           : 'No qualifying sourced reports. Adjust the filters or provider consent.',
       );
     } catch (e) {
-      setAnswer(String(e));
+      setAnswer(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -584,7 +599,7 @@ export function MarketAssistant({
       );
       if (token === requestId.current) setAnswer(result.text);
     } catch (e) {
-      setAnswer(String(e));
+      setAnswer(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -625,7 +640,7 @@ export function MarketAssistant({
               {l10n('marketAssistant.action.crT')}
               <br />
               <small>
-                {r.system} · {ageLabel(r.observedAt)}
+                {r.system} · {localizedText(i18n, ageLabel(r.observedAt))}
               </small>
             </button>
             <CopyButton text={r.system} label={l10n('marketAssistant.label.copy')} />

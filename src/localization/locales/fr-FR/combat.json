@@ -53,7 +53,8 @@
       "disabledRecordedFit": "Désactivé dans la configuration enregistrée",
       "noAmmunition": "Pas de munitions",
       "noRecordedHardpoints": "Aucun point d'emport enregistré pour ce vaisseau.",
-      "ammoLastRecorded": "Les munitions sont les dernières enregistrées ; les tirs ne sont pas suivis. Les dégâts de base excluent les conversions d'ingénierie."
+      "ammoLastRecorded": "Les munitions sont les dernières enregistrées ; les tirs ne sont pas suivis. Les dégâts de base excluent les conversions d'ingénierie.",
+      "fuelFed": "Alimenté par le carburant"
     },
     "accessible": {
       "hullLastReported": "Coque · dernière valeur signalée",
@@ -80,6 +81,10 @@
       "absolute": "Absolu",
       "antiXeno": "Anti-xéno",
       "unknown": "Inconnu"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} chacun"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "moyenne galactique · {{source}} · {{date}}",
       "averageHistorical": "Ancienne moyenne galactique · {{source}} · {{date}}",
       "recordedMarket": "marché enregistré",
-      "manualEstimate": "Estimation manuelle",
-      "marketData": "Données du marché",
-      "marketSale": "Vente enregistrée"
+      "manualEstimate": "Estimation manuelle"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "Aucune composition signalée.",
       "materialProportionsAs": "Proportions de matériaux telles que signalées ; aucun reste calculé.",
       "timedEstimateEarly": "Estimation chronométrée ; les pertes précoces ne sont pas signalées. La capacité de plusieurs contrôleurs est partagée.",
-      "unit": "unité",
-      "units": "unités",
       "noRecordedRefinery": "Aucun raffinage terminé enregistré.",
       "cargoInventoryUnavailable": "Inventaire de la cargaison indisponible pour ce vaisseau.",
       "refineryBinFill": "Remplissage des bacs de la raffinerie / nombre de fragments : indisponible",
@@ -331,7 +332,10 @@
       "bountiesAwarded": "Primes obtenues {{value}} · Obligations de combat obtenues {{value2}}",
       "bountiesRedeemed": "Primes encaissées {{value}} · Obligations de combat encaissées {{value2}}",
       "sessionHistory": "Historique des sessions ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unités raffinées"
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unités raffinées",
+      "refinedUnitCount_one": "{{count}} unité",
+      "refinedUnitCount_many": "{{count}} unités",
+      "refinedUnitCount_other": "{{count}} unités"
     },
     "tab": {
       "liveCombat": "Combat en direct",

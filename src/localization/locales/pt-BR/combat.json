@@ -53,7 +53,8 @@
       "disabledRecordedFit": "Desativado na configuração registrada",
       "noAmmunition": "Sem munição",
       "noRecordedHardpoints": "Nenhum ponto de armamento registrado para esta nave.",
-      "ammoLastRecorded": "A munição é a do último registro; os disparos não são rastreados. O dano base exclui conversões de engenharia."
+      "ammoLastRecorded": "A munição é a do último registro; os disparos não são rastreados. O dano base exclui conversões de engenharia.",
+      "fuelFed": "Alimentado por combustível"
     },
     "accessible": {
       "hullLastReported": "Casco · último relato",
@@ -80,6 +81,10 @@
       "absolute": "Absoluto",
       "antiXeno": "Antixeno",
       "unknown": "Desconhecido"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} cada"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "média galáctica · {{source}} · {{date}}",
       "averageHistorical": "Média galáctica histórica · {{source}} · {{date}}",
       "recordedMarket": "mercado registrado",
-      "manualEstimate": "Estimativa manual",
-      "marketData": "Dados do mercado",
-      "marketSale": "Venda registrada"
+      "manualEstimate": "Estimativa manual"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "Nenhuma composição relatada.",
       "materialProportionsAs": "Proporções de materiais conforme relatadas; sem restante sintético.",
       "timedEstimateEarly": "Estimativa por tempo; perdas precoces não relatadas. A capacidade de vários controladores é compartilhada.",
-      "unit": "unidade",
-      "units": "unidades",
       "noRecordedRefinery": "Nenhuma conclusão de refinaria registrada.",
       "cargoInventoryUnavailable": "Inventário de carga indisponível para esta nave.",
       "refineryBinFill": "Preenchimento dos compartimentos da refinaria / contagem de fragmentos: indisponível",
@@ -331,7 +332,10 @@
       "bountiesAwarded": "Recompensas concedidas {{value}} · Títulos de combate concedidos {{value2}}",
       "bountiesRedeemed": "Recompensas resgatadas {{value}} · Títulos de combate resgatados {{value2}}",
       "sessionHistory": "Histórico da sessão ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unidades refinadas"
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unidades refinadas",
+      "refinedUnitCount_one": "{{count}} unidade",
+      "refinedUnitCount_many": "{{count}} unidades",
+      "refinedUnitCount_other": "{{count}} unidades"
     },
     "tab": {
       "liveCombat": "Combate ao vivo",

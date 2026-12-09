@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
+import { hasKey } from '../lib/closed-sets';
 import { useState } from 'react';
 import { queryEdsm } from '../lib/edsm';
 import { Route } from 'lucide-react';
 import { coordinates, orderMissionStops, type Stop } from '../lib/routes';
 import type { Commander } from '../lib/types';
-import { errorText } from '../lib/utils';
-import { formatters } from '../localization/formatters';
-import { useGameTermLocale } from '../localization/terminology/presentation';
+import { localizedErrorText } from '../lib/localized-text';
+import { useDisplayFormat } from '../localization/use-display-format';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 
 /** `Stop.source` here is one of these tokens; EDSM lookups keep their retrieval time beside them. */
 const sourceKeys = {
@@ -34,9 +34,10 @@ export function MissionRoute({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['navigation', 'common']);
-  const format = formatters(useGameTermLocale());
-  const lightYears = (n: number) => `${format.decimal(Math.round(n * 10) / 10)} LY`;
+  const { t: l10n, i18n } = useTranslation(['navigation', 'common']);
+  const format = useDisplayFormat();
+  const lightYears = (n: number) =>
+    l10n('common:units.lightYears', { value: format.decimal(Math.round(n * 10) / 10) });
   const [lookups, setLookups] = useState<Record<string, Stop>>({}),
     [retrieved, setRetrieved] = useState<Record<string, string>>({}),
     [excluded, setExcluded] = useState<string[]>([]),
@@ -99,7 +100,7 @@ export function MissionRoute({
       setError(
         e instanceof MissingCoordinates
           ? l10n('missionRoute.message.coordinatesUnavailable', { system: e.system })
-          : errorText(e),
+          : localizedErrorText(i18n, e),
       );
     } finally {
       setBusy(false);
@@ -174,8 +175,8 @@ export function MissionRoute({
                         provider: 'EDSM',
                         value2: format.timestamp(retrieved[s.system]),
                       })
-                    : s.source in sourceKeys
-                      ? l10n(sourceKeys[s.source as keyof typeof sourceKeys])
+                    : hasKey(sourceKeys, s.source)
+                      ? l10n(sourceKeys[s.source])
                       : s.source}
                 </small>
               </li>

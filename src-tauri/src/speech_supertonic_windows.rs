@@ -132,10 +132,11 @@ pub fn run() -> Result<(), String> {
     {
         return Err("Invalid Supertonic worker request.".into());
     }
-    voice_library::safe_path(&path)?;
+    // WHY: this worker process only reports success or failure to its parent; the text never reaches a screen.
+    voice_library::safe_path(&path).map_err(|error| error.message)?;
     let model = std::env::current_dir().map_err(|error| error.to_string())?;
     let pack = model.parent().ok_or("Missing Supertonic pack")?;
-    voice_library::verify_runtime(pack, true)?;
+    voice_library::verify_runtime(pack, true).map_err(|error| error.message)?;
     // Load the pinned dependency first. Windows can supply its own older onnxruntime.dll
     // through the system search path when Sherpa resolves that name.
     let _ort = Runtime::load(&pack.join("runtime/onnxruntime.dll"))?;

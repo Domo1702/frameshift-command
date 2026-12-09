@@ -6,7 +6,7 @@ import { CommandError } from '../lib/command-error';
 import type { LanguagePreferences } from '../lib/generated/LanguagePreferences';
 import { loadLibrary } from '../lib/voice-library';
 import { englishLocale, isLocale, localeInfo, locales } from '../localization/locale-registry';
-import { messageText } from '../localization/messages';
+import { localizedErrorText } from '../lib/localized-text';
 import { localization, useLocalization } from '../localization/session';
 
 export function LanguageSettings() {
@@ -68,9 +68,10 @@ export function LanguageSettings() {
       {isLocale(preferredLocale) && localeInfo(preferredLocale).readiness === 'preview' ? (
         <p className="subtle">{t(state.preview ? 'language.preview' : 'language.pending')}</p>
       ) : (
-        // WHY: the five translations are released before a native speaker has reviewed them; say so.
+        // WHY: the five translations ship before a native speaker has reviewed them, and wording problems are fixed
+        // as commanders report them (decision 2026-12-09); say so and ask for reports.
         isLocale(preferredLocale) &&
-        preferredLocale !== englishLocale && <p className="subtle">{t('language.preview')}</p>
+        preferredLocale !== englishLocale && <p className="subtle">{t('language.reviewPending')}</p>
       )}
       <label>
         {t('language.speech')}
@@ -107,10 +108,8 @@ export function LanguageSettings() {
       </p>
       {failure && (
         <p role="alert">
-          {failure.error instanceof CommandError &&
-          failure.error.presentation &&
-          isLocale(applicationLocale)
-            ? messageText(i18n, applicationLocale, failure.error.presentation)
+          {failure.error instanceof CommandError && failure.error.presentation
+            ? localizedErrorText(i18n, failure.error)
             : t('errors:languageSave')}
         </p>
       )}

@@ -53,7 +53,8 @@
       "disabledRecordedFit": "Disabled in recorded fit",
       "noAmmunition": "No ammunition",
       "noRecordedHardpoints": "No recorded hardpoints for this ship.",
-      "ammoLastRecorded": "Ammo is last recorded; firing is not tracked. Base damage excludes engineering conversions."
+      "ammoLastRecorded": "Ammo is last recorded; firing is not tracked. Base damage excludes engineering conversions.",
+      "fuelFed": "Fuel-fed"
     },
     "accessible": {
       "hullLastReported": "Hull · last reported",
@@ -80,6 +81,10 @@
       "absolute": "Absolute",
       "antiXeno": "Anti-xeno",
       "unknown": "Unknown"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} each"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "galactic average · {{source}} · {{date}}",
       "averageHistorical": "Historical galactic average · {{source}} · {{date}}",
       "recordedMarket": "recorded market",
-      "manualEstimate": "Manual estimate",
-      "marketData": "Market data",
-      "marketSale": "Recorded sale"
+      "manualEstimate": "Manual estimate"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "No reported composition.",
       "materialProportionsAs": "Material proportions as reported; no synthetic remainder.",
       "timedEstimateEarly": "Timed estimate; early losses unreported. Multi-controller capacity is shared.",
-      "unit": "unit",
-      "units": "units",
       "noRecordedRefinery": "No recorded refinery completions.",
       "cargoInventoryUnavailable": "Cargo inventory unavailable for this ship.",
       "refineryBinFill": "Refinery bin fill / fragment count: unavailable",
@@ -331,7 +332,9 @@
       "bountiesAwarded": "Bounties awarded {{value}} · Bonds awarded {{value2}}",
       "bountiesRedeemed": "Bounties redeemed {{value}} · Bonds redeemed {{value2}}",
       "sessionHistory": "Session history ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} refined units"
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} refined units",
+      "refinedUnitCount_one": "{{count}} unit",
+      "refinedUnitCount_other": "{{count}} units"
     },
     "tab": {
       "liveCombat": "Live Combat",

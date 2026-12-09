@@ -1,22 +1,18 @@
 import { expect, it } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
-import { catalog, componentTypeText, journalSlotName, moduleById } from './catalog';
+import { catalog, componentTypeText } from './catalog';
 import {
-  buildMessageText,
   evaluate,
   importBuild,
   importWarningMessage,
   engineeringRequirements,
-  newBuild,
   slotsFor,
   type BuildMessage,
 } from './builder';
 import { englishText } from './localized-text';
-import { translator } from '../localization/i18n';
 import {
   unrecognisedModuleText,
-  useStudioText,
   materialShortages,
+  moduleInformation,
   recordedDraft,
   storedBase,
   storedEngineering,
@@ -93,6 +89,10 @@ it('reads stored engineering as StoredModules reports it and normalizes exact mo
     blueprint: 'FSD_LongRange',
     grade: 3,
   });
+  const stored = { Name: '$int_hyperdrive_size5_class5_name;', StarSystem: 'Sol' };
+  expect(moduleInformation({ ...stored, EngineerModifications: 'FSD_LongRange', Level: 5 })).toBe(
+    '5A Frame Shift Drive\nSol · Station unknown\nIncreased range G5',
+  );
 });
 it('keeps unobserved inventory unknown and isolates commander and replay scopes', () => {
   const c = { id: 'QA:Live', materials: { iron: { count: 2 } } } as unknown as Commander;
@@ -160,7 +160,7 @@ it('keeps every builder finding in English and hands the screen the same words t
     'Incomplete core internals: Power plant, Thrusters, Life support, Power distributor, Sensors, Fuel tank',
   ]);
   expect(stats.errors).toEqual(['Cargo exceeds fitted capacity']);
-  const english = (m: BuildMessage) => buildMessageText(m, englishText);
+  const english = (m: BuildMessage) => englishText(m);
   expect(stats.messages.warnings.map(english)).toEqual(stats.warnings);
   expect(stats.messages.errors.map(english)).toEqual(stats.errors);
   expect(stats.messages.warnings[1]).toEqual({
@@ -182,46 +182,4 @@ it('words module types, slots and placeholders in the catalogue as the libraries
   expect(slotsFor('python').map((s) => s.name)).toEqual(
     expect.arrayContaining(['Hardpoint 1', 'Utility mount 6', 'Optional internal 1']),
   );
-  expect(journalSlotName('Slot03_Size6')).toBe('Optional internal 3 (class 6)');
-});
-it('shows the Ships & Builds words in the display language and English as before', async () => {
-  const words = (s: ReturnType<typeof useStudioText>) => ({
-    slot: s.slot(slotsFor('python')[2]),
-    journalSlot: s.journalSlot('MediumHardpoint2'),
-    blueprint: s.blueprint('FSD_LongRange'),
-    bulkhead: s.bulkhead('python', 2),
-    placeholder: s.moduleName(moduleById.get('standard:fsd:4P:int_missing_hyperdrive')!),
-    type: s.moduleType('Frame shift drives (FSD)', ''),
-    moduleType: s.moduleType('Shield Generator', 'Int_ShieldGenerator_Size3_Class5'),
-    message: s.message(evaluate(newBuild('python')).messages.warnings[0]),
-  });
-  const { result } = renderHook(() => useStudioText());
-  expect(words(result.current)).toEqual({
-    slot: 'Frame shift drive',
-    journalSlot: 'Medium hardpoint 2',
-    blueprint: 'Increased range',
-    bulkhead: 'Military Grade Composite',
-    placeholder: 'Unrecognised Frame Shift Drive',
-    type: 'Frame shift drives (FSD)',
-    moduleType: 'Shield Generator',
-    message:
-      'Incomplete core internals: Power plant, Thrusters, Frame shift drive, Life support, Power distributor, Sensors, Fuel tank',
-  });
-  await act(() => translator.change('de-DE'));
-  try {
-    const german = renderHook(() => useStudioText());
-    expect(words(german.result.current)).toEqual({
-      slot: 'Frameshiftantrieb',
-      journalSlot: 'Mittlere Waffenhalterung 2',
-      blueprint: 'Erhöhte FSA-Reichweite',
-      bulkhead: 'Militär-Komposit',
-      placeholder: 'Unerkannter Frameshiftantrieb',
-      type: 'Frameshiftantriebe (FSA)',
-      moduleType: 'Schildgenerator',
-      message:
-        'Unvollständige Kernmodule: Kraftwerk, Schubdüsen, Frameshiftantrieb, Lebenserhaltung, Energieverteiler, Sensoren, Treibstofftank',
-    });
-  } finally {
-    await act(() => translator.change('en-GB'));
-  }
 });

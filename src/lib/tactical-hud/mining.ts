@@ -1,3 +1,9 @@
+import type { ParseKeys } from 'i18next';
+import type { MiningAdvice } from '../generated/MiningAdvice';
+import type { MiningContent } from '../generated/MiningContent';
+import type { MiningQuoteSource } from '../generated/MiningQuoteSource';
+import type { MiningReason } from '../generated/MiningReason';
+
 export type MiningMethod = 'laser' | 'core' | 'surface' | 'subsurface' | 'materials' | 'generic';
 
 export type MineralRule = {
@@ -41,19 +47,13 @@ export type Scan = {
   body: string | null;
   profile: string;
   minerals: { id: string; name: string; percent: number }[];
-  content: string | null;
+  content: MiningContent | null;
   motherlode: string | null;
   motherlodeName: string | null;
   remaining: number | null;
   cached: boolean;
   advice: MiningAdvice | null;
   tripId: string | null;
-};
-
-type MiningAdvice = {
-  tier: 'excellent' | 'recommended' | 'optional' | 'skip' | 'insufficientData';
-  label: string;
-  reason: string;
 };
 
 type Valuation = {
@@ -65,7 +65,7 @@ type Valuation = {
   partial: boolean;
 };
 
-type TripStatus = 'active' | 'paused' | 'awaitingSale' | 'interrupted' | 'completed';
+export type TripStatus = 'active' | 'paused' | 'awaitingSale' | 'interrupted' | 'completed';
 type MiningSummary = {
   status: TripStatus;
   totalRefined: number;
@@ -163,10 +163,9 @@ export type MiningDetail = Omit<MiningView, 'trip' | 'valuation'> & {
           {
             price: number;
             at: number;
-            source: string;
+            source: MiningQuoteSource;
             location: string | null;
             demand: number | null;
-            quality: string;
           }
         >;
       })
@@ -187,86 +186,128 @@ export type MiningDetail = Omit<MiningView, 'trip' | 'valuation'> & {
   };
 };
 
-export const tripLabels: Record<TripStatus, string> = {
-  active: 'Active',
-  paused: 'Paused',
-  awaitingSale: 'Awaiting sale',
-  interrupted: 'Interrupted',
-  completed: 'Completed',
-};
-
-type MiningKey = import('i18next').ParseKeys<'mining'>;
-/** One sentence of a recommendation's reason: its catalogue key, the mineral it names and its figures as written. */
+type MiningKey = ParseKeys<'mining'>;
+/** One sentence of a recommendation's reason: its catalogue key, the mineral it names and its figures. */
 export type AdviceSentence = {
   key: MiningKey;
-  mineral?: string;
-  figures: Record<string, string>;
+  mineral?: { id: string; name: string };
+  /** Each figure with the decimals it is shown with. */
+  figures: Record<string, { value: number; decimals: number }>;
 };
-const figure = '\\d+(?:\\.\\d+)?';
-// The sentences the backend writes as a recommendation's reason (mining_intel.rs `recommend`), in its English: the
-// mineral a sentence names is the group `mineral`, its figures the other named groups.
-const reasonSentences: [MiningKey, RegExp][] = [
-  ['miningIntelligence.reason.cargoFull', /^The reported cargo hold is full\.$/],
-  ['miningIntelligence.reason.noRemaining', /^The scan reported no remaining content\.$/],
-  [
-    'miningIntelligence.reason.remainingBelow',
-    new RegExp(`^Remaining content below (?<percent>${figure})% for (?<mineral>.+)\\.$`),
-  ],
-  [
-    'miningIntelligence.reason.remainingMissing',
-    /^Remaining content missing for the (?<mineral>.+) rule\.$/,
-  ],
-  [
-    'miningIntelligence.reason.concentration',
-    new RegExp(
-      `^(?<mineral>.+) (?<percent>${figure})% · minimum (?<minimum>${figure})% · preferred (?<preferred>${figure})% · excellent (?<excellent>${figure})%\\.$`,
-    ),
-  ],
-  ['miningIntelligence.reason.rulesMissing', /^Concentrations or profile rules are missing\.$/],
-  ['miningIntelligence.reason.noPreferred', /^No preferred minerals reported\.$/],
-  ['miningIntelligence.reason.motherlodeIgnored', /^The reported motherlode is ignored\.$/],
-  [
-    'miningIntelligence.reason.preferredMotherlode',
-    /^Preferred motherlode reported: (?<mineral>.+)\.$/,
-  ],
-  [
-    'miningIntelligence.reason.motherlodeOutside',
-    /^Motherlode reported outside this profile's preferences\.$/,
-  ],
-  ['miningIntelligence.reason.noMotherlode', /^The scan supplies no motherlode\.$/],
-  ['miningIntelligence.reason.materialContent', /^Material content is available in the scan\.$/],
-  [
-    'miningIntelligence.reason.noMethodDetails',
-    /^The scan supplies no method-specific deposit or extraction details\.$/,
-  ],
-];
-// What the backend appends to a reason when the cargo hold or the limpets change the verdict.
-const reasonSuffixes: [MiningKey, string][] = [
-  ['miningIntelligence.reason.cargoUnverified', ' Cargo space is unverified.'],
-  ['miningIntelligence.reason.noLimpets', ' No limpets reported.'],
-];
+
+/** The catalogue sentences that put a recommendation's reason and caveat (`mining_intel.rs` `Advice`) into words. */
+export function adviceSentences(advice: MiningAdvice): AdviceSentence[] {
+  const reason = reasonSentence(advice.reason);
+  return advice.caveat === null
+    ? [reason]
+    : [reason, { key: `miningIntelligence.reason.${advice.caveat}`, figures: {} }];
+}
+
+const whole = (value: number) => ({ value, decimals: 0 });
+function reasonSentence(reason: MiningReason): AdviceSentence {
+  const key = `miningIntelligence.reason.${reason.code}` as const;
+  switch (reason.code) {
+    case 'remainingBelow':
+      return {
+        key,
+        mineral: { id: reason.mineral, name: reason.name },
+        figures: { percent: whole(reason.threshold) },
+      };
+    case 'remainingMissing':
+    case 'preferredMotherlode':
+      return { key, mineral: { id: reason.mineral, name: reason.name }, figures: {} };
+    case 'concentration':
+      return {
+        key,
+        mineral: { id: reason.mineral, name: reason.name },
+        figures: {
+          percent: { value: reason.percent, decimals: 1 },
+          minimum: whole(reason.minimum),
+          preferred: whole(reason.preferred),
+          excellent: whole(reason.excellent),
+        },
+      };
+    case 'cargoFull':
+    case 'noRemaining':
+    case 'rulesMissing':
+    case 'noPreferred':
+    case 'motherlodeIgnored':
+    case 'motherlodeOutside':
+    case 'noMotherlode':
+    case 'materialContent':
+    case 'noMethodDetails':
+    case 'unrecorded':
+      return { key, figures: {} };
+  }
+}
+
+/** A trip the Mining screen lists, with its summary. */
+export type TripEntry = MiningDetail['details']['history'][number];
+
+/** The trips to list: the active trip first, with the live summary, then the completed ones. */
+export function tripEntries(data: MiningDetail | null): TripEntry[] {
+  const details = data?.details;
+  if (!details) return [];
+  const summary = data.trip;
+  return [
+    ...(details.activeTrip && summary ? [{ trip: details.activeTrip, summary }] : []),
+    ...details.history,
+  ];
+}
+
+/** Every mineral the scans report, motherlodes included, sorted by id. */
+export function scanMinerals(scans: readonly Scan[]): string[] {
+  return Array.from(
+    new Set(scans.flatMap((scan) => scan.minerals.map((x) => x.id).concat(scan.motherlode ?? []))),
+  ).sort();
+}
+
+/** The scan history filters (empty matches everything) and order (`recent` or `concentration`). */
+export type ScanFilter = {
+  mineral: string;
+  recommendation: string;
+  trip: string;
+  order: string;
+};
 
 /**
- * Reads a recommendation's reason, written by the backend in English, back into catalogue sentences so the screen can
- * show it in the display language. Null when the reason is not one the backend is known to write: show it as it is.
+ * The scans that pass the filters and `matchesSearch`, most recent first or, by `concentration`, the highest
+ * reported concentration of the chosen mineral (or of each scan's leading mineral) first.
  */
-export function adviceSentences(reason: string): AdviceSentence[] | null {
-  let rest = reason;
-  const trailing: AdviceSentence[] = [];
-  for (let found = true; found;) {
-    found = false;
-    for (const [key, suffix] of reasonSuffixes)
-      if (rest.length > suffix.length && rest.endsWith(suffix)) {
-        rest = rest.slice(0, -suffix.length);
-        trailing.unshift({ key, figures: {} });
-        found = true;
-      }
-  }
-  for (const [key, pattern] of reasonSentences) {
-    const match = pattern.exec(rest);
-    if (!match) continue;
-    const { mineral, ...figures } = match.groups ?? {};
-    return [{ key, ...(mineral !== undefined && { mineral }), figures }, ...trailing];
-  }
-  return null;
+export function filterScans(
+  scans: readonly Scan[],
+  filter: ScanFilter,
+  matchesSearch: (scan: Scan) => boolean,
+): Scan[] {
+  const matches = scans.filter(
+    (scan) =>
+      matchesSearch(scan) &&
+      (!filter.mineral ||
+        scan.motherlode === filter.mineral ||
+        scan.minerals.some((row) => row.id === filter.mineral)) &&
+      (!filter.recommendation || scan.advice?.tier === filter.recommendation) &&
+      (!filter.trip || scan.tripId === filter.trip),
+  );
+  if (filter.order !== 'concentration') return matches;
+  const concentration = (scan: Scan) =>
+    filter.mineral
+      ? (scan.minerals.find((row) => row.id === filter.mineral)?.percent ?? -1)
+      : (scan.minerals[0]?.percent ?? -1);
+  return matches.sort((a, b) => concentration(b) - concentration(a));
+}
+
+/** A trip as CSV rows: refined tonnes per mineral, then each recorded sale. Column words stay English for other tools. */
+export function tripCsvRows({ trip, summary }: TripEntry): (string | number)[][] {
+  return [
+    ['Type', 'Mineral', 'Quantity t', 'Recorded revenue Cr', 'Attribution', 'Timestamp'],
+    ...Object.entries(summary.refined).map(([id, n]) => ['Refined', id, n, '', '', '']),
+    ...trip.sales.map((sale) => [
+      'Sale',
+      sale.mineral,
+      sale.count,
+      sale.revenue,
+      sale.attributed ? 'Trip' : 'Uncertain',
+      new Date(sale.at).toISOString(),
+    ]),
+  ];
 }

@@ -5,7 +5,6 @@ import { Download, FileUp, MapPin, Plus, Trash2, RefreshCw } from 'lucide-react'
 import type { Commander } from '../../lib/types';
 import { coordinates, distance } from '../../lib/routes';
 import {
-  CsvRouteError,
   known,
   matchesWaypoint,
   parseCsv,
@@ -14,12 +13,13 @@ import {
   type ExplorerIndex,
   type Waypoint,
 } from '../../lib/explorer';
+import { LocalizedError, localizedErrorText } from '../../lib/localized-text';
 import { exportCsv, type ExplorerSession, type RouteMode } from '../../lib/explorer-workspace';
 import { openSystemSearch } from '../../lib/system-workspace';
 import { ExplorerPanel, Note, Status, Fact, CopyText, MiniProgress } from './ExplorerShared';
 import { waypointBody, waypointDiscovery } from '../../lib/explorer-summary';
 import { PriorDiscovery } from './PriorDiscovery';
-import { useGameText } from '../system-search/game-text';
+import { useGameText } from '../../localization/use-game-text';
 import { RouteKnowledgeStatus } from './RouteKnowledgeStatus';
 import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
 
@@ -52,7 +52,7 @@ export function ExplorerRoute({
   onSystem: (id: string) => void;
   onError: (error: string) => void;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common']);
   const { starClass } = useGameText();
   const input = useRef<HTMLInputElement>(null);
   const [manual, setManual] = useState(''),
@@ -68,7 +68,7 @@ export function ExplorerRoute({
   async function importFile(file: File) {
     try {
       if (file.size > 5_000_000)
-        throw new CsvRouteError('CSV exceeds 5 MB', 'explorerRoute.message.csvTooLarge');
+        throw new LocalizedError('exploration:explorerRoute.message.csvTooLarge');
       const route = parseCsv(await file.text());
       update({
         imported: route,
@@ -79,7 +79,7 @@ export function ExplorerRoute({
       });
       setPage(0);
     } catch (e) {
-      onError(e instanceof CsvRouteError ? l10n(e.key, { ...e.values }) : String(e));
+      onError(localizedErrorText(i18n, e));
     }
   }
   const stopList = (

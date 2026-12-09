@@ -1,6 +1,6 @@
 import { englishLocale, type LocaleId } from '../locale-registry';
 import type { JournalGameTerm as JournalDto } from '../../lib/generated/JournalGameTerm';
-import { spelledOut } from '../../lib/catalog';
+import { isRawToken, spelledOut } from '../game-text';
 import { identity, safeTerm, termSearchText, type GameTermCategory } from './identity';
 import { approvedName, gameTerms, type GameTerm } from './registry';
 
@@ -68,7 +68,7 @@ export function resolveGameTerm(
       row.locale !== locale ||
       row.sourceId !== journal.sourceId ||
       !safeTerm(row.label) ||
-      /^\$.*;$/.test(row.label.trim())
+      isRawToken(row.label)
     )
       return false;
     return (
@@ -91,7 +91,7 @@ export function resolveGameTerm(
   }
   // WHY: future symbols remain visible as text while the original identity is kept in rawId.
   const fallback = context?.fallback;
-  if (safeTerm(fallback) && !/^\$.*;$/.test(fallback.trim())) {
+  if (safeTerm(fallback) && !isRawToken(fallback)) {
     return {
       label: fallback,
       rawId,
@@ -99,9 +99,11 @@ export function resolveGameTerm(
       status: term === null ? 'ambiguous' : 'fallback',
     };
   }
-  // An id no term or fallback names is spelled out as words, never shown as the symbol it is.
+  // An id no term or fallback names is spelled out as words, never shown as the symbol it is. A module's `Int_` or
+  // `Hpt_` prefix names its kind of slot, not the module, so it is left out.
+  const words = category === 'module' ? rawId.replace(/^\s*\$?(?:int|hpt)_/i, '') : rawId;
   return {
-    label: safeTerm(rawId) ? spelledOut(rawId) : '',
+    label: safeTerm(rawId) ? spelledOut(words) : '',
     rawId,
     canonicalId,
     status: term === null ? 'ambiguous' : 'unknown',

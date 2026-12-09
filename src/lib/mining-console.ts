@@ -7,6 +7,8 @@ import { miningBodyRows } from './mining';
 import { spanshRows } from './spansh';
 import { coordinates, distance } from './routes';
 import { isOneOf } from './closed-sets';
+import type { i18n } from 'i18next';
+import { localizedText, type CatalogueKey } from './localized-text';
 
 export type MiningMode = 'Asteroid Mining' | 'Rhino Surface Mining';
 export type MiningSearch = 'Reported Sites' | 'Prospect Locations';
@@ -143,18 +145,18 @@ export const reserveLevel = (v: unknown) =>
   (['Pristine', 'Major', 'Common', 'Low', 'Depleted'] as const).find(
     (s) => typeof v === 'string' && s.toLowerCase() === v.replace(/Resources$/i, '').toLowerCase(),
   );
-/** The `mining:reserveLevel.*` key that names a reserve level in the display language, or null for one not known. */
-export const reserveLevelKey = (v: unknown) => {
+/** A reserve level (`Pristine`, `PristineResources`) in words in the display language; undefined for one not known. */
+export const reserveLevelText = (engine: i18n, v: unknown) => {
   const level = reserveLevel(v);
-  return level ? reserveLevelKeys[level] : null;
+  return level ? localizedText(engine, { key: reserveLevelKeys[level] }) : undefined;
 };
 const reserveLevelKeys = {
-  Pristine: 'reserveLevel.pristine',
-  Major: 'reserveLevel.major',
-  Common: 'reserveLevel.common',
-  Low: 'reserveLevel.low',
-  Depleted: 'reserveLevel.depleted',
-} as const;
+  Pristine: 'mining:reserveLevel.pristine',
+  Major: 'mining:reserveLevel.major',
+  Common: 'mining:reserveLevel.common',
+  Low: 'mining:reserveLevel.low',
+  Depleted: 'mining:reserveLevel.depleted',
+} as const satisfies Record<NonNullable<ReturnType<typeof reserveLevel>>, CatalogueKey>;
 const ringType = (v: unknown) =>
   ({
     eRingClass_Metalic: 'Metallic',

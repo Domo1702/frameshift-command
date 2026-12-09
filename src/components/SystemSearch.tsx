@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import { isOneOf, keysOf } from '../lib/closed-sets';
+import {
+  coverageText,
+  readCoverage,
+  spanshCoverage,
+  type CoveragePart,
+} from '../lib/search-coverage';
 import { useEffect, useMemo, useRef, useState, useEffectEvent, useLayoutEffect } from 'react';
 import { queryEdsm } from '../lib/edsm';
 import { useQueryClient } from '@tanstack/react-query';
@@ -19,11 +25,12 @@ import {
 import { materialByName, normalize } from '../lib/catalog';
 import type { Commander, ProviderResult, Page } from '../lib/types';
 import { useApp } from '../lib/store';
+import { pageNameKeys } from '../lib/page-names';
 import { Components } from './Components';
 import { openStudioFeature } from '../lib/studio-navigation';
 import { LocationArtwork } from './LocationArtwork';
 import { StudioModal } from './studio/StudioModal';
-import { CandidateSystemName } from './Nearby';
+import { CandidateSystemName } from './CandidateSystemName';
 import { openCommodities } from '../lib/market-workspace';
 import { coordinates } from '../lib/routes';
 import { tradingShip } from '../lib/markets';
@@ -33,7 +40,8 @@ import { rows as sourceRows, text } from '../lib/source-row';
 import { engineerPortrait, engineerReferences } from '../lib/engineers';
 import { groupEngineers } from '../lib/engineer-distances';
 import { hgeRules } from '../lib/intelligence';
-import { errorText, formatNumber } from '../lib/utils';
+import { formatNumber } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import {
   defaultSearchFilters,
   filterSystems,
@@ -77,8 +85,8 @@ import {
   StationDialog,
   StationsPanel,
   SystemBanner,
-  useSystemText,
 } from './system-search/SystemPanels';
+import { useSystemText } from '../lib/use-system-text';
 import './system-search/system-search.css';
 
 const landingPads = ['Any', 'S', 'M', 'L'] as const satisfies readonly SearchFilters['pad'][];
@@ -103,59 +111,6 @@ const permitLabels: Record<SearchFilters['permit'], ExplorationKey> = {
   Any: 'systemSearch.option.any',
   Required: 'systemSearch.option.permitRequired',
   'Not required': 'systemSearch.option.permitNotRequired',
-};
-const pageLabels: Partial<Record<Page, ParseKeys<'navigation'>>> = {
-  'HGE Finder': 'pages.hgeFinder',
-  Explorer: 'pages.explorer',
-  Powerplay: 'pages.powerplay',
-  Materials: 'pages.materials',
-  'Ships & Builds': 'pages.shipsBuilds',
-  Navigation: 'pages.navigation',
-  Mining: 'pages.mining',
-  Commodities: 'pages.commodities',
-  Dashboard: 'pages.dashboard',
-};
-/** Search coverage as stored with the last search: the parts, rendered in the current language. */
-const coverageParts = [
-  'local',
-  'edsmExact',
-  'spanshSystems',
-  'spanshStations',
-  'anyServices',
-  'edsmFallback',
-  'edsmSphere',
-  'edsmStations',
-  'replay',
-  'providersOff',
-  'referenceUnknown',
-  'distanceUnverified',
-  'providerUnavailable',
-] as const;
-type CoveragePart = (typeof coverageParts)[number];
-const coverageText = (parts: CoveragePart[], page = 0) => JSON.stringify({ coverage: parts, page });
-function readCoverage(value: string) {
-  try {
-    const data: unknown = JSON.parse(value);
-    if (
-      data &&
-      typeof data === 'object' &&
-      'coverage' in data &&
-      Array.isArray(data.coverage) &&
-      data.coverage.every((part) => isOneOf(coverageParts, part)) &&
-      'page' in data &&
-      typeof data.page === 'number'
-    )
-      return { parts: data.coverage, page: data.page };
-  } catch {
-    // Searches saved by an older version keep their English description.
-  }
-  return undefined;
-}
-const spanshCoverage = (value: string) => {
-  const parts = readCoverage(value)?.parts;
-  return parts
-    ? parts.includes('spanshSystems') || parts.includes('spanshStations')
-    : value.startsWith('Spansh');
 };
 class SearchProblem extends Error {
   constructor(readonly key: ExplorationKey) {
@@ -257,7 +212,7 @@ export function SystemSearch({
   spanshEnabled: boolean;
   legacyMode?: SearchMode;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common', 'navigation']);
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common', 'navigation']);
   const { term, service, provider, factionState } = useSystemText();
   const scope = systemScope(c, demo);
   const saved = useSystemWorkspace((s) => s.entries[scope]);
@@ -443,14 +398,14 @@ export function SystemSearch({
       const errors: string[] = [];
       results.forEach((r, i) => {
         if (r.status === 'fulfilled') reports[kinds[i]] = r.value;
-        else errors.push(`${kinds[i]}: ${errorText(r.reason)}`);
+        else errors.push(`${kinds[i]}: ${localizedErrorText(i18n, r.reason)}`);
       });
       applyDetails(scope, selectedName, reports, errors);
     });
     return () => {
       active = false;
     };
-  }, [fetchDetails, scope, selectedName, detailSerial, queryClient]);
+  }, [fetchDetails, scope, selectedName, detailSerial, queryClient, i18n]);
   // A station another screen asked for opens once the selected system lists it.
   if (requestedStation) {
     const station = selected.stations.find(
@@ -557,7 +512,9 @@ export function SystemSearch({
           report = { ...fallback, data: { results, count: results.length, page: 0 } };
           controller.signal.throwIfAborted();
           if (currentContext.current !== ticket) return;
-          setQueryError(l10n('systemSearch.message.spanshFallback', { error: errorText(error) }));
+          setQueryError(
+            l10n('systemSearch.message.spanshFallback', { error: localizedErrorText(i18n, error) }),
+          );
         }
         point = point ?? coordinates(report.data.reference);
         if (serviceMode) {
@@ -673,7 +630,7 @@ export function SystemSearch({
       setNotice(matches.length ? '' : 'systemSearch.message.noMatches');
     } catch (e) {
       if (!controller.signal.aborted && currentContext.current === ticket) {
-        setQueryError(e instanceof SearchProblem ? l10n(e.key) : errorText(e));
+        setQueryError(e instanceof SearchProblem ? l10n(e.key) : localizedErrorText(i18n, e));
         const fallback = [
           ...local,
           ...Object.values(session.details)
@@ -1029,7 +986,7 @@ export function SystemSearch({
             <button type="button" onClick={() => useApp.getState().setPage(returnTo)}>
               <ArrowLeft size={14} />
               {l10n('systemSearch.action.returnTo', {
-                page: pageLabels[returnTo] ? l10n(`navigation:${pageLabels[returnTo]}`) : returnTo,
+                page: i18n.t(pageNameKeys[returnTo]),
               })}
             </button>
           )}

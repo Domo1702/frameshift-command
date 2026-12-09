@@ -1,5 +1,3 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   componentName,
   componentParts,
@@ -7,13 +5,10 @@ import {
   componentWordsText,
   extraModuleKind,
 } from './catalog';
-import { englishText, localizedText, type CatalogueText } from './localized-text';
+import { englishText, type CatalogueText } from './localized-text';
 import type { SourceRow } from './source-row';
-import type { LearnedGameName } from './generated/LearnedGameName';
-import { gameNames, learnedNames, type VoiceGameNames } from './voice-game-names';
+import type { VoiceGameNames } from './voice-game-names';
 import { englishLocale, type LocaleId } from '../localization/locale-registry';
-import { useGameTermLocale } from '../localization/terminology/presentation';
-import { resolveGameTerm } from '../localization/terminology/resolve';
 import eddi from '../localization/terminology/eddi.json';
 
 export type ModuleName = (value?: string | SourceRow | null) => string;
@@ -64,20 +59,6 @@ export function localizedComponentName(
     : english;
 }
 
-/** Names learned are re-read after this long, so a module bought while FrameShift runs gets its game name. */
-const LEARNED_FRESH_MS = 60_000;
-const learnedCache = new Map<
-  LocaleId,
-  { readonly at: number; readonly rows: Promise<readonly LearnedGameName[]> }
->();
-function cachedLearnedNames(locale: LocaleId) {
-  const cached = learnedCache.get(locale);
-  if (cached && Date.now() - cached.at < LEARNED_FRESH_MS) return cached.rows;
-  const rows = learnedNames(locale);
-  learnedCache.set(locale, { at: Date.now(), rows });
-  return rows;
-}
-
 /** A fitting-catalogue module: its name is the bare one, without size, class or mount. */
 type CatalogModule = {
   readonly edID?: number | null;
@@ -95,8 +76,6 @@ export type ModuleNames = {
    * what the screen showed before, and what English and an untranslated blueprint keep.
    */
   readonly blueprint: (id: string | null | undefined, english: string) => string;
-  /** An experimental effect, the same way. No source translates them yet, so today it answers `english`. */
-  readonly experimental: (id: string | null | undefined, english: string) => string;
   /** A catalogue module's mount (`F`, `G`, `T`) in words: `Gimballed`; empty for a code FrameShift does not know. */
   readonly mount: (code: string | null | undefined) => string;
 };
@@ -108,65 +87,4 @@ export function mountText(code: string | null | undefined, locale: LocaleId): st
   const english = code ? mountCodes[code.toUpperCase()] : undefined;
   if (!english) return '';
   return locale === englishLocale ? english : mountName(english, locale);
-}
-
-/** A game term in `locale` when a translation exists, else `english`. */
-function translated(
-  locale: LocaleId,
-  category: 'blueprint' | 'experimental',
-  id: string | null | undefined,
-  english: string,
-) {
-  if (locale === englishLocale || !id) return english;
-  const resolved = resolveGameTerm(category, id, locale, { fallback: english });
-  return resolved.status === 'resource' ? resolved.label : english;
-}
-
-/**
- * Names modules in FrameShift's display language: the name the game wrote in journals of that language, else
- * EDDI's translation, else the English label. Until the journal names are read, EDDI's.
- */
-export function useModuleNames(): ModuleNames {
-  const locale = useGameTermLocale();
-  const { i18n } = useTranslation();
-  const [learned, setLearned] = useState<{
-    readonly locale: LocaleId;
-    readonly rows: readonly LearnedGameName[];
-  }>();
-  useEffect(() => {
-    if (locale === englishLocale) return;
-    let live = true;
-    void cachedLearnedNames(locale).then((rows) => {
-      if (live) setLearned({ locale, rows });
-    });
-    return () => {
-      live = false;
-    };
-  }, [locale]);
-  return useMemo(() => {
-    const blueprint: ModuleNames['blueprint'] = (id, english) =>
-      translated(locale, 'blueprint', id, english);
-    const experimental: ModuleNames['experimental'] = (id, english) =>
-      translated(locale, 'experimental', id, english);
-    const mount: ModuleNames['mount'] = (code) => mountText(code, locale);
-    if (locale === englishLocale)
-      return {
-        label: componentName,
-        name: (module) => module.name,
-        blueprint,
-        experimental,
-        mount,
-      };
-    const names = gameNames(locale, learned?.locale === locale ? learned.rows : []);
-    return {
-      label: (value) =>
-        localizedComponentName(value, locale, names, (text) => localizedText(i18n, text)),
-      name: (module) =>
-        (module.edID != null && names('module', String(module.edID), '')) ||
-        names('module', module.symbol, module.name),
-      blueprint,
-      experimental,
-      mount,
-    };
-  }, [locale, learned, i18n]);
 }

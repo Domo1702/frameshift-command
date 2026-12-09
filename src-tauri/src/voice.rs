@@ -1,3 +1,4 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{
     desktop::Runtime,
     speech_elite_intel::{EliteIntelLineOutcome, EliteIntelSpeech, EliteIntelSpeechRequest},
@@ -104,9 +105,15 @@ fn deliver(app: &tauri::AppHandle, inner: &Mutex<Shared>, outbox: Vec<EliteIntel
         // WHY: failed, not undelivered: the window may have received it, and a line Elite Intel may speak must
         // never also be spoken locally.
         if let EliteIntelSpeechRequest::Announce { id, .. } = &request {
-            if let Ok(mut s) = inner.lock() {
-                s.intel.finished(id, EliteIntelLineOutcome::Failed);
-            }
+            // WHY: a poisoned lock means a holder panicked; the worker loop stops on its next turn, as it does on
+            // every poisoned lock, so the outcome has no one left to read it.
+            let Ok(mut s) = inner.lock() else {
+                tracing::error!(
+                    "Speech state lock poisoned; stopped handing speech to Elite Intel"
+                );
+                return;
+            };
+            s.intel.finished(id, EliteIntelLineOutcome::Failed);
         }
     }
 }
@@ -707,7 +714,10 @@ pub fn voice_sample(
             c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
         })
     {
-        return Err(crate::localization::LocalizedMessage::VoiceSampleText.into());
+        return Err(AppError::localized(
+            ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::VoiceSampleText,
+        ));
     }
     if !runtime
         .inner
@@ -718,7 +728,10 @@ pub fn voice_sample(
         .iter()
         .any(|v| v.id == voice)
     {
-        return Err(crate::localization::LocalizedMessage::VoiceSampleVoice.into());
+        return Err(AppError::localized(
+            ErrorCode::NotFound,
+            crate::localization::LocalizedMessage::VoiceSampleVoice,
+        ));
     }
     let text = if text.is_empty() {
         Utterance::key("preview.customSample")
@@ -744,21 +757,47 @@ fn preview(
     };
     let mut s = runtime.inner.lock().map_err(|_| "Speech lock failed")?;
     if s.locale.is_none() {
-        return Err(crate::localization::LocalizedMessage::VoiceLanguageUnavailable.into());
+        return Err(AppError::localized(
+            ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::VoiceLanguageUnavailable,
+        ));
     }
-    if s.catalog.voices.is_empty() {
-        return Err(crate::localization::LocalizedMessage::VoiceInstallSupertonic.into());
+    let job = test_job(
+        category,
+        sample.unwrap_or_else(|| Utterance::key(text)),
+        voice,
+        s.scheduler.context.clone(),
+        now(),
+    );
+    // The test is spoken the way the worker will route it, so it needs a local voice only when Elite Intel cannot
+    // speak it.
+    if route(s.intel.ready(), &job, &s.catalog).is_none() {
+        return Err(AppError::localized(
+            ErrorCode::Unavailable,
+            crate::localization::LocalizedMessage::VoiceInstallSupertonic,
+        ));
     }
     s.generation += 1;
     s.scheduler.queue.clear();
-    let time = now();
-    let context = s.scheduler.context.clone();
-    s.scheduler.push(Job {
+    s.scheduler.push(job);
+    drop(s);
+    wake(runtime);
+    Ok(())
+}
+/// The line a Test button or a voice sample queues: `voice` names the sample's voice.
+fn test_job(
+    category: String,
+    text: Utterance,
+    voice: Option<String>,
+    context: Context,
+    time: i64,
+) -> Job {
+    Job {
         id: format!("voice-test-{time}"),
         script: Script {
             category,
             kind: "manual-test".into(),
-            text: sample.unwrap_or_else(|| Utterance::key(text)),
+            text,
             priority: 1,
             repeat: String::new(),
             due: time,
@@ -769,10 +808,7 @@ fn preview(
         test: true,
         preview_voice: voice,
         protected: false,
-    });
-    drop(s);
-    wake(runtime);
-    Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -899,6 +935,32 @@ mod tests {
         assert_eq!(route(false, &line, &with_voice()), Some(Route::Local));
         assert_eq!(route(false, &line, &Catalog::default()), None);
         assert_eq!(route(true, &sample, &Catalog::default()), None);
+    }
+
+    #[test]
+    fn a_voice_test_needs_a_local_voice_only_when_elite_intel_cannot_speak_it() {
+        let test = test_job(
+            "hge".into(),
+            Utterance::key("preview.hge"),
+            None,
+            Context::default(),
+            0,
+        );
+        assert!(test.test);
+        assert_eq!(
+            route(true, &test, &Catalog::default()),
+            Some(Route::EliteIntel)
+        );
+        assert_eq!(route(false, &test, &Catalog::default()), None);
+        let sample = test_job(
+            "other".into(),
+            "Shields down".into(),
+            Some("supertonic:EMMA".into()),
+            Context::default(),
+            0,
+        );
+        assert_eq!(route(true, &sample, &Catalog::default()), None);
+        assert_eq!(route(true, &sample, &with_voice()), Some(Route::Local));
     }
 
     #[test]

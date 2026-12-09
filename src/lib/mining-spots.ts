@@ -6,7 +6,8 @@ import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
 import type { Commander, ProviderResult } from './types';
 import { spanshRows } from './spansh';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 const priority = ['Platinum', 'Painite', 'Low Temperature Diamonds', 'Tritium', 'Void Opal'];
 export const miningTargets = [...hotspotCommodities].sort((a, b) => {
@@ -224,7 +225,7 @@ export function useMiningSpots(
         result: eligible ? q.data : undefined,
         loading: eligible && q.isFetching,
         queried: eligible && q.isSuccess,
-        error: eligible && q.error ? errorText(q.error) : undefined,
+        error: eligible && q.error ? localizedErrorText(translator.engine, q.error) : undefined,
       };
     }),
   };

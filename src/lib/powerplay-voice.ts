@@ -1,4 +1,5 @@
 import { commanderFid, type Refusal } from './build-parts';
+import { isOneOf, keysOf } from './closed-sets';
 import { profile, type PowerSystem } from './powerplay';
 import {
   loadPowerWorkspace,
@@ -31,13 +32,35 @@ export type VoicePowerTargets = {
   targets: VoicePowerTarget[];
 };
 
-const priorityOrder = { High: 0, Normal: 1, Low: 2 } as const;
+const priorities = {
+  High: 'high',
+  Normal: 'normal',
+  Low: 'low',
+} as const satisfies Record<SavedPowerTarget['priority'], VoicePowerTarget['priority']>;
+const priorityRank = { high: 0, normal: 1, low: 2 } as const satisfies Record<
+  VoicePowerTarget['priority'],
+  number
+>;
 const types = {
   Acquisition: 'acquisition',
   Reinforcement: 'reinforcement',
   Undermining: 'undermining',
   Defence: 'defence',
-} as const;
+} as const satisfies Partial<
+  Record<SavedPowerTarget['type'], Exclude<VoicePowerTarget['type'], null>>
+>;
+
+/** A saved target's priority as Elite Intel reads it. */
+function voicePriority(priority: unknown): VoicePowerTarget['priority'] {
+  // WHY: saved targets are read back as stored, without their priority checked; one this version does not know
+  // reads as normal, as an unmarked target does.
+  return isOneOf(keysOf(priorities), priority) ? priorities[priority] : 'normal';
+}
+
+/** What a target was saved for, as Elite Intel reads it; null for one saved from an unfiltered list. */
+function voiceType(type: unknown): VoicePowerTarget['type'] {
+  return isOneOf(keysOf(types), type) ? types[type] : null;
+}
 
 /**
  * The saved targets as Elite Intel reads them out: every one, whatever the Targets view filters, highest priority
@@ -50,24 +73,25 @@ export function voicePowerTargets(
 ): { count: number; targets: VoicePowerTarget[] } {
   const byId = new Map(Object.values(observed).map((r) => [r.id, r]));
   const rows = saved.map((t) => {
+    // The journal's record of the system, when there is one, replaces the one saved with the target.
     const record = { ...t.record, ...byId.get(t.id) };
     const at = coordinates(record.coords);
     const away = here && at ? Math.round(distance(here, at) * 10) / 10 : null;
-    return { t, record, away };
+    return { t, record, away, priority: voicePriority(t.priority) };
   });
   rows.sort(
     (a, b) =>
-      (priorityOrder[a.t.priority] ?? 1) - (priorityOrder[b.t.priority] ?? 1) ||
+      priorityRank[a.priority] - priorityRank[b.priority] ||
       (a.away ?? Infinity) - (b.away ?? Infinity) ||
       a.record.name.localeCompare(b.record.name),
   );
   return {
     count: rows.length,
-    targets: rows.slice(0, maxVoicePowerTargets).map(({ t, record, away }) => ({
+    targets: rows.slice(0, maxVoicePowerTargets).map(({ t, record, away, priority }) => ({
       system: record.name,
-      address: /^\d{1,20}$/.test(t.id) ? t.id : null,
-      priority: t.priority === 'High' ? 'high' : t.priority === 'Low' ? 'low' : 'normal',
-      type: t.type in types ? types[t.type as keyof typeof types] : null,
+      address: /^\d{1,19}$/.test(t.id) ? t.id : null,
+      priority,
+      type: voiceType(t.type),
       distance: away,
     })),
   };

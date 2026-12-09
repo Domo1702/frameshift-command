@@ -209,12 +209,13 @@
       "buildLayout": "Схема сборки"
     },
     "message": {
-      "size": "{{name}} · размер {{size}}{{value3}}",
+      "size": "{{name}} · размер {{size}}",
       "localPlanningWorkspace": "{{name}} · локальное рабочее пространство планирования",
       "plannedModules": "Запланировано модулей: {{length}}",
       "capacity": "Вместимость: {{cargoCapacity}} т груза / {{fuelCapacity}} т топлива · Масса с грузом{{value3}}{{value4}} т",
       "priority": "Приоритет {{priority}}",
-      "candidate": "Вариант: {{value}} св. лет ·{{value2}}{{value3}} Cr"
+      "candidate": "Вариант: {{value}} св. лет ·{{value2}}{{value3}} Cr",
+      "sizeFitted": "{{name}} · размер {{size}} · {{state}} · P{{priority}}"
     },
     "preset": {
       "combat": "Бой",
@@ -340,10 +341,10 @@
       "findWhereBuy": "Найти, где купить"
     },
     "heading": {
-      "class": " · класс ",
-      "emptySlot": "— Пустой слот",
       "availableEngineersFor": "Инженеры для этого чертежа и уровня",
-      "requiredMaterials": "Необходимые материалы"
+      "requiredMaterials": "Необходимые материалы",
+      "slotModule": "{{slot}} · класс {{size}} — {{module}}",
+      "slotEmpty": "{{slot}} · класс {{size}} — Пустой слот"
     },
     "accessible": {
       "compatibleModule": "Совместимый модуль",
@@ -593,7 +594,8 @@
       "unsupportedSchema": "Неподдерживаемая схема конфигурации FrameShift",
       "invalidMetadata": "Недопустимые метаданные конфигурации: {{field}}",
       "invalidWarnings": "Недопустимые предупреждения импорта",
-      "malformedModule": "Некорректное назначение модуля"
+      "malformedModule": "Некорректное назначение модуля",
+      "failedChecks": "Конфигурация не прошла проверку: {{problems}}"
     }
   },
   "buildPlanner": {
@@ -805,15 +807,13 @@
       "bobblehead": "Фигурка {{number}}"
     },
     "carrier": {
-      "service": {
-        "market": "Рынок",
-        "redemptionOffice": "Пункт погашения",
-        "bartender": "Бармен"
-      },
       "state": {
         "active": "Активен",
         "suspended": "Приостановлен",
         "notInstalled": "Не установлен"
+      },
+      "service": {
+        "market": "Рынок"
       },
       "dockingAccess": {
         "all": "Все",
@@ -829,18 +829,6 @@
         "damaged": "Повреждена",
         "construction": "Строится",
         "underAttack": "Под атакой"
-      },
-      "service": {
-        "socialSpace": "Общая зона",
-        "bartender": "Бармен",
-        "powerplay": "Контакт Powerplay",
-        "engineer": "Инженер",
-        "livery": "Оформление",
-        "shop": "Магазин",
-        "carrierManagement": "Управление носителем",
-        "carrierFuel": "Склад трития",
-        "redemptionOffice": "Пункт погашения",
-        "colonisation": "Колонизация системы"
       }
     },
     "records": {

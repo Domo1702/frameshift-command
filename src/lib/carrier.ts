@@ -43,18 +43,19 @@ export function normalizeCarrierSettings(raw?: Partial<CarrierSettings> | null):
 export function ownedCarrier(fleet?: Fleet): Carrier | null {
   return fleet?.owned_id ? (fleet.carriers[fleet.owned_id] ?? null) : null;
 }
+/** A carrier's services by the journal's role, in the order the carrier screen shows them; named as station services. */
 export const carrierServices = [
-  { role: 'Repair', name: 'Repair' },
-  { role: 'Refuel', name: 'Refuel' },
-  { role: 'Rearm', name: 'Rearm' },
-  { role: 'Shipyard', name: 'Shipyard' },
-  { role: 'Outfitting', name: 'Outfitting' },
-  { role: 'Commodities', name: 'Market' },
-  { role: 'Exploration', name: 'Universal Cartographics' },
-  { role: 'VoucherRedemption', name: 'Redemption office' },
-  { role: 'VistaGenomics', name: 'Vista Genomics' },
-  { role: 'Bartender', name: 'Bar' },
-  { role: 'PioneerSupplies', name: 'Pioneer Supplies' },
+  'Repair',
+  'Refuel',
+  'Rearm',
+  'Shipyard',
+  'Outfitting',
+  'Commodities',
+  'Exploration',
+  'VoucherRedemption',
+  'VistaGenomics',
+  'Bartender',
+  'PioneerSupplies',
 ] as const;
 export function serviceStatus(service?: { Activated?: boolean; Enabled?: boolean }): string {
   if (service?.Activated === false) return 'Not installed';

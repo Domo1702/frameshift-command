@@ -14,13 +14,14 @@ import {
   savePowerIntelligencePrefs,
   usePowerIntelligencePrefs,
 } from '../../lib/use-powerplay-intelligence';
+import { localizedErrorText } from '../../lib/localized-text';
 /** A status line: a catalogue message, or an error the bridge reported as it is. */
 type Message =
   | { kind: 'keyRemoved' | 'keyStored' }
   | { kind: 'cacheCleared'; count: number }
   | { kind: 'error'; text: string };
 export function PowerplaySettings() {
-  const { t: l10n } = useTranslation('settings');
+  const { t: l10n, i18n } = useTranslation('settings');
   const locale = useGameTermLocale();
   const { prefs, loaded, error } = usePowerIntelligencePrefs();
   const [key, setKey] = useState(''),
@@ -46,7 +47,7 @@ export function PowerplaySettings() {
       setConfigured(!remove);
       setMessage({ kind: remove ? 'keyRemoved' : 'keyStored' });
     } catch (e) {
-      setMessage({ kind: 'error', text: String(e) });
+      setMessage({ kind: 'error', text: localizedErrorText(i18n, e) });
     } finally {
       setBusy(false);
     }
@@ -58,7 +59,7 @@ export function PowerplaySettings() {
       window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
       setMessage({ kind: 'cacheCleared', count: n ?? 0 });
     } catch (e) {
-      setMessage({ kind: 'error', text: String(e) });
+      setMessage({ kind: 'error', text: localizedErrorText(i18n, e) });
     } finally {
       setBusy(false);
     }

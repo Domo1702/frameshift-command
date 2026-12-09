@@ -277,6 +277,41 @@
       "tooLarge": "O arquivo importado excede {{size}}",
       "notFrameShift": "Escolha um arquivo JSON de navegação do FrameShift",
       "unsupportedVersion": "Formato ou versão de navegação não suportado"
+    },
+    "importError": {
+      "empty": "O arquivo de rota está vazio",
+      "invalidJson": "Arquivo de rota JSON inválido",
+      "galaxyPlotter": "Isto é uma exportação do Galaxy Plotter. Use aqui uma exportação do Neutron Plotter ou do planejador de porta-naves.",
+      "noSpanshRoute": "Nenhuma rota do Spansh encontrada. Baixe a rota de nêutrons ou de porta-naves concluída como JSON ou CSV em inglês.",
+      "duplicateHeadings": "O CSV tem cabeçalhos de coluna duplicados",
+      "missingSystemColumn": "Falta a coluna “System Name”. Baixe JSON ou configure as exportações CSV do Spansh em inglês.",
+      "bodyList": "Isto é uma lista de corpos de exploração. Use uma exportação de rota de nêutrons ou de porta-naves.",
+      "fieldCount": "A linha CSV {{row}} tem um número de campos diferente do cabeçalho",
+      "invalidRow": "Linha de rota {{row}} inválida",
+      "invalidNumber": "Linha {{row}}: valor inválido para {{field}}",
+      "invalidFlag": "Linha {{row}}: indicador inválido para {{field}}; use JSON ou CSV em inglês",
+      "missingSystem": "Linha {{row}}: falta o nome do sistema",
+      "originLeg": "A primeira linha deve ser a origem da rota, com distância do trecho anterior zero ou em branco",
+      "unexpectedQuote": "Aspas inesperadas no CSV",
+      "textAfterQuote": "Texto inesperado após um campo CSV entre aspas",
+      "routeTooLong": "A rota excede {{max}} sistemas",
+      "unterminatedQuote": "Campo CSV entre aspas não fechado"
+    },
+    "importField": {
+      "legDistance": "distância do trecho",
+      "jumpCount": "número de saltos",
+      "tritiumEstimate": "estimativa de trítio por salto",
+      "neutron": "estrela de nêutrons",
+      "refuel": "reabastecimento",
+      "icyRing": "anel de gelo",
+      "pristine": "intocado"
+    },
+    "importWarning": {
+      "origin": "A primeira linha é a origem. Os pontos de passagem seguem a ordem do arquivo; sistemas repetidos são mantidos.",
+      "neutronWaypoints": "As entradas de nêutrons são pontos de passagem, não necessariamente cada salto. Verifique no Spansh as escolhas de impulso e reabastecimento.",
+      "csvNoAddresses": "O JSON mantém endereços e coordenadas dos sistemas. O CSV não, e o Elite Intel não consegue voar uma rota sem eles.",
+      "tritiumEstimates": "Os valores de trítio são estimativas importadas, não leituras atuais do tanque. Trace novamente se a carga do porta-naves mudar. A hora do cálculo é desconhecida; a data da fonte registra a importação do arquivo.",
+      "noTritium": "Este arquivo não tem estimativas de trítio por salto. A necessidade de combustível continua desconhecida."
     }
   },
   "schedule": {

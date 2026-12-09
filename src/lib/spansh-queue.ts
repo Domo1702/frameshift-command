@@ -1,7 +1,6 @@
 import { querySpansh } from './spansh';
 import type { ProviderResult } from './types';
 import type { NearbySearch } from './generated/NearbySearch';
-import { errorText } from './utils';
 
 /** Why a request was abandoned: the signal's own reason (an AbortError when none was given), as an Error. */
 function abortReason(signal: AbortSignal): Error {
@@ -62,7 +61,7 @@ async function drain() {
         try {
           result = await querySpansh(task.search, task.refresh);
         } catch (error) {
-          if (!/throttled/i.test(errorText(error))) throw error;
+          if (!(error instanceof Error && /throttled/i.test(error.message))) throw error;
           await wait(1600, task.signal);
           task.signal.throwIfAborted();
           lastStart = Date.now();

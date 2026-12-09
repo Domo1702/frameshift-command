@@ -1,7 +1,5 @@
-import { englishCopy, tCopy, tHud } from './copy';
+import { englishCopy, hudCredits, hudLocale, tCopy, tHud } from './copy';
 import { translator } from '../../localization/i18n';
-import { formatters } from '../../localization/formatters';
-import { englishLocale, isLocale } from '../../localization/locale-registry';
 import { gameLabel } from '../../localization/terminology/presentation';
 import { referenceSize } from './model';
 import { projectPanelArtwork, context2d } from './perspective';
@@ -32,11 +30,6 @@ function artwork() {
 }
 
 type Context = CanvasRenderingContext2D;
-const language = () =>
-  isLocale(translator.engine.language) ? translator.engine.language : englishLocale;
-/** Demonstration credits; English keeps the figures it has always shown. */
-const credits = (value: number) =>
-  (englishCopy() ? value.toLocaleString('en-US') : formatters(language()).integer(value)) + ' CR';
 type Graphic = Card['graphic'];
 class Painter {
   constructor(
@@ -343,10 +336,10 @@ class Painter {
         ],
         [
           tCopy('demoHud.text.combatRank'),
-          graphic.scan ? gameLabel(language(), 'combatRank', 'Dangerous', 'Dangerous') : '—',
+          graphic.scan ? gameLabel(hudLocale(), 'combatRank', 'Dangerous', 'Dangerous') : '—',
           tones.red,
         ],
-        [tCopy('demoHud.text.bountyValue'), graphic.scan ? credits(2460000) : '—', tones.amber],
+        [tCopy('demoHud.text.bountyValue'), graphic.scan ? hudCredits(2460000) : '—', tones.amber],
       ] as const
     ).entries()) {
       const y = 101 + i * 22;
@@ -361,7 +354,7 @@ class Painter {
         title: tCopy('demoHud.text.subsystem', {
           value: englishCopy()
             ? 'Power Plant'
-            : gameLabel(language(), 'module', 'int_powerplant_size2_class1', 'Power Plant'),
+            : gameLabel(hudLocale(), 'module', 'int_powerplant_size2_class1', 'Power Plant'),
         }),
         value: 63,
         color: '#ff9b34',

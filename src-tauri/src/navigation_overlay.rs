@@ -175,11 +175,17 @@ pub async fn configure_navigation_overlay(
             .iter()
             .any(|key| value[*key].as_str().is_some_and(|s| !valid_shortcut(s)))
     {
-        return Err(crate::localization::LocalizedMessage::NavigationShortcutFormat.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::NavigationShortcutFormat,
+        ));
     }
     let s = normalize(&value);
     if s["toggleKey"] == s["copyKey"] {
-        return Err(crate::localization::LocalizedMessage::NavigationShortcutDistinct.into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::NavigationShortcutDistinct,
+        ));
     }
     save(&app, &s)?;
     configure_window(&app, &s)?;
@@ -196,7 +202,10 @@ pub async fn navigation_overlay_action(
     match action.as_str() {
         "drag" => {
             if settings(&app)?["locked"] == true {
-                return Err(crate::localization::LocalizedMessage::NavigationUnlockHud.into());
+                return Err(crate::error::AppError::localized(
+                    crate::error::ErrorCode::Refused,
+                    crate::localization::LocalizedMessage::NavigationUnlockHud,
+                ));
             }
             app.get_webview_window(LABEL)
                 .ok_or("HUD unavailable")?

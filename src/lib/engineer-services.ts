@@ -112,11 +112,7 @@ export function engineerBlueprints(name: string): EngineerBlueprint[] {
     (a, b) => a.module.localeCompare(b.module) || a.name.localeCompare(b.name),
   );
 }
-export function pinnedBlueprintLabel(value: string, name: string): string {
-  if (value.startsWith('manual:')) return value.slice(7);
-  if (value.startsWith('personal:')) return value.slice(9);
-  const match = engineerBlueprints(name).find((b) => b.id === value);
-  if (match) return `${match.module} — ${match.name}`;
-  // Previous pin plans stored only a blueprint key, without the module type.
-  return `${engineeringName(value)} · module not recorded`;
+/** A manual or personal pin's own words, without its `manual:` or `personal:` prefix. */
+export function pinnedBlueprintLabel(value: string): string {
+  return value.replace(/^(?:manual|personal):/, '');
 }

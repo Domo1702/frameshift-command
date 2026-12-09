@@ -53,13 +53,16 @@ import {
   type HgeVoiceOutcome,
   type HgeVoiceRequest,
 } from '../lib/hge-voice-search';
-import { signalRemaining } from '../lib/signals';
-import { confirmedSignals, useNow } from './records';
-import { CandidateSystemName } from './Nearby';
-import { isRawToken, useGameText } from './system-search/game-text';
+import { signalSecondsLeft } from '../lib/signals';
+import { confirmedSignals } from './records';
+import { useNow } from '../lib/use-now';
+import { CandidateSystemName } from './CandidateSystemName';
+import { isRawToken } from '../localization/game-text';
+import { useGameText } from '../localization/use-game-text';
 import { SearchRadiusSelect } from './SearchRadiusSelect';
 import { StudioModal } from './studio/StudioModal';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { formatNumber, formatTime } from '../lib/utils';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import './hge-operations.css';
 
@@ -83,7 +86,7 @@ export function HgeOperations({
   demo: boolean;
   enabled: boolean;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common']);
   const termLocale = useGameTermLocale();
   const materialLabel = (material: string) => gameLabel(termLocale, 'material', material, material);
   const allegianceLabel = (allegiance: string) =>
@@ -106,6 +109,15 @@ export function HgeOperations({
   const includeExpired = saved?.includeExpired ?? false;
   const last = saved?.last;
   const now = useNow();
+  /** How long a signal has left, in words. */
+  const lifetime = (s: Pick<Signal, 'evidence'>) => {
+    const seconds = signalSecondsLeft(s, now);
+    if (seconds === null) return l10n('hgeOperations.text.lifetimeUnknown');
+    if (seconds === 0) return l10n('common:signalRows.text.expired');
+    return l10n('hgeOperations.text.timeLeft', {
+      time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+    });
+  };
   const radius = useApp((s) => normalizeSearchRadius(s.searchRadii.hge));
   const discovery = useApp((s) => s.discoveryRequest);
   const requestedMaterial = useApp((s) => s.hgeMaterial);
@@ -276,13 +288,13 @@ export function HgeOperations({
       answer({
         ok: false,
         code: 'search_failed',
-        message: e instanceof CommandError ? e.english : errorText(e),
+        message: e instanceof CommandError ? e.message : localizedErrorText(i18n, e),
       });
       if (contextRef.current === ticket && generation.current === serial)
         setError(
           e instanceof UnrecognisedReport
             ? l10n('hgeOperations.message.unrecognisedReport')
-            : errorText(e),
+            : localizedErrorText(i18n, e),
         );
     } finally {
       if (generation.current === serial) setPending('');
@@ -363,14 +375,13 @@ export function HgeOperations({
                   </div>
                   <div className="hge-signal-facts">
                     <span>
-                      {l10n('hgeOperations.text.threat')}
-                      {s.ThreatLevel ?? l10n('hgeOperations.text.unknown')}
+                      {s.ThreatLevel == null
+                        ? l10n('hgeOperations.message.threatUnknown')
+                        : l10n('hgeOperations.message.threat', { level: s.ThreatLevel })}
                     </span>
                     <span>
                       <Clock3 size={14} />
-                      {signalRemaining(s, now) === 'No expiry reported'
-                        ? l10n('hgeOperations.text.lifetimeUnknown')
-                        : signalRemaining(s, now)}
+                      {lifetime(s)}
                     </span>
                   </div>
                   <small>
@@ -548,8 +559,7 @@ export function HgeOperations({
         </header>
         {error && (
           <p className="hge-error" role="alert">
-            {error}
-            {last ? l10n('hgeOperations.text.previousSavedResults') : ''}
+            {last ? l10n('hgeOperations.message.searchFailed', { error }) : error}
           </p>
         )}
         {changed && !busy && (
@@ -567,12 +577,13 @@ export function HgeOperations({
         ) : last ? (
           <>
             <p className="hge-result-context">
-              {l10n('hgeOperations.text.reference')}
-              <strong>{last.query.system}</strong> · {formatNumber(last.query.radius)}
-              {l10n('hgeOperations.text.ly')}
-              {materialLabel(last.query.material)} · {factionState(last.query.state)}
-              {l10n('hgeOperations.text.providerPage')}
-              {last.query.page + 1}
+              {l10n('hgeOperations.message.searchContext', {
+                system: last.query.system,
+                radius: formatNumber(last.query.radius),
+                material: materialLabel(last.query.material),
+                state: factionState(last.query.state),
+                page: last.query.page + 1,
+              })}
             </p>
             <div className="hge-candidate-grid">
               {visible.map((r) => {
@@ -604,8 +615,9 @@ export function HgeOperations({
                         · {states(f) || l10n('hgeOperations.text.stateUnknown')}
                       </p>
                       <small>
-                        {last.report.provider} · {observationAge(r.updated_at, now)} ·{' '}
-                        {reportStatus(last.report, now)}
+                        {last.report.provider} ·{' '}
+                        {localizedText(i18n, observationAge(r.updated_at, now))} ·{' '}
+                        {localizedText(i18n, reportStatus(last.report, now))}
                       </small>
                       <p className="hge-material">
                         {l10n('hgeOperations.message.candidate', {
@@ -691,7 +703,7 @@ export function HgeOperations({
             </div>
             <p className="hge-source">
               <Database size={13} />
-              {last.report.provider} · {reportStatus(last.report, now)}
+              {last.report.provider} · {localizedText(i18n, reportStatus(last.report, now))}
               {l10n('hgeOperations.text.retrieved')} {formatTime(last.report.retrieved_at)}
               {last.report.warning && ` · ${last.report.warning}`}
             </p>
@@ -777,7 +789,7 @@ export function HgeOperations({
                   [l10n('hgeOperations.label.source'), detail.search.report.provider],
                   [
                     l10n('hgeOperations.label.classification'),
-                    `${classification(detail.search.report.classification)} · ${reportStatus(detail.search.report, now)}`,
+                    `${classification(detail.search.report.classification)} · ${localizedText(i18n, reportStatus(detail.search.report, now))}`,
                   ],
                   [
                     l10n('hgeOperations.label.observed'),
@@ -833,12 +845,7 @@ export function HgeOperations({
                     l10n('hgeOperations.label.spawningFaction'),
                     spawningFaction(detail.signal) || l10n('common:status.unknown'),
                   ],
-                  [
-                    l10n('hgeOperations.label.lifetime'),
-                    signalRemaining(detail.signal, now) === 'No expiry reported'
-                      ? l10n('hgeOperations.text.lifetimeUnknown')
-                      : signalRemaining(detail.signal, now),
-                  ],
+                  [l10n('hgeOperations.label.lifetime'), lifetime(detail.signal)],
                   [
                     l10n('hgeOperations.label.observed'),
                     formatTime(detail.signal.evidence?.observed_at),

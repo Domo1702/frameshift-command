@@ -175,7 +175,8 @@
     "usageLimit": "Limite d’utilisation EliteHub atteinte ; actualisation suspendue",
     "rejected": "Erreur GraphQL EliteHub ; requête, schéma ou quota d’utilisation refusé. Les observations en cache restent disponibles.",
     "noCache": "Aucun rapport EliteHub en cache pour cette recherche",
-    "unavailable": "Le service EliteHub est indisponible"
+    "unavailable": "Le service EliteHub est indisponible",
+    "paused": "Actualisation EliteHub suspendue jusqu’à {{until}}"
   },
   "ai": {
     "consent": "Donnez d’abord votre consentement au partage avec l’IA à la demande dans les paramètres",
@@ -210,5 +211,14 @@
     "unreachable": "Impossible de joindre Spansh ; les données locales du journal restent disponibles",
     "unavailable": "Spansh est indisponible (HTTP {{status}})",
     "paused": "Spansh a demandé à FrameShift Command de ralentir ; les requêtes reprendront dans environ {{seconds}} s"
+  },
+  "storage": {
+    "settingsLoad": "Les paramètres n'ont pas pu être chargés : {{error}}",
+    "settingsMigrate": "Les paramètres n'ont pas pu être transférés dans la base de données : {{error}}",
+    "settingsSave": "Les paramètres n'ont pas pu être enregistrés : {{error}}",
+    "voicePreferences": "Impossible d'enregistrer les préférences vocales : {{error}}",
+    "notificationsSave": "L'historique ou les paramètres des notifications n'ont pas pu être enregistrés : {{error}}",
+    "notificationsLoad": "Impossible de charger l'historique des notifications : {{error}}",
+    "voiceAnnouncement": "Annonce vocale : {{error}}"
   }
 }

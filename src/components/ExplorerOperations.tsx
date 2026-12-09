@@ -38,6 +38,7 @@ import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import './explorer/explorer.css';
 import './explorer/route-knowledge.css';
+import { localizedErrorText } from '../lib/localized-text';
 export function ExplorerOperations({
   c,
   demo,
@@ -47,7 +48,7 @@ export function ExplorerOperations({
   demo: boolean;
   external?: boolean;
 }) {
-  const { t: l10n } = useTranslation(['exploration', 'common']);
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common']);
   const scope = systemScope(c, demo),
     saved = useExplorerWorkspace((s) => s.entries[scope]);
   const session = saved ?? newExplorerSession(),
@@ -97,12 +98,14 @@ export function ExplorerOperations({
     useExplorerWorkspace.getState().update(scope, patch);
     void saveExplorerWorkspace(scope).catch((e) => {
       if (scopeRef.current === scope)
-        setError(l10n('explorerOperations.message.saveFailed', { error: String(e) }));
+        setError(
+          l10n('explorerOperations.message.saveFailed', { error: localizedErrorText(i18n, e) }),
+        );
     });
   };
   // Reads the current language when a load fails, without reloading when only that changes.
   const loadFailed = useEffectEvent((e: unknown) =>
-    setError(l10n('explorerOperations.message.loadFailed', { error: String(e) })),
+    setError(l10n('explorerOperations.message.loadFailed', { error: localizedErrorText(i18n, e) })),
   );
   useEffect(() => {
     void loadExplorerWorkspace(scope).catch(loadFailed);

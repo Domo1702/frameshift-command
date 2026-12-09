@@ -53,7 +53,8 @@
       "disabledRecordedFit": "Desactivado en la configuración registrada",
       "noAmmunition": "No hay munición",
       "noRecordedHardpoints": "No hay armamento registrado para esta nave.",
-      "ammoLastRecorded": "La munición es el último valor registrado; los disparos no se siguen. El daño base excluye las modificaciones de ingeniería."
+      "ammoLastRecorded": "La munición es el último valor registrado; los disparos no se siguen. El daño base excluye las modificaciones de ingeniería.",
+      "fuelFed": "Alimentado por combustible"
     },
     "accessible": {
       "hullLastReported": "Casco · último dato notificado",
@@ -80,6 +81,10 @@
       "absolute": "Absoluto",
       "antiXeno": "Antixeno",
       "unknown": "Desconocido"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} cada uno"
     }
   },
   "state": {
@@ -228,9 +233,7 @@
       "average": "media galáctica · {{source}} · {{date}}",
       "averageHistorical": "Media galáctica histórica · {{source}} · {{date}}",
       "recordedMarket": "mercado registrado",
-      "manualEstimate": "Estimación manual",
-      "marketData": "Datos del mercado",
-      "marketSale": "Venta registrada"
+      "manualEstimate": "Estimación manual"
     }
   },
   "combatChart": {
@@ -268,8 +271,6 @@
       "noReportedComposition": "No se ha notificado la composición.",
       "materialProportionsAs": "Proporciones de material según el informe; sin resto sintético.",
       "timedEstimateEarly": "Estimación por tiempo; las pérdidas tempranas no se notifican. La capacidad de varios controladores es compartida.",
-      "unit": "unidad",
-      "units": "unidades",
       "noRecordedRefinery": "No hay refinados completados registrados.",
       "cargoInventoryUnavailable": "El inventario de carga no está disponible para esta nave.",
       "refineryBinFill": "Llenado de contenedores de la refinería / número de fragmentos: no disponible",
@@ -331,7 +332,10 @@
       "bountiesAwarded": "Recompensas otorgadas {{value}} · Bonos de combate otorgados {{value2}}",
       "bountiesRedeemed": "Recompensas cobradas {{value}} · Bonos de combate cobrados {{value2}}",
       "sessionHistory": "Historial de la sesión ({{length}})",
-      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unidades refinadas"
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · {{value5}} unidades refinadas",
+      "refinedUnitCount_one": "{{count}} unidad",
+      "refinedUnitCount_many": "{{count}} unidades",
+      "refinedUnitCount_other": "{{count}} unidades"
     },
     "tab": {
       "liveCombat": "Combate en directo",

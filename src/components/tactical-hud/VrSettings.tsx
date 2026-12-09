@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { isOneOf } from '../../lib/closed-sets';
+import { hasKey, isOneOf } from '../../lib/closed-sets';
 import { record } from '../../lib/source-row';
 import { useHud } from '../../lib/tactical-hud/store';
 import {
@@ -14,7 +14,8 @@ import {
   type VrLayout,
   type VrSlot,
 } from '../../lib/tactical-hud/vr';
-import { displayLocale, download } from '../../lib/utils';
+import { download } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import { tCopy } from '../../lib/tactical-hud/copy';
 import { Button } from '../ui/button';
 import './vr-settings.css';
@@ -40,11 +41,6 @@ const reasonKeys = {
   'empty-scene': 'emptyScene',
   visible: 'visible',
 } as const;
-/** A VR panel setting in the display language; English keeps the figure it has always shown. */
-const vrFigure = (value: number) => {
-  const locale = displayLocale();
-  return locale ? value.toLocaleString(locale) : value;
-};
 
 function SpatialPreview({ layout }: { layout: VrLayout }) {
   const { t: l10n } = useTranslation('overlay');
@@ -212,9 +208,10 @@ function ProfileControls({
 
 export function VrSettings() {
   const { t: l10n } = useTranslation('overlay');
+  const { decimal, fixed } = useDisplayFormat();
   const vrReason = (reason: string) =>
-    Object.hasOwn(reasonKeys, reason)
-      ? l10n(`vrSettings.reason.${reasonKeys[reason as keyof typeof reasonKeys]}`)
+    hasKey(reasonKeys, reason)
+      ? l10n(`vrSettings.reason.${reasonKeys[reason]}`)
       : l10n('vrSettings.text.vrStatusUnavailable');
   const [slot, setSlot] = useState<VrSlot>('left');
   const config = useHud((state) => state.config);
@@ -286,7 +283,7 @@ export function VrSettings() {
           <dd>
             {detail?.uploads
               ? l10n('vrSettings.text.msUploads', {
-                  value: detail.uploadMs.toFixed(2),
+                  value: fixed(detail.uploadMs, 2),
                   uploads: detail.uploads,
                 })
               : '—'}
@@ -370,12 +367,12 @@ export function VrSettings() {
         />
         {l10n('vrSettings.text.showSpatialPanel')}
       </label>
-      {vrFields.map(([key, , min, max, step, unit]) => (
+      {vrFields.map(([key, min, max, step, unit]) => (
         <label className="tactical-hud-range" key={key}>
           <span>
             {l10n(`vrSettings.field.${key}`)}{' '}
             <b>
-              {vrFigure(panel[key])}
+              {decimal(panel[key])}
               {unit}
             </b>
           </span>

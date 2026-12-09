@@ -2,8 +2,15 @@ import type { Commander, ExplorerSystem, Observation, Organic, Sale, SurfaceBody
 import { coordinates, distance, type Point } from './routes';
 import { sphericalNavigation, surfaceNavigation, type SurfaceTarget } from './surface-navigation';
 import reference from '../../data/exobiology-reference.json';
-import { environmentPredictions, biologyRuleVersion } from './exobiology-predictions';
-import { displayLocale } from './utils';
+import {
+  environmentPredictions,
+  biologyRuleVersion,
+  type SpeciesEvidence,
+} from './exobiology-predictions';
+import { commonWord, displayLocale } from './utils';
+import { englishFormats, formatters } from '../localization/formatters';
+import type { english } from '../localization/catalogues';
+import { LocalizedError } from './localized-text';
 
 export const predictionVersion = biologyRuleVersion;
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -13,10 +20,11 @@ export const symbol = (v: unknown) =>
   normalize(v)
     .replace(/^\$codex_ent_/, '')
     .replace(/_(?:genus_)?name;$/, '');
+/** A figure in the display language's digits with its unit, or the word for unknown. */
 export const known = (v: unknown, suffix = '') =>
   finite(v)
-    ? `${v.toLocaleString(displayLocale(), { maximumFractionDigits: 2 })}${suffix}`
-    : 'Unknown';
+    ? `${formatters(displayLocale() ?? englishFormats).decimal(v)}${suffix}`
+    : commonWord('status.unknown', 'Unknown');
 /** The names an organism record carries (all optional: a sighting or sale may lack any of them). */
 export type OrganismNames = {
   Genus?: string | null;
@@ -224,7 +232,11 @@ export type Prediction = {
   genus: string;
   species?: string;
   classification: 'CONFIRMED' | 'POSSIBLE' | 'UNKNOWN';
-  evidence: string;
+  /**
+   * Why a possible or unknown organism is listed, by the documented rules; a confirmed one has none here, as its
+   * journal record is its evidence.
+   */
+  evidence: readonly SpeciesEvidence[];
   value?: number;
   record?: Organic;
   model: string;
@@ -239,7 +251,7 @@ export function predictOrganics(
     genus: text(r.Genus_Localised || r.Genus),
     species: organicName(r),
     classification: 'CONFIRMED',
-    evidence: `ScanOrganic · ${r.last_recorded}. Species observed; global discovery and bonus unknown.`,
+    evidence: [],
     value: organicValue(r),
     record: r,
     model: predictionVersion,
@@ -250,7 +262,7 @@ export function predictOrganics(
       id: genus.Genus,
       genus: genus.Genus_Localised || genus.Genus,
       classification: 'CONFIRMED',
-      evidence: 'SAASignalsFound confirms genus only. Species and variant unknown.',
+      evidence: [],
       model: predictionVersion,
     });
   }
@@ -268,7 +280,11 @@ export function predictOrganics(
       species: candidate.name,
       classification: 'POSSIBLE',
       value: candidate.value,
-      evidence: `${candidate.evidence.join('. ')}. Source: ${candidate.source}. No variant or occurrence probability inferred.`,
+      evidence: [
+        ...candidate.evidence,
+        { key: 'exobiology:speciesEvidence.source', values: { source: candidate.source } },
+        { key: 'exobiology:speciesEvidence.noProbability' },
+      ],
       model: candidate.model,
     });
   }
@@ -278,9 +294,13 @@ export function predictOrganics(
       id: 'unknown',
       genus: 'Unidentified biology',
       classification: 'UNKNOWN',
-      evidence: biologicalSignals(body)
-        ? 'Biological signals recorded; genus and species not yet identified.'
-        : 'Insufficient recorded biological evidence.',
+      evidence: [
+        {
+          key: biologicalSignals(body)
+            ? 'exobiology:speciesEvidence.signalsUnidentified'
+            : 'exobiology:speciesEvidence.insufficient',
+        },
+      ],
       model: predictionVersion,
     });
   return rows;
@@ -330,23 +350,13 @@ export function routeProgress(route: Waypoint[], c?: Commander) {
   }
   return { current, next, remaining, visited, distance: length, final: route.at(-1) };
 }
-/** A route file the parser refused: `key` and `values` are its catalogue message, `message` the English for logs. */
-export class CsvRouteError extends Error {
-  constructor(
-    message: string,
-    readonly key: ExplorationKey,
-    readonly values?: { row: number },
-  ) {
-    super(message);
-    this.name = 'CsvRouteError';
-  }
-}
+/** A route file the parser refused, for a reason in the exploration catalogue's `explorerRoute.message`. */
+const refuseCsv = (
+  reason: keyof (typeof english)['exploration']['explorerRoute']['message'],
+  values?: { row: number },
+) => new LocalizedError(`exploration:explorerRoute.message.${reason}`, values);
 export function parseCsv(input: string): Waypoint[] {
-  if (input.length > 5_000_000)
-    throw new CsvRouteError(
-      'CSV exceeds 5 MB. Split the route into smaller files.',
-      'explorerRoute.message.csvTooLarge',
-    );
+  if (input.length > 5_000_000) throw refuseCsv('csvTooLarge');
   const rows: string[][] = [];
   let row: string[] = [],
     field = '',
@@ -366,11 +376,7 @@ export function parseCsv(input: string): Waypoint[] {
         }
       } else field += ch;
     } else if (ch === '"') {
-      if (field || closed)
-        throw new CsvRouteError(
-          'Unexpected quote in CSV.',
-          'explorerRoute.message.unexpectedQuote',
-        );
+      if (field || closed) throw refuseCsv('unexpectedQuote');
       quote = true;
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
       row.push(field.trim());
@@ -381,34 +387,18 @@ export function parseCsv(input: string): Waypoint[] {
         row = [];
         if (ch === '\r' && input[i + 1] === '\n') i++;
       }
-    } else if (closed && ch.trim())
-      throw new CsvRouteError(
-        'Unexpected text after a quoted CSV field.',
-        'explorerRoute.message.textAfterQuote',
-      );
+    } else if (closed && ch.trim()) throw refuseCsv('textAfterQuote');
     else if (!closed) field += ch;
-    if (rows.length > 20000)
-      throw new CsvRouteError(
-        'CSV contains more than 20,000 rows.',
-        'explorerRoute.message.tooManyRows',
-      );
+    if (rows.length > 20000) throw refuseCsv('tooManyRows');
   }
-  if (quote)
-    throw new CsvRouteError(
-      'CSV contains an unterminated quoted field.',
-      'explorerRoute.message.unterminatedQuote',
-    );
+  if (quote) throw refuseCsv('unterminatedQuote');
   row.push(field.trim());
   if (row.some(Boolean)) rows.push(row);
   const header = rows.shift()?.map((s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? [];
   const find = (...names: string[]) =>
     names.map((n) => header.indexOf(n)).find((i) => i >= 0) ?? -1;
   const system = find('system', 'systemname', 'starsystem');
-  if (system < 0)
-    throw new CsvRouteError(
-      'Missing System Name column. Use a Spansh CSV with System, System Name or Star System.',
-      'explorerRoute.message.missingSystemColumn',
-    );
+  if (system < 0) throw refuseCsv('missingSystemColumn');
   const cols = {
     x: find('x', 'systemx'),
     y: find('y', 'systemy'),
@@ -421,19 +411,10 @@ export function parseCsv(input: string): Waypoint[] {
   const seen = new Set<string>();
   const route: Waypoint[] = [];
   for (const [i, r] of rows.entries()) {
-    if (!r[system] || r[system].length > 250)
-      throw new CsvRouteError(
-        `Row ${i + 2}: missing or invalid system name.`,
-        'explorerRoute.message.invalidSystemName',
-        { row: i + 2 },
-      );
+    if (!r[system] || r[system].length > 250) throw refuseCsv('invalidSystemName', { row: i + 2 });
     const raw = [r[cols.x], r[cols.y], r[cols.z]];
     if (raw.some(Boolean) && (!raw.every(Boolean) || raw.some((n) => !Number.isFinite(Number(n)))))
-      throw new CsvRouteError(
-        `Row ${i + 2}: invalid or incomplete coordinates.`,
-        'explorerRoute.message.invalidCoordinates',
-        { row: i + 2 },
-      );
+      throw refuseCsv('invalidCoordinates', { row: i + 2 });
     const coords: Point | undefined = raw.every(Boolean)
       ? [Number(raw[0]), Number(raw[1]), Number(raw[2])]
       : undefined;
@@ -449,8 +430,7 @@ export function parseCsv(input: string): Waypoint[] {
       note: r[cols.note] || undefined,
     });
   }
-  if (!route.length)
-    throw new CsvRouteError('CSV contains no route systems.', 'explorerRoute.message.noSystems');
+  if (!route.length) throw refuseCsv('noSystems');
   return route;
 }
 /** A CSV cell: text and numbers as written, anything structured as JSON. */

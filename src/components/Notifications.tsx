@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
 import {
   gameLabel,
   miningGameLabel,
@@ -8,7 +9,7 @@ import { englishLocale, isLocale } from '../localization/locale-registry';
 import { messageText, readLocalizedMessage } from '../localization/messages';
 import { renderNotificationCopy } from '../lib/notification-copy';
 import { formatters } from '../localization/formatters';
-import { isOneOf } from '../lib/closed-sets';
+import { hasKey, isOneOf } from '../lib/closed-sets';
 import { StudioModal } from './studio/StudioModal';
 import { DiscoveryWindow } from './DiscoveryWindow';
 import { explorerIndex } from '../lib/explorer';
@@ -74,7 +75,7 @@ import {
   remainingSignalTime,
   notificationDescription,
 } from '../lib/notification-presentation';
-import { displayLocale, errorText } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 
 const names = {
   exobiology: 'Exobiology',
@@ -432,7 +433,7 @@ export function NotificationsHost({
   demo: boolean;
   watching: boolean;
 }) {
-  const { t: l10n } = useTranslation('notifications');
+  const { t: l10n, i18n } = useTranslation('notifications');
   const revision = useNotifications((s) => s.revision),
     ready = useNotifications((s) => s.ready),
     overlay = useNotifications((s) => s.overlay);
@@ -448,12 +449,12 @@ export function NotificationsHost({
     [detail, setDetail] = useState<NotificationEvent | null>(null);
   const reportOverlayError = useEffectEvent((e: unknown) =>
     useNotifications.setState({
-      error: l10n('notificationsHost.message.overlayError', { error: errorText(e) }),
+      error: l10n('notificationsHost.message.overlayError', { error: localizedErrorText(i18n, e) }),
     }),
   );
   const reportSoundError = useEffectEvent((e: unknown) =>
     useNotifications.setState({
-      error: l10n('notificationsHost.message.soundError', { error: errorText(e) }),
+      error: l10n('notificationsHost.message.soundError', { error: localizedErrorText(i18n, e) }),
     }),
   );
   // Each change shows the current in-app notice, or lets the shown one leave (the effect below removes it).
@@ -607,10 +608,9 @@ export function NotificationsHost({
 }
 function NotificationDetails({ event, close }: { event: NotificationEvent; close: () => void }) {
   const { t: l10n } = useTranslation('notifications');
+  const format = useDisplayFormat();
   const sourceLabel = (source: string) =>
-    Object.hasOwn(sourceLabels, source)
-      ? l10n(sourceLabels[source as keyof typeof sourceLabels])
-      : source;
+    hasKey(sourceLabels, source) ? l10n(sourceLabels[source]) : source;
   const { title, detail } = useNoticeCopy(event);
   return (
     <StudioModal title={l10n('notificationDetails.title.discoveryDetails')} onClose={close}>
@@ -621,11 +621,11 @@ function NotificationDetails({ event, close }: { event: NotificationEvent; close
       <p>
         {l10n(verificationLabel(event))} · {sourceLabel(event.source)}
       </p>
-      <p>{new Date(event.timestamp).toLocaleString(displayLocale())}</p>
+      <p>{format.timestamp(event.timestamp)}</p>
       {event.estimatedValue && (
         <p>
           {l10n('notificationDetails.message.baseEstimate', {
-            value: event.estimatedValue.credits.toLocaleString(displayLocale()),
+            value: format.decimal(event.estimatedValue.credits),
           })}
         </p>
       )}
@@ -718,6 +718,7 @@ function DiscoveryEntry({
   openDetails: (record: NotificationRecord) => void;
 }) {
   const { t: l10n } = useTranslation('notifications');
+  const format = useDisplayFormat();
   const { title, detail } = useNoticeCopy(r);
   return (
     <article
@@ -751,11 +752,11 @@ function DiscoveryEntry({
         {r.estimatedValue && (
           <span className="notification-history-value">
             {l10n('discoveryEntry.message.estimatedBase', {
-              value: r.estimatedValue.credits.toLocaleString(displayLocale()),
+              value: format.decimal(r.estimatedValue.credits),
             })}
           </span>
         )}
-        <small>{new Date(r.timestamp).toLocaleTimeString(displayLocale())}</small>
+        <small>{format.timeOfDay(r.timestamp)}</small>
       </button>
       <div className="notification-history-actions">
         <button

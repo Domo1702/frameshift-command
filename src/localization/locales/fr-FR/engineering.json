@@ -248,8 +248,6 @@
       "desiredGrade": "Grade souhaité",
       "experimentalEffect": "Effet expérimental",
       "goalName": "Nom de l'objectif",
-      "fixedOneTime": "Modification d'ingénieur fixe, unique · ",
-      "crTargetOwnership": " Cr. La possession de la cible et les emplacements de modification disponibles doivent être vérifiés en jeu. Seuls les équipements compatibles vérifiés par la référence sont proposés ; aucun grade expérimental ne s'applique.",
       "recipeSource": "Source de la recette",
       "catalogPlanningTarget": "Cible de planification du catalogue ; la possession n'est pas enregistrée.",
       "lastLoadoutEngineering": " · Dernière ingénierie de la configuration : {{value}} G{{value2}}. Cet instantané peut être obsolète ; les jets restants sont saisis ci-dessous.",
@@ -258,7 +256,8 @@
       "recordedWorkshopAccess": "L'accès à l'atelier enregistré est inférieur au grade prévu. Améliorez l'accès avant d'appliquer cet objectif.",
       "combinedStockShortages": "Stocks et manques combinés",
       "noCompatibleVerified": "Aucune recette ni aucun module compatible vérifié n'est disponible pour cette sélection.",
-      "goalSaved": "Objectif d'ingénierie enregistré localement. L'inventaire et la configuration sont inchangés."
+      "goalSaved": "Objectif d'ingénierie enregistré localement. L'inventaire et la configuration sont inchangés.",
+      "personalRecipeNote": "Modification d'ingénieur fixe, unique · {{credits}} Cr. La possession de la cible et les emplacements de modification disponibles doivent être vérifiés en jeu. Seuls les équipements compatibles vérifiés par la référence sont proposés ; aucun grade expérimental ne s'applique."
     },
     "option": {
       "none": "Aucun"
@@ -553,7 +552,8 @@
       "noReliableSite": "La référence fournie ne contient actuellement aucun site fiable pour ce matériau. Consultez Détails pour les méthodes d'obtention ou ajoutez un emplacement que vous avez vérifié.",
       "noReliableSiteOfType": "La référence fournie ne contient actuellement aucun site fiable de ce type pour ce matériau. Consultez Détails pour les méthodes d'obtention ou ajoutez un emplacement que vous avez vérifié.",
       "buildRequires": "{{build}} · {{amount}} requis",
-      "addedToWatchlist": "Ajouté à la liste de suivi"
+      "addedToWatchlist": "Ajouté à la liste de suivi",
+      "goalRequired": "Objectif : {{name}} · {{required}} requis"
     },
     "tab": {
       "bestLocations": "Meilleurs emplacements",
@@ -582,15 +582,15 @@
       "currentSystemUnknown": "Le système actuel est inconnu.",
       "cachedCommunityReports": "Rapports communautaires en cache",
       "communityReports": "Rapports communautaires",
-      "retrieved": "· Récupéré ",
       "noMatchingTrader": "Aucun rapport de négociant correspondant.",
       "ly": "{{value}} LY",
       "distanceUnavailable": "Distance indisponible",
-      "updated": "· Mis à jour ",
       "unknown": "inconnu"
     },
     "message": {
-      "nearby": "Négociants {{value}} à proximité"
+      "nearby": "Négociants {{value}} à proximité",
+      "source": "{{provider}} · {{kind}} · Récupéré {{time}}",
+      "distanceUpdated": "{{distance}} · Mis à jour {{time}}"
     }
   },
   "materialTile": {
@@ -757,7 +757,8 @@
         "combat": "{{rank}}",
         "trade": "{{rank}}",
         "federalNavy": "{{rank}}",
-        "index": "rang {{value}}"
+        "index": "rang {{value}}",
+        "imperialNavy": "{{rank}}"
       }
     },
     "next": {
@@ -876,9 +877,28 @@
       "consumables": "Consommables",
       "data": "Données",
       "empty": "Rien d’enregistré",
-      "stolen": "{{count}} volé(s)",
       "missionCargo": "Cargaison de mission",
-      "incomplete": "Les quantités peuvent être incomplètes"
+      "incomplete": "Les quantités peuvent être incomplètes",
+      "stolen_one": "{{count}} volé",
+      "stolen_many": "{{count}} volés",
+      "stolen_other": "{{count}} volés"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Amélioration de la configuration de vaisseau",
+      "focusUnlock": "Progression : {{focus}}",
+      "engineerUnlock": "Débloquer {{engineer}}",
+      "buildEngineering": "Ingénierie de {{build}}"
+    },
+    "desired": {
+      "unlock": "Débloquer les ingénieurs sélectionnés et leurs véritables prérequis",
+      "buildEngineering": "Appliquer l'ingénierie déjà prévue dans {{build}} ; possession non vérifiée",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Ateliers suggérés parmi les ingénieurs compatibles, en privilégiant l'accès enregistré et la proximité. Les alternatives restent disponibles dans l'arbre."
     }
   }
 }

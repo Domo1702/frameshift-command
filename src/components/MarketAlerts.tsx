@@ -4,9 +4,12 @@ import type { Commander } from '../lib/types';
 import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '../lib/markets';
 import { useMarkets, useMarketWorkspace, openCommodities } from '../lib/market-workspace';
 import { useApp } from '../lib/store';
-import { displayLocale } from '../lib/utils';
-import { alertDestination, sendAlertDestination } from '../lib/alert-destination';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { alertDestination } from '../lib/alert-destination';
 import { activeCommander, refused } from '../lib/voice-commander';
+import { eliteIntel } from './EliteIntelIntegration';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
+import { translator } from '../localization/i18n';
 
 const running = new Set<string>();
 export async function checkMarketAlert(
@@ -32,9 +35,8 @@ export async function checkMarketAlert(
     const next = {
       ...current,
       lastChecked: new Date().toISOString(),
-      lastMatch: matches.length
-        ? `${matches.length} matching reported markets`
-        : 'No matching reports',
+      lastMatches: matches.length,
+      lastMatch: undefined,
       lastSignature: signature,
       error: undefined,
     };
@@ -49,19 +51,33 @@ export async function checkMarketAlert(
       useApp.getState().arrivalAlerts
     ) {
       useMarkets.setState({
-        notice: `Market report: ${alert.name} · ${matches[0].station}, ${matches[0].system}. Reported price ${matches[0][alert.query.side]} Cr/t; verify in game.`,
+        notice: {
+          key: 'trade:marketAlertMonitor.message.marketReport',
+          values: {
+            alert: alert.name,
+            station: matches[0].station,
+            system: matches[0].system,
+            price: matches[0][alert.query.side] ?? '—',
+          },
+        },
       });
       // Elite Intel can then plot to the alert's system on "take me there".
       const commander = activeCommander();
       const destination = refused(commander) ? null : alertDestination(commander, matches[0]);
-      if (destination) sendAlertDestination(destination);
+      if (destination) eliteIntel.alertDestination(destination);
     }
   } catch (e) {
     const entry = useMarkets.getState().entries[scope];
     if (entry)
       useMarkets.getState().save(scope, {
         alerts: entry.value.alerts.map((a) =>
-          a.id === alert.id ? { ...a, lastChecked: new Date().toISOString(), error: String(e) } : a,
+          a.id === alert.id
+            ? {
+                ...a,
+                lastChecked: new Date().toISOString(),
+                error: localizedErrorText(translator.engine, e),
+              }
+            : a,
         ),
       });
   } finally {
@@ -69,7 +85,7 @@ export async function checkMarketAlert(
   }
 }
 export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }) {
-  const { t: l10n } = useTranslation('trade');
+  const { t: l10n, i18n } = useTranslation('trade');
   const { scope, ready } = useMarketWorkspace(c, demo),
     enabled = useApp((s) => s.arrivalAlerts),
     notice = useMarkets((s) => s.notice);
@@ -99,7 +115,7 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
   return notice && enabled ? (
     <div className="market-alert-popup" role="status">
       <strong>{l10n('marketAlertMonitor.text.newMarketReport')}</strong>
-      <p>{notice}</p>
+      <p>{localizedText(i18n, notice)}</p>
       <button
         onClick={() => {
           useApp.getState().setPage('Market Alerts');
@@ -119,6 +135,13 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
 }
 export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
+  const format = useDisplayFormat();
+  const lastMatch = (a: MarketAlert) =>
+    a.lastMatches === undefined
+      ? (a.lastMatch ?? l10n('marketAlerts.text.noCheckYet'))
+      : a.lastMatches
+        ? l10n('marketAlerts.message.matchingMarkets', { count: a.lastMatches })
+        : l10n('marketAlerts.text.noMatchingReports');
   const workspace = useMarketWorkspace(c, demo);
   const [checking, setChecking] = useState('');
   function update(id: string, changes: Partial<MarketAlert>) {
@@ -196,11 +219,12 @@ export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
               {l10n('marketAlerts.text.scheduledChecks')}
             </label>
             <small>
-              {l10n('marketAlerts.text.lastChecked')}
-              {a.lastChecked
-                ? new Date(a.lastChecked).toLocaleString(displayLocale())
-                : l10n('marketAlerts.text.never')}{' '}
-              · {a.lastMatch ?? l10n('marketAlerts.text.noCheckYet')}
+              {l10n('marketAlerts.message.lastChecked', {
+                time: a.lastChecked
+                  ? format.timestamp(a.lastChecked)
+                  : l10n('marketAlerts.text.never'),
+                result: lastMatch(a),
+              })}
             </small>
             {a.error && (
               <small role="status" className="red">

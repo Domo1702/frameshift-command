@@ -20,7 +20,8 @@
       "partialUnknown": "Partial / unknown",
       "analysed": "Analysed",
       "progress": "In progress",
-      "noScanorganicObservation": "No organic sample recorded for this body. Discover a species with the in-game sampler."
+      "noScanorganicObservation": "No organic sample recorded for this body. Discover a species with the in-game sampler.",
+      "noEstimate": "No estimate"
     },
     "accessible": {
       "exobiologyBody": "Exobiology body"
@@ -107,7 +108,7 @@
       "headingOver": "{{heading}} over {{distance}}",
       "sampleBearing": "{{distance}} at bearing {{bearing}}",
       "bodyNumber": "Body {{id}}",
-      "biologicalSignalCount_one": "{{count}} biological signals",
+      "biologicalSignalCount_one": "{{count}} biological signal",
       "biologicalSignalCount_other": "{{count}} biological signals",
       "sampleCoordinate": "Sample {{index}} · {{coordinate}}",
       "waypointDistance": "{{name}} · {{distance}} at {{bearing}}",
@@ -302,6 +303,48 @@
       "identified": "Species identified",
       "community": "Community report",
       "unsurveyed": "Unsurveyed"
+    }
+  },
+  "speciesEvidence": {
+    "landable": "Landable {{planetClass}}; {{atmosphere}}",
+    "dssGenusMatches": "DSS genus matches; species still unconfirmed",
+    "signalsPresent": "Biological signals present; genus/species unconfirmed",
+    "noSurvey": "No biological survey yet; environmental candidate only",
+    "auditedConditions": "Audited species-specific body, atmosphere and environmental conditions",
+    "regionMatches": "Regional conditions match {{region}} (approximate raster)",
+    "pressureMatches": "Surface pressure matches species limits",
+    "gravityMatches": "Gravity matches species limits",
+    "compositionMatches": "Recorded atmospheric composition matches",
+    "starVariantPossible": "An eligible star-dependent variant remains possible; colour unconfirmed",
+    "materialVariantPossible": "A material-dependent variant remains possible; colour unconfirmed",
+    "speciesIdentified": "Species identified {{date}}",
+    "speciesIdentifiedUndated": "Species identified (date unavailable)",
+    "samplesComplete": "Three samples analysed; base estimate, not a confirmed sale",
+    "samplingIncomplete": "Sampling incomplete",
+    "genusOnly": "DSS identifies a genus, not its species or payout.",
+    "communityReported": "Previously reported on this body; retrieved {{date}}",
+    "communityReportedUndated": "Previously reported on this body; retrieved date unavailable",
+    "communityUnconfirmed": "Not confirmed by this Commander; discovery/first-footfall status unverified",
+    "noGeneticPayout": "No supported genetic-sampling payout for this Codex entry",
+    "genusSupporting": "DSS confirms this genus only; the species uses the separately labelled evidence.",
+    "source": "Source: {{source}}",
+    "noProbability": "No variant or occurrence probability inferred",
+    "signalsUnidentified": "Biological signals recorded; genus and species not yet identified",
+    "insufficient": "Insufficient recorded biological evidence",
+    "missing": {
+      "gravity": "Gravity unavailable",
+      "surfacePressure": "Surface pressure unavailable",
+      "surfaceTemperature": "Surface temperature unavailable",
+      "arrivalDistance": "Arrival distance unavailable",
+      "nebulaDistance": "Nebula distance unavailable",
+      "atmosphereComposition": "Atmospheric composition unavailable",
+      "systemStars": "System star classes unavailable",
+      "systemAddress": "System address unavailable",
+      "temperatureAdvisory": "Outside published temperature band; tentative OD-style possibility",
+      "galacticRegion": "Galactic region unavailable",
+      "volcanism": "Volcanism unavailable",
+      "parentStar": "Parent star class unavailable",
+      "surfaceMaterials": "Surface material composition unavailable"
     }
   }
 }

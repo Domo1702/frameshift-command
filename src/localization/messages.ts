@@ -7,10 +7,13 @@ import type { LocaleId } from './locale-registry';
 /** A Rust command error the commander can act on; its words live in the `errors` catalogue. */
 export type ErrorMessage = Extract<LocalizedMessage, { messageKey: `errors:${string}` }>;
 type ErrorKey = ErrorMessage['messageKey'];
-/** How an argument is shown: `count` as a number in the display language, `code` (an HTTP status) and `text` as sent. */
-type ArgumentKind = 'count' | 'code' | 'text';
+/**
+ * How an argument is shown: `count` as a number in the display language, `time` (an RFC 3339 instant) as a date and
+ * time in the display language, `code` (an HTTP status) and `text` as sent.
+ */
+type ArgumentKind = 'count' | 'code' | 'time' | 'text';
 type ArgumentKinds<M> = M extends { arguments: infer A }
-  ? { readonly [K in keyof A]-?: A[K] extends number ? 'count' | 'code' : 'text' }
+  ? { readonly [K in keyof A]-?: A[K] extends number ? 'count' | 'code' : 'time' | 'text' }
   : Record<string, never>;
 
 /**
@@ -168,6 +171,7 @@ export const errorArguments: { readonly [M in ErrorMessage as M['messageKey']]: 
     'errors:canonn.unavailable': { status: 'code' },
     'errors:canonn.noBodies': {},
     'errors:elitehub.unavailable': {},
+    'errors:elitehub.paused': { until: 'time' },
     'errors:spansh.unreachable': {},
     'errors:spansh.unavailable': { status: 'code' },
     'errors:spansh.paused': { seconds: 'count' },
@@ -198,7 +202,9 @@ function errorText(engine: i18n, locale: LocaleId, message: ErrorMessage): strin
         name,
         kind === 'count' && typeof value === 'number'
           ? formatters(locale).decimal(value)
-          : String(value),
+          : kind === 'time' && typeof value === 'string'
+            ? formatters(locale).timestamp(value)
+            : String(value),
       ];
     }),
   );
@@ -237,7 +243,13 @@ function readErrorMessage(messageKey: ErrorKey, values: unknown): ErrorMessage |
   const read: Record<string, string | number> = {};
   for (const [name, kind] of kinds) {
     const value = given?.[name];
-    if (kind === 'text' ? typeof value !== 'string' : !Number.isFinite(value)) return undefined;
+    const valid =
+      kind === 'text'
+        ? typeof value === 'string'
+        : kind === 'time'
+          ? typeof value === 'string' && Number.isFinite(Date.parse(value))
+          : Number.isFinite(value);
+    if (!valid) return undefined;
     read[name] = value as string | number;
   }
   return { messageKey, arguments: read } as unknown as ErrorMessage;

@@ -1,4 +1,5 @@
-import { journalSymbol, materialBySymbol, materialByName, normalize, spelledOut } from './catalog';
+import { journalSymbol, materialBySymbol, materialByName, normalize } from './catalog';
+import { spelledOut } from '../localization/game-text';
 import type { Commander, Evidence } from './types';
 
 export type MaterialPickup = {
@@ -50,7 +51,8 @@ export function pickupStorage(c: Commander, pickup: MaterialPickup) {
       material?.name ??
       (typeof record?.display_name === 'string' && !record.display_name.startsWith('$')
         ? record.display_name
-        : readableSymbol(pickup.name)),
+        : // A symbol no catalogue names reads as words: `tg_newdata` is `Tg newdata`.
+          spelledOut(journalSymbol(pickup.name))),
     category: material?.category ?? pickup.category,
     owned,
     capacity,
@@ -58,9 +60,4 @@ export function pickupStorage(c: Commander, pickup: MaterialPickup) {
     // A decimal keeps one remaining slot distinct from completely full storage.
     percentFree: free != null && capacity ? Math.round((free / capacity) * 1000) / 10 : null,
   };
-}
-/** A material symbol no catalogue names, spelled out as words: `tg_newdata` is `Tg newdata`. */
-function readableSymbol(symbol: string) {
-  const words = spelledOut(journalSymbol(symbol) || symbol);
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }

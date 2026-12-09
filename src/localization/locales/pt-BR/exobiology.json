@@ -20,7 +20,8 @@
       "partialUnknown": "Parcial / desconhecido",
       "analysed": "Analisado",
       "progress": "Em andamento",
-      "noScanorganicObservation": "Nenhuma amostra orgânica registrada para este corpo. Descubra uma espécie com o amostrador do jogo."
+      "noScanorganicObservation": "Nenhuma amostra orgânica registrada para este corpo. Descubra uma espécie com o amostrador do jogo.",
+      "noEstimate": "Sem estimativa"
     },
     "accessible": {
       "exobiologyBody": "Exobiologia do corpo"
@@ -303,6 +304,48 @@
       "identified": "Espécie identificada",
       "community": "Relato da comunidade",
       "unsurveyed": "Não pesquisado"
+    }
+  },
+  "speciesEvidence": {
+    "landable": "Pousável: {{planetClass}}; {{atmosphere}}",
+    "dssGenusMatches": "O gênero do DSS confere; espécie ainda não confirmada",
+    "signalsPresent": "Sinais biológicos presentes; gênero/espécie não confirmados",
+    "noSurvey": "Ainda sem levantamento biológico; apenas candidato por condições ambientais",
+    "auditedConditions": "Condições auditadas específicas da espécie para o corpo, a atmosfera e o ambiente",
+    "regionMatches": "As condições regionais conferem com {{region}} (grade aproximada)",
+    "pressureMatches": "A pressão da superfície está dentro dos limites da espécie",
+    "gravityMatches": "A gravidade está dentro dos limites da espécie",
+    "compositionMatches": "A composição atmosférica registrada confere",
+    "starVariantPossible": "Uma variante elegível dependente da estrela continua possível; cor não confirmada",
+    "materialVariantPossible": "Uma variante dependente de materiais continua possível; cor não confirmada",
+    "speciesIdentified": "Espécie identificada em {{date}}",
+    "speciesIdentifiedUndated": "Espécie identificada (data indisponível)",
+    "samplesComplete": "Três amostras analisadas; estimativa base, não uma venda confirmada",
+    "samplingIncomplete": "Amostragem incompleta",
+    "genusOnly": "O DSS identifica um gênero, não sua espécie nem seu pagamento.",
+    "communityReported": "Já relatado neste corpo; obtido em {{date}}",
+    "communityReportedUndated": "Já relatado neste corpo; data de obtenção indisponível",
+    "communityUnconfirmed": "Não confirmado por este comandante; status de descoberta/primeiro passo não verificado",
+    "noGeneticPayout": "Nenhum pagamento de amostragem genética suportado para esta entrada do Códex",
+    "genusSupporting": "O DSS confirma apenas este gênero; a espécie se baseia nas evidências indicadas separadamente.",
+    "source": "Fonte: {{source}}",
+    "noProbability": "Nenhuma variante ou probabilidade de ocorrência inferida",
+    "signalsUnidentified": "Sinais biológicos registrados; gênero e espécie ainda não identificados",
+    "insufficient": "Evidências biológicas registradas insuficientes",
+    "missing": {
+      "gravity": "Gravidade indisponível",
+      "surfacePressure": "Pressão da superfície indisponível",
+      "surfaceTemperature": "Temperatura da superfície indisponível",
+      "arrivalDistance": "Distância do ponto de chegada indisponível",
+      "nebulaDistance": "Distância da nebulosa indisponível",
+      "atmosphereComposition": "Composição atmosférica indisponível",
+      "systemStars": "Classes estelares do sistema indisponíveis",
+      "systemAddress": "Endereço do sistema indisponível",
+      "temperatureAdvisory": "Fora da faixa de temperatura publicada; possibilidade provisória ao estilo OD",
+      "galacticRegion": "Região galáctica indisponível",
+      "volcanism": "Vulcanismo indisponível",
+      "parentStar": "Classe da estrela-mãe indisponível",
+      "surfaceMaterials": "Composição de materiais da superfície indisponível"
     }
   }
 }

@@ -293,7 +293,32 @@
       "techBrokerUnknown": "Технологический брокер – тип неизвестен",
       "humanBroker": "Технологический брокер людей",
       "guardianBroker": "Технологический брокер Стражей",
-      "traders": "Торговцы"
+      "traders": "Торговцы",
+      "engineer": "Инженер",
+      "livery": "Оформление",
+      "shop": "Магазин",
+      "socialSpace": "Общая зона",
+      "bartender": "Бармен",
+      "powerplay": "Контакт Powerplay",
+      "redemptionOffice": "Пункт погашения",
+      "carrierManagement": "Управление носителем",
+      "carrierFuel": "Склад трития",
+      "colonisation": "Колонизация системы",
+      "docking": "Стыковка",
+      "dockingComputer": "Компьютер стыковки",
+      "stationOperations": "Операции станции",
+      "flightControl": "Управление полётами",
+      "stationMenu": "Меню станции",
+      "generatedMissions": "Сгенерированные миссии",
+      "docksideMissions": "Миссии в доке",
+      "tuning": "Настройка",
+      "workshop": "Мастерская",
+      "carrierVendor": "Торговец носителя",
+      "colonisationContribution": "Вклад в колонизацию",
+      "squadronBank": "Банк эскадрильи",
+      "refinery": "Переработка",
+      "modulePacks": "Наборы модулей",
+      "initiatives": "Инициативы"
     }
   },
   "routeKnowledge": {
@@ -316,6 +341,14 @@
   },
   "format": {
     "notObserved": "Не наблюдалось",
-    "hoursMinutes": "{{hours}} ч {{minutes}} мин"
+    "hoursMinutes": "{{hours}} ч {{minutes}} мин",
+    "minutes": "{{minutes}} мин",
+    "days": "{{days}} д"
+  },
+  "units": {
+    "lightYears": "{{value}} св. лет",
+    "gravity": "{{value}} G",
+    "tonnes": "{{value}} т",
+    "megabytes": "{{value}} МБ"
   }
 }

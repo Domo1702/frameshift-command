@@ -25,59 +25,6 @@
       "stopped": "Angehalten. Die laufende Anfrage beim Anbieter kann noch in dessen Cache abgeschlossen werden."
     }
   },
-  "miningLocations": {
-    "text": {
-      "ringTypesSuitable": "Ringtypen, die für die gewählte Ware geeignet sind. Untersuchen Sie Asteroiden mit Erzsuche-Drohnen, um den Rohstoff zu bestätigen; dies sind Kandidaten ohne bestätigten Hotspot oder Ertrag.",
-      "landableBodiesReported": "Landefähige Himmelskörper mit gemeldetem Anteil an Oberflächenmaterial. Das ist die Zusammensetzung des Himmelskörpers, keine Fundwahrscheinlichkeit und kein genauer Fundort.",
-      "landableBodiesReportedPlanetaryMining": "Landefähige Himmelskörper mit gemeldeten planetaren Abbauorten zur Erkundung mit dem Rhino. Fundortspezifische Waren und Koordinaten der Vorkommen liefern diese Berichte nicht.",
-      "enableSpanshNearby": "Aktivieren Sie in den Einstellungen „Spansh-Suchen in der Nähe“, um Community-Daten zu durchsuchen.",
-      "externalSearchesDisabled": "Externe Suchanfragen werden während der simulierten Wiedergabe deaktiviert.",
-      "referenceSystem": "Referenzsystem",
-      "radiusLy": "Radius (LY)",
-      "rawMaterial": "Rohmaterial",
-      "commodity": "Ware",
-      "grade": " · Stufe ",
-      "recordedStock": " · Erfasster Bestand:",
-      "rhinoCommodities": "Rhino-Waren:",
-      "searchTheirSelling": ". Suchen Sie unten nach Märkten, die sie kaufen.",
-      "frontierSurfaceMining": "Frontier-Referenz zum Oberflächenabbau",
-      "nearbyRecordsRecent": "Einträge in der Nähe mit aktuellen Quelldaten werden auf dieser Seite bevorzugt.",
-      "systemBody": "System / Himmelskörper",
-      "distanceArrival": "Entfernung / Ankunft",
-      "materialShareSurface": "Materialanteil / Oberfläche",
-      "ringComposition": "Ring / Zusammensetzung",
-      "miningLocationsSurface": "Abbauorte / Oberfläche",
-      "signalObservation": "Signalbeobachtung",
-      "bodyRecordUpdated": "Eintrag des Himmelskörpers aktualisiert",
-      "reportedLocations": "{{sites}} gemeldete Orte",
-      "prospectConfirm": "{{composition}} · zur Bestätigung untersuchen",
-      "volcanismUnknown": "Vulkanismus unbekannt",
-      "siteCommoditiesUnknown": "Waren des Fundorts unbekannt"
-    },
-    "accessible": {
-      "referenceSystem": "Referenzsystem: {{title}}",
-      "target": "Ziel: {{title}}"
-    },
-    "placeholder": {
-      "systemName": "Systemname"
-    },
-    "option": {
-      "noPlanetaryIndex": " · Kein planetarer Index"
-    },
-    "action": {
-      "searching": "Suchen…",
-      "searchNearby": "In der Nähe suchen",
-      "refreshResults": "Ergebnisse aktualisieren",
-      "previous": "Zurück"
-    },
-    "message": {
-      "reference": "Referenz: {{system}} · {{value2}} LY{{value3}} · {{value4}}{{value5}}indizierte Treffer · Seite {{value6}}",
-      "ls": "{{value}} ls"
-    },
-    "label": {
-      "radius": "Radius: {{title}}"
-    }
-  },
   "modeTabs": {
     "accessible": {
       "method": "Abbaumodus",
@@ -151,9 +98,6 @@
       "spanshOffLocal": " Spansh ist deaktiviert; lokale Beobachtungen bleiben verfügbar.",
       "externalSearchesDisabled": " Externe Suchen sind in der Wiedergabe deaktiviert.",
       "noCommunityHotspot": " Kein Community-Hotspot-Index für diese Ware; nutzen Sie die Kandidatenorte.",
-      "matching": " passend ",
-      "prospects": "Kandidaten",
-      "observations": "Beobachtungen",
       "noReference": "Keine Referenz",
       "sortBy": "Sortieren nach",
       "systemRing": "System / Ring",
@@ -189,8 +133,6 @@
       "cargoUnknownSearch": "Fracht unbekannt; Suchmenge bleibt bearbeitbar",
       "sellCommodity": "Ware verkaufen",
       "journalConfirmedRecorded": "Im Journal bestätigt = erfasster Scan · Von der Community gemeldet = externe Beobachtung · Veraltet = älter als 30 Tage · Kandidat = Untersuchung erforderlich · Datumsangaben sind Beobachtungsdaten der Quelle, nicht Downloadzeiten.",
-      "spanshRetrieved": "Spansh abgerufen ",
-      "cacheExpires": "; Cache läuft ab",
       "hotspotsColumn": "Hotspots",
       "unreportedSiteCommodities": "Waren des Fundorts unbekannt"
     },
@@ -228,7 +170,12 @@
       "communityPage": "Community-Seite {{value}} · {{value2}} indizierte Himmelskörper",
       "reportedSites": "{{quantity}} Fundorte",
       "noVerifiedProspects": "Keine bestätigten Abbaukandidaten verfügbar.",
-      "localOnly": "Passende lokale Beobachtungen werden angezeigt. Community-Suchen erfordern die Spansh-Zustimmung und den Live-Journalmodus."
+      "localOnly": "Passende lokale Beobachtungen werden angezeigt. Community-Suchen erfordern die Spansh-Zustimmung und den Live-Journalmodus.",
+      "spanshRetrieved": "Spansh abgerufen {{retrieved}}; Cache läuft ab {{expires}}.",
+      "matchingProspects_one": "{{count}} passender Kandidat · {{reference}} · {{radius}}",
+      "matchingProspects_other": "{{count}} passende Kandidaten · {{reference}} · {{radius}}",
+      "matchingObservations_one": "{{count}} passende Beobachtung · {{reference}} · {{radius}}",
+      "matchingObservations_other": "{{count}} passende Beobachtungen · {{reference}} · {{radius}}"
     },
     "label": {
       "miningSearchRadius": "Suchradius für den Abbau"
@@ -305,8 +252,6 @@
       "source": "Quelle",
       "distance": "Entfernung",
       "action": "Aktion",
-      "hotspot": "Hotspot",
-      "hotspots": "Hotspots",
       "replay": "Wiedergabe",
       "replaySearchesOff": "Wiedergabe · Suchen aus",
       "enableSpanshSearches": "Spansh-Suchen aktivieren",
@@ -324,6 +269,10 @@
     },
     "label": {
       "dashboardMiningSearch": "Abbau-Suchradius im Dashboard"
+    },
+    "message": {
+      "hotspots_one": "{{count}} Hotspot",
+      "hotspots_other": "{{count}} Hotspots"
     }
   },
   "profileEditor": {
@@ -582,7 +531,8 @@
       "materialContent": "Der Scan enthält Angaben zum Materialgehalt.",
       "noMethodDetails": "Der Scan liefert keine methodenspezifischen Angaben zu Vorkommen oder Abbau.",
       "cargoUnverified": "Frachtraum nicht bestätigt.",
-      "noLimpets": "Keine Drohnen gemeldet."
+      "noLimpets": "Keine Drohnen gemeldet.",
+      "unrecorded": "Von einer früheren Version erfasst; der Grund wurde nicht gespeichert."
     },
     "limpet": {
       "Prospector": "Prospektor-Drohne",
@@ -597,6 +547,15 @@
     "quoteSource": {
       "marketData": "Marktdaten",
       "marketSale": "Erfasster Verkauf"
+    },
+    "builtInProfile": {
+      "platinum": "Platin-Laserabbau",
+      "osmium": "Osmiumabbau",
+      "mixed": "Abbau gemischter Mineralien",
+      "core": "Kernabbau",
+      "diamonds": "Tieftemperaturdiamanten",
+      "materials": "Materialsammlung",
+      "custom": "Benutzerdefiniert"
     }
   },
   "reserveLevel": {

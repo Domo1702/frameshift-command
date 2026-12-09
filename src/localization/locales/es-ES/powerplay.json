@@ -139,7 +139,9 @@
       "chooseReference": "Elige un sistema de referencia con coordenadas registradas: tu ubicación actual o un sistema del historial de tu diario.",
       "selectedNetworkSystem_one": "Sistema de red seleccionado · {{count}} observación coincidente",
       "selectedNetworkSystem_other": "Sistema de red seleccionado · {{count}} observaciones coincidentes",
-      "selectedNetworkSystem_many": "Sistema de red seleccionado · {{count}} observaciones coincidentes"
+      "selectedNetworkSystem_many": "Sistema de red seleccionado · {{count}} observaciones coincidentes",
+      "workspaceLoadFailed": "No se pudo cargar el espacio de trabajo de Powerplay: {{error}}",
+      "workspaceSaveFailed": "No se pudieron guardar los cambios: {{error}}"
     },
     "tab": {
       "myPower": "Mi potencia",
@@ -238,7 +240,6 @@
       "retrievedCacheExpires": "Obtenido {{value}} · la caché caduca {{value2}}",
       "enableCommunityData": "Active los datos de la comunidad en los ajustes de arriba para buscar en EliteHub.",
       "sortReports": "Ordenar informes",
-      "unavailable": "No disponible",
       "cached": "En caché · ",
       "elitehubVault": "EliteHub Vault",
       "loadingReports": "Cargando informes…",
@@ -254,7 +255,9 @@
       "communityReportedElitehub": "Notificado por la comunidad · EliteHub Vault",
       "currentSystemSources": "Las fuentes del sistema actual no coinciden",
       "noCommunityObservation": "No hay observaciones de la comunidad disponibles para el sistema actual.",
-      "evidenceCached": "En caché"
+      "evidenceCached": "En caché",
+      "olderThanDay": "Más de 24 horas / marca de tiempo general del sistema",
+      "generalTimestamp": "Marca de tiempo general del sistema; hora de la observación de Powerplay no disponible"
     },
     "action": {
       "useCurrentSystem": "Usar el sistema actual",
@@ -282,11 +285,51 @@
     },
     "message": {
       "radiusReportsProvider": "{{length}} informes dentro del radio · las páginas del proveedor contienen hasta 25",
-      "journal": "Diario {{value}} · comunidad{{value2}}{{value3}}"
+      "journal": "Diario {{value}} · comunidad{{value2}}{{value3}}",
+      "powerDisagreement": "Poder controlador: diario «{{journal}}», comunidad «{{community}}»",
+      "stateDisagreement": "Estado: diario «{{journal}}», comunidad «{{community}}»",
+      "refreshFailed": "No se pudo actualizar; se conservan los informes obtenidos anteriormente. {{error}}",
+      "settingsNotSaved": "No se guardaron los ajustes: {{error}}"
     },
     "label": {
       "copySystem": "Copiar sistema",
       "copyCoordinates": "Copiar coordenadas"
+    },
+    "fact": {
+      "commander": "Comandante",
+      "pledgedPower": "Poder jurado",
+      "rank": "Rango",
+      "merits": "Méritos",
+      "currentSystem": "Sistema actual",
+      "latestJournalUpdate": "Última actualización del diario",
+      "controllingPower": "Poder controlador",
+      "state": "Estado",
+      "controlTierProgress": "Progreso del nivel de control",
+      "reinforcement": "Refuerzo",
+      "undermining": "Socavamiento",
+      "vulnerability": "Vulnerabilidad",
+      "coordinates": "Coordenadas",
+      "distanceFromReference": "Distancia desde la referencia",
+      "providerSystemUpdated": "Sistema actualizado por el proveedor",
+      "retrieved": "Obtenido",
+      "freshness": "Antigüedad",
+      "system": "Sistema",
+      "powerplayState": "Estado de Powerplay",
+      "observed": "Observado",
+      "power": "Poder"
+    },
+    "column": {
+      "systemCopy": "Sistema / Copiar",
+      "powerState": "Poder / Estado",
+      "control": "Control",
+      "vulnerability": "Vulnerabilidad",
+      "distance": "Distancia",
+      "updatedSource": "Actualizado / Fuente"
+    },
+    "note": {
+      "providerPaging": "25 informes por página, ordenados por la distancia del proveedor. El radio se aplica a estos registros localmente. Un controlador o una vulnerabilidad ausentes significan no disponible, no sin reclamar. updatedAt es una marca de tiempo general del sistema.",
+      "cached": "Informes de EliteHub obtenidos anteriormente; revise las horas de origen y de obtención. Sin conexión o con la actualización automática desactivada pueden mostrarse datos más antiguos.",
+      "refreshPaused": "Actualización en pausa por el límite de solicitudes o la espera del proveedor; se muestran los informes en caché"
     }
   },
   "powerplayNetwork": {
@@ -321,7 +364,8 @@
       "noLossAll": "No se ha establecido la pérdida de todo el apoyo conocido. Puede haber otras anclas observadas.",
       "selectSystemInspect": "Seleccione un sistema para inspeccionar su red registrada.",
       "insufficientGeographicCoverage": "Cobertura geográfica insuficiente para una previsión completa en cascada. Este modelo no predice que un sistema vaya a caer, ni la influencia futura, las puntuaciones de control o las probabilidades de éxito. Las anclas no observadas y los cambios de ciclo posteriores pueden alterar el resultado.",
-      "publicMechanicsReference": "Referencia pública de mecánicas"
+      "publicMechanicsReference": "Referencia pública de mecánicas",
+      "notSupportAnchor": "No es un ancla de apoyo observada"
     },
     "heading": {
       "supportDependencies": "Dependencias de apoyo",
@@ -331,6 +375,18 @@
       "lySupportRange": "{{value}} LY · alcance de apoyo de {{radius}} LY",
       "hypothetical": "Hipotético · {{value}}",
       "recordedDependentsLose": "{{length}} dependientes registrados pierden todo el apoyo observado en este escenario"
+    },
+    "option": {
+      "removeAnchor": "Quitar el ancla seleccionada",
+      "fortifyAnchor": "Cambiar el ancla seleccionada a Fortificado",
+      "exploitAnchor": "Cambiar el ancla seleccionada a Explotado"
+    },
+    "fact": {
+      "recordedPower": "Poder registrado",
+      "supportRange": "Alcance de apoyo",
+      "observed": "Observado",
+      "freshness": "Antigüedad",
+      "knownRelationships": "Relaciones conocidas"
     }
   },
   "pPSource": {

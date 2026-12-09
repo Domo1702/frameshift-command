@@ -7,7 +7,8 @@ import type { HullReading } from './generated/HullReading';
 import type { ShieldReading } from './generated/ShieldReading';
 import type { OperationWarning } from './generated/OperationWarning';
 import type { Commander } from './types';
-import { componentName, moduleBySymbol, journalSymbol, shipName, spelledOut } from './catalog';
+import { componentName, moduleBySymbol, journalSymbol, shipName } from './catalog';
+import { spelledOut } from '../localization/game-text';
 import collectorReference from '../../data/collector-reference.json';
 /** Collector limpet controllers by module symbol; most symbols have no entry. */
 const collectorControllers: Record<string, { capacity: number; lifetime: number } | undefined> =
@@ -104,6 +105,8 @@ export function ageMs(stamp: unknown, now = Date.now()) {
 }
 export const numeric = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0;
+/** A percentage the journal reported (0 to 100), or null when the value is not one. */
+export const reportedPercent = (n: unknown) => (numeric(n) && n <= 100 ? n : null);
 export function statusTelemetry(
   c: Commander | undefined,
   watching: boolean,
@@ -190,8 +193,7 @@ export function commodityName(symbol: unknown, localized?: unknown): string {
   const match = findCommodity(aliases[key] ?? key);
   if (match) return match.name;
   // WHY: a good the catalogue does not know yet is shown as words, never as the journal's symbol.
-  const words = spelledOut(typeof symbol === 'string' ? symbol : '');
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Unknown commodity';
+  return spelledOut(typeof symbol === 'string' ? symbol : '') || 'Unknown commodity';
 }
 /** @param moduleName how a fitted module is named: the English label unless a screen names it in its language */
 export function shipOperational(
@@ -398,6 +400,20 @@ export function collectorEstimate(c: Commander | undefined, now = Date.now(), li
           )
         : null,
   };
+}
+/** Combat awards in each of the last ten two-minute windows up to `now`, oldest first, for the session chart. */
+export function combatActivityBuckets(rows: readonly OperationRecord[], now: number) {
+  return Array.from({ length: 10 }, (_, i) => {
+    const end = now - (9 - i) * 120000;
+    const events = rows.filter(
+      (r) => Date.parse(r.timestamp) > end - 120000 && Date.parse(r.timestamp) <= end,
+    );
+    return {
+      bounty: events.filter((r) => r.event === 'Bounty').length,
+      bond: events.filter((r) => ['FactionKillBond', 'CapShipBond'].includes(r.event)).length,
+      pvp: events.filter((r) => r.event === 'PVPKill').length,
+    };
+  });
 }
 export function activeTarget(
   ops: Operations,

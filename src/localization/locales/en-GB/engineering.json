@@ -248,8 +248,6 @@
       "desiredGrade": "Desired grade",
       "experimentalEffect": "Experimental effect",
       "goalName": "Goal name",
-      "fixedOneTime": "Fixed one-time engineer modification · ",
-      "crTargetOwnership": " Cr. Target ownership and available modification slots must be verified in game. Only reference-verified compatible equipment is offered; no experimental grades apply.",
       "recipeSource": "Recipe source",
       "catalogPlanningTarget": "Catalog planning target; ownership is not recorded.",
       "lastLoadoutEngineering": " · Last loadout engineering: {{value}} G{{value2}}. This snapshot may be stale; remaining rolls are entered below.",
@@ -258,7 +256,8 @@
       "recordedWorkshopAccess": "Recorded workshop access is below the planned grade. Improve access before applying this goal.",
       "combinedStockShortages": "Combined stock and shortages",
       "noCompatibleVerified": "No compatible verified recipe or module is available for this selection.",
-      "goalSaved": "Engineering goal saved locally. Inventory and loadout are unchanged."
+      "goalSaved": "Engineering goal saved locally. Inventory and loadout are unchanged.",
+      "personalRecipeNote": "Fixed one-time engineer modification · {{credits}} Cr. Target ownership and available modification slots must be verified in game. Only reference-verified compatible equipment is offered; no experimental grades apply."
     },
     "option": {
       "none": "None"
@@ -553,7 +552,8 @@
       "noReliableSite": "No reliable site is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
       "noReliableSiteOfType": "No reliable site of this type is currently available in the bundled reference for this material. See Details for acquisition methods or add a personally verified location.",
       "buildRequires": "{{build}} · {{amount}} required",
-      "addedToWatchlist": "Added to watchlist"
+      "addedToWatchlist": "Added to watchlist",
+      "goalRequired": "Goal: {{name}} · {{required}} required"
     },
     "tab": {
       "bestLocations": "Best locations",
@@ -582,15 +582,15 @@
       "currentSystemUnknown": "Current system unknown.",
       "cachedCommunityReports": "Cached community reports",
       "communityReports": "Community reports",
-      "retrieved": "· Retrieved ",
       "noMatchingTrader": "No matching trader reports returned.",
       "ly": "{{value}} LY",
       "distanceUnavailable": "Distance unavailable",
-      "updated": "· Updated ",
       "unknown": "unknown"
     },
     "message": {
-      "nearby": "Nearby {{value}} traders"
+      "nearby": "Nearby {{value}} traders",
+      "source": "{{provider}} · {{kind}} · Retrieved {{time}}",
+      "distanceUpdated": "{{distance}} · Updated {{time}}"
     }
   },
   "materialTile": {
@@ -757,7 +757,8 @@
         "combat": "combat {{rank}}",
         "trade": "trade {{rank}}",
         "federalNavy": "Federal Navy {{rank}}",
-        "index": "rank {{value}}"
+        "index": "rank {{value}}",
+        "imperialNavy": "Imperial Navy {{rank}}"
       }
     },
     "next": {
@@ -876,9 +877,27 @@
       "consumables": "Consumables",
       "data": "Data",
       "empty": "Nothing recorded",
-      "stolen": "{{count}} stolen",
       "missionCargo": "Mission cargo",
-      "incomplete": "Quantities may be incomplete"
+      "incomplete": "Quantities may be incomplete",
+      "stolen_one": "{{count}} stolen",
+      "stolen_other": "{{count}} stolen"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Ship build upgrade",
+      "focusUnlock": "{{focus}} progression",
+      "engineerUnlock": "Unlock {{engineer}}",
+      "buildEngineering": "Engineer {{build}}"
+    },
+    "desired": {
+      "unlock": "Unlock the selected engineers and their real prerequisites",
+      "buildEngineering": "Apply the engineering already planned in {{build}}; ownership unverified",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Suggested workshops chosen from compatible engineers, favouring recorded access and proximity. Alternatives remain available in the tree."
     }
   }
 }

@@ -15,8 +15,8 @@ import {
 import { StudioModal } from '../studio/StudioModal';
 import { ExplorerPanel, Fact, Note, Status, CopyText, BodyArt } from './ExplorerShared';
 import { PriorDiscovery } from './PriorDiscovery';
-import { useGameText } from '../system-search/game-text';
-import { useExplorerText } from './explorer-text';
+import { useGameText } from '../../localization/use-game-text';
+import { useExplorerText } from '../../lib/use-explorer-text';
 import { keysOf } from '../../lib/closed-sets';
 import { formatTime } from '../../lib/utils';
 import { english } from '../../localization/catalogues';
@@ -278,17 +278,19 @@ export function ExplorerBodies({
         <table className="ex-body-table">
           <thead>
             <tr>
-              {[
-                'Body',
-                'Type',
-                'Arrival',
-                'Scan state',
-                'Bio',
-                'Atmosphere / gravity',
-                'Base est.',
-                'Actions',
-              ].map((t) => (
-                <th key={t}>{t}</th>
+              {(
+                [
+                  'body',
+                  'type',
+                  'arrival',
+                  'scanState',
+                  'bio',
+                  'atmosphereGravity',
+                  'baseEstimate',
+                  'actions',
+                ] as const
+              ).map((column) => (
+                <th key={column}>{l10n(`explorerBodies.column.${column}`)}</th>
               ))}
             </tr>
           </thead>

@@ -1,4 +1,5 @@
-use crate::{desktop::Runtime, error::AppError, voice::VoiceRuntime, voice_library::*};
+use crate::error::{AppError, ErrorCode};
+use crate::{desktop::Runtime, voice::VoiceRuntime, voice_library::*};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::Ordering};
 use tauri::{Manager, State};
@@ -20,7 +21,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
     let settings = serde_json::from_value::<EngineSettings>(v["settings"].clone())
         .unwrap_or_default()
         .normalized();
-    let warning = safe_path(&root).err().map(String::from);
+    let warning = safe_path(&root).err();
     let manager = crate::voice_library::Manager::new(root, settings);
     manager.library().error = warning;
     Ok(manager)
@@ -43,7 +44,7 @@ fn persist(
         .lock()
         .map_err(|_| "Database lock failed")?
         .set_pref(PREF, &json!({"root":root,"settings":settings})))
-    .map_err(crate::error::AppError::from)
+    .map_err(AppError::from)
 }
 #[tauri::command]
 pub fn voice_library_configure(
@@ -58,7 +59,10 @@ pub fn voice_library_configure(
         .lock()
         .map_err(|_| "Voice library lock failed")?;
     if l.busy {
-        return Err(crate::localization::LocalizedMessage::VoicePackBusy.into());
+        return Err(AppError::localized(
+            ErrorCode::Refused,
+            crate::localization::LocalizedMessage::VoicePackBusy,
+        ));
     }
     let root = folder
         .filter(|f| !f.trim().is_empty())
@@ -96,7 +100,10 @@ pub fn voice_library_install(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err(crate::localization::LocalizedMessage::VoiceOperationRunning.into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
         l.error = None;
@@ -132,7 +139,10 @@ pub async fn voice_library_maintain(
                     .is_some_and(|v| migrated_voice(v).starts_with(VOICE_PREFIX))
             })
         }) {
-            return Err(crate::localization::LocalizedMessage::VoiceAssignBeforeRemove.into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceAssignBeforeRemove,
+            ));
         }
     }
     crate::voice::voice_stop(runtime.clone())?;
@@ -143,18 +153,21 @@ pub async fn voice_library_maintain(
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err(crate::localization::LocalizedMessage::VoiceOperationRunning.into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
         let root = library.library().root.clone();
         let result = match action.as_str() {
-            "verify" => library.verify().map(|_| ()).map_err(AppError::from),
+            "verify" => library.verify().map(|_| ()),
             "remove" => remove(&root),
             "clear-cache" => {
                 if root.exists() {
-                    trim_cache(&root, 0).map_err(AppError::from)
+                    trim_cache(&root, 0)
                 } else {
                     Ok(())
                 }
@@ -164,7 +177,7 @@ pub async fn voice_library_maintain(
         {
             let mut l = library.library();
             l.busy = false;
-            l.error = result.as_ref().err().map(|e| e.message.clone());
+            l.error = result.as_ref().err().cloned();
             if action == "remove" && result.is_ok() {
                 l.verified = false;
             }

@@ -1043,8 +1043,7 @@
       "settingsUnreadable": "Не удалось прочитать сохранённые настройки HUD. Используются значения по умолчанию.",
       "telemetryUnavailable": "Телеметрия рабочего режима недоступна.",
       "stateNotDelivered": "Состояние тактического HUD не дошло до настольной среды.",
-      "statusUnavailable": "Статус тактического HUD недоступен.",
-      "stillLoading": "Настройки тактического HUD ещё загружаются."
+      "statusUnavailable": "Статус тактического HUD недоступен."
     },
     "activity": {
       "unknown": "Неизвестно",
@@ -1056,6 +1055,29 @@
       "combat": "Бой",
       "trading": "Торговля",
       "stationActivity": "Действия на станции"
+    },
+    "activityReason": {
+      "prospectorResult": "Действительный результат изыскателя",
+      "miningRefined": "Переработка сообщила о выработке",
+      "asteroidCracked": "Ядро астероида расколото",
+      "geneticSample": "Генетический пробоотборник сообщил о сканировании",
+      "attackReported": "Журнал сообщил о нападении",
+      "combatAward": "Журнал сообщил о награде за голову или боевой облигации",
+      "systemSurvey": "Обзор системы записал обнаруженные тела",
+      "commodityTransaction": "Сообщено о сделке с товарами",
+      "recentTravel": "Недавний перелёт корабля",
+      "travelStatus": "Перелёт по данным Status",
+      "dockedTrade": "Сделка с товарами в доке",
+      "stationContext": "Станция или стыковка",
+      "attackDuringActivity": "Недавнее нападение во время текущей активности",
+      "waitingForStatus": "Ожидание корректного обновления Status",
+      "noSpecialistEvidence": "Нет недавних признаков специализированной активности",
+      "noCompatibleEvidence": "Нет признаков, подходящих к текущей активности",
+      "waitingForEvidence": "Ожидание текущих данных игры",
+      "evidenceSettling": "Текущая активность сохраняется, пока признаки не подтвердятся",
+      "temporaryDisplay": "Временный выбор отображения",
+      "manualMode": "Выбран ручной режим",
+      "defensiveAssistance": "Временная защитная помощь"
     },
     "interruption": {
       "disabled": "Отключено",

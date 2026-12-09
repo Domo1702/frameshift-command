@@ -1,4 +1,6 @@
 import { record } from './source-row';
+import type { english } from '../localization/catalogues';
+import { LocalizedError, type CatalogueText, type CatalogueValues } from './localized-text';
 import {
   importPlan,
   validatePlan,
@@ -10,9 +12,21 @@ import {
 export type NavigationImport = {
   plan: RoutePlan;
   format: 'FrameShift JSON' | 'Spansh JSON' | 'Spansh CSV';
-  warnings: string[];
+  warnings: CatalogueText[];
   chooseKind: boolean;
 };
+type RoutePlanCopy = (typeof english)['navigation']['routePlan'];
+/** A file the import refuses, for a reason in the navigation catalogue's `routePlan.importError`. */
+const refuse = (reason: keyof RoutePlanCopy['importError'], values?: CatalogueValues) =>
+  new LocalizedError(`navigation:routePlan.importError.${reason}`, values);
+/** A column named in a row's refusal. */
+const column = (name: keyof RoutePlanCopy['importField']): CatalogueText => ({
+  key: `navigation:routePlan.importField.${name}`,
+});
+const warning = (name: keyof RoutePlanCopy['importWarning']): CatalogueText => ({
+  key: `navigation:routePlan.importWarning.${name}`,
+});
+const maxSystems = 2000;
 type Row = Record<string, unknown>;
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const object = (v: unknown): Row | null => record(v) ?? null;
@@ -43,21 +57,24 @@ export function importNavigationFile(
   hint: NavigationKind = 'neutron',
   importedAt = new Date().toISOString(),
 ): NavigationImport {
-  if (new TextEncoder().encode(text).length > 2_000_000) throw Error('Import exceeds 2 MB');
+  if (new TextEncoder().encode(text).length > 2_000_000)
+    throw new LocalizedError('navigation:routePlan.error.tooLarge', {
+      size: { key: 'common:units.megabytes', values: { value: 2 } },
+    });
   text = text.replace(/^\uFEFF/, '').trim();
-  if (!text) throw Error('The route file is empty');
+  if (!text) throw refuse('empty');
   // Each row is checked to be a record where it is read.
   let rows: unknown[],
     kind: NavigationKind = hint,
     chooseKind = false;
-  const warnings: string[] = [];
+  const warnings: CatalogueText[] = [];
   let format: NavigationImport['format'];
   if (/^[{[]/.test(text)) {
     let value: unknown;
     try {
       value = JSON.parse(exactAddresses(text));
     } catch {
-      throw Error('Invalid JSON route file');
+      throw refuse('invalidJson');
     }
     const root = object(value);
     if (root?.format === 'frameshift-navigation')
@@ -76,51 +93,41 @@ export function importNavigationFile(
             object(r)?.has_neutron != null,
         )
       )
-        throw Error(
-          'This is a Galaxy Plotter export. Use a Neutron Plotter or Fleet Carrier export here.',
-        );
+        throw refuse('galaxyPlotter');
       kind = 'carrier';
-    } else
-      throw Error(
-        'No Spansh route found. Download the completed Neutron or Fleet Carrier route as JSON or English CSV.',
-      );
+    } else throw refuse('noSpanshRoute');
     format = 'Spansh JSON';
   } else {
     const table = csvRows(text),
       header = table.shift()?.map(key) ?? [];
-    if (new Set(header).size !== header.length) throw Error('CSV has duplicate column headings');
+    if (new Set(header).size !== header.length) throw refuse('duplicateHeadings');
     if (!header.some((h) => ['system', 'systemname', 'starsystem'].includes(h)))
-      throw Error(
-        'Missing System Name column. Download JSON or set Spansh CSV exports to English.',
-      );
+      throw refuse('missingSystemColumn');
     if (header.some((h) => ['body', 'bodyname', 'estimatedscanvalue'].includes(h)))
-      throw Error('This is an exploration body list. Use a Neutron or Fleet Carrier route export.');
+      throw refuse('bodyList');
     if (header.some((h) => ['fuelremaining', 'fuelintank', 'inject', 'injection'].includes(h)))
-      throw Error(
-        'This is a Galaxy Plotter export. Use a Neutron Plotter or Fleet Carrier export here.',
-      );
+      throw refuse('galaxyPlotter');
     if (header.some((h) => h.startsWith('tritium') || h.includes('restock'))) kind = 'carrier';
     else if (header.some((h) => ['neutronstar', 'neutron'].includes(h)) && header.includes('jumps'))
       kind = 'neutron';
     else chooseKind = true;
     if (hint === 'galaxy' && chooseKind) kind = 'neutron';
     rows = table.map((r, i) => {
-      if (r.length !== header.length)
-        throw Error(`CSV row ${i + 2} has a different number of fields from its header`);
+      if (r.length !== header.length) throw refuse('fieldCount', { row: i + 2 });
       return Object.fromEntries(header.map((h, j) => [h, r[j]]));
     });
     format = 'Spansh CSV';
   }
-  if (rows.length < 2 || rows.length > 2000)
-    throw Error('Include 2–2,000 systems, starting with the origin');
+  if (rows.length < 2 || rows.length > maxSystems)
+    throw new LocalizedError('navigation:routePlan.error.systemCount', { min: 2, max: maxSystems });
   const waypoints = rows.map((raw, i): Waypoint => {
     const r = object(raw);
-    if (!r) throw Error(`Invalid route row ${i + 1}`);
+    if (!r) throw refuse('invalidRow', { row: i + 1 });
     const get = (...names: string[]) => {
       for (const n of names) if (r[n] != null) return r[n];
       return undefined;
     };
-    const num = (value: unknown, field: string): number | null => {
+    const num = (value: unknown, name: CatalogueText): number | null => {
       if (value == null || value === '') return null;
       const n =
         typeof value === 'number'
@@ -128,10 +135,10 @@ export function importNavigationFile(
           : typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim())
             ? Number(value)
             : NaN;
-      if (!Number.isFinite(n) || n < 0) throw Error(`Row ${i + 1}: invalid ${field}`);
+      if (!Number.isFinite(n) || n < 0) throw refuse('invalidNumber', { row: i + 1, field: name });
       return n;
     };
-    const flag = (value: unknown, field: string) => {
+    const flag = (value: unknown, name: CatalogueText) => {
       if (value == null || value === '') return false;
       if (
         value === true ||
@@ -145,13 +152,13 @@ export function importNavigationFile(
         (typeof value === 'string' && ['0', 'no', 'false'].includes(value.toLowerCase()))
       )
         return false;
-      throw Error(`Row ${i + 1}: invalid ${field} flag; use JSON or English CSV`);
+      throw refuse('invalidFlag', { row: i + 1, field: name });
     };
     /** A flag that may be unknown: a missing column or blank cell stays null rather than reading as no. */
-    const known = (value: unknown, field: string) =>
-      value == null || value === '' ? null : flag(value, field);
+    const known = (value: unknown, name: CatalogueText) =>
+      value == null || value === '' ? null : flag(value, name);
     const system = get('system', 'name', 'systemname', 'starsystem');
-    if (typeof system !== 'string') throw Error(`Row ${i + 1}: missing system name`);
+    if (typeof system !== 'string') throw refuse('missingSystem', { row: i + 1 });
     const leg = num(
       get(
         'distance_jumped',
@@ -163,12 +170,9 @@ export function importNavigationFile(
         'distancetravelledly',
         'distancely',
       ),
-      'leg distance',
+      column('legDistance'),
     );
-    if (i === 0 && leg != null && leg !== 0)
-      throw Error(
-        'The first row must be the route origin, with zero or blank previous-leg distance',
-      );
+    if (i === 0 && leg != null && leg !== 0) throw refuse('originLeg');
     const rawCoords =
       get('coords') ??
       (['x', 'y', 'z'].some((axis) => get(axis) != null && get(axis) !== '')
@@ -183,7 +187,7 @@ export function importNavigationFile(
       : coords;
     // Never an imprecise number: exactAddresses quoted JSON addresses, and CSV cells are strings.
     const address = get(...addressFields);
-    const jumps = num(get('jumps'), 'jump count');
+    const jumps = num(get('jumps'), column('jumpCount'));
     return {
       system,
       // WHY: the coordinates are passed on as read; `validatePlan` below refuses any that are not three finite numbers.
@@ -193,14 +197,20 @@ export function importNavigationFile(
       distance: i ? leg : null,
       fuel:
         kind === 'carrier' && i
-          ? num(get('fuel_used', 'fuelused', 'tritiumused'), 'per-jump Tritium estimate')
+          ? num(get('fuel_used', 'fuelused', 'tritiumused'), column('tritiumEstimate'))
           : null,
       jumps: i && jumps != null ? jumps : null,
-      neutron: flag(get('neutron_star', 'neutronstar', 'neutron'), 'neutron'),
-      refuel: flag(get('must_restock', 'restocktritium', 'must_refuel', 'refuel'), 'refuel'),
-      icy_ring: kind === 'carrier' ? known(get('has_icy_ring', 'icyring'), 'icy ring') : null,
+      neutron: flag(get('neutron_star', 'neutronstar', 'neutron'), column('neutron')),
+      refuel: flag(
+        get('must_restock', 'restocktritium', 'must_refuel', 'refuel'),
+        column('refuel'),
+      ),
+      icy_ring:
+        kind === 'carrier' ? known(get('has_icy_ring', 'icyring'), column('icyRing')) : null,
       pristine:
-        kind === 'carrier' ? known(get('is_system_pristine', 'pristine'), 'pristine') : null,
+        kind === 'carrier'
+          ? known(get('is_system_pristine', 'pristine'), column('pristine'))
+          : null,
     };
   });
   const suppliedFuel = waypoints.some((w) => w.fuel != null);
@@ -217,24 +227,11 @@ export function importNavigationFile(
     waypoints,
     reviewed: false,
   });
-  warnings.push(
-    'First row is the origin. Waypoints stay in file order; repeated systems are retained.',
-  );
-  if (kind === 'neutron')
-    warnings.push(
-      'Neutron entries are waypoints, not necessarily every jump. Verify boost and refuelling choices in Spansh.',
-    );
-  if (format === 'Spansh CSV')
-    warnings.push(
-      'JSON keeps system addresses and coordinates. CSV does not, and Elite Intel cannot fly a route without them.',
-    );
-  if (kind === 'carrier')
-    warnings.push(
-      suppliedFuel
-        ? 'Tritium values are imported estimates, not current tank readings. Replot if carrier load changes. Calculation time is unknown; source date records file import time.'
-        : 'This file has no per-jump Tritium estimates. Fuel requirements remain unknown.',
-    );
-  return { plan, format, chooseKind, warnings: [...new Set(warnings)] };
+  warnings.push(warning('origin'));
+  if (kind === 'neutron') warnings.push(warning('neutronWaypoints'));
+  if (format === 'Spansh CSV') warnings.push(warning('csvNoAddresses'));
+  if (kind === 'carrier') warnings.push(warning(suppliedFuel ? 'tritiumEstimates' : 'noTritium'));
+  return { plan, format, chooseKind, warnings };
 }
 
 function csvRows(input: string): string[][] {
@@ -254,7 +251,7 @@ function csvRows(input: string): string[][] {
         closed = true;
       } else field += ch;
     } else if (ch === '"') {
-      if (field || closed) throw Error('Unexpected quote in CSV');
+      if (field || closed) throw refuse('unexpectedQuote');
       quoted = true;
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
       row.push(field.trim());
@@ -265,11 +262,12 @@ function csvRows(input: string): string[][] {
         row = [];
         if (ch === '\r' && input[i + 1] === '\n') i++;
       }
-    } else if (closed && ch.trim()) throw Error('Unexpected text after quoted CSV field');
+    } else if (closed && ch.trim()) throw refuse('textAfterQuote');
     else if (!closed) field += ch;
-    if (rows.length > 2001) throw Error('Route exceeds 2,000 systems');
+    // WHY: the header row is counted too.
+    if (rows.length > maxSystems + 1) throw refuse('routeTooLong', { max: maxSystems });
   }
-  if (quoted) throw Error('Unterminated quoted CSV field');
+  if (quoted) throw refuse('unterminatedQuote');
   row.push(field.trim());
   if (row.some(Boolean)) rows.push(row);
   return rows;

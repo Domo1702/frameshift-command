@@ -20,7 +20,8 @@
       "partialUnknown": "Teilweise / unbekannt",
       "analysed": "Analysiert",
       "progress": "In Arbeit",
-      "noScanorganicObservation": "Keine organische Probe für diesen Himmelskörper erfasst. Entdecken Sie eine Art mit dem Genetischen Probennehmer im Spiel."
+      "noScanorganicObservation": "Keine organische Probe für diesen Himmelskörper erfasst. Entdecken Sie eine Art mit dem Genetischen Probennehmer im Spiel.",
+      "noEstimate": "Keine Schätzung"
     },
     "accessible": {
       "exobiologyBody": "Exobiologie-Himmelskörper"
@@ -302,6 +303,48 @@
       "identified": "Art bestimmt",
       "community": "Community-Meldung",
       "unsurveyed": "Nicht untersucht"
+    }
+  },
+  "speciesEvidence": {
+    "landable": "Landbar: {{planetClass}}; {{atmosphere}}",
+    "dssGenusMatches": "DSS-Gattung passt; Art weiterhin unbestätigt",
+    "signalsPresent": "Biologische Signale vorhanden; Gattung/Art unbestätigt",
+    "noSurvey": "Noch keine biologische Untersuchung; nur Kandidat nach Umweltbedingungen",
+    "auditedConditions": "Geprüfte artspezifische Bedingungen für Himmelskörper, Atmosphäre und Umwelt",
+    "regionMatches": "Regionale Bedingungen passen zu {{region}} (ungefähres Raster)",
+    "pressureMatches": "Oberflächendruck liegt in den Grenzen der Art",
+    "gravityMatches": "Gravitation liegt in den Grenzen der Art",
+    "compositionMatches": "Erfasste Atmosphärenzusammensetzung passt",
+    "starVariantPossible": "Eine passende sternabhängige Variante bleibt möglich; Farbe unbestätigt",
+    "materialVariantPossible": "Eine materialabhängige Variante bleibt möglich; Farbe unbestätigt",
+    "speciesIdentified": "Art bestimmt am {{date}}",
+    "speciesIdentifiedUndated": "Art bestimmt (Datum nicht verfügbar)",
+    "samplesComplete": "Drei Proben analysiert; Basisschätzung, kein bestätigter Verkauf",
+    "samplingIncomplete": "Probenentnahme unvollständig",
+    "genusOnly": "Der DSS bestimmt eine Gattung, nicht ihre Art oder Auszahlung.",
+    "communityReported": "Auf diesem Himmelskörper bereits gemeldet; abgerufen am {{date}}",
+    "communityReportedUndated": "Auf diesem Himmelskörper bereits gemeldet; Abrufdatum nicht verfügbar",
+    "communityUnconfirmed": "Nicht von diesem Kommandanten bestätigt; Entdeckungs-/Erster-Fußabdruck-Status unbestätigt",
+    "noGeneticPayout": "Keine unterstützte Auszahlung für genetische Proben bei diesem Codex-Eintrag",
+    "genusSupporting": "Der DSS bestätigt nur diese Gattung; die Art stützt sich auf die getrennt gekennzeichneten Nachweise.",
+    "source": "Quelle: {{source}}",
+    "noProbability": "Weder Variante noch Vorkommenswahrscheinlichkeit abgeleitet",
+    "signalsUnidentified": "Biologische Signale erfasst; Gattung und Art noch nicht bestimmt",
+    "insufficient": "Unzureichende erfasste biologische Nachweise",
+    "missing": {
+      "gravity": "Gravitation nicht verfügbar",
+      "surfacePressure": "Oberflächendruck nicht verfügbar",
+      "surfaceTemperature": "Oberflächentemperatur nicht verfügbar",
+      "arrivalDistance": "Entfernung vom Ankunftspunkt nicht verfügbar",
+      "nebulaDistance": "Entfernung zum Nebel nicht verfügbar",
+      "atmosphereComposition": "Atmosphärenzusammensetzung nicht verfügbar",
+      "systemStars": "Sternklassen des Systems nicht verfügbar",
+      "systemAddress": "Systemadresse nicht verfügbar",
+      "temperatureAdvisory": "Außerhalb des veröffentlichten Temperaturbereichs; vorläufige Möglichkeit nach OD-Art",
+      "galacticRegion": "Galaktische Region nicht verfügbar",
+      "volcanism": "Vulkanismus nicht verfügbar",
+      "parentStar": "Klasse des Muttersterns nicht verfügbar",
+      "surfaceMaterials": "Materialzusammensetzung der Oberfläche nicht verfügbar"
     }
   }
 }

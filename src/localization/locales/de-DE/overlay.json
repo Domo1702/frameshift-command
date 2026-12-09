@@ -1041,8 +1041,7 @@
       "settingsUnreadable": "Gespeicherte HUD-Einstellungen konnten nicht gelesen werden. Standardwerte werden verwendet.",
       "telemetryUnavailable": "Produktionstelemetrie ist nicht verfügbar.",
       "stateNotDelivered": "Der Zustand des Taktischen HUD hat die Desktop-Laufzeit nicht erreicht.",
-      "statusUnavailable": "Status des Taktischen HUD nicht verfügbar.",
-      "stillLoading": "Die Einstellungen des Taktischen HUD werden noch geladen."
+      "statusUnavailable": "Status des Taktischen HUD nicht verfügbar."
     },
     "activity": {
       "unknown": "Unbekannt",
@@ -1054,6 +1053,29 @@
       "combat": "Kampf",
       "trading": "Handel",
       "stationActivity": "Stationsaktivität"
+    },
+    "activityReason": {
+      "prospectorResult": "Gültiges Prospektorergebnis",
+      "miningRefined": "Die Raffinerie meldete Produktion",
+      "asteroidCracked": "Asteroidenkern wurde gesprengt",
+      "geneticSample": "Der genetische Probennehmer meldete einen Scan",
+      "attackReported": "Das Journal meldete einen Angriff",
+      "combatAward": "Das Journal meldete ein Kopfgeld oder eine Kampfprämie",
+      "systemSurvey": "Die Systemerfassung verzeichnete entdeckte Himmelskörper",
+      "commodityTransaction": "Ein Warengeschäft wurde gemeldet",
+      "recentTravel": "Kürzliche Schiffsreise",
+      "travelStatus": "Reise laut Status gemeldet",
+      "dockedTrade": "Warengeschäft im angedockten Zustand",
+      "stationContext": "Stations- oder Andockkontext",
+      "attackDuringActivity": "Kürzlicher Angriff während einer laufenden Aktivität",
+      "waitingForStatus": "Warten auf ein gültiges Status-Update",
+      "noSpecialistEvidence": "Keine aktuellen Hinweise auf eine Spezialaktivität",
+      "noCompatibleEvidence": "Keine passenden Hinweise auf die aktuelle Aktivität",
+      "waitingForEvidence": "Warten auf aktuelle Spielhinweise",
+      "evidenceSettling": "Aktuelle Aktivität bleibt, bis sich die Hinweise festigen",
+      "temporaryDisplay": "Vorübergehende Anzeigeauswahl",
+      "manualMode": "Manueller Modus gewählt",
+      "defensiveAssistance": "Vorübergehende Verteidigungshilfe"
     },
     "interruption": {
       "disabled": "Deaktiviert",
