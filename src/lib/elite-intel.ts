@@ -7,6 +7,7 @@ import type { RouteVoice } from './route-voice';
 import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 import type { HudVoice, HudVoiceAction } from './hud-voice';
+import type { EngineeringVoice } from './engineering-voice';
 import { isOneOf } from './closed-sets';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
@@ -228,6 +229,8 @@ export const eliteIntelHgeTimeoutMs = 25000;
 /** The saved ship builds Elite Intel may list, and the parts one of them still needs; declared at registration. */
 export const eliteIntelListBuildsTool = 'frameshift_list_builds';
 export const eliteIntelBuildPartsTool = 'frameshift_build_parts';
+/** What a saved build still needs engineered, and who can do it; declared at registration. */
+export const eliteIntelBuildEngineeringTool = 'frameshift_build_engineering';
 /** The saved routes Elite Intel may list, read and ask FrameShift to track; declared at registration. */
 export const eliteIntelListRoutesTool = 'frameshift_list_routes';
 export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
@@ -404,6 +407,8 @@ export class EliteIntelClient {
        * Answers the ship-build tools from the saved builds. Without it, they are not declared to Elite Intel.
        */
       shipBuilds?: ShipBuildVoice;
+      /** Answers the build-engineering tool. Without it, the tool is not declared to Elite Intel. */
+      engineering?: EngineeringVoice;
       /** Answers the route tools from the saved routes. Without it, they are not declared to Elite Intel. */
       routes?: RouteVoice;
       /** Tells the speech worker how a line it handed over ended. */
@@ -815,7 +820,7 @@ export class EliteIntelClient {
       fail('unsupported_version', 'FrameShift supports integration protocol version 1.');
       return;
     }
-    const { findHge, shipBuilds, routes, hud } = this.deps;
+    const { findHge, shipBuilds, engineering, routes, hud } = this.deps;
     if (value.tool === eliteIntelHgeTool && findHge) {
       this.findHge(id, value.arguments, fail, findHge);
       return;
@@ -825,6 +830,10 @@ export class EliteIntelClient {
       shipBuilds
     ) {
       this.shipBuildCall(id, value.tool, value.arguments, fail, shipBuilds);
+      return;
+    }
+    if (value.tool === eliteIntelBuildEngineeringTool && engineering) {
+      this.engineeringCall(id, value.arguments, fail, engineering);
       return;
     }
     if (typeof value.tool === 'string' && routeTools.includes(value.tool) && routes) {
@@ -1003,6 +1012,7 @@ export class EliteIntelClient {
       ...(this.deps.shipBuilds
         ? [{ name: eliteIntelListBuildsTool }, { name: eliteIntelBuildPartsTool }]
         : []),
+      ...(this.deps.engineering ? [{ name: eliteIntelBuildEngineeringTool }] : []),
       ...(this.deps.routes ? routeTools.map((name) => ({ name })) : []),
       ...(this.deps.hud ? [{ name: eliteIntelTacticalHudTool }] : []),
     ];
@@ -1136,6 +1146,61 @@ export class EliteIntelClient {
         );
     try {
       this.deps.navigate('Ships & Builds', 'saved-builds');
+    } catch {
+      // WHY: The answer does not depend on the page.
+    }
+    answer.then(
+      (outcome) => {
+        if (!outcome.ok) {
+          fail(outcome.code, outcome.message);
+          return;
+        }
+        const { ok, ...data } = outcome;
+        this.send({
+          version: 1,
+          type: 'tool_result',
+          id,
+          source: 'frameshift-command',
+          ok: true,
+          data,
+        } satisfies Result);
+      },
+      () => fail('lookup_failed', 'FrameShift could not read its saved builds.'),
+    );
+  }
+  /**
+   * What a saved build still needs engineered, shown on the Engineering Planner while answering. Nothing is created
+   * or pinned there: the commander did not ask FrameShift to plan, only Elite Intel to fly.
+   */
+  private engineeringCall(
+    id: string,
+    args: unknown,
+    fail: (code: string, message: string) => void,
+    voice: EngineeringVoice,
+  ) {
+    const allowed = ['buildId', 'shipId', 'language'];
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => !allowed.includes(k)) ||
+      typeof args.buildId !== 'string' ||
+      !args.buildId.length ||
+      args.buildId.length > 128 ||
+      ('shipId' in args && (!Number.isInteger(args.shipId) || Number(args.shipId) < 0)) ||
+      ('language' in args && !isClientLanguage(args.language))
+    ) {
+      fail(
+        'invalid_arguments',
+        'Supply a build id from the list, and optionally the ShipID to compare with and a client language.',
+      );
+      return;
+    }
+    const answer = voice.engineering(
+      args.buildId,
+      typeof args.shipId === 'number' ? args.shipId : undefined,
+      isClientLanguage(args.language) ? args.language : undefined,
+    );
+    try {
+      this.deps.navigate('Engineers', 'engineering-planner');
     } catch {
       // WHY: The answer does not depend on the page.
     }

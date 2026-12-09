@@ -809,6 +809,35 @@ export function materialPlan(
       };
     });
 }
+/**
+ * The ship engineers who offer `module`'s kind up to `grade` and work `blueprint` at that grade: unlocked first,
+ * then nearest. Empty when none FrameShift knows of can.
+ */
+export function engineersFor(
+  c: Commander | undefined,
+  module: { readonly group: string },
+  blueprint: string,
+  grade: number,
+): EngineerReference[] {
+  const engineers = engineerReferences.filter(
+    (r) =>
+      r.kind === 'ship' &&
+      engineerServices(r.name).some(
+        (s) => s.name === moduleNames[module.group] && (s.grade ?? 0) >= grade,
+      ) &&
+      (
+        catalog.engineeringModules[module.group]?.blueprints?.[blueprint]?.grades?.[String(grade)]
+          ?.engineers ?? []
+      ).some((n: string) => engineerKey(n) === engineerKey(r.name)),
+  );
+  return engineers.sort(
+    (a, b) =>
+      (accessStatus(c, a.name) === 'Unlocked' ? 0 : 1) -
+        (accessStatus(c, b.name) === 'Unlocked' ? 0 : 1) ||
+      (engineerDistance(c, a.name).distance ?? Infinity) -
+        (engineerDistance(c, b.name).distance ?? Infinity),
+  );
+}
 export function buildEngineerPlan(c: Commander | undefined, build: Build) {
   const chosen = new Set<string>();
   for (const assignment of Object.values(build.modules)) {
@@ -816,25 +845,8 @@ export function buildEngineerPlan(c: Commander | undefined, build: Build) {
     if (!blueprint || !grade) continue;
     const module = moduleById.get(assignment.moduleId);
     if (!module) continue;
-    const engineers = engineerReferences.filter(
-      (r) =>
-        r.kind === 'ship' &&
-        engineerServices(r.name).some(
-          (s) => s.name === moduleNames[module.group] && (s.grade ?? 0) >= grade,
-        ) &&
-        (
-          catalog.engineeringModules[module.group]?.blueprints?.[blueprint]?.grades?.[String(grade)]
-            ?.engineers ?? []
-        ).some((n: string) => engineerKey(n) === engineerKey(r.name)),
-    );
-    engineers.sort(
-      (a, b) =>
-        (accessStatus(c, a.name) === 'Unlocked' ? 0 : 1) -
-          (accessStatus(c, b.name) === 'Unlocked' ? 0 : 1) ||
-        (engineerDistance(c, a.name).distance ?? Infinity) -
-          (engineerDistance(c, b.name).distance ?? Infinity),
-    );
-    if (engineers[0]) chosen.add(engineers[0].name);
+    const [first] = engineersFor(c, module, blueprint, grade);
+    if (first) chosen.add(first.name);
   }
   return [...chosen];
 }

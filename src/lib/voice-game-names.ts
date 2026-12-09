@@ -71,3 +71,19 @@ export async function learnedNames(locale: LocaleId): Promise<readonly LearnedGa
     return [];
   }
 }
+
+/**
+ * An engineering blueprint or experimental effect (its game symbol) in a game client language, from EDDI, as the
+ * engineering screens name it; `english` for English, or where nothing translates it.
+ */
+export function voiceTermName(
+  language: ClientLanguage | undefined,
+  category: 'blueprint' | 'experimental',
+  id: string,
+  english: string,
+): string {
+  const locale = clientLocales[language ?? 'en'];
+  if (locale === clientLocales.en) return english;
+  const resolved = resolveGameTerm(category, id, locale, { fallback: english });
+  return resolved.status === 'resource' ? resolved.label : english;
+}

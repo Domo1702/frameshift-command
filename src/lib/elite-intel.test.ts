@@ -820,6 +820,86 @@ it('refuses bad ship-build arguments before reading anything', async () => {
   expect(shipBuilds.parts).not.toHaveBeenCalled();
 });
 
+async function engineeringReady(
+  engineering = {
+    engineering: vi.fn().mockResolvedValue({
+      ok: true,
+      fid: 'F1',
+      engineering: { build: { id: 'x' }, modules: [], materials: [], trades: [] },
+    }),
+  },
+) {
+  const sockets: FakeSocket[] = [],
+    navigate = vi.fn();
+  const client = new EliteIntelClient({
+    load: vi.fn().mockResolvedValue(config),
+    save: vi.fn(),
+    navigate,
+    engineering,
+    createSocket: () => {
+      const socket = new FakeSocket();
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  clients.push(client);
+  await client.start();
+  sockets[0].open();
+  sockets[0].acknowledge();
+  return { socket: sockets[0], navigate, engineering };
+}
+
+it('declares the build-engineering tool only when it can answer it', async () => {
+  const { socket } = await engineeringReady();
+  expect(field(socket.sent[0], 'tools')).toEqual([{ name: 'frameshift_build_engineering' }]);
+  const { socket: builds } = await buildsReady();
+  expect(field(builds.sent[0], 'tools')).not.toContainEqual({
+    name: 'frameshift_build_engineering',
+  });
+});
+
+it('answers build engineering on the Engineering Planner, and passes refusals back', async () => {
+  const { socket, navigate, engineering } = await engineeringReady();
+  socket.message(
+    buildRequest('frameshift_build_engineering', { buildId: 'x', shipId: 12, language: 'de' }),
+  );
+  expect(navigate).toHaveBeenLastCalledWith('Engineers', 'engineering-planner');
+  expect(engineering.engineering).toHaveBeenCalledWith('x', 12, 'de');
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'type')).toBe('tool_result'));
+  expect(field(socket.sent.at(-1), 'data')).toEqual({
+    fid: 'F1',
+    engineering: { build: { id: 'x' }, modules: [], materials: [], trades: [] },
+  });
+
+  engineering.engineering.mockResolvedValueOnce({
+    ok: false,
+    code: 'unknown_build',
+    message: 'no',
+  });
+  socket.message(buildRequest('frameshift_build_engineering', { buildId: 'y' }, 'e2'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unknown_build'));
+
+  engineering.engineering.mockRejectedValueOnce(Error('db'));
+  socket.message(buildRequest('frameshift_build_engineering', { buildId: 'y' }, 'e3'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('lookup_failed'));
+});
+
+it('refuses bad build-engineering arguments before reading anything', async () => {
+  const { socket, engineering } = await engineeringReady();
+  for (const args of [
+    {},
+    { buildId: '' },
+    { buildId: 'x', shipId: -1 },
+    { buildId: 'x', shipId: 1.5 },
+    { buildId: 'x', language: 'Deutsch' },
+    { buildId: 'x', hull: 'anaconda' },
+  ]) {
+    socket.message(buildRequest('frameshift_build_engineering', args, `e${JSON.stringify(args)}`));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(engineering.engineering).not.toHaveBeenCalled();
+});
+
 async function routesReady(
   routes = {
     list: vi.fn().mockResolvedValue({

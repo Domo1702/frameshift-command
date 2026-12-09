@@ -7,6 +7,7 @@ import { useApp } from '../lib/store';
 import { requestTab, useRoutedTabs } from '../lib/routed-tab';
 import { requestHgeSearch } from '../lib/hge-voice-search';
 import { shipBuildVoice } from '../lib/ship-build-voice';
+import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
 import { hudVoice } from '../lib/hud-voice';
 import type { Page } from '../lib/types';
@@ -38,6 +39,7 @@ export const eliteIntel = new EliteIntelClient({
   },
   findHge: requestHgeSearch,
   shipBuilds: shipBuildVoice,
+  engineering: engineeringVoice,
   routes: routeVoice,
   speechFinished: (id, outcome) => {
     if (desktop)

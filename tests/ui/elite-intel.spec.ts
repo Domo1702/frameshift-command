@@ -131,7 +131,7 @@ test('saved enablement reconnects after reload, manual disconnect pauses and off
   }
 });
 
-test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD switch', async ({
+test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switch and build engineering', async ({
   page,
 }) => {
   const server = await eliteIntelServer();
@@ -160,6 +160,18 @@ test('opens Tactical HUD, refuses unregistered HUD tools and declares the HUD sw
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_tactical_hud');
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_build_engineering');
+    server.send({
+      ...openPage('engineering', 'build-engineering'),
+      tool: 'frameshift_build_engineering',
+      arguments: { buildId: 'no-such-build', language: 'de' },
+    });
+    // The preview's replay is simulated, so the tool refuses; it still shows the Engineering Planner.
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'build-engineering'))
+      .toMatchObject({ ok: false });
     server.send({
       ...openPage('settings', 'hud-hide'),
       tool: 'frameshift_tactical_hud',
