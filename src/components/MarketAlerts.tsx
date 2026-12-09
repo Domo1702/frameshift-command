@@ -5,6 +5,8 @@ import { alertMatches, filterMarkets, searchMarkets, type MarketAlert } from '..
 import { useMarkets, useMarketWorkspace, openCommodities } from '../lib/market-workspace';
 import { useApp } from '../lib/store';
 import { displayLocale } from '../lib/utils';
+import { alertDestination, sendAlertDestination } from '../lib/alert-destination';
+import { activeCommander, refused } from '../lib/voice-commander';
 
 const running = new Set<string>();
 export async function checkMarketAlert(
@@ -45,10 +47,15 @@ export async function checkMarketAlert(
       current.enabled &&
       useMarkets.getState().activeScope === scope &&
       useApp.getState().arrivalAlerts
-    )
+    ) {
       useMarkets.setState({
         notice: `Market report: ${alert.name} · ${matches[0].station}, ${matches[0].system}. Reported price ${matches[0][alert.query.side]} Cr/t; verify in game.`,
       });
+      // Elite Intel can then plot to the alert's system on "take me there".
+      const commander = activeCommander();
+      const destination = refused(commander) ? null : alertDestination(commander, matches[0]);
+      if (destination) sendAlertDestination(destination);
+    }
   } catch (e) {
     const entry = useMarkets.getState().entries[scope];
     if (entry)

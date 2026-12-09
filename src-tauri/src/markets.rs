@@ -74,6 +74,10 @@ pub fn payload(q: &MarketSearch) -> Result<Value> {
 fn num(r: &Value, k: &str) -> Value {
     crate::journal_fields::non_negative(&r[k]).map_or(Value::Null, |n| json!(n))
 }
+/// A system's 64-bit address as text, as Elite Intel takes it: a JavaScript number loses digits past 2^53.
+fn address(v: &Value) -> Value {
+    v.as_u64().map_or(Value::Null, |n| json!(n.to_string()))
+}
 fn stamp(v: &Value) -> Value {
     v.as_str()
         .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
@@ -108,7 +112,7 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
                 &r["system_name"],
                 &r["market_id"],
                 stamp(&r["market_updated_at"]),
-                json!({"buy":num(m,"buy_price"),"sell":num(m,"sell_price"),"supply":num(m,"supply"),"demand":num(m,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distance_to_arrival"),"pad":if r["has_large_pad"]==true {"L"}else if r["medium_pads"].as_u64().unwrap_or(0)>0 {"M"}else{"Unknown"},"planetary":r["is_planetary"],"stationType":r["type"],"coordinates":[r["system_x"],r["system_y"],r["system_z"]],"permit":r["needs_permit"]}),
+                json!({"buy":num(m,"buy_price"),"sell":num(m,"sell_price"),"supply":num(m,"supply"),"demand":num(m,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distance_to_arrival"),"pad":if r["has_large_pad"]==true {"L"}else if r["medium_pads"].as_u64().unwrap_or(0)>0 {"M"}else{"Unknown"},"planetary":r["is_planetary"],"stationType":r["type"],"coordinates":[r["system_x"],r["system_y"],r["system_z"]],"permit":r["needs_permit"],"systemAddress":address(&r["system_id64"])}),
             )
         } else {
             if !r["commodityName"]
@@ -140,7 +144,7 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
                 &r["systemName"],
                 &r["marketId"],
                 stamp(&r["updatedAt"]),
-                json!({"buy":num(r,"buyPrice"),"sell":num(r,"sellPrice"),"supply":num(r,"stock"),"demand":num(r,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distanceToArrival"),"pad":r["maxLandingPadSize"],"planetary":planetary,"stationType":r["stationType"],"coordinates":[r["systemX"],r["systemY"],r["systemZ"]],"permit":r["needsPermit"]}),
+                json!({"buy":num(r,"buyPrice"),"sell":num(r,"sellPrice"),"supply":num(r,"stock"),"demand":num(r,"demand"),"distance":num(r,"distance"),"arrival":num(r,"distanceToArrival"),"pad":r["maxLandingPadSize"],"planetary":planetary,"stationType":r["stationType"],"coordinates":[r["systemX"],r["systemY"],r["systemZ"]],"permit":r["needsPermit"],"systemAddress":address(&r["systemAddress"])}),
             )
         };
         if !station.as_str().is_some_and(|s| !s.is_empty())
@@ -296,6 +300,11 @@ mod tests {
         let n = normalize(&q, json!({"results":[r.clone()]}), "Spansh").unwrap();
         assert_eq!(n["results"][0]["sell"], 180.0);
         assert_eq!(n["results"][0]["buy"], 200.0);
+        assert!(n["results"][0]["systemAddress"].is_null());
+        let mut addressed = r.clone();
+        addressed["system_id64"] = json!(18_014_398_509_481_985u64);
+        let n = normalize(&q, json!({"results":[addressed]}), "Spansh").unwrap();
+        assert_eq!(n["results"][0]["systemAddress"], "18014398509481985");
         q.side = "buy".into();
         assert_eq!(
             normalize(&q, json!({"results":[r]}), "Spansh").unwrap()["results"][0]["supply"],
@@ -319,8 +328,9 @@ mod tests {
     #[test]
     fn eddata_uses_commander_viewpoint() {
         let q = query();
-        let n=normalize(&q,json!([{"commodityName":"platinum","stationName":"Port","systemName":"Sol","marketId":1,"buyPrice":180,"sellPrice":200,"demand":10,"stock":20,"updatedAt":"2026-10-16T10:00:00Z"}]),"EDData").unwrap();
+        let n=normalize(&q,json!([{"commodityName":"platinum","stationName":"Port","systemName":"Sol","marketId":1,"buyPrice":180,"sellPrice":200,"demand":10,"stock":20,"updatedAt":"2026-10-16T10:00:00Z","systemAddress":10477373803u64}]),"EDData").unwrap();
         assert_eq!(n["results"][0]["sell"], 200.0);
         assert_eq!(n["results"][0]["buy"], 180.0);
+        assert_eq!(n["results"][0]["systemAddress"], "10477373803");
     }
 }

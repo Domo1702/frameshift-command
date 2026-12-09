@@ -1132,6 +1132,25 @@ it('refuses bad Tactical HUD arguments before touching the HUD', async () => {
   expect(hud).not.toHaveBeenCalled();
 });
 
+it('tells Elite Intel where an alert points only once it has accepted the registration', async () => {
+  const destination = { fid: 'F1234567', system: 'Diaguandri', address: '670417429889' };
+  const f = fixture();
+  await f.client.start();
+  f.sockets[0].open();
+  expect(f.client.alertDestination(destination)).toBe(false);
+
+  const { client, socket } = await ready();
+  expect(client.alertDestination(destination)).toBe(true);
+  expect(socket.sent.at(-1)).toEqual({
+    version: 1,
+    type: 'alert_destination',
+    source: 'frameshift-command',
+    fid: 'F1234567',
+    system: 'Diaguandri',
+    address: '670417429889',
+  });
+});
+
 it('names every advertised page and tab by a key the English catalogue has', () => {
   const lookup = (key: string) => {
     const [namespace, path] = key.split(':');

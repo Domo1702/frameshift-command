@@ -10,6 +10,7 @@ import { shipBuildVoice } from '../lib/ship-build-voice';
 import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
 import { hudVoice } from '../lib/hud-voice';
+import { onAlertDestination } from '../lib/alert-destination';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
@@ -74,6 +75,10 @@ export function EliteIntelRuntime({ page }: { page: Page }) {
     void eliteIntel.start();
     return () => eliteIntel.stop();
   }, []);
+  useEffect(
+    () => onAlertDestination((destination) => eliteIntel.alertDestination(destination)),
+    [],
+  );
   useEffect(() => {
     if (!desktop) return;
     let active = true;

@@ -57,6 +57,8 @@ export type MarketRow = {
   source: string;
   coordinates?: (number | null)[];
   permit?: boolean | null;
+  /** The system's address (id64) as digits, when the provider gave it. */
+  systemAddress?: string | null;
 };
 export type MarketReport = ProviderResult & {
   search?: MarketQuery;

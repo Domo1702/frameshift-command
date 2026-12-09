@@ -9,6 +9,7 @@ import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechReques
 import type { HudVoice, HudVoiceAction } from './hud-voice';
 import type { EngineeringVoice } from './engineering-voice';
 import { isOneOf } from './closed-sets';
+import type { AlertDestination } from './alert-destination';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -702,6 +703,21 @@ export class EliteIntelClient {
       });
     if (sent) this.unfinished.add(line.id);
     else this.deps.speechFinished?.(line.id, 'undelivered');
+  }
+  /**
+   * Tells Elite Intel where the alert just shown points, so "take me there" can plot a route to it. Not spoken and
+   * not answered; nothing is sent, or kept for later, unless Elite Intel has accepted the registration.
+   */
+  alertDestination(destination: AlertDestination) {
+    if (this.state.phase !== 'connected') return false;
+    return this.send({
+      version: 1,
+      type: 'alert_destination',
+      source: 'frameshift-command',
+      fid: destination.fid,
+      system: destination.system,
+      address: destination.address,
+    });
   }
   /** Withdraws a line that went stale. Elite Intel still reports it finished. */
   cancelAnnouncement(id: string) {
