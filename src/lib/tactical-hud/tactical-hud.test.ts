@@ -47,6 +47,28 @@ describe('Tactical HUD controller', () => {
 });
 
 describe('production HUD presentation', () => {
+  it('uses the current ship’s custom name and falls back to the hull model', () => {
+    const reading = { at: 100, expiresAt: null, source: 'Player Journal' };
+    const data = {
+      sessionMs: 1,
+      facts: {
+        'session.ship': { ...reading, value: 'python' },
+        'session.shipName': { ...reading, value: 'Étoile du Nord' },
+      },
+      active: [],
+      // WHY: the Ship Readout only needs the session, facts and active notices.
+    } as unknown as Production;
+    const ship = () => {
+      const card = productionScene('notifications', defaults(), data, 100).find(
+        (card) => card.id === 'left',
+      );
+      return card?.graphic.kind === 'panel' ? card.graphic.rows[0]?.value : undefined;
+    };
+    expect(ship()).toBe('Étoile du Nord');
+    delete data.facts['session.shipName'];
+    expect(ship()).toBe('Python');
+  });
+
   it('keeps unknown live values empty and excludes expired snapshots and demo artwork', () => {
     const config = defaults();
     const data = {

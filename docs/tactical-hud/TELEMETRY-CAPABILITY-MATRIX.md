@@ -5,6 +5,7 @@ Phase 1 uses Frontier’s documented read-only interfaces. The compiled registry
 | Area | Audited sources and supported use | Quality and invalidation |
 | --- | --- | --- |
 | Session identity | FileHeader and the historical Fileheader spelling, Commander, LoadGame, Loadout, Died, Resurrect and Shutdown / ShutDown | Direct identity, game version and ship. A lifecycle boundary clears session readings and active notices. |
+| Own ship name | LoadGame and Loadout `ShipName`, SetUserShipName `UserShipName`, ShipyardSwap and ShipyardNew | The live Ship Readout prefers the reported custom name and falls back to the hull model. Renames apply to the current ship ID. Ship switches and session changes clear the previous name. |
 | System, body and station | Location, FSDJump, CarrierJump, StartJump, SupercruiseEntry/Exit, Docked, Undocked, ApproachBody, LeaveBody, ApproachSettlement, Touchdown and Liftoff | Reported names and derived navigation transitions, invalidated on system, body or session change. |
 | Mode and safety | Status.json GuiFocus, Flags and Flags2 | Docked, landed, supercruise, charging, vehicle mode, hardpoints, shields, FSD cooldown, low fuel and heat. Context-dependent bits are only used in the relevant context. |
 | Measurements | Status.json Fuel.FuelMain, Cargo, Pips, Latitude, Longitude, Heading, Altitude, Health and Oxygen | Finite and range-checked. Fuel and cargo are tonnes, coordinates and heading are degrees, altitude is metres, half-pips are divided by two and on-foot fractions are converted to percent. |
