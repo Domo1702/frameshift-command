@@ -4,9 +4,16 @@ import type { Snapshot } from './types';
 
 /** Connecting to the game's journal folder, and the simulated replay used without one. */
 
-/** The journal folder Windows keeps for the game, when it exists. */
-export const detectJournalDirectory = () => command<string | null>('detect_directory');
-/** Imports the journals in `directory` and watches it for new events. */
+let discovery: Promise<string | null> | undefined;
+
+/** Detects the default device path. The app shell and Journal Connection can share the same request. */
+export function detectJournalDirectory() {
+  discovery ??= command<string | null>('detect_directory').finally(() => {
+    discovery = undefined;
+  });
+  return discovery;
+}
+/** Requests discovery, archive import and monitoring. The result is published in the journal status. */
 export const connectJournal = (directory: string) =>
   command<void>('connect_journal', { directory });
 export const disconnectJournal = () => command<void>('disconnect_journal');

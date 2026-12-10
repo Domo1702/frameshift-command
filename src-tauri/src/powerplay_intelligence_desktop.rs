@@ -275,7 +275,6 @@ pub fn clear_powerplay_cache(runtime: State<Runtime>) -> crate::error::CommandRe
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{atomic::AtomicBool, Arc};
     #[test]
     fn access_requires_consent_live_active_profile_and_current_location() {
         let mut db = Database::memory().unwrap();
@@ -289,16 +288,7 @@ mod tests {
             "qa",
             true,
         );
-        let r = Runtime {
-            disk: Arc::new(Mutex::new(Database::memory().unwrap())),
-            replay: Arc::new(Mutex::new(Database::memory().unwrap())),
-            simulated: AtomicBool::new(false),
-            stop: Mutex::new(None),
-            status: Mutex::new(Default::default()),
-            database_path: Default::default(),
-            publication: Mutex::new(Default::default()),
-            learned_names: Mutex::new(Default::default()),
-        };
+        let r = Runtime::new(Database::memory().unwrap(), Default::default()).unwrap();
         assert!(access(&r, &db, "live:QA:Live", "Cubeo").is_err());
         db.set_pref(
             "powerplay_intelligence",

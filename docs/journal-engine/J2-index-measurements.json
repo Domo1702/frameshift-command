@@ -1,0 +1,204 @@
+{
+    "date":  "2026-12-08",
+    "baseCommit":  "908ba7c4fad5790b2399b45605fe918a304d04b3",
+    "source":  "J2 working tree, final byte-bounded batching",
+    "host":  "Windows 11 Pro build 26300, Ryzen 7 7700X, NTFS temporary volume, MSVC release",
+    "conditions":  "J0 synthetic fixture seed. Fresh database per run, warm and appended runs reopen the same database. OS caches uncontrolled. This is the native Rust core, excluding WebView2.",
+    "runs":  [
+                 {
+                     "appended_events":  1,
+                     "appended_open_ms":  3.4947,
+                     "appended_scan_metrics":  {
+                                                   "accepted":  1,
+                                                   "body_bytes":  109,
+                                                   "committed_bytes":  32487,
+                                                   "enumeration_ms":  0,
+                                                   "files":  2,
+                                                   "fingerprint_bytes":  3840,
+                                                   "parsed_lines":  1
+                                               },
+                     "appended_scan_ms":  8.292900000000001,
+                     "bytes":  32378,
+                     "core_aggregate":  {
+                                            "cpu_ms":  31.25,
+                                            "logical_read_bytes":  2534007,
+                                            "logical_write_bytes":  2250093,
+                                            "process_peak_working_set_bytes":  17739776
+                                        },
+                     "events":  256,
+                     "files":  2,
+                     "fresh_open_ms":  80.6761,
+                     "fresh_scan_metrics":  {
+                                                "accepted":  256,
+                                                "body_bytes":  32378,
+                                                "committed_bytes":  32378,
+                                                "enumeration_ms":  0,
+                                                "files":  2,
+                                                "fingerprint_bytes":  2560,
+                                                "parsed_lines":  256
+                                            },
+                     "fresh_scan_ms":  20.2344,
+                     "scenario":  "small",
+                     "seed":  20261208,
+                     "sqlite_bytes_after_close":  745472,
+                     "warm_open_ms":  4.5083,
+                     "warm_scan_metrics":  {
+                                               "accepted":  0,
+                                               "body_bytes":  0,
+                                               "committed_bytes":  32378,
+                                               "enumeration_ms":  0,
+                                               "files":  2,
+                                               "fingerprint_bytes":  2560,
+                                               "parsed_lines":  0
+                                           },
+                     "warm_unchanged_scan_ms":  0.7778
+                 },
+                 {
+                     "appended_events":  1,
+                     "appended_open_ms":  378.77680000000004,
+                     "appended_scan_metrics":  {
+                                                   "accepted":  1,
+                                                   "body_bytes":  109,
+                                                   "committed_bytes":  7022269,
+                                                   "enumeration_ms":  4,
+                                                   "files":  144,
+                                                   "fingerprint_bytes":  185600,
+                                                   "parsed_lines":  1
+                                               },
+                     "appended_scan_ms":  178.3292,
+                     "bytes":  7022160,
+                     "core_aggregate":  {
+                                            "cpu_ms":  24015.625,
+                                            "logical_read_bytes":  6626198821,
+                                            "logical_write_bytes":  1927294029,
+                                            "process_peak_working_set_bytes":  298553344
+                                        },
+                     "events":  55296,
+                     "files":  144,
+                     "fresh_open_ms":  80.4812,
+                     "fresh_scan_metrics":  {
+                                                "accepted":  55296,
+                                                "body_bytes":  7022160,
+                                                "committed_bytes":  7022160,
+                                                "enumeration_ms":  4,
+                                                "files":  144,
+                                                "fingerprint_bytes":  184320,
+                                                "parsed_lines":  55296
+                                            },
+                     "fresh_scan_ms":  26511.509000000002,
+                     "scenario":  "multi-year",
+                     "seed":  20261208,
+                     "sqlite_bytes_after_close":  109867008,
+                     "warm_open_ms":  374.3498,
+                     "warm_scan_metrics":  {
+                                               "accepted":  0,
+                                               "body_bytes":  0,
+                                               "committed_bytes":  7022160,
+                                               "enumeration_ms":  4,
+                                               "files":  144,
+                                               "fingerprint_bytes":  184320,
+                                               "parsed_lines":  0
+                                           },
+                     "warm_unchanged_scan_ms":  36.703399999999995
+                 },
+                 {
+                     "appended_events":  1,
+                     "appended_open_ms":  679.6324000000001,
+                     "appended_scan_metrics":  {
+                                                   "accepted":  1,
+                                                   "body_bytes":  109,
+                                                   "committed_bytes":  12509194,
+                                                   "enumeration_ms":  0,
+                                                   "files":  1,
+                                                   "fingerprint_bytes":  2560,
+                                                   "parsed_lines":  1
+                                               },
+                     "appended_scan_ms":  273.0218,
+                     "bytes":  12509085,
+                     "core_aggregate":  {
+                                            "cpu_ms":  17453.125,
+                                            "logical_read_bytes":  15199427236,
+                                            "logical_write_bytes":  1021759493,
+                                            "process_peak_working_set_bytes":  513646592
+                                        },
+                     "events":  98304,
+                     "files":  1,
+                     "fresh_open_ms":  80.34339999999999,
+                     "fresh_scan_metrics":  {
+                                                "accepted":  98304,
+                                                "body_bytes":  12598193,
+                                                "committed_bytes":  12509085,
+                                                "enumeration_ms":  0,
+                                                "files":  1,
+                                                "fingerprint_bytes":  15360,
+                                                "parsed_lines":  98304
+                                            },
+                     "fresh_scan_ms":  17604.9996,
+                     "scenario":  "single",
+                     "seed":  20261208,
+                     "sqlite_bytes_after_close":  189943808,
+                     "warm_open_ms":  683.7723,
+                     "warm_scan_metrics":  {
+                                               "accepted":  0,
+                                               "body_bytes":  0,
+                                               "committed_bytes":  12509085,
+                                               "enumeration_ms":  0,
+                                               "files":  1,
+                                               "fingerprint_bytes":  1280,
+                                               "parsed_lines":  0
+                                           },
+                     "warm_unchanged_scan_ms":  0.5883
+                 }
+             ],
+    "tuning":  {
+                   "conditions":  "Before limiting only errors to 1,024 lines and caching the event insertion statement",
+                   "single_file":  {
+                                       "appended_events":  1,
+                                       "appended_open_ms":  673.2359,
+                                       "appended_scan_metrics":  {
+                                                                     "accepted":  1,
+                                                                     "body_bytes":  109,
+                                                                     "committed_bytes":  12509194,
+                                                                     "enumeration_ms":  0,
+                                                                     "files":  1,
+                                                                     "fingerprint_bytes":  2560,
+                                                                     "parsed_lines":  1
+                                                                 },
+                                       "appended_scan_ms":  256.299,
+                                       "bytes":  12509085,
+                                       "core_aggregate":  {
+                                                              "cpu_ms":  34125.0,
+                                                              "logical_read_bytes":  12363901153,
+                                                              "logical_write_bytes":  2623691093,
+                                                              "process_peak_working_set_bytes":  518811648
+                                                          },
+                                       "events":  98304,
+                                       "files":  1,
+                                       "fresh_open_ms":  83.4626,
+                                       "fresh_scan_metrics":  {
+                                                                  "accepted":  98304,
+                                                                  "body_bytes":  12582144,
+                                                                  "committed_bytes":  12509085,
+                                                                  "enumeration_ms":  0,
+                                                                  "files":  1,
+                                                                  "fingerprint_bytes":  122880,
+                                                                  "parsed_lines":  98304
+                                                              },
+                                       "fresh_scan_ms":  36000.968,
+                                       "scenario":  "single",
+                                       "seed":  20261208,
+                                       "sqlite_bytes_after_close":  196517888,
+                                       "warm_open_ms":  680.0011000000001,
+                                       "warm_scan_metrics":  {
+                                                                 "accepted":  0,
+                                                                 "body_bytes":  0,
+                                                                 "committed_bytes":  12509085,
+                                                                 "enumeration_ms":  0,
+                                                                 "files":  1,
+                                                                 "fingerprint_bytes":  1280,
+                                                                 "parsed_lines":  0
+                                                             },
+                                       "warm_unchanged_scan_ms":  0.6005
+                                   }
+               }
+}

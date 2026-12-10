@@ -189,7 +189,28 @@ export function installExplorerBridge() {
     }
     if (name === 'surface_window') return;
     // The backend keeps the history in its database and serves it on request.
-    if (name === 'explorer_history') return structuredClone(f.snapshot().explorerHistory ?? []);
+    if (name === 'explorer_history' || name === 'explorer_history_page') {
+      f.calls.push({ name, args });
+      const history = f.snapshot().explorerHistory ?? [];
+      if (name === 'explorer_history') return structuredClone(history);
+      const { search, category, date, page } = args.filter;
+      const matching = history.filter(
+        (row) =>
+          (!category || row.event === category) &&
+          row.timestamp.startsWith(date) &&
+          (!search ||
+            [row.system, row.body, row.species, row.name].some((value) =>
+              value.toLowerCase().includes(search.toLowerCase()),
+            )),
+      );
+      const current = Math.min(page, Math.max(0, Math.ceil(matching.length / 30) - 1));
+      return {
+        rows: matching.slice(current * 30, (current + 1) * 30),
+        categories: [...new Set(history.map((row) => row.event))].sort(),
+        total: matching.length,
+        page: current,
+      };
+    }
     return original(name, args);
   };
 }

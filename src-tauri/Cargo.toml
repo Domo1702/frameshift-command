@@ -11,7 +11,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [features]
 preview = ["desktop"]
 default = []
-desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:webview2-com", "dep:windows"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -47,7 +47,7 @@ keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"], op
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", optional = true, features = ["Win32_Media_Speech", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
 webview2-com = { version = "0.39.1", optional = true }
-windows-sys = { version = "0.61.2", optional = true, features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Diagnostics_Debug", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Diagnostics_Debug", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem"] }
 
 [[bin]]
 name = "frameshift-command"

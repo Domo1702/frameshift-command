@@ -2,6 +2,7 @@
 import type { Snapshot } from '../src/lib/types';
 import type { NearbySearch } from '../src/lib/generated/NearbySearch';
 import type { VaultSearch } from '../src/lib/powerplay-intelligence';
+import type { StartupPhase } from '../src/lib/generated/StartupPhase';
 
 /** A backend command a fake backend recorded. */
 type RecordedCall = { name: string; args?: Record<string, unknown> };
@@ -62,6 +63,7 @@ declare global {
       calls: { name: string; args: Record<string, unknown> }[];
       /** Replaces the state and streams it to the app (`frame` defaults to the whole state). */
       update(value: Snapshot, frame?: unknown): void;
+      startup(phase: StartupPhase): void;
       /** The last text the app copied to the clipboard. */
       copied(): string;
       /** A copy of the current state. */

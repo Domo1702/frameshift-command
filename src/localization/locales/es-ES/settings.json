@@ -413,7 +413,43 @@
     "integrations": "Integraciones",
     "data": "Datos y actualizaciones"
   },
+  "journalPerformance": {
+    "dateContext": "Se incluyen las partes anteriores de la última sesión con la misma marca temporal. El filtro de fechas usa el nombre del archivo.",
+    "desktopOnly": "Los controles de archivo están disponibles en la aplicación de escritorio.",
+    "loadFailed": "No se pudieron cargar los ajustes del diario.",
+    "retryLoad": "Volver a cargar los ajustes",
+    "loading": "Cargando ajustes del diario…",
+    "profile": "Perfil de recursos del archivo",
+    "scope": "Historial que se importará",
+    "retainHistory": "Cambiar el alcance conserva el historial importado.",
+    "autoResume": "Reanudar el archivo automáticamente",
+    "autoResumeHint": "La pausa manual se mantiene tras reiniciar. Sin reanudación automática, cada conexión espera a que la reanudes.",
+    "pause": "Pausar el archivo",
+    "resume": "Reanudar el archivo",
+    "retry": "Reintentar errores del archivo",
+    "connectFirst": "Conecta una carpeta de diarios para controlar el archivo.",
+    "livePriority": "La supervisión en directo siempre tiene prioridad. Pausa el archivo para reducir el trabajo en segundo plano mientras juegas.",
+    "saveFailed": "No se pudo aplicar el ajuste del diario.",
+    "applying": "Aplicando el cambio al archivo…",
+    "profiles": {
+      "Eco": "Ecológico",
+      "Balanced": "Equilibrado",
+      "Performance": "Rendimiento"
+    },
+    "profileHints": {
+      "Eco": "Deja más tiempo entre lotes del archivo.",
+      "Balanced": "Usa el intervalo estándar entre lotes del archivo.",
+      "Performance": "Comprueba con más frecuencia si hay otro lote."
+    },
+    "scopeHints": {
+      "All": "Comprueba los archivos de diario disponibles en esta carpeta.",
+      "Last12Months": "Incluye archivos de la misma fecha UTC de hace 12 meses hasta hoy. A fin de mes se usa el último día válido.",
+      "Last30Days": "Incluye archivos de hoy y de los 29 días UTC anteriores.",
+      "CurrentSession": "Sigue el diario más reciente y comprueba partes anteriores de la sesión con la misma marca temporal. Puede usar historial ya importado."
+    }
+  },
   "groups": {
+    "journalPerformance": "Diario y rendimiento",
     "journalFolder": "Carpeta del diario",
     "interface": "Interfaz",
     "window": "Ventana",

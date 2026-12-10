@@ -27,6 +27,7 @@ import {
   Box,
 } from 'lucide-react';
 import { desktop, refreshSnapshot, subscribe } from './lib/bridge';
+import { useStartup } from './lib/startup';
 import { readPreference } from './lib/preferences';
 import { assistantKeyConfigured } from './lib/assistant';
 import { listBuilds } from './lib/saved-builds';
@@ -51,6 +52,7 @@ import { ShipBuilder } from './components/ShipBuilder';
 import { Hge, Mining } from './components/Galaxy';
 import { Assistant } from './components/Assistant';
 import { Settings, type Preferences } from './components/Settings';
+import { JournalSyncStatus } from './components/JournalSyncStatus';
 import { EliteIntelRuntime } from './components/EliteIntelIntegration';
 import { useHgeCandidates } from './lib/hge-candidates';
 import { NotificationsHost } from './components/Notifications';
@@ -151,9 +153,19 @@ export function App() {
     error = useApp((s) => s.error),
     setError = useApp((s) => s.setError);
   const eventCount = snapshot?.state.events_processed ?? 0;
+  const phase = useStartup((state) => state.phase);
+  const settingsReady = useSettingsStorage((state) => state.hydrated);
   const connectionStatus = snapshot?.connection.status;
+  const startupError = desktop && phase === 'error';
+  const starting = desktop && (!snapshot || phase !== 'ready');
+  const connecting = connectionStatus === 'Importing';
+  const watching = settingsReady && connectionStatus === 'Watching';
   const connectionLabel = l10n(
-    connectionStatus ? connectionStatusKeys[connectionStatus] : 'app.text.starting',
+    startupError
+      ? 'app.text.connectionError'
+      : connectionStatus
+        ? connectionStatusKeys[connectionStatus]
+        : 'app.text.starting',
   );
   const lastSync = snapshot?.connection.last_sync;
   const syncTime = lastSync ? format.timestamp(lastSync) : l10n('app.text.notObserved');
@@ -194,9 +206,9 @@ export function App() {
     setBuilds([]);
   }
   useEffect(() => {
-    if (desktop && c?.id)
+    if (desktop && settingsReady && c?.id)
       void selectCommander(c.id).catch((e) => setError(localizedErrorText(i18n, e)));
-  }, [c?.id, demo, setError, i18n]);
+  }, [c?.id, demo, settingsReady, setError, i18n]);
   const settingsError = useSettingsStorage((s) => s.error);
   useEffect(() => {
     if (settingsError) setError(settingsError);
@@ -227,21 +239,32 @@ export function App() {
       readPreference('external_opt_in'),
       readPreference('ai_opt_in'),
       readPreference('ai_model'),
-      assistantKeyConfigured(),
-      detectJournalDirectory(),
       readPreference('spansh_opt_in'),
     ])
-      .then(([external, ai, model, keyConfigured, directory, spansh]) => {
+      .then(([external, ai, model, spansh]) => {
         if (!disposed) {
-          setPreferences({
+          setPreferences((current) => ({
+            ...current,
             external: !!external,
             spansh: !!spansh,
             ai: !!ai,
             model: aiModel(model),
-            keyConfigured,
-          });
-          setDetected(directory);
+          }));
         }
+      })
+      .catch((e) => {
+        if (!disposed) setError(localizedErrorText(i18n, e));
+      });
+    void assistantKeyConfigured()
+      .then((keyConfigured) => {
+        if (!disposed) setPreferences((current) => ({ ...current, keyConfigured }));
+      })
+      .catch((e) => {
+        if (!disposed) setError(localizedErrorText(i18n, e));
+      });
+    void detectJournalDirectory()
+      .then((directory) => {
+        if (!disposed) setDetected(directory);
       })
       .catch((e) => {
         if (!disposed) setError(localizedErrorText(i18n, e));
@@ -280,6 +303,10 @@ export function App() {
   }
   const currentShip = c?.current_ship ? c.ships[c.current_ship] : null;
   function content() {
+    const settingsPage = page === 'Settings' || page === 'Data';
+    if (!settingsReady || (!settingsPage && starting)) {
+      return startupError ? null : <p role="status">{connectionLabel}</p>;
+    }
     switch (page) {
       case 'Navigation':
         return (
@@ -433,6 +460,7 @@ export function App() {
       <header className="topbar">
         <button
           className="navigation-toggle"
+          disabled={!settingsReady}
           aria-label={
             rail
               ? l10n('app.accessible.expandNavigation')
@@ -568,15 +596,13 @@ export function App() {
             </span>
             <span className="source-note">{l10n('app.text.noJournalUploads')}</span>
           </div>
-          <div className="sync-status">
-            <span>{l10n('app.message.lastSync', { time: syncTime })}</span>
-            <span
-              className={`connection-state ${snapshot?.connection.status === 'Watching' ? 'live' : ''}`}
-            >
-              <i />
-              {connectionLabel}
-            </span>
-          </div>
+          <JournalSyncStatus
+            connection={snapshot?.connection}
+            starting={starting}
+            failed={startupError}
+            hasCommander={Boolean(c)}
+            followingLive={Boolean(c && snapshot?.state.active === c.id)}
+          />
         </div>
         {demo && (
           <div className="demo-banner">
@@ -600,35 +626,43 @@ export function App() {
         )}
         <main>
           <UpdateBanner />
-          {!c && page === 'Dashboard' && (
-            <div className="onboarding">
-              <div className="onboarding-icon">
-                <Radar size={32} />
-              </div>
-              <div>
-                <div className="eyebrow">{l10n('app.text.welcomeCommander')}</div>
-                <h2>{l10n('app.heading.connectGalaxy')}</h2>
-                <p>{l10n('app.text.importEliteDangerous')}</p>
-                {detected && <small>{l10n('app.text.journalFolderDetected')}</small>}
-              </div>
-              <div className="onboarding-actions">
-                <Button
-                  onClick={() => {
-                    if (detected) void act(() => connectJournal(detected));
-                    else setPage('Settings');
-                  }}
-                >
-                  {detected
-                    ? l10n('app.action.importDetectedJournals')
-                    : l10n('app.action.connectJournals')}
-                </Button>
-                <Button variant="outline" onClick={() => void act(startDemo)}>
-                  <Play size={14} />
-                  {l10n('app.action.trySimulatedReplay')}
-                </Button>
-              </div>
-            </div>
+          {startupError && <p role="alert">{l10n('app.text.storageStartupFailed')}</p>}
+          {!startupError && connectionStatus === 'Error' && snapshot?.connection.message && (
+            <p role="alert">{snapshot.connection.message}</p>
           )}
+          {!c &&
+            page === 'Dashboard' &&
+            !starting &&
+            !connecting &&
+            connectionStatus !== 'Watching' && (
+              <div className="onboarding">
+                <div className="onboarding-icon">
+                  <Radar size={32} />
+                </div>
+                <div>
+                  <div className="eyebrow">{l10n('app.text.welcomeCommander')}</div>
+                  <h2>{l10n('app.heading.connectGalaxy')}</h2>
+                  <p>{l10n('app.text.importEliteDangerous')}</p>
+                  {detected && <small>{l10n('app.text.journalFolderDetected')}</small>}
+                </div>
+                <div className="onboarding-actions">
+                  <Button
+                    onClick={() => {
+                      if (detected) void act(() => connectJournal(detected));
+                      else setPage('Settings');
+                    }}
+                  >
+                    {detected
+                      ? l10n('app.action.importDetectedJournals')
+                      : l10n('app.action.connectJournals')}
+                  </Button>
+                  <Button variant="outline" onClick={() => void act(startDemo)}>
+                    <Play size={14} />
+                    {l10n('app.action.trySimulatedReplay')}
+                  </Button>
+                </div>
+              </div>
+            )}
           <SurfaceTrackerLauncher />
           {content()}
         </main>
@@ -653,40 +687,32 @@ export function App() {
           </span>
         </footer>
       </div>
-      <NotificationsHost c={c} demo={demo} watching={snapshot?.connection.status === 'Watching'} />
+      <NotificationsHost c={c} demo={demo} watching={watching} />
       <OperationsRuntime
         c={c}
         demo={demo}
-        watching={snapshot?.connection.status === 'Watching'}
+        watching={watching}
         active={c?.id === snapshot?.state.active}
       />
       <NavigationRuntime
         c={c}
         demo={demo}
-        watching={snapshot?.connection.status === 'Watching'}
+        watching={watching}
         active={c?.id === snapshot?.state.active}
       />
       <ArrivalAlerts
         c={c}
         demo={demo}
-        watching={snapshot?.connection.status === 'Watching'}
+        watching={watching}
         enabled={arrivalAlerts}
         spanshEnabled={preferences.spansh}
         miningSpots={miningSpots}
       />
       <EliteIntelRuntime page={page} />
       <MarketAlertMonitor c={c} demo={demo} />
-      <ExplorerNotifications
-        c={c}
-        demo={demo}
-        watching={snapshot?.connection.status === 'Watching'}
-      />
-      <PowerplayIntelligenceRuntime
-        c={c}
-        demo={demo}
-        watching={snapshot?.connection.status === 'Watching'}
-      />
-      {error && (
+      <ExplorerNotifications c={c} demo={demo} watching={watching} />
+      <PowerplayIntelligenceRuntime c={c} demo={demo} watching={watching} />
+      {error && !startupError && (
         <div className="error-toast" role="alert">
           <span>{error}</span>
           <button aria-label={l10n('app.accessible.dismissError')} onClick={() => setError(null)}>

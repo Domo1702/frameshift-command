@@ -43,6 +43,7 @@ import { navigationLayouts, textSizes, useApp } from '../lib/store';
 import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
 import { UpdateSettings } from './AppUpdates';
+import { JournalPerformanceSettings } from './JournalPerformanceSettings';
 import { NotificationSettingsPanel } from './Notifications';
 import { VoiceSettingsPanel } from './VoiceSettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
@@ -288,6 +289,11 @@ export function Settings({
             )}
           </>
         ),
+      },
+      {
+        id: 'journalPerformance',
+        icon: Settings2,
+        content: <JournalPerformanceSettings connection={snapshot?.connection} />,
       },
     ],
     'Display & Replay': [

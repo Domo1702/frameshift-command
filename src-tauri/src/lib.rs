@@ -22,6 +22,8 @@ mod current_system;
 pub mod db;
 #[cfg(feature = "desktop")]
 mod desktop;
+#[cfg(feature = "desktop")]
+mod desktop_startup;
 mod error;
 mod exobiology_conditions;
 mod exobiology_context;
@@ -43,7 +45,12 @@ mod hud_exobiology;
 mod inventory;
 pub mod journal;
 mod journal_fields;
+mod journal_index;
+#[cfg(any(feature = "desktop", test))]
+mod journal_scheduler;
 mod journal_terminology;
+#[cfg(feature = "desktop")]
+mod journal_worker;
 mod localization;
 #[cfg(feature = "desktop")]
 mod localization_desktop;

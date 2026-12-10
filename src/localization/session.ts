@@ -28,6 +28,7 @@ export function createLocaleSession(
   let active = false;
   let stopped = false;
   let pseudoEnabled = false;
+  let prepared: Promise<void> | undefined;
   let started: Promise<void> | undefined;
   let applying = Promise.resolve();
   let writes = Promise.resolve();
@@ -65,11 +66,19 @@ export function createLocaleSession(
     return applying;
   }
 
+  function prepare(pseudo = false) {
+    if (!prepared) {
+      pseudoEnabled = pseudo;
+      prepared = translation.initialize(englishLocale, pseudo);
+    }
+    return prepared;
+  }
+
   return {
+    prepare,
     start(pseudo = false) {
       started ??= (async () => {
-        pseudoEnabled = pseudo;
-        await translation.initialize(englishLocale, pseudo);
+        await prepare(pseudo);
         if (stopped) return;
         active = true;
         try {

@@ -22,6 +22,7 @@
       "journal": "Journal · ",
       "simulated": "Simuliert",
       "starting": "Startet",
+      "storageStartupFailed": "Lokale Daten konnten nicht geöffnet werden. Prüfe den Datenordner oder stelle eine Sicherung wieder her und starte FrameShift neu.",
       "explore": "ERKUNDEN",
       "discover": "ENTDECKEN",
       "galaxy": "Ihre Galaxie.",
@@ -50,6 +51,8 @@
       "journalSource": "Journal",
       "disconnected": "Getrennt",
       "importing": "Import läuft",
+      "archiveIndexing": "Archiv wird indexiert",
+      "archiveIncomplete": "Archiv unvollständig",
       "watching": "Journalüberwachung aktiv",
       "connectionError": "Verbindungsfehler",
       "browserConnectionPreview": "Browser-Vorschau",
@@ -223,6 +226,53 @@
       "rename": "Umbenennen",
       "previousStop": "Vorheriger Stopp",
       "setNextStop": "Nächsten Stopp festlegen"
+    }
+  },
+  "journalSync": {
+    "details": "Synchronisierungsdetails",
+    "lastLive": "Letzte erfolgreiche Live-Prüfung",
+    "lastArchive": "Letzte abgeschlossene Archivprüfung",
+    "noSync": "Noch kein Zeitstempel",
+    "source": "Journalordner",
+    "scope": "Importzeitraum",
+    "fromUtc": "Ab {{date}} UTC",
+    "discovered": "Gefundene Journaldateien",
+    "retryFiles": "Dateien für erneuten Versuch",
+    "examined": "Geprüfte Archivdateien",
+    "committed": "Gespeicherte Bytes in diesem Lauf",
+    "rate": "Mittlerer Archivdurchsatz (B/s)",
+    "failedFiles": "Dateien mit Fehlern oder unvollständigen Einträgen",
+    "readiness": "Modulstatus",
+    "coverage": "Die Abdeckung gilt für den gewählten Ordner und Zeitraum. Daten aus früheren Importen können ebenfalls verfügbar sein.",
+    "live": {
+      "initializing": "Live-Verbindung wird aufgebaut",
+      "connected": "Live verbunden",
+      "idle": "Live im Leerlauf",
+      "unavailable": "Live nicht verfügbar",
+      "simulated": "Wiedergabe aktiv"
+    },
+    "archive": {
+      "Discovering": "Journaldateien werden gesucht",
+      "Indexing": "Archiv wird importiert",
+      "Reconciling": "Archivverlauf wird übernommen",
+      "Paused": "Archiv pausiert",
+      "Degraded": "Archiv teilweise verfügbar",
+      "Ready": "Archiv abgeschlossen",
+      "Retrying": "Archiv wird erneut geprüft",
+      "Failed": "Archiv fehlgeschlagen"
+    },
+    "scopes": {
+      "All": "Gesamter verfügbarer Verlauf",
+      "Last12Months": "Letzte 12 Monate",
+      "Last30Days": "Letzte 30 Tage",
+      "CurrentSession": "Aktuelle Sitzung"
+    },
+    "readinessStates": {
+      "current": "Aktuelle Journaldaten",
+      "cached": "Zwischengespeicherte Daten",
+      "partial": "Teilweise Abdeckung",
+      "complete": "Gewählter Zeitraum indexiert",
+      "unavailable": "Nicht verfügbar"
     }
   },
   "pages": {

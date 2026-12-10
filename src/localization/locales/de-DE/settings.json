@@ -410,7 +410,43 @@
     "integrations": "Integrationen",
     "data": "Daten und Updates"
   },
+  "journalPerformance": {
+    "dateContext": "Frühere Teile der neuesten Journalsitzung werden bei gleichem Zeitstempel einbezogen. Der Datumsfilter verwendet den Dateinamen.",
+    "desktopOnly": "Die Archivsteuerung ist in der Desktop-App verfügbar.",
+    "loadFailed": "Journaleinstellungen konnten nicht geladen werden.",
+    "retryLoad": "Einstellungen erneut laden",
+    "loading": "Journaleinstellungen werden geladen …",
+    "profile": "Ressourcenprofil für das Archiv",
+    "scope": "Zu importierender Verlauf",
+    "retainHistory": "Ein anderer Zeitraum behält bereits importierte Daten bei.",
+    "autoResume": "Archiv automatisch fortsetzen",
+    "autoResumeHint": "Eine manuelle Pause bleibt nach dem Neustart bestehen. Ohne automatische Fortsetzung wartet jede Verbindung auf Ihre Freigabe.",
+    "pause": "Archiv pausieren",
+    "resume": "Archiv fortsetzen",
+    "retry": "Archivfehler erneut prüfen",
+    "connectFirst": "Verbinden Sie einen Journalordner, um das Archiv zu steuern.",
+    "livePriority": "Die Live-Überwachung hat immer Vorrang. Pausieren Sie das Archiv bei Bedarf während des Spielens.",
+    "saveFailed": "Die Journaleinstellung konnte nicht angewendet werden.",
+    "applying": "Der Archivdienst übernimmt die Änderung …",
+    "profiles": {
+      "Eco": "Sparmodus",
+      "Balanced": "Ausgewogen",
+      "Performance": "Leistung"
+    },
+    "profileHints": {
+      "Eco": "Lässt längere Pausen zwischen Archivpaketen.",
+      "Balanced": "Verwendet den Standardabstand zwischen Archivpaketen.",
+      "Performance": "Prüft häufiger auf das nächste Archivpaket."
+    },
+    "scopeHints": {
+      "All": "Prüft alle verfügbaren Journaldateien im Ordner.",
+      "Last12Months": "Umfasst Dateien vom selben UTC-Kalendertag vor 12 Monaten bis heute. Am Monatsende gilt der letzte gültige Tag.",
+      "Last30Days": "Umfasst Dateien von heute und den vorherigen 29 UTC-Kalendertagen.",
+      "CurrentSession": "Folgt dem neuesten Journal und prüft frühere Teile derselben Sitzung mit gleichem Zeitstempel. Kann auf bereits importierte Daten zurückgreifen."
+    }
+  },
   "groups": {
+    "journalPerformance": "Journal und Leistung",
     "journalFolder": "Journal-Ordner",
     "interface": "Oberfläche",
     "window": "Fenster",

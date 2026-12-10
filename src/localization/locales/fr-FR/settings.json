@@ -413,7 +413,43 @@
     "integrations": "Intégrations",
     "data": "Données et mises à jour"
   },
+  "journalPerformance": {
+    "dateContext": "Les parties antérieures de la dernière session sont incluses si leur horodatage correspond. Le filtre de dates utilise le nom du fichier.",
+    "desktopOnly": "Les commandes d’archivage sont disponibles dans l’application de bureau.",
+    "loadFailed": "Impossible de charger les réglages des journaux.",
+    "retryLoad": "Recharger les réglages",
+    "loading": "Chargement des réglages des journaux…",
+    "profile": "Profil de ressources de l’archive",
+    "scope": "Historique à importer",
+    "retainHistory": "Modifier le périmètre conserve l’historique déjà importé.",
+    "autoResume": "Reprendre automatiquement l’archive",
+    "autoResumeHint": "Une pause manuelle reste active après redémarrage. Sans reprise automatique, chaque connexion attend votre commande.",
+    "pause": "Mettre l’archive en pause",
+    "resume": "Reprendre l’archive",
+    "retry": "Réessayer les fichiers en erreur",
+    "connectFirst": "Connectez un dossier de journaux pour gérer l’archive.",
+    "livePriority": "Le suivi en direct reste prioritaire. Mettez l’archive en pause pour réduire le travail en arrière-plan pendant le jeu.",
+    "saveFailed": "Impossible d’appliquer le réglage des journaux.",
+    "applying": "Application du réglage à l’archive…",
+    "profiles": {
+      "Eco": "Éco",
+      "Balanced": "Équilibré",
+      "Performance": "Hautes performances"
+    },
+    "profileHints": {
+      "Eco": "Espace davantage les lots de l’archive.",
+      "Balanced": "Utilise l’intervalle standard entre les lots.",
+      "Performance": "Vérifie plus souvent si un autre lot est prêt."
+    },
+    "scopeHints": {
+      "All": "Vérifie tous les fichiers journaux disponibles dans ce dossier.",
+      "Last12Months": "Inclut les fichiers de la même date UTC il y a 12 mois jusqu’à aujourd’hui. En fin de mois, le dernier jour valide est retenu.",
+      "Last30Days": "Inclut les fichiers d’aujourd’hui et des 29 jours UTC précédents.",
+      "CurrentSession": "Suit le journal le plus récent et vérifie les parties antérieures de la session portant le même horodatage. Peut s’appuyer sur l’historique déjà importé."
+    }
+  },
   "groups": {
+    "journalPerformance": "Journaux et performances",
     "journalFolder": "Dossier du journal",
     "interface": "Interface",
     "window": "Fenêtre",

@@ -413,7 +413,43 @@
     "integrations": "Integrações",
     "data": "Dados e atualizações"
   },
+  "journalPerformance": {
+    "dateContext": "Partes anteriores da sessão mais recente são incluídas quando têm a mesma marca de tempo. O filtro de datas usa o nome do arquivo.",
+    "desktopOnly": "Os controles do arquivo estão disponíveis no aplicativo de desktop.",
+    "loadFailed": "Não foi possível carregar as configurações do diário.",
+    "retryLoad": "Recarregar configurações",
+    "loading": "Carregando configurações do diário…",
+    "profile": "Perfil de recursos do arquivo",
+    "scope": "Histórico a importar",
+    "retainHistory": "Alterar o escopo preserva o histórico já importado.",
+    "autoResume": "Retomar o arquivo automaticamente",
+    "autoResumeHint": "Uma pausa manual permanece após reiniciar. Sem retomada automática, cada conexão aguarda sua ação.",
+    "pause": "Pausar arquivo",
+    "resume": "Retomar arquivo",
+    "retry": "Repetir arquivos com erro",
+    "connectFirst": "Conecte uma pasta de diários para controlar o arquivo.",
+    "livePriority": "O monitoramento ao vivo sempre tem prioridade. Pause o arquivo para reduzir o trabalho em segundo plano durante o jogo.",
+    "saveFailed": "Não foi possível aplicar a configuração do diário.",
+    "applying": "Aplicando a alteração ao arquivo…",
+    "profiles": {
+      "Eco": "Econômico",
+      "Balanced": "Equilibrado",
+      "Performance": "Desempenho"
+    },
+    "profileHints": {
+      "Eco": "Usa intervalos maiores entre lotes do arquivo.",
+      "Balanced": "Usa o intervalo padrão entre lotes do arquivo.",
+      "Performance": "Verifica com mais frequência se há outro lote."
+    },
+    "scopeHints": {
+      "All": "Verifica todos os arquivos de diário disponíveis na pasta.",
+      "Last12Months": "Inclui arquivos da mesma data UTC de 12 meses atrás até hoje. No fim do mês, vale o último dia válido.",
+      "Last30Days": "Inclui os arquivos de hoje e dos 29 dias UTC anteriores.",
+      "CurrentSession": "Segue o diário mais recente e verifica partes anteriores da sessão com a mesma marca de tempo. Pode usar o histórico já importado."
+    }
+  },
   "groups": {
+    "journalPerformance": "Diários e desempenho",
     "journalFolder": "Pasta de diários",
     "interface": "Interface",
     "window": "Janela",

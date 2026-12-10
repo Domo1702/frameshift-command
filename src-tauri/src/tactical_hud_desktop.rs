@@ -90,7 +90,6 @@ impl Run {
 struct Inner {
     desired: Option<Run>,
     epoch: u64,
-    closing: bool,
     frame: Option<Presentation>,
     frame_revision: u64,
     telemetry: Telemetry,
@@ -168,6 +167,7 @@ impl Inner {
 struct Shared {
     state: Mutex<Inner>,
     wake: Condvar,
+    closing: std::sync::atomic::AtomicBool,
 }
 pub struct HudRuntime {
     shared: Arc<Shared>,
@@ -201,8 +201,8 @@ impl HudRuntime {
         }
     }
 
-    pub fn maintain_adaptive(&self, app: &tauri::AppHandle, db: &Database) -> Vec<Announcement> {
-        if let Ok(Some((view, speech))) = self.with(|state| {
+    pub fn maintain_adaptive(&self, db: &Database) -> Option<(View, Vec<Announcement>)> {
+        self.with(|state| {
             let now = now_ms();
             let eligible = state.eligible_for_notices();
             if !state.production.maintain_adaptive(now, eligible) {
@@ -214,15 +214,13 @@ impl HudRuntime {
                 state.production.latest(now),
                 std::mem::take(&mut state.production.engine.speech),
             ))
-        }) {
-            emit(app, view);
-            return speech;
-        }
-        Vec::new()
+        })
+        .ok()
+        .flatten()
     }
 
-    pub fn observe(&self, app: &tauri::AppHandle, poll: Poll) -> Vec<Announcement> {
-        if let Ok(Some((view, speech))) = self.with(|state| {
+    pub fn observe(&self, poll: Poll) -> Option<(View, Vec<Announcement>)> {
+        self.with(|state| {
             let parsed = poll.status.map_or_else(Telemetry::default, |v| {
                 Telemetry::from_status(v, poll.session_ms)
             });
@@ -249,15 +247,13 @@ impl HudRuntime {
                 state.production.latest(now_ms()),
                 std::mem::take(&mut state.production.engine.speech),
             ))
-        }) {
-            emit(app, view);
-            return speech;
-        }
-        Vec::new()
+        })
+        .ok()
+        .flatten()
     }
 }
 
-fn emit(app: &tauri::AppHandle, view: View) {
+pub(crate) fn emit(app: &tauri::AppHandle, view: View) {
     if let Err(error) = app.emit_to("main", "tactical-hud-production", view) {
         tracing::warn!(%error, "Could not send the Tactical HUD view to the main window");
     }
@@ -706,7 +702,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
         let Ok(mut state) = shared.state.lock() else {
             break;
         };
-        if state.closing {
+        if shared.closing.load(std::sync::atomic::Ordering::Acquire) {
             break;
         }
         if state.desired.is_none() || active_epoch != state.epoch {
@@ -889,14 +885,19 @@ pub fn initialize(app: &tauri::AppHandle) {
     });
 }
 
-pub fn shutdown(app: &tauri::AppHandle) {
+pub fn request_shutdown(app: &tauri::AppHandle) {
     if let Some(runtime) = app.try_state::<HudRuntime>() {
-        let _ = runtime.with(|inner| inner.closing = true);
-        if let Ok(mut worker) = runtime.worker.lock() {
-            if let Some(thread) = worker.take() {
-                let _ = thread.join();
-            }
-        }
+        runtime
+            .shared
+            .closing
+            .store(true, std::sync::atomic::Ordering::Release);
+        runtime.shared.wake.notify_one();
+    }
+}
+
+pub fn join(app: &tauri::AppHandle, deadline: Instant) {
+    if let Some(runtime) = app.try_state::<HudRuntime>() {
+        crate::journal_worker::join_before(&runtime.worker, deadline, "Tactical HUD");
     }
 }
 

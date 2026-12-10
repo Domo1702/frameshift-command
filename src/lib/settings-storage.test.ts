@@ -71,3 +71,16 @@ it('writes changes through to the database', async () => {
   );
   expect(localStorage.getItem('frameshift-ui-v1')).toBeNull();
 });
+
+it('keeps the saved layout when the shell navigates before settings hydration', async () => {
+  const saved = { state: { compact: true }, version: 5 };
+  database.set('ui:frameshift-ui-v1', saved);
+  const { loadSettings, settingsStorage } = await load();
+  settingsStorage.setItem(
+    'frameshift-ui-v1',
+    JSON.stringify({ state: { compact: false }, version: 5 }),
+  );
+  await loadSettings();
+  expect(database.get('ui:frameshift-ui-v1')).toEqual(saved);
+  expect(settingsStorage.getItem('frameshift-ui-v1')).toBe(JSON.stringify(saved));
+});

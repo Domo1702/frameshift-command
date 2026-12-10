@@ -21,18 +21,23 @@ export const persistedStores = [
 
 const key = (name: string) => `ui:${name}`;
 const cache = new Map<string, string>();
+const readable = new Set<string>();
 const writes = serialQueue();
 
 /** The last settings save or load failure, for the app to show. */
-export const useSettingsStorage = create<{ error: string }>(() => ({ error: '' }));
 const report = (failure: 'settingsLoad' | 'settingsMigrate' | 'settingsSave', e: unknown) =>
   useSettingsStorage.setState({
     error: failureText(translator.engine, `errors:storage.${failure}`, e),
   });
+export const useSettingsStorage = create<{ error: string; hydrated: boolean }>(() => ({
+  error: '',
+  hydrated: !desktop,
+}));
+let loaded = false;
 
 /**
- * Reads every persisted store's settings from SQLite before the first render, so stores hydrate synchronously from
- * memory. A store that has nothing in SQLite yet is migrated once from WebView storage; when both exist, SQLite wins.
+ * Reads persisted settings before enabling persistence writes from the mounted shell. A store that has
+ * nothing in SQLite yet is migrated once from WebView storage; when both exist, SQLite wins.
  */
 export async function loadSettings(): Promise<void> {
   if (!desktop) return;
@@ -42,6 +47,7 @@ export async function loadSettings(): Promise<void> {
       let stored: unknown;
       try {
         stored = await command<unknown>('get_preference', { key: key(name) });
+        readable.add(name);
       } catch (e) {
         // WHY: without the database, the old WebView copy is the best available; it is kept for a later migration.
         if (legacy !== null) cache.set(name, legacy);
@@ -64,6 +70,7 @@ export async function loadSettings(): Promise<void> {
       }
     }),
   );
+  loaded = true;
 }
 
 /** Storage for zustand `persist`: memory first (filled by `loadSettings`), written through to SQLite in order. */
@@ -71,6 +78,8 @@ export const settingsStorage: StateStorage = {
   getItem: (name) => (desktop ? (cache.get(name) ?? null) : localStorage.getItem(name)),
   setItem: (name, value) => {
     if (!desktop) return localStorage.setItem(name, value);
+    // Zustand persists on every set, including navigation. The shell can navigate during startup.
+    if (!loaded || !readable.has(name)) return;
     cache.set(name, value);
     const parsed: unknown = JSON.parse(value);
     void writes
@@ -80,6 +89,7 @@ export const settingsStorage: StateStorage = {
   },
   removeItem: (name) => {
     if (!desktop) return localStorage.removeItem(name);
+    if (!loaded || !readable.has(name)) return;
     cache.delete(name);
     void writes
       .run(name, () => command('set_preference', { key: key(name), value: null }))

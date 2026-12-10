@@ -410,7 +410,43 @@
     "integrations": "Integrations",
     "data": "Data & Updates"
   },
+  "journalPerformance": {
+    "dateContext": "Earlier parts of the latest journal session are included when their filename timestamp matches. Date filters use the journal filename.",
+    "desktopOnly": "Archive controls are available in the desktop app.",
+    "loadFailed": "Could not load journal settings.",
+    "retryLoad": "Retry loading settings",
+    "loading": "Loading journal settings…",
+    "profile": "Archive resource profile",
+    "scope": "History to import",
+    "retainHistory": "Changing the scope keeps previously imported history.",
+    "autoResume": "Resume archive automatically",
+    "autoResumeHint": "A manual pause is kept across restarts. With automatic resume off, each connection waits for you to resume.",
+    "pause": "Pause archive",
+    "resume": "Resume archive",
+    "retry": "Retry archive errors",
+    "connectFirst": "Connect a journal folder to control archive work.",
+    "livePriority": "Live monitoring always has priority. Use Pause archive to reduce background work while playing.",
+    "saveFailed": "Could not apply the journal setting.",
+    "applying": "Applying to archive worker…",
+    "profiles": {
+      "Eco": "Eco",
+      "Balanced": "Balanced",
+      "Performance": "Performance"
+    },
+    "profileHints": {
+      "Eco": "Leaves longer gaps between archive batches.",
+      "Balanced": "Uses the standard interval between archive batches.",
+      "Performance": "Checks for the next archive batch more often."
+    },
+    "scopeHints": {
+      "All": "Checks all available journal files in this folder.",
+      "Last12Months": "Includes files dated from the same UTC calendar date 12 months ago through today. Month-end dates use the last valid day.",
+      "Last30Days": "Includes files dated today and the previous 29 UTC calendar days.",
+      "CurrentSession": "Follows the latest journal and checks earlier parts of the same timestamped session. It may rely on previously imported history."
+    }
+  },
   "groups": {
+    "journalPerformance": "Journal & Performance",
     "journalFolder": "Journal folder",
     "interface": "Interface",
     "window": "Window",

@@ -238,7 +238,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
                 // A line that never reached Elite Intel, to be spoken locally this turn instead of the next one due.
                 let mut undelivered = None;
                 let Ok(mut s) = inner.lock() else { break };
-                if s.shutdown {
+                if s.shutdown || worker_library.shutdown.load(Ordering::Acquire) {
                     drop(s);
                     if let Ok(p) = provider.as_mut() {
                         let _ = p.cancel();
@@ -426,25 +426,17 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     sync_context(app);
     Ok(())
 }
-pub fn shutdown(app: &tauri::AppHandle) {
+pub fn request_shutdown(app: &tauri::AppHandle) {
     if let Some(r) = app.try_state::<VoiceRuntime>() {
         r.library.shutdown.store(true, Ordering::SeqCst);
-        if let Ok(mut s) = r.inner.lock() {
-            s.shutdown = true;
-        }
         wake(&r);
+    }
+}
+
+pub fn join(app: &tauri::AppHandle, deadline: std::time::Instant) {
+    if let Some(r) = app.try_state::<VoiceRuntime>() {
         // The provider owns COM; release it on that same worker before process exit.
-        if let Ok(mut w) = r.worker.lock() {
-            if let Some(w) = w.take() {
-                let deadline = std::time::Instant::now() + Duration::from_secs(2);
-                while !w.is_finished() && std::time::Instant::now() < deadline {
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-                if w.is_finished() {
-                    let _ = w.join();
-                }
-            }
-        }
+        crate::journal_worker::join_before(&r.worker, deadline, "speech");
     }
 }
 #[tauri::command]

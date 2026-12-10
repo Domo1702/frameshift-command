@@ -1,8 +1,15 @@
 use crate::localization::LocalizedMessage as Message;
 use crate::{
     ai,
-    db::{Database, Result},
-    journal, provider_cache,
+    db::{explorer_history as history, Database, Result},
+    desktop_startup::{Commands, Preferences, Startup, StartupPhase},
+    journal,
+    journal_scheduler::{
+        ArchiveControl, ArchivePhase, ArchiveProgress, JournalSettings, JournalSettingsChange,
+        Scheduler,
+    },
+    journal_worker::JournalWorker,
+    provider_cache,
     providers::{self, ProviderResult},
 };
 use chrono::Utc;
@@ -12,14 +19,16 @@ use serde_json::{json, Value};
 use std::{
     path::{Path, PathBuf},
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering},
         Arc, Mutex,
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tauri::{Emitter, Manager, State};
 /// Minimum gap between two requests to the same outside service (provider_cache::try_start).
 const THROTTLE: Duration = Duration::from_secs(2);
+const SNAPSHOT_CHUNK_BYTES: usize = 64 * 1024;
+const ARCHIVE_PUBLISH_INTERVAL: Duration = Duration::from_millis(350);
 
 /// Which database a command uses:
 /// - `state_db()`: the game state the screens show. It follows the mode: the in-memory replay database while the
@@ -31,14 +40,35 @@ pub struct Runtime {
     pub disk: Arc<Mutex<Database>>,
     pub replay: Arc<Mutex<Database>>,
     pub simulated: AtomicBool,
-    pub stop: Mutex<Option<Arc<AtomicBool>>>,
     pub status: Mutex<Connection>,
     pub database_path: PathBuf,
     pub publication: Mutex<crate::snapshot_stream::SnapshotStream>,
     /// Names learned from the journal, per locale, for Elite Intel's answers.
     pub learned_names: Mutex<crate::journal_terminology::LearnedNames>,
+    archive_control: Mutex<ArchiveControl>,
+    snapshot_transfer: Mutex<Option<(u64, String)>>,
 }
 impl Runtime {
+    pub(crate) fn new(database: Database, database_path: PathBuf) -> Result<Self> {
+        let archive_settings = database
+            .get_pref(crate::journal_scheduler::PREF)?
+            .and_then(|value| serde_json::from_value(value).ok())
+            .unwrap_or_default();
+        Ok(Self {
+            disk: Arc::new(Mutex::new(database)),
+            replay: Arc::new(Mutex::new(Database::memory()?)),
+            simulated: AtomicBool::new(false),
+            status: Mutex::new(Connection::default()),
+            database_path,
+            publication: Mutex::new(Default::default()),
+            learned_names: Mutex::new(Default::default()),
+            archive_control: Mutex::new(ArchiveControl {
+                settings: archive_settings,
+                ..ArchiveControl::default()
+            }),
+            snapshot_transfer: Mutex::new(None),
+        })
+    }
     pub(crate) fn state_db(&self) -> Arc<Mutex<Database>> {
         if self.simulated.load(Ordering::SeqCst) {
             self.replay.clone()
@@ -59,17 +89,10 @@ impl Runtime {
                 .map_err(|e| e.to_string())?;
         Ok((state, connection))
     }
-    fn stop(&self) {
-        if let Ok(mut stop) = self.stop.lock() {
-            if let Some(flag) = stop.take() {
-                flag.store(true, Ordering::SeqCst);
-            }
-        }
-    }
 }
 fn publish_main(app: &tauri::AppHandle) {
     let runtime = app.state::<Runtime>();
-    // Serialize comparison and dispatch so concurrent commands cannot reorder deltas.
+    // Serialize comparison. The receiver can recover if two sends race after the lock is released.
     let Ok(mut stream) = runtime.publication.lock() else {
         tracing::error!("Snapshot publication lock is poisoned; the main window will not update");
         return;
@@ -84,7 +107,17 @@ fn publish_main(app: &tauri::AppHandle) {
         }
     };
     let demo = runtime.simulated.load(Ordering::SeqCst);
-    if let Some(frame) = stream.publish(&state, demo, connection) {
+    let frame = stream.publish(&state, demo, connection);
+    let revision = stream.revision;
+    drop(stream);
+    if let Some(frame) = frame {
+        // A large change is a revision notice. The main window fetches it in bounded chunks.
+        let frame =
+            if serde_json::to_string(&frame).is_ok_and(|json| json.len() <= SNAPSHOT_CHUNK_BYTES) {
+                frame
+            } else {
+                json!({ "revision": revision })
+            };
         if let Err(error) = app.emit_to("main", "commander-state", frame) {
             tracing::warn!(%error, "Could not send the commander snapshot to the main window");
         }
@@ -99,7 +132,7 @@ pub(crate) fn publish(app: &tauri::AppHandle) {
     crate::navigation_overlay::publish(app);
 }
 /// The journal connection as the screens show it.
-#[derive(Clone, Debug, Default, Serialize, ts_rs::TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, ts_rs::TS)]
 #[ts(export)]
 pub struct Connection {
     pub status: ConnectionStatus,
@@ -116,6 +149,12 @@ pub struct Connection {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub last_sync: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub live_idle: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub archive: Option<ArchiveProgress>,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[ts(export)]
@@ -151,7 +190,19 @@ impl Connection {
     }
 }
 fn connection(app: &tauri::AppHandle, value: Connection) {
+    journal_connection(app, value, &AtomicBool::new(false));
+}
+
+fn journal_connection(app: &tauri::AppHandle, value: Connection, cancelled: &AtomicBool) {
     let runtime = app.state::<Runtime>();
+    let Ok(mut status) = runtime.status.lock() else {
+        return;
+    };
+    if cancelled.load(Ordering::Acquire) {
+        return;
+    }
+    *status = value.clone();
+    drop(status);
     if value.status == ConnectionStatus::Error {
         tracing::error!(
             message = value.message.as_deref().unwrap_or_default(),
@@ -169,341 +220,577 @@ fn connection(app: &tauri::AppHandle, value: Connection) {
         app.state::<crate::tactical_hud_desktop::HudRuntime>()
             .source_lifecycle(app, phase);
     }
-    if let Ok(mut status) = runtime.status.lock() {
-        *status = value;
-    }
     publish(app);
 }
-fn connect(app: &tauri::AppHandle, directory: PathBuf) -> crate::error::CommandResult<()> {
-    let directory = directory.canonicalize().map_err(|_| {
+fn run_journal(app: &tauri::AppHandle, directory: PathBuf, flag: &AtomicBool) {
+    let mut backoff = Duration::from_secs(1);
+    while !flag.load(Ordering::Acquire) {
+        match watch_journal(app, &directory, flag) {
+            Ok(()) => break,
+            Err(error) => {
+                journal_connection(app, Connection::error(error).in_directory(&directory), flag);
+                wait_for_journal_retry(flag, backoff);
+                backoff = (backoff * 2).min(Duration::from_secs(30));
+            }
+        }
+    }
+}
+
+fn wait_for_journal_retry(flag: &AtomicBool, delay: Duration) {
+    let deadline = Instant::now() + delay;
+    while !flag.load(Ordering::Acquire) && Instant::now() < deadline {
+        std::thread::sleep(
+            Duration::from_millis(100).min(deadline.saturating_duration_since(Instant::now())),
+        );
+    }
+}
+
+fn watch_journal(
+    app: &tauri::AppHandle,
+    requested: &Path,
+    flag: &AtomicBool,
+) -> crate::error::CommandResult<()> {
+    let cancelled = || flag.load(Ordering::Acquire);
+    if cancelled() {
+        return Ok(());
+    }
+    journal_connection(
+        app,
+        Connection::new(ConnectionStatus::Importing).in_directory(requested),
+        flag,
+    );
+    let directory = requested.canonicalize().map_err(|_| {
         crate::error::AppError::localized(
             crate::error::ErrorCode::InvalidInput,
             Message::JournalChooseDirectory,
         )
     })?;
-    journal::journal_files(&directory)?;
+    std::fs::read_dir(&directory).map_err(|_| "The journal directory cannot be read")?;
+    if cancelled() {
+        return Ok(());
+    }
     let runtime = app.state::<Runtime>();
-    runtime.stop();
-    runtime.simulated.store(false, Ordering::SeqCst);
-    let flag = Arc::new(AtomicBool::new(false));
-    *runtime.stop.lock().map_err(|_| "Watcher lock failed")? = Some(flag.clone());
-    let live = runtime.disk.clone();
-    let app = app.clone();
-    live.lock()
-        .map_err(|_| "Database lock failed")?
-        .set_pref("journal_directory", &json!(directory.to_string_lossy()))?;
-    crate::localization_desktop::track_directory(&app, &directory);
-    connection(
-        &app,
-        Connection::new(ConnectionStatus::Importing).in_directory(&directory),
-    );
-    std::thread::spawn(move || {
-        let (sender, receiver) = std::sync::mpsc::sync_channel(128);
-        let overflow = Arc::new(AtomicBool::new(false));
-        let missed = overflow.clone();
-        let mut watcher =
-            match notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-                // WHY: polling reads can themselves generate access notifications.
-                if matches!(&event, Ok(event) if matches!(event.kind, notify::EventKind::Access(_)))
-                {
-                    return;
-                }
-                if sender.try_send(event).is_err() {
-                    missed.store(true, Ordering::Relaxed);
-                }
-            }) {
-                Ok(w) => w,
-                Err(e) => {
-                    connection(&app, Connection::error(e.to_string().into()));
-                    return;
-                }
-            };
-        if let Err(e) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
-            connection(&app, Connection::error(e.to_string().into()));
+    let live = &runtime.disk;
+    let (sender, receiver) = std::sync::mpsc::sync_channel(128);
+    let overflow = Arc::new(AtomicBool::new(false));
+    let missed = overflow.clone();
+    let depth = Arc::new(AtomicUsize::new(0));
+    let sender_depth = depth.clone();
+    let dropped = Arc::new(AtomicU32::new(0));
+    let sender_dropped = dropped.clone();
+    let notify_sender = sender.clone();
+    let watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+        if matches!(&event, Ok(event) if matches!(event.kind, notify::EventKind::Access(_))) {
             return;
         }
-        let mut hud_session = 0;
-        let mut last_files = None;
-        let mut last_hud_status = None;
-        let mut game_clock = crate::game_clock::GameClock::default();
-        let mut logged_offset: Option<i64> = None;
-        // WHY: keep companion reads outside the database lock and reuse the quiet-poll guard
-        // for the notifier and recovery paths, which still run HUD maintenance.
-        let mut scan_once = |historical,
-                             changed: Option<&[PathBuf]>,
-                             idle_poll: bool,
-                             active_file: Option<&Path>|
-         -> crate::error::CommandResult<(bool, Option<String>)> {
-            if flag.load(Ordering::SeqCst) {
-                return Ok((false, None));
-            }
-            let files = changed.map(|_| {
-                journal::CompanionFiles::read(&directory, last_files.as_ref(), !idle_poll)
-            });
-            let mut db = live.lock().map_err(|_| "Database lock failed")?;
-            if flag.load(Ordering::SeqCst) {
-                return Ok((false, None));
-            }
-            let batch = match changed {
-                Some([]) => journal::JournalBatch::default(),
-                Some(paths) => {
-                    journal::scan_changed_with_sample(&mut db, &directory, paths, active_file)?
-                }
-                None => journal::JournalBatch {
-                    added: journal::scan(&mut db, &directory, historical)?,
-                    live_stamp_ms: None,
-                    header_changed: true,
-                },
-            };
-            let added = batch.added;
-            if changed.is_none() || added > 0 {
-                hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
-            }
-            if batch.header_changed {
-                crate::localization_desktop::observe_game_language(&app, &db, &directory, &flag);
-            }
-            let files = files.unwrap_or_else(|| {
-                journal::CompanionFiles::read(&directory, last_files.as_ref(), true)
-            });
-            let files_changed = last_files.as_ref() != Some(&files);
-            let wall_now = Utc::now();
-            let previous_correction = game_clock.correction_ms();
-            let stamp = if cfg!(windows) && !historical && changed.is_some() && hud_session > 0 {
-                let status_stamp = if files_changed {
-                    last_hud_status
-                        .as_ref()
-                        .and_then(|previous| files.advancing_status_stamp(previous))
-                } else {
-                    None
-                };
-                status_stamp
-                    .max(batch.live_stamp_ms)
-                    .filter(|stamp| *stamp >= hud_session)
+        sender_depth.fetch_add(1, Ordering::Relaxed);
+        if notify_sender.try_send(event).is_err() {
+            sender_depth.fetch_sub(1, Ordering::Relaxed);
+            sender_dropped.fetch_add(1, Ordering::Relaxed);
+            missed.store(true, Ordering::Release);
+        }
+    })
+    .and_then(|mut watcher| {
+        watcher.watch(&directory, RecursiveMode::NonRecursive)?;
+        Ok(watcher)
+    });
+    let _watcher = match watcher {
+        Ok(watcher) => Some(watcher),
+        Err(error) => {
+            tracing::warn!(%error, "Journal notifications unavailable; polling the tail and directory");
+            None
+        }
+    };
+    let mut scheduler = Scheduler::open(directory.clone(), runtime.database_path.clone())?;
+    let read_control = || -> Result<ArchiveControl> {
+        runtime
+            .archive_control
+            .lock()
+            .map(|control| *control)
+            .map_err(|_| "Journal settings lock failed".into())
+    };
+    scheduler.start_with(read_control()?);
+    {
+        // A superseded validation must not switch a new replay back to the disk state.
+        let _status = runtime.status.lock().map_err(|_| "Status lock failed")?;
+        if cancelled() {
+            return Ok(());
+        }
+        runtime.simulated.store(false, Ordering::Release);
+    }
+    app.state::<Preferences>()
+        .write("journal_directory", &json!(directory.to_string_lossy()))?;
+    if cancelled() {
+        return Ok(());
+    }
+    crate::localization_desktop::track_directory(app, &directory);
+    let mut hud_session = 0;
+    let mut last_files = None;
+    let mut last_hud_status = None;
+    let mut game_clock = crate::game_clock::GameClock::default();
+    let mut logged_offset: Option<i64> = None;
+    // Companion snapshots and game-clock observations belong to the live tail.
+    let mut publish_tail = |batch: &journal::JournalBatch,
+                            historical: bool,
+                            idle_poll: bool,
+                            correction_out: &mut i64|
+     -> Result<(bool, Option<String>, bool)> {
+        if cancelled() {
+            return Ok((false, None, true));
+        }
+        let files = journal::CompanionFiles::read(&directory, last_files.as_ref(), !idle_poll);
+        let mut db = live.lock().map_err(|_| "Database lock failed")?;
+        if cancelled() {
+            return Ok((false, None, true));
+        }
+        let added = batch.added;
+        if hud_session == 0 || added > 0 || batch.reconciled {
+            hud_session = crate::hud_telemetry::Production::session_boundary(&db, &directory)?;
+        }
+        let language = batch
+            .header_changed
+            .then(|| crate::localization_desktop::read_game_language(&db.connection, &directory))
+            .flatten();
+        let files_changed = last_files.as_ref() != Some(&files);
+        let wall_now = Utc::now();
+        let previous_correction = game_clock.correction_ms();
+        let stamp = if cfg!(windows) && !historical && hud_session > 0 {
+            let status_stamp = if files_changed {
+                last_hud_status
+                    .as_ref()
+                    .and_then(|previous| files.advancing_status_stamp(previous))
             } else {
                 None
             };
-            game_clock.update(Instant::now(), wall_now.timestamp_millis(), stamp);
-            if let Some(offset) = game_clock.estimate_ms() {
-                if logged_offset.is_none_or(|last| offset.abs_diff(last) >= 5_000) {
-                    tracing::info!(
-                        offset_ms = offset,
-                        "Measured PC clock offset from live game timestamps"
-                    );
-                    logged_offset = Some(offset);
-                }
-            }
-            let correction = game_clock.correction_ms();
-            let clock_changed = correction != previous_correction;
-            let warning = game_clock.warning();
-            if idle_poll && added == 0 && !clock_changed && !files_changed {
-                return Ok((false, warning));
-            }
-            let game_now = wall_now - chrono::Duration::milliseconds(correction);
-            let (snapshots, status) =
-                journal::reconcile_read_companions(&mut db, &directory, &files, game_now)?;
-            let status_changed = status.is_some() && status != last_hud_status;
-            if status.is_some() || files.status_missing() {
-                last_hud_status = status;
-            }
-            last_files = Some(files);
-            let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
-            if !flag.load(Ordering::SeqCst)
-                && (!idle_poll || added > 0 || snapshots || status_changed || clock_changed)
-            {
-                let speech = hud.observe(
-                    &app,
-                    crate::hud_telemetry::Poll {
-                        db: &db,
-                        directory: &directory,
-                        status: last_hud_status.as_ref(),
-                        session_ms: hud_session,
-                        historical,
-                        journal_changed: added > 0 || changed.is_none(),
-                        clock_correction_ms: correction,
-                    },
-                );
-                drop(db);
-                if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
-                    crate::voice::hud_announcements(&app, speech);
-                }
-            }
-            Ok((added > 0 || snapshots, warning))
-        };
-        if let Err(e) = scan_once(true, None, false, None) {
-            connection(&app, Connection::error(e));
-            return;
-        }
-        if flag.load(Ordering::SeqCst) {
-            return;
-        }
-        let mut watching = Connection::new(ConnectionStatus::Watching)
-            .in_directory(&directory)
-            .synced_now();
-        connection(&app, watching.clone());
-        let mut watching_failed = false;
-        use std::{sync::mpsc::RecvTimeoutError, time::Instant};
-        let poll_interval = if cfg!(windows) {
-            Duration::from_millis(250)
+            status_stamp
+                .max(batch.live_stamp_ms)
+                .filter(|stamp| *stamp >= hud_session)
         } else {
-            Duration::from_secs(1)
+            None
         };
-        let mut recovery = Instant::now();
-        let mut next_poll = recovery + poll_interval;
-        let mut next_adaptive_tick = recovery + Duration::from_secs(1);
-        let mut next_tail_refresh = recovery;
-        let mut tail = Vec::new();
-        while !flag.load(Ordering::SeqCst) {
-            let event = receiver.recv_timeout(next_poll.saturating_duration_since(Instant::now()));
-            if flag.load(Ordering::SeqCst) || matches!(event, Err(RecvTimeoutError::Disconnected)) {
-                break;
-            }
-            let notified = event.is_ok();
-            let mut paths = Vec::new();
-            let mut full_scan = overflow.swap(false, Ordering::Relaxed)
-                || recovery.elapsed() >= Duration::from_secs(30);
-            if let Ok(first) = event {
-                // WHY: coalesce one bounded channel's worth of notifications without starving the timer.
-                std::thread::sleep(
-                    Duration::from_millis(20)
-                        .min(next_poll.saturating_duration_since(Instant::now())),
+        game_clock.update(Instant::now(), wall_now.timestamp_millis(), stamp);
+        if let Some(offset) = game_clock.estimate_ms() {
+            if logged_offset.is_none_or(|last| offset.abs_diff(last) >= 5_000) {
+                tracing::info!(
+                    offset_ms = offset,
+                    "Measured PC clock offset from live game timestamps"
                 );
-                for event in std::iter::once(first).chain(receiver.try_iter().take(128)) {
-                    match event {
-                        Ok(event) => {
-                            full_scan |= event.paths.is_empty() || event.paths.contains(&directory);
-                            paths.extend(event.paths);
-                        }
-                        Err(_) => full_scan = true,
-                    }
-                }
-            }
-            let now = Instant::now();
-            let poll_due = now >= next_poll;
-            if poll_due {
-                next_poll = now + poll_interval;
-            }
-            if now >= next_adaptive_tick {
-                next_adaptive_tick = now + Duration::from_secs(1);
-                // Quiet journals still need to expire activity evidence and defensive assistance.
-                let speech = live
-                    .lock()
-                    .ok()
-                    .filter(|_| !flag.load(Ordering::SeqCst))
-                    .map(|db| {
-                        app.state::<crate::tactical_hud_desktop::HudRuntime>()
-                            .maintain_adaptive(&app, &db)
-                    })
-                    .unwrap_or_default();
-                if !speech.is_empty() && !flag.load(Ordering::SeqCst) {
-                    crate::voice::hud_announcements(&app, speech);
-                }
-            }
-            let tail_due = cfg!(windows) && poll_due;
-            if tail_due && now >= next_tail_refresh {
-                // WHY: keep directory enumeration off three out of four quiet ticks. The notify
-                // path imports new journal names immediately and requests an early refresh.
-                next_tail_refresh = now + Duration::from_secs(1);
-                match journal::active_journals(&directory) {
-                    Ok(files) => tail = files,
-                    Err(error) => {
-                        tracing::warn!(%error, "Could not refresh the active journal paths")
-                    }
-                }
-            }
-            let new_journal = cfg!(windows)
-                && paths.iter().any(|path| {
-                    !tail.contains(path)
-                        && path
-                            .file_name()
-                            .and_then(|name| name.to_str())
-                            .is_some_and(|name| {
-                                name.starts_with("Journal.") && name.ends_with(".log")
-                            })
-                });
-            if new_journal {
-                next_tail_refresh = now;
-            }
-            if tail_due && !full_scan {
-                paths.extend(tail.iter().cloned());
-            }
-            if !full_scan && !notified && !tail_due {
-                continue;
-            }
-            let active_file = tail.last().filter(|_| !new_journal).map(PathBuf::as_path);
-            let result = scan_once(
-                false,
-                if full_scan { None } else { Some(&paths) },
-                !full_scan && !notified,
-                active_file,
-            );
-            if flag.load(Ordering::SeqCst) {
-                break;
-            }
-            match result {
-                Ok((synced, warning))
-                    if watching_failed || synced || watching.message != warning =>
-                {
-                    if synced {
-                        watching = watching.synced_now();
-                    }
-                    watching.message = warning;
-                    connection(&app, watching.clone());
-                    watching_failed = false;
-                }
-                Ok(_) => {}
-                Err(e) => {
-                    connection(&app, Connection::error(e).in_directory(&directory));
-                    watching_failed = true;
-                }
-            }
-            if full_scan {
-                recovery = Instant::now();
+                logged_offset = Some(offset);
             }
         }
-    });
+        let correction = game_clock.correction_ms();
+        *correction_out = correction;
+        let clock_changed = correction != previous_correction;
+        let warning = game_clock.warning();
+        if idle_poll && added == 0 && !batch.reconciled && !clock_changed && !files_changed {
+            return Ok((false, warning, hud_session == 0));
+        }
+        let game_now = wall_now - chrono::Duration::milliseconds(correction);
+        let (snapshots, status) =
+            journal::reconcile_read_companions(&mut db, &directory, &files, game_now)?;
+        let status_changed = status.is_some() && status != last_hud_status;
+        if status.is_some() || files.status_missing() {
+            last_hud_status = status;
+        }
+        last_files = Some(files);
+        let hud = app.state::<crate::tactical_hud_desktop::HudRuntime>();
+        let update = if !cancelled()
+            && (!idle_poll
+                || added > 0
+                || batch.reconciled
+                || snapshots
+                || status_changed
+                || clock_changed)
+        {
+            hud.observe(crate::hud_telemetry::Poll {
+                db: &db,
+                directory: &directory,
+                status: last_hud_status.as_ref(),
+                session_ms: hud_session,
+                historical,
+                history_reconciled: batch.reconciled,
+                journal_changed: added > 0 || batch.reconciled,
+                clock_correction_ms: correction,
+            })
+        } else {
+            None
+        };
+        drop(db);
+        crate::localization_desktop::observe_game_language(app, language, &directory, flag);
+        if let Some((view, speech)) = update.filter(|_| !cancelled()) {
+            crate::tactical_hud_desktop::emit(app, view);
+            if !speech.is_empty() {
+                crate::voice::hud_announcements(app, speech);
+            }
+        }
+        Ok((
+            added > 0 || batch.reconciled || snapshots,
+            warning,
+            hud_session == 0,
+        ))
+    };
+    let mut status = Connection::new(ConnectionStatus::Importing).in_directory(&directory);
+    let mut store = live.as_ref();
+    let poll_interval = Duration::from_millis(125);
+    let mut next_tail = Instant::now();
+    let mut archive_publish = ArchivePublication::new(next_tail);
+    let mut next_adaptive = next_tail + Duration::from_secs(1);
+    let mut next_scout = next_adaptive;
+    let mut directory_stamp = std::fs::metadata(&directory)
+        .and_then(|meta| meta.modified())
+        .ok();
+    let mut retry_tail = next_tail;
+    let mut retry_delay = Duration::from_millis(250);
+    let mut pending = false;
+    let mut correction = 0;
+    let mut dirty = false;
+    let mut next_diagnostics = next_tail + Duration::from_secs(30);
+    while !cancelled() {
+        let delay = if pending {
+            Duration::from_millis(2)
+        } else if scheduler.busy() {
+            scheduler
+                .polling_delay()
+                .min(next_tail.saturating_duration_since(Instant::now()))
+        } else {
+            next_tail
+                .saturating_duration_since(Instant::now())
+                .min(poll_interval)
+        };
+        let first = receiver.recv_timeout(delay).ok();
+        let notified = first.is_some();
+        let mut repair = overflow.swap(false, Ordering::AcqRel);
+        if let Some(first) = first {
+            for event in std::iter::once(first).chain(receiver.try_iter().take(127)) {
+                depth.fetch_sub(1, Ordering::Relaxed);
+                if let Ok(event) = event {
+                    repair |= event.paths.is_empty() || event.paths.len() > 32;
+                    for path in event.paths.iter().take(32) {
+                        repair |= path == &directory;
+                        scheduler.hint(path);
+                    }
+                } else {
+                    repair = true;
+                }
+            }
+        }
+        let now = Instant::now();
+        if now >= next_scout {
+            next_scout = now + Duration::from_secs(1);
+            let modified = std::fs::metadata(&directory)
+                .and_then(|meta| meta.modified())
+                .ok();
+            repair |= modified != directory_stamp;
+            directory_stamp = modified;
+        }
+        if repair {
+            scheduler.recover();
+        }
+        if (notified || pending || now >= next_tail) && now >= retry_tail {
+            next_tail = now + poll_interval;
+            let was_ready = status.status == ConnectionStatus::Watching;
+            let result = scheduler.live_slice(&mut store, correction, &cancelled);
+            match result {
+                Ok(batch) if !cancelled() => {
+                    retry_delay = Duration::from_millis(250);
+                    pending = batch.pending;
+                    let ready = scheduler.live_ready();
+                    let next = if ready {
+                        ConnectionStatus::Watching
+                    } else {
+                        ConnectionStatus::Importing
+                    };
+                    dirty |= status.status != next;
+                    status.status = next;
+                    if ready {
+                        if !was_ready {
+                            // Native voice checks the current connection before admitting an alert.
+                            if let Ok(mut published) = runtime.status.lock() {
+                                if !cancelled() {
+                                    published.status = next;
+                                }
+                            }
+                        }
+                        match publish_tail(
+                            &batch,
+                            !was_ready && batch.live_added == 0,
+                            !notified && was_ready,
+                            &mut correction,
+                        ) {
+                            Ok((synced, warning, idle)) => {
+                                dirty |= synced
+                                    || status.message != warning
+                                    || status.live_idle != Some(idle);
+                                if synced || !was_ready {
+                                    status = status.synced_now();
+                                }
+                                status.message = warning;
+                                status.live_idle = Some(idle);
+                            }
+                            Err(error) => {
+                                tracing::warn!(%error, "Could not publish the current journal observation");
+                            }
+                        }
+                    } else {
+                        dirty |= status.message.take().is_some();
+                        status.live_idle = None;
+                    }
+                }
+                Ok(_) => break,
+                Err(error) => {
+                    status.status = ConnectionStatus::Error;
+                    status.live_idle = None;
+                    status.message = Some(error);
+                    dirty = true;
+                    pending = false;
+                    retry_tail = now + retry_delay;
+                    next_tail = retry_tail;
+                    retry_delay = (retry_delay * 2).min(Duration::from_secs(30));
+                    scheduler.recover();
+                }
+            }
+        }
+        // Let every admitted live batch reach the UI and native HUD before any archive work.
+        if dirty && !cancelled() {
+            journal_connection(app, status.clone(), flag);
+            dirty = false;
+        }
+        if now >= next_adaptive && status.status == ConnectionStatus::Watching {
+            next_adaptive = now + Duration::from_secs(1);
+            let update = live.lock().ok().filter(|_| !cancelled()).and_then(|db| {
+                app.state::<crate::tactical_hud_desktop::HudRuntime>()
+                    .maintain_adaptive(&db)
+            });
+            if let Some((view, speech)) = update.filter(|_| !cancelled()) {
+                crate::tactical_hud_desktop::emit(app, view);
+                if !speech.is_empty() {
+                    crate::voice::hud_announcements(app, speech);
+                }
+            }
+        }
+        // Reserve one lower-priority quantum per turn, even during a stream of live notifications.
+        let cutover = match scheduler
+            .apply_control(read_control()?)
+            .and_then(|()| scheduler.lower_slice(&mut store, &cancelled))
+        {
+            Ok(published) => published,
+            Err(error) => {
+                tracing::warn!(%error, "Journal archive will retry");
+                scheduler.lower_failed(error);
+                false
+            }
+        };
+        if cancelled() {
+            break;
+        }
+        let archive_changed =
+            archive_publish.update(Instant::now(), &mut status, || scheduler.archive());
+        if now >= next_diagnostics {
+            next_diagnostics = now + Duration::from_secs(30);
+            scheduler.log_metrics(
+                depth.load(Ordering::Relaxed).min(128),
+                dropped.swap(0, Ordering::Relaxed),
+            );
+        }
+        if cutover {
+            journal_connection(app, status.clone(), flag);
+        } else if archive_changed {
+            let Ok(mut published) = runtime.status.lock() else {
+                return Err("Status lock failed".into());
+            };
+            if cancelled() {
+                break;
+            }
+            published.archive = status.archive.clone();
+            drop(published);
+            publish_main(app);
+        }
+    }
     Ok(())
 }
-#[tauri::command]
-fn get_snapshot(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
-    publish_main(&app);
-    app.state::<Runtime>()
-        .publication
-        .lock()
-        .map_err(|_| "Snapshot lock failed")?
-        .snapshot()
-        .ok_or_else(|| "Snapshot unavailable".into())
+
+struct ArchivePublication {
+    next: Instant,
+}
+
+impl ArchivePublication {
+    fn new(now: Instant) -> Self {
+        Self { next: now }
+    }
+
+    fn update(
+        &mut self,
+        now: Instant,
+        status: &mut Connection,
+        archive: impl FnOnce() -> ArchiveProgress,
+    ) -> bool {
+        if now < self.next {
+            return false;
+        }
+        self.next = now + ARCHIVE_PUBLISH_INTERVAL;
+        let archive = archive();
+        if status.archive.as_ref() == Some(&archive) {
+            return false;
+        }
+        status.archive = Some(archive);
+        true
+    }
 }
 #[tauri::command]
-fn detect_directory() -> Option<String> {
-    journal::default_directory()
-        .filter(|p| p.is_dir())
-        .map(|p| p.to_string_lossy().into_owned())
+fn get_snapshot(
+    app: tauri::AppHandle,
+    chunked: Option<bool>,
+    offset: Option<usize>,
+    revision: Option<u64>,
+) -> crate::error::CommandResult<Value> {
+    let runtime = app.state::<Runtime>();
+    let offset = offset.unwrap_or(0);
+    if offset == 0 {
+        let stream = runtime
+            .publication
+            .lock()
+            .map_err(|_| "Snapshot lock failed")?;
+        let missing = stream.current.is_none();
+        drop(stream);
+        if missing || chunked != Some(true) {
+            publish_main(&app);
+        }
+    }
+    if chunked != Some(true) {
+        return runtime
+            .publication
+            .lock()
+            .map_err(|_| "Snapshot lock failed")?
+            .snapshot()
+            .ok_or_else(|| "Snapshot unavailable".into());
+    }
+    let mut transfer = runtime
+        .snapshot_transfer
+        .lock()
+        .map_err(|_| "Snapshot transfer lock failed")?;
+    if offset == 0 {
+        let stream = runtime
+            .publication
+            .lock()
+            .map_err(|_| "Snapshot lock failed")?;
+        let value = stream.snapshot().ok_or("Snapshot unavailable")?;
+        *transfer = Some((stream.revision, value.to_string()));
+    }
+    let (version, data) = transfer.as_ref().ok_or("Snapshot transfer expired")?;
+    if offset > 0
+        && (revision != Some(*version) || offset >= data.len() || !data.is_char_boundary(offset))
+    {
+        return Err("Snapshot transfer changed".into());
+    }
+    let mut end = offset.saturating_add(SNAPSHOT_CHUNK_BYTES).min(data.len());
+    while !data.is_char_boundary(end) {
+        end -= 1;
+    }
+    let next = (end < data.len()).then_some(end);
+    let chunk =
+        json!({"revision": version, "offset": offset, "data": &data[offset..end], "next": next});
+    if next.is_none() {
+        *transfer = None;
+    }
+    Ok(chunk)
+}
+#[tauri::command]
+fn get_startup_phase(startup: State<Startup>) -> StartupPhase {
+    startup.phase()
+}
+#[tauri::command]
+async fn detect_directory(app: tauri::AppHandle) -> crate::error::CommandResult<Option<String>> {
+    if !app.state::<Startup>().begin_discovery() {
+        return Err(crate::error::AppError::new(
+            crate::error::ErrorCode::Throttled,
+            "Journal discovery is already running",
+        ));
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let directory = journal::default_directory()
+            .filter(|p| p.is_dir())
+            .map(|p| p.to_string_lossy().into_owned());
+        app.state::<Startup>().end_discovery();
+        directory
+    })
+    .await
+    .map_err(|_| "Journal discovery failed".into())
 }
 #[tauri::command]
 fn connect_journal(app: tauri::AppHandle, directory: String) -> crate::error::CommandResult<()> {
-    connect(&app, PathBuf::from(directory))
+    app.state::<JournalWorker>()
+        .connect(PathBuf::from(directory))
+        .map_err(Into::into)
 }
 #[tauri::command]
 fn disconnect_journal(app: tauri::AppHandle) {
-    let r = app.state::<Runtime>();
-    r.stop();
+    app.state::<JournalWorker>().disconnect();
     connection(&app, Connection::default());
 }
-/// The commander's explorer history, newest first (the Explorer History view).
-#[tauri::command]
-fn explorer_history(
-    app: tauri::AppHandle,
-    commander: String,
-) -> crate::error::CommandResult<Vec<crate::explorer_records::Observation>> {
-    let db = app.state::<Runtime>().state_db();
+fn read_explorer_history<T>(
+    runtime: &Runtime,
+    commander: &str,
+    read: impl FnOnce(&rusqlite::Connection) -> Result<T>,
+) -> crate::error::CommandResult<T> {
+    let simulated = runtime.simulated.load(Ordering::Acquire);
+    let db = if simulated {
+        &runtime.replay
+    } else {
+        &runtime.disk
+    };
     let db = db.lock().map_err(|_| "Database lock failed")?;
-    if !db.state.commanders.contains_key(&commander) {
+    if !db.state.commanders.contains_key(commander) {
         return Err(crate::error::AppError::localized(
             crate::error::ErrorCode::NotFound,
             Message::CommanderSelectRecorded,
         ));
     }
-    Ok(db.explorer_history(&commander)?)
+    if simulated {
+        return Ok(read(&db.connection)?);
+    }
+    drop(db);
+    let reader = rusqlite::Connection::open_with_flags(
+        &runtime.database_path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .map_err(|error| error.to_string())?;
+    reader
+        .busy_timeout(Duration::from_millis(250))
+        .map_err(|error| error.to_string())?;
+    Ok(read(&reader)?)
+}
+
+/// Complete filtered exports still use the existing observation format.
+#[tauri::command]
+fn explorer_history(
+    runtime: State<Runtime>,
+    commander: String,
+) -> crate::error::CommandResult<Vec<crate::explorer_records::Observation>> {
+    read_explorer_history(&runtime, &commander, |connection| {
+        history::observations(connection, &commander)
+    })
+}
+
+#[tauri::command]
+fn explorer_history_page(
+    runtime: State<Runtime>,
+    commander: String,
+    filter: history::ExplorerHistoryFilter,
+) -> crate::error::CommandResult<history::ExplorerHistoryPage> {
+    if [
+        (&commander, 150),
+        (&filter.search, 512),
+        (&filter.category, 200),
+        (&filter.date, 32),
+    ]
+    .into_iter()
+    .any(|(value, max)| value.len() > max)
+    {
+        return Err("Invalid Explorer history filters".into());
+    }
+    read_explorer_history(&runtime, &commander, |connection| {
+        history::page(connection, &commander, &filter)
+    })
 }
 /// The module and material names the game wrote in the journals of one client language (`locale`, a FrameShift
 /// locale id), so a voice answer names game things as the game does.
@@ -595,20 +882,61 @@ fn select_commander(app: tauri::AppHandle, id: String) -> crate::error::CommandR
 }
 #[tauri::command]
 fn get_preference(
-    runtime: State<Runtime>,
+    preferences: State<Preferences>,
     key: String,
 ) -> crate::error::CommandResult<Option<Value>> {
-    (runtime
-        .disk
+    preferences.read(&key).map_err(Into::into)
+}
+
+#[tauri::command]
+fn get_journal_settings(runtime: State<Runtime>) -> crate::error::CommandResult<JournalSettings> {
+    let control = runtime
+        .archive_control
         .lock()
-        .map_err(|_| "Database lock failed")?
-        .get_pref(&key))
-    .map_err(crate::error::AppError::from)
+        .map_err(|_| "Journal settings lock failed")?;
+    Ok(control.settings)
+}
+
+#[tauri::command]
+fn update_journal_settings(
+    runtime: State<Runtime>,
+    preferences: State<Preferences>,
+    change: JournalSettingsChange,
+) -> crate::error::CommandResult<JournalSettings> {
+    if !matches!(change, JournalSettingsChange::Configure { .. }) {
+        let status = runtime.status.lock().map_err(|_| "Status lock failed")?;
+        let active = status.archive.is_some()
+            || matches!(
+                status.status,
+                ConnectionStatus::Watching | ConnectionStatus::Importing
+            );
+        let can_retry = status.archive.as_ref().is_some_and(|archive| {
+            matches!(archive.phase, ArchivePhase::Degraded | ArchivePhase::Failed)
+        });
+        if !active || (matches!(change, JournalSettingsChange::Retry) && !can_retry) {
+            return Err("The journal archive is unavailable for this action".into());
+        }
+    }
+    // Both commands run on the preferences lane. Release the signal mutex before SQLite I/O.
+    let mut next = *runtime
+        .archive_control
+        .lock()
+        .map_err(|_| "Journal settings lock failed")?;
+    let saved = next.settings;
+    next.apply(change);
+    if next.settings != saved {
+        preferences.write(crate::journal_scheduler::PREF, &json!(next.settings))?;
+    }
+    *runtime
+        .archive_control
+        .lock()
+        .map_err(|_| "Journal settings lock failed")? = next;
+    Ok(next.settings)
 }
 #[tauri::command]
 fn set_preference(
     app: tauri::AppHandle,
-    runtime: State<Runtime>,
+    preferences: State<Preferences>,
     key: String,
     value: Value,
 ) -> crate::error::CommandResult<()> {
@@ -618,10 +946,19 @@ fn set_preference(
     if crate::db::is_backend_preference(&key) {
         return Err("This setting is managed by the app and cannot be changed here".into());
     }
-    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-    db.set_pref(&key, &value)?;
     if key == "tactical_hud_v1" {
+        if app.state::<Startup>().phase() != StartupPhase::Ready {
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                "Tactical HUD is starting",
+            ));
+        }
+        let runtime = app.state::<Runtime>();
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+        db.set_pref(&key, &value)?;
         crate::tactical_hud_desktop::update_preferences(&app, &db, &value);
+    } else {
+        preferences.write(&key, &value)?;
     }
     Ok(())
 }
@@ -733,12 +1070,12 @@ fn export_backup(runtime: State<Runtime>, path: String) -> crate::error::Command
 #[tauri::command]
 fn start_demo(app: tauri::AppHandle) -> crate::error::CommandResult<()> {
     let r = app.state::<Runtime>();
-    r.stop();
-    r.simulated.store(true, Ordering::SeqCst);
+    app.state::<JournalWorker>().disconnect();
     let mut db = r.replay.lock().map_err(|_| "Database lock failed")?;
     // The replay goes through the same import as real journals, so its searchable indexes are built the same way.
     *db = crate::db::demo(None)?;
     drop(db);
+    r.simulated.store(true, Ordering::Release);
     connection(
         &app,
         Connection::new(ConnectionStatus::Simulated).synced_now(),
@@ -1406,111 +1743,86 @@ fn get_build_info(app: tauri::AppHandle) -> Value {
     })
 }
 
+fn initialize(app: &tauri::AppHandle) -> Result<()> {
+    let started = Instant::now();
+    if let Ok(directory) = app.path().app_log_dir() {
+        if let Some(guard) = crate::logging::init(&directory) {
+            app.manage(guard);
+        }
+    }
+    tracing::info!("Opening local storage");
+    let override_key = if cfg!(feature = "preview") {
+        "FRAMESHIFT_PREVIEW_DATA_DIR"
+    } else {
+        "FRAMESHIFT_DATA_DIR"
+    };
+    let dir = std::env::var_os(override_key).map(PathBuf::from).unwrap_or(
+        app.path()
+            .app_data_dir()
+            .map_err(|error| error.to_string())?,
+    );
+    std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    let database_path = dir.join("frameshift.sqlite");
+    let fresh_database = !database_path.exists();
+    let connection = Database::prepare_file(&database_path)?;
+    let startup = app.state::<Startup>();
+    if startup.stopping() {
+        return Ok(());
+    }
+    let saved = Database::read_pref(&connection, "journal_directory")?
+        .and_then(|v| v.as_str().map(PathBuf::from));
+    app.manage(Preferences::open(&database_path)?);
+    app.manage(crate::localization_desktop::initial(
+        &connection,
+        fresh_database,
+        saved.as_deref(),
+    ));
+    Startup::update(app, StartupPhase::LoadingCache);
+
+    let database = Database::load_prepared(connection)?;
+    if startup.stopping() {
+        return Ok(());
+    }
+    app.manage(Runtime::new(database, database_path)?);
+    #[cfg(windows)]
+    if let Some(window) = app.get_webview_window("main") {
+        if let Err(error) = crate::renderer_recovery::install(&window) {
+            tracing::warn!(%error, "Could not install renderer recovery");
+        }
+    }
+    crate::credentials::migrate_legacy_preview_ai_key();
+    crate::tactical_hud_desktop::initialize(app);
+    crate::explorer_overlay::initialize(app)?;
+    crate::carrier_overlay::initialize(app)?;
+    crate::navigation_overlay::initialize(app)?;
+    crate::voice::initialize(app)?;
+    if startup.stopping() {
+        return Ok(());
+    }
+    let handle = app.clone();
+    let journal = JournalWorker::start(move |directory, cancelled| {
+        run_journal(&handle, directory, cancelled)
+    })
+    .map_err(|error| error.to_string())?;
+    app.manage(journal);
+    if startup.stopping() {
+        app.state::<JournalWorker>().shutdown(Instant::now());
+        return Ok(());
+    }
+    if let Some(directory) = saved {
+        app.state::<JournalWorker>().connect(directory)?;
+    }
+    tracing::info!(
+        elapsed_ms = started.elapsed().as_millis(),
+        "Local runtime ready"
+    );
+    Startup::update(app, StartupPhase::Ready);
+    Ok(())
+}
 pub fn run() {
-    let builder = tauri::Builder::default()
-        .manage(crate::navigation_desktop::Lookups::default())
-        .plugin(tauri_plugin_dialog::init());
-    #[cfg(not(feature = "preview"))]
-    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
-    builder
-        .on_window_event(|window, event| {
-            if window.label() == "main" {
-                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                    // Hidden companion windows would otherwise keep the process alive.
-                    api.prevent_close();
-                    window.app_handle().exit(0);
-                }
-            }
-        })
-        .setup(|app| {
-            if let Ok(directory) = app.path().app_log_dir() {
-                if let Some(guard) = crate::logging::init(&directory) {
-                    app.manage(guard);
-                }
-            }
-            crate::credentials::migrate_legacy_preview_ai_key();
-            if cfg!(feature = "preview")
-                && ![
-                    "com.frameshift.command.engineering-preview",
-                    "com.frameshift.command.materials-preview",
-                    "com.frameshift.command.console-preview",
-                    "com.frameshift.command.trading-preview",
-                    "com.frameshift.command.mining-preview",
-                    "com.frameshift.command.ships-preview",
-                    "com.frameshift.command.system-preview",
-                    "com.frameshift.command.powerplay-preview",
-                    "com.frameshift.command.explorer-preview",
-                    "com.frameshift.command.preview",
-                ]
-                .contains(&app.config().identifier.as_str())
-            {
-                return Err(std::io::Error::other(
-                    "Preview requires its isolated application identifier",
-                )
-                .into());
-            }
-            let override_key = if cfg!(feature = "preview") {
-                "FRAMESHIFT_PREVIEW_DATA_DIR"
-            } else {
-                "FRAMESHIFT_DATA_DIR"
-            };
-            let dir = std::env::var_os(override_key)
-                .map(PathBuf::from)
-                .unwrap_or(app.path().app_data_dir()?);
-            // Window config uses client dimensions. Start the preview at a 1080×960 outer
-            // window, including the native title bar, for the primary half-monitor layout.
-            #[cfg(feature = "preview")]
-            if let Some(window) = app.get_webview_window("main") {
-                if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
-                    let target_width = 1080_u32;
-                    let width =
-                        target_width.saturating_sub(outer.width.saturating_sub(inner.width));
-                    let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
-                    window.set_size(tauri::PhysicalSize::new(width, height))?;
-                }
-            }
-            std::fs::create_dir_all(&dir)?;
-            let database_path = dir.join("frameshift.sqlite");
-            let fresh_database = !database_path.exists();
-            let database = Database::open(&database_path).map_err(std::io::Error::other)?;
-            let saved = database
-                .get_pref("journal_directory")
-                .map_err(std::io::Error::other)?
-                .and_then(|v| v.as_str().map(PathBuf::from));
-            app.manage(crate::localization_desktop::initial(
-                &database,
-                fresh_database,
-                saved.as_deref(),
-            ));
-            app.manage(Runtime {
-                disk: Arc::new(Mutex::new(database)),
-                replay: Arc::new(Mutex::new(
-                    Database::memory().map_err(std::io::Error::other)?,
-                )),
-                simulated: AtomicBool::new(false),
-                stop: Mutex::new(None),
-                status: Mutex::new(Connection::default()),
-                database_path,
-                publication: Mutex::new(Default::default()),
-                learned_names: Mutex::new(Default::default()),
-            });
-            #[cfg(windows)]
-            if let Some(window) = app.get_webview_window("main") {
-                crate::renderer_recovery::install(&window).map_err(std::io::Error::other)?;
-            }
-            crate::tactical_hud_desktop::initialize(app.handle());
-            crate::explorer_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
-            crate::carrier_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
-            crate::navigation_overlay::initialize(app.handle()).map_err(std::io::Error::other)?;
-            crate::voice::initialize(app.handle()).map_err(std::io::Error::other)?;
-            if let Some(path) = saved.filter(|p| p.is_dir()) {
-                if let Err(e) = connect(app.handle(), path) {
-                    connection(app.handle(), Connection::error(e));
-                }
-            }
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
+    let commands = Arc::new(
+        Commands::new(tauri::generate_handler![
+            get_startup_phase,
             crate::tactical_hud_desktop::tactical_hud_sync,
             crate::tactical_hud_desktop::tactical_hud_status,
             crate::tactical_hud_desktop::tactical_hud_action,
@@ -1560,6 +1872,7 @@ pub fn run() {
             crate::powerplay_intelligence_desktop::clear_powerplay_cache,
             crate::powerplay_desktop::powerplay_history,
             explorer_history,
+            explorer_history_page,
             crate::powerplay_desktop::set_powerplay_workspace,
             crate::explorer_overlay::notification_overlay_status,
             crate::explorer_overlay::notification_overlay_present,
@@ -1578,6 +1891,8 @@ pub fn run() {
             select_commander,
             get_preference,
             set_preference,
+            get_journal_settings,
+            update_journal_settings,
             journal_game_terms,
             journal_learned_names,
             crate::localization_desktop::get_localization,
@@ -1600,17 +1915,85 @@ pub fn run() {
             api_key_configured,
             ask_ai
         ])
+        .expect("Could not start desktop command workers"),
+    );
+    let builder = tauri::Builder::default()
+        .manage(Startup::default())
+        .manage(commands.clone())
+        .manage(crate::navigation_desktop::Lookups::default())
+        .plugin(tauri_plugin_dialog::init());
+    #[cfg(not(feature = "preview"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    builder
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                    // Hidden companion windows would otherwise keep the process alive.
+                    api.prevent_close();
+                    window.app_handle().exit(0);
+                }
+            }
+        })
+        .setup(|app| {
+            if cfg!(feature = "preview")
+                && ![
+                    "com.frameshift.command.engineering-preview",
+                    "com.frameshift.command.materials-preview",
+                    "com.frameshift.command.console-preview",
+                    "com.frameshift.command.trading-preview",
+                    "com.frameshift.command.mining-preview",
+                    "com.frameshift.command.ships-preview",
+                    "com.frameshift.command.system-preview",
+                    "com.frameshift.command.powerplay-preview",
+                    "com.frameshift.command.explorer-preview",
+                    "com.frameshift.command.preview",
+                ]
+                .contains(&app.config().identifier.as_str())
+            {
+                return Err(std::io::Error::other(
+                    "Preview requires its isolated application identifier",
+                )
+                .into());
+            }
+            // Window config uses client dimensions. Start the preview at a 1080×960 outer
+            // window, including the native title bar, for the primary half-monitor layout.
+            #[cfg(feature = "preview")]
+            if let Some(window) = app.get_webview_window("main") {
+                if let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) {
+                    let target_width = 1080_u32;
+                    let width =
+                        target_width.saturating_sub(outer.width.saturating_sub(inner.width));
+                    let height = 960_u32.saturating_sub(outer.height.saturating_sub(inner.height));
+                    window.set_size(tauri::PhysicalSize::new(width, height))?;
+                }
+            }
+            if let Err(error) = Startup::start(app.handle(), initialize) {
+                tracing::error!(%error, "Could not start desktop worker");
+                Startup::update(app.handle(), StartupPhase::Error);
+            }
+            Ok(())
+        })
+        .invoke_handler(move |invoke| commands.dispatch(invoke))
         .build(tauri::generate_context!())
         .expect(
             "FrameShift Command failed to initialize. See database recovery guidance in README.",
         )
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
-                if let Some(runtime) = app.try_state::<Runtime>() {
-                    runtime.stop();
+                let startup = app.state::<Startup>();
+                let commands = app.state::<Arc<Commands>>();
+                startup.stop();
+                commands.stop();
+                crate::tactical_hud_desktop::request_shutdown(app);
+                crate::voice::request_shutdown(app);
+                let deadline = Instant::now() + Duration::from_secs(2);
+                if let Some(journal) = app.try_state::<JournalWorker>() {
+                    journal.shutdown(deadline);
                 }
-                crate::tactical_hud_desktop::shutdown(app);
-                crate::voice::shutdown(app);
+                startup.join(deadline);
+                commands.join(deadline);
+                crate::tactical_hud_desktop::join(app, deadline);
+                crate::voice::join(app, deadline);
             }
         });
 }
@@ -1654,5 +2037,90 @@ mod command_names {
         let dir = std::path::Path::new(env!("TS_RS_EXPORT_DIR"));
         std::fs::create_dir_all(dir).unwrap();
         std::fs::write(dir.join("commands.ts"), file).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod journal_settings_tests {
+    use super::*;
+    use crate::{journal_scheduler::PREF, snapshot_stream::SnapshotStream};
+
+    #[test]
+    fn archive_settings_round_trip_through_the_existing_preferences_database() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("frameshift.sqlite");
+        let db = Database::open(&path).unwrap();
+        let runtime = Runtime::new(db, path.clone()).unwrap();
+        let default = runtime.archive_control.lock().unwrap().settings;
+        assert_eq!(
+            json!(default),
+            json!({
+                "profile": "Balanced", "scope": "All", "auto_resume": true, "paused": false,
+            })
+        );
+        drop(runtime);
+        let prefs = Preferences::open(&path).unwrap();
+        prefs.write("another_setting", &json!("preserved")).unwrap();
+        let saved =
+            json!({"profile": "Eco", "scope": "Last30Days", "auto_resume": false, "paused": true});
+        prefs.write(PREF, &saved).unwrap();
+        drop(prefs);
+        let runtime = Runtime::new(Database::open(&path).unwrap(), path.clone()).unwrap();
+        assert_eq!(
+            json!(runtime.archive_control.lock().unwrap().settings),
+            saved
+        );
+        let prefs = Preferences::open(&path).unwrap();
+        assert_eq!(
+            prefs.read("another_setting").unwrap(),
+            Some(json!("preserved"))
+        );
+        assert!(crate::db::is_backend_preference(PREF));
+    }
+
+    #[test]
+    fn archive_frames_are_coalesced_independently_of_live_snapshots() {
+        let start = Instant::now();
+        let mut publication = ArchivePublication::new(start);
+        let mut status = Connection::new(ConnectionStatus::Watching);
+        let mut stream = SnapshotStream::default();
+        let state = crate::state::GalaxyState::default();
+        stream.publish(&state, false, json!(status)).unwrap();
+        let mut sizes = Vec::new();
+        for ms in 0..10_000 {
+            if publication.update(start + Duration::from_millis(ms), &mut status, || {
+                ArchiveProgress {
+                    phase: if ms == 9_800 {
+                        ArchivePhase::Degraded
+                    } else {
+                        ArchivePhase::Indexing
+                    },
+                    job: 1,
+                    discovered: 40_000,
+                    examined: ms as u32,
+                    committed_bytes: ms * 128_000,
+                    bytes_per_second: 2_500_000,
+                    error: (ms == 9_800).then(|| "é".repeat(240)),
+                    ..ArchiveProgress::default()
+                }
+            }) {
+                let frame = stream.publish(&state, false, json!(status)).unwrap();
+                assert!(frame["patch"]["fields"]["state"].is_null());
+                sizes.push(serde_json::to_vec(&frame).unwrap().len());
+            }
+            if ms % 50 == 0 {
+                status.last_sync = Some(ms.to_string());
+                let frame = stream.publish(&state, false, json!(status)).unwrap();
+                assert!(frame["patch"]["fields"]["connection"]["fields"]["archive"].is_null());
+            }
+        }
+        assert_eq!(sizes.len(), 29);
+        assert!(sizes.iter().all(|size| *size < 1024));
+        println!(
+            "{} archive frames in 10 s, min/max {} / {} bytes",
+            sizes.len(),
+            sizes.iter().min().unwrap(),
+            sizes.iter().max().unwrap()
+        );
     }
 }

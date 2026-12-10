@@ -19,6 +19,7 @@
       "command": "Command",
       "preview": " PRÉVIA ",
       "locationUnknown": "Localização desconhecida",
+      "storageStartupFailed": "Não foi possível abrir os dados locais. Verifique a pasta de dados ou restaure um backup e reinicie o FrameShift.",
       "journal": "Diário · ",
       "simulated": "Simulado",
       "starting": "Iniciando",
@@ -49,6 +50,8 @@
       "fight": "LUTE",
       "journalSource": "Diário",
       "disconnected": "Desconectado",
+      "archiveIndexing": "Indexando arquivo",
+      "archiveIncomplete": "Arquivo incompleto",
       "importing": "Importando",
       "watching": "Monitorando",
       "connectionError": "Erro",
@@ -231,6 +234,53 @@
       "rename": "Renomear",
       "previousStop": "Parada anterior",
       "setNextStop": "Definir próxima parada"
+    }
+  },
+  "journalSync": {
+    "details": "Detalhes da sincronização",
+    "lastLive": "Última verificação ao vivo bem-sucedida",
+    "lastArchive": "Última verificação do arquivo concluída",
+    "noSync": "Ainda sem registro",
+    "source": "Pasta de diários",
+    "scope": "Escopo da importação",
+    "fromUtc": "A partir de {{date}} UTC",
+    "discovered": "Arquivos de diário encontrados",
+    "retryFiles": "Arquivos selecionados para nova tentativa",
+    "examined": "Arquivos históricos verificados",
+    "committed": "Bytes gravados nesta tarefa",
+    "rate": "Vazão média do arquivo (B/s)",
+    "failedFiles": "Arquivos com erros ou registros incompletos",
+    "readiness": "Estado dos módulos",
+    "coverage": "A cobertura se refere aos arquivos da pasta e do escopo escolhidos. Dados de importações anteriores também podem estar disponíveis.",
+    "live": {
+      "initializing": "Iniciando conexão ao vivo",
+      "connected": "Ao vivo conectado",
+      "idle": "Ao vivo ocioso",
+      "unavailable": "Conexão ao vivo indisponível",
+      "simulated": "Reprodução ativa"
+    },
+    "archive": {
+      "Discovering": "Procurando diários",
+      "Indexing": "Importando o arquivo",
+      "Reconciling": "Aplicando o histórico",
+      "Paused": "Arquivo pausado",
+      "Degraded": "Arquivo parcial",
+      "Ready": "Arquivo concluído",
+      "Retrying": "Tentando importar novamente",
+      "Failed": "Falha no arquivo"
+    },
+    "scopes": {
+      "All": "Todo o histórico disponível",
+      "Last12Months": "Últimos 12 meses",
+      "Last30Days": "Últimos 30 dias",
+      "CurrentSession": "Sessão atual"
+    },
+    "readinessStates": {
+      "current": "Dados atuais do diário",
+      "cached": "Dados em cache",
+      "partial": "Cobertura parcial",
+      "complete": "Escopo selecionado indexado",
+      "unavailable": "Indisponível"
     }
   },
   "pages": {

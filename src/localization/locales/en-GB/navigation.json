@@ -22,6 +22,7 @@
       "journal": "Journal · ",
       "simulated": "Simulated",
       "starting": "Starting",
+      "storageStartupFailed": "Could not open local data. Check the data folder or restore a backup, then restart FrameShift.",
       "explore": "EXPLORE",
       "discover": "DISCOVER",
       "galaxy": "Your galaxy.",
@@ -50,6 +51,8 @@
       "journalSource": "Journal",
       "disconnected": "Disconnected",
       "importing": "Importing",
+      "archiveIndexing": "Indexing archive",
+      "archiveIncomplete": "Archive incomplete",
       "watching": "Watching",
       "connectionError": "Error",
       "browserConnectionPreview": "Browser preview",
@@ -223,6 +226,53 @@
       "rename": "Rename",
       "previousStop": "Previous stop",
       "setNextStop": "Set next stop"
+    }
+  },
+  "journalSync": {
+    "details": "Sync details",
+    "lastLive": "Last successful live check",
+    "lastArchive": "Last completed archive check",
+    "noSync": "Not yet observed",
+    "source": "Journal folder",
+    "scope": "Import scope",
+    "fromUtc": "From {{date}} UTC",
+    "discovered": "Journal files discovered",
+    "retryFiles": "Files selected for retry",
+    "examined": "Archive files checked",
+    "committed": "Bytes committed this job",
+    "rate": "Average archive throughput (B/s)",
+    "failedFiles": "Files with errors or unfinished records",
+    "readiness": "Module readiness",
+    "coverage": "Coverage refers to files in the selected folder and scope. Data from earlier imports may also be available.",
+    "live": {
+      "initializing": "Live initializing",
+      "connected": "Live connected",
+      "idle": "Live idle",
+      "unavailable": "Live unavailable",
+      "simulated": "Replay active"
+    },
+    "archive": {
+      "Discovering": "Discovering journals",
+      "Indexing": "Importing archive",
+      "Reconciling": "Applying archive history",
+      "Paused": "Archive paused",
+      "Degraded": "Archive partial",
+      "Ready": "Archive completed",
+      "Retrying": "Retrying archive",
+      "Failed": "Archive failed"
+    },
+    "scopes": {
+      "All": "All available history",
+      "Last12Months": "Last 12 months",
+      "Last30Days": "Last 30 days",
+      "CurrentSession": "Current session"
+    },
+    "readinessStates": {
+      "current": "Current journal data",
+      "cached": "Cached data",
+      "partial": "Partial coverage",
+      "complete": "Selected scope indexed",
+      "unavailable": "Unavailable"
     }
   },
   "pages": {

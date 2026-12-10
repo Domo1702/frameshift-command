@@ -132,11 +132,11 @@ test('saved library persists, compares, confirms overwrites/deletions and protec
   await page.getByLabel('Build preset').selectOption('Trading');
   await page.getByLabel('Build name', { exact: true }).fill('Synthetic Trader');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   await page.getByLabel('Build name', { exact: true }).fill('Synthetic Trader Two');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await tab(page, 'Saved Builds');
   await expect(page.locator('.studio-library-row')).toHaveCount(2);
   await page.getByLabel('Compare build').selectOption({ label: 'Synthetic Trader' });
@@ -235,7 +235,7 @@ test('optimizer remains reviewable and FrameShift/SLEF exchange round-trips thro
   await page.getByRole('button', { name: 'Find jump fit', exact: true }).click();
   await page.getByRole('button', { name: 'Apply candidate to draft', exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   for (const format of ['SLEF', 'FrameShift']) {
     const pending = page.waitForEvent('download');
     await page

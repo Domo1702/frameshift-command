@@ -120,6 +120,28 @@ export function exportCsv(name: string, content: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Every observation the Explorer stored for the commander (the History view's table). */
+/** The full observation stream is requested for an explicit export. */
 export const explorerHistory = (commanderId: string | undefined) =>
   command<Observation[]>('explorer_history', { commander: commanderId });
+
+export async function explorerHistoryPage(
+  commander: string | undefined,
+  filter: import('./generated/ExplorerHistoryFilter').ExplorerHistoryFilter,
+) {
+  const result = await command<import('./generated/ExplorerHistoryPage').ExplorerHistoryPage>(
+    'explorer_history_page',
+    { commander, filter },
+  );
+  if (
+    !Array.isArray(result?.rows) ||
+    result.rows.length > 30 ||
+    !Array.isArray(result.categories) ||
+    !Number.isSafeInteger(result.total) ||
+    result.total < 0 ||
+    !Number.isSafeInteger(result.page) ||
+    result.page < 0
+  ) {
+    throw new Error('Invalid Explorer history response');
+  }
+  return result;
+}
