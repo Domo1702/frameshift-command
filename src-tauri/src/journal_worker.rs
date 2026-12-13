@@ -142,7 +142,7 @@ mod tests {
             entered
                 .send((directory.clone(), cancelled.load(Ordering::Acquire)))
                 .unwrap();
-            if directory == PathBuf::from("blocked") {
+            if directory == std::path::Path::new("blocked") {
                 proceed.recv_timeout(Duration::from_secs(2)).unwrap();
                 assert!(cancelled.load(Ordering::Acquire));
             }

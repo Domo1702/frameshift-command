@@ -224,7 +224,9 @@ export function ExplorerHistory({
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">{l10n('explorerHistory.option.allCategories')}</option>
                 {(history.data?.categories ?? (category ? [category] : [])).map((e) => (
-                  <option key={e} value={e}>{text.event(e)}</option>
+                  <option key={e} value={e}>
+                    {text.event(e)}
+                  </option>
                 ))}
               </select>
             </label>
