@@ -376,7 +376,7 @@ FrameShift also declares `{ "name": "frameshift_set_hud_mode" }`. Expose the lay
 }
 ```
 
-`requestedMode` is the saved mode, `effectiveMode` is the layout the resolver selected, and `temporaryMode` is `null` or the active override. `visible` reports the latest live desktop or VR renderer visibility. `false` can mean a map, menu, Emergency hide, or another visibility rule is suppressing it. `null` means FrameShift could not read renderer status. Confirm the selected layout after a successful result. Say that the HUD is visible only when `visible` is `true`. If the result has `ok: false`, use its error message.
+`requestedMode` is the saved mode, `effectiveMode` is the layout the resolver selected, and `temporaryMode` is `null` or the active override. `visible` reports the latest live desktop or VR renderer visibility. When a saved choice turns on a HUD that was off or set to Disabled, FrameShift waits up to 3 seconds for the renderer to start and report drawing before it answers, as turning the HUD on does. `false` can mean a map, menu, Emergency hide, or another visibility rule is suppressing it. `null` means FrameShift could not read renderer status. Confirm the selected layout after a successful result. Say that the HUD is visible only when `visible` is `true`. If the result has `ok: false`, use its error message.
 
 Errors include `invalid_arguments` for an unsupported layout or field, `not_ready` for unavailable desktop settings, resolver, or live session, `hud_disabled` when a temporary switch needs the HUD enabled and a display mode selected, and `hud_failed` if FrameShift could not complete the request. The FrameShift adapter is in `src/lib/hud-voice.ts`.
 
