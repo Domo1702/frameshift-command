@@ -233,6 +233,7 @@ wired to an adapter in `src/lib` that `EliteIntelIntegration.tsx` supplies:
 | `frameshift_list_power_targets` | `powerplay-voice.ts` |
 | `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` | `route-voice.ts` |
 | `frameshift_tactical_hud` (turn the HUD on or off) | `hud-voice.ts` |
+| `frameshift_set_hud_mode` (select a saved or temporary HUD layout) | `hud-voice.ts`, through the existing HUD settings and adaptive resolver |
 
 Game names in tool answers come from `voice-game-names.ts`. Besides answering tools, FrameShift sends two things of
 its own: the speech requests described under Voice above, and, when a market alert points at another system, an

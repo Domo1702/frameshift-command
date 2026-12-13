@@ -80,3 +80,12 @@ export const openPage = (page, id) => ({
   tool: 'frameshift_open_page',
   arguments: { page },
 });
+
+export const selectHudMode = (mode, id, temporary = false) => ({
+  version: 1,
+  type: 'tool_call',
+  id,
+  target: 'frameshift-command',
+  tool: 'frameshift_set_hud_mode',
+  arguments: { mode, temporary },
+});

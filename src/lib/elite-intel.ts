@@ -11,7 +11,8 @@ import type { ShipBuildVoice } from './ship-build-voice';
 import type { RouteVoice } from './route-voice';
 import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
-import type { HudVoice, HudVoiceAction } from './hud-voice';
+import type { HudModeVoice, HudVoice, HudVoiceAction } from './hud-voice';
+import { modes as hudModes } from './tactical-hud/model';
 import type { EngineeringVoice } from './engineering-voice';
 import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
@@ -249,6 +250,7 @@ export const eliteIntelRouteWaypointsTool = 'frameshift_route_waypoints';
 export const eliteIntelTrackRouteTool = 'frameshift_track_route';
 /** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
 export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
+export const eliteIntelHudModeTool = 'frameshift_set_hud_mode';
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
@@ -509,6 +511,8 @@ export class EliteIntelClient {
       speechFinished?: (id: string, outcome: EliteIntelLineOutcome) => void;
       /** Turns the Tactical HUD on or off. Without it, the HUD tool is not declared to Elite Intel. */
       hud?: HudVoice;
+      /** Selects a Tactical HUD layout through the desktop settings and resolver. */
+      hudMode?: HudModeVoice;
       /**
        * Page names in FrameShift's display language, and word of a change to it, so Elite Intel names a page as
        * the commander sees it. `translate` answers nothing for a key it cannot translate. Without it, the English
@@ -1096,7 +1100,7 @@ export class EliteIntelClient {
    * FrameShift was given what answers it.
    */
   private toolHandlers(): ReadonlyMap<string, ToolHandler> {
-    const { findHge, shipBuilds, engineering, routes, powerplay, hud } = this.deps;
+    const { findHge, shipBuilds, engineering, routes, powerplay, hud, hudMode } = this.deps;
     const handlers = new Map<string, ToolHandler>();
     if (findHge)
       handlers.set(eliteIntelHgeTool, (id, args, fail) => this.findHge(id, args, fail, findHge));
@@ -1134,6 +1138,10 @@ export class EliteIntelClient {
     if (hud)
       handlers.set(eliteIntelTacticalHudTool, (id, args, fail) =>
         this.tacticalHud(id, args, fail, hud),
+      );
+    if (hudMode)
+      handlers.set(eliteIntelHudModeTool, (id, args, fail) =>
+        this.setHudMode(id, args, fail, hudMode),
       );
     return handlers;
   }
@@ -1189,6 +1197,30 @@ export class EliteIntelClient {
     this.answer(id, voice(args.action), {
       code: 'hud_failed',
       message: 'FrameShift could not change the Tactical HUD.',
+    });
+  }
+  private setHudMode(id: string, args: unknown, fail: Fail, voice: HudModeVoice) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'mode' && k !== 'temporary') ||
+      !isOneOf(hudModes, args.mode) ||
+      args.mode === 'disabled' ||
+      (Object.hasOwn(args, 'temporary') && typeof args.temporary !== 'boolean')
+    ) {
+      fail('invalid_arguments', 'Supply a HUD mode and an optional temporary boolean.');
+      return;
+    }
+    const { mode, temporary } = args;
+    let outcome;
+    if (temporary !== true) outcome = voice({ mode, temporary: false });
+    else if (mode !== 'automatic') outcome = voice({ mode, temporary: true });
+    else {
+      fail('invalid_arguments', 'Select a specific layout for a temporary override.');
+      return;
+    }
+    this.answer(id, outcome, {
+      code: 'hud_failed',
+      message: 'FrameShift could not select the Tactical HUD layout.',
     });
   }
   /** Lists the saved routes, showing the Route Planner meanwhile. Elite Intel never sends a route here. */

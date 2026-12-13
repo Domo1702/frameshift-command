@@ -81,7 +81,7 @@ const config = {
 /** What answers the tools beyond page opening; a tool is declared only when its answerer is given. */
 type Tools = Pick<
   ConstructorParameters<typeof EliteIntelClient>[0],
-  'findHge' | 'shipBuilds' | 'engineering' | 'routes' | 'powerplay' | 'hud'
+  'findHge' | 'shipBuilds' | 'engineering' | 'routes' | 'powerplay' | 'hud' | 'hudMode'
 >;
 function fixture(saved: unknown = config, tools: Tools = {}) {
   const sockets: FakeSocket[] = [],
@@ -1001,6 +1001,53 @@ it('refuses bad route arguments before reading anything', async () => {
 
 const hudReady = () =>
   ready({ hud: vi.fn().mockResolvedValue({ ok: true, enabled: false, visible: false }) });
+
+it('advertises the HUD mode tool and sends the selected and effective modes back to Elite Intel', async () => {
+  const tool = 'frameshift_set_hud_mode';
+  const data = {
+    enabled: true,
+    visible: false,
+    requestedMode: 'automatic',
+    effectiveMode: 'combat',
+    temporaryMode: 'combat',
+  };
+  const { socket, hudMode, navigate } = await ready({
+    hudMode: vi.fn().mockResolvedValue({ ok: true, ...data }),
+  });
+  expect(toolNames(socket.sent[0])).toContain(tool);
+  const { socket: withoutLayout } = await hudReady();
+  expect(toolNames(withoutLayout.sent[0])).not.toContain(tool);
+  socket.message(buildRequest(tool, { mode: 'combat', temporary: true }, 'temporary'));
+  expect(hudMode).toHaveBeenLastCalledWith({ mode: 'combat', temporary: true });
+  await vi.waitFor(() =>
+    expect(socket.sent.at(-1)).toMatchObject({ id: 'temporary', ok: true, data }),
+  );
+  socket.message(buildRequest(tool, { mode: 'automatic' }, 'automatic'));
+  expect(hudMode).toHaveBeenLastCalledWith({ mode: 'automatic', temporary: false });
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it('refuses invalid voice layout selections without calling the HUD', async () => {
+  const { socket, hudMode } = await ready({ hudMode: vi.fn() });
+  const invalid = [
+    {},
+    { mode: 'disabled' },
+    { mode: 'bioscan' },
+    { mode: 'automatic', temporary: true },
+    { mode: 'combat', temporary: 'true' },
+    { mode: 'mining', duration: 60 },
+  ];
+  for (const [index, args] of invalid.entries()) {
+    const id = `invalid-${index}`;
+    socket.message(buildRequest('frameshift_set_hud_mode', args, id));
+    expect(socket.sent.at(-1)).toMatchObject({
+      id,
+      ok: false,
+      error: { code: 'invalid_arguments' },
+    });
+  }
+  expect(hudMode).not.toHaveBeenCalled();
+});
 
 it('declares the Tactical HUD tool only when it can answer it', async () => {
   const { socket } = await hudReady();

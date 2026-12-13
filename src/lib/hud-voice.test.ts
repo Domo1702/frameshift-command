@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { switchHud } from './hud-voice';
-import { defaults, type Config } from './tactical-hud/model';
+import { command } from './bridge';
+import { selectHudMode, switchHud } from './hud-voice';
+import { defaults, type Config, type Mode } from './tactical-hud/model';
+import { saveHudSettings, useHud } from './tactical-hud/store';
 
 vi.mock('./bridge', () => ({ desktop: true, command: vi.fn() }));
 
@@ -150,4 +152,97 @@ it('reports the switch when only writing the setting failed', async () => {
     enabled: false,
     visible: false,
   });
+});
+
+function layoutControls(config: Config, temporaryMode: Mode | null = null) {
+  const hud = store({ config });
+  const read = vi.fn(() => {
+    const { mode } = hud.getState().config;
+    return Promise.resolve({
+      sessionMs: 1,
+      lifecycle: 'Live' as const,
+      adaptive: { requested: mode, layout: temporaryMode ?? mode, temporaryMode },
+    });
+  });
+  const override = vi.fn((mode: Mode | null) => {
+    temporaryMode = mode;
+    return read();
+  });
+  const present = vi.fn(() => Promise.resolve({ ...hud.getState().status, test: false }));
+  return { ...hud, desktop: true, read, override, present };
+}
+
+it('enables the HUD and saves the selected layout without lifting Emergency hide', async () => {
+  const hud = layoutControls(defaults());
+  hud.set({ status: { emergency: true, visible: true } });
+  await expect(selectHudMode({ mode: 'mining', temporary: false }, hud)).resolves.toEqual({
+    ok: true,
+    enabled: true,
+    visible: false,
+    requestedMode: 'mining',
+    effectiveMode: 'mining',
+    temporaryMode: null,
+  });
+  expect(hud.getState().status.emergency).toBe(true);
+  expect(hud.action).not.toHaveBeenCalled();
+});
+
+it('temporarily switches the layout and restores Automatic even when already saved', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: true });
+  hud.set({ status: { emergency: false, visible: false, vr: { visible: true } } });
+  await expect(selectHudMode({ mode: 'combat', temporary: true }, hud)).resolves.toMatchObject({
+    requestedMode: 'automatic',
+    effectiveMode: 'combat',
+    temporaryMode: 'combat',
+    visible: true,
+  });
+  expect(hud.save).not.toHaveBeenCalled();
+  await expect(selectHudMode({ mode: 'automatic', temporary: false }, hud)).resolves.toMatchObject({
+    requestedMode: 'automatic',
+    temporaryMode: null,
+  });
+  expect(hud.override.mock.calls).toEqual([['combat'], [null]]);
+  expect(hud.save).toHaveBeenCalledOnce();
+});
+
+it('refuses temporary overrides when the HUD is disabled or there is no live session', async () => {
+  const hud = layoutControls(defaults());
+  const selection = { mode: 'combat', temporary: true } as const;
+  await expect(selectHudMode(selection, hud)).resolves.toMatchObject({ code: 'hud_disabled' });
+  hud.set({ config: { ...defaults(), enabled: true } });
+  hud.read.mockResolvedValueOnce({ ...(await hud.read()), sessionMs: 0 });
+  await expect(selectHudMode(selection, hud)).resolves.toMatchObject({ code: 'not_ready' });
+  expect(hud.save).not.toHaveBeenCalled();
+  expect(hud.override).not.toHaveBeenCalled();
+});
+
+it('reports a selected layout truthfully when no live frame or status is available', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: true });
+  hud.present.mockResolvedValueOnce({ emergency: false, visible: true, test: true });
+  await expect(selectHudMode({ mode: 'minimal', temporary: false }, hud)).resolves.toMatchObject({
+    effectiveMode: 'minimal',
+    visible: false,
+  });
+  hud.present.mockRejectedValueOnce(new Error('Status unavailable'));
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, hud)).resolves.toMatchObject({
+    effectiveMode: 'combat',
+    visible: null,
+  });
+});
+
+it('restores the HUD settings after a failed layout save', async () => {
+  const original = useHud.getState();
+  const config = defaults();
+  useHud.setState({ ready: true, config });
+  vi.mocked(command).mockRejectedValueOnce(new Error('Disk full'));
+  try {
+    await expect(
+      saveHudSettings((state) => ({ ...state, enabled: true, mode: 'mining' }), {
+        rollbackOnError: true,
+      }),
+    ).rejects.toThrow('could not be saved');
+    expect(useHud.getState().config).toBe(config);
+  } finally {
+    useHud.setState(original);
+  }
 });

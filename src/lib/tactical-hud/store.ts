@@ -151,7 +151,10 @@ export const useHud = create<State>((set, get) => ({
   },
 }));
 
-export async function saveHudSettings(change: (config: Config) => Config) {
+export async function saveHudSettings(
+  change: (config: Config) => Config,
+  { rollbackOnError = false } = {},
+) {
   const { config, ready } = useHud.getState();
   if (!ready) throw Error('Tactical HUD preferences are still loading.');
   const next = readConfig(change(config));
@@ -161,6 +164,8 @@ export async function saveHudSettings(change: (config: Config) => Config) {
       command('set_preference', { key: preferenceKey, value: next }),
     );
   } catch {
+    // A newer change may already be queued. Only undo this write while its settings are still current.
+    if (rollbackOnError && useHud.getState().config === next) useHud.setState({ config });
     useHud.setState({ error: { key: 'preferenceNotSaved' } });
     throw Error('The Tactical HUD preference could not be saved.');
   }

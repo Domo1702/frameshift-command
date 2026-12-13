@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { eliteIntelServer, openPage } from '../elite-intel-server.mjs';
+import { eliteIntelServer, openPage, selectHudMode } from '../elite-intel-server.mjs';
 
 async function settings(page: Page) {
   await page
@@ -224,6 +224,14 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     // The browser has no native renderer, so the switch refuses rather than pretend.
     await expect
       .poll(() => server.messages.find((m) => m.id === 'hud-hide'))
+      .toMatchObject({ ok: false, error: { code: 'not_ready' } });
+
+    expect(
+      server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
+    ).toContain('frameshift_set_hud_mode');
+    server.send(selectHudMode('mining', 'hud-select-mode'));
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'hud-select-mode'))
       .toMatchObject({ ok: false, error: { code: 'not_ready' } });
 
     const panel = await settings(page);
