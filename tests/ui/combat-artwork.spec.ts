@@ -37,7 +37,20 @@ test('reference Combat panels retain live readings with correctly scoped transpa
       });
     await loadout.scrollIntoViewIfNeeded();
     expect(await loadout.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await expect(loadout.locator('img')).toHaveJSProperty('complete', true);
+    for (const card of [own, loadout]) {
+      const art = await card
+        .locator('.ops-ship-visual img')
+        .evaluate(async (img: HTMLImageElement) => {
+          await img.decode();
+          const frame = img.closest('.ops-ship-visual')?.getBoundingClientRect();
+          const bounds = img.getBoundingClientRect();
+          return {
+            fits: !!frame && bounds.width <= frame.width + 1 && bounds.height <= frame.height + 1,
+            fit: getComputedStyle(img).objectFit,
+          };
+        });
+      expect(art).toEqual({ fits: true, fit: 'contain' });
+    }
     if (width === 1904 || width === 1064)
       await page.screenshot({
         path: `test-results/screenshots/combat-art/combat-loadout-${width}.png`,
