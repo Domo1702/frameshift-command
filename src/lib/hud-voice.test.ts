@@ -230,6 +230,42 @@ it('reports a selected layout truthfully when no live frame or status is availab
   });
 });
 
+it('waits for the renderer when a saved layout turns the HUD on', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: false });
+  hud.present
+    .mockResolvedValueOnce({ emergency: false, visible: false, test: false })
+    .mockResolvedValueOnce({ emergency: false, visible: true, test: false });
+  const answer = selectHudMode({ mode: 'mining', temporary: false }, hud);
+  await vi.advanceTimersByTimeAsync(350);
+  await expect(answer).resolves.toMatchObject({
+    enabled: true,
+    visible: true,
+    requestedMode: 'mining',
+  });
+  expect(hud.present).toHaveBeenCalledTimes(2);
+});
+
+it('answers hidden once the wait passes, and does not wait when the HUD was already on', async () => {
+  const off = layoutControls({ ...defaults(), enabled: false });
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, off, 0)).resolves.toMatchObject({
+    enabled: true,
+    visible: false,
+  });
+  expect(off.present).toHaveBeenCalledOnce();
+
+  const disabled = layoutControls({ ...defaults(), enabled: true, mode: 'disabled' });
+  const answer = selectHudMode({ mode: 'mining', temporary: false }, disabled);
+  await vi.advanceTimersByTimeAsync(3500);
+  await expect(answer).resolves.toMatchObject({ visible: false, requestedMode: 'mining' });
+  expect(disabled.present.mock.calls.length).toBeGreaterThan(1);
+
+  const on = layoutControls({ ...defaults(), enabled: true });
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, on)).resolves.toMatchObject({
+    visible: false,
+  });
+  expect(on.present).toHaveBeenCalledOnce();
+});
+
 it('restores the HUD settings after a failed layout save', async () => {
   const original = useHud.getState();
   const config = defaults();

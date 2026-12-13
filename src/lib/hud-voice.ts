@@ -63,6 +63,8 @@ type LayoutControls = {
  * status is polled every 350 ms. This still answers well inside Elite Intel's five-second timeout.
  */
 const drawWaitMs = 3000;
+/** How often a layout choice that turned the HUD on reads the renderer status while it waits, as the store polls. */
+const statusPollMs = 350;
 
 export const hudVoice: HudVoice = (action) => switchHud(action, useHud, saveHudSettings, desktop);
 
@@ -84,8 +86,13 @@ function updateLayoutView(view: Production) {
 export const hudModeVoice: HudModeVoice = (selection) =>
   layoutRequests.run('layout', () => selectHudMode(selection, layoutControls));
 
-export async function selectHudMode(selection: ModeSelection, controls: LayoutControls) {
+export async function selectHudMode(
+  selection: ModeSelection,
+  controls: LayoutControls,
+  waitMs = drawWaitMs,
+) {
   const { config, ready } = controls.getState();
+  const wasShown = config.enabled && config.mode !== 'disabled';
   if (!controls.desktop || !ready)
     return refusal('not_ready', 'Tactical HUD layout control requires ready desktop settings.');
 
@@ -107,7 +114,10 @@ export async function selectHudMode(selection: ModeSelection, controls: LayoutCo
   }
 
   if (!view.adaptive) return refusal('not_ready', 'The Tactical HUD layout is unavailable.');
-  const status = await controls.present().catch(() => null);
+  // WHY: A saved choice turns on a HUD that was off or set to Disabled, and its renderer has to start before it
+  // can report drawing.
+  // Answering at once would tell Elite Intel the layout is hidden when it is about to appear.
+  const status = await presented(controls, wasShown ? 0 : waitMs);
   const { enabled } = controls.getState().config;
   return {
     ok: true,
@@ -148,6 +158,20 @@ export async function switchHud(
       'The Tactical HUD is on, but Emergency hide still keeps it off screen.',
     );
   return answer(store, await drawn(store, waitMs));
+}
+
+/**
+ * The renderer status, read again every `statusPollMs` until it draws or `waitMs` passes. Null when it cannot be
+ * read. Emergency hide and the test preview do not end by waiting, so they answer at once.
+ */
+async function presented(controls: LayoutControls, waitMs: number): Promise<LayoutStatus | null> {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const status = await controls.present().catch(() => null);
+    if (!status || status.test || status.emergency || drawing(status) || Date.now() >= deadline)
+      return status;
+    await new Promise((resolve) => setTimeout(resolve, statusPollMs));
+  }
 }
 
 /** The state at answer time: a later call may have switched the HUD while this one waited. */
