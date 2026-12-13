@@ -11,7 +11,7 @@ import { shipBuildVoice } from '../lib/ship-build-voice';
 import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
 import { powerplayVoice } from '../lib/powerplay-voice';
-import { hudVoice } from '../lib/hud-voice';
+import { hudModeVoice, hudVoice } from '../lib/hud-voice';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
@@ -49,6 +49,7 @@ export const eliteIntel = new EliteIntelClient({
       void command('voice_elite_intel_finished', { id, outcome }).catch(speechUnavailable);
   },
   hud: hudVoice,
+  hudMode: hudModeVoice,
   labels: {
     translate: (key) => {
       const [namespace, path] = key.split(':');

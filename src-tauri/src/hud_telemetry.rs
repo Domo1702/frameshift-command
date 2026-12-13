@@ -61,7 +61,16 @@ pub const CAPABILITIES: &[Capability] = &[
     field!(
         "session.ship",
         "DIRECT",
-        "LoadGame / Loadout",
+        "LoadGame / Loadout / ShipyardSwap / ShipyardNew",
+        "text",
+        "",
+        "ship",
+        "Until ship changes"
+    ),
+    field!(
+        "session.shipName",
+        "DIRECT",
+        "LoadGame / Loadout / SetUserShipName",
         "text",
         "",
         "ship",
@@ -622,6 +631,7 @@ pub struct Production {
     flags: Option<(u64, bool, i64)>,
     context_since: i64,
     ship_since: i64,
+    ship_id: Option<u64>,
     facts: BTreeMap<&'static str, Reading>,
     pub engine: Engine,
     pub prefs: Preferences,
@@ -649,6 +659,7 @@ impl Default for Production {
             flags: None,
             context_since: 0,
             ship_since: 0,
+            ship_id: None,
             facts: BTreeMap::new(),
             engine: Engine::default(),
             prefs: Preferences::default(),
@@ -721,6 +732,7 @@ impl Production {
         self.flags = None;
         self.context_since = 0;
         self.ship_since = 0;
+        self.ship_id = None;
         self.diagnostics.last_event = None;
         self.diagnostics.last_event_at = None;
         self.diagnostics.status_at = None;
@@ -2059,6 +2071,7 @@ impl Production {
                         self.facts.retain(|key, _| *key == "session.version");
                         self.engine.reset_session();
                         self.flags = None;
+                        self.ship_id = None;
                         self.ship_since = at;
                         self.context_since = at;
                     }
@@ -2071,6 +2084,8 @@ impl Production {
                     );
                 }
                 if kind == "LoadGame" {
+                    self.ship_id = raw["ShipID"].as_u64();
+                    self.fact("session.shipName", source, at, read(&["ShipName"]), None);
                     self.fact(
                         "session.ship",
                         source,
@@ -2091,6 +2106,21 @@ impl Production {
                 true
             }
             "Loadout" | "ShipyardSwap" | "ShipyardNew" => {
+                let ship_id = raw[if kind == "ShipyardNew" {
+                    "NewShipID"
+                } else {
+                    "ShipID"
+                }]
+                .as_u64();
+                // A loadout for the same ship can omit its name. A ship change always invalidates it.
+                if kind != "Loadout"
+                    || ship_id.is_none()
+                    || ship_id != self.ship_id
+                    || raw.get("ShipName").is_some()
+                {
+                    self.fact("session.shipName", source, at, read(&["ShipName"]), None);
+                }
+                self.ship_id = ship_id;
                 self.ship_since = at;
                 self.clear(&[
                     "combat.target",
@@ -2113,6 +2143,18 @@ impl Production {
                         at,
                         number(&raw["HullHealth"], 0., 1.).map(|n| json!(n * 100.)),
                         Some(ACTIVITY_TTL),
+                    );
+                }
+                true
+            }
+            "SetUserShipName" => {
+                if self.ship_id.is_some() && self.ship_id == raw["ShipID"].as_u64() {
+                    self.fact(
+                        "session.shipName",
+                        source,
+                        at,
+                        read(&["UserShipName"]),
+                        None,
                     );
                 }
                 true
@@ -2815,6 +2857,77 @@ mod tests {
         let mut p = Production::default();
         p.prefs.enabled = true;
         p
+    }
+
+    #[test]
+    fn custom_ship_name_follows_the_current_ship() {
+        let mut hud = enabled();
+        let now = 1_791_600_000_000;
+        let events = [
+            (
+                "LoadGame",
+                json!({"Commander":"Test","Ship":"python","ShipID":42,"ShipName":"Wayfarer"}),
+                Some("Wayfarer"),
+            ),
+            (
+                "Loadout",
+                json!({"Ship":"python","ShipID":42}),
+                Some("Wayfarer"),
+            ),
+            (
+                "SetUserShipName",
+                json!({"ShipID":43,"UserShipName":"Stored Ship"}),
+                Some("Wayfarer"),
+            ),
+            (
+                "SetUserShipName",
+                json!({"ShipID":42,"UserShipName":"Étoile du Nord"}),
+                Some("Étoile du Nord"),
+            ),
+            (
+                "ShipyardSwap",
+                json!({"ShipType":"python","ShipID":43,"StoreShipID":42}),
+                None,
+            ),
+            (
+                "Loadout",
+                json!({"Ship":"python","ShipID":43,"ShipName":"Stored Ship"}),
+                Some("Stored Ship"),
+            ),
+            (
+                "Loadout",
+                json!({"Ship":"python","ShipID":43,"ShipName":" "}),
+                None,
+            ),
+            (
+                "ShipyardNew",
+                json!({"ShipType":"python","NewShipID":44}),
+                None,
+            ),
+            (
+                "SetUserShipName",
+                json!({"ShipID":44,"UserShipName":"Silver Wake"}),
+                Some("Silver Wake"),
+            ),
+            ("Commander", json!({"Name":"Other Commander"}), None),
+            (
+                "SetUserShipName",
+                json!({"ShipID":44,"UserShipName":"Previous Commander"}),
+                None,
+            ),
+        ];
+        for (index, (kind, raw, expected)) in events.into_iter().enumerate() {
+            let at = now + index as i64;
+            hud.apply_event(
+                &event(kind, at, raw),
+                index.to_string(),
+                at,
+                at,
+                false,
+                true,
+            );
+            assert_eq!(hud.text("session.shipName"), expected, "after {kind}");
+        }
     }
 
     #[test]

@@ -1,4 +1,4 @@
-use super::{append, event, load, rows, system, *};
+use super::{append, event, rows, system, *};
 use std::io::BufWriter;
 
 const SEED: i64 = 20_261_208;
@@ -493,6 +493,7 @@ fn counters() -> Option<[u64; 4]> {
 #[cfg(windows)]
 #[test]
 fn exclusive_history_file_access_is_reported_and_retry_keeps_live_state() {
+    use super::load;
     use std::os::windows::fs::OpenOptionsExt;
     let temp = tempfile::tempdir().unwrap();
     let directory = temp.path().canonicalize().unwrap();

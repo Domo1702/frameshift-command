@@ -62,7 +62,8 @@ function shipAndNavigation({ rows, fact, field, formatted, locale }: SceneContex
   const shipId = field('session.ship');
   // `Loadout` names the hull by its symbol (`cobramkiii`) only; the game term names it in words, and FrameShift's own
   // ship names cover SRVs, fighters and hulls the terms do not list yet.
-  const ship = shipId && gameLabel(locale, 'ship', shipId, shipName(shipId));
+  const ship =
+    field('session.shipName') ?? (shipId && gameLabel(locale, 'ship', shipId, shipName(shipId)));
   const shields = fact('ship.shields');
   const shipRows: Readout[] = [
     [tHud('ship'), ship],

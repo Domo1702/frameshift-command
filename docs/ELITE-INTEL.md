@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and Tactical HUD controls. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
@@ -336,6 +336,50 @@ Errors: `invalid_arguments`, `not_ready` (the browser preview, or settings still
 
 The tool is wired in `src/lib/hud-voice.ts`.
 
+### Select a Tactical HUD layout by voice
+
+FrameShift also declares `{ "name": "frameshift_set_hud_mode" }`. Expose the layout commands when the registered FrameShift client advertises this tool. Use the existing version 1 tool call and result exchange, with a unique request ID and the existing five-second timeout.
+
+```json
+{
+  "version": 1,
+  "type": "tool_call",
+  "id": "hud-mode-1",
+  "target": "frameshift-command",
+  "tool": "frameshift_set_hud_mode",
+  "arguments": { "mode": "combat", "temporary": true }
+}
+```
+
+| Voice request | Arguments | FrameShift behaviour |
+| --- | --- | --- |
+| “Switch to the Mining HUD” | `{ "mode": "mining" }` | Enables the HUD, saves and locks the layout, and ends any temporary override. |
+| “Show the Combat HUD for a minute” | `{ "mode": "combat", "temporary": true }` | Uses the existing 60-second override. The saved mode resumes afterwards. Requires an enabled HUD, a display mode other than Disabled, and a live game session. |
+| “Put the FrameShift HUD back on automatic” | `{ "mode": "automatic" }` | Enables the HUD, ends any temporary override, and restores Automatic activity selection. |
+
+`mode` must be `mining`, `exobiology`, `combat`, `notifications`, `minimal`, or `automatic`. The optional `temporary` field must be a boolean and defaults to `false`. A temporary request must name a specific layout. Keep the existing `frameshift_tactical_hud` tool for whole-HUD on and off commands. Layout selection follows normal visibility rules, including Emergency hide.
+
+```json
+{
+  "version": 1,
+  "type": "tool_result",
+  "id": "hud-mode-1",
+  "source": "frameshift-command",
+  "ok": true,
+  "data": {
+    "enabled": true,
+    "visible": false,
+    "requestedMode": "automatic",
+    "effectiveMode": "combat",
+    "temporaryMode": "combat"
+  }
+}
+```
+
+`requestedMode` is the saved mode, `effectiveMode` is the layout the resolver selected, and `temporaryMode` is `null` or the active override. `visible` reports the latest live desktop or VR renderer visibility. `false` can mean a map, menu, Emergency hide, or another visibility rule is suppressing it. `null` means FrameShift could not read renderer status. Confirm the selected layout after a successful result. Say that the HUD is visible only when `visible` is `true`. If the result has `ok: false`, use its error message.
+
+Errors include `invalid_arguments` for an unsupported layout or field, `not_ready` for unavailable desktop settings, resolver, or live session, `hud_disabled` when a temporary switch needs the HUD enabled and a display mode selected, and `hud_failed` if FrameShift could not complete the request. The FrameShift adapter is in `src/lib/hud-voice.ts`.
+
 ## Build engineering
 
 Registration also declares `{ "name": "frameshift_build_engineering" }`. Elite Intel offers its engineering commands only when it is declared with the two ship-build tools, since the build is picked from their list. It is the step after the build's parts: what engineering is still to do, and who can do it. Elite Intel plots the route, sets the reminder and keeps the plan on its overlay.
@@ -484,7 +528,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route` or `frameshift_tactical_hud` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tool turns the Enable Tactical HUD setting on or off; nothing else. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route`, `frameshift_tactical_hud` or `frameshift_set_hud_mode` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tools turn the HUD on or off and select its layout. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
@@ -493,7 +537,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and the Tactical HUD switch; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD switch is declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and Tactical HUD controls; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD tools are declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

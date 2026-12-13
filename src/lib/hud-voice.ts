@@ -1,17 +1,36 @@
-// Turns the whole Tactical HUD on or off by voice, through the same **Enable Tactical HUD** setting as the switch on
-// its settings page: for Elite Intel the choice is to use FrameShift's HUD or not. Turning it on starts the live
-// renderer, as that switch does. Elite Intel never touches single cards or other settings: the commander sets those
-// up here.
+// Elite Intel controls HUD visibility and layout through the same settings and override as the Tactical HUD page.
 
 import type { Refusal } from './build-parts';
-import { desktop } from './bridge';
-import type { Config } from './tactical-hud/model';
-import { saveHudSettings, useHud, type NativeStatus } from './tactical-hud/store';
+import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
+import { adaptiveOverride } from './tactical-hud/client';
+import type { Config, Mode } from './tactical-hud/model';
+import type { Production } from './tactical-hud/production';
+import {
+  applyProduction,
+  hudPresentation,
+  saveHudSettings,
+  useHud,
+  type NativeStatus,
+} from './tactical-hud/store';
 
 export type HudVoiceAction = 'hide' | 'show';
 /** `enabled` is the Enable Tactical HUD setting; `visible` whether the HUD draws right now, on the desktop or in VR. */
 export type HudVoiceState = { ok: true; enabled: boolean; visible: boolean };
 export type HudVoice = (action: HudVoiceAction) => Promise<HudVoiceState | Refusal>;
+type VoiceMode = Exclude<Mode, 'disabled'>;
+type ModeSelection =
+  | { mode: VoiceMode; temporary: false }
+  | { mode: Exclude<VoiceMode, 'automatic'>; temporary: true };
+type HudModeVoiceState = {
+  ok: true;
+  enabled: boolean;
+  visible: boolean | null;
+  requestedMode: Mode;
+  effectiveMode: Mode;
+  temporaryMode: Mode | null;
+};
+export type HudModeVoice = (selection: ModeSelection) => Promise<HudModeVoiceState | Refusal>;
 
 /** The part of the HUD store this adapter reads and drives. */
 type HudSnapshot = {
@@ -26,6 +45,18 @@ type HudStore = {
 };
 /** Saves a settings change, as the settings page does; throws when it could not be saved. */
 type SaveSettings = (change: (config: Config) => Config) => Promise<void>;
+type LayoutView = Pick<Production, 'lifecycle' | 'sessionMs'> & {
+  adaptive?: Pick<NonNullable<Production['adaptive']>, 'requested' | 'layout' | 'temporaryMode'>;
+};
+type LayoutStatus = HudSnapshot['status'] & Pick<NativeStatus, 'test'>;
+type LayoutControls = {
+  getState: () => { ready: boolean; config: Pick<Config, 'enabled' | 'mode'> };
+  save: SaveSettings;
+  read: () => Promise<LayoutView>;
+  override: (mode: Exclude<VoiceMode, 'automatic'> | null) => Promise<LayoutView>;
+  present: () => Promise<LayoutStatus>;
+  desktop: boolean;
+};
 
 /**
  * How long turning the HUD on waits for the renderer to report that it draws: it may have to start first, and its
@@ -34,6 +65,59 @@ type SaveSettings = (change: (config: Config) => Config) => Promise<void>;
 const drawWaitMs = 3000;
 
 export const hudVoice: HudVoice = (action) => switchHud(action, useHud, saveHudSettings, desktop);
+
+const layoutRequests = serialQueue();
+const layoutControls: LayoutControls = {
+  getState: useHud.getState,
+  save: (change) => saveHudSettings(change, { rollbackOnError: true }),
+  read: () => command<Production>('tactical_hud_production').then(updateLayoutView),
+  override: (mode) => adaptiveOverride(mode).then(updateLayoutView),
+  present: () => hudPresentation(true),
+  desktop,
+};
+
+function updateLayoutView(view: Production) {
+  applyProduction(view);
+  return view;
+}
+
+export const hudModeVoice: HudModeVoice = (selection) =>
+  layoutRequests.run('layout', () => selectHudMode(selection, layoutControls));
+
+export async function selectHudMode(selection: ModeSelection, controls: LayoutControls) {
+  const { config, ready } = controls.getState();
+  if (!controls.desktop || !ready)
+    return refusal('not_ready', 'Tactical HUD layout control requires ready desktop settings.');
+
+  let view: LayoutView;
+  if (selection.temporary) {
+    if (!config.enabled || config.mode === 'disabled')
+      return refusal(
+        'hud_disabled',
+        'Enable the FrameShift HUD and select a layout before using a temporary layout.',
+      );
+    const current = await controls.read();
+    if (current.lifecycle !== 'Live' || current.sessionMs <= 0)
+      return refusal('not_ready', 'A temporary layout requires a live game session.');
+    view = await controls.override(selection.mode);
+  } else {
+    await controls.save((current) => ({ ...current, enabled: true, mode: selection.mode }));
+    view = await controls.read();
+    if (view.adaptive?.temporaryMode) view = await controls.override(null);
+  }
+
+  if (!view.adaptive) return refusal('not_ready', 'The Tactical HUD layout is unavailable.');
+  const status = await controls.present().catch(() => null);
+  const { enabled } = controls.getState().config;
+  return {
+    ok: true,
+    enabled,
+    visible: status ? enabled && !status.test && drawing(status) : null,
+    requestedMode: view.adaptive.requested,
+    effectiveMode: view.adaptive.layout,
+    temporaryMode: view.adaptive.temporaryMode,
+  } satisfies HudModeVoiceState;
+}
 
 export async function switchHud(
   action: HudVoiceAction,
