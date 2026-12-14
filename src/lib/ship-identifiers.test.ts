@@ -57,6 +57,7 @@ const expected = {
   SmallCombat01_NX: 'kestrel',
   MediumTransport01: null,
   AnacondaMkII: 'anacondamkii',
+  MediumSmuggler01: 'mediumsmuggler01',
 };
 const supported = Object.entries(expected).filter((row): row is [string, string] => row[1] != null);
 

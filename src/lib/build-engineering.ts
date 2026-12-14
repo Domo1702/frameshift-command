@@ -1,6 +1,7 @@
 import {
   catalog,
   engineeringName,
+  journalSymbol,
   materialByName,
   moduleById,
   moduleBySymbol,
@@ -24,6 +25,7 @@ import {
 import { planTrade, tradableMaterials } from './intelligence';
 import { recordedDraft } from './ships-studio';
 import { journalSlots } from './slef';
+import { text as textValue, type SourceRow } from './source-row';
 import type { Commander } from './types';
 import engineerSystems from '../../data/engineer-systems.json';
 
@@ -68,7 +70,11 @@ export type EngineeringModule = {
   fittedBlueprint?: string;
   fittedGrade?: number;
   engineer?: EngineeringEngineer;
+  /** What this module's engineering still costs, at the rolls the build plans, by material symbol. */
+  materials: ModuleMaterial[];
 };
+
+export type ModuleMaterial = { symbol: string; required: number };
 
 export type MaterialCategory = 'raw' | 'manufactured' | 'encoded' | 'other';
 
@@ -210,6 +216,50 @@ function remaining(assignment: Assignment, fitted: Assignment | undefined) {
   };
 }
 
+/**
+ * The last `EngineerCraft` on ship `shipId`'s slot `journalSlot` (lower case), when it is newer than the ship's
+ * recorded `Loadout`. The game writes no `Loadout` after crafting, so until the next one the craft is what is fitted:
+ * the same rule `goalModuleProgress` follows.
+ */
+function craftSinceLoadout(
+  c: Commander,
+  shipId: number,
+  journalSlot: string | undefined,
+): SourceRow | undefined {
+  if (!journalSlot) return undefined;
+  const prefix = `EngineerCraft:${shipId}:`;
+  const key = Object.keys(c.companion).find(
+    (k) => k.startsWith(prefix) && k.slice(prefix.length).toLowerCase() === journalSlot,
+  ) as `EngineerCraft:${string}` | undefined;
+  const craft = key ? c.companion[key] : undefined;
+  if (!craft) return undefined;
+  const crafted = Date.parse(textValue(craft.timestamp) ?? '');
+  const loadout = Date.parse(c.ships[String(shipId)]?.timestamp ?? '');
+  return Number.isFinite(crafted) && (!Number.isFinite(loadout) || crafted > loadout)
+    ? craft
+    : undefined;
+}
+
+/** The engineering `craft` left on the build's base module; undefined when it was made on another module. */
+function craftedAssignment(
+  craft: SourceRow,
+  module: { readonly id: string; readonly symbol: string },
+): Assignment | undefined {
+  if (journalSymbol(craft.Module) !== module.symbol.toLowerCase()) return undefined;
+  const blueprint = textValue(craft.BlueprintName);
+  const level = craft.Level;
+  if (!blueprint || typeof level !== 'number' || !Number.isInteger(level)) return undefined;
+  const experimental = textValue(craft.ExperimentalEffect) || undefined;
+  return {
+    moduleId: module.id,
+    enabled: true,
+    priority: 1,
+    blueprint,
+    grade: level,
+    ...(experimental ? { experimental, appliedExperimental: experimental } : {}),
+  };
+}
+
 /** The commander's count of a material: the snapshot's, else none held when the journal has listed materials. */
 function owned(c: Commander, name: string, material: Material | undefined): number | undefined {
   const recorded = recordedStock(c, name);
@@ -322,7 +372,11 @@ export function buildEngineering(
   for (const [slot, assignment] of Object.entries(build.modules)) {
     const module = moduleById.get(assignment.moduleId);
     if (!module || !assignment.blueprint || !assignment.grade) continue;
-    const onShip = fitted?.modules[slot];
+    const craft =
+      shipId !== undefined
+        ? craftSinceLoadout(commander, shipId, journalSlotOf.get(slot))
+        : undefined;
+    const onShip = (craft && craftedAssignment(craft, module)) || fitted?.modules[slot];
     const sameBase = !!onShip && symbolOf(onShip.moduleId) === module.symbol.toLowerCase();
     const left = remaining(assignment, sameBase ? onShip : undefined);
     if (!left) continue;
@@ -366,6 +420,12 @@ export function buildEngineering(
           }
         : {}),
       ...(engineer ? { engineer } : {}),
+      materials: Object.entries(cost)
+        .filter(([, qty]) => qty > 0)
+        .map(([name, qty]) => ({
+          symbol: materialByName.get(normalize(name))?.symbol ?? normalize(name),
+          required: qty,
+        })),
     });
   }
 

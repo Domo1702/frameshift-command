@@ -1,6 +1,6 @@
 {
-  "version": "anaconda-mkii-20261023",
-  "retrieved": "2026-10-23",
+  "version": "copperhead-20261213",
+  "retrieved": "2026-12-13",
   "sources": [
     {
       "provider": "EDSY",
@@ -19,6 +19,23 @@
       "provider": "Frontier Developments",
       "url": "https://www.elitedangerous.com/store/ships/anaconda-mk-ii",
       "note": "Released ship identity, official visual reference and early ARX access; retail cost is a catalogue list value, not a promise of credit availability."
+    },
+    {
+      "provider": "EDSY",
+      "url": "https://edsy.org/eddb.js",
+      "version": 425009902,
+      "sha256": "61f3e5d3c59bbf951feda50186158f4d25d3f4ffebbefacb1322e7a4e2386734",
+      "note": "Copperhead (ship 19): hull statistics, slot sizes, stock fit, bulkhead costs and masses; size-5 Mk II Cargo Rack, Manifest Scan Neutraliser, Scanner Scrambler and Emissions Sink Stabiliser. Retrieved 2026-12-13. EDSY marks no Copperhead slot as a cargo compartment; that is wrong in game (see the commander observation). Unavailable acceleration/mass-lock fields are omitted."
+    },
+    {
+      "provider": "EDCD FDevIDs",
+      "revision": "87e3d7922bf335ac20006fa4c30717937a359033",
+      "url": "https://github.com/EDCD/FDevIDs",
+      "note": "Copperhead shipyard identity 129051870 and outfitting identities of its bulkheads and new modules."
+    },
+    {
+      "provider": "Commander observation",
+      "note": "Journal Loadout of a Copperhead (2026-12-14 game time) confirms journal symbol MediumSmuggler01, slot names, reserve fuel 0.63 t and Mk II racks in Slot02_Size6 and Slot03_Size5. In-game outfitting (2026-12-13) shows Mk II Cargo Racks offered in exactly one size-6 and one size-5 optional slot; a size-5 rack also fits that size-6 slot. The Emissions Sink Stabiliser is offered only in Slot09_Size2."
     }
   ],
   "ships": {
@@ -213,6 +230,136 @@
         "hardpoints": [0, 0, 0, 0, 0, "17", "17", 0, 0, 0, 0, 0, 0, 0, 0],
         "internal": ["06", "05", "4o", 0, "03", 0, 0, 0, 0, 0, 0, 0, "3w", "3x", "4F"]
       }
+    },
+    "mediumsmuggler01": {
+      "edID": 129051870,
+      "properties": {
+        "name": "Copperhead",
+        "class": 2,
+        "hullCost": 71323989,
+        "retailCost": 73249729,
+        "hullMass": 280,
+        "speed": 270,
+        "boost": 400,
+        "baseShieldStrength": 220,
+        "baseArmour": 215,
+        "hardness": 55,
+        "heatCapacity": 460,
+        "reserveFuelCapacity": 0.63,
+        "crew": 3,
+        "pitch": 31,
+        "roll": 90,
+        "yaw": 21,
+        "minthrust": 78,
+        "boostEnergy": 16,
+        "boostInt": 5
+      },
+      "retailCost": 73249729,
+      "bulkheads": [
+        {
+          "id": "mediumsmuggler01:40131",
+          "edID": 129051872,
+          "grp": "bh",
+          "symbol": "MediumSmuggler01_Armour_Grade1",
+          "name": "Lightweight Alloy",
+          "cost": 0,
+          "mass": 0,
+          "hullboost": 0.8,
+          "kinres": -0.2,
+          "thermres": 0,
+          "explres": -0.4,
+          "causres": 0
+        },
+        {
+          "id": "mediumsmuggler01:40122",
+          "edID": 129051873,
+          "grp": "bh",
+          "symbol": "MediumSmuggler01_Armour_Grade2",
+          "name": "Reinforced Alloy",
+          "cost": 29299890,
+          "mass": 26,
+          "hullboost": 1.52,
+          "kinres": -0.2,
+          "thermres": 0,
+          "explres": -0.4,
+          "causres": 0
+        },
+        {
+          "id": "mediumsmuggler01:40113",
+          "edID": 129051874,
+          "grp": "bh",
+          "symbol": "MediumSmuggler01_Armour_Grade3",
+          "name": "Military Grade Composite",
+          "cost": 65924760,
+          "mass": 53,
+          "hullboost": 2.5,
+          "kinres": -0.2,
+          "thermres": 0,
+          "explres": -0.4,
+          "causres": 0
+        },
+        {
+          "id": "mediumsmuggler01:40114",
+          "edID": 129051875,
+          "grp": "bh",
+          "symbol": "MediumSmuggler01_Armour_Mirrored",
+          "name": "Mirrored Surface Composite",
+          "cost": 155802170,
+          "mass": 53,
+          "hullboost": 2.5,
+          "kinres": -0.75,
+          "thermres": 0.5,
+          "explres": -0.5,
+          "causres": 0
+        },
+        {
+          "id": "mediumsmuggler01:40115",
+          "edID": 129051876,
+          "grp": "bh",
+          "symbol": "MediumSmuggler01_Armour_Reactive",
+          "name": "Reactive Surface Composite",
+          "cost": 172649610,
+          "mass": 53,
+          "hullboost": 2.5,
+          "kinres": 0.25,
+          "thermres": -0.4,
+          "explres": 0.2,
+          "causres": 0
+        }
+      ],
+      "slots": {
+        "standard": [6, 6, 5, 4, 7, 6, 5],
+        "hardpoints": [3, 3, 2, 2, 2, 2, 0, 0, 0, 0],
+        "internal": [
+          6,
+          6,
+          5,
+          5,
+          5,
+          5,
+          4,
+          4,
+          2,
+          1,
+          {
+            "class": 1,
+            "name": "PlanetaryApproachSuite",
+            "eligible": {
+              "pas": 1
+            }
+          }
+        ],
+        "internalAllowances": {
+          "1": ["cargo"],
+          "2": ["cargo"],
+          "8": ["emissionssink"]
+        }
+      },
+      "defaults": {
+        "standard": ["6E", "6E", "FN", "4E", "7E", "6E", "5C"],
+        "hardpoints": [0, 0, "17", "17", 0, 0, 0, 0, 0, 0],
+        "internal": ["4j", "04", "04", "03", "", "", "", "02", "3w", "3x", "4F"]
+      }
     }
   },
   "modules": [
@@ -231,7 +378,7 @@
       "cargo": 96,
       "restriction": "Cargo",
       "restrictedToSlot": "cargo",
-      "restrictedToShips": ["panthermkii", "anacondamkii"]
+      "restrictedToShips": ["panthermkii", "anacondamkii", "mediumsmuggler01"]
     },
     {
       "cargo": 192,
@@ -372,6 +519,71 @@
       "rebuildsperbay": 15,
       "fightercost": 1030,
       "restrictedToShips": ["explorer_nx", "panthermkii", "type_11_prospector", "anacondamkii"]
+    },
+    {
+      "id": "internal:crl:edsy-129055284:int_largecargorack_size5_class1",
+      "symbol": "Int_LargeCargoRack_Size5_Class1",
+      "name": "Mk II Cargo Rack",
+      "edID": 129055284,
+      "category": "internal",
+      "group": "crl",
+      "grp": "crl",
+      "class": 5,
+      "rating": "D",
+      "mass": 0,
+      "cost": 190000,
+      "cargo": 48,
+      "restriction": "Cargo",
+      "restrictedToSlot": "cargo",
+      "restrictedToShips": ["panthermkii", "anacondamkii", "mediumsmuggler01"]
+    },
+    {
+      "id": "hardpoints:msn:edsy-129051855:hpt_manifestscanneutraliser",
+      "symbol": "Hpt_ManifestScanNeutraliser",
+      "name": "Manifest Scan Neutraliser",
+      "edID": 129051855,
+      "category": "hardpoints",
+      "group": "msn",
+      "grp": "msn",
+      "class": 0,
+      "rating": "E",
+      "mass": 3,
+      "cost": 1041480,
+      "power": 0.4,
+      "integrity": 70,
+      "restrictedToShips": ["mediumsmuggler01"]
+    },
+    {
+      "id": "hardpoints:scs:edsy-129051856:hpt_scanjammer",
+      "symbol": "Hpt_ScanJammer",
+      "name": "Scanner Scrambler",
+      "edID": 129051856,
+      "category": "hardpoints",
+      "group": "scs",
+      "grp": "scs",
+      "class": 0,
+      "rating": "F",
+      "mass": 0.5,
+      "cost": 824070,
+      "power": 0.2,
+      "integrity": 20
+    },
+    {
+      "id": "internal:ess:edsy-129055283:int_silentrunning_mkii_size2_class3",
+      "symbol": "Int_SilentRunning_MkII_Size2_Class3",
+      "name": "Emissions Sink Stabiliser",
+      "edID": 129055283,
+      "category": "internal",
+      "group": "ess",
+      "grp": "ess",
+      "class": 2,
+      "rating": "F",
+      "mass": 0,
+      "cost": 1345300,
+      "power": 0.9,
+      "integrity": 20,
+      "restrictedToShips": ["mediumsmuggler01"],
+      "restrictedToSlot": "emissionssink"
     }
   ]
 }

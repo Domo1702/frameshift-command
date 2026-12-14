@@ -126,6 +126,7 @@ function hullSlots(ship: string): Slot[] {
       journalSlot: typeof size === 'number' ? undefined : size.journalSlot,
       restriction:
         typeof size === 'number' ? undefined : (size.restriction ?? size.name.toLowerCase()),
+      allows: s.slots.internalAllowances?.[String(i)],
       ship,
     })),
   ];
@@ -153,7 +154,13 @@ export function compatible(slot: Slot, m: Module) {
   )
     return false;
   if (slot.eligible && !slot.eligible[m.group]) return false;
-  if (!slot.eligible && ['pas', 'pcq', 'crl'].includes(m.group)) return false; // Reserved modules require their dedicated compartment.
+  // Reserved modules require their dedicated compartment, or an ordinary slot the hull also opens to them.
+  if (
+    !slot.eligible &&
+    ['pas', 'pcq', 'crl'].includes(m.group) &&
+    !(m.restrictedToSlot && slot.allows?.includes(m.restrictedToSlot))
+  )
+    return false;
   return true;
 }
 export function newBuild(ship = 'python'): Build {

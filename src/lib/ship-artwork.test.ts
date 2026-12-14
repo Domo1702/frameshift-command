@@ -6,6 +6,9 @@ import provenance from '../../data/ship-artwork.json';
 import index from '../../data/ship-artwork-index.json';
 import { shipArtwork } from './ship-artwork';
 
+// Hulls with no artwork yet: they show the neutral placeholder, never another ship's picture.
+const awaitingArtwork = ['MediumSmuggler01'];
+
 it('covers every bundled ship and alias with its own intact local artwork and source record', () => {
   expect(index).toHaveLength(originals.photos.length);
   expect(new Set(index.map((entry) => entry.local)).size).toBe(index.length);
@@ -14,7 +17,9 @@ it('covers every bundled ship and alias with its own intact local artwork and so
     .split(/\r?\n/)
     .slice(1)
     .map((row) => row.split(',')[1]);
-  for (const symbol of journalSymbols) expect(shipArtwork(symbol), symbol).toBeDefined();
+  for (const symbol of journalSymbols)
+    if (awaitingArtwork.includes(symbol)) expect(shipArtwork(symbol), symbol).toBeUndefined();
+    else expect(shipArtwork(symbol), symbol).toBeDefined();
   for (const original of originals.photos) {
     const item = shipArtwork(original.symbols[0]);
     expect(item?.name).toBe(original.name);

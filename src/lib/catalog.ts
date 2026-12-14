@@ -209,6 +209,8 @@ export type ShipCatalog = {
     )[];
     hardpoints: (number | { class: number; name: string; eligible: Record<string, number> })[];
     hardpointAllowances?: Record<string, string[]>;
+    /** Ordinary optional slots that also take a slot-restricted module, by index (the Copperhead's Mk II racks and stabiliser). */
+    internalAllowances?: Record<string, string[]>;
   };
   bulkheads: Bulkhead[];
   /** The stock fit: module ids (or 0 for empty) per slot. */

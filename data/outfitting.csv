@@ -1242,3 +1242,12 @@ id,symbol,category,name,mount,guidance,ship,class,rating,entitlement
 129046031,AnacondaMkII_Armour_Mirrored,standard,Mk II Ablative Mirrored Surface Composite,,,,1,A
 129046032,AnacondaMkII_Armour_Reactive,standard,Mk II Ablative Reactive Surface Composite,,,,1,A
 129051593,Int_LargeCargoRack_Size6_Class1,internal,Mk II Cargo Rack,,,,6,D
+129051855,Hpt_ManifestScanNeutraliser,utility,Manifest Scan Neutraliser,,,Copperhead,0,E,
+129051856,Hpt_ScanJammer,utility,Scanner Scrambler,,,,0,F,
+129051872,MediumSmuggler01_Armour_Grade1,standard,Lightweight Alloy,,,Copperhead,1,C,ELITE_V_MEDIUM_SMUGGLER_01
+129051873,MediumSmuggler01_Armour_Grade2,standard,Reinforced Alloy,,,Copperhead,1,B,ELITE_V_MEDIUM_SMUGGLER_01
+129051874,MediumSmuggler01_Armour_Grade3,standard,Military Grade Composite,,,Copperhead,1,A,ELITE_V_MEDIUM_SMUGGLER_01
+129051875,MediumSmuggler01_Armour_Mirrored,standard,Mirrored Surface Composite,,,Copperhead,1,A,ELITE_V_MEDIUM_SMUGGLER_01
+129051876,MediumSmuggler01_Armour_Reactive,standard,Reactive Surface Composite,,,Copperhead,1,A,ELITE_V_MEDIUM_SMUGGLER_01
+129055283,Int_SilentRunning_MkII_Size2_Class3,internal,Emissions Sink Stabiliser,,,Copperhead,2,F,
+129055284,Int_LargeCargoRack_Size5_Class1,internal,Mk II Cargo Rack,,,,5,D,
