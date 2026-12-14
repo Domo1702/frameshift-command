@@ -23,4 +23,4 @@ The commander's first Copperhead Loadout gave UnladenMass 543.3 t, CargoCapacity
 
 ## Artwork
 
-None is bundled yet. The commander banner, Ships Studio and combat views show their neutral "unavailable" placeholder, never another ship's picture. The artwork coverage tests name the Copperhead as awaiting artwork. When artwork arrives, add it to `ship-artwork-index.json`, `ship-artwork.json`, `ship-media.json` and `combat-ship-art.json`, then take it off the `awaitingArtwork` lists in `src/lib/ship-artwork.test.ts` and `src/components/CombatShipArt.test.tsx`.
+The Copperhead has a local hangar banner, reference photo, Combat cutout and loadout schematic. The [artwork integration report](COPPERHEAD-ARTWORK-INTEGRATION-REPORT.md) records the asset sources and validation.

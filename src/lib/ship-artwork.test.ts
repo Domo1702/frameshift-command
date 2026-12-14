@@ -5,9 +5,8 @@ import originals from '../../data/ship-media.json';
 import provenance from '../../data/ship-artwork.json';
 import index from '../../data/ship-artwork-index.json';
 import { shipArtwork } from './ship-artwork';
-
-// Hulls with no artwork yet: they show the neutral placeholder, never another ship's picture.
-const awaitingArtwork = ['MediumSmuggler01'];
+import { shipCatalogKey, shipJournalSymbol, shipName, shipTerminologyRows } from './catalog';
+import { shipPhoto } from './ship-photos';
 
 it('covers every bundled ship and alias with its own intact local artwork and source record', () => {
   expect(index).toHaveLength(originals.photos.length);
@@ -17,9 +16,7 @@ it('covers every bundled ship and alias with its own intact local artwork and so
     .split(/\r?\n/)
     .slice(1)
     .map((row) => row.split(',')[1]);
-  for (const symbol of journalSymbols)
-    if (awaitingArtwork.includes(symbol)) expect(shipArtwork(symbol), symbol).toBeUndefined();
-    else expect(shipArtwork(symbol), symbol).toBeDefined();
+  for (const symbol of journalSymbols) expect(shipArtwork(symbol), symbol).toBeDefined();
   for (const original of originals.photos) {
     const item = shipArtwork(original.symbols[0]);
     expect(item?.name).toBe(original.name);
@@ -36,6 +33,21 @@ it('covers every bundled ship and alias with its own intact local artwork and so
     expect(record.bytes).toBe(bytes.length);
     expect(item!.width / item!.height).toBeGreaterThan(2.8);
   }
+});
+
+it('resolves persisted Copperhead journal records and the build planner selection to the same artwork', () => {
+  expect(shipCatalogKey('MediumSmuggler01')).toBe('mediumsmuggler01');
+  expect(shipJournalSymbol('MediumSmuggler01')).toBe('mediumsmuggler01');
+  expect(shipName('MEDIUMSMUGGLER01')).toBe('Copperhead');
+  expect(shipTerminologyRows).toContainEqual({
+    id: '129051870',
+    symbol: 'MediumSmuggler01',
+    name: 'Copperhead',
+  });
+  expect(shipArtwork('MediumSmuggler01')?.local).toBe('/ships/artwork/mediumsmuggler01.webp');
+  expect(shipArtwork('mediumsmuggler01')).toBe(shipArtwork('MediumSmuggler01'));
+  expect(shipPhoto('MediumSmuggler01')?.local).toBe('/ships/photos/mediumsmuggler01.webp');
+  expect(shipPhoto('mediumsmuggler01')).toBe(shipPhoto('MediumSmuggler01'));
 });
 
 it('keeps related variants distinct and leaves unknown hulls without invented matches', () => {

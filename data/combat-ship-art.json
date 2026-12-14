@@ -279,6 +279,15 @@
     "fallback_schematic": "/ships/combat/mandalay-schematic.webp"
   },
   {
+    "symbol": "mediumsmuggler01",
+    "source": "/ships/photos/mediumsmuggler01.webp",
+    "source_sha256": "7b5d378b718fa81d29bf04dcf6d13b5a21eccdf4e02214e7beed07ce76ff4450",
+    "cutout": "/ships/combat/mediumsmuggler01-cutout.webp",
+    "schematic": "/ships/combat/mediumsmuggler01-schematic.webp",
+    "fallback_cutout": "/ships/combat/mediumsmuggler01-cutout.webp",
+    "fallback_schematic": "/ships/combat/mediumsmuggler01-schematic.webp"
+  },
+  {
     "symbol": "mediumtransport01",
     "source": "/ships/mediumtransport01.svg",
     "source_sha256": "0eac6b607a6911372a753d4b635fe0d32d99b9eae214d891fd0105b97040218c",

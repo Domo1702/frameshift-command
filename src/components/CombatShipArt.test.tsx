@@ -12,23 +12,31 @@ it('keeps every bundled hull and journal alias tied to its own source geometry',
     .split(/\r?\n/)
     .slice(1)
     .map((line) => line.split(',')[1]);
-  // Hulls with no artwork yet show the neutral placeholder, never another ship's picture.
-  const awaitingArtwork = ['MediumSmuggler01'];
   for (const symbol of symbols)
     expect(
       art.some((a) => a.symbol === shipJournalSymbol(symbol)),
       symbol,
-    ).toBe(!awaitingArtwork.includes(symbol));
+    ).toBe(true);
   for (const a of art) {
-    expect(
-      createHash('sha256')
-        // Hash LF content so Windows (autocrlf) and Linux checkouts agree.
-        .update(readFileSync('public' + a.source, 'utf8').replace(/\r\n/g, '\n'))
-        .digest('hex'),
-    ).toBe(a.source_sha256);
+    const bytes = readFileSync('public' + a.source);
+    // Hash vectors with LF line endings and raster references byte for byte.
+    const source = a.source.endsWith('.svg') ? bytes.toString().replace(/\r\n/g, '\n') : bytes;
+    expect(createHash('sha256').update(source).digest('hex')).toBe(a.source_sha256);
     for (const asset of [a.cutout, a.schematic, a.fallback_cutout, a.fallback_schematic])
       expect(readFileSync('public' + asset).length).toBeGreaterThan(1000);
   }
+});
+it('uses the Copperhead cutout and schematic for its journal ID and catalogue key', () => {
+  const view = render(<CombatShipArt symbol="MediumSmuggler01" />);
+  expect(screen.getByRole('img', { name: 'Copperhead hull illustration' })).toHaveAttribute(
+    'src',
+    '/ships/combat/mediumsmuggler01-cutout.webp',
+  );
+  view.rerender(<CombatShipArt symbol="mediumsmuggler01" schematic />);
+  expect(screen.getByRole('img', { name: 'Copperhead hull schematic' })).toHaveAttribute(
+    'src',
+    '/ships/combat/mediumsmuggler01-schematic.webp',
+  );
 });
 it('changes hull and view immediately, falls back only to that hull, and never substitutes another ship', () => {
   const view = render(<CombatShipArt symbol="FEDERATION_CORVETTE" />);

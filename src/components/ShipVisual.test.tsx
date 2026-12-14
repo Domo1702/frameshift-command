@@ -14,6 +14,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('Matching hull photo slideshow', () => {
+  it('displays the available photo immediately for a hull without a vector or imported model', () => {
+    render(<ShipVisual symbol="MediumSmuggler01" />);
+    const photo = screen.getByAltText('Copperhead ship photo');
+    expect(photo).toBeVisible();
+    fireEvent.load(photo);
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    expect(photo).toBeVisible();
+    expect(screen.queryByRole('group', { name: 'Ship image slideshow' })).toBeNull();
+    fireEvent.error(photo);
+    expect(screen.queryByAltText('Copperhead ship photo')).toBeNull();
+  });
   it('keeps the current hull for 30 seconds, alternates, pauses and selects manually', () => {
     render(<ShipVisual symbol="anaconda" compact />);
     const photo = screen.getByAltText('Anaconda ship photo');
