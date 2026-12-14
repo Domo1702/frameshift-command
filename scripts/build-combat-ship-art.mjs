@@ -83,8 +83,17 @@ try {
 } finally {
   await browser.close();
 }
-if (!selected)
-  fs.writeFileSync('data/combat-ship-art.json', JSON.stringify(entries, null, 2) + '\n');
+if (!selected) {
+  const index = 'data/combat-ship-art.json';
+  // Keep reference-derived illustrations for hulls that have no bundled vector source.
+  const previous = fs.existsSync(index) ? JSON.parse(fs.readFileSync(index, 'utf8')) : [];
+  const bySymbol = new Map(
+    previous.filter(({ source }) => !source.endsWith('.svg')).map((entry) => [entry.symbol, entry]),
+  );
+  for (const entry of entries) bySymbol.set(entry.symbol, entry);
+  const manifest = [...bySymbol.keys()].sort().map((symbol) => bySymbol.get(symbol));
+  fs.writeFileSync(index, JSON.stringify(manifest, null, 2) + '\n');
+}
 console.log(
   `Rendered transparent cut-out and schematic variants for ${entries.length} exact hulls.`,
 );

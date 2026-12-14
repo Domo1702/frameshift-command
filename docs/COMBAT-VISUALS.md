@@ -10,6 +10,8 @@ All **49** bundled hull SVGs have local vector-derived cut-out and schematic var
 
 The reference's AI ship silhouette is not an accurate Federal Corvette. The implementation preserves the actual long Corvette shape instead of reproducing a different ship under that name. Consequently this is a close match to the panel styling and composition, **not a pixel-identical copy** of the illustration. Paint, kit and schematic accents are illustrative; no fitted-hardpoint locations, damage, heat percentage or ammunition information is inferred from the artwork. Status, configured module rows, source timing, Commander switching and replay evidence remain driven by the existing data.
 
+The [Copperhead](COPPERHEAD-ARTWORK-INTEGRATION-REPORT.md) has two transparent illustrations based on the official Frontier screenshot. The Combat build keeps these raster-reference derivatives when it rebuilds the vector-derived fleet.
+
 ## Checks
 
 TypeScript validation and **733 frontend tests** passed. **12 browser cases** passed, covering existing operational layouts at eight window sizes, unchanged target/telemetry behavior, transparent artwork, hull/view switching, same-hull error fallbacks, neutral unknown hulls, and no horizontal overflow in the new panels at 1904, 1064, 744 and 544 px. [Packaged Preview acceptance](combat-visuals-native.json) uses isolated synthetic journals only. Actual gameplay and physical monitor/DPI acceptance remain manual. Installer execution is not part of the checks.

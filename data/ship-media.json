@@ -446,6 +446,16 @@
       "bytes": 164544,
       "sha256": "f81d191fa4d64a1a7382f7886490d5839d26d28696275d217d6e04c4d10fac16",
       "retrieved": "2026-10-23"
+    },
+    {
+      "name": "Copperhead",
+      "symbols": ["mediumsmuggler01", "copperhead"],
+      "profile": "https://www.elitedangerous.com/store/ships/copperhead",
+      "source": "https://cms-cdn.zaonce.net/2026-11/ed-copperhead-screenshots-standard-1920x1080.jpg",
+      "local": "/ships/photos/mediumsmuggler01.webp",
+      "bytes": 230826,
+      "sha256": "7b5d378b718fa81d29bf04dcf6d13b5a21eccdf4e02214e7beed07ce76ff4450",
+      "retrieved": "2026-12-14"
     }
   ],
   "missing": []

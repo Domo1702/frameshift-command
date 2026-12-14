@@ -25,14 +25,17 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
     [photoFailed, setPhotoFailed] = useState(false),
     [showPhoto, setShowPhoto] = useState(false),
     [slidePaused, setSlidePaused] = useState(false);
+  const [asset, setAsset] = useState<ShipModelAsset | null>(null);
+  const hasIllustration = illustrations.has(hull);
+  const hasHullVisual = !!asset || hasIllustration;
+  const displayPhoto = !!photo && !photoFailed && (showPhoto || !hasHullVisual);
   useEffect(() => {
-    if (!photoReady || photoFailed || slidePaused) return;
+    if (!hasHullVisual || !photoReady || photoFailed || slidePaused) return;
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') setShowPhoto((current) => !current);
     }, 30000);
     return () => clearInterval(timer);
-  }, [photoReady, photoFailed, slidePaused, showPhoto]);
-  const [asset, setAsset] = useState<ShipModelAsset | null>(null);
+  }, [hasHullVisual, photoReady, photoFailed, slidePaused, showPhoto]);
   const [ready, setReady] = useState(false),
     [spinning, setSpinning] = useState(false),
     [message, setMessage] = useState<CatalogueText | string | null>(null);
@@ -65,12 +68,15 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
         .then(() => setMessage({ key: 'commander:shipModel.message.savedForHull' }))
         .catch(() => setMessage({ key: 'commander:shipModel.message.openedNotSaved' }));
   }, []);
-  const onError = useCallback((error: CatalogueText | string) => {
-    pendingSave.current = null;
-    setAsset(null);
-    setReady(false);
-    setMessage(error);
-  }, []);
+  const onError = useCallback(
+    (error: CatalogueText | string) => {
+      pendingSave.current = null;
+      setAsset(null);
+      setReady(false);
+      setMessage(error);
+    },
+    [setAsset],
+  );
   const importFile = async (file?: File) => {
     if (!file) return;
     setToolsOpen(true);
@@ -101,7 +107,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       setMessage({ key: 'commander:shipModel.error.removeFailed' });
     }
   };
-  const illustration = illustrations.has(hull) ? (
+  const illustration = hasIllustration ? (
     <img
       className="ship-illustration"
       src={`/ships/${hull}.svg`}
@@ -115,7 +121,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       <div className="ship-view-stage">
         <div
           className="ship-current-visual"
-          hidden={showPhoto && !photoFailed}
+          hidden={displayPhoto}
           onPointerDown={() => {
             if (asset) setSlidePaused(true);
           }}
@@ -139,7 +145,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
             className="ship-photo"
             src={photo.local}
             alt={l10n('shipVisualContent.alt.shipPhoto', { name: String(name) })}
-            hidden={!showPhoto}
+            hidden={!displayPhoto}
             onLoad={() => setPhotoReady(true)}
             onError={() => {
               setPhotoFailed(true);
@@ -150,7 +156,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
       </div>
       <div className="ship-visual-caption">
         <span className="ship-view-label">
-          {showPhoto && !photoFailed
+          {displayPhoto
             ? l10n('shipVisualContent.text.shipPhoto', {
                 value: String(photo && 'provider' in photo ? photo.provider : 'Frontier'),
               })
@@ -161,7 +167,7 @@ function ShipVisualContent({ symbol, compact }: { symbol: string; compact: boole
                 })
               : l10n('shipVisualContent.text.dHullIllustration')}
         </span>
-        {photoReady && !photoFailed && (
+        {hasHullVisual && photoReady && !photoFailed && (
           <div
             className="ship-slideshow-controls"
             role="group"

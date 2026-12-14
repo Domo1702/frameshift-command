@@ -915,6 +915,27 @@
       "generated": "2026-10-23",
       "supporting_reference": "/ships/artwork/federalcorvette.webp",
       "review": "Compared with Frontier landing-pad reference: forked nose, recessed centreline channel, elevated aft cockpit, broad rear shoulders and dark graphite paint preserved. AI illustration is not an exact in-game render."
+    },
+    {
+      "name": "Copperhead",
+      "symbols": [
+        "mediumsmuggler01",
+        "copperhead"
+      ],
+      "local": "/ships/artwork/mediumsmuggler01.webp",
+      "width": 2172,
+      "height": 724,
+      "bytes": 230314,
+      "sha256": "95bd50ed6d1c7de4891992b71d7c64ffdd23433f8d3b156fd8a3fe0df5d3f530",
+      "original_sha256": "03bd9b1a6573d92997a3a69e5c8774968347b39ccff20a9f04dd9861dd5a0113",
+      "reference": "/ships/photos/mediumsmuggler01.webp",
+      "reference_sha256": "7b5d378b718fa81d29bf04dcf6d13b5a21eccdf4e02214e7beed07ce76ff4450",
+      "reference_profile": "https://www.elitedangerous.com/store/ships/copperhead",
+      "reference_source": "https://cms-cdn.zaonce.net/2026-11/ed-copperhead-screenshots-standard-1920x1080.jpg",
+      "prompt": "Use case: compositing. Create FrameShift Commander?s ultrawide 3:1 Copperhead hangar banner. Image 1 is the authentic Copperhead source ship and the edit target for the ship?s pixels. Image 2 is a style/composition reference for the warm hangar environment and dark navy left third only. Preserve Image 1?s short wide asymmetric perspective, angular glazed lower-right cockpit, broad beige-and-graphite armoured body, circular dorsal detail and the two separated dark grille pods at the upper and left edges, preserving their shape and attachment points. Keep the ship?s orientation as in Image 1. Treat the hull as an intact cutout, scale it down uniformly, and position the complete ship on the right 61% without clipping. Replace only the setting with original dark industrial space hangar, muted warm amber practical lights and subtle deck reflections matching Image 2. Left 30% empty near-black navy for live text. Do not copy the other ship, change the Copperhead geometry, add components, add letterforms, add watermark, add UI, or change markings. Ship silhouette exact, recognisably the subject in source. Full ship with comfortable top and bottom padding. 3:1, crisp refined colour grading.",
+      "generated": "2026-12-14",
+      "supporting_reference": "/ships/artwork/anacondamkii.webp",
+      "review": "Compared with the official standard screenshot and the existing hangar banners. The full Copperhead fits the right side, with the cockpit, dorsal circular feature and separate pods visible. Colour and surface details are illustrative."
     }
   ]
 }
