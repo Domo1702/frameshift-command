@@ -12,11 +12,13 @@ it('keeps every bundled hull and journal alias tied to its own source geometry',
     .split(/\r?\n/)
     .slice(1)
     .map((line) => line.split(',')[1]);
+  // Hulls with no artwork yet show the neutral placeholder, never another ship's picture.
+  const awaitingArtwork = ['MediumSmuggler01'];
   for (const symbol of symbols)
     expect(
       art.some((a) => a.symbol === shipJournalSymbol(symbol)),
       symbol,
-    ).toBe(true);
+    ).toBe(!awaitingArtwork.includes(symbol));
   for (const a of art) {
     expect(
       createHash('sha256')

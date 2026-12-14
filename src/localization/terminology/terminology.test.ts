@@ -23,7 +23,7 @@ describe('canonical terminology', () => {
         expect(locale.verified + locale.unverified + locale.missing).toBe(row.canonical);
       }
     }
-    expect(coverage.find((row) => row.category === 'ship')?.locales[1]?.missing).toBe(49);
+    expect(coverage.find((row) => row.category === 'ship')?.locales[1]?.missing).toBe(50);
   });
 
   it('resolves old symbol wrappers and IDs within their category', () => {

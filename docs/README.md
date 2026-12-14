@@ -31,6 +31,7 @@ How features work today, with their checks.
 - [Commodities integration](COMMODITIES-IMPLEMENTATION.md)
 - [Compact material inventory](MATERIALS-COMPACT.md)
 - [Compact sample collection and faster delivery](sample-collection-notifications.md)
+- [Copperhead support — 2026-12-13](copperhead-support.md)
 - [Current-system Exobiology notice — Preview 13](exobiology-system-notice.md)
 - [Dashboard console: audit and preservation](DASHBOARD-CONSOLE-AUDIT.md)
 - [Dashboard redesign: Phase 1 preview](DASHBOARD-REDESIGN-PHASE1.md)
