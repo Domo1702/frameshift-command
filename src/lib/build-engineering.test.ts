@@ -100,6 +100,7 @@ it('lists a fitted module short of its grade, what is fitted, and the unlocked e
         rank: 5,
         maxGrade: 5,
       },
+      materials: expect.any(Array) as unknown,
     },
   ]);
 });
@@ -118,6 +119,59 @@ it('leaves out a module engineered as asked, its experimental effect included', 
   expect(noEffect.modules).toHaveLength(1);
   expect(noEffect.modules[0]).toMatchObject({ fittedGrade: 5, experimental: 'special_fsd_heavy' });
   expect(noEffect.materials.map((m) => m.symbol)).not.toContain('dataminedwake');
+});
+
+// The game writes no Loadout after crafting: a craft newer than the recorded one is what is fitted.
+const crafted = (timestamp: string, level: number, experimental?: string) => ({
+  'EngineerCraft:7:FrameShiftDrive': {
+    timestamp,
+    event: 'EngineerCraft',
+    Slot: 'FrameShiftDrive',
+    Module: fsd5A.symbol,
+    BlueprintName: 'FSD_LongRange',
+    Level: level,
+    Quality: 1,
+    ...(experimental ? { ExperimentalEffect: experimental } : {}),
+  },
+});
+const loadoutAt = (timestamp: string) => ({
+  '7': { ...python([fittedFsd(2)])['7'], timestamp },
+});
+
+it('counts a craft made since the recorded loadout as fitted', () => {
+  const c = commander({
+    ships: loadoutAt('2026-12-14T03:45:58Z'),
+    companion: crafted('2026-12-14T04:01:46Z', 5, 'special_fsd_heavy'),
+  });
+  expect(answer(buildEngineering(build({ 'core:2': longRange() }), c, 7)).modules).toEqual([]);
+  // Part-way through: the craft's grade is what is fitted now.
+  const partWay = commander({
+    ships: loadoutAt('2026-12-14T03:45:58Z'),
+    companion: crafted('2026-12-14T04:00:10Z', 4),
+  });
+  expect(
+    answer(buildEngineering(build({ 'core:2': longRange() }), partWay, 7)).modules[0],
+  ).toMatchObject({ fittedBlueprint: 'FSD_LongRange', fittedGrade: 4 });
+});
+
+it('ignores a craft older than the recorded loadout, which already shows it', () => {
+  const c = commander({
+    ships: loadoutAt('2026-12-14T05:00:00Z'),
+    companion: crafted('2026-12-14T04:01:46Z', 5, 'special_fsd_heavy'),
+  });
+  expect(answer(buildEngineering(build({ 'core:2': longRange() }), c, 7)).modules[0]).toMatchObject(
+    { fittedGrade: 2 },
+  );
+});
+
+it("gives each module its own material cost, which the plan's shortfall adds up", () => {
+  const result = answer(buildEngineering(build({ 'core:2': longRange() }), commander(), undefined));
+  const [module] = result.modules;
+  expect(module.materials.length).toBeGreaterThan(0);
+  for (const { symbol, required } of module.materials) {
+    expect(catalog.materials.some((m) => m.symbol === symbol)).toBe(true);
+    expect(result.materials.find((m) => m.symbol === symbol)?.required).toBe(required);
+  }
 });
 
 it('without a ship lists every engineered module, and an engineer with no record is unknown', () => {
