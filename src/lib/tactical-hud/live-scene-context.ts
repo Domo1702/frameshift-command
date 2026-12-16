@@ -1,7 +1,14 @@
 import { displayFormat } from '../../localization/formatters';
-import { hasPanelAngles, panelBounds, type Activity, type Config, type Panel } from './model';
+import {
+  defaultFontSize,
+  hasPanelAngles,
+  panelBounds,
+  type Activity,
+  type Config,
+  type Panel,
+} from './model';
 import type { Production } from './production';
-import type { Card, Icon } from './skin';
+import { readoutLayout, type Card, type Icon } from './skin';
 import { hudLocale } from './copy';
 
 /** The layout a live card is placed in: an activity, or none. */
@@ -89,8 +96,9 @@ function placePanel(
   if (layout === 'minimal' || layout === 'disabled') return;
   const slot = config.layouts[layout][id];
   if (!slot?.enabled) return;
-  const bounds = panelBounds(id, slot, layout);
-  const design = panelBounds(id, { ...slot, scale: 1 }, layout);
+  const minimumHeight = graphic.kind === 'panel' ? readoutHeight(graphic.rows, base.fontSize) : 0;
+  const bounds = panelBounds(id, slot, layout, minimumHeight);
+  const design = panelBounds(id, { ...slot, scale: 1 }, layout, minimumHeight);
   const angles = hasPanelAngles(id) ? { twist: slot.twist, tilt: slot.tilt } : undefined;
   result.push({
     ...base,
@@ -103,4 +111,11 @@ function placePanel(
     angles,
     expiresAt: 0,
   });
+}
+
+function readoutHeight(rows: Reading[], fontSize: number) {
+  const textHeight = (readoutLayout.valueSize * fontSize) / defaultFontSize;
+  const iconHeight = rows.some(({ icon }) => icon) ? readoutLayout.iconHeight : 0;
+  const rowHeight = Math.ceil(Math.max(textHeight, iconHeight)) + 4;
+  return readoutLayout.top + rows.length * rowHeight + readoutLayout.bottom;
 }

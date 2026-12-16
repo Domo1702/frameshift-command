@@ -25,6 +25,7 @@ export type Segment = {
   progress?: number;
 };
 export type Standard = { kind: 'panel'; icon?: Icon; rows: Reading[]; columns?: 'ship' | 'route' };
+export const readoutLayout = { top: 55, bottom: 14, valueSize: 17, iconHeight: 24 } as const;
 export type Graphic =
   | Standard
   | { kind: 'samples'; progress: number; body: string }
