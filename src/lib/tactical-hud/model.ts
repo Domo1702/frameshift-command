@@ -80,6 +80,7 @@ export type Config = {
   vr: VrConfig;
 };
 export const referenceSize = [1672, 941] as const;
+export const defaultFontSize = 15;
 type DesignBox = readonly [number, number, number, number];
 const referenceBoxes: Record<Activity, Record<CommonPanel, DesignBox>> = {
   mining: {
@@ -159,7 +160,7 @@ export function defaults(): Config {
     },
     opacity: 0.94,
     background: 0.91,
-    fontSize: 15,
+    fontSize: defaultFontSize,
     border: 1.5,
     glow: 0.6,
     accent: '#ff9e1b',
@@ -281,8 +282,15 @@ function readLayouts(value: unknown, migrate: boolean): Record<Activity, Layout>
   return layouts;
 }
 export type Rect = { x: number; y: number; width: number; height: number };
-export function panelBounds(panel: Panel, position: Position, mode: Activity): Rect {
-  const [, , w, h] = panel === 'prospect-cue' ? prospectBox : referenceBoxes[mode][panel];
+export function panelBounds(
+  panel: Panel,
+  position: Position,
+  mode: Activity,
+  minimumHeight = 0,
+): Rect {
+  const [, , w, designHeight] =
+    panel === 'prospect-cue' ? prospectBox : referenceBoxes[mode][panel];
+  const h = Math.max(designHeight, minimumHeight);
   const side = hasPanelAngles(panel);
   const width = Math.min(side ? 0.209 : 0.962, (w * position.scale) / referenceSize[0]);
   const height = Math.min(side ? 0.384 : 0.086, (h * position.scale) / referenceSize[1]);

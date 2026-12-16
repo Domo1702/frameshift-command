@@ -1,9 +1,9 @@
 import { englishCopy, hudCredits, hudLocale, tCopy, tHud } from './copy';
 import { translator } from '../../localization/i18n';
 import { gameLabel } from '../../localization/terminology/presentation';
-import { referenceSize } from './model';
+import { defaultFontSize, referenceSize } from './model';
 import { projectPanelArtwork, context2d } from './perspective';
-import { tones, type Card, type Icon } from './skin';
+import { readoutLayout, tones, type Card, type Icon } from './skin';
 import sprites from './sprites.json';
 
 const root = '/art/tactical-hud/skin/';
@@ -65,7 +65,7 @@ class Painter {
       (italic ? 'italic ' : '') +
       weight +
       ' ' +
-      size * (this.card.fontSize / 15) +
+      size * (this.card.fontSize / defaultFontSize) +
       'px "' +
       family +
       '"';
@@ -251,14 +251,15 @@ class Painter {
     this.bevel(5, 5, this.w - 10, this.h - 12, { cut: 17 });
     const hasHeader = columns !== 'route';
     if (hasHeader) this.header(icon);
-    const top = hasHeader ? 55 : 15;
-    const step = (this.h - top - 14) / rows.length;
+    const top = hasHeader ? readoutLayout.top : 15;
+    const step = (this.h - top - readoutLayout.bottom) / rows.length;
     const valueColumn = columns === 'ship' ? 115 : columns === 'route' ? 139 : undefined;
     for (const [i, row] of rows.entries()) {
       const y = top + (i + 0.53) * step;
       const small = !hasHeader ? 14 : this.w < 310 ? 16 : step < 34 ? 14 : 15;
       const x = columns === 'route' ? 55 : row.icon ? 61 : 25;
-      if (row.icon) this.icon(row.icon, 22, y - 12, 29, 24);
+      if (row.icon)
+        this.icon(row.icon, 22, y - readoutLayout.iconHeight / 2, 29, readoutLayout.iconHeight);
       if (!columns && !row.large && i > 0)
         this.line(18, top + i * step, this.w - 17, top + i * step, this.accent + '33', 0.8);
       this.text(
@@ -273,7 +274,7 @@ class Painter {
         row.value ?? '',
         valueColumn ?? this.w - 22,
         y + (row.large ? 4 : 0),
-        row.large ? 21 : 17,
+        row.large ? 21 : readoutLayout.valueSize,
         this.color(row.tone),
         valueColumn ? this.w - valueColumn - 22 : row.large ? this.w - 44 : 137,
         columns ? 'left' : 'right',

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { activities, decide, defaults, demoGame, effectiveMode, readConfig } from './model';
+import {
+  activities,
+  decide,
+  defaults,
+  demoGame,
+  effectiveMode,
+  readConfig,
+  referenceSize,
+} from './model';
 import { panelProjection } from './perspective';
 import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
 import { buildScene } from './skin';
@@ -47,6 +55,48 @@ describe('Tactical HUD controller', () => {
 });
 
 describe('production HUD presentation', () => {
+  it.each([15, 23])('fits four live Navigation rows at text size %i', (fontSize) => {
+    const config = { ...defaults(), fontSize };
+    const mode = 'notifications';
+    Object.assign(config.layouts[mode].right, { y: 0.75, scale: 1.3 });
+    const reading = { at: 100, expiresAt: null, source: 'Player Journal' };
+    const data = {
+      sessionMs: 1,
+      facts: { 'nav.destination': { ...reading, value: 'Fong Wang' } },
+      active: [],
+      // WHY: Navigation only needs the session, facts and active notices.
+    } as unknown as Production;
+    const navigation = () =>
+      productionScene(mode, config, data, 100).find(({ id }) => id === 'right');
+    const compact = navigation();
+    Object.assign(data.facts, {
+      'nav.body': { ...reading, value: 'Jameson Memorial' },
+      'nav.station': { ...reading, value: 'Jameson Memorial' },
+      'player.context': { ...reading, value: 'Cockpit' },
+    });
+    const expanded = navigation();
+    if (!compact || !expanded || expanded.graphic.kind !== 'panel')
+      throw new Error('Navigation readouts missing from the live HUD');
+
+    expect(expanded.graphic.rows.map(({ value }) => value)).toEqual([
+      'Fong Wang',
+      'Jameson Memorial',
+      'Jameson Memorial',
+      'Cockpit',
+    ]);
+    expect(expanded.design.height).toBeGreaterThan(compact.design.height);
+    expect(expanded.height / expanded.design.height).toBeCloseTo(1.3);
+    expect(expanded.y + expanded.height).toBeCloseTo(0.875);
+    expect((expanded.design.height * referenceSize[1] - 69) / 4).toBeGreaterThan(
+      (17 * fontSize) / 15,
+    );
+
+    delete data.facts['nav.body'];
+    delete data.facts['nav.station'];
+    delete data.facts['player.context'];
+    expect(navigation()).toEqual(compact);
+  });
+
   it('uses the current ship’s custom name and falls back to the hull model', () => {
     const reading = { at: 100, expiresAt: null, source: 'Player Journal' };
     const data = {
