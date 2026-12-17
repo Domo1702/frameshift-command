@@ -1,11 +1,11 @@
 import { organicName, symbol, speciesReference, separationReference } from './explorer';
-import type { Commander, JournalRecord } from './types';
+import type { Commander, Observation } from './types';
 import type { NotificationEvent } from './notification-core';
 
 /** Recorded sample progress only; a lone Sample event does not establish 2/3. */
 export function sampleCollection(
   c: Commander | undefined,
-  row: JournalRecord,
+  row: Observation,
 ): NotificationEvent['sampleCollection'] {
   if (row.event !== 'ScanOrganic') return undefined;
   const stage = String(row.scan_type).toLowerCase();
@@ -31,7 +31,7 @@ export function sampleCollection(
       ? 3
       : stage === 'log'
         ? 1
-        : Number.isInteger(progress) && progress >= 1 && progress <= 2
+        : progress != null && Number.isInteger(progress) && progress >= 1 && progress <= 2
           ? progress
           : null,
     complete,

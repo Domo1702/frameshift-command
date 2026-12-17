@@ -30,6 +30,41 @@
         }
       ],
       "sha256": "b2d0d0a8df9f9cc262d0956b32990170327f851527b1ed9b3674be92748ff512"
+    },
+    {
+      "asset": "/ships/combat/mediumsmuggler01-cutout.webp",
+      "prompt": "Use case: background-extraction. Extract only the real Copperhead from the supplied Frontier screenshot for an original noncommercial companion UI. Preserve its visible geometry and proportions, exact same pose with glazed cockpit lower-right, left and upper offset boxy nacelles, intact hull and same materials and panels. Uniformly scale and center whole ship with padding in a horizontal 5:3 image. Remove only planet, space, and stars outside the ship. Keep gaps between hull and pods open. Transparent alpha background, no platform, no painted stroke, no grounding shadow, no typography. Do not redesign any part of the ship or redraw, stylize, or embellish cockpit, pods, panel lines, or wings. Keep existing light and physical details. Quality checks focus on an accurate alpha silhouette and clear readable art at small size.",
+      "references": [
+        {
+          "url": "https://cms-cdn.zaonce.net/2026-11/ed-copperhead-screenshots-standard-1920x1080.jpg",
+          "sha256": "b2fc11f61e77c8ffd46f9621ddb97563273e13d1208a8e8c0f395763d5efd94b"
+        },
+        {
+          "path": "public/ships/photos/mediumsmuggler01.webp",
+          "sha256": "7b5d378b718fa81d29bf04dcf6d13b5a21eccdf4e02214e7beed07ce76ff4450",
+          "role": "Bundled WebP of the source screenshot"
+        }
+      ],
+      "original_sha256": "87be9dba04169ced9341230f14889eb8dae9befa805d0defc21f68da0e7103ef",
+      "sha256": "b0cfc060df6f6b0c7b2a9ca251a9a05e0dd2a6f5cd1d7641d53d3a6e58391745"
+    },
+    {
+      "asset": "/ships/combat/mediumsmuggler01-schematic.webp",
+      "prompt": "Create one accurate Elite Dangerous Faulcon DeLacy Copperhead Combat loadout hull schematic. Edit the first image as a recolor and seam trace of its exact existing visible surfaces. The first image is the authoritative silhouette, components and front-three-quarter perspective. Keep outline, stance, aspect ratio, framing, all geometry, cockpit, wedge-shaped front, circular dorsal detail and real separate side pods strictly identical. No new geometry, no view change. The second image is a palette and art finish example ONLY. Never copy a contour from image two. Dark navy hull fills with clean thin muted cyan linework that traces only seams present on image one. Crisp technical vector-style, zero glow, zero halo, no raster haze, no gradient in empty space, no text, no labels, no border. Remove every pixel outside the actual hull silhouette (transparent alpha). Entire ship in canvas with even safety margins. True transparent background; no visible floor, cast shadow, stars, colored outline bloom or lights outside ship.",
+      "references": [
+        {
+          "path": "public/ships/combat/mediumsmuggler01-cutout.webp",
+          "sha256": "b0cfc060df6f6b0c7b2a9ca251a9a05e0dd2a6f5cd1d7641d53d3a6e58391745",
+          "role": "Published WebP of the transparent cutout used as the hull geometry reference"
+        },
+        {
+          "path": "public/ships/combat/anacondamkii-schematic.webp",
+          "sha256": "105e5296c13298a2b40687b3b29a1e6fdd5b238f10a7bf11ed2f818004286049",
+          "role": "Palette and linework only"
+        }
+      ],
+      "original_sha256": "d9dc722d03b5196310cf53a3a2138e1431316630c0f799186170101e6b769f07",
+      "sha256": "49a6dbed25a006d29499383a4c900baf63874eb143342bfba466d6c6da710957"
     }
   ],
   "notice": "AI-generated illustrative hull artwork based on bundled Frontier references; not live paint, fit or damage. Decorative amber highlights do not identify actual configured hardpoint positions."

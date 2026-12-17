@@ -1,4 +1,4 @@
-use crate::{db::Result, desktop::Runtime, operations::Preferences};
+use crate::{desktop::Runtime, operations::Preferences};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
 use tauri::Manager;
@@ -10,7 +10,7 @@ pub fn operations_control(
     kind: String,
     action: String,
     settings: Option<Value>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     if !["mining", "combat"].contains(&kind.as_str())
         || !["settings", "start", "reset", "stop"].contains(&action.as_str())
     {
@@ -18,9 +18,12 @@ pub fn operations_control(
     }
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Commander mode changed; retry in the selected profile".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedRetrySelected,
+        ));
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let mut db = db.lock().map_err(|_| "Database lock failed")?;
     let mut next = db.state.clone();
     let c = next

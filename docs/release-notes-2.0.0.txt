@@ -1,0 +1,10 @@
+FrameShift Command 2.0.0
+
+- Runtime interface language selection: English, German, French, Spanish, Russian and Brazilian Portuguese.
+- Localized game terminology, search, notifications and desktop overlays.
+- Multilingual Supertonic 3 voice announcements with separate voice language and offline pack provisioning.
+- Tactical HUD and optional supported VR integration.
+- Expanded Elite Intel integration for routes, ship builds, engineering, Powerplay, HGE and Tactical HUD.
+- Journal processing and application improvements across the existing workspaces.
+
+Windows x64: NSIS installer and signed in-app updater. Linux x86_64: DEB, RPM and AppImage; manual updates. Linux dependencies and overlay support vary by distribution and display server. Preview data is separate from stable. Back up your production profile before upgrading.

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CommandSystem, CommandTraders } from './CommandOverview';
 import { command } from '../lib/bridge';
-import type { Commander, ProviderResult } from '../lib/types';
+import type { Commander } from '../lib/types';
 vi.mock('../lib/bridge', async (original) => ({
   ...(await original<typeof import('../lib/bridge')>()),
   command: vi.fn(),
@@ -70,7 +70,7 @@ describe('Command dashboard observations and controls', () => {
           },
         ],
       },
-    } as ProviderResult);
+    });
     render(<CommandTraders c={c} demo={false} enabled={true} />);
     fireEvent.click(screen.getByRole('button', { name: 'Raw' }));
     fireEvent.click(screen.getByRole('button', { name: 'Find Nearest' }));
@@ -78,7 +78,7 @@ describe('Command dashboard observations and controls', () => {
     expect(command).toHaveBeenCalledWith(
       'query_spansh',
       expect.objectContaining({
-        search: expect.objectContaining({ system: 'Sol', radius: 100, category: 'Raw' }),
+        search: expect.objectContaining({ system: 'Sol', radius: 100, category: 'Raw' }) as unknown,
       }),
     );
     expect(screen.queryByText(/Stale cache/)).not.toBeInTheDocument();

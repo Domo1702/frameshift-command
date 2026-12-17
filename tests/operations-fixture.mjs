@@ -1,4 +1,5 @@
 import { fixtureSnapshot } from './dashboard-fixture.mjs';
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function operationsSnapshot() {
   const s = fixtureSnapshot(),
     c = s.state.commanders[s.state.active],
@@ -98,7 +99,12 @@ export function operationsSnapshot() {
     data: i % 2 ? { TotalReward: 115000 } : { Type: 'platinum' },
   }));
   c.surface_bodies = {
-    ring: { BodyName: 'Karama A 2', SystemAddress: 123, ReserveLevel: 'PristineResources' },
+    ring: {
+      body: 'Karama A 2',
+      system: 'Karama',
+      system_address: 123,
+      ReserveLevel: 'PristineResources',
+    },
   };
   c.cargo = {
     Vessel: 'Ship',

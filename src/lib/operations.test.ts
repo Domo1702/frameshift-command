@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Commander } from './types';
+import { surfaceBody } from '../test/arrival-fixtures';
 import {
   emptyOperations,
   composition,
@@ -9,8 +10,11 @@ import {
   miningLocation,
   contentClass,
   collectorEstimate,
+  combatActivityBuckets,
+  reportedPercent,
+  type OperationRecord,
 } from './operations';
-import { operationAlert, miningCargoAlert } from './operations-alerts';
+import { alertNotification } from './operations-alerts';
 const now = Date.parse('2026-11-01T12:00:00Z'),
   stamp = new Date(now).toISOString();
 function commander(): Commander {
@@ -51,10 +55,10 @@ describe('trustworthy operations telemetry', () => {
     ])
       expect(statusTelemetry(c, watch, demo, now).available).toBe(false);
     expect(statusTelemetry(c, true, false, now + 120001).available).toBe(false);
-    c.companion.Status.frameshift_ship_id = '2';
+    c.companion.Status!.frameshift_ship_id = '2';
     expect(statusTelemetry(c, true, false, now).pips).toBeNull();
-    c.companion.Status.frameshift_ship_id = '1';
-    c.companion.Status.Flags2 = 1;
+    c.companion.Status!.frameshift_ship_id = '1';
+    c.companion.Status!.Flags2 = 1;
     expect(statusTelemetry(c, true, false, now).available).toBe(false);
   });
   it('keeps composition as reported without synthetic Other and tolerates missing values', () => {
@@ -66,11 +70,9 @@ describe('trustworthy operations telemetry', () => {
         ],
       }).map((m) => m.percent),
     ).toEqual([28, 5]);
-    expect(
-      composition({ Materials: [{ Name: 'gold', Proportion: 101 }] } as any)[0].percent,
-    ).toBeNull();
+    expect(composition({ Materials: [{ Name: 'gold', Proportion: 101 }] })[0].percent).toBeNull();
     expect(composition(null)).toEqual([]);
-    expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('High');
+    expect(contentClass({ Content: '$AsteroidMaterialContent_High;' })).toBe('high');
   });
   it('values known cargo/refinement and labels missing or historical prices', () => {
     const c = commander(),
@@ -88,7 +90,9 @@ describe('trustworthy operations telemetry', () => {
       refined: 10,
       perHour: 10,
     });
-    expect(valuation(c, s, now).source).toContain('Recorded port');
+    expect(valuation(c, s, now).sources).toEqual([
+      { kind: 'sell', source: 'Recorded port', at: stamp, historical: false },
+    ]);
     s.refined.gold = 1;
     expect(valuation(c, s, now)).toMatchObject({
       refined: 10,
@@ -97,7 +101,7 @@ describe('trustworthy operations telemetry', () => {
       missing: ['Gold'],
     });
     expect(valuation(c, s, now + 86400001).cargo).toBe(20);
-    expect(valuation(c, s, now + 86400001).source).toContain('Historical');
+    expect(valuation(c, s, now + 86400001).sources[0]?.historical).toBe(true);
     expect(valuation(c, s, now + 31 * 86400000).cargo).toBeNull();
   });
   it('matches Frontier dollar symbols, excludes limpets and supports explicit price estimates', () => {
@@ -139,15 +143,17 @@ describe('trustworthy operations telemetry', () => {
       Items: [{ Name: '$platinum_name;', SellPrice: 0, MeanPrice: 30 }],
     };
     expect(valuation(c, s, now).cargo).toBe(60);
-    expect(valuation(c, s, now).source).toContain('galactic average');
+    expect(valuation(c, s, now).sources[0]?.kind).toBe('average');
   });
   it('estimates the Mk II and ordinary collectors from recent launches, not inventory', () => {
     const c = commander();
-    c.ships['1'].Modules = [{ Item: 'int_multidronecontrol_miningv2_size5_class5', On: true }];
+    c.ships['1'].Modules = [
+      { Slot: 'Slot01_Size5', Item: 'int_multidronecontrol_miningv2_size5_class5', On: true },
+    ];
     c.operations!.collector_launches = [
-      { timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
-      { timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
-      { timestamp: stamp, ship: '2', system: 'Sol' },
+      { id: 'a', timestamp: new Date(now - 100000).toISOString(), ship: '1', system: 'Sol' },
+      { id: 'b', timestamp: new Date(now - 800000).toISOString(), ship: '1', system: 'Sol' },
+      { id: 'c', timestamp: stamp, ship: '2', system: 'Sol' },
     ];
     expect(collectorEstimate(c, now)).toMatchObject({
       capacity: 14,
@@ -157,9 +163,9 @@ describe('trustworthy operations telemetry', () => {
     });
     expect(collectorEstimate(c, now, false).count).toBeNull();
     c.ships['1'].Modules = [
-      { Item: 'int_dronecontrol_collection_size3_class5', On: true },
-      { Item: 'int_dronecontrol_collection_size5_class4', On: true },
-      { Item: 'int_dronecontrol_collection_size7_class5', On: false },
+      { Slot: 'Slot01_Size3', Item: 'int_dronecontrol_collection_size3_class5', On: true },
+      { Slot: 'Slot02_Size5', Item: 'int_dronecontrol_collection_size5_class4', On: true },
+      { Slot: 'Slot03_Size7', Item: 'int_dronecontrol_collection_size7_class5', On: false },
     ];
     expect(collectorEstimate(c, now)).toMatchObject({
       capacity: 5,
@@ -174,52 +180,90 @@ describe('trustworthy operations telemetry', () => {
   it('expires historical warnings and never invents reserve grades', () => {
     const c = commander(),
       o = c.operations!;
-    o.warning = { event: 'UnderAttack', timestamp: stamp, expires: now + 12000 };
-    expect(operationWarning(o, statusTelemetry(c, true, false, now), now)?.title).toBe(
-      'UNDER ATTACK',
-    );
+    o.warning = { event: 'UnderAttack', timestamp: stamp, expires: now + 12000, data: {} };
+    expect(operationWarning(o, statusTelemetry(c, true, false, now), now)).toMatchObject({
+      titleKey: 'combat:operationWarning.title.underAttack',
+      at: stamp,
+      critical: true,
+    });
     expect(operationWarning(o, statusTelemetry(c, true, false, now), now + 12001)).toBeNull();
-    expect(miningLocation(c).reserve).toBe('Unknown');
+    expect(miningLocation(c).reserve).toBeNull();
     c.operations!.body = 'Sol A 2';
-    c.surface_bodies = {
-      '1:Sol A 2': { body: 'Sol A 2', system_address: 1, reserve_level: 'PristineResources' },
-    };
+    const sol = surfaceBody({
+      body: 'Sol A 2',
+      system_address: 1,
+      ReserveLevel: 'PristineResources',
+    });
+    c.surface_bodies = { '1:Sol A 2': sol };
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.operations!.body = 'Sol A 2 A Ring';
-    c.surface_bodies['1:Sol A 2'].rings = [{ Name: 'Sol A 2 A Ring' }];
+    sol.Rings = [{ Name: 'Sol A 2 A Ring' }];
     expect(miningLocation(c).reserve).toBe('Pristine');
     c.system!.SystemAddress = 2;
-    expect(miningLocation(c).reserve).toBe('Unknown');
+    expect(miningLocation(c).reserve).toBeNull();
   });
-  it('alerts are opt-in, fresh, scoped and ignore imports; no minor hull spam', () => {
-    const c = commander(),
-      o = c.operations!,
-      r = {
-        id: 'source:1',
-        event: 'ProspectedAsteroid',
-        kind: 'mining' as const,
-        timestamp: stamp,
-        system: 'Sol',
-        ship: '1',
-        historical: false,
-        data: { MotherlodeMaterial: 'voidopals' },
-      };
-    expect(operationAlert(c, r, now)).toBeNull();
-    o.mining_settings.notifications = true;
-    expect(operationAlert(c, r, now)?.operation?.kind).toBe('core');
-    expect(operationAlert(c, { ...r, historical: true }, now)).toBeNull();
-    expect(operationAlert(c, r, now + 10001)).toBeNull();
-    expect(operationAlert(c, { ...r, system: 'Other' }, now)).toBeNull();
-    o.combat_settings.notifications = true;
-    expect(
-      operationAlert(c, { ...r, event: 'HullDamage', kind: 'combat', data: { Health: 0.8 } }, now),
-    ).toBeNull();
-    expect(
-      operationAlert(c, { ...r, event: 'HullDamage', kind: 'combat', data: { Health: 0.2 } }, now)
-        ?.severity,
-    ).toBe('high');
-    o.mining.started = stamp;
-    expect(miningCargoAlert(c, true, false, now)?.operation?.kind).toBe('cargo');
-    expect(miningCargoAlert(c, true, true, now)).toBeNull();
+  it('presents a backend alert without deciding anything', () => {
+    const c = commander();
+    const event = alertNotification(c, {
+      id: 'source:1:hull',
+      timestamp: stamp,
+      system: 'Sol',
+      kind: 'hull',
+      category: 'combat',
+      severity: 'critical',
+      title: 'Hull damage',
+      detail: 'Hull at 20%',
+      popup: true,
+      speech: true,
+    });
+    expect(event).toMatchObject({
+      id: 'operations:source:1:hull',
+      severity: 'high',
+      title: 'Hull damage',
+      destination: { module: 'Combat Operations' },
+      operation: { kind: 'hull', speech: true },
+    });
+  });
+});
+describe('combatActivityBuckets', () => {
+  const record = (event: string, minutesAgo: number): OperationRecord => ({
+    id: `${event}:${minutesAgo}`,
+    kind: 'combat',
+    event,
+    timestamp: new Date(now - minutesAgo * 60000).toISOString(),
+    ship: '1',
+    system: 'Sol',
+    historical: false,
+    data: {},
+  });
+  it('counts bounties, bonds and PvP kills in two-minute windows, oldest first', () => {
+    const buckets = combatActivityBuckets(
+      [
+        record('Bounty', 0),
+        record('Bounty', 1),
+        record('FactionKillBond', 3),
+        record('CapShipBond', 3),
+        record('PVPKill', 19),
+        record('RedeemVoucher', 0),
+      ],
+      now,
+    );
+    expect(buckets).toHaveLength(10);
+    expect(buckets[9]).toEqual({ bounty: 2, bond: 0, pvp: 0 });
+    expect(buckets[8]).toEqual({ bounty: 0, bond: 2, pvp: 0 });
+    expect(buckets[0]).toEqual({ bounty: 0, bond: 0, pvp: 1 });
+  });
+  it('leaves out events older than twenty minutes or later than now', () => {
+    const buckets = combatActivityBuckets([record('Bounty', 20), record('Bounty', -1)], now);
+    expect(buckets.every((b) => b.bounty === 0)).toBe(true);
+  });
+});
+describe('reportedPercent', () => {
+  it('keeps a percentage from 0 to 100 and nothing else', () => {
+    expect(reportedPercent(0)).toBe(0);
+    expect(reportedPercent(42.5)).toBe(42.5);
+    expect(reportedPercent(100)).toBe(100);
+    for (const value of [101, -1, Number.NaN, '50', null, undefined])
+      expect(reportedPercent(value)).toBeNull();
   });
 });

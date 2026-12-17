@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Ship } from 'lucide-react';
 import artwork from '../../data/combat-ship-art.json';
@@ -14,6 +15,7 @@ export function CombatShipArt({
   return <HullImage key={`${hull}:${schematic}`} hull={hull} schematic={schematic} />;
 }
 function HullImage({ hull, schematic }: { hull: string; schematic: boolean }) {
+  const { t: l10n } = useTranslation('combat');
   const [failed, setFailed] = useState(0);
   const asset = hulls.get(hull),
     choices = [
@@ -36,7 +38,7 @@ function HullImage({ hull, schematic }: { hull: string; schematic: boolean }) {
       ) : (
         <div className="ops-ship-unavailable">
           <Ship size={52} aria-hidden />
-          <small>Hull illustration unavailable</small>
+          <small>{l10n('hullImage.text.hullIllustrationUnavailable')}</small>
         </div>
       )}
     </div>

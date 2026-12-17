@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { marketSnapshot, installMarketOptions } from '../market-fixture.mjs';
 import {
   systemSnapshot,
@@ -10,7 +10,7 @@ import {
 
 async function open(page: Page, system = false) {
   const snapshot = system ? systemSnapshot() : marketSnapshot();
-  const c = snapshot.state.commanders[snapshot.state.active];
+  const c = snapshot.state.commanders[snapshot.state.active!];
   c.missions = {
     active: {
       MissionID: 1,
@@ -29,10 +29,7 @@ async function open(page: Page, system = false) {
       status: 'Completed',
     },
   };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installMarketOptions);
   if (system)
     await page.addInitScript(installSystemFixture, {
@@ -103,7 +100,7 @@ test('compact material cards and grade placement persist across categories, alie
         await expect(guardian).not.toContainText('Thargoid');
         if (width === 1064)
           await page.screenshot({
-            path: `docs/screenshots/materials-compact/${category.toLowerCase()}-1064.png`,
+            path: `test-results/screenshots/materials-compact/${category.toLowerCase()}-1064.png`,
           });
       }
       await fits(page);
@@ -123,7 +120,8 @@ test('mission filters, record disclosure and stop planner remain usable in the p
   await expect(page.locator('.missions-count')).toContainText('1 shown');
   await expect(page.locator('.missions-table')).toContainText('450,000 Cr');
   await page.getByText('Journal record', { exact: true }).click();
-  await expect(page.locator('.mission-evidence')).toContainText('Mission 1');
+  await expect(page.locator('.mission-evidence')).toContainText('Simulated');
+  await expect(page.locator('.mission-evidence')).not.toContainText('Mission 1');
   await page.getByLabel('Include history').check();
   await expect(page.locator('.missions-count')).toContainText('2 shown');
   await page.getByPlaceholder('Search missions…').fill('courier');
@@ -138,7 +136,9 @@ test('mission filters, record disclosure and stop planner remain usable in the p
     await page.setViewportSize({ width, height: 921 });
     await fits(page);
     if (width === 1064)
-      await page.screenshot({ path: 'docs/screenshots/workspace-polish/missions-1064.png' });
+      await page.screenshot({
+        path: 'test-results/screenshots/workspace-polish/missions-1064.png',
+      });
   }
 });
 
@@ -157,7 +157,7 @@ test('rare goods can be selected, searched and restored without changing provide
     await fits(page);
     if (width === 1064)
       await page.screenshot({
-        path: 'docs/screenshots/workspace-polish/rare-commodities-1064.png',
+        path: 'test-results/screenshots/workspace-polish/rare-commodities-1064.png',
       });
   }
   await page.reload();
@@ -180,12 +180,14 @@ test('integrated outfitting retains seller search, copy and detail dialogs acros
     page.locator('.component-seller').filter({ hasText: 'Synthetic Galaxy Port' }),
   ).toHaveCount(1);
   await page.getByRole('button', { name: /Copy system for/ }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('Karama');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Karama');
   for (const width of [1904, 1064, 744, 544]) {
     await page.setViewportSize({ width, height: 921 });
     await fits(page);
     if (width === 1064)
-      await page.screenshot({ path: 'docs/screenshots/workspace-polish/outfitting-1064.png' });
+      await page.screenshot({
+        path: 'test-results/screenshots/workspace-polish/outfitting-1064.png',
+      });
   }
   await page.getByRole('button', { name: 'View Seller Reports', exact: true }).click();
   await expect(

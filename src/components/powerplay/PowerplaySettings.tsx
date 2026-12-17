@@ -1,21 +1,36 @@
+import { useTranslation } from 'react-i18next';
+import {
+  clearPowerplayCache,
+  powerplayKeyConfigured,
+  setPowerplayKey,
+} from '../../lib/use-powerplay-intelligence';
 import { useEffect, useState } from 'react';
-import { command, desktop } from '../../lib/bridge';
+import { desktop } from '../../lib/bridge';
 import { powers } from '../../lib/powerplay';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   loadPowerIntelligencePrefs,
   savePowerIntelligencePrefs,
   usePowerIntelligencePrefs,
 } from '../../lib/use-powerplay-intelligence';
+import { localizedErrorText } from '../../lib/localized-text';
+/** A status line: a catalogue message, or an error the bridge reported as it is. */
+type Message =
+  | { kind: 'keyRemoved' | 'keyStored' }
+  | { kind: 'cacheCleared'; count: number }
+  | { kind: 'error'; text: string };
 export function PowerplaySettings() {
+  const { t: l10n, i18n } = useTranslation('settings');
+  const format = useDisplayFormat();
   const { prefs, loaded, error } = usePowerIntelligencePrefs();
   const [key, setKey] = useState(''),
     [configured, setConfigured] = useState(false),
-    [message, setMessage] = useState(''),
+    [message, setMessage] = useState<Message>(),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     void loadPowerIntelligencePrefs();
     if (desktop)
-      void command<boolean>('powerplay_key_configured')
+      void powerplayKeyConfigured()
         .then(setConfigured)
         .catch(() => {});
   }, []);
@@ -24,37 +39,44 @@ export function PowerplaySettings() {
   };
   async function credentials(remove = false) {
     setBusy(true);
-    setMessage('');
+    setMessage(undefined);
     try {
-      await command('set_powerplay_key', { key: remove ? '' : key });
+      await setPowerplayKey(remove ? '' : key);
       setKey('');
       setConfigured(!remove);
-      setMessage(
-        remove
-          ? 'EliteHub key removed; anonymous access available.'
-          : 'EliteHub key stored in your system credential store.',
-      );
+      setMessage({ kind: remove ? 'keyRemoved' : 'keyStored' });
     } catch (e) {
-      setMessage(String(e));
+      setMessage({ kind: 'error', text: localizedErrorText(i18n, e) });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function clearCache() {
+    setBusy(true);
+    try {
+      const n = await clearPowerplayCache();
+      window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
+      setMessage({ kind: 'cacheCleared', count: n ?? 0 });
+    } catch (e) {
+      setMessage({ kind: 'error', text: localizedErrorText(i18n, e) });
     } finally {
       setBusy(false);
     }
   }
   return (
-    <section className="pp-intelligence-settings" aria-label="Powerplay Intelligence settings">
-      <h3>Powerplay Intelligence</h3>
-      <p>
-        Read-only EliteHub Vault GraphQL. Anonymous access works without a key. Only search system
-        names, selected Power/state and pagination are sent; journals and Commander names are never
-        uploaded.
-      </p>
+    <section
+      className="pp-intelligence-settings"
+      aria-label={l10n('powerplaySettings.accessible.powerplayIntelligenceSettings')}
+    >
+      <h3>{l10n('powerplaySettings.heading.powerplayIntelligence')}</h3>
+      <p>{l10n('powerplaySettings.text.readOnlyElitehub')}</p>
       {error && <p role="alert">{error}</p>}
       <div className="pp-settings-toggles">
         {(
           [
-            ['enabled', 'Enable Powerplay Intelligence'],
-            ['community', 'Enable EliteHub community data'],
-            ['automatic', 'Automatic Powerplay refresh'],
+            ['enabled', l10n('powerplaySettings.label.enableIntelligence')],
+            ['community', l10n('powerplaySettings.label.enableCommunity')],
+            ['automatic', l10n('powerplaySettings.label.automaticRefresh')],
           ] as const
         ).map(([name, label]) => (
           <label key={name}>
@@ -69,80 +91,70 @@ export function PowerplaySettings() {
         ))}
       </div>
       <label>
-        Preferred Power
+        {l10n('powerplaySettings.text.preferredPower')}
         <select
-          aria-label="Preferred Power"
+          aria-label={l10n('powerplaySettings.accessible.preferredPower')}
           value={prefs.preferredPower}
           onChange={(e) => save({ preferredPower: e.target.value })}
         >
-          <option value="">All Powers</option>
+          <option value="">{l10n('powerplaySettings.option.allPowers')}</option>
           {powers.map((p) => (
             <option key={p.name}>{p.name}</option>
           ))}
         </select>
       </label>
       <label>
-        Powerplay search radius
+        {l10n('powerplaySettings.text.powerplaySearchRadius')}
         <select
-          aria-label="Powerplay search radius"
+          aria-label={l10n('powerplaySettings.accessible.powerplaySearchRadius')}
           value={prefs.radius}
           onChange={(e) => save({ radius: Number(e.target.value) })}
         >
           {[100, 250, 500, 1000, 5000].map((n) => (
             <option key={n} value={n}>
-              {n.toLocaleString()} LY
+              {l10n('powerplaySettings.option.radius', { value: format.integer(n) })}
             </option>
           ))}
         </select>
       </label>
-      <p>
-        Automatic requests use a ten-minute cache. Manual refresh respects pacing, timeouts and
-        provider backoff. Replay and Legacy profiles do not initiate community queries.
-      </p>
+      <p>{l10n('powerplaySettings.text.automaticRequestsUse')}</p>
       <label>
-        Optional EliteHub API key
+        {l10n('powerplaySettings.text.optionalElitehubApi')}
         <input
           type="password"
           autoComplete="off"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           maxLength={512}
-          placeholder={configured ? 'Key securely stored' : 'Not required for anonymous access'}
+          placeholder={
+            configured
+              ? l10n('powerplaySettings.placeholder.keySecurelyStored')
+              : l10n('powerplaySettings.placeholder.notRequiredFor')
+          }
           disabled={!desktop}
         />
       </label>
       <div className="pp-actions">
         <button disabled={!desktop || busy || !key.trim()} onClick={() => void credentials()}>
-          Store EliteHub key securely
+          {l10n('powerplaySettings.action.storeElitehubKey')}
         </button>
         <button disabled={!desktop || busy || !configured} onClick={() => void credentials(true)}>
-          Remove EliteHub key
+          {l10n('powerplaySettings.action.removeElitehubKey')}
         </button>
-        <button
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const n = await command<number>('clear_powerplay_cache');
-              window.dispatchEvent(new Event('frameshift-powerplay-cache-cleared'));
-              setMessage(
-                `${n ?? 0} cached searches cleared. Local journal records, targets and provider backoff retained.`,
-              );
-            } catch (e) {
-              setMessage(String(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Clear Powerplay community cache
+        <button disabled={busy} onClick={() => void clearCache()}>
+          {l10n('powerplaySettings.action.clearPowerplayCommunity')}
         </button>
       </div>
-      {message && <p role="status">{message}</p>}
-      <p>
-        Vulnerability and historical change feeds are unavailable in the verified schema. SSE is
-        deferred; no background uploads or automatic Galaxy Map entry are implemented.
-      </p>
+      {message && (
+        <p role="status">
+          {message.kind === 'error'
+            ? message.text
+            : message.kind === 'cacheCleared'
+              ? l10n('powerplaySettings.message.cacheCleared', { count: message.count })
+              : l10n(`powerplaySettings.message.${message.kind}`)}
+        </p>
+      )}
+      <p>{l10n('powerplaySettings.text.vulnerabilityHistoricalChange')}</p>
     </section>
   );
 }

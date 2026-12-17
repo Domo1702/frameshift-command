@@ -1,4 +1,4 @@
-use crate::{db::Database, state::GalaxyState};
+use crate::{db::Database, powerplay::ActivityDetail, state::GalaxyState};
 use serde_json::{json, Value};
 fn init() -> GalaxyState {
     let mut s = GalaxyState::default();
@@ -56,7 +56,10 @@ fn totals_reconcile_without_adding_awards_and_pledges_are_not_system_controllers
     );
     assert_eq!(c.powerplay.systems["1"].reinforcement, Some(0));
     assert!(c.powerplay.recent.last().unwrap().system.is_none());
-    assert_eq!(c.companion["Powerplay"]["Power"], "Aisling Duval");
+    assert_eq!(
+        c.companion.powerplay.as_ref().unwrap().power.as_deref(),
+        Some("Aisling Duval")
+    );
     event(
         &mut s,
         "correction",
@@ -101,6 +104,25 @@ fn switching_leaving_missing_fields_rank_and_legacy_are_safe() {
         json!({"event":"PowerplayDeliver","Power":"Aisling Duval","Count":100}),
     );
     assert_eq!(s.commanders["P1:Live"].powerplay.merits, Some(500));
+    let details: Vec<_> = s.commanders["P1:Live"]
+        .powerplay
+        .recent
+        .iter()
+        .map(|row| row.detail.clone())
+        .collect();
+    assert_eq!(
+        details,
+        [
+            None,
+            Some(ActivityDetail::Reconciled),
+            None,
+            Some(ActivityDetail::Quantity {
+                amount: 100,
+                kind: "Test resource".into()
+            }),
+            Some(ActivityDetail::QuantityUnknown),
+        ]
+    );
     event(
         &mut s,
         "missing",
@@ -224,10 +246,7 @@ fn indexed_history_restart_and_upgrade_preserve_inventory_preferences_and_offset
     let db = Database::open_for_powerplay_test(db.connection);
     let db = db.unwrap();
     assert_eq!(db.state.commanders["P1:Live"].credits, Some(123));
-    assert_eq!(
-        db.state.commanders["P1:Live"].materials["iron"]["count"],
-        10
-    );
+    assert_eq!(db.state.commanders["P1:Live"].materials["iron"].count, 10);
     assert_eq!(db.state.commanders["P1:Live"].powerplay.merits, Some(2000));
     assert_eq!(
         db.checkpoint("Journal.01.log").unwrap(),
@@ -238,5 +257,24 @@ fn indexed_history_restart_and_upgrade_preserve_inventory_preferences_and_offset
             .unwrap()
             .unwrap()["targets"][0]["note"],
         "Keep my plan"
+    );
+}
+#[test]
+fn activities_saved_with_english_details_still_load() {
+    let mut saved = json!({"id":"j:1","timestamp":"2026-10-23T10:00:00Z","session":"s","event":"PowerplayMerits",
+        "power":null,"system":null,"location_context":null,"delta":null,"total":null,"reported_gain":null,
+        "detail":"Merit balance reconciled; activity attribution unavailable",
+        "evidence":{"provider":"Journal","classification":"LIVE_CONFIRMED","observed_at":"2026-10-23T10:00:00Z",
+            "retrieved_at":"2026-10-23T10:00:00Z","source_id":"j:1"}});
+    let row: crate::powerplay::Activity = serde_json::from_value(saved.clone()).unwrap();
+    assert_eq!(row.detail, None);
+    saved["detail"] = json!({"code":"quantity","amount":3,"kind":"Goods"});
+    let row: crate::powerplay::Activity = serde_json::from_value(saved).unwrap();
+    assert_eq!(
+        row.detail,
+        Some(ActivityDetail::Quantity {
+            amount: 3,
+            kind: "Goods".into()
+        })
     );
 }

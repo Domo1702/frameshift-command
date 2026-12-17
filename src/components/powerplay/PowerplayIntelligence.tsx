@@ -1,23 +1,51 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useMemo, useState } from 'react';
 import { RefreshCw, Search, Settings2 } from 'lucide-react';
 import type { Commander } from '../../lib/types';
 import { profile } from '../../lib/powerplay';
 import { systemScope } from '../../lib/system-workspace';
 import { formatNumber, formatTime } from '../../lib/utils';
+import { useDisplayFormat } from '../../localization/use-display-format';
 import {
   sourceDisagreement,
   journalPowerSystem,
+  type SourceDisagreement,
   vaultRows,
   vaultSearch,
+  type VaultReportNote,
   type VaultSearch,
 } from '../../lib/powerplay-intelligence';
+import { localizedErrorText } from '../../lib/localized-text';
 import { usePowerplayIntelligence } from '../../lib/use-powerplay-intelligence';
 import { usePowerWorkspace, updatePowerWorkspace } from '../../lib/powerplay-workspace';
 import { PPBadge, PPFacts, PPPanel } from './PowerplayPanels';
 import { PowerplaySettings } from './PowerplaySettings';
+import { usePowerplayText } from '../../lib/use-powerplay-text';
 import { CopyText } from '../explorer/ExplorerShared';
+import { useNow } from '../../lib/use-now';
 import './powerplay-intelligence.css';
 export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
+  const format = useDisplayFormat();
+  const { state } = usePowerplayText();
+  const unavailable = l10n('common:status.unavailable');
+  const lightYears = (n: number | null | undefined) =>
+    n != null ? l10n('powerplayOperations.text.ly', { value: format.fixed(n, 1) }) : unavailable;
+  const disagreement = (d: SourceDisagreement) =>
+    d.field === 'power'
+      ? l10n('powerplayIntelligence.message.powerDisagreement', d)
+      : l10n('powerplayIntelligence.message.stateDisagreement', {
+          journal: state(d.journal),
+          community: state(d.community),
+        });
+  const noteText = (note: VaultReportNote) =>
+    note.code === 'refreshFailed'
+      ? l10n('powerplayIntelligence.message.refreshFailed', {
+          error: localizedErrorText(i18n, note.error),
+        })
+      : l10n(`powerplayIntelligence.note.${note.code}`);
+  // The 24-hour freshness label needs only minute precision.
+  const now = useNow(60_000);
   const scope = systemScope(c, demo),
     current = c?.system?.StarSystem ?? '',
     workspace = usePowerWorkspace((s) => s.entries[scope]);
@@ -42,13 +70,17 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
   );
   const currentCommunity = currentReport.report?.rows.find((r) => r.name === current);
   const currentLocal = journalPowerSystem(c);
-  useEffect(() => {
+  // Without a saved search, the search follows the current system once preferences have loaded.
+  const defaultKey = JSON.stringify([current, loaded]);
+  const [shownDefault, setShownDefault] = useState<string>();
+  if (shownDefault !== defaultKey) {
+    setShownDefault(defaultKey);
     if (!workspace?.vaultSearch && loaded) {
       const q = vaultSearch(current, { power: prefs.preferredPower, radius: prefs.radius });
       setDraft(q);
       setApplied(q);
     }
-  }, [current, loaded]);
+  }
   const rows = useMemo(() => vaultRows(report, applied, sort), [report, applied, sort]);
   const selectedRow = rows.find((r) => r.id === selected) ?? rows[0];
   const detail = usePowerplayIntelligence(
@@ -72,72 +104,91 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
   function search() {
     const next = { ...draft, after: '' };
     setApplied(next);
-    updatePowerWorkspace(scope, { vaultSearch: next });
+    void updatePowerWorkspace(scope, { vaultSearch: next });
     setSelected('');
   }
   const changePage = (after: string) => {
     const next = { ...applied, after };
     setApplied(next);
-    updatePowerWorkspace(scope, { vaultSearch: next });
+    void updatePowerWorkspace(scope, { vaultSearch: next });
     setSelected('');
   };
   return (
-    <div className="pp-intelligence" aria-label="Powerplay 2.0 Intelligence">
-      <PPPanel title="Commander Powerplay status">
+    <div
+      className="pp-intelligence"
+      aria-label={l10n('powerplayIntelligence.accessible.powerplayIntelligence')}
+    >
+      <PPPanel title={l10n('powerplayIntelligence.title.commanderPowerplayStatus')}>
         <PPFacts
           rows={[
-            ['Commander', c?.name ? `CMDR ${c.name}` : 'Unavailable'],
             [
-              'Pledged Power',
-              profile(c).power ?? (profile(c).pledge_known ? 'Not pledged' : 'Unavailable'),
+              l10n('powerplayIntelligence.fact.commander'),
+              c?.name ? l10n('powerplayOperations.text.cmdr', { name: c.name }) : unavailable,
             ],
-            ['Rank', profile(c).rank ?? 'Unavailable'],
-            ['Merits', profile(c).merits != null ? formatNumber(profile(c).merits) : 'Unavailable'],
-            ['Current system', current || 'Unavailable'],
-            ['Latest journal update', formatTime(profile(c).evidence?.observed_at)],
+            [
+              l10n('powerplayIntelligence.fact.pledgedPower'),
+              profile(c).power ??
+                (profile(c).pledge_known
+                  ? l10n('powerplayOperations.text.notPledged')
+                  : unavailable),
+            ],
+            [l10n('powerplayIntelligence.fact.rank'), profile(c).rank ?? unavailable],
+            [
+              l10n('powerplayIntelligence.fact.merits'),
+              profile(c).merits != null ? formatNumber(profile(c).merits) : unavailable,
+            ],
+            [l10n('powerplayIntelligence.fact.currentSystem'), current || unavailable],
+            [
+              l10n('powerplayIntelligence.fact.latestJournalUpdate'),
+              formatTime(profile(c).evidence?.observed_at),
+            ],
           ]}
         />
       </PPPanel>
       <details className="pp-intelligence-preferences">
         <summary>
-          <Settings2 size={16} /> Powerplay Intelligence settings
+          <Settings2 size={16} />
+          {l10n('powerplayIntelligence.text.powerplayIntelligenceSettings')}
         </summary>
         <PowerplaySettings />
       </details>
-      <section className="pp-vault-search" aria-label="EliteHub search filters">
+      <section
+        className="pp-vault-search"
+        aria-label={l10n('powerplayIntelligence.accessible.elitehubSearchFilters')}
+      >
         <label>
-          Reference system
+          {l10n('powerplayIntelligence.text.referenceSystem')}
           <input
-            aria-label="Reference system"
+            aria-label={l10n('powerplayIntelligence.accessible.referenceSystem')}
             value={draft.reference}
             onChange={(e) => patch({ reference: e.target.value })}
             maxLength={120}
           />
         </label>
         <button onClick={() => patch({ reference: current })} disabled={!current}>
-          Use current system
+          {l10n('powerplayIntelligence.action.useCurrentSystem')}
         </button>
         <button onClick={() => patch({ power: prefs.preferredPower, radius: prefs.radius })}>
-          Use preferred filters
+          {l10n('powerplayIntelligence.action.usePreferredFilters')}
         </button>
         <label>
-          Exact system name (optional)
+          {l10n('powerplayIntelligence.text.exactSystemName')}
           <input
-            aria-label="Exact system name (optional)"
+            aria-label={l10n('powerplayIntelligence.accessible.exactSystemName')}
             value={draft.system}
             onChange={(e) => patch({ system: e.target.value })}
-            placeholder="Full name, or leave blank for nearby"
+            placeholder={l10n('powerplayIntelligence.placeholder.fullNameLeave')}
             maxLength={120}
           />
         </label>
         <label>
-          Controlling Power
+          {l10n('powerplayIntelligence.text.controllingPower')}
           <select
-            aria-label="Controlling Power"
+            aria-label={l10n('powerplayIntelligence.accessible.controllingPower')}
             value={draft.power}
             onChange={(e) => patch({ power: e.target.value })}
           >
-            <option value="">All Powers</option>
+            <option value="">{l10n('powerplayIntelligence.option.allPowers')}</option>
             {(report?.powers ?? []).map((p) => (
               <option key={p.id}>{p.name}</option>
             ))}
@@ -147,41 +198,41 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           </select>
         </label>
         <label>
-          Reported state
+          {l10n('powerplayIntelligence.text.reportedState')}
           <select
-            aria-label="Reported state"
+            aria-label={l10n('powerplayIntelligence.accessible.reportedState')}
             value={draft.state}
             onChange={(e) => patch({ state: e.target.value })}
           >
             {['', 'Stronghold', 'Fortified', 'Exploited', 'Unoccupied'].map((s) => (
               <option key={s} value={s}>
-                {s || 'All states'}
+                {state(s) ?? l10n('powerplayIntelligence.option.allStates')}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Search radius
+          {l10n('powerplayIntelligence.text.searchRadius')}
           <select
-            aria-label="Search radius"
+            aria-label={l10n('powerplayIntelligence.accessible.searchRadius')}
             value={draft.radius}
             onChange={(e) => patch({ radius: Number(e.target.value) })}
           >
             {[100, 250, 500, 1000, 5000].map((n) => (
               <option key={n} value={n}>
-                {n.toLocaleString()} LY
+                {l10n('powerplayOperations.text.ly', { value: format.integer(n) })}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Vulnerability
+          {l10n('powerplayIntelligence.text.vulnerability')}
           <select
-            aria-label="Vulnerability"
+            aria-label={l10n('powerplayIntelligence.accessible.vulnerability')}
             disabled
-            title="No vulnerability field exists in the verified EliteHub schema"
+            title={l10n('powerplayIntelligence.title.noVulnerabilityField')}
           >
-            <option>Unavailable</option>
+            <option value={'Unavailable'}>{l10n('common:status.unavailable')}</option>
           </select>
         </label>
         <button
@@ -196,33 +247,36 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           onClick={search}
         >
           <Search size={16} />
-          Search community systems
+          {l10n('powerplayIntelligence.action.searchCommunitySystems')}
         </button>
       </section>
       <div className="pp-coverage" role="status">
         <PPBadge>
           {demo
-            ? 'Replay · local evidence only'
+            ? l10n('powerplayIntelligence.text.replayLocalEvidence')
             : !prefs.enabled
-              ? 'Intelligence disabled'
+              ? l10n('powerplayIntelligence.text.intelligenceDisabled')
               : !prefs.community
-                ? 'Community data disabled'
+                ? l10n('powerplayIntelligence.text.communityDataDisabled')
                 : busy
-                  ? 'Loading EliteHub reports…'
+                  ? l10n('powerplayIntelligence.text.loadingElitehubReports')
                   : report?.classification === 'CACHED'
-                    ? 'Cached community reports'
+                    ? l10n('powerplayIntelligence.text.cachedCommunityReports')
                     : report
-                      ? 'Community Reported'
-                      : 'No community reports loaded'}
+                      ? l10n('powerplayIntelligence.text.communityReported')
+                      : l10n('powerplayIntelligence.text.noCommunityReports')}
         </PPBadge>
         <span>
           {report
-            ? `Retrieved ${formatTime(report.retrieved_at)} · cache expires ${formatTime(report.expires_at)}`
-            : 'Enable community data in the settings above to search EliteHub.'}
+            ? l10n('powerplayIntelligence.text.retrievedCacheExpires', {
+                value: formatTime(report.retrieved_at),
+                value2: formatTime(report.expires_at),
+              })
+            : l10n('powerplayIntelligence.text.enableCommunityData')}
         </span>
         <button disabled={busy || !prefs.community || demo} onClick={() => void refresh(true)}>
           <RefreshCw size={15} />
-          Refresh reports
+          {l10n('powerplayIntelligence.action.refreshReports')}
         </button>
       </div>
       {error && (
@@ -230,17 +284,19 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           {error}
         </p>
       )}
-      {report?.warning && <p className="pp-note">{report.warning}</p>}
+      {report?.note && <p className="pp-note">{noteText(report.note)}</p>}
       <div className="pp-vault-layout">
         <PPPanel
-          title="Powerplay system reports"
+          title={l10n('powerplayIntelligence.title.powerplaySystemReports')}
           action={
             <label>
-              Sort reports
+              {l10n('powerplayIntelligence.text.sortReports')}
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="distance">Distance</option>
-                <option value="name">Name</option>
-                <option value="updated">Last reported update</option>
+                <option value="distance">{l10n('powerplayIntelligence.option.distance')}</option>
+                <option value="name">{l10n('powerplayIntelligence.option.name')}</option>
+                <option value="updated">
+                  {l10n('powerplayIntelligence.option.lastReportedUpdate')}
+                </option>
               </select>
             </label>
           }
@@ -248,20 +304,22 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           <div
             className="pp-vault-scroll"
             tabIndex={0}
-            aria-label="Scrollable community system reports"
+            aria-label={l10n('powerplayIntelligence.accessible.scrollableCommunitySystem')}
           >
             <table>
               <thead>
                 <tr>
-                  {[
-                    'System / Copy',
-                    'Power / State',
-                    'Control',
-                    'Vulnerability',
-                    'Distance',
-                    'Updated / Source',
-                  ].map((s) => (
-                    <th key={s}>{s}</th>
+                  {(
+                    [
+                      'systemCopy',
+                      'powerState',
+                      'control',
+                      'vulnerability',
+                      'distance',
+                      'updatedSource',
+                    ] as const
+                  ).map((column) => (
+                    <th key={column}>{l10n(`powerplayIntelligence.column.${column}`)}</th>
                   ))}
                 </tr>
               </thead>
@@ -274,27 +332,35 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                           setSelected(r.id);
                           setDetailName('');
                         }}
-                        aria-label={`Inspect community ${r.name}`}
+                        aria-label={l10n('powerplayIntelligence.accessible.inspectCommunity', {
+                          name: r.name,
+                        })}
                       >
                         {r.name}
                       </button>
-                      <CopyText value={r.name} label="Copy system" />
+                      <CopyText
+                        value={r.name}
+                        label={l10n('powerplayIntelligence.label.copySystem')}
+                      />
                     </td>
                     <td>
-                      {r.power ?? 'Unavailable'}
-                      <small>{r.state ?? 'Unavailable'}</small>
+                      {r.power ?? unavailable}
+                      <small>{state(r.state) ?? unavailable}</small>
                     </td>
                     <td>
                       {r.control_progress != null
-                        ? `${(r.control_progress * 100).toFixed(1)}%`
-                        : 'Unavailable'}
+                        ? format.ratio(r.control_progress, 1)
+                        : unavailable}
                     </td>
-                    <td>Unavailable</td>
-                    <td>{r.distance?.toFixed(1) ?? 'Unavailable'} LY</td>
+                    <td>{unavailable}</td>
+                    <td>{lightYears(r.distance)}</td>
                     <td>
                       <small>{formatTime(r.observed_at)}</small>
                       <small>
-                        {r.evidence.classification === 'CACHED' ? 'Cached · ' : ''}EliteHub Vault
+                        {r.evidence.classification === 'CACHED'
+                          ? l10n('powerplayIntelligence.text.cached')
+                          : ''}
+                        {l10n('powerplayIntelligence.text.elitehubVault')}
                       </small>
                     </td>
                   </tr>
@@ -305,61 +371,84 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
           {!rows.length && (
             <div className="pp-empty">
               {busy
-                ? 'Loading reports…'
+                ? l10n('powerplayIntelligence.text.loadingReports')
                 : report
-                  ? 'No matching reports in this provider page/radius. Missing data does not mean unclaimed.'
-                  : 'No community data available. Your journal status remains available.'}
+                  ? l10n('powerplayIntelligence.text.noMatchingReports')
+                  : l10n('powerplayIntelligence.text.noCommunityData')}
             </div>
           )}
           <div className="pp-pagination">
-            <span>{rows.length} in-radius reports · provider pages contain up to 25</span>
+            <span>
+              {l10n('powerplayIntelligence.message.radiusReportsProvider', { length: rows.length })}
+            </span>
             <button disabled={!applied.after || busy} onClick={() => changePage('')}>
-              First page
+              {l10n('powerplayIntelligence.action.firstPage')}
             </button>
             <button
               disabled={!report?.page.hasNextPage || busy}
               onClick={() => changePage(report?.page.endCursor ?? '')}
             >
-              Next provider page
+              {l10n('powerplayIntelligence.action.nextProviderPage')}
             </button>
           </div>
         </PPPanel>
-        <PPPanel title="Selected system details">
+        <PPPanel title={l10n('powerplayIntelligence.title.selectedSystemDetails')}>
           {row ? (
             <>
               <h3>{row.name}</h3>
               <PPBadge>
-                {row.evidence.classification === 'CACHED' ? 'Cached' : 'Community Reported'}
+                {row.evidence.classification === 'CACHED'
+                  ? l10n('powerplayIntelligence.text.evidenceCached')
+                  : l10n('powerplayIntelligence.text.communityReported')}
               </PPBadge>
               <PPFacts
                 rows={[
-                  ['Controlling Power', row.power ?? 'Unavailable'],
-                  ['State', row.state ?? 'Unavailable'],
+                  [l10n('powerplayIntelligence.fact.controllingPower'), row.power ?? unavailable],
+                  [l10n('powerplayIntelligence.fact.state'), state(row.state) ?? unavailable],
                   [
-                    'Control tier progress',
+                    l10n('powerplayIntelligence.fact.controlTierProgress'),
                     row.control_progress != null
-                      ? `${(row.control_progress * 100).toFixed(2)}%`
-                      : 'Unavailable',
+                      ? format.ratio(row.control_progress, 2)
+                      : unavailable,
                   ],
-                  ['Reinforcement', row.reinforcement ?? 'Unavailable'],
-                  ['Undermining', row.undermining ?? 'Unavailable'],
-                  ['Vulnerability', 'Unavailable'],
-                  ['Coordinates', row.coords?.join(', ') ?? 'Unavailable'],
-                  ['Distance from reference', `${row.distance?.toFixed(1) ?? 'Unavailable'} LY`],
-                  ['Source ID', row.source_uuid],
-                  ['Provider system updated', formatTime(row.observed_at)],
-                  ['Retrieved', formatTime(row.evidence.retrieved_at)],
                   [
-                    'Freshness',
-                    Date.parse(row.observed_at) < Date.now() - 86400000
-                      ? 'Older than 24 hours / general system timestamp'
-                      : 'General system timestamp; Powerplay observation time unavailable',
+                    l10n('powerplayIntelligence.fact.reinforcement'),
+                    row.reinforcement ?? unavailable,
+                  ],
+                  [l10n('powerplayIntelligence.fact.undermining'), row.undermining ?? unavailable],
+                  [l10n('powerplayIntelligence.fact.vulnerability'), unavailable],
+                  [
+                    l10n('powerplayIntelligence.fact.coordinates'),
+                    row.coords?.join(', ') ?? unavailable,
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.distanceFromReference'),
+                    lightYears(row.distance),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.providerSystemUpdated'),
+                    formatTime(row.observed_at),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.retrieved'),
+                    formatTime(row.evidence.retrieved_at),
+                  ],
+                  [
+                    l10n('powerplayIntelligence.fact.freshness'),
+                    Date.parse(row.observed_at) < now - 86400000
+                      ? l10n('powerplayIntelligence.text.olderThanDay')
+                      : l10n('powerplayIntelligence.text.generalTimestamp'),
                   ],
                 ]}
               />
               <div className="pp-actions">
-                <CopyText value={row.name} label="Copy system" />
-                {row.coords && <CopyText value={row.coords.join(', ')} label="Copy coordinates" />}
+                <CopyText value={row.name} label={l10n('powerplayIntelligence.label.copySystem')} />
+                {row.coords && (
+                  <CopyText
+                    value={row.coords.join(', ')}
+                    label={l10n('powerplayIntelligence.label.copyCoordinates')}
+                  />
+                )}
                 <button
                   disabled={busy || detail.busy}
                   onClick={() => {
@@ -367,92 +456,100 @@ export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolea
                     else setDetailName(row.name);
                   }}
                 >
-                  Refresh system data
+                  {l10n('powerplayIntelligence.action.refreshSystemData')}
                 </button>
               </div>
-              {detail.busy && <p role="status">Refreshing selected system…</p>}
+              {detail.busy && (
+                <p role="status">{l10n('powerplayIntelligence.text.refreshingSelectedSystem')}</p>
+              )}
               {detail.error && <p role="alert">{detail.error}</p>}
               {Object.keys(row.conflicts).length > 0 ? (
                 <>
-                  <h4>Reported acquisition conflicts</h4>
+                  <h4>{l10n('powerplayIntelligence.heading.reportedAcquisitionConflicts')}</h4>
                   {Object.entries(row.conflicts).map(([p, v]) => (
                     <p key={p}>
-                      {p}: {(v * 100).toFixed(1)}%
+                      {p}: {format.ratio(v, 1)}
                     </p>
                   ))}
                 </>
               ) : (
-                <p>
-                  No acquisition conflict data in this result. Refresh system data for a detailed
-                  lookup.
-                </p>
+                <p>{l10n('powerplayIntelligence.text.noAcquisitionConflict')}</p>
               )}
               {discrepancy.length > 0 && (
                 <div className="pp-discrepancy" role="status">
-                  <strong>Sources disagree</strong>
-                  {discrepancy.map((s) => (
-                    <p key={s}>{s}</p>
+                  <strong>{l10n('powerplayIntelligence.text.sourcesDisagree')}</strong>
+                  {discrepancy.map((d) => (
+                    <p key={d.field}>{disagreement(d)}</p>
                   ))}
                   <small>
-                    Journal {formatTime(local?.observed_at)} · community{' '}
-                    {formatTime(row.observed_at)}
+                    {l10n('powerplayIntelligence.message.journal', {
+                      value: formatTime(local?.observed_at),
+                      value2: ' ',
+                      value3: formatTime(row.observed_at),
+                    })}
                   </small>
                 </div>
               )}
-              <h4>Strategic opportunities</h4>
-              <p>
-                No reliable vulnerability recommendation is available. Tier progress and
-                reinforcement/undermining alone do not establish a vulnerability threshold or
-                objective priority.
-              </p>
+              <h4>{l10n('powerplayIntelligence.heading.strategicOpportunities')}</h4>
+              <p>{l10n('powerplayIntelligence.text.noReliableVulnerability')}</p>
             </>
           ) : (
-            <p>Select an available community report to inspect it.</p>
+            <p>{l10n('powerplayIntelligence.text.selectAvailableCommunity')}</p>
           )}
         </PPPanel>
       </div>
-      <PPPanel title="Current system · local journal observation">
+      <PPPanel title={l10n('powerplayIntelligence.title.currentSystemLocal')}>
         <PPFacts
           rows={[
-            ['System', current || 'Unavailable'],
-            ['Controlling Power', currentLocal?.power ?? 'Unavailable'],
-            ['Powerplay state', currentLocal?.state ?? 'Unavailable'],
-            ['Observed', formatTime(currentLocal?.observed_at)],
+            [l10n('powerplayIntelligence.fact.system'), current || unavailable],
+            [
+              l10n('powerplayIntelligence.fact.controllingPower'),
+              currentLocal?.power ?? unavailable,
+            ],
+            [
+              l10n('powerplayIntelligence.fact.powerplayState'),
+              state(currentLocal?.state) ?? unavailable,
+            ],
+            [l10n('powerplayIntelligence.fact.observed'), formatTime(currentLocal?.observed_at)],
           ]}
         />
-        <p>
-          Local journal evidence remains authoritative for your Commander. Community reports above
-          are separate observations; no missing controller is treated as unclaimed.
-        </p>
-        <h4>Current system · community observation</h4>
+        <p>{l10n('powerplayIntelligence.text.localJournalEvidence')}</p>
+        <h4>{l10n('powerplayIntelligence.heading.currentSystemCommunity')}</h4>
         {currentCommunity ? (
           <>
             <PPBadge>
               {currentCommunity.evidence.classification === 'CACHED'
-                ? 'Cached · EliteHub Vault'
-                : 'Community Reported · EliteHub Vault'}
+                ? l10n('powerplayIntelligence.text.cachedElitehubVault')
+                : l10n('powerplayIntelligence.text.communityReportedElitehub')}
             </PPBadge>
             <PPFacts
               rows={[
-                ['Power', currentCommunity.power ?? 'Unavailable'],
-                ['State', currentCommunity.state ?? 'Unavailable'],
-                ['Provider system updated', formatTime(currentCommunity.observed_at)],
-                ['Retrieved', formatTime(currentCommunity.evidence.retrieved_at)],
+                [l10n('powerplayIntelligence.fact.power'), currentCommunity.power ?? unavailable],
+                [
+                  l10n('powerplayIntelligence.fact.state'),
+                  state(currentCommunity.state) ?? unavailable,
+                ],
+                [
+                  l10n('powerplayIntelligence.fact.providerSystemUpdated'),
+                  formatTime(currentCommunity.observed_at),
+                ],
+                [
+                  l10n('powerplayIntelligence.fact.retrieved'),
+                  formatTime(currentCommunity.evidence.retrieved_at),
+                ],
               ]}
             />
             {sourceDisagreement(currentLocal, currentCommunity).length > 0 && (
               <div className="pp-discrepancy">
-                <strong>Current-system sources disagree</strong>
-                {sourceDisagreement(currentLocal, currentCommunity).map((s) => (
-                  <p key={s}>{s}</p>
+                <strong>{l10n('powerplayIntelligence.text.currentSystemSources')}</strong>
+                {sourceDisagreement(currentLocal, currentCommunity).map((d) => (
+                  <p key={d.field}>{disagreement(d)}</p>
                 ))}
               </div>
             )}
           </>
         ) : (
-          <p>
-            {currentReport.error || 'No community observation available for the current system.'}
-          </p>
+          <p>{currentReport.error || l10n('powerplayIntelligence.text.noCommunityObservation')}</p>
         )}
       </PPPanel>
     </div>

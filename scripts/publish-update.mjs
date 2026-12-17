@@ -19,9 +19,13 @@ const linuxArtifacts = linuxDirectory
       .filter((name) => /\.(deb|rpm|AppImage)$/.test(name))
       .map((name) => resolve(linuxDirectory, name))
   : [];
-if (linuxDirectory && ['.deb', '.rpm', '.AppImage'].some(
-  (extension) => linuxArtifacts.filter((name) => name.endsWith(extension)).length !== 1,
-)) throw new Error('Linux release must contain exactly one DEB, RPM and AppImage');
+if (
+  linuxDirectory &&
+  ['.deb', '.rpm', '.AppImage'].some(
+    (extension) => linuxArtifacts.filter((name) => name.endsWith(extension)).length !== 1,
+  )
+)
+  throw new Error('Linux release must contain exactly one DEB, RPM and AppImage');
 
 const installerPath = resolve(directory, filename);
 const signature = readFileSync(`${installerPath}.sig`, 'utf8').trim();

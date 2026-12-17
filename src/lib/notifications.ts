@@ -3,13 +3,17 @@ export const notificationSystemKey = (c?: Commander) =>
   String(c?.system?.SystemAddress ?? c?.system?.StarSystem ?? '');
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
 import {
   NotificationManager,
   normalizeNotificationSettings,
   type NotificationArchive,
   type NotificationInput,
+  type NotificationCurrent,
   type NotificationSettings,
 } from './notification-core';
+import { failureText, localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export * from './notification-core';
 export type OverlayStatus = {
   supported: boolean;
@@ -31,23 +35,21 @@ export const useNotifications = create<{
   overlay: { supported: false, gameDetected: false, gameAvailable: false, displays: [] },
 }));
 let settingsLoad: Promise<void> | undefined;
-const writes = new Map<string, Promise<unknown>>(),
+const writes = serialQueue(),
   saved = new Map<string, string>(),
   loads = new Map<string, Promise<void>>();
 function persist(key: string, value: unknown) {
   const serialized = JSON.stringify(value);
   if (saved.get(key) === serialized) return;
   saved.set(key, serialized);
-  const next = (writes.get(key) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => command('set_preference', { key, value }))
+  void writes
+    .run(key, () => command('set_preference', { key, value }))
     .catch((e) => {
       saved.delete(key);
       useNotifications.setState({
-        error: `Notification history/settings could not be saved: ${String(e)}`,
+        error: failureText(translator.engine, 'errors:storage.notificationsSave', e),
       });
     });
-  writes.set(key, next);
 }
 const voiceDecisions = new Map<string, Promise<boolean>>();
 export async function notificationBeep(id: string) {
@@ -67,15 +69,19 @@ export const notificationManager = new NotificationManager(
     if (!desktop || event.test) return;
     // Hand off the accepted event once, independently of visibility and popup duration.
     const decision = command<boolean>('voice_enqueue', { event }).catch((e) => {
-      useNotifications.setState({ error: `Voice announcement: ${String(e)}` });
+      useNotifications.setState({
+        error: failureText(translator.engine, 'errors:storage.voiceAnnouncement', e),
+      });
       return false;
     });
     voiceDecisions.set(event.id, decision);
-    if (voiceDecisions.size > 1000) voiceDecisions.delete(voiceDecisions.keys().next().value!);
+    const oldest = voiceDecisions.keys().next();
+    if (voiceDecisions.size > 1000 && !oldest.done) voiceDecisions.delete(oldest.value);
   },
 );
 export async function loadNotifications(scope: string) {
-  if (loads.has(scope)) return loads.get(scope)!;
+  const loading = loads.get(scope);
+  if (loading) return loading;
   const job = (async () => {
     try {
       if (!useNotifications.getState().ready) {
@@ -97,7 +103,9 @@ export async function loadNotifications(scope: string) {
         notificationManager.restore(scope, raw);
       }
     } catch (e) {
-      useNotifications.setState({ error: `Could not load notification history: ${String(e)}` });
+      useNotifications.setState({
+        error: failureText(translator.engine, 'errors:storage.notificationsLoad', e),
+      });
     }
   })();
   loads.set(scope, job);
@@ -131,8 +139,21 @@ export async function refreshOverlayStatus() {
         gameDetected: false,
         gameAvailable: false,
         displays: [],
-        error: String(e),
+        error: localizedErrorText(translator.engine, e),
       },
     });
   }
 }
+
+/** A notice as the game overlay shows it, with the overlay's own settings. */
+export type OverlayPresentation = NotificationCurrent & {
+  settings: NotificationSettings['overlay'];
+};
+/** The game overlay's state, read fresh (delivery checks the game is in front at that moment). */
+export const readOverlayStatus = () => command<OverlayStatus>('notification_overlay_status');
+/** Shows a notice on the game overlay, or clears it with null; true when the overlay can show it. */
+export const presentOnOverlay = (presentation: OverlayPresentation | null) =>
+  command<boolean>('notification_overlay_present', { presentation });
+/** The overlay window reports that it is ready (null) or showing the notice with this id. */
+export const overlayReady = (id: string | null) =>
+  command<void>('notification_overlay_ready', { id });

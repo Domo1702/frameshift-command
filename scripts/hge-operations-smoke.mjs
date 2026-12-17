@@ -144,7 +144,6 @@ const value = (label, value) =>
     'const e=document.querySelector(`[aria-label="${arguments[0]}"]`);if(!e)throw Error("Missing "+arguments[0]);Object.getOwnPropertyDescriptor(e instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype,"value").set.call(e,String(arguments[1]));e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));',
     [label, value],
   );
-const mode = (name) => value('System Search workflow', name);
 const checks = [],
   tabSwitches = [],
   measurements = [];
@@ -299,10 +298,7 @@ try {
   await start();
   const info = await invoke('get_build_info');
   assert.equal(info.identifier, 'com.frameshift.command.system-preview');
-  assert.equal(
-    info.version,
-    JSON.parse(readFileSync('src-tauri/tauri.system-preview.conf.json')).version,
-  );
+  assert.equal(info.version, JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json')).version);
   assert.equal(info.preview, true);
   assert.equal(info.updatesEnabled, false);
   await invoke('connect_journal', { directory: journals });

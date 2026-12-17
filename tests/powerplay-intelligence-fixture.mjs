@@ -79,10 +79,7 @@ export function installVaultBridge() {
         hasNextPage: !args.search.after && !args.search.system,
         endCursor: 'synthetic-cursor',
       },
-      warning:
-        mode === 'cached'
-          ? 'Offline; stale cached community reports'
-          : 'Synthetic QA community data; not a genuine provider check',
+      note: { code: mode === 'cached' ? 'cached' : 'providerPaging' },
     };
   };
 }

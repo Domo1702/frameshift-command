@@ -4,8 +4,10 @@ import { coordinates, distance } from './routes';
 import { compareNearbyReports, normalizeSearchRadius } from './search-preferences';
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
-import type { Commander, JournalRecord, ProviderResult } from './types';
-import { errorText } from './utils';
+import type { Commander, ProviderResult } from './types';
+import { spanshRows } from './spansh';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 const priority = ['Platinum', 'Painite', 'Low Temperature Diamonds', 'Tritium', 'Void Opal'];
 export const miningTargets = [...hotspotCommodities].sort((a, b) => {
@@ -66,6 +68,7 @@ export function mappedMiningSpots(
       !h.body.trim() ||
       typeof h.type !== 'string' ||
       miningName(h.type ?? '') !== miningName(material) ||
+      h.count == null ||
       !Number.isInteger(h.count) ||
       h.count <= 0 ||
       h.evidence?.provider !== (demo ? 'Simulated' : 'Journal') ||
@@ -100,8 +103,8 @@ export function mappedMiningSpots(
           h.system_address != null &&
           String(body.system_address) !== String(h.system_address)
         ) &&
-        Array.isArray(body.rings) &&
-        body.rings.some((ring: JournalRecord) => ring.Name === h.body) &&
+        Array.isArray(body.Rings) &&
+        body.Rings.some((ring) => ring.Name === h.body) &&
         body.ring_evidence?.provider === (demo ? 'Simulated' : 'Journal') &&
         knownDate(body.ring_evidence.observed_at, now),
     );
@@ -112,7 +115,7 @@ export function mappedMiningSpots(
         distance: ly,
         count: h.count,
         observed: h.evidence.observed_at,
-        reserve: parent?.reserve_level,
+        reserve: parent?.ReserveLevel,
         source: 'Mapped' as const,
       },
     ];
@@ -128,16 +131,14 @@ export function nearestMiningSpot(
   now = Date.now(),
 ): MiningSpot | undefined {
   const local = mappedMiningSpots(c, material, radius, demo, now);
-  const bodies: JournalRecord[] =
+  const bodies =
     enabled &&
     !demo &&
     result?.provider === 'Spansh' &&
     ['COMMUNITY_REPORTED', 'CACHED'].includes(result.classification)
-      ? (result.data.results ?? []).filter(
-          (body: JournalRecord) =>
-            typeof body.system_name === 'string' &&
-            body.system_name.trim() &&
-            typeof body.name === 'string' &&
+      ? spanshRows(result).filter(
+          (body) =>
+            body.system_name?.trim() &&
             body.name.trim() &&
             Number.isFinite(body.distance) &&
             body.distance >= 0 &&
@@ -147,11 +148,8 @@ export function nearestMiningSpot(
   const reports = bodies.flatMap((body) =>
     reportedHotspots([body], material)
       .filter(
-        (spot) =>
-          typeof spot.ring === 'string' &&
-          spot.ring.trim() &&
-          Number.isInteger(spot.count) &&
-          spot.count > 0,
+        (spot): spot is typeof spot & { ring: string; count: number } =>
+          !!spot.ring?.trim() && Number.isInteger(spot.count) && (spot.count ?? 0) > 0,
       )
       .map((spot) => ({
         system: spot.system,
@@ -227,7 +225,7 @@ export function useMiningSpots(
         result: eligible ? q.data : undefined,
         loading: eligible && q.isFetching,
         queried: eligible && q.isSuccess,
-        error: eligible && q.error ? errorText(q.error) : undefined,
+        error: eligible && q.error ? localizedErrorText(translator.engine, q.error) : undefined,
       };
     }),
   };

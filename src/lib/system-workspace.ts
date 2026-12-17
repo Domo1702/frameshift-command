@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import { useApp } from './store';
 import type { Commander, Page } from './types';
 import {
@@ -169,7 +170,11 @@ export const useSystemWorkspace = create<{
           };
         }),
     }),
-    { name: 'frameshift-system-intelligence-v1', version: 1 },
+    {
+      name: 'frameshift-system-intelligence-v1',
+      storage: createJSONStorage(() => settingsStorage),
+      version: 1,
+    },
   ),
 );
 export const destinationId = (name: string, station?: StationIntel) =>

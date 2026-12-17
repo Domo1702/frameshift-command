@@ -1,13 +1,18 @@
+import { useTranslation } from 'react-i18next';
+import type { AiModel } from '../lib/generated/AiModel';
+import { askAssistant } from '../lib/assistant';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import { command, desktop } from '../lib/bridge';
-import { errorText } from '../lib/utils';
+import { desktop } from '../lib/bridge';
+import { localizedErrorText, localizedText } from '../lib/localized-text';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { ViewHeading } from './Inventory';
 import { evaluate, proposalDraft, type Build } from '../lib/builder';
 import { formatNumber } from '../lib/utils';
+import { shipName } from '../lib/catalog';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 type Message = { role: 'user' | 'assistant'; content: string; drafts?: Build[] };
 export function Assistant({
   c,
@@ -22,24 +27,35 @@ export function Assistant({
   initialQuestion: string;
   enabled: boolean;
   keyConfigured: boolean;
-  model: string;
+  model: AiModel;
   demo: boolean;
   applyDraft: (build: Build) => void;
 }) {
+  const { t: l10n, i18n } = useTranslation('common');
+  const termLocale = useGameTermLocale();
   const requestVersion = useRef(0);
   const [question, setQuestion] = useState(initialQuestion),
     [messages, setMessages] = useState<Message[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  useEffect(() => {
+  // A new question from outside replaces the draft; a new commander or mode starts a new conversation.
+  const [questionFor, setQuestionFor] = useState(initialQuestion);
+  if (questionFor !== initialQuestion) {
+    setQuestionFor(initialQuestion);
     setQuestion(initialQuestion);
-  }, [initialQuestion]);
-  useEffect(() => {
-    requestVersion.current += 1;
+  }
+  const conversation = `${c?.id ?? ''}:${demo}`;
+  const [conversationFor, setConversationFor] = useState(conversation);
+  if (conversationFor !== conversation) {
+    setConversationFor(conversation);
     setMessages([]);
     setError('');
     setBusy(false);
-  }, [c?.id, demo]);
+  }
+  useEffect(() => {
+    // Answers still on their way belong to the previous conversation.
+    requestVersion.current += 1;
+  }, [conversation]);
   const ready = !!c && enabled && keyConfigured && desktop;
   async function submit() {
     if (!ready || !question.trim() || busy) return;
@@ -50,16 +66,12 @@ export function Assistant({
     setMessages((m) => [...m, { role: 'user', content: q }]);
     setQuestion('');
     try {
-      const answer = await command<{ text: string; proposals: unknown[] }>('ask_ai', {
-        question: q,
-        model,
-        commanderId: c!.id,
-      });
+      const answer = await askAssistant(q, model, c.id);
       if (version !== requestVersion.current) return;
       const drafts = (answer.proposals ?? []).slice(0, 3).map(proposalDraft);
       setMessages((m) => [...m, { role: 'assistant', content: answer.text, drafts }]);
     } catch (e) {
-      if (version === requestVersion.current) setError(errorText(e));
+      if (version === requestVersion.current) setError(localizedErrorText(i18n, e));
     } finally {
       if (version === requestVersion.current) setBusy(false);
     }
@@ -68,41 +80,34 @@ export function Assistant({
     <>
       <ViewHeading
         eyebrow="ON-DEMAND RESEARCH & PLANNING"
-        title="AI Search"
+        title={l10n('assistant.title.aiSearch')}
         detail="A text-only assistant, grounded in read-only commander records."
       />
       <Panel
-        title="Command Assistant"
+        title={l10n('assistant.title.commandAssistant')}
         icon={Sparkles}
         action={<span className="evidence">{model}</span>}
       >
         {!ready && (
           <div className="info-banner">
             {!desktop
-              ? 'AI requests require the Windows desktop app.'
+              ? l10n('assistant.text.aiRequestsRequire')
               : !c
-                ? 'Import a commander before asking about local records.'
+                ? l10n('assistant.text.importCommanderBefore')
                 : !enabled
-                  ? 'Enable on-demand commander data sharing in Settings.'
-                  : 'Store an OpenAI API key in Settings to enable the assistant.'}
+                  ? l10n('assistant.text.enableDemandCommander')
+                  : l10n('assistant.text.storeOpenaiApi')}
           </div>
         )}
-        {demo && (
-          <p className="orange">
-            Commander context is simulated. Any answer concerns simulated records.
-          </p>
-        )}
+        {demo && <p className="orange">{l10n('assistant.text.commanderContextSimulated')}</p>}
         <div className="assistant-messages" aria-live="polite">
           {!messages.length && (
             <div className="assistant-welcome">
               <div className="assistant-icon">
                 <Sparkles size={30} />
               </div>
-              <h3>Your next move, informed.</h3>
-              <p>
-                Ask about your recorded fleet, engineering access, materials, accepted missions, or
-                observed hotspots.
-              </p>
+              <h3>{l10n('assistant.heading.nextMoveInformed')}</h3>
+              <p>{l10n('assistant.text.askAboutRecorded')}</p>
               <div className="quick-prompts">
                 {[
                   'Show my available ships.',
@@ -119,7 +124,9 @@ export function Assistant({
           )}
           {messages.map((m, i) => (
             <div className={`message message-${m.role}`} key={i}>
-              <span className="eyebrow">{m.role === 'user' ? 'YOU' : 'FRAMESHIFT COMMAND'}</span>
+              <span className="eyebrow">
+                {m.role === 'user' ? 'YOU' : l10n('assistant.text.frameshiftCommand')}
+              </span>
               <div>{m.content}</div>
               {m.drafts?.map((b) => {
                 const stats = evaluate(b);
@@ -127,31 +134,36 @@ export function Assistant({
                   <div className="draft-review" key={b.id}>
                     <h3>{b.name}</h3>
                     <p>
-                      Starter draft · {b.ship} · {formatNumber(stats.cost)} Cr catalog cost ·{' '}
-                      {formatNumber(stats.range)} LY modeled jump ·{' '}
-                      {formatNumber(stats.cargoCapacity)} t cargo
+                      {l10n('assistant.message.starterDraft', {
+                        ship: gameLabel(termLocale, 'ship', b.ship, shipName(b.ship)),
+                        value2: formatNumber(stats.cost),
+                        value3: ' ',
+                        value4: formatNumber(stats.range),
+                        value5: ' ',
+                        value6: formatNumber(stats.cargoCapacity),
+                      })}
                     </p>
                     <p>
-                      {formatNumber(stats.power)} / {formatNumber(stats.availablePower)} MW power
+                      {l10n('assistant.message.mwPower', {
+                        value: formatNumber(stats.power),
+                        value2: formatNumber(stats.availablePower),
+                      })}
                     </p>
                     {stats.power > stats.availablePower && (
-                      <p className="orange">Power demand exceeds fitted plant output.</p>
+                      <p className="orange">{l10n('assistant.text.powerDemandExceeds')}</p>
                     )}
-                    {stats.errors.map((e) => (
-                      <p key={e} className="error-line">
-                        {e}
+                    {/* Findings are derived on each render and never reordered; two can read alike, so their place keys them. */}
+                    {stats.messages.errors.map((e, i) => (
+                      <p key={i} className="error-line">
+                        {localizedText(i18n, e)}
                       </p>
                     ))}
-                    <p className="subtle">
-                      Review equipment, engineer access and stock before purchase. Applying opens an
-                      editable draft; inventory and saved builds change only through their own
-                      explicit actions.
-                    </p>
+                    <p className="subtle">{l10n('assistant.text.reviewEquipmentEngineer')}</p>
                     <Button
                       disabled={stats.errors.length > 0}
                       onClick={() => applyDraft({ ...b, commanderId: c?.id })}
                     >
-                      Apply draft to planner
+                      {l10n('assistant.action.applyDraftPlanner')}
                     </Button>
                   </div>
                 );
@@ -160,7 +172,7 @@ export function Assistant({
           ))}
           {busy && (
             <p role="status" className="cyan">
-              Consulting recorded evidence…
+              {l10n('assistant.text.consultingRecordedEvidence')}
             </p>
           )}
         </div>
@@ -179,23 +191,20 @@ export function Assistant({
           <textarea
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a question about your commander…"
-            aria-label="AI question"
+            placeholder={l10n('assistant.placeholder.askQuestionAbout')}
+            aria-label={l10n('assistant.accessible.aiQuestion')}
             maxLength={4000}
           />
           <Button
             type="submit"
             size="icon"
             disabled={!ready || busy || !question.trim()}
-            aria-label="Send AI question"
+            aria-label={l10n('assistant.accessible.sendAiQuestion')}
           >
             <ArrowUp size={18} />
           </Button>
         </form>
-        <p className="subtle">
-          Sent only when you submit. {model} · OpenAI Responses API · API usage may incur charges.
-          Keys stay in your system credential store. Build changes require your manual review.
-        </p>
+        <p className="subtle">{l10n('assistant.message.sentOnlySubmit', { model })}</p>
       </Panel>
     </>
   );

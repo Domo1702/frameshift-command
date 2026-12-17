@@ -1,3 +1,4 @@
+import { savedSurfaceTarget } from './saved-state';
 import { test, expect, type Page } from '@playwright/test';
 async function open(page: Page) {
   await page.goto('/');
@@ -57,8 +58,9 @@ test('modal preserves grid width, copies exact fields, tracks and restores focus
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async (value: string) => {
-          (window as any).__copied = value;
+        writeText: (value: string) => {
+          window.__copied = value;
+          return Promise.resolve();
         },
       },
     }),
@@ -75,28 +77,26 @@ test('modal preserves grid width, copies exact fields, tracks and restores focus
   ).toBe(width);
   await expect(dialog.locator('.material-location')).toHaveCount(2);
   await dialog.getByRole('button', { name: 'Copy system HIP 36601', exact: true }).first().click();
-  expect(await page.evaluate(() => (window as any).__copied)).toBe('HIP 36601');
+  expect(await page.evaluate(() => window.__copied)).toBe('HIP 36601');
   await expect(dialog.getByRole('status')).toContainText('System copied');
   await dialog
     .getByRole('button', { name: 'Copy coordinates -57.4599, 126.9543', exact: true })
     .click();
-  expect(await page.evaluate(() => (window as any).__copied)).toBe('-57.4599, 126.9543');
+  expect(await page.evaluate(() => window.__copied)).toBe('-57.4599, 126.9543');
   await expect(dialog.locator('.location-body').first()).toHaveText('C 1 A');
   await expect(dialog.locator('.location-body button')).toHaveCount(0);
   await dialog.getByRole('radio').nth(1).check();
   await dialog.getByRole('button', { name: 'Track Location', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('Target saved');
-  const target = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('preview:surface_target:simulated:DEMO:Live') ?? 'null'),
-  );
-  expect(target.latitude).toBe(-28.25);
-  expect(target.longitude).toBe(-2.54);
+  const target = await savedSurfaceTarget(page, 'preview:surface_target:simulated:DEMO:Live');
+  expect(target?.latitude).toBe(-28.25);
+  expect(target?.longitude).toBe(-2.54);
   await dialog.getByRole('button', { name: 'Add to Watchlist' }).click();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(tile).toBeFocused();
   await expect(
-    page.getByRole('button', { name: 'Favorite polonium', exact: true }),
+    page.getByRole('button', { name: 'Favorite Polonium', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
 test('HGE sources have no planetary tracking and link to the correct material', async ({
@@ -110,7 +110,9 @@ test('HGE sources have no planetary tracking and link to the correct material', 
   await expect(dialog.getByRole('button', { name: 'Track Location', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Find HGE Candidates', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'HGE Finder', exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox',{name:'HGE desired material',exact:true})).toHaveValue('Imperial Shielding');
+  await expect(
+    page.getByRole('combobox', { name: 'HGE desired material', exact: true }),
+  ).toHaveValue('Imperial Shielding');
 });
 test('personal sites persist separately and clipboard failures remain readable', async ({
   page,
@@ -138,9 +140,7 @@ test('personal sites persist separately and clipboard failures remain readable',
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async () => {
-          throw new Error('Denied');
-        },
+        writeText: () => Promise.reject(new Error('Denied')),
       },
     }),
   );
@@ -192,11 +192,13 @@ test('grid and popup fit every supported viewport', async ({ page }) => {
     expect(bounds.overflow).toBe(false);
     if ((width === 1080 && height === 960) || (width === 1600 && height === 900))
       await page.screenshot({
-        path: `docs/screenshots/materials-surface-dialog-${width}x${height}.png`,
+        path: `test-results/screenshots/materials-surface-dialog-${width}x${height}.png`,
       });
     await page.keyboard.press('Escape');
     await page.locator('main').evaluate((el) => (el.scrollTop = 0));
     if ((width === 1080 && height === 960) || (width === 1600 && height === 900))
-      await page.screenshot({ path: `docs/screenshots/materials-trader-${width}x${height}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/materials-trader-${width}x${height}.png`,
+      });
   }
 });

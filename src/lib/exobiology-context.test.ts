@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import cases from '../../fixtures/exobiology-prediction-cases.json';
+import { predictionCases as cases } from '../test/prediction-cases';
 import { environmentPredictions } from './exobiology-predictions';
 import { galacticRegion } from './galactic-region';
 import { speciesContext } from './exobiology-context';
 import { occurrenceConditions, type OccurrenceRule } from './exobiology-conditions';
-import type { JournalRecord } from './types';
+import type { BodyFacts } from './explorer';
+import type { Proportion } from './generated/Proportion';
 import occurrence from '../../data/exobiology-rules.json';
-const conditions = (id: string, body: JournalRecord, stars: JournalRecord[] = []) =>
+const conditions = (id: string, body: BodyFacts, stars: BodyFacts[] = []) =>
   occurrenceConditions(
     occurrence.rules.find((r) => r.species === id)! as OccurrenceRule,
     body,
@@ -29,9 +30,9 @@ describe('Exobiology contextual exclusions', () => {
     });
     expect(rows.map((r) => r.id).sort()).toEqual(comparison.expected);
     expect(rows.find((r) => r.id === 'osseus_05')?.tentative).toBe(true);
-    expect(rows.find((r) => r.id === 'osseus_05')?.evidence.join(' ')).toContain(
-      'Outside published temperature band',
-    );
+    expect(rows.find((r) => r.id === 'osseus_05')?.evidence).toContainEqual({
+      key: 'exobiology:speciesEvidence.missing.temperatureAdvisory',
+    });
     expect(rows.filter((r) => r.tentative).map((r) => r.id)).toEqual(['osseus_05']);
   });
   it('uses Pa-to-atm conversion and excludes incompatible pressure or composition', () => {
@@ -53,26 +54,26 @@ describe('Exobiology contextual exclusions', () => {
     ).toBe(true);
     expect(
       conditions('conchas_03', { ...body, AtmosphereComposition: undefined }, stars).missing,
-    ).toContain('Atmospheric composition unavailable');
+    ).toContain('atmosphereComposition');
   });
   it('changes regional candidates with coordinates and keeps missing region uncertain', () => {
     expect(speciesContext('shrubs_02', comparison.body, stars, comparison.coords).excluded).toBe(
       true,
     );
     expect(speciesContext('shrubs_02', comparison.body, stars, [0, 0, 0]).excluded).toBe(false);
-    expect(speciesContext('shrubs_02', comparison.body, stars).missing).toContain(
-      'Galactic region unavailable',
-    );
+    expect(speciesContext('shrubs_02', comparison.body, stars).missing).toContain('galacticRegion');
   });
   it('checks eligible star and material variants without asserting a colour', () => {
     expect(
       speciesContext('osseus_05', comparison.body, [{ StarType: 'M' }], comparison.coords).excluded,
     ).toBe(true);
     expect(speciesContext('osseus_05', comparison.body, [], comparison.coords).missing).toContain(
-      'Parent star class unavailable',
+      'parentStar',
     );
+    // A material recorded without its percentage does not count as present.
+    const unmeasured = { Name: 'Iron' } as Proportion;
     expect(
-      speciesContext('bacterial_04', { SurfaceGravity: 3, Materials: [{ Name: 'Iron' }] }, stars)
+      speciesContext('bacterial_04', { SurfaceGravity: 3, Materials: [unmeasured] }, stars)
         .excluded,
     ).toBe(true);
     expect(

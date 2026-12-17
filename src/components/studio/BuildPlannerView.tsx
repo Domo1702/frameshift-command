@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import {
   Save,
@@ -11,9 +12,12 @@ import {
   Gauge,
   Banknote,
   Boxes,
+  type LucideIcon,
 } from 'lucide-react';
-import { catalog, moduleById, engineeringName } from '../../lib/catalog';
+import { catalog, moduleById } from '../../lib/catalog';
 import { evaluate, optimizeJumpFit, slotsFor, preset, type Build } from '../../lib/builder';
+import { localizedErrorText } from '../../lib/localized-text';
+import { useStudioText } from '../../lib/use-studio-text';
 import { defense } from '../../lib/defense';
 import { formatNumber } from '../../lib/utils';
 import { useApp } from '../../lib/store';
@@ -22,6 +26,18 @@ import type { Commander } from '../../lib/types';
 import { ShipArtwork } from './ShipArtwork';
 import { MaterialRequirements } from './MaterialRequirements';
 import { Button } from '../ui/button';
+
+/** The starter fits, by the role `preset` takes (kept in English), with their names in the catalogue. */
+const presets = [
+  ['Combat', 'buildPlannerView.preset.combat'],
+  ['Exploration', 'buildPlannerView.preset.exploration'],
+  ['Trading', 'buildPlannerView.preset.trading'],
+  ['Laser mining', 'buildPlannerView.preset.laserMining'],
+  ['Core mining', 'buildPlannerView.preset.coreMining'],
+  ['Material farming', 'buildPlannerView.preset.materialFarming'],
+  ['AX combat', 'buildPlannerView.preset.axCombat'],
+  ['General-purpose', 'buildPlannerView.preset.generalPurpose'],
+] as const;
 
 export function BuildPlannerView({
   build,
@@ -52,6 +68,8 @@ export function BuildPlannerView({
   onError: (s: string) => void;
   selectedSlot?: string;
 }) {
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
+  const studio = useStudioText();
   const stats = useMemo(() => evaluate(build), [build]),
     defenses = defense(build),
     slots = useMemo(() => slotsFor(build.ship), [build.ship]);
@@ -59,11 +77,19 @@ export function BuildPlannerView({
     [minimumCargo, setMinimumCargo] = useState(0),
     [proposal, setProposal] = useState<{ base: string; build: Build } | null>(null);
   const candidate = proposal?.base === JSON.stringify(build) ? proposal.build : undefined;
+  const slotName = (id: string) => {
+    const slot = slots.find((s) => s.id === id);
+    return slot ? studio.slot(slot) : undefined;
+  };
+  const moduleName = (id: string) => {
+    const module = moduleById.get(id);
+    return module ? studio.moduleName(module) : '';
+  };
   const groups = [
-    ['Core Internals', slots.filter((s) => s.category === 'standard')],
-    ['Optional Internals', slots.filter((s) => s.category === 'internal')],
-    ['Hardpoints', slots.filter((s) => s.category === 'hardpoints' && s.size > 0)],
-    ['Utility Mounts', slots.filter((s) => s.category === 'hardpoints' && s.size === 0)],
+    ['slotGroup.core', slots.filter((s) => s.category === 'standard')],
+    ['slotGroup.optional', slots.filter((s) => s.category === 'internal')],
+    ['slotGroup.hardpoints', slots.filter((s) => s.category === 'hardpoints' && s.size > 0)],
+    ['slotGroup.utility', slots.filter((s) => s.category === 'hardpoints' && s.size === 0)],
   ] as const;
   return (
     <>
@@ -71,12 +97,17 @@ export function BuildPlannerView({
         <ShipArtwork symbol={build.ship} />
         <span className="studio-build-title">
           <strong>{catalog.ships[build.ship].properties.name}</strong>
-          <small>{dirty ? 'Unsaved local draft' : 'Local draft'} · not a fitted ship</small>
+          <small>
+            {dirty
+              ? l10n('buildPlannerView.text.unsavedLocalDraft')
+              : l10n('buildPlannerView.text.localDraft')}
+            {l10n('buildPlannerView.text.notFittedShip')}
+          </small>
         </span>
         <label>
-          Hull
+          {l10n('buildPlannerView.text.hull')}
           <select
-            aria-label="Build hull"
+            aria-label={l10n('buildPlannerView.accessible.buildHull')}
             value={build.ship}
             onChange={(e) => {
               const b = {
@@ -89,7 +120,9 @@ export function BuildPlannerView({
                 importWarnings: [],
                 recordedSource: undefined,
                 id: crypto.randomUUID(),
-                name: `${catalog.ships[e.target.value].properties.name} draft`,
+                name: l10n('buildPlannerView.text.draftName', {
+                  name: catalog.ships[e.target.value].properties.name,
+                }),
               };
               replace(b);
             }}
@@ -104,17 +137,17 @@ export function BuildPlannerView({
           </select>
         </label>
         <label>
-          Build Name
+          {l10n('buildPlannerView.text.buildName')}
           <input
-            aria-label="Build name"
+            aria-label={l10n('buildPlannerView.accessible.buildName')}
             value={build.name}
             onChange={(e) => edit({ ...build, name: e.target.value })}
           />
         </label>
         <label>
-          Starter Fit
+          {l10n('buildPlannerView.text.starterFit')}
           <select
-            aria-label="Build preset"
+            aria-label={l10n('buildPlannerView.accessible.buildPreset')}
             value=""
             onChange={(e) => {
               if (e.target.value)
@@ -126,66 +159,66 @@ export function BuildPlannerView({
                 );
             }}
           >
-            <option value="">Custom</option>
-            {[
-              'Combat',
-              'Exploration',
-              'Trading',
-              'Laser mining',
-              'Core mining',
-              'Material farming',
-              'AX combat',
-              'General-purpose',
-            ].map((s) => (
-              <option key={s}>{s}</option>
+            <option value="">{l10n('buildPlannerView.option.custom')}</option>
+            {presets.map(([role, label]) => (
+              <option key={role} value={role}>
+                {l10n(label)}
+              </option>
             ))}
           </select>
         </label>
         <div className="studio-toolbar-actions">
           <Button onClick={save}>
             <Save size={14} />
-            Save
+            {l10n('common:actions.save')}
           </Button>
           <Button variant="outline" onClick={duplicate}>
             <Copy size={14} />
-            Duplicate
+            {l10n('buildPlannerView.action.duplicate')}
           </Button>
           <Button variant="outline" onClick={() => exportBuild(false)}>
             <Download size={14} />
-            Export
+            {l10n('common:actions.export')}
           </Button>
           <Button variant="outline" onClick={importFile}>
             <Upload size={14} />
-            Import
+            {l10n('common:actions.import')}
           </Button>
         </div>
       </div>
       <div className="studio-stat-strip">
-        {[
+        {(
           [
-            Shield,
-            'Shield Estimate',
-            defenses.shield == null ? 'NOT MODELLED' : `${formatNumber(defenses.shield)} MJ`,
-          ],
-          [
-            Shield,
-            'Hull Integrity Model',
-            defenses.hull == null ? 'NOT MODELLED' : formatNumber(defenses.hull),
-          ],
-          [Weight, 'Dry Mass', `${formatNumber(stats.mass)} t`],
-          [
-            Zap,
-            'Power Usage',
-            `${formatNumber(stats.power)} / ${formatNumber(stats.availablePower)} MW`,
-          ],
-          [
-            Gauge,
-            'Single Jump Estimate',
-            stats.range == null ? 'Incomplete / unsupported' : `${formatNumber(stats.range)} LY`,
-          ],
-          [Banknote, 'Base Purchase Cost', `${formatNumber(stats.cost)} Cr`],
-        ].map(([Icon, label, value]) => {
-          const I = Icon as typeof Shield;
+            [
+              Shield,
+              l10n('buildStats.shieldEstimate'),
+              defenses.shield == null
+                ? l10n('moduleConfiguration.text.notModelled')
+                : `${formatNumber(defenses.shield)} MJ`,
+            ],
+            [
+              Shield,
+              l10n('buildStats.hullIntegrityModel'),
+              defenses.hull == null
+                ? l10n('moduleConfiguration.text.notModelled')
+                : formatNumber(defenses.hull),
+            ],
+            [Weight, l10n('buildStats.dryMass'), `${formatNumber(stats.mass)} t`],
+            [
+              Zap,
+              l10n('buildStats.powerUsage'),
+              `${formatNumber(stats.power)} / ${formatNumber(stats.availablePower)} MW`,
+            ],
+            [
+              Gauge,
+              l10n('buildStats.singleJumpEstimate'),
+              stats.range == null
+                ? l10n('buildStats.incompleteUnsupported')
+                : `${formatNumber(stats.range)} LY`,
+            ],
+            [Banknote, l10n('buildStats.basePurchaseCost'), `${formatNumber(stats.cost)} Cr`],
+          ] satisfies [LucideIcon, string, string][]
+        ).map(([I, label, value]) => {
           return (
             <div key={String(label)}>
               <I size={24} />
@@ -201,24 +234,24 @@ export function BuildPlannerView({
         <section className="studio-frame studio-slot-panel">
           <h2>
             <Wrench size={19} />
-            Build Layout
+            {l10n('buildPlannerView.heading.buildLayout')}
           </h2>
           {groups.map(([name, rows]) => (
             <details key={name} open>
               <summary>
-                {name} ({rows.filter((s) => build.modules[s.id]).length}/{rows.length})
+                {l10n(name)} ({rows.filter((s) => build.modules[s.id]).length}/{rows.length})
               </summary>
-              {name === 'Core Internals' && (
+              {name === 'slotGroup.core' && (
                 <label className="studio-bulkhead">
-                  Bulkheads
+                  {l10n('buildPlannerView.text.bulkheads')}
                   <select
-                    aria-label="Build bulkheads"
+                    aria-label={l10n('buildPlannerView.accessible.buildBulkheads')}
                     value={build.bulkhead ?? 0}
                     onChange={(e) => edit({ ...build, bulkhead: Number(e.target.value) })}
                   >
-                    {catalog.ships[build.ship].bulkheads.map((b, i) => (
+                    {catalog.ships[build.ship].bulkheads.map((_, i) => (
                       <option key={i} value={i}>
-                        {b.name}
+                        {studio.bulkhead(build.ship, i)}
                       </option>
                     ))}
                   </select>
@@ -231,17 +264,32 @@ export function BuildPlannerView({
                   <button
                     key={s.id}
                     className={`studio-slot-row ${selectedSlot === s.id ? 'selected' : ''}`}
-                    aria-label={`Configure ${s.name}`}
+                    aria-label={l10n('buildPlannerView.accessible.configure', {
+                      name: studio.slot(s),
+                    })}
                     onClick={() => openSlot(s.id)}
                   >
                     <span className="studio-slot-class">
                       {m ? `${m.class}${m.rating}` : s.size || 'U'}
                     </span>
                     <span>
-                      <strong>{m?.name || 'Empty slot'}</strong>
+                      <strong>
+                        {(m && studio.moduleName(m)) || l10n('buildPlannerView.text.emptySlot')}
+                      </strong>
                       <small>
-                        {s.name} · size {s.size}
-                        {a ? ` · ${a.enabled ? 'Enabled' : 'Disabled'} · P${a.priority}` : ''}
+                        {a
+                          ? l10n('buildPlannerView.message.sizeFitted', {
+                              name: studio.slot(s),
+                              size: s.size,
+                              state: a.enabled
+                                ? l10n('common:status.enabled')
+                                : l10n('common:status.disabled'),
+                              priority: a.priority,
+                            })
+                          : l10n('buildPlannerView.message.size', {
+                              name: studio.slot(s),
+                              size: s.size,
+                            })}
                       </small>
                     </span>
                     <span className={a?.blueprint ? 'orange' : 'cyan'}>
@@ -252,27 +300,33 @@ export function BuildPlannerView({
               })}
             </details>
           ))}
-          <p className="studio-caption">
-            Select a slot to configure its module, engineering and priorities.
-          </p>
+          <p className="studio-caption">{l10n('buildPlannerView.text.selectSlotConfigure')}</p>
         </section>
         <div className="studio-planner-details">
           <div className="studio-draft-hero studio-frame">
             <ShipArtwork symbol={build.ship} />
             <div>
               <h2>{build.name}</h2>
-              <p>{catalog.ships[build.ship].properties.name} · local planning workspace</p>
-              <span>{Object.keys(build.modules).length} planned modules</span>
+              <p>
+                {l10n('buildPlannerView.message.localPlanningWorkspace', {
+                  name: catalog.ships[build.ship].properties.name,
+                })}
+              </p>
+              <span>
+                {l10n('buildPlannerView.message.plannedModules', {
+                  length: Object.keys(build.modules).length,
+                })}
+              </span>
             </div>
           </div>
           <section className="studio-frame studio-validation">
             <details open>
-              <summary>Build Validation & Material Plan</summary>
+              <summary>{l10n('buildPlannerView.text.buildValidationMaterial')}</summary>
               <div className="studio-form-grid">
                 <label>
-                  Cargo load (t)
+                  {l10n('buildPlannerView.text.cargoLoadT')}
                   <input
-                    aria-label="Cargo load"
+                    aria-label={l10n('buildPlannerView.accessible.cargoLoad')}
                     type="number"
                     min={0}
                     value={build.cargo}
@@ -280,9 +334,9 @@ export function BuildPlannerView({
                   />
                 </label>
                 <label>
-                  Fuel load (t)
+                  {l10n('buildPlannerView.text.fuelLoadT')}
                   <input
-                    aria-label="Fuel load"
+                    aria-label={l10n('buildPlannerView.accessible.fuelLoad')}
                     type="number"
                     min={0}
                     value={build.fuel}
@@ -291,30 +345,39 @@ export function BuildPlannerView({
                 </label>
               </div>
               <p className="studio-caption">
-                Capacity {stats.cargoCapacity} t cargo / {stats.fuelCapacity} t fuel · Laden mass{' '}
-                {formatNumber(stats.ladenMass)} t
+                {l10n('buildPlannerView.message.capacity', {
+                  cargoCapacity: stats.cargoCapacity,
+                  fuelCapacity: stats.fuelCapacity,
+                  value3: ' ',
+                  value4: formatNumber(stats.ladenMass),
+                })}
               </p>
-              {stats.errors.map((e) => (
-                <p className="error-line" key={e}>
-                  {e}
+              {/* Findings are derived on each render and never reordered; two can read alike, so their place keys them. */}
+              {stats.messages.errors.map((e, i) => (
+                <p className="error-line" key={i}>
+                  {studio.message(e)}
                 </p>
               ))}
-              {stats.warnings.map((w) => (
-                <p className="studio-caption" key={w}>
-                  {w}
+              {stats.messages.warnings.map((w, i) => (
+                <p className="studio-caption" key={i}>
+                  {studio.message(w)}
                 </p>
               ))}
               {stats.power > stats.availablePower && (
-                <p className="error-line">Power demand exceeds available plant power.</p>
+                <p className="error-line">{l10n('buildPlannerView.text.powerDemandExceeds')}</p>
               )}
               <details>
-                <summary>Power Priorities · Full Plant Output</summary>
+                <summary>{l10n('buildPlannerView.text.powerPrioritiesFull')}</summary>
                 <dl className="studio-detail-lines">
                   {stats.poweredPriorities.map((p) => (
                     <div key={p.priority}>
-                      <dt>Priority {p.priority}</dt>
+                      <dt>{l10n('buildPlannerView.message.priority', { priority: p.priority })}</dt>
                       <dd className={p.powered ? 'cyan' : 'orange'}>
-                        {formatNumber(p.cumulative)} MW · {p.powered ? 'Powered' : 'Shed'}
+                        {formatNumber(p.cumulative)}
+                        {l10n('buildPlannerView.text.mw')}
+                        {p.powered
+                          ? l10n('buildPlannerView.text.powered')
+                          : l10n('buildPlannerView.text.shed')}
                       </dd>
                     </div>
                   ))}
@@ -322,19 +385,13 @@ export function BuildPlannerView({
               </details>
               <MaterialRequirements requirements={stats.requirements} c={c} demo={demo} />
               <details>
-                <summary>Model Scope & Fitted Engineering</summary>
-                <p>
-                  Unengineered shield, boosters and Guardian additions; bulkheads and unengineered
-                  hull reinforcements. Engineering mass, power and FSD use full target-grade values.
-                  Experimental statistic effects, combat DPS, resistance, pips and thermals are NOT
-                  MODELLED.
-                </p>
+                <summary>{l10n('buildPlannerView.text.modelScopeFitted')}</summary>
+                <p>{l10n('buildPlannerView.text.unengineeredShieldBoosters')}</p>
                 {Object.entries(build.modules)
                   .filter(([, a]) => a.blueprint)
                   .map(([id, a]) => (
                     <p key={id}>
-                      {slots.find((s) => s.id === id)?.name} · {engineeringName(a.blueprint)} G
-                      {a.grade}
+                      {slotName(id)} · {studio.blueprint(a.blueprint)} G{a.grade}
                     </p>
                   ))}
               </details>
@@ -342,16 +399,13 @@ export function BuildPlannerView({
           </section>
           <section className="studio-frame studio-optimizer">
             <details>
-              <summary>Constrained Jump Fit Search</summary>
-              <p className="studio-caption">
-                Bounded FSD / power-plant search using compatible base modules, full-fit cost,
-                minimum cargo and available power. Other slots stay fixed.
-              </p>
+              <summary>{l10n('buildPlannerView.text.constrainedJumpFit')}</summary>
+              <p className="studio-caption">{l10n('buildPlannerView.text.boundedFsdPower')}</p>
               <div className="studio-form-grid">
                 <label>
-                  Maximum full-fit cost (Cr)
+                  {l10n('buildPlannerView.text.maximumFullFit')}
                   <input
-                    aria-label="Maximum full-fit cost"
+                    aria-label={l10n('buildPlannerView.accessible.maximumFullFit')}
                     type="number"
                     min={1}
                     value={budget}
@@ -359,9 +413,9 @@ export function BuildPlannerView({
                   />
                 </label>
                 <label>
-                  Minimum cargo capacity (t)
+                  {l10n('buildPlannerView.text.minimumCargoCapacity')}
                   <input
-                    aria-label="Minimum cargo capacity"
+                    aria-label={l10n('buildPlannerView.accessible.minimumCargoCapacity')}
                     type="number"
                     min={0}
                     value={minimumCargo}
@@ -374,29 +428,32 @@ export function BuildPlannerView({
                   try {
                     const next = optimizeJumpFit(build, budget, minimumCargo);
                     setProposal(next ? { base: JSON.stringify(build), build: next } : null);
-                    if (!next)
-                      onError(
-                        'No feasible fit meets these constraints. Complete the other slots or revise the budget.',
-                      );
+                    if (!next) onError(l10n('buildPlannerView.error.noFeasibleFit'));
                   } catch (e) {
-                    onError(String(e));
+                    onError(localizedErrorText(i18n, e));
                   }
                 }}
               >
-                Find jump fit
+                {l10n('buildPlannerView.action.findJumpFit')}
               </Button>
               {candidate && (
                 <div className="studio-candidate">
                   <p>
-                    Current: {stats.range == null ? 'Unknown' : `${formatNumber(stats.range)} LY`} ·{' '}
-                    {formatNumber(stats.cost)} Cr
+                    {l10n('buildPlannerView.text.current')}
+                    {stats.range == null
+                      ? l10n('common:status.unknown')
+                      : l10n('buildPlannerView.text.ly', { value: formatNumber(stats.range) })}{' '}
+                    · {formatNumber(stats.cost)} Cr
                   </p>
                   <p>
-                    Candidate: {formatNumber(evaluate(candidate).range)} LY ·{' '}
-                    {formatNumber(evaluate(candidate).cost)} Cr
+                    {l10n('buildPlannerView.message.candidate', {
+                      value: formatNumber(evaluate(candidate).range),
+                      value2: ' ',
+                      value3: formatNumber(evaluate(candidate).cost),
+                    })}
                   </p>
                   {['core:0', 'core:2'].map((key) => (
-                    <p key={key}>{moduleById.get(candidate.modules[key].moduleId)?.name}</p>
+                    <p key={key}>{moduleName(candidate.modules[key].moduleId)}</p>
                   ))}
                   <Button
                     onClick={() => {
@@ -404,10 +461,10 @@ export function BuildPlannerView({
                       setProposal(null);
                     }}
                   >
-                    Apply candidate to draft
+                    {l10n('buildPlannerView.action.applyCandidateDraft')}
                   </Button>
                   <Button variant="ghost" onClick={() => setProposal(null)}>
-                    Discard candidate
+                    {l10n('buildPlannerView.action.discardCandidate')}
                   </Button>
                 </div>
               )}
@@ -415,17 +472,17 @@ export function BuildPlannerView({
           </section>
           <div className="studio-frame studio-shortcuts">
             <Button variant="outline" onClick={() => exportBuild(true)}>
-              Export SLEF
+              {l10n('buildPlannerView.action.exportSlef')}
             </Button>
             <Button
               variant="outline"
               onClick={() => openCommodities('My Cargo', undefined, c?.system?.StarSystem)}
             >
-              Open Commodities / My Cargo
+              {l10n('buildPlannerView.action.openCommoditiesMy')}
             </Button>
             <Button variant="outline" onClick={() => useApp.getState().setPage('Mining')}>
               <Boxes size={14} />
-              Open Mining
+              {l10n('buildPlannerView.action.openMining')}
             </Button>
           </div>
         </div>

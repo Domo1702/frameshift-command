@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next';
+import { fromKeys } from '../lib/closed-sets';
 import { useEffect, useState } from 'react';
 import { Volume2, Square, RefreshCw } from 'lucide-react';
 import { desktop } from '../lib/bridge';
+import { useLocalization } from '../localization/session';
 import {
   configureVoice,
   loadVoiceStatus,
@@ -14,52 +17,36 @@ import './voice-settings.css';
 import { VoiceLibrary, type VoiceSection } from './VoiceLibrary';
 import { loadLibrary, withVoiceAssignment, type LibraryStatus } from '../lib/voice-library';
 
-const labels: Record<VoiceCategory, string> = {
-  hge: 'HGE',
-  exobiology: 'Exobiology',
-  mining: 'Mining',
-  other: 'Other',
-};
-const styles: Record<VoiceCategory, string> = {
-  hge: 'Calm, authoritative',
-  exobiology: 'Scientific, clear',
-  mining: 'Confident, informative',
-  other: 'Neutral ship computer',
-};
-const options: Record<VoiceCategory, [string, string][]> = {
-  hge: [
-    ['hgeConfirmed', 'Confirmed HGEs'],
-    ['hgePredicted', 'Predicted HGE opportunities'],
-    ['hgeExpiring', 'Expiring confirmed signals'],
-  ],
-  exobiology: [
-    ['bioSignals', 'Biological signals'],
-    ['bioSpecies', 'Speak supported species names'],
-    ['bioSamples', 'Genetic samples'],
-    ['bioAnalysis', 'Completed analysis'],
-    ['bioHighValue', 'High-value findings'],
-  ],
-  mining: [
-    ['miningConfirmed', 'Confirmed hotspots'],
-    ['miningPristine', 'Confirmed pristine reserves'],
-    ['miningCommunity', 'Community-reported prospects'],
-    ['miningOperations', 'Live mining cockpit alerts (opt-in)'],
-  ],
-  other: [
-    ['powerplayImportant', 'Important confirmed Powerplay events'],
-    ['combatOperations', 'Combat cockpit alerts (opt-in)'],
-    ['navigationAnnouncements', 'Navigation guidance (opt-in)'],
-  ],
-};
+/** The settings sections, by the id each is stored under. */
+const sectionKeys = {
+  General: 'general',
+  'Voice Assignments': 'assignments',
+  'Voice Library': 'library',
+  Advanced: 'advanced',
+} as const satisfies Record<Exclude<VoiceSection, 'Setup'>, string>;
+/** The announcement types each category offers, by the option id each is stored under. */
+const options = {
+  hge: ['hgeConfirmed', 'hgePredicted', 'hgeExpiring'],
+  exobiology: ['bioSignals', 'bioSpecies', 'bioSamples', 'bioAnalysis', 'bioHighValue'],
+  mining: ['miningConfirmed', 'miningPristine', 'miningCommunity', 'miningOperations'],
+  other: ['powerplayImportant', 'combatOperations', 'navigationAnnouncements'],
+} as const satisfies Record<VoiceCategory, readonly string[]>;
 export function VoiceSettingsPanel() {
+  const { t: l10n } = useTranslation('settings');
+  const { speechImplemented, speechLocale } = useLocalization();
   const [section, setSection] = useState<VoiceSection>('General');
+  const labels = fromKeys(voiceCategories, (c) => l10n(`settingsTerms.voiceCategory.${c}`));
   const [library, setLibrary] = useState<LibraryStatus | null>(null);
+  // WHY: the first screen depends on whether the voices are installed, so nothing is shown until that is known.
+  const [libraryChecked, setLibraryChecked] = useState(false);
   const refreshLibrary = async () => {
     try {
       const s = await loadLibrary();
       if (s?.voices) setLibrary(s);
     } catch {
-      /* Windows TTS remains usable if library discovery fails. */
+      // WHY: status stays usable when optional pack details cannot be read.
+    } finally {
+      setLibraryChecked(true);
     }
   };
 
@@ -67,48 +54,73 @@ export function VoiceSettingsPanel() {
     error = useVoice((s) => s.error),
     pending = useVoice((s) => s.pending);
   useEffect(() => {
-    void loadVoiceStatus();
-    void refreshLibrary();
-    const t = setInterval(() => {
+    let mounted = true;
+    const poll = () => {
       void loadVoiceStatus();
-      void refreshLibrary();
-    }, 1000);
-    return () => clearInterval(t);
+      loadLibrary()
+        .then((s) => {
+          if (mounted && s?.voices) setLibrary(s);
+        })
+        .catch(() => {
+          // WHY: keep showing the most recent known pack details.
+        })
+        .finally(() => {
+          if (mounted) setLibraryChecked(true);
+        });
+    };
+    poll();
+    const t = setInterval(poll, 1000);
+    return () => {
+      mounted = false;
+      clearInterval(t);
+    };
   }, []);
   if (!desktop)
+    return <p className="subtle">{l10n('voiceSettingsPanel.text.offlineVoiceAnnouncements')}</p>;
+  if (!status || !libraryChecked)
+    return <p role="status">{error || l10n('voiceSettingsPanel.text.detectingVoices')}</p>;
+  const windows = status.platform === 'windows';
+  if (!windows && library && !library.installed)
     return (
-      <p className="subtle">
-        Offline voice announcements are available in the Windows desktop application.
-      </p>
+      <div className="voice-settings">
+        <VoiceLibrary
+          library={library}
+          status={status}
+          section="Setup"
+          refresh={refreshLibrary}
+          speechImplemented={speechImplemented}
+        />
+      </div>
     );
-  if (!status) return <p role="status">{error || 'Detecting Windows voices…'}</p>;
   const s = status.settings;
+  const runtimeUpdateRequired = library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB';
+  const automatic = l10n('settingsTerms.voice.automatic'),
+    noVoices = !status.catalog.voices.length || !speechImplemented || runtimeUpdateRequired;
   const patch = (p: Partial<VoiceSettings>) => configureVoice({ ...s, ...p });
   const profile = (category: VoiceCategory, p: Partial<VoiceSettings['profiles'][VoiceCategory]>) =>
     patch({ profiles: { ...s.profiles, [category]: { ...s.profiles[category], ...p } } });
   return (
     <div className="voice-settings">
-      <div className="voice-subnav" role="group" aria-label="Voice settings sections">
+      <div
+        className="voice-subnav"
+        role="group"
+        aria-label={l10n('voiceSettingsPanel.accessible.voiceSettingsSections')}
+      >
         {(
-          [
-            'General',
-            'Voice Assignments',
-            'Voice Library',
-            'Speech Engines',
-            'Advanced',
-          ] as VoiceSection[]
+          ['General', 'Voice Assignments', 'Voice Library', 'Advanced'] satisfies VoiceSection[]
         ).map((name) => (
           <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>
-            {name}
+            {l10n(`settingsTerms.voiceSection.${sectionKeys[name]}`)}
           </button>
         ))}
       </div>
       <div className="button-row">
         <button onClick={() => void voiceAction('voice_stop')}>
           <Square size={15} />
-          Stop Playback
+          {l10n('voiceSettingsPanel.action.stopPlayback')}
         </button>
       </div>
+      {runtimeUpdateRequired && <p role="status">{l10n('language.runtimeUpdateRequired')}</p>}
       {section === 'General' && (
         <>
           <label className="check">
@@ -116,48 +128,57 @@ export function VoiceSettingsPanel() {
               type="checkbox"
               checked={s.enabled}
               onChange={(e) => patch({ enabled: e.target.checked })}
-              disabled={!status.supported}
             />
-            Enable voice announcements
+            {l10n('voiceSettingsPanel.text.enableVoiceAnnouncements')}
           </label>
           <p className="subtle">
-            Local Windows and optional Kokoro voices. Works while FrameShift is minimised and
-            watching live journals. No cloud, subscription or microphone access.
+            {l10n('voiceSettingsPanel.text.supertonicGeneratesAnnouncements')}
           </p>
           <div className="voice-general">
             <label>
-              Announcement level
+              {l10n('voiceSettingsPanel.text.announcementLevel')}
               <select
-                aria-label="Voice announcement level"
+                aria-label={l10n('voiceSettingsPanel.accessible.voiceAnnouncementLevel')}
                 value={s.importantOnly ? 'important' : 'all'}
                 onChange={(e) => patch({ importantOnly: e.target.value === 'important' })}
               >
-                <option value="important">Important discoveries and samples</option>
-                <option value="all">All enabled categories</option>
+                <option value="important">
+                  {l10n('voiceSettingsPanel.option.importantDiscoveriesSamples')}
+                </option>
+                <option value="all">
+                  {l10n('voiceSettingsPanel.option.allEnabledCategories')}
+                </option>
               </select>
             </label>
+            {windows ? (
+              <label>
+                {l10n('voiceSettingsPanel.text.speechOutputDevice')}
+                <select
+                  aria-label={l10n('voiceSettingsPanel.accessible.speechOutputDevice')}
+                  value={s.output}
+                  onChange={(e) => patch({ output: e.target.value })}
+                >
+                  <option value="">{l10n('voiceSettingsPanel.option.windowsDefaultOutput')}</option>
+                  {s.output && !status.catalog.outputs.some((o) => o.id === s.output) && (
+                    <option value={s.output}>
+                      {l10n('voiceSettingsPanel.option.selectedOutputUnavailable')}
+                    </option>
+                  )}
+                  {status.catalog.outputs.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="subtle">{l10n('voiceSettingsPanel.text.speechPlaysSystem')}</p>
+            )}
             <label>
-              Speech output device
-              <select
-                aria-label="Speech output device"
-                value={s.output}
-                onChange={(e) => patch({ output: e.target.value })}
-              >
-                <option value="">Windows default output</option>
-                {s.output && !status.catalog.outputs.some((o) => o.id === s.output) && (
-                  <option value={s.output}>Selected output unavailable</option>
-                )}
-                {status.catalog.outputs.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Master speech volume · {s.volume}%
+              {l10n('voiceSettingsPanel.text.masterSpeechVolume')}
+              {s.volume}%
               <input
-                aria-label="Master speech volume"
+                aria-label={l10n('voiceSettingsPanel.accessible.masterSpeechVolume')}
                 type="range"
                 min="0"
                 max="100"
@@ -166,10 +187,11 @@ export function VoiceSettingsPanel() {
               />
             </label>
             <label>
-              Global speech rate · {s.rate > 0 ? '+' : ''}
+              {l10n('voiceSettingsPanel.text.globalSpeechRate')}
+              {s.rate > 0 ? '+' : ''}
               {s.rate}
               <input
-                aria-label="Global speech rate"
+                aria-label={l10n('voiceSettingsPanel.accessible.globalSpeechRate')}
                 type="range"
                 min="-5"
                 max="5"
@@ -184,28 +206,21 @@ export function VoiceSettingsPanel() {
               checked={s.suppressRepeats}
               onChange={(e) => patch({ suppressRepeats: e.target.checked })}
             />
-            Suppress repeated announcements during this system visit
+            {l10n('voiceSettingsPanel.text.suppressRepeatedAnnouncements')}
           </label>
-          <p className="subtle">
-            Only this application's speech is routed. Windows, GoXLR, game and Discord settings
-            remain unchanged. A missing selected device stops speech until you choose another
-            output.
-          </p>
+          {windows && <p className="subtle">{l10n('voiceSettingsPanel.text.onlyApplicationS')}</p>}
           <div className="button-row">
-            <button
-              onClick={() => void voiceAction('voice_test', 'other')}
-              disabled={!status.catalog.voices.length}
-            >
+            <button onClick={() => void voiceAction('voice_test', 'other')} disabled={noVoices}>
               <Volume2 size={15} />
-              Test announcement
+              {l10n('voiceSettingsPanel.action.testAnnouncement')}
             </button>
             <button onClick={() => void voiceAction('voice_stop')}>
               <Square size={15} />
-              Stop speaking
+              {l10n('voiceSettingsPanel.action.stopSpeaking')}
             </button>
             <button onClick={() => void voiceAction('voice_refresh')}>
               <RefreshCw size={15} />
-              Refresh voices &amp; outputs
+              {l10n('voiceSettingsPanel.action.refreshVoicesOutputs')}
             </button>
           </div>
         </>
@@ -213,13 +228,20 @@ export function VoiceSettingsPanel() {
       {section === 'Voice Assignments' && (
         <div className="voice-profiles">
           {voiceCategories.map((category) => {
-            const preferred = category === 'exobiology' ? 'Female' : 'Male',
+            const preferred = l10n(
+                category === 'exobiology'
+                  ? 'settingsTerms.voiceOption.female'
+                  : 'settingsTerms.voiceOption.male',
+              ),
               effective = status.profiles[category],
               p = s.profiles[category];
             return (
               <fieldset key={category} data-voice-category={category}>
                 <legend>
-                  {labels[category]} · {preferred} preferred
+                  {l10n('voiceSettingsPanel.message.preferred', {
+                    value: labels[category],
+                    preferred,
+                  })}
                 </legend>
                 <label className="check">
                   <input
@@ -229,60 +251,60 @@ export function VoiceSettingsPanel() {
                       patch({ categories: { ...s.categories, [category]: e.target.checked } })
                     }
                   />
-                  Announce {labels[category]}
+                  {l10n('voiceSettingsPanel.message.announce', { category: labels[category] })}
                 </label>
                 <p className="subtle">
-                  {styles[category]}. Voice character depends on the installed voice; rate does not
-                  change its gender.
+                  {l10n('voiceSettingsPanel.message.voiceCharacterDepends', {
+                    value: l10n(`voiceSettingsPanel.style.${category}`),
+                  })}
                 </p>
                 <label>
-                  Installed voice
+                  {l10n('voiceSettingsPanel.text.installedVoice')}
                   <select
-                    aria-label={`${labels[category]} voice`}
+                    aria-label={l10n('voiceSettingsPanel.accessible.voice', {
+                      value: labels[category],
+                    })}
                     value={p.voice}
                     onChange={(e) => profile(category, withVoiceAssignment(p, e.target.value))}
                   >
-                    <option value="">Windows automatic · prefer {preferred.toLowerCase()}</option>
+                    <option value="">
+                      {l10n('voiceSettingsPanel.message.prefer', {
+                        automatic,
+                        value2: preferred.toLowerCase(),
+                      })}
+                    </option>
                     {p.voice && !status.catalog.voices.some((v) => v.id === p.voice) && (
-                      <option value={p.voice}>Requested voice unavailable · fallback active</option>
+                      <option value={p.voice}>
+                        {p.voice === status.defaultProfiles[category].voice &&
+                        p.rate === status.defaultProfiles[category].rate &&
+                        !library?.installed
+                          ? l10n('voiceSettingsPanel.option.defaultSupertonicVoice')
+                          : l10n('voiceSettingsPanel.option.requestedVoiceUnavailable')}
+                      </option>
                     )}
                     {status.catalog.voices.map((v) => (
                       <option key={v.id} value={v.id}>
-                        {v.name} · {v.gender || 'Gender unknown'}
+                        {v.name} · {v.gender || l10n('voiceSettingsPanel.option.genderUnknown')}
                         {v.language ? ` · ${v.language}` : ''}
                       </option>
                     ))}
                   </select>
                 </label>
                 <p className="voice-effective">
-                  Effective:{' '}
+                  {l10n('voiceSettingsPanel.text.effective')}{' '}
                   {effective
                     ? `${effective.voice.name} · ${effective.voice.gender}`
-                    : 'No compatible installed voice'}
+                    : l10n('voiceSettingsPanel.text.noCompatibleInstalled')}
                 </p>
                 {effective?.fallback && <p className="voice-warning">{effective.fallback}</p>}
-                <label>
-                  Windows fallback voice
-                  <select
-                    aria-label={`${labels[category]} fallback voice`}
-                    value={p.fallbackVoice ?? ''}
-                    onChange={(e) => profile(category, { fallbackVoice: e.target.value })}
-                  >
-                    <option value="">Windows automatic · prefer {preferred.toLowerCase()}</option>
-                    {status.catalog.voices
-                      .filter((v) => !v.id.startsWith('kokoro:'))
-                      .map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name} · {v.gender}
-                        </option>
-                      ))}
-                  </select>
-                </label>
                 <div className="voice-sliders">
                   <label>
-                    Profile volume · {p.volume}%
+                    {l10n('voiceSettingsPanel.text.profileVolume')}
+                    {p.volume}%
                     <input
-                      aria-label={`${labels[category]} voice volume`}
+                      aria-label={l10n('voiceSettingsPanel.accessible.voiceVolume', {
+                        value: labels[category],
+                      })}
                       type="range"
                       min="0"
                       max="100"
@@ -291,10 +313,13 @@ export function VoiceSettingsPanel() {
                     />
                   </label>
                   <label>
-                    Profile rate · {p.rate > 0 ? '+' : ''}
+                    {l10n('voiceSettingsPanel.text.profileRate')}
+                    {p.rate > 0 ? '+' : ''}
                     {p.rate}
                     <input
-                      aria-label={`${labels[category]} voice rate`}
+                      aria-label={l10n('voiceSettingsPanel.accessible.voiceRate', {
+                        value: labels[category],
+                      })}
                       type="range"
                       min="-5"
                       max="5"
@@ -304,7 +329,7 @@ export function VoiceSettingsPanel() {
                   </label>
                 </div>
                 <div className="voice-types">
-                  {options[category].map(([key, label]) => (
+                  {options[category].map((key) => (
                     <label className="check" key={key}>
                       <input
                         type="checkbox"
@@ -313,45 +338,55 @@ export function VoiceSettingsPanel() {
                           patch({ options: { ...s.options, [key]: e.target.checked } })
                         }
                       />
-                      {label}
+                      {l10n(`voiceSettingsPanel.voiceOption.${key}`)}
                     </label>
                   ))}
                 </div>
                 <button
                   onClick={() => void voiceAction('voice_test', category)}
-                  disabled={!status.catalog.voices.length}
+                  disabled={noVoices}
                 >
                   <Volume2 size={14} />
-                  Preview {labels[category]} voice
+                  {l10n('voiceSettingsPanel.message.previewVoice', { category: labels[category] })}
                 </button>
               </fieldset>
             );
           })}
         </div>
       )}
-      {['Voice Library', 'Speech Engines', 'Advanced'].includes(section) && (
+      {['Voice Library', 'Advanced'].includes(section) && (
         <VoiceLibrary
+          speechImplemented={speechImplemented}
           library={library}
           status={status}
           section={section}
           refresh={refreshLibrary}
         />
       )}
-      <p className="subtle">
-        Preview buttons speak a labelled test even when automatic speech is off. Per-category
-        discovery filters in Notifications and Explorer still apply. Routine merit and route-update
-        announcements remain silent.
-      </p>
+      <p className="subtle">{l10n('voiceSettingsPanel.text.previewButtonsSpeak')}</p>
       <div aria-live="polite">
         {(error || status.error) && <p className="error-text">{error || status.error}</p>}
         {status.warning && <p className="voice-warning">{status.warning}</p>}
       </div>
       <p className="subtle" role="status">
         {pending
-          ? 'Saving voice preferences…'
+          ? l10n('voiceSettingsPanel.text.savingVoicePreferences')
           : status.active
-            ? `${status.active.test ? 'Voice preview' : 'Speaking'} · ${status.active.voice}`
-            : `${s.enabled ? 'Ready' : 'Automatic voice off'} · ${status.queued} queued`}
+            ? l10n(
+                status.active.test ? 'settingsTerms.voice.preview' : 'settingsTerms.voice.speaking',
+                {
+                  // The voice's name, never its id (`supertonic:F1`).
+                  voice:
+                    status.catalog.voices.find((v) => v.id === status.active?.voice)?.name ??
+                    l10n('settingsTerms.voice.selectedVoice'),
+                },
+              )
+            : l10n('voiceSettingsPanel.text.queued', {
+                value: s.enabled
+                  ? l10n('settingsTerms.voice.ready')
+                  : l10n('settingsTerms.voice.voiceOff'),
+                queued: status.queued,
+              })}
       </p>
     </div>
   );

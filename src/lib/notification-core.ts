@@ -1,3 +1,6 @@
+import { fromKeys, isOneOf } from './closed-sets';
+import type { LocalizedMessage } from './generated/LocalizedMessage';
+import type { NotificationCopy } from './notification-copy';
 export const notificationCategories = [
   'exobiology',
   'mining',
@@ -21,6 +24,8 @@ export type NotificationEvent = {
   navigation?: { kind: string; speech: boolean };
   delivery?: { app: boolean; game: boolean };
   operation?: { kind: string; name?: string; value?: number; speech: boolean };
+  localizedDetail?: LocalizedMessage | undefined;
+  localizedCopy?: NotificationCopy;
   id: string;
   groupKey?: string;
   miningFindings?: MiningNotificationFinding[];
@@ -70,10 +75,22 @@ export type NotificationRecord = NotificationEvent & {
   finishedAt?: number;
   reason?: string;
 };
+export const notificationLocations = ['app', 'game', 'both', 'off'] as const;
+export const notificationDurations = [3, 5, 10] as const;
+export const overlayPositions = [
+  'centre',
+  'top-centre',
+  'bottom-centre',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const;
+export const overlaySizes = ['compact', 'normal', 'large'] as const;
 export type NotificationSettings = {
   version: 1;
-  location: 'app' | 'game' | 'both' | 'off';
-  duration: 3 | 5 | 10;
+  location: (typeof notificationLocations)[number];
+  duration: (typeof notificationDurations)[number];
   categories: Record<Exclude<NotificationCategory, 'navigation'>, boolean> & {
     navigation?: boolean;
   };
@@ -82,15 +99,8 @@ export type NotificationSettings = {
   overlay: {
     enabled: boolean;
     monitor: string;
-    position:
-      | 'centre'
-      | 'top-centre'
-      | 'bottom-centre'
-      | 'top-left'
-      | 'top-right'
-      | 'bottom-left'
-      | 'bottom-right';
-    size: 'compact' | 'normal' | 'large';
+    position: (typeof overlayPositions)[number];
+    size: (typeof overlaySizes)[number];
     opacity: number;
   };
 };
@@ -117,37 +127,22 @@ export function normalizeNotificationSettings(
     r = raw ?? {};
   return {
     version: 1,
-    location: ['app', 'game', 'both', 'off'].includes(r.location ?? '') ? r.location! : d.location,
+    location: isOneOf(notificationLocations, r.location) ? r.location : d.location,
     duration:
-      Number(r.duration) === 8 ? 10 : [3, 5, 10].includes(r.duration ?? 0) ? r.duration! : 3,
+      Number(r.duration) === 8 ? 10 : isOneOf(notificationDurations, r.duration) ? r.duration : 3,
     sound: r.sound === true,
     sampleCollections: r.sampleCollections !== false,
-    categories: Object.fromEntries(
-      notificationCategories.map((c) => [
-        c,
-        typeof r.categories?.[c] === 'boolean' ? r.categories[c] : true,
-      ]),
-    ) as NotificationSettings['categories'],
+    categories: fromKeys(notificationCategories, (c) =>
+      typeof r.categories?.[c] === 'boolean' ? r.categories[c] : true,
+    ),
     overlay: {
       enabled: r.overlay?.enabled === true,
       monitor:
         typeof r.overlay?.monitor === 'string' && r.overlay.monitor.length < 200
           ? r.overlay.monitor
           : 'auto',
-      position: [
-        'centre',
-        'top-centre',
-        'bottom-centre',
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right',
-      ].includes(r.overlay?.position ?? '')
-        ? r.overlay!.position
-        : 'centre',
-      size: ['compact', 'normal', 'large'].includes(r.overlay?.size ?? '')
-        ? r.overlay!.size
-        : 'normal',
+      position: isOneOf(overlayPositions, r.overlay?.position) ? r.overlay.position : 'centre',
+      size: isOneOf(overlaySizes, r.overlay?.size) ? r.overlay.size : 'normal',
       opacity:
         typeof r.overlay?.opacity === 'number' && Number.isFinite(r.overlay.opacity)
           ? Math.max(0.35, Math.min(1, r.overlay.opacity))
@@ -218,7 +213,7 @@ export class NotificationManager {
           ? raw.visit
           : undefined,
       seen: Array.isArray(raw?.seen)
-        ? raw!.seen!.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
+        ? raw.seen.filter((s) => typeof s === 'string' && s.length < 1600).slice(-2000)
         : records.map((r) => this.key(r)),
     };
     this.ensureVisit();
@@ -373,7 +368,7 @@ export class NotificationManager {
             (Array.isArray(e.scanSpecies.identified) &&
               e.scanSpecies.identified.length <= 128 &&
               e.scanSpecies.identified.every(
-                (s) => typeof s === 'string' && e.scanSpecies!.species.includes(s),
+                (s) => typeof s === 'string' && (e.scanSpecies?.species ?? []).includes(s),
               ))))) &&
       (!e.sampleCollection ||
         (e.category === 'exobiology' &&

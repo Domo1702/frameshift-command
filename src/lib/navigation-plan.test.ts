@@ -11,7 +11,18 @@ import {
   scheduleStatus,
   validatePlan,
 } from './navigation-plan';
+import type { Commander } from './types';
+import { journalEvidence } from '../test/arrival-fixtures';
 describe('navigation evidence and budgets', () => {
+  it('takes waypoint coordinates from systems the commander has visited', () => {
+    const c = {
+      known_systems: { Sol: { name: 'Sol', coords: [0, 0, 0], evidence: journalEvidence() } },
+    } as Partial<Commander> as Commander;
+    const r = manualPlan('Test', 'carrier', ['sol', 'Unvisited']);
+    expect(r.waypoints.map((w) => w.coords)).toEqual([undefined, undefined]);
+    const known = manualPlan('Test', 'carrier', ['sol', 'Unvisited'], c);
+    expect(known.waypoints.map((w) => w.coords ?? null)).toEqual([[0, 0, 0], null]);
+  });
   it('exports and imports a portable plan without trusting progress or safety review', () => {
     const r = manualPlan('Test', 'carrier', ['A', 'B']);
     r.reviewed = true;
@@ -67,7 +78,7 @@ describe('navigation evidence and budgets', () => {
   });
   it('prefers a newer manual tank override and flags stale observations', () => {
     const n = emptyNavigation();
-    n.telemetry = { carrier_fuel: { tank: 200, timestamp: '2026-11-01T10:00:00Z' } };
+    n.telemetry = { carrier_fuel: { tank: 200, carrier: null, timestamp: '2026-11-01T10:00:00Z' } };
     n.settings.tank = 300;
     n.settings.values_at = '2026-11-02T10:00:00Z';
     expect(carrierFuel(n, Date.parse('2026-11-02T11:00:00Z'))).toMatchObject({
@@ -82,7 +93,14 @@ describe('navigation evidence and budgets', () => {
     r.status = 'scheduled';
     r.carrier_id = '99';
     const n = emptyNavigation();
-    n.telemetry = { schedule: { carrier: '99', departure: '2026-11-02T10:15:00Z' } };
+    n.telemetry = {
+      schedule: {
+        carrier: '99',
+        departure: '2026-11-02T10:15:00Z',
+        destination: null,
+        timestamp: '2026-11-02T10:00:00Z',
+      },
+    };
     expect(scheduleStatus(n, r, Date.parse('2026-11-02T10:14:00Z'))?.seconds).toBe(60);
     expect(scheduleStatus(n, r, Date.parse('2026-11-02T10:16:00Z'))?.label).toContain(
       'Pending verification',

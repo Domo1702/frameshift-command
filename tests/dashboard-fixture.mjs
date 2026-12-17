@@ -1,4 +1,5 @@
 // Synthetic QA data only. Never included in the installed application's assets.
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function fixtureSnapshot() {
   const observed = new Date().toISOString();
   const evidence = {
@@ -101,6 +102,10 @@ export function fixtureReport(search) {
   return report;
 }
 
+/**
+ * Installs the fake backend in the page. Runs inside the page, so the snapshot arrives as plain serialised data.
+ * @param {{ snapshot: unknown; reportFunction: string }} options
+ */
 export function installFixtureBridge({ snapshot, reportFunction }) {
   const scope = window;
   const report = new Function('return (' + reportFunction + ')')();
@@ -117,13 +122,18 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
   };
   localStorage.setItem('frameshift-updates-v1', 'false');
   const calls = [];
+  const emit = (event, payload) => {
+    for (const listener of listeners.values()) {
+      if (listener.event === event) callbacks.get(listener.handler)?.({ event, payload });
+    }
+  };
   scope.__dashboardFixture = {
     calls,
     update(value, frame = value) {
       current = value;
-      for (const handler of listeners.values())
-        callbacks.get(handler)?.({ event: 'commander-state', payload: frame });
+      emit('commander-state', frame);
     },
+    startup: (phase) => emit('startup-phase', phase),
     copied: () => copied,
     snapshot: () => structuredClone(current),
   };
@@ -150,17 +160,19 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       calls.push({ name, args });
       if (name === 'plugin:event|listen') {
         const id = ++sequence;
-        if (args.event === 'commander-state') listeners.set(id, args.handler);
+        listeners.set(id, { event: args.event, handler: args.handler });
         return id;
       }
       if (name === 'plugin:event|unlisten') {
         listeners.delete(args.eventId);
         return;
       }
+      if (name === 'get_startup_phase') return 'ready';
       if (name === 'get_snapshot') return structuredClone(current);
       if (name === 'select_commander') return;
       if (name === 'get_preference') {
         if (
+          args.key.startsWith('ui:') ||
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
           args.key.startsWith('notifications_') ||
@@ -171,6 +183,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
       }
       if (name === 'set_preference') {
         if (
+          args.key.startsWith('ui:') ||
           args.key.startsWith('engineering_goals:') ||
           args.key.startsWith('engineer_plan:') ||
           args.key.startsWith('notifications_') ||
@@ -190,6 +203,7 @@ export function installFixtureBridge({ snapshot, reportFunction }) {
         );
       if (name === 'notification_overlay_present') return true;
       if (name === 'notification_sound') return;
+      if (name === 'voice_elite_intel_ready' || name === 'voice_elite_intel_finished') return;
       if (name === 'api_key_configured') return false;
       if (name === 'detect_directory') return null;
       if (name === 'list_builds')

@@ -11,21 +11,21 @@ const voices: LibraryVoice[] = [
     installed: true,
   },
   {
-    id: 'kokoro:bm_george',
+    id: 'supertonic:GEORGE',
     name: 'George',
-    provider: 'Kokoro',
+    provider: 'Supertonic',
     gender: 'Male',
-    language: 'English',
-    accent: 'British',
+    language: 'Multilingual',
+    accent: '',
     installed: false,
   },
   {
-    id: 'kokoro:af_heart',
+    id: 'supertonic:HEART',
     name: 'Heart',
-    provider: 'Kokoro',
+    provider: 'Supertonic',
     gender: 'Female',
-    language: 'English',
-    accent: 'American',
+    language: 'Multilingual',
+    accent: '',
     installed: true,
   },
 ];
@@ -33,10 +33,9 @@ describe('local voice library', () => {
   it('combines search and all supported filters', () => {
     expect(
       filterVoices(voices, 'geo', {
-        provider: 'Kokoro',
+        provider: 'Supertonic',
         gender: 'Male',
-        language: 'English',
-        accent: 'British',
+        language: 'Multilingual',
         availability: 'download',
       }),
     ).toEqual([voices[1]]);
@@ -45,13 +44,13 @@ describe('local voice library', () => {
   });
   it('preserves the Windows fallback through repeated neural assignments', () => {
     const initial = { voice: 'windows', rate: -1, volume: 70 };
-    const assigned = withVoiceAssignment(initial, 'kokoro:bm_george');
-    expect(assigned).toEqual({ ...initial, voice: 'kokoro:bm_george', fallbackVoice: 'windows' });
-    expect(withVoiceAssignment(assigned, 'kokoro:af_heart').fallbackVoice).toBe('windows');
+    const assigned = withVoiceAssignment(initial, 'supertonic:GEORGE');
+    expect(assigned).toEqual({ ...initial, voice: 'supertonic:GEORGE', fallbackVoice: 'windows' });
+    expect(withVoiceAssignment(assigned, 'supertonic:HEART').fallbackVoice).toBe('windows');
     expect(initial.voice).toBe('windows');
     expect(withVoiceAssignment(assigned, 'windows').voice).toBe('windows');
   });
   it('retains automatic fallback for migrated default profiles', () => {
-    expect(withVoiceAssignment({ voice: '', rate: 0 }, 'kokoro:bf_emma').fallbackVoice).toBe('');
+    expect(withVoiceAssignment({ voice: '', rate: 0 }, 'supertonic:EMMA').fallbackVoice).toBe('');
   });
 });

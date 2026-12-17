@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDownUp,
   Copy,
@@ -17,25 +18,34 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { MarketRow, MarketSide, MarketSort } from '../lib/markets';
-import { ageLabel, marketImage, observationAge, findCommodity } from '../lib/markets';
-import { formatNumber as n } from '../lib/utils';
-export function CopyButton({ text, label = 'Copy System' }: { text: string; label?: string }) {
-  const [message, setMessage] = useState('');
+import { marketImage, observationAge, findCommodity } from '../lib/markets';
+import { formatNumber as n, formatTime } from '../lib/utils';
+import { useMarketText } from '../lib/use-market-text';
+
+export function CopyButton({ text, label }: { text: string; label?: string }) {
+  const { t: l10n } = useTranslation('trade');
+  const [message, setMessage] = useState<'' | 'copied' | 'unavailable'>('');
   return (
     <span className="market-copy">
       <button
         onClick={() =>
           void navigator.clipboard.writeText(text).then(
-            () => setMessage('Copied'),
-            () => setMessage('Clipboard unavailable'),
+            () => setMessage('copied'),
+            () => setMessage('unavailable'),
           )
         }
         title={text}
       >
         <Copy size={12} />
-        {label}
+        {label ?? l10n('marketResults.action.copySystem')}
       </button>
-      <span role="status">{message}</span>
+      <span role="status">
+        {message === 'copied'
+          ? l10n('marketResults.message.copied')
+          : message === 'unavailable'
+            ? l10n('marketResults.message.clipboardUnavailable')
+            : ''}
+      </span>
     </span>
   );
 }
@@ -91,26 +101,42 @@ export function MarketResults({
   loadPage: (p: number) => void;
   hasMore: boolean;
 }) {
+  const { t: l10n } = useTranslation(['trade', 'common']);
+  const text = useMarketText();
   const [page, setPage] = useState(0);
   const max = Math.max(0, Math.ceil(rows.length / 8) - 1),
     p = Math.min(page, max);
   const visible = rows.slice(p * 8, p * 8 + 8);
-  const headers: [string, MarketSort | undefined][] = [
-    ['Station / System', undefined],
-    ['Commodity', undefined],
-    [side === 'buy' ? 'Buy price  CR' : 'Sell price  CR', 'price'],
-    [side === 'buy' ? 'Supply  t' : 'Demand  t', 'volume'],
-    ['Distance  LY', 'distance'],
-    ['Pads', undefined],
-    ['Market age', 'age'],
-    ['Actions', undefined],
+  const headers: [string, string, MarketSort | undefined][] = [
+    ['station', l10n('marketResults.column.stationSystem'), undefined],
+    ['commodity', l10n('marketResults.column.commodity'), undefined],
+    [
+      'price',
+      side === 'buy'
+        ? l10n('marketResults.column.buyPrice')
+        : l10n('marketResults.column.sellPrice'),
+      'price',
+    ],
+    [
+      'volume',
+      side === 'buy' ? l10n('marketResults.column.supply') : l10n('marketResults.column.demand'),
+      'volume',
+    ],
+    ['distance', l10n('marketResults.column.distance'), 'distance'],
+    ['pads', l10n('marketResults.column.pads'), undefined],
+    ['age', l10n('marketResults.column.marketAge'), 'age'],
+    ['actions', l10n('marketResults.column.actions'), undefined],
   ];
   return (
-    <section className="market-panel market-results" aria-label="Search results" aria-busy={busy}>
+    <section
+      className="market-panel market-results"
+      aria-label={l10n('marketResults.accessible.searchResults')}
+      aria-busy={busy}
+    >
       <header>
         <h3>
           <Crosshair size={15} />
-          Search Results
+          {l10n('marketResults.heading.searchResults')}
         </h3>
         <small>{message}</small>
       </header>
@@ -118,9 +144,9 @@ export function MarketResults({
         <table>
           <thead>
             <tr>
-              {headers.map(([text, key]) => (
+              {headers.map(([id, text, key]) => (
                 <th
-                  key={text}
+                  key={id}
                   aria-sort={
                     key === sort
                       ? key === 'volume' || (key === 'price' && side === 'sell')
@@ -164,7 +190,7 @@ export function MarketResults({
                       e.key === 'ArrowDown'
                         ? e.currentTarget.nextElementSibling
                         : e.currentTarget.previousElementSibling;
-                    (sibling as HTMLElement | null)?.focus();
+                    if (sibling instanceof HTMLElement) sibling.focus();
                   }
                   if (e.key === 'Enter' || e.key === ' ') {
                     if (e.target !== e.currentTarget) return;
@@ -175,7 +201,7 @@ export function MarketResults({
               >
                 <td>
                   <div className="station-cell">
-                    <img src={marketImage(r)} alt="Station illustration" />
+                    <img src={marketImage(r)} alt={l10n('marketResults.alt.stationIllustration')} />
                     <div>
                       <strong>{r.station}</strong>
                       <small>{r.system}</small>
@@ -185,7 +211,7 @@ export function MarketResults({
                 <td>
                   <span className="commodity-cell">
                     <CommodityIcon name={r.commodity} />
-                    {r.commodity}
+                    {text.commodity(r)}
                   </span>
                 </td>
                 <td className="numeric">
@@ -201,10 +227,14 @@ export function MarketResults({
                 </td>
                 <td className="numeric cyan">{n(r.distance)}</td>
                 <td>
-                  <span className="pad-badge">{r.pad || 'Unknown'}</span>
+                  <span className="pad-badge">{text.pad(r.pad)}</span>
                 </td>
                 <td
-                  title={`${r.source} · Observed ${r.observedAt ?? 'unknown'} · Retrieved ${r.retrievedAt}`}
+                  title={l10n('marketResults.title.observedRetrieved', {
+                    source: text.source(r.source),
+                    value: r.observedAt ? formatTime(r.observedAt) : l10n('common:status.unknown'),
+                    retrievedAt: formatTime(r.retrievedAt),
+                  })}
                 >
                   <span
                     className="fresh-dot"
@@ -217,7 +247,7 @@ export function MarketResults({
                             : '#00e795',
                     }}
                   />{' '}
-                  {ageLabel(r.observedAt)}
+                  {text.age(r.observedAt)}
                 </td>
                 <td>
                   <CopyButton text={r.system} />
@@ -228,8 +258,8 @@ export function MarketResults({
               <tr>
                 <td colSpan={8} className="market-empty">
                   {busy
-                    ? 'Searching reported markets…'
-                    : 'No matching reports. Try a wider radius or a longer maximum age. Unknown ages and incompatible/unknown landing conditions are excluded.'}
+                    ? l10n('marketResults.text.searchingReportedMarkets')
+                    : l10n('marketResults.text.noMatchingReports')}
                 </td>
               </tr>
             )}
@@ -238,24 +268,34 @@ export function MarketResults({
       </div>
       <footer>
         <small>
-          {rows.length} qualifying records on provider page {providerPage + 1}. Community coverage
-          is incomplete.
+          {l10n('marketResults.message.qualifyingRecordsProvider', {
+            length: rows.length,
+            value2: providerPage + 1,
+          })}
         </small>
         <div>
-          <button disabled={!p} onClick={() => setPage(p - 1)} aria-label="Previous results">
+          <button
+            disabled={!p}
+            onClick={() => setPage(p - 1)}
+            aria-label={l10n('marketResults.accessible.previousResults')}
+          >
             <ChevronLeft size={12} />
           </button>
           <span>
             {p + 1} / {max + 1}
           </span>
-          <button disabled={p >= max} onClick={() => setPage(p + 1)} aria-label="Next results">
+          <button
+            disabled={p >= max}
+            onClick={() => setPage(p + 1)}
+            aria-label={l10n('marketResults.accessible.nextResults')}
+          >
             <ChevronRight size={12} />
           </button>
           <button disabled={providerPage === 0 || busy} onClick={() => loadPage(providerPage - 1)}>
-            Previous source page
+            {l10n('marketResults.action.previousSourcePage')}
           </button>
           <button disabled={!hasMore || busy} onClick={() => loadPage(providerPage + 1)}>
-            More reports
+            {l10n('marketResults.action.moreReports')}
           </button>
         </div>
       </footer>

@@ -8,7 +8,7 @@ File import was introduced in combined Preview **0.12.0-preview.4**. The current
 2. On the completed **Neutron Plotter** or **Fleet Carrier** result, download **JSON**, preferably. English CSV exports also work. JSON avoids translated column headings and preserves more fields.
 3. In FrameShift Navigation choose **Import Spansh file**. Select the downloaded file directly; no manual conversion or planner-mode selection is needed.
 4. Inspect **Import route**: first system/origin, destination and ordered stops. Rename it if desired. A CSV without identifying type markers requests JSON rather than guessing a vehicle.
-5. Choose **Save & track**, or **Save for later** to leave the current active route intact. Select a saved route and choose **Track route** or **Resume route** later. Paused progress is retained. Copy next system and the existing HUD follow the tracked route.
+5. Choose **Save & track**, or **Save for later** to leave the current active route intact. Select a saved route and choose **Track route** or **Resume route** later. Paused progress is retained. A finished route shows **Restart route**, which tracks it again from the start. Copy next system and the existing HUD follow the tracked route.
 
 Cancel discards the unsaved preview. Selecting another Commander or switching replay scope clears it, including unfinished file reads. Files are read locally; no provider consent or network lookup is required to import. Source files and Elite journal files are not modified.
 

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { QueryWrapper } from '../test/query-wrapper';
 import {
   mappedMiningSpots,
   miningTargets,
@@ -9,8 +8,10 @@ import {
   useMiningSpots,
 } from './mining-spots';
 import { queuedSpansh } from './spansh-queue';
+import { spanshRows, type SpanshSignal } from './spansh';
 import { useApp } from './store';
-import type { Commander, ProviderResult } from './types';
+import type { Commander, KnownSystem, ProviderResult } from './types';
+import { journalEvidence, surfaceBody } from '../test/arrival-fixtures';
 vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
 const now = Date.parse('2026-10-13T12:00:00Z');
 const c = {
@@ -19,7 +20,13 @@ const c = {
     StarSystem: 'Sol',
     SystemAddress: 1,
     StarPos: [0, 0, 0],
-    evidence: { observed_at: '2026-10-13T11:00:00Z' },
+    evidence: {
+      provider: 'Journal',
+      source_id: 'test',
+      retrieved_at: '2026-10-13T11:00:00Z',
+      observed_at: '2026-10-13T11:00:00Z',
+      classification: 'LIVE_CONFIRMED',
+    },
   },
   hotspots: {},
   known_systems: {},
@@ -52,6 +59,7 @@ function report(mineral = 'Platinum', system = 'Nearby', ly = 10): ProviderResul
     },
   };
 }
+const nearby: KnownSystem = { name: 'Nearby', coords: [3, 4, 0], evidence: journalEvidence() };
 function mapped(system = 'Sol', material = 'Platinum') {
   return {
     system,
@@ -59,14 +67,8 @@ function mapped(system = 'Sol', material = 'Platinum') {
     body: system + ' 1 A Ring',
     type: material,
     count: 1,
-    evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
+    evidence: journalEvidence({ observed_at: '2026-10-10T12:00:00Z', classification: 'CACHED' }),
   };
-}
-function wrapper({ children }: { children: ReactNode }) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 beforeEach(() => {
   vi.mocked(queuedSpansh).mockReset();
@@ -83,13 +85,15 @@ describe('Nearby dashboard mining', () => {
   });
   it('selects one nearby recent actual ring signal and excludes composition, invalid counts and distances', () => {
     const result = report();
+    // The same rows the result holds, so changing them changes the result.
+    const bodies = spanshRows(result);
     const old = {
-      ...result.data.results[0],
+      ...bodies[0],
       system_name: 'Old',
       distance: 1,
-      rings: [{ ...result.data.results[0].rings[0], signals_updated_at: '2020-01-01' }],
+      rings: [{ ...bodies[0].rings![0], signals_updated_at: '2020-01-01' }],
     };
-    result.data.results.push(
+    bodies.push(
       old,
       { ...old, system_name: 'Outside', distance: 101 },
       { ...old, system_name: 'Negative', distance: -1 },
@@ -104,10 +108,11 @@ describe('Nearby dashboard mining', () => {
       reserve: 'Pristine',
     });
     expect(nearestMiningSpot(result, 'Painite', c, 100, false, true, now)).toBeUndefined();
-    result.data.results[0].rings[0].signals = [{ name: 'Platinum', count: '2' }];
-    result.data.results = result.data.results.slice(0, 1);
+    // A count Spansh wrote as text is not a count.
+    bodies[0].rings![0].signals = [{ name: 'Platinum', count: '2' } as unknown as SpanshSignal];
+    bodies.splice(1);
     expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
-    result.data.results[0].rings[0].signals = [];
+    bodies[0].rings![0].signals = [];
     expect(nearestMiningSpot(result, 'Platinum', c, 100, false, true, now)).toBeUndefined();
   });
   it('prioritizes the current mapped ring offline, resolves recorded nearby systems and keeps unknown reserves unknown', () => {
@@ -118,7 +123,9 @@ describe('Nearby dashboard mining', () => {
         near: mapped('Nearby', 'Painite'),
         unknown: mapped('Unknown', 'Tritium'),
       },
-      known_systems: { Nearby: { name: 'Nearby', coords: [3, 4, 0] } },
+      known_systems: {
+        Nearby: nearby,
+      },
     };
     expect(
       nearestMiningSpot(report(), 'Platinum', commander, 100, false, false, now),
@@ -143,13 +150,16 @@ describe('Nearby dashboard mining', () => {
       ...c,
       hotspots: { here: mapped() },
       surface_bodies: {
-        parent: {
+        parent: surfaceBody({
           system: 'Sol',
           system_address: 1,
-          reserve_level: 'PristineResources',
-          rings: [{ Name: 'Sol 1 A Ring' }],
-          ring_evidence: { provider: 'Journal', observed_at: '2026-10-10T12:00:00Z' },
-        },
+          ReserveLevel: 'PristineResources',
+          Rings: [{ Name: 'Sol 1 A Ring' }],
+          ring_evidence: journalEvidence({
+            observed_at: '2026-10-10T12:00:00Z',
+            classification: 'CACHED',
+          }),
+        }),
       },
     };
     expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBe(
@@ -158,10 +168,10 @@ describe('Nearby dashboard mining', () => {
     commander.surface_bodies.parent.system_address = 3;
     expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBeUndefined();
   });
-  it('makes no requests without consent, during replay or without a location and hides community data', async () => {
+  it('makes no requests without consent, during replay or without a location and hides community data', () => {
     const view = renderHook(
       ({ demo, enabled, commander }) => useMiningSpots(commander, demo, enabled),
-      { wrapper, initialProps: { demo: false, enabled: false, commander: c } },
+      { wrapper: QueryWrapper, initialProps: { demo: false, enabled: false, commander: c } },
     );
     view.rerender({ demo: true, enabled: true, commander: c });
     view.rerender({ demo: false, enabled: true, commander: { ...c, system: null } });
@@ -170,8 +180,8 @@ describe('Nearby dashboard mining', () => {
     expect(nearestMiningSpot(report(), 'Platinum', c, 100, true, true, now)).toBeUndefined();
   });
   it('scans every material and rescans for each saved range without changing the HGE radius', async () => {
-    vi.mocked(queuedSpansh).mockImplementation(async (q) => report(q.mineral));
-    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper });
+    vi.mocked(queuedSpansh).mockImplementation((q) => Promise.resolve(report(q.mineral)));
+    const view = renderHook(() => useMiningSpots(c, false, true), { wrapper: QueryWrapper });
     await waitFor(() => expect(view.result.current.rows.every((row) => row.spot)).toBe(true));
     expect(queuedSpansh).toHaveBeenCalledTimes(30);
     for (const radius of [250, 500, 1000, 5000]) {
@@ -199,7 +209,7 @@ describe('Nearby dashboard mining', () => {
         : Promise.resolve(report(q.mineral, 'New Deciat'));
     });
     const view = renderHook(({ commander }) => useMiningSpots(commander, false, true), {
-      wrapper,
+      wrapper: QueryWrapper,
       initialProps: { commander: c },
     });
     await waitFor(() => expect(old).toHaveLength(30));
@@ -209,7 +219,13 @@ describe('Nearby dashboard mining', () => {
         system: {
           StarSystem: 'Deciat',
           SystemAddress: 2,
-          evidence: { observed_at: '2026-10-13T12:10:00Z' },
+          evidence: {
+            provider: 'Journal',
+            source_id: 'test',
+            retrieved_at: '2026-10-13T12:10:00Z',
+            observed_at: '2026-10-13T12:10:00Z',
+            classification: 'LIVE_CONFIRMED',
+          },
         },
       },
     });

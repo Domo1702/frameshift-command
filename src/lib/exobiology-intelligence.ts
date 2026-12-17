@@ -1,4 +1,6 @@
-import type { JournalRecord, ProviderResult } from './types';
+import type { ProviderResult } from './types';
+import type { CommunityBody } from './generated/CommunityBody';
+import type { CommunityExobiology } from './generated/CommunityExobiology';
 import {
   biologicalSignals,
   bodyOrganics,
@@ -9,8 +11,13 @@ import {
   known,
   symbol,
   type ExplorerIndex,
+  type BodyFacts,
 } from './explorer';
-import { environmentPredictions, bioNormalize } from './exobiology-predictions';
+import {
+  environmentPredictions,
+  bioNormalize,
+  type SpeciesEvidence,
+} from './exobiology-predictions';
 
 export type BiologyStatus =
   'Known from Community' | 'Signals Confirmed' | 'Species Confirmed' | 'Predicted' | 'Unknown';
@@ -23,7 +30,7 @@ export type BiologySpecies = {
   rank: number;
   value?: number;
   complete: boolean;
-  evidence: string[];
+  evidence: SpeciesEvidence[];
   source: string;
   model?: string;
   tentative?: boolean;
@@ -38,9 +45,12 @@ export function speciesInferred(species: BiologySpecies, alternatives: BiologySp
     alternatives.filter((s) => s.genus === species.genus).length === 1
   );
 }
+/** A body in the biology view: a scanned body (with community facts filling gaps) or one known only from community
+ * reports. `community_fields` names the facts that came from the community. */
+export type BiologyBodyRow = BodyFacts & { key?: string; community_fields?: string[] };
 export type BiologyBody = {
   key: string;
-  body: JournalRecord;
+  body: BiologyBodyRow;
   species: BiologySpecies[];
   status: BiologyStatus;
   signals?: number;
@@ -71,7 +81,7 @@ export function biologyRangeLabel(range: BiologyValueRange) {
 
 /** Supported alternatives only. No assumed species and no candidate credits collected. */
 export function biologyValueRange(
-  body: JournalRecord,
+  body: BodyFacts,
   species: BiologySpecies[],
   reportedSignals?: number,
 ): BiologyValueRange {
@@ -147,14 +157,21 @@ export function communitySpecies(name: string) {
   const base = name.split(' - ')[0];
   return references.find((s) => bioNormalize(s.name) === bioNormalize(base));
 }
+/** The bodies of a community exobiology report. */
+export function communityBodies(report?: ProviderResult): CommunityBody[] {
+  // WHY: the backend builds this provider's data as `CommunityExobiology` (exobiology_provider.rs); provider results
+  // carry their data untyped.
+  const data = report?.data as Partial<CommunityExobiology> | undefined;
+  return Array.isArray(data?.bodies) ? data.bodies : [];
+}
 export function biologyBodies(
-  bodies: JournalRecord[],
+  bodies: BiologyBodyRow[],
   index: ExplorerIndex,
   report: ProviderResult | undefined,
   systemKey: string,
   predictions: boolean,
 ): BiologyBody[] {
-  const remote: JournalRecord[] = Array.isArray(report?.data?.bodies) ? report!.data.bodies : [];
+  const remote = communityBodies(report);
   const merged = bodies.map((body) => {
     const match = remote.find(
       (r) =>
@@ -162,30 +179,56 @@ export function biologyBodies(
         typeof r.body === 'string' &&
         (!body.body || bioNormalize(r.body) === bioNormalize(body.body)),
     );
-    const result = { ...body };
+    const result: BiologyBodyRow = { ...body };
     const communityFields: string[] = [];
-    if (match)
-      for (const key of [
-        'PlanetClass',
-        'Landable',
-        'Atmosphere',
-        'AtmosphereType',
+    // A community fact fills only a fact the journal did not record.
+    const fill = <T>(own: T | undefined, theirs: T | null, field: string): T | undefined => {
+      if (own != null || theirs == null) return own;
+      communityFields.push(field);
+      return theirs;
+    };
+    if (match) {
+      result.PlanetClass = fill(result.PlanetClass, match.PlanetClass, 'PlanetClass');
+      result.Landable = fill(result.Landable, match.Landable, 'Landable');
+      result.Atmosphere = fill(result.Atmosphere, match.Atmosphere, 'Atmosphere');
+      result.AtmosphereType = fill(result.AtmosphereType, match.AtmosphereType, 'AtmosphereType');
+      result.SurfaceTemperature = fill(
+        result.SurfaceTemperature,
+        match.SurfaceTemperature,
         'SurfaceTemperature',
-        'SurfaceGravity',
+      );
+      result.SurfaceGravity = fill(result.SurfaceGravity, match.SurfaceGravity, 'SurfaceGravity');
+      result.SurfacePressure = fill(
+        result.SurfacePressure,
+        match.SurfacePressure,
         'SurfacePressure',
+      );
+      result.DistanceFromArrivalLS = fill(
+        result.DistanceFromArrivalLS,
+        match.DistanceFromArrivalLS,
         'DistanceFromArrivalLS',
-        'Volcanism',
-      ])
-        if (result[key] == null && match[key] != null) {
-          result[key] = match[key];
-          communityFields.push(key);
-        }
+      );
+      result.Volcanism = fill(result.Volcanism, match.Volcanism, 'Volcanism');
+    }
     return { body: result, remote: match, communityFields };
   });
   for (const r of remote)
     if (!bodies.some((b) => b.BodyID === r.BodyID))
       merged.push({
-        body: { ...r, key: `${systemKey}:community:${r.BodyID}`, explorer_system_key: systemKey },
+        body: {
+          ...r,
+          PlanetClass: r.PlanetClass ?? undefined,
+          Landable: r.Landable ?? undefined,
+          Atmosphere: r.Atmosphere ?? undefined,
+          AtmosphereType: r.AtmosphereType ?? undefined,
+          SurfaceTemperature: r.SurfaceTemperature ?? undefined,
+          SurfaceGravity: r.SurfaceGravity ?? undefined,
+          SurfacePressure: r.SurfacePressure ?? undefined,
+          DistanceFromArrivalLS: r.DistanceFromArrivalLS ?? undefined,
+          Volcanism: r.Volcanism ?? undefined,
+          key: `${systemKey}:community:${r.BodyID}`,
+          explorer_system_key: systemKey,
+        },
         remote: r,
         communityFields: ['All physical properties'],
       });
@@ -209,13 +252,12 @@ export function biologyBodies(
           (a, b) => Number(!!b.complete) - Number(!!a.complete),
         );
       const localIds = new Set<string>();
-      const localGenera: string[] = (Array.isArray(body.genuses) ? body.genuses : []).map(
-        (g: JournalRecord) => symbol(g.Genus),
-      );
+      const localGenera = (body.genuses ?? []).map((g) => symbol(g.Genus));
       for (const record of records) {
         const id = symbol(record.Species);
         if (localIds.has(id)) continue;
         localIds.add(id);
+        const identified = record.first_recorded || record.last_recorded;
         species.push({
           id,
           name: organicName(record),
@@ -227,14 +269,21 @@ export function biologyBodies(
           complete: record.complete === true,
           source: 'Local Journal · ScanOrganic',
           evidence: [
-            `Species identified ${record.first_recorded || record.last_recorded || '(date unavailable)'}`,
-            record.complete
-              ? 'Three samples analysed; base estimate, not a confirmed sale'
-              : 'Sampling incomplete',
+            identified
+              ? {
+                  key: 'exobiology:speciesEvidence.speciesIdentified',
+                  values: { date: identified },
+                }
+              : { key: 'exobiology:speciesEvidence.speciesIdentifiedUndated' },
+            {
+              key: record.complete
+                ? 'exobiology:speciesEvidence.samplesComplete'
+                : 'exobiology:speciesEvidence.samplingIncomplete',
+            },
           ],
         });
       }
-      for (const g of Array.isArray(body.genuses) ? body.genuses : []) {
+      for (const g of body.genuses ?? []) {
         const genus = symbol(g.Genus);
         if (!genus || species.some((s) => s.genus === genus)) continue;
         species.push({
@@ -246,11 +295,10 @@ export function biologyBodies(
           rank: 0.6,
           complete: false,
           source: 'Local Journal · SAASignalsFound',
-          evidence: ['DSS identifies a genus, not its species or payout.'],
+          evidence: [{ key: 'exobiology:speciesEvidence.genusOnly' }],
         });
       }
-      for (const name of Array.isArray(remote?.reported_species) ? remote!.reported_species : []) {
-        if (typeof name !== 'string') continue;
+      for (const name of remote?.reported_species ?? []) {
         const ref = communitySpecies(name),
           id = ref?.id ?? `report:${bioNormalize(name)}`;
         if (ref && localGenera.length && !localGenera.includes(ref.genus)) continue;
@@ -266,10 +314,15 @@ export function biologyBodies(
           complete: false,
           source: 'Canonn Codex/organic reports',
           evidence: [
-            `Previously reported on this body; retrieved ${report?.retrieved_at || 'date unavailable'}`,
-            'Not confirmed by this Commander; discovery/first-footfall status unverified',
+            report?.retrieved_at
+              ? {
+                  key: 'exobiology:speciesEvidence.communityReported',
+                  values: { date: report.retrieved_at },
+                }
+              : { key: 'exobiology:speciesEvidence.communityReportedUndated' },
+            { key: 'exobiology:speciesEvidence.communityUnconfirmed' },
             ...(!ref || !geneticGenera.has(ref.genus)
-              ? ['No supported genetic-sampling payout for this Codex entry']
+              ? [{ key: 'exobiology:speciesEvidence.noGeneticPayout' } as const]
               : []),
           ],
         });
@@ -317,9 +370,7 @@ export function biologyBodies(
         );
         if (!candidates.length) continue;
         for (const candidate of candidates)
-          candidate.evidence.push(
-            'DSS confirms this genus only; the species uses the separately labelled evidence.',
-          );
+          candidate.evidence.push({ key: 'exobiology:speciesEvidence.genusSupporting' });
         species.splice(i, 1);
       }
       // Each predicted genus contains alternatives, not independent payout opportunities.
@@ -386,7 +437,7 @@ export function biologyBodies(
         community: !!remote,
         firstFootfall: 'Unverified' as const,
         reason,
-        valueRange: biologyValueRange(body, species, remote?.reported_signals),
+        valueRange: biologyValueRange(body, species, remote?.reported_signals ?? undefined),
         surveyStage: localIds.size
           ? ('Identified' as const)
           : localGenera.length || body.mapped_at || body.signals_event === 'SAASignalsFound'
@@ -415,7 +466,7 @@ export function biologyFindings(rows: BiologyBody[]) {
         ) ||
         (row.signals == null &&
           Array.isArray(row.body.genuses) &&
-          row.body.genuses.some((g: JournalRecord) => geneticGenera.has(symbol(g.Genus)))),
+          row.body.genuses.some((g) => geneticGenera.has(symbol(g.Genus)))),
     )
     .map((row) => ({
       row,

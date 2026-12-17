@@ -1,12 +1,16 @@
 import { test, expect } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 
 test('alien quantities, journal-only details, live updates and profile isolation remain readable', async ({
   page,
 }) => {
   const snapshot = fixtureSnapshot();
-  const c = snapshot.state.commanders[snapshot.state.active];
-  c.companion.MaterialsSnapshot = { categories: ['Raw', 'Manufactured', 'Encoded'] };
+  const c = snapshot.state.commanders[snapshot.state.active!];
+  c.companion.MaterialsSnapshot = {
+    categories: ['Raw', 'Manufactured', 'Encoded'],
+    timestamp: new Date().toISOString(),
+  };
   Object.assign(c.materials, {
     guardian_powercell: { name: 'guardian_powercell', category: 'Manufactured', count: 17 },
     tg_causticshard: {
@@ -18,10 +22,7 @@ test('alien quantities, journal-only details, live updates and profile isolation
     tg_wreckagecomponents: { name: 'tg_wreckagecomponents', category: 'Manufactured', count: 0 },
     ancientbiologicaldata: { name: 'ancientbiologicaldata', category: 'Encoded', count: 11 },
   });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.goto('/');
   await page
     .getByRole('navigation')
@@ -47,9 +48,9 @@ test('alien quantities, journal-only details, live updates and profile isolation
   ).toBeDisabled();
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    s.state.commanders[s.state.active].materials.tg_causticshard.count = 10;
+    s.state.commanders[s.state.active!].materials.tg_causticshard.count = 10;
     f.update(s);
   });
   await expect(shard).toContainText('10 owned');
@@ -62,16 +63,18 @@ test('alien quantities, journal-only details, live updates and profile isolation
       true,
     );
     expect(await shard.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await page.screenshot({ path: `docs/screenshots/material-inventory-owned-${width}.png` });
+    await page.screenshot({
+      path: `test-results/screenshots/material-inventory-owned-${width}.png`,
+    });
   }
   await page.getByRole('tab', { name: 'ENCODED', exact: true }).click();
   await expect(
     page.getByRole('article', { name: 'Pattern Alpha Obelisk Data', exact: true }),
   ).toContainText('11 owned');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    const c = structuredClone(s.state.commanders[s.state.active]);
+    const c = structuredClone(s.state.commanders[s.state.active!]);
     c.id = 'SECOND:Live';
     c.name = 'Second Synthetic Commander';
     c.materials = {};

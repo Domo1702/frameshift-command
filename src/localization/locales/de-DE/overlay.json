@@ -1,0 +1,1435 @@
+{
+  "surface": {
+    "title": "Oberflächen-Tracker"
+  },
+  "nativeWindows": {
+    "carrier": "FrameShift Command — Flottenträger-Begleiter",
+    "discovery": "FrameShift Command — Entdeckungsmeldung",
+    "exobiology": "FrameShift Command — Exobiologie-Tracker",
+    "navigation": "FrameShift — Navigationshilfe",
+    "surface": "FrameShift Command — Oberflächen-Tracker"
+  },
+  "samples": {
+    "remaining_one": "Noch {{count}} Probe",
+    "remaining_other": "Noch {{count}} Proben"
+  },
+  "navigationOverlaySettings": {
+    "heading": {
+      "navigationHud": " Navigations-HUD"
+    },
+    "text": {
+      "windowsCompanion": "Windows-Begleiter",
+      "availableDesktopApplication": "In der Desktop-App verfügbar",
+      "movableResizableAlways": "Verschiebbar, skalierbar und immer im Vordergrund. Spielen Sie im randlosen Fenstermodus. Exklusives Vollbild kann Desktop-Overlays verdecken; wechseln Sie zu randlos, wenn das HUD nicht sichtbar ist. Es werden keine Hooks in den Spielprozess verwendet.",
+      "showHud": "HUD anzeigen",
+      "lockPositionSize": "Position und Größe sperren",
+      "clickThrough": "Durchklicken",
+      "mode": "Modus",
+      "optionalGlobalShortcuts": "Optionale globale Tastenkürzel",
+      "ctrlAltPlus": "Strg+Alt plus ein Großbuchstabe oder eine Ziffer. Standard: Strg+Alt+N ein-/ausblenden, Strg+Alt+C nächstes System kopieren. Konflikte werden gemeldet; Tastenkürzel sind anfangs deaktiviert.",
+      "enableGlobalShortcuts": "Globale Tastenkürzel aktivieren",
+      "hideShow": "Aus-/Einblenden",
+      "copyNext": "Nächstes kopieren"
+    },
+    "action": {
+      "recoverUnlockHud": "HUD wiederherstellen / entsperren"
+    }
+  },
+  "navigationOverlay": {
+    "text": {
+      "navigation": " NAVIGATION ",
+      "replay": "· WIEDERGABE",
+      "routeGuidance": "ROUTENFÜHRUNG",
+      "noObservedDeparture": "Kein beobachteter Abflug geplant",
+      "tritiumEstimate": "Tritium-Schätzung:",
+      "tRemaining": "{{value}} t verbleibend",
+      "carrierArrivalRequires": "Die Ankunft des Flottenträgers muss bestätigt werden.",
+      "boost": "Boost:",
+      "observed": "{{value}}× beobachtet",
+      "notConfirmed": "Nicht bestätigt",
+      "fsd": "· FSA",
+      "unknown": "unbekannt",
+      "refuellingStop": "Tankstopp",
+      "neutronStopCheck": "Neutronenstern-Stopp · Reichweite für Weiterflug prüfen"
+    },
+    "accessible": {
+      "openNavigationSettings": "Navigationseinstellungen öffnen",
+      "hideNavigationHud": "Navigations-HUD ausblenden",
+      "previousWaypoint": "Vorheriger Wegpunkt"
+    },
+    "action": {
+      "copyNext": " Nächstes kopieren",
+      "manualNext": " Manuell weiter"
+    },
+    "title": {
+      "manuallyConfirmNext": "Nächsten Wegpunkt manuell bestätigen"
+    },
+    "message": {
+      "stopsComplete": "{{length}} / {{value2}} Stopps erledigt ·{{value3}}{{value4}} verbleibend"
+    }
+  },
+  "surfaceTracker": {
+    "title": {
+      "compactMode": "Kompaktmodus"
+    },
+    "accessible": {
+      "toggleCompactTracker": "Kompakten Tracker umschalten",
+      "minimizeTracker": "Tracker minimieren",
+      "closeTrackerWindow": "Tracker-Fenster schließen",
+      "planetaryNavigationCompass": "Planetarer Navigationskompass",
+      "turnDegrees": "{{value}} Grad {{value2}} drehen",
+      "noActiveDirection": "Keine aktive Richtung"
+    },
+    "text": {
+      "simulatedReplayNo": "SIMULIERTE WIEDERGABE · keine Live-Navigation",
+      "noTrackedMaterial": "Kein verfolgtes Material",
+      "selectLocationMaterials": "Wählen Sie einen Ort unter Materialien",
+      "km": "{{value}} km",
+      "distanceUnavailable": "Entfernung nicht verfügbar",
+      "currentHeading": "Aktueller Kurs",
+      "targetBearing": "Peilung zum Ziel",
+      "guidanceInactive": "Zielführung inaktiv",
+      "coordinatesReachedInspect": "Koordinaten erreicht · Umgebung absuchen",
+      "bearingIndeterminateAt": "Bei identischen oder gegenüberliegenden Koordinaten ist keine Peilung möglich",
+      "proceedStraight": "Geradeaus weiter",
+      "turn": "{{value}} um {{value2}}° drehen",
+      "currentCoordinates": " Aktuelle Koordinaten",
+      "unavailable": "Nicht verfügbar",
+      "targetCoordinates": " Zielkoordinaten",
+      "noTarget": "Kein Ziel",
+      "surfaceDistance": " Entfernung auf der Oberfläche",
+      "altitude": "Höhe",
+      "awaitingStatusJson": "Warte auf Status.json",
+      "trackerSettings": "Tracker-Einstellungen",
+      "alwaysTop": " Immer im Vordergrund",
+      "restoreWindowApp": "Fenster beim App-Start wiederherstellen",
+      "arrivalThresholdM": "Ankunftsschwelle (m)",
+      "replaceTargetMaterials": "Ziel unter Materialien ersetzen"
+    },
+    "action": {
+      "stopTracking": "Verfolgung beenden"
+    },
+    "message": {
+      "currentBody": "Aktueller Himmelskörper: {{body}}"
+    }
+  },
+  "surfaceTrackerLauncher": {
+    "action": {
+      "surfaceTracker": " Oberflächen-Tracker ·",
+      "target": "Ziel"
+    }
+  },
+  "samplingCompass": {
+    "accessible": {
+      "surfaceSamplingCompass": "Kompass zur Probenentnahme – nur erfasste Positionen"
+    },
+    "text": {
+      "waitingForLive": "Warte auf Live-Oberflächenposition",
+      "guidanceLimitations": "Grenzen der Zielführung",
+      "onlyRecordedSample": "Nur erfasste Probenpositionen werden angezeigt. Maßgeblich bleibt der Probennehmer im Spiel. Fehlende frühere Positionen verhindern eine vollständige Abstandsprüfung."
+    },
+    "label": {
+      "heading": "Kurs",
+      "recordedProgress": "Erfasster Fortschritt",
+      "currentCoordinates": "Aktuelle Koordinaten",
+      "nearestRecordedSample": "Nächste erfasste Probe",
+      "minimumGenusSeparation": "Mindestabstand der Gattung",
+      "copyCoordinates": "Koordinaten kopieren"
+    },
+    "message": {
+      "northUp": "Norden oben · Radius {{value}}"
+    }
+  },
+  "exobiologyTracker": {
+    "accessible": {
+      "exobiologyTracker": "Exobiologie-Tracker",
+      "minimizeExobiologyTracker": "Exobiologie-Tracker minimieren",
+      "closeExobiologyTracker": "Exobiologie-Tracker schließen"
+    },
+    "heading": {
+      "exobiologyTracker": "Exobiologie-Tracker",
+      "noBodySelected": "Kein Himmelskörper ausgewählt",
+      "selectObservedOrganism": "Wählen Sie unter Erkundung einen beobachteten Organismus"
+    },
+    "text": {
+      "simulatedReplay": "SIMULIERTE WIEDERGABE"
+    }
+  },
+  "activityReadout": {
+    "text": {
+      "activityEvidence": "Aktivitätsnachweise",
+      "activityTransitionHistory": "Verlauf der Aktivitätswechsel"
+    },
+    "label": {
+      "vehicle": "Fahrzeug",
+      "movement": "Bewegung",
+      "detectedActivity": "Erkannte Aktivität",
+      "pendingActivity": "Ausstehende Aktivität",
+      "confidence": "Konfidenz",
+      "requestedMode": "Angeforderter Modus",
+      "effectiveLayout": "Wirksames Layout",
+      "playerSelection": "Spielerauswahl",
+      "previousActivity": "Vorherige Aktivität",
+      "layoutProfile": "Layoutprofil",
+      "visibility": "Sichtbarkeit",
+      "reason": "Grund"
+    },
+    "value": {
+      "none": "Keine",
+      "manualLock": "Manuelle Fixierung"
+    }
+  },
+  "adaptiveReplay": {
+    "heading": {
+      "adaptiveReplayDemo": "Adaptive Wiedergabe · Demodaten"
+    },
+    "text": {
+      "runReplayFrameshift": "Führen Sie die Wiedergabe in der FrameShift-Desktop-App aus.",
+      "replayScenario": "Wiedergabeszenario",
+      "simulateGalaxyMap": "Galaxiekarte simulieren",
+      "adaptiveReplayCould": "Die adaptive Wiedergabe konnte nicht geladen werden."
+    },
+    "option": {
+      "miningAttackTravel": "Abbau, Angriff und Reise",
+      "stationPlanetarySampling": "Station und planetare Probenentnahme"
+    },
+    "action": {
+      "pause": "Pause",
+      "play": "Abspielen",
+      "step": "Schritt"
+    },
+    "message": {
+      "frame": "Bild {{cursor}} von {{total}} · {{last}}"
+    }
+  },
+  "adaptiveHudSettings": {
+    "accessible": {
+      "adaptiveHudViews": "Ansichten des adaptiven HUD"
+    },
+    "text": {
+      "requestedHudMode": "Angeforderter HUD-Modus",
+      "adaptiveStatusAppears": "Der adaptive Status erscheint, sobald die Journal-Verbindung der Desktop-App verfügbar ist.",
+      "temporaryLayout": "Vorübergehendes Layout",
+      "adaptivePreset": "Adaptive Voreinstellung",
+      "combatInterruption": "Unterbrechung durch Kampf",
+      "transitionTiming": "Übergangszeit",
+      "fallbackLayout": "Ersatzlayout"
+    },
+    "action": {
+      "showForSeconds": "60 Sekunden anzeigen",
+      "endTemporaryLayout": "Vorübergehendes Layout beenden",
+      "applyPreset": "Voreinstellung anwenden"
+    },
+    "option": {
+      "notifications": "Benachrichtigungen",
+      "minimal": "Minimal",
+      "default": "Standard",
+      "currentLayout": "Aktuelles Layout"
+    },
+    "message": {
+      "seconds": "{{label}} (Sekunden)",
+      "layout": "Layout: {{value}}",
+      "layoutProfile": "Layoutprofil: {{value}}",
+      "lock": "{{value}} fixieren",
+      "temporary": "Vorübergehend: {{value}}",
+      "temporaryFailed": "Das vorübergehende Layout konnte nicht geändert werden."
+    },
+    "view": {
+      "status": "Status",
+      "detection": "Erkennung",
+      "layouts": "Layoutzuordnung",
+      "replay": "Wiedergabe"
+    },
+    "preset": {
+      "intelligentBalanced": "Intelligent ausgewogen",
+      "minimal": "Minimal",
+      "combatFocused": "Kampforientiert",
+      "explorationFocused": "Erkundungsorientiert",
+      "manualControl": "Manuelle Steuerung"
+    },
+    "toggle": {
+      "mining": "Abbau erkennen",
+      "exobiology": "Exobiologie erkennen",
+      "combat": "Kampf erkennen",
+      "travel": "Reisen einstufen",
+      "restorePrevious": "Vorherige Aktivität wiederherstellen",
+      "manualDefence": "Verteidigungshilfe bei manueller Fixierung erlauben",
+      "contextualNotices": "Routinemäßige visuelle Hinweise nach Aktivität filtern",
+      "transitionNotices": "Aktivitätswechsel in der Kategorie Systemdiagnose melden"
+    },
+    "timing": {
+      "confirmationSeconds": "Kandidatenbestätigung",
+      "minimumSeconds": "Mindestdauer des normalen Layouts",
+      "cooldownSeconds": "Abklingzeit beim Wechsel",
+      "miningSeconds": "Gültigkeit der Abbau-Hinweise",
+      "exobiologySeconds": "Gültigkeit der Exobiologie-Hinweise",
+      "combatSeconds": "Gültigkeit der Kampf-Hinweise",
+      "interruptionSeconds": "Dauer der Verteidigungshilfe",
+      "restorationSeconds": "Zusätzliche Stabilität vor Wiederherstellung"
+    }
+  },
+  "hudPreview": {
+    "accessible": {
+      "cockpitOverlayPreview": "Vorschau des Cockpit-Overlays"
+    },
+    "text": {
+      "hudArtworkCould": "HUD-Grafik konnte nicht geladen werden",
+      "hudHidden": "HUD ausgeblendet"
+    },
+    "message": {
+      "moveWithArrowKeys": "{{value}} mit den Pfeiltasten verschieben"
+    }
+  },
+  "intelligenceConsole": {
+    "text": {
+      "localTacticalHud": "Lokale Aktionskonsole des Taktischen HUD",
+      "testHowFrameshift": "Testen Sie, wie FrameShift auf eine strukturierte Anfrage antwortet. HUD-Aktionen in dieser Konsole laufen innerhalb von FrameShift. Die Sprachsteuerung dieser Aktionen erfordert einen kompatiblen Elite Intel-Adapter.",
+      "action": "Aktion",
+      "arguments": "Argumente",
+      "applyChangeMy": "Diese Änderung auf meine aktuellen FrameShift-Einstellungen oder -Sitzung anwenden"
+    },
+    "action": {
+      "runLocalAction": "Lokale Aktion ausführen"
+    },
+    "option": {
+      "overlayStatus": "Overlay-Status lesen",
+      "adaptiveStatus": "Aktuelle Aktivität erklären",
+      "miningStatus": "Abbau-Aufklärung lesen",
+      "exobiologyStatus": "Exobiologie-Aufklärung lesen",
+      "combatStatus": "Kampf-Aufklärung lesen",
+      "selectMode": "Layout auswählen oder fixieren",
+      "temporaryMode": "Vorübergehendes Layout auswählen",
+      "hide": "Overlay sofort ausblenden",
+      "vrTarget": "Desktop- oder VR-Anzeige auswählen",
+      "opacity": "Overlay-Deckkraft festlegen",
+      "layoutPanel": "Panel-Größe oder -Sichtbarkeit festlegen",
+      "notificationCategory": "Benachrichtigungskategorie festlegen",
+      "sessionsChange": "Aktivitätssitzung ändern"
+    }
+  },
+  "tacticalHudSettings": {
+    "heading": {
+      "tacticalHud": "Taktisches HUD",
+      "cockpitPreview": "Cockpit-Vorschau",
+      "runtime": "Laufzeit",
+      "theme": "Design",
+      "notifications": "Benachrichtigungen",
+      "layoutProfiles": "Layoutprofile",
+      "automaticSuppression": "Automatische Unterdrückung",
+      "productionTelemetry": "Produktionstelemetrie",
+      "rendererDiagnostics": "Renderer-Diagnose",
+      "simulationControls": "Simulationssteuerung",
+      "notificationHistory": "Benachrichtigungsverlauf"
+    },
+    "text": {
+      "experimentalInternalPreview": "Experimentell · interne Vorschau",
+      "previewResolution": "Vorschauauflösung",
+      "setUpTactical": "Taktisches HUD einrichten",
+      "connectGameJournal": "Verbinden Sie Ihr Spiel-Journal unter Einstellungen → Journal-Verbindung.",
+      "useBorderlessWindowed": "Nutzen Sie am Desktop den randlosen oder den Fenstermodus. Öffnen Sie Virtuelle Realität, um SteamVR oder Automatisch zu wählen.",
+      "enableHudSelect": "Aktivieren Sie das HUD und wählen Sie „Prototyp-Testmodus starten“. Passen Sie die Platzierung im Layout-Editor an, die Aktivitätsauswahl unter Adaptives HUD und Warnungen unter Benachrichtigungen.",
+      "checkEmergencyShortcut": "Prüfen Sie das Notfall-Tastenkürzel unter Sichtbarkeit und wählen Sie dann Start für Live-Daten.",
+      "voiceIntegrationOptional": "Die Sprachintegration ist optional, unter Einstellungen → Integrationen. Öffnen Sie Diagnose, um eine Verbindung oder ein Renderer-Problem zu prüfen.",
+      "useForPrimary": "Verwenden Sie −1 für den Hauptbildschirm. Der Spielmodus folgt dem Elite Dangerous-Fenster.",
+      "startUsesConnected": "Start nutzt das verbundene Elite Dangerous-Journal. Der Prototyp-Testmodus nutzt Demodaten.",
+      "interactivePreviewAvailable": "Die interaktive Vorschau ist hier verfügbar. Starten Sie die FrameShift-Desktop-App, um den nativen Renderer zu starten.",
+      "dragPanelUse": "Ziehen Sie ein Panel oder verwenden Sie seine Pfeiltasten. Positionen rasten innerhalb cockpitsicherer Grenzen ein.",
+      "minimisedWindowsUnknown": "Bei minimierten Fenstern und unbekannten Spielzuständen wird immer ausgeblendet. Pausenmenüs und externe Kameras liefern möglicherweise kein eindeutiges Spielsignal.",
+      "shortcutUnavailableAlready": "Tastenkürzel nicht verfügbar oder bereits belegt.",
+      "compatibilityTroubleshooting": "Kompatibilität und Fehlerbehebung",
+      "forMissingInactive": "Wird das Spielfenster nicht gefunden oder ist es inaktiv, versuchen Sie den randlosen Modus und fokussieren Sie Elite Dangerous.",
+      "forDisconnectedTelemetry": "Bei getrennter Telemetrie prüfen Sie den gewählten Journal-Ordner und die Sitzung im Spiel.",
+      "linuxUseX11": "Verwenden Sie unter Linux X11 oder eine XWayland-Sitzung mit passender Spielfenstererkennung.",
+      "forSteamvrStatus": "Den SteamVR-Status finden Sie unter Virtuelle Realität.",
+      "emergencyHideActive": "Ist das Notfall-Ausblenden aktiv, verwenden Sie Sichtbarkeit → Fortsetzen, sobald möglich.",
+      "redactedDiagnosticJson": "Bereinigtes Diagnose-JSON",
+      "noDemoNotifications": "Keine Demo-Benachrichtigungen empfangen.",
+      "demoTelemetryStays": "Demo-Telemetrie bleibt vom Live-Journal getrennt."
+    },
+    "accessible": {
+      "tacticalHudSettings": "Einstellungen des Taktischen HUD",
+      "previewActivity": "Vorschauaktivität",
+      "expandedCockpitPreview": "Vergrößerte Cockpit-Vorschau",
+      "horizontalPosition": "Horizontale Position",
+      "verticalPosition": "Vertikale Position"
+    },
+    "action": {
+      "expandPreview": "Vorschau vergrößern",
+      "runScenario": " Szenario ausführen",
+      "closePreview": "Vorschau schließen",
+      "start": " Start",
+      "stop": " Stopp",
+      "restart": " Neu starten",
+      "launchPrototypeTest": "Prototyp-Testmodus starten",
+      "restoreLayout": "Dieses Layout wiederherstellen",
+      "saveCurrentLayouts": "Aktuelle Layouts speichern",
+      "loadLayouts": "Layouts laden",
+      "emergencyHide": " Notfall-Ausblenden",
+      "resumeEligible": "Fortsetzen, sobald möglich",
+      "closeSupportReport": "Supportbericht schließen",
+      "reviewSupportReport": "Supportbericht prüfen",
+      "hideCapabilities": "Fähigkeiten ausblenden",
+      "showCapabilities": "Fähigkeiten anzeigen",
+      "downloadSupportReport": "Supportbericht herunterladen",
+      "disconnectGame": "Spiel trennen",
+      "reconnectGame": "Spiel neu verbinden",
+      "missingTelemetry": "Fehlende Telemetrie",
+      "toggleGameFocus": "Spielfokus umschalten",
+      "toggleMinimised": "Minimiert umschalten",
+      "toggleHyperspace": "Hyperraum umschalten",
+      "malformedEvent": "Fehlerhaftes Ereignis",
+      "delayedDuplicateEvent": "Verzögertes / doppeltes Ereignis",
+      "resetSimulation": "Simulation zurücksetzen",
+      "sendNotification": "Benachrichtigung senden",
+      "restoreHudDefaults": "HUD-Standardwerte wiederherstellen"
+    },
+    "label": {
+      "simulatedGameMenu": "Simuliertes Spielmenü",
+      "requestedOverlayMode": "Angeforderter Overlay-Modus",
+      "desktopTestMonitor": "Desktop-Testmonitor",
+      "panelEdit": "Zu bearbeitendes Panel",
+      "horizontal": "Horizontal %",
+      "vertical": "Vertikal %",
+      "hudAccent": "HUD-Akzentfarbe",
+      "notificationPosition": "Benachrichtigungsposition",
+      "profileName": "Profilname",
+      "savedProfile": "Gespeichertes Profil",
+      "importHudSettings": "HUD-Einstellungen importieren",
+      "emergencyHideShortcut": "Tastenkürzel für Notfall-Ausblenden",
+      "simulatedNotification": "Simulierte Benachrichtigung",
+      "enableTacticalHud": "Taktisches HUD aktivieren",
+      "panelScale": "Panel-Skalierung",
+      "panelOpacity": "Panel-Deckkraft",
+      "twistYAxis": "Drehung (Y-Achse)",
+      "tilt": "Neigung",
+      "hudOpacity": "HUD-Deckkraft",
+      "backgroundOpacity": "Hintergrund-Deckkraft",
+      "fontSizeAt": "Schriftgröße bei 1080p",
+      "borderThickness": "Rahmenstärke",
+      "glowIntensity": "Leuchtintensität",
+      "previewPlatinumThreshold": "Platin-Schwellenwert der Vorschau",
+      "notificationDuration": "Benachrichtigungsdauer",
+      "maximumSimultaneous": "Maximal gleichzeitig"
+    },
+    "option": {
+      "gameplay": "Spielablauf",
+      "unknownInterface": "Unbekannte Oberfläche",
+      "chooseProfile": "Wählen Sie ein Profil",
+      "unassigned": "Nicht zugewiesen"
+    },
+    "placeholder": {
+      "eGUltrawide": "z. B. Ultrawide"
+    },
+    "message": {
+      "layout": "Layout: {{value}}",
+      "desktopTest": "{{value}} (Desktop-Test)",
+      "settingsImported": "HUD-Einstellungen importiert.",
+      "importRequirements": "Wählen Sie eine unterstützte JSON-Datei des Taktischen HUD (Version 1) unter 32 KiB.",
+      "diagnosticsFailed": "Die Diagnose des Taktischen HUD konnte nicht erstellt werden.",
+      "capabilitiesFailed": "Telemetrie-Fähigkeiten konnten nicht geladen werden."
+    },
+    "tab": {
+      "overview": "Übersicht",
+      "layoutEditor": "Layout-Editor",
+      "notifications": "Benachrichtigungen",
+      "visibility": "Sichtbarkeit",
+      "diagnostics": "Diagnose",
+      "miningIntelligence": "Abbau-Aufklärung",
+      "exobiologyIntelligence": "Exobiologie-Aufklärung",
+      "combatIntelligence": "Kampf-Aufklärung",
+      "adaptiveHud": "Adaptives HUD",
+      "virtualReality": "Virtuelle Realität"
+    },
+    "readout": {
+      "process": "Prozess",
+      "renderer": "Grafik-Backend",
+      "ipc": "IPC-Verbindung",
+      "gameWindow": "Spielfenster",
+      "effectiveMode": "Wirksamer Modus",
+      "provider": "Datenquelle",
+      "productionTelemetry": "Produktionstelemetrie",
+      "visibility": "Sichtbarkeit",
+      "sourceLifecycle": "Quellstatus",
+      "journalDirectory": "Journal-Ordner",
+      "journalFile": "Journal-Datei",
+      "checkpoint": "Prüfpunkt",
+      "latestEvent": "Letztes Ereignis",
+      "latestStatus": "Letzter Status",
+      "eventsProcessed": "Verarbeitete Ereignisse",
+      "historicalEvents": "Historische Ereignisse",
+      "ignoredOrInvalid": "Ignoriert oder ungültig",
+      "duplicateOrOutOfOrder": "Doppelt oder außer der Reihe",
+      "parseErrors": "Lese- und Zugriffsfehler",
+      "rulesEvaluated": "Ausgewertete Regeln",
+      "notifications": "Benachrichtigungen",
+      "aggregatedOrDeduplicated": "Zusammengefasst oder dedupliziert",
+      "suppressedOrExpired": "Unterdrückt oder abgelaufen",
+      "activeNotifications": "Aktive Benachrichtigungen",
+      "stateRevision": "Zustandsrevision",
+      "latestProcessingTime": "Letzte Verarbeitungszeit",
+      "backend": "Grafik-Backend",
+      "lastIpcResult": "Letztes IPC-Ergebnis",
+      "acknowledgement": "Bestätigung",
+      "game": "Spiel",
+      "liveGuiFocus": "Live-GuiFocus",
+      "liveTelemetry": "Live-Telemetrie",
+      "decision": "Entscheidung",
+      "reason": "Grund",
+      "lastFrame": "Letztes Bild",
+      "recentPresents": "Letzte Ausgaben",
+      "workingSet": "Arbeitsspeicher",
+      "previewGuiFocus": "Vorschau-GuiFocus",
+      "lastDemoEvent": "Letztes Demo-Ereignis"
+    },
+    "value": {
+      "detected": "Erkannt",
+      "waiting": "Wartet",
+      "demonstration": "Demodaten",
+      "productionJournal": "Produktiv-Journal",
+      "minimised": "Minimiert",
+      "focused": "Fokussiert",
+      "inactive": "Inaktiv",
+      "unknown": "Unbekannt",
+      "visible": "Sichtbar",
+      "hidden": "Ausgeblendet"
+    },
+    "simulate": {
+      "prospect": "Asteroid per Erzsuche prüfen",
+      "cargo": "Fracht aktualisieren",
+      "limpet": "Drohne verbrauchen",
+      "refine": "Erz raffinieren",
+      "sample": "Probe erfassen",
+      "navigate": "Oberflächenposition aktualisieren",
+      "target": "Ziel auswählen",
+      "scan": "Zielscan aktualisieren",
+      "bounty": "Kopfgeld gutschreiben",
+      "shields": "Schilde umschalten"
+    },
+    "demoEvent": {
+      "sessionReset": "Sitzung zurückgesetzt",
+      "prospect": "Erzsuche",
+      "cargo": "Fracht",
+      "limpet": "Drohne",
+      "refine": "Raffinierung",
+      "sample": "Probe",
+      "navigate": "Navigation",
+      "target": "Ziel",
+      "scan": "Zielscan",
+      "bounty": "Kopfgeld",
+      "shields": "Schilde",
+      "alert": "Benachrichtigung",
+      "menu": "Menü",
+      "connect": "Verbinden",
+      "disconnect": "Trennen",
+      "visibility": "Sichtbarkeit",
+      "missing": "Fehlende Telemetrie"
+    },
+    "showPanel": {
+      "left": "Linkes Hilfspanel anzeigen",
+      "right": "Rechtes Hilfspanel anzeigen",
+      "top": "Obere Aktivitätsleiste anzeigen",
+      "bottom": "Untere Informationsleiste anzeigen",
+      "prospectCue": "Erzsuche-Hinweis anzeigen"
+    }
+  },
+  "notificationControls": {
+    "heading": {
+      "liveNotifications": "Live-Benachrichtigungen",
+      "displayDurations": "Anzeigedauer",
+      "categoryRules": "Kategorieregeln",
+      "liveNotificationHistory": "Verlauf der Live-Benachrichtigungen"
+    },
+    "label": {
+      "notificationPreset": "Benachrichtigungs-Voreinstellung",
+      "liveNotificationPosition": "Position der Live-Benachrichtigungen",
+      "notificationCategory": "Benachrichtigungskategorie",
+      "minimumPriority": "Mindestpriorität",
+      "categoryDuration": "Kategoriedauer",
+      "searchNotificationHistory": "Benachrichtigungsverlauf durchsuchen",
+      "historyCategory": "Verlaufskategorie",
+      "historyPriority": "Verlaufspriorität",
+      "historySession": "Verlaufssitzung",
+      "showLiveNotifications": "Live-Benachrichtigungen anzeigen",
+      "speakEligibleNotifications": "Passende Benachrichtigungen vorlesen",
+      "compactNotifications": "Kompakte Benachrichtigungen",
+      "summarizeMissedWarnings": "Verpasste Warnungen zusammenfassen",
+      "streamerPrivacy": "Streamer-Datenschutz",
+      "notificationScale": "Benachrichtigungsgröße",
+      "notificationOpacity": "Benachrichtigungs-Deckkraft",
+      "maximumLiveNotifications": "Maximale Live-Benachrichtigungen",
+      "categoryEnabled": "Kategorie aktiviert",
+      "showCategoryOverlay": "Kategorie im Overlay anzeigen",
+      "speakCategory": "Diese Kategorie vorlesen",
+      "categoryCooldown": "Abklingzeit der Kategorie",
+      "keepNotificationHistory": "Benachrichtigungsverlauf behalten",
+      "keepHistoryAcross": "Verlauf über Neustarts hinweg behalten",
+      "historyRetention": "Aufbewahrung des Verlaufs"
+    },
+    "text": {
+      "enableOtherVoice": "Aktivieren Sie „Sonstiges“ unter Sprachansagen und wählen Sie eine unterstützte lokale Stimme.",
+      "noMatchingLive": "Keine passenden Live-Benachrichtigungen.",
+      "daysSuffix": " Tage",
+      "dismissed": "Ausgeblendet",
+      "read": "Gelesen"
+    },
+    "option": {
+      "usePriorityDuration": "Dauer der Priorität verwenden",
+      "allCategories": "Alle Kategorien",
+      "allPriorities": "Alle Prioritäten",
+      "allSessions": "Alle Sitzungen",
+      "currentSession": "Aktuelle Sitzung"
+    },
+    "action": {
+      "clearVisible": "Sichtbare löschen",
+      "clearHistory": "Verlauf löschen",
+      "markRead": "Als gelesen markieren",
+      "dismiss": "Ausblenden"
+    },
+    "message": {
+      "seconds": "{{value}} Sekunden",
+      "priorityDuration": "Dauer: {{value}}",
+      "previousSession": "Vorherige Sitzung {{value}}",
+      "historyFailed": "Benachrichtigungsverlauf konnte nicht aktualisiert werden."
+    }
+  },
+  "journalReplay": {
+    "heading": {
+      "journalReplayDemo": "Journal-Wiedergabe · Demodaten"
+    },
+    "label": {
+      "replayScenario": "Wiedergabeszenario",
+      "replaySpeed": "Wiedergabegeschwindigkeit",
+      "progress": "Fortschritt",
+      "lastRecord": "Letzter Eintrag",
+      "invalidRecords": "Ungültige Einträge",
+      "duplicates": "Duplikate"
+    },
+    "option": {
+      "recordedSpeed": "Aufgezeichnete Geschwindigkeit",
+      "faster": "{{rate}}× schneller"
+    },
+    "action": {
+      "pauseReplay": "Wiedergabe pausieren",
+      "playReplay": "Wiedergabe abspielen",
+      "stepOneEvent": "Ein Ereignis weiter",
+      "resetReplay": "Wiedergabe zurücksetzen"
+    },
+    "text": {
+      "couldNotLoad": "Die Journal-Wiedergabe konnte nicht geladen werden.",
+      "visualDeliverySuppressed": "Visuelle Anzeige unterdrückt"
+    },
+    "accessible": {
+      "replayNotificationHistory": "Benachrichtigungsverlauf der Wiedergabe"
+    },
+    "scenario": {
+      "flightMissions": "Flug und Missionen",
+      "miningSignals": "Abbau und Signale",
+      "surfaceSurvey": "Oberflächenvermessung",
+      "combatMenus": "Kampf und Menüs",
+      "combatIntelligence": "Kampf-Aufklärung",
+      "recoveryRotation": "Wiederherstellung und Rotation"
+    }
+  },
+  "spatialPreview": {
+    "accessible": {
+      "approximateFrontView": "Ungefähre Vorderansicht der Panelwinkel im Headset"
+    },
+    "text": {
+      "clearView": "Freie Sicht"
+    },
+    "message": {
+      "awayCentre": "{{value}} vom Zentrum wegbewegen."
+    }
+  },
+  "profileControls": {
+    "text": {
+      "profileName": "Profilname",
+      "savedProfiles": "Gespeicherte Profile",
+      "importVrLayout": "VR-Layout importieren"
+    },
+    "action": {
+      "saveLayout": "Layout speichern",
+      "loadLayout": "Layout laden",
+      "removeProfile": "Profil entfernen",
+      "exportVrLayout": "VR-Layout exportieren"
+    },
+    "option": {
+      "selectProfile": "Profil auswählen"
+    },
+    "message": {
+      "imported": "VR-Layout importiert.",
+      "importRequirements": "Wählen Sie eine FrameShift-VR-Layoutdatei (JSON) unter 16 KiB."
+    }
+  },
+  "vrSettings": {
+    "accessible": {
+      "virtualRealitySettings": "Einstellungen für virtuelle Realität"
+    },
+    "heading": {
+      "virtualReality": "Virtuelle Realität",
+      "spatialLayout": "Räumliches Layout"
+    },
+    "text": {
+      "experimentalSteamvrCompositor": "Experimentelle SteamVR-Compositor-Panels. Halten Sie die Mitte frei und prüfen Sie die Platzierung der Instrumente in Ihrem Cockpit.",
+      "presentationTarget": "Anzeigeziel",
+      "emergencyHideActive": "Notfall-Ausblenden ist aktiv",
+      "vrStatusUnavailable": "VR-Status nicht verfügbar",
+      "headsetTracking": "Headset-Verfolgung",
+      "valid": "Gültig",
+      "unavailable": "Nicht verfügbar",
+      "eliteDangerousVr": "VR-Szene in Elite Dangerous",
+      "confirmed": "Bestätigt",
+      "unconfirmed": "Unbestätigt",
+      "seatedReference": "Sitzende Referenz",
+      "captured": "Erfasst",
+      "uncalibrated": "Unkalibriert",
+      "lastTextureUpload": "Letzter Textur-Upload",
+      "msUploads": "{{value}} ms · {{uploads}} Uploads",
+      "referenceSpace": "Referenzraum",
+      "spatialPanel": "Räumliches Panel",
+      "showSpatialPanel": "Dieses räumliche Panel anzeigen",
+      "clearZoneHalf": "Halbe Breite der Freizone ",
+      "clearZoneHalfHeight": "Halbe Höhe der Freizone "
+    },
+    "action": {
+      "showCalibrationPanels": "Kalibrierungs-Panels anzeigen",
+      "returnGameplayHud": "Zurück zum Spiel-HUD",
+      "resumeHud": "HUD fortsetzen",
+      "emergencyHide": "Notfall-Ausblenden",
+      "captureLookingStraight": "Beim Blick geradeaus erfassen",
+      "clearSeatedReference": "Sitzreferenz löschen",
+      "mirrorLeftRight": "Links nach rechts spiegeln",
+      "restoreDefaultVr": "Standard-VR-Layout wiederherstellen"
+    },
+    "option": {
+      "calibratedSeatedReference": "Kalibrierte Sitzreferenz",
+      "headRelative": "Kopfbezogen"
+    },
+    "target": {
+      "desktop": "Nur Desktop",
+      "headset": "Nur VR",
+      "both": "Desktop und VR"
+    },
+    "slot": {
+      "left": "Linkes Hilfspanel",
+      "right": "Rechtes Hilfspanel",
+      "notice": "Benachrichtigung",
+      "strip": "Informationsleiste"
+    },
+    "reason": {
+      "disabled": "VR ist aus",
+      "runtimeUnavailable": "Warten auf SteamVR",
+      "loaderUnavailable": "OpenVR-Loader nicht verfügbar",
+      "incompatibleRuntime": "SteamVR-Schnittstellenversion nicht verfügbar",
+      "runtimeNotInstalled": "Keine OpenVR-Laufzeit registriert",
+      "runtimeInactive": "Starten Sie SteamVR, um zu verbinden",
+      "initializationFailed": "SteamVR konnte das Overlay nicht initialisieren",
+      "headsetUnavailable": "Headset nicht verfügbar",
+      "trackingUnavailable": "Headset-Verfolgung nicht verfügbar",
+      "dashboard": "Ausgeblendet, solange das SteamVR-Dashboard geöffnet ist",
+      "unverifiedScene": "Warten auf die VR-Szene von Elite Dangerous",
+      "parentSuppressed": "Durch die Sichtbarkeit des Taktischen HUD ausgeblendet",
+      "calibrationRequired": "Erfassen Sie die Sitzreferenz, um fortzufahren",
+      "submissionFailed": "SteamVR hat eine Panel-Übermittlung abgelehnt",
+      "layoutObstructed": "Ein störendes oder überlappendes Panel wurde ausgeblendet",
+      "emptyScene": "Keine geeigneten Panels",
+      "visible": "In SteamVR sichtbar"
+    },
+    "field": {
+      "yaw": "Horizontaler Winkel",
+      "pitch": "Vertikaler Winkel",
+      "distance": "Sichtabstand",
+      "angle": "Winkelbreite",
+      "roll": "Panel-Rollwinkel",
+      "opacity": "Deckkraft"
+    }
+  },
+  "liveHud": {
+    "miningMode": "ABBAUMODUS",
+    "exobiologyMode": "EXOBIOLOGIEMODUS",
+    "combatMode": "KAMPFMODUS",
+    "liveTelemetry": "LIVE-TELEMETRIE",
+    "system": "SYSTEM",
+    "body": "HIMMELSKÖRPER",
+    "station": "STATION",
+    "context": "UMGEBUNG",
+    "ship": "SCHIFF",
+    "shields": "SCHILDE",
+    "online": "Aktiv",
+    "offline": "Inaktiv",
+    "hullAtReport": "RUMPF LAUT MELDUNG",
+    "fuel": "TREIBSTOFF",
+    "cargo": "FRACHT",
+    "fuelWarning": "TREIBSTOFFWARNUNG",
+    "lowFuel": "Wenig Treibstoff",
+    "lastProspectorScan": "LETZTER ERZSUCHE-SCAN",
+    "observed": "BEOBACHTET",
+    "underMinute": "vor <1 Min.",
+    "minutesAgo": "vor {{value}} Min.",
+    "materialContent": "MATERIALGEHALT",
+    "motherlode": "ERZADER",
+    "remaining": "VERBLEIBEND",
+    "prospectorAdvisory": "Erzsuche-Hinweis",
+    "lastScan": "Letzter Scan",
+    "miningSession": "ABBAUSITZUNG",
+    "cargoAtReport": "FRACHT LAUT MELDUNG",
+    "limpetsAtReport": "DROHNEN LAUT MELDUNG",
+    "refinedThisTrip": "AUF DIESEM ABBAUFLUG RAFFINIERT",
+    "coresCracked": "GESPRENGTE KERNE",
+    "miningRate": "ABBAURATE",
+    "partialValue": "TEILWERT (GESCHÄTZT)",
+    "productionValue": "PRODUKTIONSWERT (GESCHÄTZT)",
+    "miningTrip": "Abbauflug",
+    "miningTripLabel": "ABBAUFLUG",
+    "scans": "SCANS",
+    "refined": "RAFFINIERT",
+    "limpets": "DROHNEN",
+    "sampleTracking": "PROBENVERFOLGUNG",
+    "species": "ART",
+    "variant": "VARIANTE",
+    "progress": "FORTSCHRITT",
+    "state": "ZUSTAND",
+    "biologicalSignals": "BIOLOGISCHE SIGNALE",
+    "currentBody": "AKTUELLER HIMMELSKÖRPER",
+    "referenceSpacing": "REFERENZABSTAND",
+    "surfaceSurvey": "OBERFLÄCHENVERMESSUNG",
+    "latitude": "BREITENGRAD",
+    "longitude": "LÄNGENGRAD",
+    "heading": "KURS",
+    "altitude": "HÖHE",
+    "gravityAtSurvey": "SCHWERKRAFT BEI VERMESSUNG",
+    "atmosphere": "ATMOSPHÄRE",
+    "surfaceTemperature": "OBERFLÄCHENTEMP. BEIM SCAN",
+    "health": "GESUNDHEIT",
+    "oxygen": "SAUERSTOFF",
+    "sampleChain": "PROBENREIHE",
+    "unconfirmed": "Unbestätigt",
+    "nearestSample": "NÄCHSTE PROBE",
+    "estimatedHeading": "GESCHÄTZTER KURS",
+    "expedition": "FORSCHUNGSREISE",
+    "unsoldBase": "GESCH. BASISWERT UNVERKAUFT",
+    "exobiologyExpedition": "Exobiologie-Forschungsreise",
+    "targetIntelligence": "ZIELINFORMATIONEN",
+    "shipAtScan": "ERFASSTES SCHIFF",
+    "unreported": "Nicht gemeldet",
+    "legalStatus": "RECHTSSTATUS",
+    "scanning": "Scan läuft",
+    "staleSnapshot": "VERALTETER STAND",
+    "scanAge": "SCANALTER",
+    "rank": "RANG",
+    "bountyAtScan": "KOPFGELD BEIM SCAN",
+    "hullAtScan": "RUMPF BEIM SCAN",
+    "shieldsAtScan": "SCHILDE BEIM SCAN",
+    "subsystemAtScan": "SUBSYSTEM BEIM SCAN",
+    "defensiveStatus": "VERTEIDIGUNGSSTATUS",
+    "controlledVehicle": "GESTEUERTES FAHRZEUG",
+    "lastReportedHull": "ZULETZT GEMELDETER RUMPF",
+    "charging": "Lädt",
+    "cooldown": "Abkühlung",
+    "hardpoints": "WAFFENHALTERUNGEN",
+    "deployed": "Ausgefahren",
+    "advisory": "HINWEIS",
+    "wing": "GESCHWADER",
+    "reportedWingmates": "{{value}} gemeldete Geschwadermitglieder",
+    "inWing": "Im Geschwader",
+    "mission": "MISSION",
+    "checkedCount": "GEPRÜFTE ANZAHL",
+    "estimatedProgress": "GESCHÄTZTER FORTSCHRITT",
+    "bondsEarned": "VERDIENTE KAMPFANLEIHEN",
+    "bountiesEarned": "VERDIENTES KOPFGELD",
+    "awards": "BELOHNUNGEN",
+    "combatMissionSession": "Kampfmission und Sitzung",
+    "shipReadout": "SCHIFFSDATEN",
+    "navigation": "NAVIGATION",
+    "destination": "REISEZIEL",
+    "location": "Standort",
+    "defensiveAssistance": "VERTEIDIGUNGSHILFE",
+    "attackReported": "ANGRIFF GEMELDET",
+    "recentJournalEvent": "Aktuelles Journal-Ereignis",
+    "detailsHidden": "Details ausgeblendet",
+    "active": "Aktiv",
+    "paused": "Pausiert",
+    "awaitingSale": "Verkauf steht aus",
+    "interrupted": "Unterbrochen",
+    "completed": "Abgeschlossen",
+    "identified": "Identifiziert",
+    "sampling": "Probenentnahme",
+    "analysed": "Analyse abgeschlossen",
+    "abandoned": "Aufgegeben",
+    "unknownProgress": "Probenfortschritt unbestätigt",
+    "moreSeparation": "Mehr Abstand nötig",
+    "outsideRecorded": "Außerhalb erfasster Probenbereiche",
+    "nearBoundary": "Nahe der Referenzgrenze",
+    "unknown": "Abstand unbestätigt",
+    "demoData": "DEMODATEN",
+    "liveNotices": "LIVE-BENACHRICHTIGUNGEN"
+  },
+  "surfaceLabels": {
+    "selectTarget": "Wählen Sie einen Oberflächenort unter Materialien",
+    "legacyTerrain": "Diese Quelle verwendet Live-Gelände; wählen Sie einen Legacy-Ort",
+    "inactiveCommander": "Navigationsdaten nicht verfügbar — der gewählte Kommandant ist nicht das aktive Journal-Profil",
+    "wrongSystem": "Fliegen Sie zum Zielsystem",
+    "lost": "Navigationsdaten nicht verfügbar",
+    "wrongBody": "Fliegen Sie zum Zielplaneten",
+    "waiting": "Warte auf Planetenkoordinaten",
+    "arrived": "ZIEL ERREICHT",
+    "onPlanet": "Auf dem Zielplaneten",
+    "left": "links",
+    "right": "rechts",
+    "elapsed": "{{seconds}} s seit der letzten Telemetrie",
+    "invalidTime": "Ungültige Telemetriezeit",
+    "onFoot": "Zu Fuß",
+    "srv": "SRV",
+    "ship": "Schiff / Anflug",
+    "inactive": "inaktiv",
+    "proximity": " · Nähe bestätigt kein Vorkommen"
+  },
+  "routeLabels": {
+    "empty": "Keine aktive Route",
+    "complete": "Route abgeschlossen",
+    "carrier": "FLOTTENTRÄGER",
+    "neutron": "NEUTRONENSTERN",
+    "galaxy": "GALAXIE",
+    "unknown": "UNBEKANNT",
+    "draft": "Entwurf",
+    "saved": "gespeichert",
+    "active": "aktiv",
+    "paused": "pausiert",
+    "scheduled": "geplant",
+    "deviated": "abweichend",
+    "cancelled": "abgebrochen",
+    "completed": "abgeschlossen"
+  },
+  "hudTerms": {
+    "mode": {
+      "mining": "Abbau",
+      "exobiology": "Exobiologie",
+      "combat": "Kampf",
+      "notifications": "Benachrichtigungen",
+      "automatic": "Automatisch",
+      "minimal": "Minimal",
+      "disabled": "Deaktiviert"
+    },
+    "menu": {
+      "noFocus": "Kein gemeldeter Fokus",
+      "internalPanel": "Internes Panel",
+      "externalPanel": "Externes Panel",
+      "communications": "Kommunikation",
+      "rolePanel": "Rollen-Panel",
+      "stationServices": "Stationsdienstleistungen",
+      "galaxyMap": "Galaxiekarte",
+      "systemMap": "Systemkarte",
+      "orrery": "Orrery-Ansicht",
+      "fss": "FSS",
+      "dss": "DSS",
+      "codex": "Codex-Ansicht"
+    },
+    "priority": {
+      "critical": "Kritisch",
+      "warning": "Warnung",
+      "success": "Erfolg",
+      "information": "Information"
+    },
+    "anchor": {
+      "topRight": "oben rechts",
+      "topLeft": "oben links",
+      "bottomRight": "unten rechts",
+      "bottomLeft": "unten links"
+    },
+    "category": {
+      "safety": "Schiffssicherheit",
+      "navigation": "Navigation",
+      "mining": "Abbau",
+      "exobiology": "Exobiologie",
+      "combat": "Kampf",
+      "materials": "Materialien",
+      "missions": "Missionen",
+      "signals": "Signale",
+      "exploration": "Erkundung",
+      "communications": "Kommunikation",
+      "wing": "Geschwaderaktivität",
+      "system": "Systemdiagnose"
+    },
+    "preset": {
+      "balanced": "Ausgewogen",
+      "minimal": "Minimal",
+      "criticalOnly": "Nur kritisch",
+      "mining": "Abbau",
+      "exobiology": "Exobiologie",
+      "combat": "Kampf",
+      "exploration": "Erkundung",
+      "custom": "Benutzerdefiniert"
+    },
+    "panel": {
+      "left": "Linkes Hilfspanel",
+      "right": "Rechtes Hilfspanel",
+      "top": "Obere Aktivitätsleiste",
+      "bottom": "Untere Informationsleiste",
+      "prospectCue": "Erzsuche-Hinweis"
+    },
+    "visibility": {
+      "galaxy": "In der Galaxiekarte ausblenden",
+      "system": "In der Systemkarte ausblenden",
+      "services": "In den Stationsdienstleistungen ausblenden",
+      "panels": "In den Cockpit-Seitenpanels und im Rollen-Panel ausblenden",
+      "communications": "In der Kommunikation ausblenden",
+      "scanners": "In FSS und DSS ausblenden",
+      "other": "In Orrery und Codex ausblenden",
+      "inactive": "Ausblenden, wenn das Spiel den Fokus verliert",
+      "hyperspace": "Beim Aufladen für den Hyperraum ausblenden",
+      "surface": "Geeignete Außenansichten zu Fuß erlauben",
+      "srv": "Geeignete SRV-Ansichten erlauben"
+    },
+    "reason": {
+      "emergencyHide": "Notfall-Ausblenden ist aktiv",
+      "featureDisabled": "Funktion deaktiviert",
+      "gameUnavailable": "Spielfenster nicht verfügbar",
+      "stateUnknown": "Wesentlicher Spielzustand unbekannt",
+      "waitingForSession": "Warten auf passende Spielsitzung",
+      "unsupportedContext": "Nicht unterstützte Spielersituation",
+      "cockpitPanels": "Unterdrückung: Cockpit-Panel",
+      "communications": "Unterdrückung: Kommunikation",
+      "stationServices": "Unterdrückung: Stationsdienstleistungen",
+      "galaxyMap": "Unterdrückung: Galaxiekarte",
+      "systemMap": "Unterdrückung: Systemkarte",
+      "orreryOrCodex": "Unterdrückung: Orrery oder Codex",
+      "scanners": "Unterdrückung: Scanner",
+      "hyperspace": "Unterdrückung: Hyperraum",
+      "gameMinimized": "Spiel minimiert",
+      "gameInactive": "Spiel inaktiv",
+      "displayModeDisabled": "Anzeigemodus deaktiviert",
+      "eligible": "Darstellung möglich",
+      "waitingForProductionFrame": "Warten auf Produktionsbild",
+      "runtimeStopped": "Laufzeit gestoppt",
+      "startingRenderer": "Renderer wird gestartet",
+      "rendererUnavailable": "Renderer nicht verfügbar",
+      "desktopRuntimeUnavailable": "Desktop-Laufzeit nicht verfügbar",
+      "noVisibleCards": "Keine sichtbaren Karten",
+      "menuSuppression": "Unterdrückung: {{value}}"
+    },
+    "runtime": {
+      "stopped": "Gestoppt",
+      "starting": "Wird gestartet",
+      "running": "Läuft",
+      "recovering": "Wird wiederhergestellt",
+      "failed": "Fehlgeschlagen",
+      "unavailable": "Nicht verfügbar",
+      "pending": "Ausstehend",
+      "disconnected": "Getrennt",
+      "handshaking": "Verbindungsaufbau",
+      "connected": "Verbunden",
+      "none": "Keine",
+      "statusUnavailable": "Status nicht verfügbar",
+      "statusReconciled": "Status.json abgeglichen",
+      "browserPreview": "Browser-Vorschau",
+      "browser": "Webbrowser",
+      "desktopRequired": "Desktop-App erforderlich",
+      "updateAcknowledged": "HUD-Aktualisierung {{value}} bestätigt"
+    },
+    "lifecycle": {
+      "disconnected": "Getrennt",
+      "initialising": "Initialisierung",
+      "replaying": "Wiedergabe",
+      "discovering": "Suche",
+      "live": "Live",
+      "degraded": "Eingeschränkt",
+      "simulatedReplay": "Simulierte Wiedergabe"
+    },
+    "error": {
+      "actionFailed": "Die Laufzeitaktion des Taktischen HUD ist fehlgeschlagen.",
+      "preferenceNotSaved": "Die Einstellung des Taktischen HUD konnte nicht gespeichert werden.",
+      "settingsUnreadable": "Gespeicherte HUD-Einstellungen konnten nicht gelesen werden. Standardwerte werden verwendet.",
+      "telemetryUnavailable": "Produktionstelemetrie ist nicht verfügbar.",
+      "stateNotDelivered": "Der Zustand des Taktischen HUD hat die Desktop-Laufzeit nicht erreicht.",
+      "statusUnavailable": "Status des Taktischen HUD nicht verfügbar."
+    },
+    "activity": {
+      "unknown": "Unbekannt",
+      "idle": "Untätig",
+      "travel": "Reise",
+      "exploration": "Erkundung",
+      "mining": "Abbau",
+      "exobiology": "Exobiologie",
+      "combat": "Kampf",
+      "trading": "Handel",
+      "stationActivity": "Stationsaktivität"
+    },
+    "activityReason": {
+      "prospectorResult": "Gültiges Prospektorergebnis",
+      "miningRefined": "Die Raffinerie meldete Produktion",
+      "asteroidCracked": "Asteroidenkern wurde gesprengt",
+      "geneticSample": "Der genetische Probennehmer meldete einen Scan",
+      "attackReported": "Das Journal meldete einen Angriff",
+      "combatAward": "Das Journal meldete ein Kopfgeld oder eine Kampfprämie",
+      "systemSurvey": "Die Systemerfassung verzeichnete entdeckte Himmelskörper",
+      "commodityTransaction": "Ein Warengeschäft wurde gemeldet",
+      "recentTravel": "Kürzliche Schiffsreise",
+      "travelStatus": "Reise laut Status gemeldet",
+      "dockedTrade": "Warengeschäft im angedockten Zustand",
+      "stationContext": "Stations- oder Andockkontext",
+      "attackDuringActivity": "Kürzlicher Angriff während einer laufenden Aktivität",
+      "waitingForStatus": "Warten auf ein gültiges Status-Update",
+      "noSpecialistEvidence": "Keine aktuellen Hinweise auf eine Spezialaktivität",
+      "noCompatibleEvidence": "Keine passenden Hinweise auf die aktuelle Aktivität",
+      "waitingForEvidence": "Warten auf aktuelle Spielhinweise",
+      "evidenceSettling": "Aktuelle Aktivität bleibt, bis sich die Hinweise festigen",
+      "temporaryDisplay": "Vorübergehende Anzeigeauswahl",
+      "manualMode": "Manueller Modus gewählt",
+      "defensiveAssistance": "Vorübergehende Verteidigungshilfe"
+    },
+    "interruption": {
+      "disabled": "Deaktiviert",
+      "notifications": "Nur Benachrichtigungen",
+      "hybrid": "Hybride Verteidigungshilfe",
+      "combat": "Volle Kampfunterbrechung"
+    },
+    "vehicle": {
+      "unknown": "Unbekannt",
+      "mainShip": "Hauptschiff",
+      "fighter": "Schiffsgestützter Jäger",
+      "srv": "SRV",
+      "planetaryFoot": "Zu Fuß auf einem Planeten",
+      "stationFoot": "Zu Fuß in einer Station",
+      "unsupported": "Nicht unterstützt"
+    },
+    "movement": {
+      "unknown": "Unbekannt",
+      "normalSpace": "Normalraum",
+      "landed": "Gelandet",
+      "docked": "Angedockt",
+      "supercruise": "Im Supercruise",
+      "hyperspace": "Hyperraum",
+      "surface": "Oberfläche"
+    },
+    "confidence": {
+      "unknown": "unbekannt",
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch"
+    },
+    "playerContext": {
+      "taxi": "Apex-Taxi",
+      "onFoot": "Zu Fuß",
+      "srv": "SRV",
+      "fighter": "Jäger",
+      "multicrew": "Mehrspieler-Crew",
+      "cockpit": "Im Cockpit",
+      "unknown": "Unbekannt"
+    },
+    "journalEvent": {
+      "ApproachBody": "Annäherung an einen Himmelskörper",
+      "Bounty": "Kopfgeld erhalten",
+      "Died": "Schiff zerstört",
+      "Disembark": "Ausgestiegen",
+      "Docked": "Angedockt",
+      "FSDJump": "Hyperraumsprung",
+      "FSSSignalDiscovered": "Signal entdeckt",
+      "FactionKillBond": "Kampfanleihe erhalten",
+      "FileHeader": "Journal begonnen",
+      "HullDamage": "Hüllenschaden",
+      "LoadGame": "Spiel geladen",
+      "Location": "Standort gemeldet",
+      "MarketSell": "Marktverkauf",
+      "MaterialCollected": "Material gesammelt",
+      "MiningRefined": "Erz raffiniert",
+      "MissionAccepted": "Mission angenommen",
+      "MissionCompleted": "Mission abgeschlossen",
+      "ProspectedAsteroid": "Asteroid analysiert",
+      "RedeemVoucher": "Gutschein eingelöst",
+      "Resurrect": "Rückkauf",
+      "ScanOrganic": "Organische Probe",
+      "ShieldState": "Schildstatus geändert",
+      "ShipTargeted": "Ziel erfasst",
+      "ShutDown": "Spiel beendet",
+      "Shutdown": "Spiel beendet",
+      "StartJump": "Sprung eingeleitet",
+      "Status": "Statusaktualisierung",
+      "Touchdown": "Aufgesetzt",
+      "UnderAttack": "Unter Beschuss",
+      "Undocked": "Abgedockt",
+      "WingJoin": "Geschwader beigetreten",
+      "duplicate": "Doppeltes Quellereignis",
+      "malformed": "Fehlerhafter Eintrag verworfen",
+      "AsteroidCracked": "Asteroid aufgebrochen",
+      "FSSDiscoveryScan": "Systemscan",
+      "MarketBuy": "Marktkauf",
+      "CollectCargo": "Fracht eingesammelt",
+      "CapShipBond": "Großkampfschiff-Anleihe erhalten",
+      "PVPKill": "Kommandant zerstört",
+      "HeatWarning": "Hitzewarnung",
+      "HeatDamage": "Hitzeschaden",
+      "Interdicted": "Abgefangen",
+      "Interdiction": "Abfangversuch",
+      "EscapeInterdiction": "Abfangen entkommen",
+      "FighterDestroyed": "Jäger zerstört",
+      "SAAScanComplete": "Himmelskörper kartiert",
+      "SAASignalsFound": "Oberflächensignale gefunden",
+      "FSSBodySignals": "Signale am Himmelskörper gefunden",
+      "CodexEntry": "Kodex-Eintrag",
+      "SellOrganicData": "Exobiologiedaten verkauft",
+      "CarrierJump": "Trägersprung",
+      "SupercruiseEntry": "Supercruise aktiviert",
+      "SupercruiseExit": "Supercruise verlassen",
+      "Loadout": "Ausrüstung gemeldet"
+    },
+    "legalStatus": {
+      "clean": "Unbescholten",
+      "wanted": "Gesucht",
+      "lawless": "Gesetzlos",
+      "enemy": "Feind",
+      "wantedEnemy": "Gesuchter Feind",
+      "hunter": "Jäger",
+      "allied": "Verbündet",
+      "warrant": "Haftbefehl",
+      "illegalCargo": "Illegale Fracht",
+      "speeding": "Geschwindigkeitsübertretung",
+      "hostile": "Feindselig",
+      "passengerWanted": "Gesuchter Passagier an Bord",
+      "unknown": "Unbekannt"
+    },
+    "pilot": {
+      "security": "Systemsicherheit",
+      "military": "Militärpilot",
+      "npc": "Computergesteuerter Pilot"
+    },
+    "subsystem": {
+      "powerPlant": "Kraftwerk",
+      "thrusters": "Triebwerke",
+      "frameShiftDrive": "Frameshiftantrieb",
+      "lifeSupport": "Lebenserhaltung",
+      "powerDistributor": "Energieverteiler",
+      "sensors": "Sensoren",
+      "fuelTank": "Treibstofftank",
+      "shieldGenerator": "Schildgenerator",
+      "cargoHatch": "Frachtluke"
+    },
+    "attackTarget": {
+      "fighter": "Jäger",
+      "mothership": "Mutterschiff",
+      "you": "Ihr Fahrzeug"
+    },
+    "content": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "capability": {
+      "class": {
+        "direct": "Direkt gemeldet",
+        "snapshot": "Letzte Meldung",
+        "derived": "Abgeleitet",
+        "estimate": "Schätzung",
+        "unavailable": "Nicht verfügbar",
+        "simulated": "Simuliert"
+      },
+      "field": {
+        "session_commander": "Kommandant",
+        "session_ship": "Schiff",
+        "session_version": "Spielversion",
+        "nav_system": "Sternensystem",
+        "nav_body": "Himmelskörper",
+        "nav_station": "Station",
+        "nav_destination": "Routenziel",
+        "nav_jumping": "Sprung läuft",
+        "nav_docked": "Angedockt",
+        "nav_landed": "Gelandet",
+        "nav_supercruise": "Im Supercruise",
+        "player_context": "Gesteuertes Fahrzeug",
+        "ship_shields": "Schilde",
+        "ship_lowFuel": "Treibstoff niedrig",
+        "ship_overheating": "Überhitzung",
+        "ship_hardpoints": "Waffenaufhängungen",
+        "ship_fuel": "Treibstoff",
+        "ship_pips": "Energieverteilung",
+        "ship_cargo": "Fracht",
+        "mining_limpets": "Drohnen",
+        "ship_hull": "Hülle",
+        "player_heading": "Kurs",
+        "player_latitude": "Breitengrad",
+        "player_longitude": "Längengrad",
+        "player_altitude": "Höhe",
+        "player_health": "Gesundheit",
+        "player_oxygen": "Sauerstoff",
+        "interface_focus": "Geöffneter Spielbildschirm",
+        "mining_prospector": "Prospektor-Scan",
+        "exo_sample": "Genprobe",
+        "exobiology_sampling": "Probenfortschritt",
+        "exobiology_position": "Position auf dem Himmelskörper",
+        "exobiology_separation": "Probenabstand",
+        "exobiology_baseEstimate": "Geschätzter Grundwert",
+        "exobiology_sale": "Exobiologie-Verkauf",
+        "combat_target": "Erfasstes Ziel",
+        "combat_target_range": "Zielentfernung",
+        "combat_target_legalStatus": "Rechtsstatus des Ziels",
+        "combat_target_subsystem": "Zielsubsystem",
+        "combat_vouchers_earned": "Erhaltene Gutscheine",
+        "combat_vouchers_redeemed": "Eingelöste Gutscheine",
+        "combat_vouchers_pending": "Einzulösende Gutscheine",
+        "combat_mission_progress": "Fortschritt der Kampfmission",
+        "combat_crew": "Geschwader und Crew",
+        "combat_advisory": "Kampfhinweis",
+        "ship_capacitorCharge": "Kondensatorladung",
+        "combat_bounty": "Kopfgeld erhalten",
+        "ship_shieldPercent": "Schildstärke",
+        "mining_marketEstimate": "Marktschätzung für Bergbau",
+        "exo_predictedPayout": "Erwartete Exobiologie-Auszahlung",
+        "demo_fixture": "Demodaten"
+      }
+    }
+  },
+  "demoHud": {
+    "text": {
+      "demoPrefix": "DEMODATEN · {{value}}",
+      "informationStrip": "Informationsleiste",
+      "secondsAgo": "vor {{value}} s",
+      "highYieldDetected": "ERTRAGREICHER ASTEROID ERKANNT",
+      "prospectorAnalysis": "ERZSUCHE-ANALYSE",
+      "asteroidType": "ASTEROIDENTYP",
+      "metallic": "Metallisch",
+      "high": "Hoch",
+      "motherlodeMineral": "MINERAL DER ERZADER",
+      "topMinerals": "TOP-3-MINERALIEN",
+      "cargoUsed": "BELEGTE FRACHT",
+      "limpetsRemaining": "VERBLEIBENDE DROHNEN",
+      "refinedSession": "RAFFINIERT (SITZUNG)",
+      "sessionValue": "SITZUNGSWERT (GESCH.)",
+      "refinedThisSession": "IN DIESER SITZUNG RAFFINIERT",
+      "mine": "ABBAUEN",
+      "skip": "ÜBERSPRINGEN",
+      "prospector": "ERZSUCHE",
+      "metallicAsteroid": "Metallischer Asteroid",
+      "prospectorLimpet": "ERZSUCHE-DROHNE",
+      "analysisComplete": "Analyse abgeschlossen",
+      "organicSignalConfirmed": "ORGANISCHES SIGNAL BESTÄTIGT",
+      "surveySession": "VERMESSUNGSSITZUNG",
+      "gravity": "SCHWERKRAFT",
+      "surfaceTemperature": "OBERFLÄCHENTEMP.",
+      "sampleChainHint": "HINWEIS ZUR PROBENREIHE",
+      "nextSample": "Nächste Probe:",
+      "nextSampleHeading": "≥ {{distance}} Kurs {{heading}}°",
+      "calculatedGuidance": "Berechnete Führung (Schätzung).",
+      "vistaEstimate": "Vista Genomics (gesch.)",
+      "speciesConfirmed": "ART (BESTÄTIGT)",
+      "sampleProgress": "PROBENFORTSCHRITT",
+      "chainComplete": "Probenreihe abgeschlossen.",
+      "oneMoreSample": "Noch eine gültige Probe erforderlich.",
+      "twoMoreSamples": "Noch zwei gültige Proben erforderlich.",
+      "sampleLogged": "PROBE ERFASST",
+      "validSample": "Gültige Probe: {{species}} ({{progress}})",
+      "scanSnapshot": "SCAN-MOMENTAUFNAHME",
+      "threatPriorityHigh": "BEDROHUNGSPRIORITÄT HOCH",
+      "combatSession": "KAMPFSITZUNG",
+      "target": "ZIEL:",
+      "mission": "MISSION:",
+      "massacreProgress": "Massaker-Fortschritt 12 / 30",
+      "faction": "FRAKTION:",
+      "hostilePirates": "feindliche Piraten",
+      "defensiveAdvisory": "VERTEIDIGUNGSHINWEIS:",
+      "boostAdvice": "Boost erwägen oder SYS-Energiepunkte neu verteilen",
+      "type": "TYP:",
+      "status": "STATUS:",
+      "combatRank": "KAMPFRANG:",
+      "bountyValue": "KOPFGELDWERT:",
+      "wanted": "Gesucht",
+      "subsystem": "ZIEL-SUBSYSTEM: {{value}}",
+      "targetHull": "ZIELRUMPF",
+      "targetShields": "ZIELSCHILDE",
+      "ownShields": "EIGENE SCHILDE",
+      "ownHull": "EIGENER RUMPF",
+      "pips": "ENERGIEPUNKTE (SYS / ENG / WEP)",
+      "bountiesEarnedSession": "VERDIENTES KOPFGELD (SITZUNG)",
+      "rewardedKills": "BELOHNTE ABSCHÜSSE",
+      "wingCount": "GESCHWADER ({{value}})",
+      "underAttack": "UNTER BESCHUSS",
+      "incomingDamage": "eingehender Schaden erkannt",
+      "shipStatus": "STATUS:",
+      "inFlight": "Im Flug (Reiseflug)",
+      "task": "AUFGABE:",
+      "deliverComponents": "Komponenten liefern",
+      "cargo": "FRACHT:",
+      "fuel": "TREIBSTOFF:",
+      "routeSummary": "Routenübersicht",
+      "route": "Route:",
+      "distance": "Entf.:",
+      "jumps": "{{distance}} ({{count}} Sprünge)",
+      "eta": "Ankunft:",
+      "session": "Sitzung:",
+      "tacticalMinimal": "TAKTISCH (MINIMAL)",
+      "threat": "BEDROHUNG:",
+      "none": "KEINE",
+      "contacts": "KONTAKTE:",
+      "signatures": "SIGNATUREN:",
+      "materialCollected": "Material gesammelt",
+      "missionUpdate": "Missionsupdate",
+      "recoverPrototype": "Prototyp-Komponenten bergen",
+      "wingInvite": "Geschwadereinladung",
+      "wingInviteDetail": "Ein Demo-Kommandant lädt Sie in ein Geschwader ein",
+      "hgeDetected": "Hochwertige Emissionen erkannt",
+      "hgeEncoded": "HGE (Kodierte Materialien)",
+      "fsdCooldown": "FSD-Abkühlung abgeschlossen",
+      "fsdReady": "Frameshiftantrieb bereit",
+      "fuelScoopComplete": "Treibstoffsammeln abgeschlossen",
+      "fuelTanksFull": "Treibstofftanks bei 100 %"
+    },
+    "describe": {
+      "samples": "{{species}}. {{progress}} von 3 Proben. Aktueller Himmelskörper {{body}}",
+      "targetScanned": "{{name}}. Scan-Momentaufnahme. {{age}}",
+      "targetAwaiting": "{{name}}. Zielscan ausstehend.",
+      "sessionOnline": "Schilde aktiv. Rumpf {{hull}} Prozent. Kopfgeld {{bounties}}. Belohnte Abschüsse {{kills}}",
+      "sessionOffline": "Schilde inaktiv. Rumpf {{hull}} Prozent. Kopfgeld {{bounties}}. Belohnte Abschüsse {{kills}}",
+      "progressOf": "{{value}} von 3",
+      "advisory": "{{subject}}. Hinweis {{advice}}"
+    },
+    "alert": {
+      "material": {
+        "title": "MATERIAL GESAMMELT",
+        "detail": "Leitfähige Komponenten +3"
+      },
+      "mission": {
+        "title": "MISSIONSUPDATE",
+        "detail": "Lieferziel 2 von 4"
+      },
+      "wing": {
+        "title": "GESCHWADEREINLADUNG",
+        "detail": "Ein Demo-Kommandant hat eine Einladung gesendet"
+      },
+      "hge": {
+        "title": "HOCHWERTIGE EMISSIONEN",
+        "detail": "Signal vom Scanner gemeldet"
+      },
+      "cooldown": {
+        "title": "FSD-ABKÜHLUNG ABGESCHLOSSEN",
+        "detail": "Frameshiftantrieb bereit"
+      },
+      "full": {
+        "title": "TREIBSTOFFTANK VOLL",
+        "detail": "Betankung abgeschlossen"
+      },
+      "fuel": {
+        "title": "WENIG TREIBSTOFF",
+        "detail": "Route und Tankmöglichkeiten prüfen"
+      },
+      "heat": {
+        "title": "ÜBERHITZUNG",
+        "detail": "Schiffstemperatur prüfen"
+      },
+      "shields": {
+        "title": "SCHILDE INAKTIV",
+        "detail": "Eigene Schilde als inaktiv gemeldet"
+      },
+      "message": {
+        "title": "KOMMANDANTENNACHRICHT",
+        "detail": "Eingehende Demo-Übertragung"
+      },
+      "organic": {
+        "title": "ORGANISCHE PROBE ERFASST",
+        "detail": "Biologische Probe aufgezeichnet"
+      },
+      "asteroid": {
+        "title": "ERTRAGREICHER ASTEROID",
+        "detail": "Platin über dem Demo-Schwellenwert"
+      },
+      "samplesRecorded": "{{value}} von 3 Proben aufgezeichnet"
+    }
+  }
+}

@@ -215,7 +215,9 @@ try {
   );
   await click('Settings', 'nav button');
   await click('Data & Updates', '.settings-sections button');
-  await execute(`document.querySelector('.settings-category button[aria-label="Database & Diagnostics"]').click()`);
+  await execute(
+    `document.querySelector('.settings-category button[aria-label="Database & Diagnostics"]').click()`,
+  );
   await click('Read diagnostics');
   await eventually(() => text().then((t) => t.includes('Full diagnostics')), 'Data diagnostics');
   const diagnostics = await invoke('diagnostics');

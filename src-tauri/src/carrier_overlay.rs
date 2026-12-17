@@ -22,12 +22,12 @@ pub fn normalize(v: &Value) -> Value {
 }
 fn settings(app: &tauri::AppHandle) -> Result<Value> {
     let db = app.state::<Runtime>();
-    let db = db.live.lock().map_err(|_| "Preferences lock failed")?;
+    let db = db.disk.lock().map_err(|_| "Preferences lock failed")?;
     Ok(normalize(&db.get_pref(KEY)?.unwrap_or(Value::Null)))
 }
 fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     app.state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref(KEY, s)
@@ -35,7 +35,7 @@ fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
 pub fn payload(app: &tauri::AppHandle) -> Result<Value> {
     let runtime = app.state::<Runtime>();
     let settings = settings(app)?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let selected = db.get_pref("selected_commander")?;
     let id = selected
@@ -62,8 +62,8 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_carrier_state(app: tauri::AppHandle) -> Result<Value> {
-    payload(&app)
+pub fn get_carrier_state(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 
 fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
@@ -84,7 +84,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let w = crate::companion_window::create(
         app,
         LABEL,
-        "FrameShift Command — Carrier Companion",
+        crate::localization_desktop::overlay_caption(app, "carrier"),
         420.,
         350.,
         false,
@@ -92,9 +92,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let handle = app.clone();
     w.on_window_event(move |e| {
         if let tauri::WindowEvent::Moved(p) = e {
-            if let Ok(db) = handle.state::<Runtime>().live.lock() {
-                let _ = db.set_pref("carrier_overlay_position", &json!({"x":p.x,"y":p.y}));
-            }
+            crate::companion_window::remember_position(
+                &handle,
+                "carrier_overlay_position",
+                json!({"x":p.x,"y":p.y}),
+            );
         }
         if let tauri::WindowEvent::CloseRequested { api, .. } = e {
             api.prevent_close();
@@ -111,15 +113,21 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     configure_window(app, &settings(app)?)
 }
 #[tauri::command]
-pub async fn configure_carrier_overlay(app: tauri::AppHandle, value: Value) -> Result<Value> {
+pub async fn configure_carrier_overlay(
+    app: tauri::AppHandle,
+    value: Value,
+) -> crate::error::CommandResult<Value> {
     let s = normalize(&value);
     save(&app, &s)?;
     configure_window(&app, &s)?;
     publish(&app);
-    payload(&app)
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub async fn carrier_overlay_action(app: tauri::AppHandle, action: String) -> Result<()> {
+pub async fn carrier_overlay_action(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     match action.as_str() {
         "top-right" | "bottom-right" => {
             let w = app
@@ -142,7 +150,7 @@ pub async fn carrier_overlay_action(app: tauri::AppHandle, action: String) -> Re
             w.set_position(tauri::PhysicalPosition::new(x, y))
                 .map_err(|e| e.to_string())?;
             app.state::<Runtime>()
-                .live
+                .disk
                 .lock()
                 .map_err(|_| "Preferences lock failed")?
                 .set_pref("carrier_overlay_position", &json!({"x":x,"y":y}))?;
@@ -150,7 +158,10 @@ pub async fn carrier_overlay_action(app: tauri::AppHandle, action: String) -> Re
         "drag" => {
             let s = settings(&app)?;
             if s["locked"] == true || s["clickThrough"] == true {
-                return Err("Unlock the carrier overlay in Fleet Carrier settings first".into());
+                return Err(crate::error::AppError::localized(
+                    crate::error::ErrorCode::Refused,
+                    crate::localization::LocalizedMessage::CarrierUnlockOverlay,
+                ));
             }
             app.get_webview_window(LABEL)
                 .ok_or("Carrier overlay unavailable")?
@@ -172,7 +183,7 @@ pub async fn carrier_overlay_action(app: tauri::AppHandle, action: String) -> Re
             s["locked"] = json!(false);
             s["clickThrough"] = json!(false);
             app.state::<Runtime>()
-                .live
+                .disk
                 .lock()
                 .map_err(|_| "Preferences lock failed")?
                 .set_pref("carrier_overlay_position", &Value::Null)?;

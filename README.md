@@ -1,37 +1,29 @@
 # FrameShift Command
 
-A local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
+FrameShift Command is a local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-**Current release: v1.0.1** · [Download for Windows x64](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
+**FrameShift Command 2.0.0** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection opens pages and answers route, ship build, engineering, engineer, Powerplay target, HGE and Tactical HUD tools; while it is connected, Elite Intel voices FrameShift's announcements by default. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
 
-The installed application needs no Node.js, Python or separate server. Existing updater-enabled installations show an **Update available** banner. On Windows, manual checks are under **Settings → Data & Updates → Application Updates**.
+## Production release 2.0.0
 
-## New in v1.0.1
+The production source is prepared for the Windows x64 NSIS and Linux x86_64 DEB, RPM and AppImage builds. Public downloads remain on the existing stable release until the 2.0.0 installers have been verified and publication approved. [Public releases](https://github.com/Domo1702/frameshift-command-releases/releases) · [Production build procedure](docs/PRODUCTION-RELEASE.md)
 
-Spansh requests share a pacing and backoff gate across system, market and navigation searches, reducing bursts and showing a clear message during longer cooldowns.
+## Languages
 
-## New in v0.12.4
+| Language | Native name | Interface | Overlays | Notifications | Supertonic |
+| --- | --- | --- | --- | --- | --- |
+| English | English | Master pack | Windows tested | Windows and browser tested | English, Windows playback tested |
+| German | Deutsch | Translated, review pending | Windows tested | Browser fixtures | German, Windows playback tested |
+| French | Français | Translated, review pending | Windows tested | Browser fixtures | French, Windows playback tested |
+| Spanish | Español | Translated, review pending | Windows tested | Browser fixtures | Spanish, Windows playback tested |
+| Russian | Русский | Translated, review pending | Windows tested | Browser fixtures | Russian, Windows playback tested |
+| Brazilian Portuguese | Português (Brasil) | Translated, review pending | Windows tested | Browser fixtures | Portuguese, Windows playback tested |
 
-- Closing the main window exits FrameShift, including the Navigation and Fleet Carrier overlays, journal watcher, and Elite Intel connection.
-- Elite Intel can open named tabs in Materials, Commodities, Engineering, Ships & Builds, Explorer and Fleet Carrier. Use a compatible Elite Intel build that accepts the Windows WebView origin. [Integration guide](docs/ELITE-INTEL.md).
+Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. The five translations are available in every build without native-speaker review; please report wording problems so they can be fixed. UK and Brazilian accent review is pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
 
-## New in v0.12.3
+For x64 production, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
 
-- Settings uses seven categories and opens one section at a time. Notification delivery, discovery alerts and game overlay controls have separate sections.
-- **Settings → Integrations → Elite Intel** offers an optional local connection for opening FrameShift pages. It starts off and requires the companion's page-control extension.
-- **Settings → Data & Updates** groups application updates, backups, diagnostics and build information.
-
-## New in v0.12.2
-
-- Compact 88-pixel material cards across Raw, Manufactured, Encoded, Guardian and Thargoid rows. Grade above the icon, material name and owned/maximum count stay visible; card progress bars are removed. Existing tabs, filters, family headings, favorites and details are retained.
-- Correct material bundle overflow: when 199 of 200 slots are occupied, a three-unit pickup accepts one. Later crafting, trades and rewards use the corrected inventory.
-- One-time retained-journal inventory repair corrects saved over-counts and subsequent consumption. Full journal snapshots remain authoritative; unverified special-material limits remain unknown. Other Commander state, layouts, consent and journal offsets are preserved.
-
-## Linux
-
-Linux x86_64 packages include Debian, RPM and AppImage builds. The Linux integration supports Steam and Proton journal discovery. Windows-specific voice and overlay capabilities vary by platform. Linux updater artifacts are disabled, so install subsequent Linux releases using the package for your distribution. Consult the release assets for available packages.
-
-## Included in v0.12.4
+## Workspaces
 
 | Workspace | Features |
 | --- | --- |
@@ -52,12 +44,7 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-1. Download **FrameShift.Command_1.0.1_x64-setup.exe** from the [official release](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1). Close FrameShift before running the installer. Microsoft WebView2 is required; the installer can download it if absent.
-2. Launch **FrameShift Command** and connect the detected journal folder, or use **Settings → Journal Connection → Journal folder → Browse → Import & watch**.
-3. The usual folder is `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Existing records import first; new journal events update the application live.
-4. Select your Commander in the top bar. Enable external providers individually in Settings only if wanted.
-
-Updater-enabled Windows builds can install v1.0.1 in-app. Builds through 0.1.24 need a manual installation first. The installer has no Windows Authenticode signature; updater artifacts are cryptographically signed with the existing application key. Downloads require no GitHub login.
+Close FrameShift before installing the package for your platform. Launch **FrameShift Command**, select your Commander, and connect your journal under **Settings → Journal Connection**. Use **Settings → Language & Voice** to choose languages and open **Voice library** for offline speech assets. The installed app runs without a separate server or developer tools. [Windows instructions](docs/INSTALL-WINDOWS.md) · [Linux instructions](docs/INSTALL-LINUX.md)
 
 ## Evidence, notifications and privacy
 
@@ -81,30 +68,24 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v1.0.1. |
-| `preview` | One shared development/test branch. Explorer, Exobiology and Powerplay coexist here. |
+| `master` | Approved stable private source; 2.0.0 production candidate pending public release. |
+| `2.0.0` | Private development source branch. |
+| `preview` | Shared Preview channel with an isolated application and profile. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-Future feature work stays on `preview`. Production promotion requires explicit user release approval. Build the combined test application with `npm run desktop:preview`; its `com.frameshift.command.preview` identity, data and WebView storage remain separate from production, with production update installation disabled. Preview data is not automatically copied into stable. See the [shared Preview guide](docs/PREVIEW.md).
-
-**Live Mining and Combat Operations are included in stable v0.12.2.** The shared Preview keeps the same features in its isolated test identity. [Cockpit guide, evidence limits and screenshots](docs/operations-preview.md). Production uses its own existing data; Preview data is not migrated into it.
-
-**Navigation is included in stable v0.12.2.** One clean screen imports completed Spansh routes and tracks progress. [Tracker guide](docs/NAVIGATION-SIMPLE.md) · [File formats](docs/NAVIGATION-IMPORT.md).
-
-**Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. The stable build retains production data and update settings; Preview data is not migrated.
-
-**Current Preview: 0.12.4-preview.1.** Includes full shutdown on main-window close and Elite Intel tab navigation. [Preview guide](docs/PREVIEW.md) · [Elite Intel developer protocol](docs/ELITE-INTEL.md).
+The `2.0.0` development branch is retained for release history; subsequent feature work uses a separate branch. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 ## Voice announcements
 
+Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. FrameShift 2.0.0 includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
 
-The app includes opt-in offline Windows voice announcements and a searchable Local AI Voice Library with **28 Kokoro American/British English voices**, editable samples and independent HGE, Mining, Exobiology and Other assignments. The optional verified 148.4 MiB runtime/model pack downloads only on request and works locally without Python. Existing Windows voices and SAPI/GoXLR routing remain available, with explicit fallback, cancellable CPU generation and bounded cached audio. No voice or paid/cloud service is enabled automatically. Piper, Qwen, local-server and GPU speech engines are not integrated. See [setup and limits](docs/local-ai-voices.md).
+Translators can work from a catalogue-only packet and provide screenshots or recordings made with synthetic data. [Translator guide](docs/localization/LOCALIZATION_TRANSLATOR_GUIDE.md) · [Localization documentation and attribution](docs/localization/LOCALIZATION_DOCUMENTATION_INDEX.md) · [Changelog](CHANGELOG.md)
 
 Current System Discoveries has [saved vertical resizing](docs/discovery-resize.md). The [Fleet Carrier companion](docs/carrier-companion.md) adds an owned-carrier overview, last-recorded services and a separate movable desktop jump countdown. Its clock continues while FrameShift runs without new journal updates, but expiry awaits actual confirmation.
 
 ## Development
 
-Requirements: Node.js 22.12+ (validated with Node 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK and Microsoft WebView2.
+Requirements: Node.js 22.12+ (validated with Node 24), npm, Rust 1.90+ with MSVC, Visual Studio C++ Build Tools/Windows SDK, CMake 3.18+ and Microsoft WebView2.
 
 ```powershell
 npm ci
@@ -112,9 +93,12 @@ npm ci
 npm run desktop:dev
 ```
 
-`npm run dev` runs a simulated browser version without native journal or credential access.
+`npm run desktop:dev` first builds the native Tactical HUD renderer (`npm run build:hud`, CMake; on Linux it needs the X11 and OpenGL development libraries); later runs rebuild only what changed under `native/tactical-hud/`. `npm run dev` runs a simulated browser version without native journal or credential access.
 
 ```powershell
+npm run format:check
+npm run lint
+npm run types   # regenerate src/lib/generated from the Rust types (ts-rs)
 npm run check
 npm test -- --maxWorkers=2
 npm run test:ui -- --workers=2
@@ -124,11 +108,11 @@ npm run desktop:preview
 
 Build a signed stable installer with `scripts/build-desktop.ps1`. Publishing requires the original updater signing key; never replace it for existing clients or commit signing material. See [building and publishing updates](docs/UPDATES.md).
 
-Browser tests use Microsoft Edge. Native smoke scripts use Tauri WebDriver and a matching Edge WebDriver, writing synthetic journals and isolated databases under ignored `.tools/` directories. Set `TAURI_DRIVER` and `EDGE_DRIVER` when needed. The update smoke checks/downloads signed artifacts without executing installation.
+Browser tests use Microsoft Edge on Windows and Playwright's bundled Chromium elsewhere, including CI (`npx playwright install chromium` once). Native smoke scripts use Tauri WebDriver and a matching Edge WebDriver, writing synthetic journals and isolated databases under ignored `.tools/` directories. Set `TAURI_DRIVER` and `EDGE_DRIVER` when needed. The update smoke checks/downloads signed artifacts without executing installation. Which smoke script to run when: [native smoke scripts](docs/SMOKE-TESTS.md).
 
-## Validation
+## Preview validation
 
-The combined Preview passed frontend, parser, browser and packaged Windows checks, including route imports, journal progress, Commander/replay isolation, persistence, mining estimates/collectors and alien inventory. Production build, upgrade, original-key signature and updater receipts are tracked in the [v0.12.2 release report](docs/RELEASE-0.12.2.md). The v0.12.2 release verified its predecessor’s signed updater download. No installer is executed by acceptance tests. Actual gameplay, physical monitor/DPI combinations and audible GoXLR output retain manual acceptance limits.
+The Windows package passed extraction, the 36 language combinations and six-language playback checks. The Ubuntu runner verified package contents for DEB, RPM and AppImage and launched the installed DEB under Xvfb. Interactive installer lifecycle, Linux audio, in-game overlays and native-speaker review remain open. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
 
 ## Local data and recovery
 
@@ -138,9 +122,9 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 
 ## Documentation and attribution
 
-- [Current release](docs/RELEASE-0.12.4.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
+- [Changelog](CHANGELOG.md) · [User guide](docs/USER-GUIDE.md) · [Preview guide](docs/PREVIEW.md)
 - [Explorer operations](docs/explorer-operations.md) · [Exobiology Intelligence](docs/exobiology-intelligence.md) · [Powerplay sources](docs/powerplay-sources.md)
-- [Architecture](docs/ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
+- [Architecture](ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Historical version-specific documents describe their original builds; use the v0.12.2 report for current release acceptance.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. See the production release procedure for final package verification.

@@ -83,3 +83,12 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.elite-intel-action-result {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.elite-intel-settings textarea {
+  width: 100%;
+  box-sizing: border-box;
+}

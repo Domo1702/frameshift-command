@@ -1,12 +1,24 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
 // A synthetic implementation of the agreed server extension. Never opens Elite Intel.
-export async function eliteIntelServer({ acknowledge = true } = {}) {
+// `speech` offers the speech lifecycle (docs/ELITE-INTEL.md, "Speech"): every accepted line is reported finished.
+export async function eliteIntelServer({
+  acknowledge = true,
+  announce = true,
+  speech = true,
+} = {}) {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);
   });
+  /**
+   * Every message FrameShift sent, parsed. The fields the specs read; others are kept as sent.
+   * @type {Array<{ version?: number; type?: string; id?: string; ok?: boolean;
+   *   data?: Record<string, unknown>; error?: { code: string; message: string };
+   *   pages?: { id: string; label: string; tabs?: unknown[] }[]; tools?: { name: string }[];
+   *   [key: string]: unknown }>}
+   */
   const messages = [];
   let connections = 0;
   server.on('connection', (socket) => {
@@ -21,8 +33,18 @@ export async function eliteIntelServer({ acknowledge = true } = {}) {
             type: 'integration.registered',
             client: 'frameshift-command',
             ok: true,
+            ...(speech ? { speechLifecycle: true } : {}),
           }),
         );
+      }
+      if (announce && message.type === 'announce' && message.source === 'frameshift-command') {
+        socket.send(
+          JSON.stringify({ version: 1, type: 'announce_result', id: message.id, ok: true }),
+        );
+        if (speech)
+          socket.send(
+            JSON.stringify({ version: 1, type: 'announce_finished', id: message.id, ok: true }),
+          );
       }
     });
   });
@@ -57,4 +79,13 @@ export const openPage = (page, id) => ({
   target: 'frameshift-command',
   tool: 'frameshift_open_page',
   arguments: { page },
+});
+
+export const selectHudMode = (mode, id, temporary = false) => ({
+  version: 1,
+  type: 'tool_call',
+  id,
+  target: 'frameshift-command',
+  tool: 'frameshift_set_hud_mode',
+  arguments: { mode, temporary },
 });

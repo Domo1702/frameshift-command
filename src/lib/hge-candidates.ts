@@ -1,15 +1,17 @@
+import { spanshRows, type SpanshRow } from './spansh';
 import { useQueries } from '@tanstack/react-query';
 import { hgeRules, matchingFactions } from './intelligence';
 import { queuedSpansh } from './spansh-queue';
-import type { Commander, JournalRecord, ProviderResult } from './types';
-import { errorText } from './utils';
+import type { Commander, ProviderResult } from './types';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 import { useApp } from './store';
 import { normalizeSearchRadius, compareNearbyReports } from './search-preferences';
 import { currentSignals, isHighGradeSignal } from './signals';
 
 export const hgeRadius = 100;
 export function pinpointedHge(
-  candidate: JournalRecord,
+  candidate: SpanshRow,
   c: Commander | undefined,
   now: number,
   demo: boolean,
@@ -34,7 +36,7 @@ export function pinpointedHge(
       Number.isFinite(Date.parse(s.evidence?.observed_at ?? '')) &&
       Date.parse(s.evidence.observed_at) <= now &&
       Number.isFinite(Date.parse(s.evidence?.expires_at ?? '')) &&
-      Date.parse(s.evidence.expires_at) > now,
+      Date.parse(s.evidence.expires_at ?? '') > now,
   );
 }
 const signature = (rule: (typeof hgeRules)[number]) =>
@@ -44,7 +46,7 @@ export const hgeGroups = hgeRules.filter(
 );
 export type HgeCandidateRow = {
   material: string;
-  candidate?: JournalRecord;
+  candidate?: SpanshRow;
   result?: ProviderResult;
   loading: boolean;
   queried: boolean;
@@ -64,10 +66,9 @@ export function nearestHgeCandidate(
   radius = hgeRadius,
   now = Date.now(),
 ) {
-  return (result?.data.results ?? [])
+  return spanshRows(result)
     .filter(
-      (r: JournalRecord) =>
-        typeof r.name === 'string' &&
+      (r) =>
         r.name.trim() &&
         Number.isFinite(r.distance) &&
         r.distance >= 0 &&
@@ -75,15 +76,8 @@ export function nearestHgeCandidate(
         r.needs_permit === false &&
         rule.states.some((state) => matchingFactions(r, state, rule.allegiances).length > 0),
     )
-    .sort((a: JournalRecord, b: JournalRecord) =>
-      compareNearbyReports(
-        a as { distance: number },
-        b as { distance: number },
-        a.updated_at,
-        b.updated_at,
-        now,
-      ),
-    )[0] as JournalRecord | undefined;
+    .sort((a, b) => compareNearbyReports(a, b, a.updated_at, b.updated_at, now))
+    .at(0);
 }
 // This hook lives in App, so journal jumps trigger scans while any page is open.
 export function useHgeCandidates(
@@ -145,7 +139,7 @@ export function useHgeCandidates(
         result: q.data,
         queried: eligible && q.isSuccess,
         loading: eligible && q.isFetching,
-        error: eligible && q.error ? errorText(q.error) : undefined,
+        error: eligible && q.error ? localizedErrorText(translator.engine, q.error) : undefined,
       };
     }),
   };

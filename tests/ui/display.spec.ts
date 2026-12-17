@@ -59,7 +59,10 @@ test('portrait dashboard is readable without horizontal overflow and preferences
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(16);
-  await page.screenshot({ path: 'docs/screenshots/portrait-dashboard.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/screenshots/portrait-dashboard.png',
+    fullPage: true,
+  });
   await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).click();
   await openSettingsGroup(page, 'Display & Replay', 'Interface');
   await page.getByLabel('Interface text size').selectOption('extra-large');

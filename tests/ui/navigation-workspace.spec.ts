@@ -1,12 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
-import { navigationSnapshot, installNavigationBridge } from '../navigation-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { navigationSnapshot, navigationBridgeScript } from '../navigation-fixture.mjs';
 async function setup(page: Page, hud = false) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: navigationSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
-  await page.addInitScript(installNavigationBridge);
+  await installBridge(page, navigationSnapshot());
+  await page.addInitScript({ content: navigationBridgeScript() });
   await page.goto(hud ? '/?view=navigation-overlay' : '/');
   if (!hud)
     await page.locator('.sidebar').getByRole('button', { name: 'Navigation', exact: true }).click();
@@ -47,7 +44,7 @@ for (const [width, height] of [
     );
     if ((width === 1080 && height === 960) || width === 1920 || width === 560)
       await page.screenshot({
-        path: `docs/screenshots/navigation-simple/tracker-${width}x${height}.png`,
+        path: `test-results/screenshots/navigation-simple/tracker-${width}x${height}.png`,
       });
   });
 test('pause, resume, rename and manual correction preserve the selected itinerary', async ({
@@ -70,21 +67,33 @@ test('pause, resume, rename and manual correction preserve the selected itinerar
   await page.getByRole('button', { name: 'Set next stop', exact: true }).click();
   await expect(page.locator('.nav-next-system')).toContainText('SYNTHETIC LONG SYSTEM 4');
 });
+test('a finished route offers Restart route, which tracks it again from the start', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.getByText('Route actions', { exact: true }).click();
+  await page.getByLabel('Correct next stop', { exact: true }).selectOption('14');
+  await page.getByRole('button', { name: 'Set next stop', exact: true }).click();
+  await page.getByRole('button', { name: 'Mark reached', exact: true }).click();
+  await expect(page.locator('.nav-next-system')).toContainText('DESTINATION REACHED');
+  await expect(page.getByRole('button', { name: 'Mark reached', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Restart route', exact: true }).click();
+  await expect(page.locator('.nav-next-system')).toContainText('SYNTHETIC LONG SYSTEM 2');
+  await expect(page.getByRole('button', { name: 'Mark reached', exact: true })).toBeEnabled();
+});
 test('portable JSON remains exportable and the saved library does not switch tracking on selection', async ({
   page,
 }) => {
   await setup(page);
-  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation.routes[0];
+  const plan = navigationSnapshot().state.commanders['QA:Live'].navigation!.routes[0];
   plan.name = 'Portable test route';
-  await page
-    .getByLabel('Navigation route file', { exact: true })
-    .setInputFiles({
-      name: 'portable.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
-      ),
-    });
+  await page.getByLabel('Navigation route file', { exact: true }).setInputFiles({
+    name: 'portable.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ format: 'frameshift-navigation', version: 1, route: plan }),
+    ),
+  });
   await page.getByRole('button', { name: 'Save for later', exact: true }).click();
   await expect(page.locator('.nav-route-hero')).toContainText('portable');
   await page.getByText('Route actions', { exact: true }).click();
@@ -92,14 +101,16 @@ test('portable JSON remains exportable and the saved library does not switch tra
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const stream = await (await download).createReadStream();
   const chunks: Buffer[] = [];
-  for await (const chunk of stream!) chunks.push(chunk);
-  const exported = JSON.parse(Buffer.concat(chunks).toString());
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const exported = JSON.parse(Buffer.concat(chunks).toString()) as {
+    format: string;
+    route: { reviewed: boolean };
+  };
   expect(exported.format).toBe('frameshift-navigation');
   expect(exported.route.reviewed).toBe(false);
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation.active,
+      () => window.__dashboardFixture.snapshot().state.commanders['QA:Live'].navigation!.active,
     ),
   ).toBe('test');
   await page.getByRole('button', { name: 'Track route', exact: true }).click();
@@ -119,5 +130,5 @@ test('HUD modes and independent visibility/settings', async ({ page }) => {
     }),
   ).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'docs/screenshots/navigation/hud-carrier.png' });
+  await page.screenshot({ path: 'test-results/screenshots/navigation/hud-carrier.png' });
 });

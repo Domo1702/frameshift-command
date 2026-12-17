@@ -1,13 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 test('reference Combat panels retain live readings with correctly scoped transparent hull visuals', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: operationsSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, operationsSnapshot());
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await page
@@ -35,12 +32,29 @@ test('reference Combat panels retain live readings with correctly scoped transpa
     });
     expect(geometry).toEqual({ arranged: true, overflow: false, documentOverflow: false });
     if (width === 1904 || width === 1064)
-      await page.screenshot({ path: `docs/screenshots/combat-art/combat-status-${width}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/combat-art/combat-status-${width}.png`,
+      });
     await loadout.scrollIntoViewIfNeeded();
     expect(await loadout.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await expect(loadout.locator('img')).toHaveJSProperty('complete', true);
+    for (const card of [own, loadout]) {
+      const art = await card
+        .locator('.ops-ship-visual img')
+        .evaluate(async (img: HTMLImageElement) => {
+          await img.decode();
+          const frame = img.closest('.ops-ship-visual')?.getBoundingClientRect();
+          const bounds = img.getBoundingClientRect();
+          return {
+            fits: !!frame && bounds.width <= frame.width + 1 && bounds.height <= frame.height + 1,
+            fit: getComputedStyle(img).objectFit,
+          };
+        });
+      expect(art).toEqual({ fits: true, fit: 'contain' });
+    }
     if (width === 1904 || width === 1064)
-      await page.screenshot({ path: `docs/screenshots/combat-art/combat-loadout-${width}.png` });
+      await page.screenshot({
+        path: `test-results/screenshots/combat-art/combat-loadout-${width}.png`,
+      });
   }
   const alpha = await own.locator('img').evaluate(async (el: HTMLImageElement) => {
     await el.decode();
@@ -53,9 +67,9 @@ test('reference Combat panels retain live readings with correctly scoped transpa
   });
   expect(alpha).toBe(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.ships['21'] = { Ship: 'python', ShipName: 'SYNTHETIC PYTHON', Modules: [] };
     c.current_ship = '21';
     f.update(s);

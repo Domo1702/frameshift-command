@@ -1,6 +1,8 @@
 import { miningName, hotspotCommodities, hgeRules } from './intelligence';
 import { currentSignals, isHighGradeSignal } from './signals';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult, Signal } from './types';
+import type { Faction } from './generated/Faction';
+import { spanshRows } from './spansh';
 
 export type PristineSpot = {
   key: string;
@@ -23,6 +25,13 @@ const sameName = (a: unknown, b: unknown) =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 const mappedMineral = (value: string) =>
   hotspotCommodities.find((name) => miningName(name) === miningName(value));
+/** What the arrival alerts see in the current system, whether or not anything is new. */
+type ArrivalCurrent = {
+  hge: number;
+  spots: PristineSpot[];
+  potential: string[];
+  informationSpots: PristineSpot[];
+};
 export function arrivalVisitKey(c?: Commander) {
   return c?.system?.StarSystem
     ? `${c.id}:${c.system.StarSystem}:${c.system.SystemAddress ?? ''}:${c.system.evidence?.observed_at ?? ''}:${c.companion?.SurfaceSession?.timestamp ?? ''}`
@@ -46,16 +55,17 @@ export function liveHgeSignals(c: Commander | undefined, now: number) {
       s.evidence.classification === 'LIVE_CONFIRMED' &&
       dateKnown(s.evidence.observed_at, now) &&
       Number.isFinite(Date.parse(s.evidence.expires_at ?? '')) &&
-      Date.parse(s.evidence.expires_at) > now,
+      Date.parse(s.evidence.expires_at ?? '') > now,
   );
 }
 export function pristineJournalSpots(c: Commander | undefined, now: number): PristineSpot[] {
   return Object.values(c?.surface_bodies ?? {}).flatMap((body) => {
+    const ringEvidence = body.ring_evidence;
     if (
       !sameName(body.system, c?.system?.StarSystem) ||
-      !pristine(body.reserve_level) ||
-      body.ring_evidence?.provider !== 'Journal' ||
-      !dateKnown(body.ring_evidence.observed_at, now)
+      !pristine(body.ReserveLevel) ||
+      ringEvidence?.provider !== 'Journal' ||
+      !dateKnown(ringEvidence.observed_at, now)
     )
       return [];
     if (
@@ -63,13 +73,14 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
       String(body.system_address) !== String(c.system.SystemAddress)
     )
       return [];
-    return (body.rings ?? []).flatMap((ring: JournalRecord) =>
+    return (body.Rings ?? []).flatMap((ring) =>
       Object.values(c?.hotspots ?? {}).flatMap((h) => {
         const mineral = mappedMineral(h.type ?? '');
         if (
           !mineral ||
           h.body !== ring.Name ||
           !sameName(h.system, c?.system?.StarSystem) ||
+          h.count == null ||
           !Number.isInteger(h.count) ||
           h.count <= 0 ||
           h.evidence?.provider !== 'Journal' ||
@@ -83,7 +94,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
           return [];
         return [
           {
-            key: `${ring.Name}:${mineral}:${h.evidence.observed_at}:${body.ring_evidence.observed_at}`,
+            key: `${ring.Name}:${mineral}:${h.evidence.observed_at}:${ringEvidence.observed_at}`,
             ring: ring.Name,
             body: typeof body.body === 'string' ? body.body : undefined,
             mineral,
@@ -92,7 +103,7 @@ export function pristineJournalSpots(c: Commander | undefined, now: number): Pri
             observed: h.evidence.observed_at,
             freshLocal:
               h.evidence.classification === 'LIVE_CONFIRMED' ||
-              body.ring_evidence.classification === 'LIVE_CONFIRMED',
+              ringEvidence.classification === 'LIVE_CONFIRMED',
           },
         ];
       }),
@@ -113,7 +124,7 @@ export function pristineCommunitySpots(
     Date.parse(result.expires_at) <= now
   )
     return [];
-  return (result.data.results ?? []).flatMap((body: JournalRecord) => {
+  return spanshRows(result).flatMap((body) => {
     if (
       !sameName(body.system_name, system) ||
       (requirePristine ? !pristine(body.reserve_level) : pristine(body.reserve_level)) ||
@@ -121,19 +132,19 @@ export function pristineCommunitySpots(
       Math.abs(body.distance) > 0.000001
     )
       return [];
-    return (body.rings ?? []).flatMap((ring: JournalRecord) =>
-      (ring.signals ?? []).flatMap((s: JournalRecord) => {
+    return (body.rings ?? []).flatMap((ring) =>
+      (ring.signals ?? []).flatMap((s) => {
         const mineral = mappedMineral(s.name ?? '');
         return mineral &&
-          typeof ring.name === 'string' &&
-          ring.name.trim() &&
+          ring.name?.trim() &&
+          s.count != null &&
           Number.isInteger(s.count) &&
           s.count > 0
           ? [
               {
                 key: `${ring.name}:${mineral}`,
                 ring: ring.name,
-                body: typeof body.name === 'string' ? body.name : undefined,
+                body: body.name,
                 mineral,
                 count: s.count,
                 source: 'Reported' as const,
@@ -151,7 +162,7 @@ export function pristineCommunitySpots(
 export function potentialHgeMaterials(c?: Commander): string[] {
   const system = c?.system;
   if (!system) return [];
-  const factions =
+  const factions: Pick<Faction, 'Allegiance' | 'FactionState' | 'ActiveStates'>[] =
     Array.isArray(system.Factions) && system.Factions.length
       ? system.Factions
       : [
@@ -162,13 +173,8 @@ export function potentialHgeMaterials(c?: Commander): string[] {
         ];
   const materials = hgeRules
     .filter((rule) =>
-      factions.some((f: JournalRecord) => {
-        const states = [
-          f.FactionState,
-          ...(Array.isArray(f.ActiveStates)
-            ? f.ActiveStates.map((s: JournalRecord) => s.State)
-            : []),
-        ];
+      factions.some((f) => {
+        const states = [f.FactionState, ...(f.ActiveStates ?? []).map((s) => s.State)];
         return (
           rule.states.some((state) =>
             states.some(
@@ -178,7 +184,7 @@ export function potentialHgeMaterials(c?: Commander): string[] {
                   state.toLowerCase().replace(/[^a-z]/g, ''),
             ),
           ) &&
-          (!rule.allegiances.length || rule.allegiances.includes(f.Allegiance))
+          (!rule.allegiances.length || rule.allegiances.includes(f.Allegiance ?? ''))
         );
       }),
     )
@@ -229,6 +235,7 @@ export class ArrivalTracker {
         !sameName(h.system, c?.system?.StarSystem) ||
         typeof h.body !== 'string' ||
         !h.body.trim() ||
+        h.count == null ||
         !Number.isInteger(h.count) ||
         h.count <= 0 ||
         h.evidence?.provider !== 'Journal' ||
@@ -249,7 +256,7 @@ export class ArrivalTracker {
               (b.system_address == null ||
                 c?.system?.SystemAddress == null ||
                 String(b.system_address) === String(c.system.SystemAddress)) &&
-              b.rings?.some((r: JournalRecord) => r.Name === h.body),
+              b.Rings?.some((r) => r.Name === h.body),
           )?.body,
           mineral,
           count: h.count,
@@ -260,34 +267,28 @@ export class ArrivalTracker {
       ];
     });
     const hge = liveHgeSignals(c, now);
-    const signature = (s: JournalRecord) =>
+    const signature = (s: Signal) =>
       `${s.evidence.source_id}:${s.evidence.observed_at}:${s.USSType ?? s.SignalName}:${s.TimeRemaining ?? ''}:${Object.entries(c?.signals ?? {}).find(([, value]) => value === s)?.[0] ?? ''}`;
-    if (!enabled || demo || !key) {
+    // `key` is empty unless the commander has a current system, so the last check only tells the compiler so.
+    if (!enabled || demo || !key || !c?.system) {
       this.visit = '';
       this.commander = '';
       this.session = '';
       this.armed = false;
-      return {
-        key,
-        opportunity: null,
-        current: {
-          hge: 0,
-          spots: [] as PristineSpot[],
-          potential: [] as string[],
-          informationSpots: [] as PristineSpot[],
-        },
-      };
+      const nothing: ArrivalCurrent = { hge: 0, spots: [], potential: [], informationSpots: [] };
+      return { key, opportunity: null, current: nothing };
     }
+    const system = c.system;
     if (key !== this.visit) {
       this.armed =
-        this.commander === c!.id &&
+        this.commander === c.id &&
         this.session === session &&
         !!this.visit &&
-        ['FSDJump', 'CarrierJump'].includes(c!.system!.event) &&
-        c!.system!.evidence?.classification === 'LIVE_CONFIRMED' &&
-        dateKnown(c!.system!.evidence?.observed_at, now);
+        ['FSDJump', 'CarrierJump'].includes(system.event ?? '') &&
+        system.evidence?.classification === 'LIVE_CONFIRMED' &&
+        dateKnown(system.evidence?.observed_at, now);
       this.visit = key;
-      this.commander = c!.id;
+      this.commander = c.id;
       this.session = session;
       this.announced.clear();
       this.knownHge = new Set(this.armed ? [] : hge.map(signature));
@@ -303,13 +304,13 @@ export class ArrivalTracker {
     const reports = this.armed
       ? [report, ...miningReports].filter((r): r is ProviderResult => !!r)
       : [];
-    const remote = reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem, now));
+    const remote = reports.flatMap((r) => pristineCommunitySpots(r, system.StarSystem ?? '', now));
     const byRing = new Map<string, PristineSpot>();
     [...remote, ...local].forEach((s) => byRing.set(`${s.ring}:${s.mineral}`, s));
     const spots = [...byRing.values()];
     const informationByRing = new Map<string, PristineSpot>();
     [
-      ...reports.flatMap((r) => pristineCommunitySpots(r, c!.system!.StarSystem, now, false)),
+      ...reports.flatMap((r) => pristineCommunitySpots(r, system.StarSystem ?? '', now, false)),
       ...localInformation,
     ].forEach((s) => {
       if (!byRing.has(`${s.ring}:${s.mineral}`)) informationByRing.set(`${s.ring}:${s.mineral}`, s);
@@ -338,14 +339,14 @@ export class ArrivalTracker {
     if (newPotential) this.announced.add('potential');
     const notify =
       newPotential || freshHge.length > 0 || freshSpots.length > 0 || freshInformation.length > 0;
-    const current = { hge: hge.length, spots, potential, informationSpots };
+    const current: ArrivalCurrent = { hge: hge.length, spots, potential, informationSpots };
     return {
       key,
       current,
       opportunity: notify
         ? {
             visit: key,
-            system: c!.system!.StarSystem,
+            system: system.StarSystem,
             hge: freshHge.length ? hge.length : 0,
             spots: freshSpots,
             informationSpots: freshInformation,

@@ -1,0 +1,604 @@
+[
+    {
+        "archive_commit":  {
+                               "max_ms":  17.9417,
+                               "p50_ms":  3.8245,
+                               "p95_ms":  15.0853,
+                               "p99_ms":  16.7344,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1426.8081000000009,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.0005,
+                                    "p50_ms":  0.0,
+                                    "p95_ms":  0.00009999999999999999,
+                                    "p99_ms":  0.00019999999999999998,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "multi-year",
+        "committed_bytes":  20868294,
+        "database_bytes":  90869760,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  8897.7706,
+        "history":  {
+                        "max_ms":  32.0398,
+                        "p50_ms":  31.4746,
+                        "p95_ms":  32.0398,
+                        "p99_ms":  32.0398,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4084140,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  191.0257,
+                                  "p50_ms":  167.25590000000003,
+                                  "p95_ms":  175.4479,
+                                  "p99_ms":  191.0257,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  228.6927,
+                                   "p50_ms":  5.3866000000000005,
+                                   "p95_ms":  195.9646,
+                                   "p99_ms":  228.6927,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  103.52210000000001,
+        "open_ms":  85.22349999999999,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  5879272,
+        "phase_inline_ms":  [
+                                1944.2346000000002,
+                                0.5448000000000001,
+                                1138.1871999999998,
+                                1788.5929
+                            ],
+        "phase_wall_ms":  [
+                              2730.0111,
+                              2059.1928,
+                              2159.3070000000002,
+                              1863.6869
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9902340,
+        "snapshot_ms":  119.4833,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  227.9157,
+        "warm_verify_ms":  81.55940000000001,
+        "process_cpu_sampled_ms":  9781.25,
+        "process_peak_working_set_sampled_bytes":  322539520
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  23.6416,
+                               "p50_ms":  3.8552,
+                               "p95_ms":  16.878,
+                               "p99_ms":  20.895,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1516.0064999999984,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.0003,
+                                    "p50_ms":  0.0,
+                                    "p95_ms":  0.00009999999999999999,
+                                    "p99_ms":  0.0003,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "multi-year",
+        "committed_bytes":  20868294,
+        "database_bytes":  90824704,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  9030.3946,
+        "history":  {
+                        "max_ms":  31.656200000000002,
+                        "p50_ms":  29.5135,
+                        "p95_ms":  31.656200000000002,
+                        "p99_ms":  31.656200000000002,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4063458,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  196.6722,
+                                  "p50_ms":  165.8008,
+                                  "p95_ms":  178.41389999999998,
+                                  "p99_ms":  196.6722,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  206.27110000000002,
+                                   "p50_ms":  5.0264999999999995,
+                                   "p95_ms":  203.7928,
+                                   "p99_ms":  206.27110000000002,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  108.21759999999999,
+        "open_ms":  89.04990000000001,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  5858672,
+        "phase_inline_ms":  [
+                                2036.7106,
+                                0.541,
+                                1106.0293000000001,
+                                1783.4389
+                            ],
+        "phase_wall_ms":  [
+                              2821.2045999999996,
+                              2115.7997,
+                              2131.9517,
+                              1872.0174
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9840228,
+        "snapshot_ms":  115.3685,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  248.4644,
+        "warm_verify_ms":  84.7736,
+        "process_cpu_sampled_ms":  9890.625,
+        "process_peak_working_set_sampled_bytes":  323698688
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  52.4705,
+                               "p50_ms":  3.9289,
+                               "p95_ms":  16.212600000000002,
+                               "p99_ms":  21.2248,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1590.6463999999983,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.00019999999999999998,
+                                    "p50_ms":  0.0,
+                                    "p95_ms":  0.00009999999999999999,
+                                    "p99_ms":  0.00019999999999999998,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "multi-year",
+        "committed_bytes":  20868294,
+        "database_bytes":  90861568,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  10565.6058,
+        "history":  {
+                        "max_ms":  29.6477,
+                        "p50_ms":  27.957800000000002,
+                        "p95_ms":  29.6477,
+                        "p99_ms":  29.6477,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4084167,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  183.8239,
+                                  "p50_ms":  165.3646,
+                                  "p95_ms":  172.6104,
+                                  "p99_ms":  183.8239,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  240.102,
+                                   "p50_ms":  6.0684,
+                                   "p95_ms":  194.3351,
+                                   "p99_ms":  240.102,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  105.67559999999999,
+        "open_ms":  87.5884,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  6175912,
+        "phase_inline_ms":  [
+                                2179.8835,
+                                0.609,
+                                2501.7207,
+                                1742.5381
+                            ],
+        "phase_wall_ms":  [
+                              2963.4724,
+                              2158.7793,
+                              3536.3328,
+                              1819.0396
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9902448,
+        "snapshot_ms":  118.5693,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  222.7112,
+        "warm_verify_ms":  78.2461,
+        "process_cpu_sampled_ms":  9562.5,
+        "process_peak_working_set_sampled_bytes":  319188992
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  174.1007,
+                               "p50_ms":  4.2154,
+                               "p95_ms":  15.8932,
+                               "p99_ms":  21.0442,
+                               "samples":  384
+                           },
+        "archive_commit_total_ms":  2413.0414,
+        "archive_files":  1,
+        "archive_records":  98304,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.00019999999999999998,
+                                    "p50_ms":  0.00009999999999999999,
+                                    "p95_ms":  0.00009999999999999999,
+                                    "p99_ms":  0.00019999999999999998,
+                                    "samples":  384
+                                },
+        "body_bytes":  37747264,
+        "case":  "single",
+        "committed_bytes":  37180400,
+        "database_bytes":  161427456,
+        "fingerprint_bytes":  981760,
+        "full_import_ms":  16507.8194,
+        "history":  {
+                        "max_ms":  50.6143,
+                        "p50_ms":  47.8259,
+                        "p95_ms":  50.6143,
+                        "p99_ms":  50.6143,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  7282550,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  328.2832,
+                                  "p50_ms":  285.9126,
+                                  "p95_ms":  326.32090000000005,
+                                  "p99_ms":  328.2832,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  362.30649999999997,
+                                   "p50_ms":  5.774,
+                                   "p95_ms":  333.56629999999996,
+                                   "p99_ms":  362.30649999999997,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  99.1349,
+        "open_ms":  90.8578,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  7749752,
+        "phase_inline_ms":  [
+                                2663.1672000000003,
+                                1.6252,
+                                2127.2587,
+                                3064.4784
+                            ],
+        "phase_wall_ms":  [
+                              3699.321,
+                              5670.143,
+                              3907.8247,
+                              3138.9056
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  17594545,
+        "snapshot_ms":  214.98909999999998,
+        "source_bytes":  37180400,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  406.50350000000003,
+        "warm_verify_ms":  1.6934,
+        "process_cpu_sampled_ms":  19296.875,
+        "process_peak_working_set_sampled_bytes":  546041856
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  33.2202,
+                               "p50_ms":  3.9852000000000003,
+                               "p95_ms":  16.2743,
+                               "p99_ms":  26.7931,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1556.0077000000013,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.0003,
+                                    "p50_ms":  0.00009999999999999999,
+                                    "p95_ms":  0.00019999999999999998,
+                                    "p99_ms":  0.0003,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "eco",
+        "committed_bytes":  20868294,
+        "database_bytes":  90873856,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  27360.3302,
+        "history":  {
+                        "max_ms":  29.9554,
+                        "p50_ms":  29.311799999999998,
+                        "p95_ms":  29.9554,
+                        "p99_ms":  29.9554,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4084182,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  184.48129999999998,
+                                  "p50_ms":  164.15759999999997,
+                                  "p95_ms":  170.25650000000002,
+                                  "p99_ms":  184.48129999999998,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  207.3912,
+                                   "p50_ms":  3.4754,
+                                   "p95_ms":  189.2706,
+                                   "p99_ms":  207.3912,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  113.6029,
+        "open_ms":  87.70219999999999,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  6386032,
+        "phase_inline_ms":  [
+                                2134.8498999999997,
+                                0.3017,
+                                1117.4603,
+                                1357.2683
+                            ],
+        "phase_wall_ms":  [
+                              10818.558299999999,
+                              2138.957,
+                              12813.4113,
+                              1501.0558
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9902505,
+        "snapshot_ms":  116.5619,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  231.8539,
+        "warm_verify_ms":  80.7922,
+        "process_cpu_sampled_ms":  10031.25,
+        "process_peak_working_set_sampled_bytes":  322895872
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  17.2808,
+                               "p50_ms":  3.8688,
+                               "p95_ms":  14.5732,
+                               "p99_ms":  16.514999999999997,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1418.2480000000005,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.00019999999999999998,
+                                    "p50_ms":  0.0,
+                                    "p95_ms":  0.00009999999999999999,
+                                    "p99_ms":  0.00019999999999999998,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "performance",
+        "committed_bytes":  20868294,
+        "database_bytes":  90869760,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  9143.375600000001,
+        "history":  {
+                        "max_ms":  34.374700000000004,
+                        "p50_ms":  31.3169,
+                        "p95_ms":  34.374700000000004,
+                        "p99_ms":  34.374700000000004,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4084197,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  188.99689999999998,
+                                  "p50_ms":  166.3006,
+                                  "p95_ms":  183.538,
+                                  "p99_ms":  188.99689999999998,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  401.28770000000003,
+                                   "p50_ms":  5.2851,
+                                   "p95_ms":  260.521,
+                                   "p99_ms":  401.28770000000003,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  103.42030000000001,
+        "open_ms":  86.2546,
+        "paused_ms":  0.0,
+        "peak_wal_bytes":  5879272,
+        "phase_inline_ms":  [
+                                1926.4704,
+                                0.5646,
+                                1701.6883,
+                                2168.2743
+                            ],
+        "phase_wall_ms":  [
+                              2423.5471,
+                              2005.4986999999999,
+                              2361.8868,
+                              2265.8284000000003
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9902568,
+        "snapshot_ms":  120.5821,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  234.0317,
+        "warm_verify_ms":  79.32010000000001,
+        "process_cpu_sampled_ms":  9562.5,
+        "process_peak_working_set_sampled_bytes":  322547712
+    },
+    {
+        "archive_commit":  {
+                               "max_ms":  86.326,
+                               "p50_ms":  4.2584,
+                               "p95_ms":  16.317,
+                               "p99_ms":  54.9849,
+                               "samples":  288
+                           },
+        "archive_commit_total_ms":  1747.7823000000005,
+        "archive_files":  144,
+        "archive_records":  55296,
+        "archive_writer_wait":  {
+                                    "max_ms":  0.0003,
+                                    "p50_ms":  0.00009999999999999999,
+                                    "p95_ms":  0.00019999999999999998,
+                                    "p99_ms":  0.0003,
+                                    "samples":  288
+                                },
+        "body_bytes":  21126784,
+        "case":  "constrained",
+        "committed_bytes":  20868294,
+        "database_bytes":  90824704,
+        "fingerprint_bytes":  552960,
+        "full_import_ms":  27518.2389,
+        "history":  {
+                        "max_ms":  33.8827,
+                        "p50_ms":  31.409699999999997,
+                        "p95_ms":  33.8827,
+                        "p99_ms":  33.8827,
+                        "samples":  5
+                    },
+        "history_ipc_bytes":  4063452,
+        "history_plan":  [
+                             "SEARCH explorer_records USING INDEX shadow_explorer_history (commander=? AND kind=?)",
+                             "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+                         ],
+        "live_after_import":  {
+                                  "max_ms":  183.9534,
+                                  "p50_ms":  161.1126,
+                                  "p95_ms":  172.4915,
+                                  "p99_ms":  183.9534,
+                                  "samples":  20
+                              },
+        "live_during_import":  {
+                                   "max_ms":  210.2338,
+                                   "p50_ms":  3.7042,
+                                   "p95_ms":  191.6468,
+                                   "p99_ms":  210.2338,
+                                   "samples":  24
+                               },
+        "live_ready_ms":  115.8133,
+        "open_ms":  89.321,
+        "paused_ms":  52.3222,
+        "peak_wal_bytes":  5677392,
+        "phase_inline_ms":  [
+                                2338.2178,
+                                0.3139,
+                                1162.2381,
+                                1386.8287
+                            ],
+        "phase_wall_ms":  [
+                              10896.511999999999,
+                              2106.9761,
+                              12895.7113,
+                              1529.0371
+                          ],
+        "replay_plan":  [
+                            "SCAN e USING INDEX sqlite_autoindex_journal_events_1",
+                            "CORRELATED SCALAR SUBQUERY 1",
+                            "SEARCH earlier USING INDEX event_digest (digest=?)"
+                        ],
+        "snapshot_bytes":  9840204,
+        "snapshot_ms":  112.6601,
+        "source_bytes":  20868294,
+        "sqlite_mode":  "wal",
+        "sqlite_synchronous":  2,
+        "wal_checkpoint":  [
+                               0,
+                               8,
+                               8
+                           ],
+        "warm_open_ms":  225.7524,
+        "warm_verify_ms":  77.4547,
+        "process_cpu_sampled_ms":  10109.375,
+        "process_peak_working_set_sampled_bytes":  317448192
+    }
+]

@@ -1,6 +1,6 @@
 # Supplemental ship catalogue
 
-`ship-catalog-updates.json` adds Anaconda Mk II to the separately pinned Coriolis catalogue. `scripts/apply-ship-catalog-updates.mjs` reapplies the additions when the catalogue is compiled. Existing hulls keep their existing numbers.
+`ship-catalog-updates.json` adds Anaconda Mk II and Copperhead to the separately pinned Coriolis catalogue. `scripts/apply-ship-catalog-updates.mjs` reapplies the additions when the catalogue is compiled. Existing hulls keep their existing numbers.
 
 Elite Dangerous ship designs, identifiers and game statistics remain the property of Frontier Developments plc. Frontier's [media usage rules](https://forums.frontier.co.uk/threads/elite-dangerous-media-usage-rules.510879/) apply; these are not represented as MIT-licensed game data. FrameShift Command is not endorsed by Frontier.
 
@@ -11,3 +11,5 @@ The journal symbol and restricted slot mappings were cross-checked with [Elite D
 `shipyard.csv` and `outfitting.csv` retain the EDCD FDevIDs baseline. The appended Anaconda Mk II, its bulkheads and size-6 cargo rack identities come from the EDSY snapshot above, as FDevIDs does not yet include them. Unknown entitlement identifiers are left empty.
 
 The hull illustration is the Almanac's `assets/ships/AnacondaMkII/illustration.svg` at that revision. Its MIT copyright/permission notice is preserved in `public/ships/UPSTREAM-LICENSE.txt`; its game design remains Frontier's. Cinematic artwork and reference-photo notices are in `public/ships/artwork/NOTICES.md` and `public/ships/photos/NOTICES.md`.
+
+The Copperhead record, its five bulkheads, the size-5 Mk II Cargo Rack, Manifest Scan Neutraliser, Scanner Scrambler and Emissions Sink Stabiliser were transcribed from [EDSY's public catalogue](https://edsy.org/eddb.js), version `425009902`, retrieved 2026-12-13; the response SHA-256 is recorded in `ship-catalog-updates.json`. Bulkhead resistances and hull boosts are the standard finishes every Coriolis hull shares. One deliberate departure: EDSY lets the Copperhead's Mk II racks go in any optional slot, but in-game outfitting offers them only in one size-6 and one size-5 slot (`Slot02_Size6`, `Slot03_Size5`, where the stock fit carries them). The catalogue follows the game, which also offers the Emissions Sink Stabiliser only in `Slot09_Size2`. The appended Copperhead rows in `shipyard.csv` and `outfitting.csv` are EDCD FDevIDs rows, revision `87e3d7922bf335ac20006fa4c30717937a359033`. The journal symbol, slot names and reserve fuel were checked against a commander's own Copperhead Loadout events.

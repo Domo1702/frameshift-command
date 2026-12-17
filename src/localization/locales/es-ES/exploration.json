@@ -1,0 +1,1160 @@
+{
+  "explorerOperations": {
+    "accessible": {
+      "explorerOperations": "Operaciones de exploración",
+      "explorerNotificationSettings": "Ajustes de notificaciones de exploración",
+      "explorerWorkspaceViews": "Vistas del espacio de trabajo de exploración",
+      "explorerSelectedSystem": "Sistema seleccionado en exploración"
+    },
+    "text": {
+      "explorer": "Explorador",
+      "exobiology": " y exobiología",
+      "liveJournalIntelligence": "Información del diario en directo, seguimiento de rutas y operaciones de estudio biológico.",
+      "unknownShip": "Nave desconocida",
+      "unknownSystem": "Sistema desconocido",
+      "simulatedReplay": "Repetición simulada",
+      "journalLive": "Diario · En directo",
+      "journalOfflineCached": "Diario · Sin conexión / en caché",
+      "recordedSystem": "Sistema registrado",
+      "fssCompletionRecorded": "Finalización del FSS registrada",
+      "partialUnknownSurvey": "Estudio parcial / desconocido",
+      "discoveryAlertsUse": "Las alertas de descubrimiento solo usan pruebas nuevas en directo. Las actualizaciones de ruta y los mensajes de llegada no se notifican; las importaciones históricas y la repetición no generan notificaciones.",
+      "journalConfirmedObservations": "Las observaciones confirmadas por el diario y las estimaciones se mantienen separadas. Los estudios que faltan figuran como Desconocido. Sin entradas al juego, sin subir diarios y sin trazado automático de rutas."
+    },
+    "heading": {
+      "explorerExobiology": "Exploración y exobiología"
+    },
+    "action": {
+      "historyDiscoveries": "Historial y descubrimientos",
+      "dismiss": "Descartar",
+      "openSystemSearch": "Abrir búsqueda de sistemas",
+      "openCurrentSystem": "Abrir búsqueda del sistema actual",
+      "openGalaxyMap": "Abrir mapa galáctico",
+      "manageLocalDestinations": "Gestionar destinos locales",
+      "engineeringMaterials": "Materiales de ingeniería"
+    },
+    "option": {
+      "currentSystem": "Sistema actual",
+      "liveLocation": " · Ubicación en directo"
+    },
+    "title": {
+      "explorerNotifications": "Notificaciones de exploración"
+    },
+    "label": {
+      "copySystem": "Copiar sistema",
+      "alertBiology": "Señales biológicas confirmadas",
+      "alertAnalysis": "Análisis genético completado",
+      "alertSampling": "Muestra genética registrada",
+      "alertCodex": "Entrada del Códice registrada",
+      "alertValue": "Cuerpo escaneado de alto valor"
+    },
+    "tab": {
+      "overview": "Resumen",
+      "activeRoute": "Ruta activa",
+      "systemBodies": "Sistema y cuerpos",
+      "exobiology": "Exobiología"
+    },
+    "message": {
+      "saveFailed": "No se pudieron guardar las preferencias de exploración: {{error}}",
+      "loadFailed": "No se pudieron cargar las preferencias de exploración: {{error}}"
+    }
+  },
+  "hgeOperations": {
+    "heading": {
+      "hgeFinder": "Buscador de HGE",
+      "confirmedCurrentSystem": "Confirmado en el sistema actual",
+      "highGradeEmissions": "Emisiones de alto grado",
+      "findCandidateSystems": "Buscar sistemas candidatos",
+      "predictedCandidateSystems": "Sistemas candidatos previstos",
+      "matchingFactionConditions": "Condiciones de facción coincidentes"
+    },
+    "text": {
+      "discoverLocalEmissions": "Descubra emisiones locales. Encuentre sistemas prometedores cercanos.",
+      "locationUnknown": "Ubicación desconocida",
+      "simulatedReplay": "Repetición simulada",
+      "currentJournalSystem": "Sistema actual del diario",
+      "connectLocalJournals": "Conectar diarios locales",
+      "signal": "señal",
+      "signals": "señales",
+      "replay": " · Repetición",
+      "includeExpiredObservations": "Incluir observaciones caducadas",
+      "replayObservation": "Observación de repetición",
+      "journalConfirmed": "Confirmado por el diario",
+      "sourceUnknown": "Fuente desconocida",
+      "lifetimeUnknown": "Duración desconocida",
+      "timeLeft": "Quedan {{time}}",
+      "factionUnknown": "Facción desconocida",
+      "materialsUnknownUntil": "Materiales desconocidos hasta la visita",
+      "noConfirmedHge": "No hay ninguna HGE confirmada registrada en este sistema.",
+      "discoverSignalsGame": "Descubra señales en el juego para rellenar esta sección. Puede haber señales no registradas.",
+      "localObservationsShown": "Las observaciones locales mostradas aquí pertenecen al sistema actual. Un salto borra la vista activa, no los registros históricos.",
+      "desiredMaterial": "Material deseado",
+      "referenceSystem": "Sistema de referencia",
+      "radius": "Radio",
+      "suggestedState": "Estado sugerido",
+      "additionalFilters": "Filtros adicionales",
+      "excludePermitSystems": "Excluir sistemas con permiso",
+      "simulatedReplayExternal": "Repetición simulada: las búsquedas externas están desactivadas.",
+      "spanshSearchesOff": "Las búsquedas en Spansh están desactivadas. Actívelas en Ajustes; los informes guardados siguen disponibles.",
+      "manualReference": "Referencia manual: {{reference}}",
+      "followingJournal": "Siguiendo el diario: {{value}}",
+      "sortBy": "Ordenar por",
+      "searchingSupportedCommunity": "Buscando en registros comunitarios compatibles…",
+      "predicted": "Previsto",
+      "factionNameNot": "Nombre de la facción no notificado",
+      "allegianceUnknown": "Lealtad desconocida",
+      "noMatchingReported": "No hay candidatos notificados que coincidan en esta página del proveedor. La cobertura comunitaria es incompleta; pruebe otra página u otro filtro.",
+      "rows": "Filas {{value}}–{{value2}} de {{length}}",
+      "noRows": "No hay filas",
+      "sortingAppliesLoaded": "· La clasificación se aplica a esta página cargada (hasta 50 informes).",
+      "retrieved": " · Obtenido",
+      "chooseMaterialSearch": "Elija un material y busque candidatos notificados según las condiciones de facción. Las predicciones no son una señal descubierta.",
+      "factionConditionsSuggest": "Las condiciones de facción sugieren candidatos; no se garantiza ninguna HGE ni la obtención de materiales.",
+      "predictionRulesSources": "Reglas y fuentes de predicción",
+      "rules": "Reglas ",
+      "newpEngineeringGuide": "Guía de ingeniería de NEWP",
+      "noneElectionConservative": ". None/Election es un subconjunto conservador para la obtención según la lealtad; otras condiciones también pueden generarla. La hora de la observación en origen y la de obtención se mantienen separadas.",
+      "factionMatchOnly": "Solo coincide la facción; no se ha descubierto ninguna señal. Una predicción no garantiza obtener material.",
+      "materialsUnknownUntilVisitedExpiry": "Materiales desconocidos hasta la visita. La caducidad se calcula a partir de la observación original del diario.",
+      "stateUnknown": "Estado desconocido",
+      "permitRequired": "Necesario",
+      "noPermitReported": "Sin permiso registrado"
+    },
+    "accessible": {
+      "confirmedCurrentSystem": "Confirmado en el sistema actual",
+      "detailsForHge": "Detalles de la señal HGE {{value}}",
+      "findCandidateSystems": "Buscar sistemas candidatos",
+      "hgeDesiredMaterial": "Material deseado para HGE",
+      "predictedHgeCandidates": "Sistema de referencia de candidatos HGE previstos",
+      "useCurrentHge": "Usar el sistema actual para HGE",
+      "hgeSuggestedState": "Estado sugerido para HGE",
+      "sortHgeCandidates": "Ordenar candidatos HGE",
+      "viewDetailsFor": "Ver los detalles de {{name}}",
+      "previousHgeCards": "Tarjetas HGE anteriores",
+      "nextHgeCards": "Tarjetas HGE siguientes",
+      "predictedCandidates": "Candidatos HGE previstos"
+    },
+    "placeholder": {
+      "systemName": "Nombre del sistema"
+    },
+    "title": {
+      "followCurrentJournal": "Seguir el sistema actual del diario",
+      "hgeCandidateDetails": "Detalles del candidato HGE",
+      "hgeSignalDetails": "Detalles de la señal HGE"
+    },
+    "action": {
+      "searching": "Buscando…",
+      "viewDetails": "Ver detalles",
+      "previousProviderPage": "Página anterior del proveedor",
+      "nextProviderPage": "Página siguiente del proveedor",
+      "openSystemSearch": "Abrir búsqueda de sistemas"
+    },
+    "message": {
+      "filtersReferenceChanged": "Los filtros o la referencia han cambiado. Busque para aplicarlos; las distancias mostradas siguen usando{{value}}{{system}}.",
+      "candidate": "Candidato de {{material}}",
+      "indexedCandidateRecords": "{{value}} registros de candidatos indexados; no es un recuento verificado de destinos coincidentes.",
+      "reportedInfluence": "Influencia notificada:{{value}}{{value2}}%",
+      "unrecognisedReport": "Informe de HGE no reconocido; no se han mostrado los resultados.",
+      "threat": "Amenaza {{level}}",
+      "threatUnknown": "Amenaza desconocida",
+      "searchContext": "Referencia: {{system}} · {{radius}} LY · {{material}} · {{state}} · Página del proveedor {{page}}",
+      "searchFailed": "{{error}} Los resultados guardados anteriores siguen abajo."
+    },
+    "label": {
+      "predictedHgeCandidates": "Radio de candidatos HGE previstos",
+      "copySystem": "Copiar sistema",
+      "selectedMaterial": "Material elegido",
+      "reference": "Referencia",
+      "distance": "Distancia",
+      "population": "Población",
+      "permit": "Permiso",
+      "source": "Fuente",
+      "classification": "Clasificación",
+      "observed": "Observado",
+      "retrieved": "Obtenido",
+      "cacheExpires": "Caducidad de la caché",
+      "system": "Sistema",
+      "threat": "Amenaza",
+      "spawningFaction": "Facción de origen",
+      "lifetime": "Duración",
+      "expires": "Caduca"
+    },
+    "option": {
+      "sortNearby": "Cercanía y actualidad",
+      "sortDistance": "Distancia",
+      "sortAge": "Antigüedad de la observación"
+    }
+  },
+  "candidateSystemName": {
+    "accessible": {
+      "copySystem": "Copiar sistema {{name}}"
+    },
+    "title": {
+      "copySystemName": "Copiar el nombre del sistema para el mapa galáctico"
+    },
+    "action": {
+      "copied": "Copiado"
+    },
+    "text": {
+      "systemNameCopied": "Nombre del sistema copiado",
+      "clipboardUnavailableSelect": "Portapapeles no disponible. Seleccione el nombre del sistema y pulse Ctrl+C."
+    }
+  },
+  "predictedHgeCandidates": {
+    "accessible": {
+      "hgeSearchControls": "Controles de búsqueda de HGE",
+      "refreshHgeCandidates": "Actualizar candidatos HGE",
+      "predictedHgeCandidates": "Candidatos HGE previstos",
+      "hgeCandidateSystems": "Sistemas candidatos HGE"
+    },
+    "title": {
+      "automaticScanWithin": "Búsqueda automática desde {{value}} en un radio de {{radius}} LY. Se prefieren los sistemas coincidentes cercanos con registros recientes.",
+      "unexpiredHgeWas": "Se observó en este sistema una HGE no caducada durante la visita actual. Su material sigue siendo una predicción.",
+      "matchingCommunityFaction": "Coinciden las condiciones de facción comunitarias; no se ha confirmado ninguna ubicación de HGE activa."
+    },
+    "text": {
+      "searchRange": "Rango de búsqueda",
+      "material": "Material",
+      "system": "Sistema",
+      "distance": "Distancia",
+      "evidence": "Pruebas",
+      "action": "Acción",
+      "engineeringMaterial": "Material de ingeniería",
+      "pinpointed": "Localizado",
+      "predicted": "Previsto",
+      "replaySearchesOff": "Repetición · Búsquedas desactivadas",
+      "enableSpanshSearches": "Activar búsquedas en Spansh",
+      "awaitingJournalLocation": "Esperando la ubicación del diario",
+      "searching": "Buscando…",
+      "searchUnavailable": "Búsqueda no disponible",
+      "noIndexedMatch": "No hay coincidencias indexadas en {{radius}} LY",
+      "noVerifiedMatch": "No hay coincidencias verificadas en los informes devueltos",
+      "waitingSearch": "Esperando la búsqueda",
+      "factionMatchesPredict": "Las coincidencias de facción predicen materiales. Localizado indica una HGE activa en el diario; su contenido sigue siendo una predicción.",
+      "updatingCandidates": "Actualizando candidatos…"
+    },
+    "label": {
+      "dashboardHgeSearch": "Radio de búsqueda de HGE del panel"
+    }
+  },
+  "systemSearch": {
+    "heading": {
+      "systemSearch": "Búsqueda de sistemas"
+    },
+    "text": {
+      "findSystemsStations": "Encuentre sistemas, estaciones, servicios e información local en toda la galaxia.",
+      "searchMode": "Modo de búsqueda",
+      "filterSavedDestinations": "Filtrar destinos guardados",
+      "searchSystemsExact": "Buscar sistemas (nombre exacto con EDSM)",
+      "referenceSystem": "Sistema de referencia",
+      "searchRadius": "Radio de búsqueda",
+      "allegiance": "Lealtad",
+      "economy": "Economía",
+      "services": "Servicios · ",
+      "all": "Todos",
+      "match": "Coincidencia",
+      "landingPad": "Plataforma de aterrizaje",
+      "localSavedRecords": "Solo registros locales / guardados",
+      "simulatedReplayExternal": "Repetición simulada · las búsquedas externas están desactivadas. Solo se muestran los registros y destinos de esta repetición.",
+      "providersOffJournal": "Los proveedores están desactivados. Los registros del diario y del espacio de trabajo guardados siguen disponibles sin conexión. Active EDSM o Spansh en Ajustes para búsquedas comunitarias.",
+      "saved": "guardado",
+      "page": "en la página",
+      "sortBy": "Ordenar por",
+      "localNote": "Nota local",
+      "ly": "{{value}} LY",
+      "cachedReport": "Informe en caché",
+      "knownRecord": "Registro conocido",
+      "noRecordsMatch": "Ningún registro coincide. Busque otro sistema o ajuste los filtros compatibles.",
+      "searchingSupportedRecords": "Buscando en registros compatibles…",
+      "searchingSelectedDetails": "Buscando… Los detalles seleccionados se actualizarán con el nuevo conjunto de resultados.",
+      "someIntelligenceUnavailable": "Parte de la información no está disponible · se conservan los registros conocidos",
+      "closestKnownEngineer": "Ingeniero conocido más cercano",
+      "engineerDistanceUnavailable": "Distancia al ingeniero no disponible",
+      "findReportedService": "Buscar servicio notificado",
+      "selectedSystemKnown": "En el sistema seleccionado · informe conocido",
+      "noVerifiedLocal": "No hay resultado local verificado",
+      "selectSystemInspect": "Seleccione un sistema para consultar su información.",
+      "copyForGalaxy": "Copiar para el mapa galáctico",
+      "systemPowerPresence": "Presencia de poder en el sistema",
+      "minimumPopulation": "Población mínima",
+      "maximumPopulation": "Población máxima",
+      "permitRequirement": "Requisito de permiso",
+      "factionState": "Estado de la facción",
+      "excludePlanetaryPorts": "Excluir puertos planetarios (solo registros conocidos)",
+      "powerPresenceUses": "La presencia de poder usa Spansh o registros conocidos del diario; es independiente de su lealtad como comandante. El modo Estaciones admite lealtad/economía/gobierno de la estación y población del sistema; los filtros de seguridad, permisos y estado de facción requieren el modo Sistemas. Los filtros locales y de esfera de EDSM solo se aplican a los registros conocidos devueltos. Los valores desconocidos no pueden establecer una coincidencia.",
+      "government": "Gobierno",
+      "security": "Seguridad",
+      "economyUnknown": "Economía desconocida",
+      "securityUnknown": "Seguridad desconocida",
+      "allegianceUnknown": "Lealtad desconocida"
+    },
+    "accessible": {
+      "systemSearchWorkflow": "Flujo de trabajo de la búsqueda de sistemas",
+      "searchSystems": "Buscar sistemas",
+      "systemSearchReference": "Sistema de referencia de la búsqueda de sistemas",
+      "systemSearchRadius": "Radio de la búsqueda de sistemas",
+      "systemAllegiance": "Lealtad del sistema",
+      "systemEconomy": "Economía del sistema",
+      "serviceMatching": "Coincidencia de servicios",
+      "systemSearchLanding": "Plataforma de aterrizaje de la búsqueda de sistemas",
+      "systemResultSort": "Orden de los resultados de sistemas",
+      "noteFor": "Nota para {{value}}",
+      "removeSaved": "Quitar {{value}} guardado",
+      "inspectSystem": "Inspeccionar sistema {{name}}",
+      "previousResultRows": "Filas de resultados anteriores",
+      "nextResultRows": "Filas de resultados siguientes",
+      "refreshSelectedSystem": "Actualizar el sistema seleccionado",
+      "systemPowerPresence": "Presencia de poder en el sistema",
+      "advanced": "{{key}} avanzado",
+      "minimumPopulation": "Población mínima",
+      "maximumPopulation": "Población máxima"
+    },
+    "placeholder": {
+      "shinrartaDezhraSol": "Shinrarta Dezhra, Sol, HIP 11241",
+      "systemName": "Nombre del sistema"
+    },
+    "option": {
+      "allServicesAt": "TODOS los servicios en una estación",
+      "anyServiceBounded": "CUALQUIER servicio · página limitada",
+      "sortDistance": "Distancia (más cercana)",
+      "sortName": "Nombre (A–Z)",
+      "sortPopulation": "Población",
+      "modeSystems": "Sistemas",
+      "modeStations": "Estaciones y servicios",
+      "modeOutfitting": "Equipamiento",
+      "modeSaved": "Destinos guardados",
+      "any": "Cualquiera",
+      "permitRequired": "Necesario",
+      "permitNotRequired": "No necesario"
+    },
+    "title": {
+      "selectStationsServices": "Seleccione Estaciones y Servicios para los subtipos de comerciante",
+      "savedDestinations": "Destinos guardados",
+      "searchResults": "Resultados de búsqueda",
+      "quickLinksNearby": "Enlaces rápidos / Asistencia cercana",
+      "bundledEngineerReference": "Referencia de ingenieros incluida; distancia desde el sistema seleccionado",
+      "advancedSystemFilters": "Filtros avanzados de sistemas"
+    },
+    "action": {
+      "searching": "Buscando…",
+      "searchStations": "Buscar estaciones",
+      "searchSystems": "Buscar sistemas",
+      "advancedFilters": "Filtros avanzados",
+      "resetSearchScope": "Restablecer alcance de búsqueda",
+      "clearFilters": "Borrar filtros",
+      "addRoute": "Añadir a la ruta",
+      "previous": "Anterior 50",
+      "next": "Siguiente 50",
+      "openCommodities": "Abrir Mercancías",
+      "systemBookmarked": "Sistema en marcadores",
+      "bookmarkSystem": "Añadir sistema a marcadores",
+      "applyFilters": "Aplicar filtros",
+      "returnTo": "Volver a {{page}}"
+    },
+    "message": {
+      "savedLocally": "{{system}} · Guardado localmente",
+      "rows": "Filas {{value}}–{{value2}}",
+      "noMatchingStation": "No hay ningún registro de estación coincidente para {{requestedStation}}; no se deducen detalles.",
+      "reference": "Referencia: {{referenceUsed}} · {{coverage}} · {{matches}} registros de candidatos indexados, no un recuento de destinos coincidentes verificados.",
+      "referenceRequired": "Indique un sistema de referencia o conecte una ubicación del diario.",
+      "radiusRange": "Las búsquedas de sistemas admiten de 1 a 100 al. HGE y Minería mantienen sus propios radios.",
+      "populationRange": "Indique un rango de población válido.",
+      "exactMismatch": "La búsqueda exacta devolvió otro sistema; se ha descartado el resultado.",
+      "spanshFallback": "Spansh no disponible; se usa la búsqueda de respaldo en la esfera de EDSM. {{error}}",
+      "noMatches": "No hay registros coincidentes en el alcance de búsqueda admitido. Los campos desconocidos no cumplen los filtros.",
+      "destinationSaved": "Destino guardado localmente para este Comandante.",
+      "stationSaved": "Estación guardada localmente."
+    },
+    "coverage": {
+      "local": "Solo el diario local y los registros guardados",
+      "edsmExact": "Búsqueda exacta de sistema en EDSM",
+      "spanshSystems": "Página {{page}} de Spansh: hasta 50 informes de sistemas; los filtros y el orden se aplican dentro de esta página",
+      "spanshStations": "Página {{page}} de Spansh: hasta 50 informes de estaciones; los filtros y el orden se aplican dentro de esta página",
+      "anyServices": "CUALQUIER servicio, dentro de la página",
+      "edsmFallback": "Respaldo de esfera EDSM · los filtros solo se aplican a los registros conocidos devueltos",
+      "edsmSphere": "Registros de esfera EDSM · los filtros solo se aplican a los registros devueltos",
+      "edsmStations": "Solo estaciones de EDSM en el sistema de referencia; la búsqueda de estaciones cercanas requiere Spansh",
+      "replay": "Repetición: sin solicitudes externas",
+      "providersOff": "Proveedores desactivados",
+      "referenceUnknown": "Coordenadas de referencia no disponibles",
+      "distanceUnverified": "No se pudo verificar la distancia o el radio",
+      "providerUnavailable": "Proveedor no disponible · solo registros locales o en caché coincidentes"
+    }
+  },
+  "bodyDetails": {
+    "title": {
+      "bodyDetails": "Detalles del cuerpo · {{value}}"
+    },
+    "action": {
+      "openExobiology": "Abrir Exobiología"
+    },
+    "heading": {
+      "body": "Cuerpo {{BodyID}}",
+      "solidComposition": "Composición sólida",
+      "atmosphericComposition": "Composición atmosférica"
+    },
+    "text": {
+      "unknownBodyClass": "Clase de cuerpo desconocida",
+      "landable": "Aterrizable",
+      "landabilityUnknownUnavailable": "Posibilidad de aterrizaje desconocida / no disponible",
+      "noCompositionRecorded": "No hay composición registrada. Un escaneo detallado en el juego puede añadirla.",
+      "estimatesExcludeDiscovery": "Las estimaciones excluyen las bonificaciones por descubrimiento y los ajustes propios de asentamientos. En los cuerpos terraformables se asume la contribución completa de la terraformación. Los campos físicos desconocidos impiden una estimación.",
+      "journalConfirmedObserved": "Confirmado por el diario · observado",
+      "retrieved": "· obtenido ",
+      "thematicArtworkActual": ". Ilustración temática; el terreno real no está disponible."
+    },
+    "accessible": {
+      "bodyDetailViews": "Vistas de detalles del cuerpo"
+    },
+    "label": {
+      "biologicalSignals": "Señales biológicas",
+      "geologicalSignals": "Señales geológicas",
+      "priorDiscovery": "Descubrimiento previo",
+      "personallyScanned": "Escaneado por usted",
+      "personallyMapped": "Cartografiado por usted",
+      "standardBaseEstimate": "Estimación base estándar",
+      "copyBody": "Copiar cuerpo"
+    }
+  },
+  "explorerBodies": {
+    "title": {
+      "systemBodies": "Cuerpos del sistema ({{length}})",
+      "openExobiology": "Abrir Exobiología"
+    },
+    "text": {
+      "personalJournalObservations": "Observaciones del diario personal",
+      "searchBodies": "Buscar cuerpos",
+      "bodyCategory": "Categoría del cuerpo",
+      "body": "Cuerpo {{BodyID}}",
+      "mapped": "Cartografiado",
+      "scanned": "Escaneado",
+      "signalOnly": "Solo señal",
+      "noMatchingBody": "No hay observaciones de cuerpos coincidentes. Escanee en el juego para añadir pruebas; un sistema no registrado figura como Desconocido."
+    },
+    "accessible": {
+      "searchBodies": "Buscar cuerpos",
+      "openExobiologyFor": "Abrir Exobiología para {{body}}"
+    },
+    "action": {
+      "details": "Detalles",
+      "previous": "Anterior"
+    },
+    "message": {
+      "recordedBodies": "{{length}} cuerpos registrados"
+    },
+    "column": {
+      "body": "Cuerpo",
+      "type": "Tipo",
+      "arrival": "Llegada",
+      "scanState": "Estado del escaneo",
+      "bio": "Señales bio",
+      "atmosphereGravity": "Atmósfera / gravedad",
+      "baseEstimate": "Est. base",
+      "actions": "Acciones"
+    }
+  },
+  "explorerDiscoveryValue": {
+    "title": {
+      "estimatedBasePayout": "Pago base estimado; bonificaciones por descubrimiento excluidas. Los créditos solo se obtienen tras vender los datos.",
+      "insufficientIdentifiedDiscovery": "No hay suficientes datos de descubrimiento identificados para una estimación de valor fiable."
+    },
+    "text": {
+      "estBaseCr": "Base estimada: {{value}} Cr",
+      "estimatedValueUnknown": "Valor estimado: desconocido"
+    }
+  },
+  "explorerEarningsStrip": {
+    "accessible": {
+      "unsoldExplorationEstimates": "Estimaciones de exploración no vendidas"
+    },
+    "text": {
+      "base": "Base",
+      "firstBonus": "Con bonificación de primero*",
+      "unvalued": " · {{unknown}} sin valorar",
+      "knownSubtotal": " · subtotal conocido",
+      "replayEstimates": "Estimaciones de la repetición",
+      "baseValues": "Valores base",
+      "awaitingSale": "Pendiente de venta",
+      "baseEstimate": "Estimación base",
+      "replayEstimateBasis": "Base de la estimación de la repetición",
+      "estimateBasis": "Base de la estimación",
+      "awaitingSaleEstimates": "Pendiente de venta · estimaciones",
+      "baseValuesAll": " · Valores base · Todos los sistemas registrados",
+      "scansMappingCompleted": "Escaneos, cartografiado y análisis genéticos completados desde la última venta o pérdida registrada de cada tipo de datos. Se excluyen las muestras parciales y las especies previstas. *Con bonificación de primero es un escenario condicional de primera pisada / primer registro: base más una bonificación adicional de 4× (5× en total), suponiendo que todos los análisis incluidos cumplen los requisitos. La primera pisada por sí sola no se considera un requisito confirmado. Se excluyen otras bonificaciones. Las ventas parciales o los diarios que falten pueden dejar estas estimaciones incompletas; las ganancias reales se confirman al vender.",
+      "estimatedCartographics": "Cartografía estimada",
+      "estimatedExobiology": "Exobiología estimada",
+      "scannedBodies_one": "{{displayCount}} cuerpo escaneado / cartografiado",
+      "scannedBodies_many": "{{displayCount}} cuerpos escaneados / cartografiados",
+      "scannedBodies_other": "{{displayCount}} cuerpos escaneados / cartografiados",
+      "completedAnalyses_one": "{{displayCount}} análisis completado",
+      "completedAnalyses_many": "{{displayCount}} análisis completados",
+      "completedAnalyses_other": "{{displayCount}} análisis completados"
+    },
+    "title": {
+      "potentialAdditionalBonus": "Posible bonificación adicional: {{value}}. El total incluye la base. Supone que todos los análisis incluidos cumplen los requisitos; no verificado."
+    }
+  },
+  "explorerHistory": {
+    "title": {
+      "explorationHistoryDiscoveries": "Historial de exploración y descubrimientos"
+    },
+    "action": {
+      "exportFilteredCsv": "Exportar CSV filtrado",
+      "previous": "Anterior"
+    },
+    "accessible": {
+      "historyViews": "Vistas del historial",
+      "searchExplorationHistory": "Buscar en el historial de exploración",
+      "historyDate": "Fecha del historial"
+    },
+    "text": {
+      "searchSystemBody": "Buscar sistema, cuerpo, especie",
+      "recordedDate": "Fecha registrada",
+      "category": "Categoría",
+      "personalJournalObservations": "Solo observaciones del diario personal. Que sea nuevo para este comandante no significa que sea un descubrimiento global nuevo. La completitud por región no está disponible; las regiones solo se muestran cuando un evento de Códice del diario indica una.",
+      "notSupplied": "No indicado",
+      "journalConfirmed": "Confirmado por el diario",
+      "noMatchingRecorded": "No hay historial registrado que coincida."
+    },
+    "option": {
+      "allCategories": "Todas las categorías"
+    },
+    "message": {
+      "historyCouldNot": "No se pudo leer el historial: {{value}}",
+      "recordedCodexRegion": "Región del Códice registrada: {{region}}",
+      "observations": "{{length}} observaciones"
+    },
+    "label": {
+      "copySystem": "Copiar sistema"
+    }
+  },
+  "explorerRoute": {
+    "title": {
+      "routeStops": "Paradas de la ruta ({{length}})",
+      "routeFile": "Archivo de ruta",
+      "savedDestinations": "Destinos guardados",
+      "routeOverview": "Resumen de la ruta",
+      "selectedWaypoint": "Punto de ruta seleccionado"
+    },
+    "accessible": {
+      "retryEdsmRoute": "Reintentar las comprobaciones de ruta de EDSM",
+      "routeMode": "Modo de ruta",
+      "importSpanshCsv": "Importar CSV de Spansh",
+      "manualDestinationSystem": "Sistema de destino manual",
+      "schematicRouteProgress": "Progreso esquemático de la ruta"
+    },
+    "text": {
+      "unknownStar": "Estrella desconocida",
+      "current": "Actual",
+      "visited": "Visitado",
+      "unvisited": "No visitado",
+      "routeMode": "Modo de ruta",
+      "routeSourceBehavior": "Origen y comportamiento de la ruta",
+      "detectedReadOnly": "Leída de la ruta trazada en el juego. Trace o borre la ruta en Elite Dangerous.",
+      "routeLocalPlan": "Esta ruta es un plan local. No se ha trazado en Elite Dangerous.",
+      "systemName": "Nombre del sistema",
+      "savedDestinationsNever": "Los destinos guardados nunca cambian la ruta del juego.",
+      "journalDriven": "Basado en el diario",
+      "currentSystem": "Sistema actual",
+      "nextWaypoint": "Siguiente punto de ruta",
+      "schematicIllustrationNot": "Ilustración esquemática · no es un mapa espacial",
+      "noActiveGame": "No se ha detectado ninguna ruta activa en el juego. Trace una ruta en el mapa galáctico del juego, importe un CSV o cree destinos guardados.",
+      "selectWaypointInspect": "Seleccione un punto de ruta para inspeccionar sus pruebas registradas.",
+      "columnSystemStar": "Sistema / estrella",
+      "columnVisit": "Visita",
+      "columnCopy": "Copiar",
+      "noRouteDetected": "No se ha detectado ninguna ruta",
+      "noRemainingWaypoint": "No quedan puntos de ruta",
+      "currentLocation": "Ubicación actual",
+      "arrivalRecorded": "Llegada registrada en el diario",
+      "notRecordedOnRoute": "No registrado en esta ruta",
+      "partialCoverage": "Cobertura parcial en su diario",
+      "noObservations": "Desconocido: sin observaciones",
+      "arrivalStar": "Estrella de llegada",
+      "navrouteNote": "La ruta trazada proporciona puntos de ruta, no un catálogo de planetas u organismos. Los datos que faltan se consideran desconocidos. Observado en el diario: {{observed}}."
+    },
+    "action": {
+      "previous": "Anterior",
+      "importCsv": "Importar CSV",
+      "exportRoute": "Exportar ruta",
+      "addDestination": "Añadir destino",
+      "openSystemSearch": "Abrir búsqueda de sistemas",
+      "inspectKnownBodies": "Inspeccionar cuerpos conocidos",
+      "removeDestination": "Quitar destino"
+    },
+    "heading": {
+      "eliteDangerousPlotted": "Ruta trazada en Elite Dangerous",
+      "localDestinationList": "Lista de destinos locales"
+    },
+    "label": {
+      "recordedArrivalsWaypoints": "Llegadas registradas / puntos de ruta",
+      "remainingJumps": "Saltos restantes",
+      "routeDistanceRemaining": "Distancia restante de la ruta",
+      "finalDestination": "Destino final",
+      "starClass": "Clase de estrella",
+      "previousLeg": "Tramo anterior",
+      "livePosition": "Desde la posición en directo",
+      "visitStatus": "Estado de la visita",
+      "knownPersonalBodies": "Cuerpos conocidos personalmente",
+      "targetBody": "Cuerpo objetivo",
+      "priorDiscovery": "Descubrimiento previo",
+      "arrivalStarDiscovery": "Descubrimiento de la estrella de llegada",
+      "coverage": "Cobertura",
+      "copy": "Copiar",
+      "copySystem": "Copiar sistema"
+    },
+    "message": {
+      "csvTooLarge": "El CSV supera los 5 MB. Divida la ruta en archivos más pequeños.",
+      "unexpectedQuote": "Comillas inesperadas en el CSV.",
+      "textAfterQuote": "Texto inesperado tras un campo CSV entre comillas.",
+      "tooManyRows": "El CSV contiene más de 20 000 filas.",
+      "unterminatedQuote": "El CSV contiene un campo entre comillas sin cerrar.",
+      "missingSystemColumn": "Falta la columna System Name. Utilice un CSV de Spansh con System, System Name o Star System.",
+      "invalidSystemName": "Fila {{row}}: nombre de sistema ausente o no válido.",
+      "invalidCoordinates": "Fila {{row}}: coordenadas no válidas o incompletas.",
+      "noSystems": "El CSV no contiene sistemas de ruta."
+    },
+    "option": {
+      "inGameRoute": "Ruta del juego",
+      "importedCsv": "CSV importado",
+      "savedDestinations": "Destinos guardados"
+    }
+  },
+  "copyText": {
+    "action": {
+      "copied": "Copiado",
+      "copy": "Copiar"
+    }
+  },
+  "miniProgress": {
+    "accessible": {
+      "of": "{{value}} de {{max}}"
+    }
+  },
+  "systemCopy": {
+    "accessible": {
+      "copySystem": "Copiar sistema {{value}}"
+    },
+    "title": {
+      "copied": "Copiado",
+      "copySystem": "Copiar sistema"
+    },
+    "text": {
+      "copyFailed": "Error al copiar",
+      "copied": "Copiado {{value}}"
+    }
+  },
+  "explorerSimpleOverview": {
+    "accessible": {
+      "simpleExplorerOverview": "Resumen sencillo de exploración",
+      "currentSystemSummary": "Resumen del sistema actual",
+      "currentSystemBody": "Lista de cuerpos del sistema actual",
+      "openBodyDetails": "Abrir detalles del cuerpo {{body}}",
+      "routeSummary": "Resumen de la ruta",
+      "retryEdsmRoute": "Reintentar las comprobaciones de ruta de EDSM",
+      "upcomingRouteSystems": "Próximos sistemas de la ruta",
+      "exobiologyFindingsSummary": "Resumen de hallazgos de exobiología",
+      "exobiologyDataSettings": "Ajustes de datos de exobiología",
+      "exobiologyFindingList": "Lista de hallazgos de exobiología",
+      "findings": "Hallazgos en {{body}}",
+      "possibleBodyBase": "Posible valor base del cuerpo {{body}}",
+      "openSampling": "Abrir muestreo {{body}}{{value}}",
+      "expandFindings": "Expandir hallazgos de {{body}}",
+      "collapseFindings": "Contraer hallazgos de {{body}}"
+    },
+    "heading": {
+      "currentSystem": "Sistema actual",
+      "route": "Ruta",
+      "exobiologyFindings": "Hallazgos de exobiología"
+    },
+    "text": {
+      "fssComplete": "FSS completo",
+      "surveyIncomplete": "Estudio incompleto",
+      "dssMapped": " cartografiado con DSS",
+      "navBeacon": "Baliza de navegación",
+      "scanned": "Escaneado",
+      "notScanned": "No escaneado",
+      "scanNeeded": "Escaneo necesario",
+      "noScanCredit": "Sin crédito por escaneo",
+      "unvalued": "Sin valorar",
+      "noBodyObservations": "Todavía no hay observaciones de cuerpos. Escanee el sistema para rellenar esta lista.",
+      "showingBiologicalTargets": "Mostrando objetivos biológicos · {{length}} de {{length2}} cuerpos",
+      "showingAllRecorded": "Mostrando todos los cuerpos registrados",
+      "scansRecorded": "Escaneos registrados",
+      "awaitingScan": "Pendiente de escaneo",
+      "planet": "Planeta",
+      "arrivalStar": "Estrella de llegada",
+      "partial": " · parcial",
+      "noUpcomingWaypoints": "No hay próximos puntos de ruta. Abra el planificador de rutas para revisar su ruta.",
+      "noActiveRoute": "No hay ruta activa. Trace una en el juego o importe una ruta en el planificador.",
+      "greyEdsmKnown": "Gris: conocido en EDSM · Rojo cálido: sin registro · Iconos: descubrimiento del diario",
+      "importedCsvRoute": "Ruta CSV importada",
+      "savedDestinations": "Destinos guardados",
+      "gamePlottedRoute": "Ruta trazada en el juego",
+      "currentSystem": "Sistema actual",
+      "countUnknown": "Cantidad desconocida",
+      "bodyBase": "Base del cuerpo ",
+      "speciesNotYet": "Especie aún no identificada",
+      "journalSpeciesIdentification": "Identificación de especie en el diario",
+      "tentativeContextUnverified": "Provisional · contexto sin verificar",
+      "speciesUnconfirmed": "{{value}} · especie sin confirmar",
+      "canonnReportNot": "Informe de Canonn · no confirmado localmente",
+      "biologicalSignalsRecorded": "{{value}} señales biológicas registradas",
+      "mCr": "{{value}}–{{value2}} M Cr",
+      "genusRange": "Rango del género",
+      "noEstimate": "Sin estimación",
+      "exobiologyIntelligenceDisabled": "La información de exobiología está desactivada para este comandante. Abra los ajustes de exploración para activarla.",
+      "noBiologicalFindings": "Todavía no hay hallazgos biológicos. Las señales biológicas, los avistamientos y las muestras orgánicas rellenan esta lista.",
+      "incompleteEstimatePossibilities": "* Estimación incompleta. Las posibilidades son alternativas, no señales adicionales ni créditos cobrados.",
+      "loadingCommunityReports": "Cargando informes de la comunidad…",
+      "communityUnavailableSee": "Comunidad no disponible · ver ajustes de datos",
+      "baseValues": "Valores base",
+      "unknownSystem": "Sistema desconocido",
+      "bodyNumber": "Cuerpo {{id}}",
+      "starType": "Estrella {{starClass}}",
+      "beltCluster": "Cúmulo de cinturón de asteroides",
+      "next": "SIGUIENTE",
+      "signalCount_one": "{{count}} señal",
+      "signalCount_many": "{{count}} señales",
+      "signalCount_other": "{{count}} señales",
+      "reportedSignalCount_one": "{{count}} señal comunicada",
+      "reportedSignalCount_many": "{{count}} señales comunicadas",
+      "reportedSignalCount_other": "{{count}} señales comunicadas",
+      "biologicalBodies_one": "{{count}} cuerpo con señales biológicas",
+      "biologicalBodies_many": "{{count}} cuerpos con señales biológicas",
+      "biologicalBodies_other": "{{count}} cuerpos con señales biológicas",
+      "routeSystems_one": "{{count}} sistema",
+      "routeSystems_many": "{{count}} sistemas",
+      "routeSystems_other": "{{count}} sistemas",
+      "upcomingSystems_one": "{{count}} pendiente",
+      "upcomingSystems_many": "{{count}} pendientes",
+      "upcomingSystems_other": "{{count}} pendientes",
+      "speciesInferredCount_one": "{{count}} especie deducida",
+      "speciesInferredCount_many": "{{count}} especies deducidas",
+      "speciesInferredCount_other": "{{count}} especies deducidas",
+      "possibilityCount_one": "{{count}} posibilidad",
+      "possibilityCount_many": "{{count}} posibilidades",
+      "possibilityCount_other": "{{count}} posibilidades",
+      "dssGenus": "género DSS",
+      "fssConditions": "condiciones FSS"
+    },
+    "title": {
+      "arrivalCarto": "{{value}} · Llegada {{value2}} · Carto {{value3}} · {{body}}",
+      "retryEdsmRoute": "Reintentar las comprobaciones de ruta de EDSM",
+      "knownPreviouslyDiscovered": "Conocido: descubierto anteriormente. Nuevo: sin descubrir cuando se registró. Desconocido: sin indicador de descubrimiento registrado.",
+      "starClass": "Clase de estrella {{value}}",
+      "baseCartographics": "{{system}} · Cartografía base {{value}}",
+      "knownSubtotalSome": "Subtotal conocido; algunos cuerpos no tienen una estimación fiable",
+      "recordedBaseEstimate": "Estimación base registrada",
+      "greyNamesKnown": "Nombres en gris: conocidos en EDSM. Nombres en rojo cálido: sin registro en EDSM, lo que no prueba que no haya habido visitantes. Los iconos de descubrimiento describen las pruebas registradas del planeta o de la estrella de llegada.",
+      "exobiologyDataSettings": "Ajustes de datos de exobiología",
+      "supportedBodyBase": "Rango base fiable del cuerpo. Las alternativas no se suman. * Subtotal incompleto o rango de referencia del género; no se asumen bonificaciones por descubrimiento ni créditos cobrados.",
+      "referenceRewardRange": "Rango de recompensa de referencia entre las especies conocidas de este género. No es una predicción específica del cuerpo ni créditos cobrados.",
+      "perSpeciesBase": "{{value}} · Estimación base por especie; los candidatos no son créditos cobrados",
+      "starClassUnknown": "Clase estelar desconocida",
+      "baseCartographicsPartial": "{{system}} · Cartografía base {{value}} · parcial"
+    },
+    "action": {
+      "viewAllBodies": " Ver todos los cuerpos",
+      "openRoutePlanner": "Abrir planificador de rutas ",
+      "sampling": "Muestreo "
+    },
+    "column": {
+      "body": "Cuerpo",
+      "type": "Tipo",
+      "bioSignals": "Señales bio",
+      "survey": "Escaneo",
+      "arrivalLs": "Llegada · Ls",
+      "cartoBaseCr": "Cartografía · base Cr",
+      "destination": "Destino",
+      "nextLeg": "Siguiente tramo",
+      "discovery": "Descubrimiento",
+      "cartoBase": "Cartografía · base",
+      "species": "Especie",
+      "evidence": "Evidencia",
+      "samples": "Muestras",
+      "baseValue": "Valor base"
+    },
+    "status": {
+      "identified": "Identificada",
+      "tentative": "Provisional",
+      "speciesInferred": "Especie deducida",
+      "predicted": "Prevista",
+      "community": "Comunidad",
+      "signalsOnly": "Solo señales",
+      "unknown": "Desconocida"
+    },
+    "stage": {
+      "fss": "FSS",
+      "dss": "DSS",
+      "identified": "Identificado",
+      "community": "Comunidad",
+      "unsurveyed": "Sin escanear"
+    },
+    "valueNote": {
+      "awaitingScan": "A la espera de un evento Scan del cuerpo; un honk o un aviso de señales biológicas no aporta datos de masa ni de clase.",
+      "navBeacon": "Los datos de la baliza de navegación no generan créditos de exploración propios.",
+      "beltCluster": "Los cúmulos de cinturones de asteroides no generan pagos de Cartografía Universal.",
+      "starUnsupported": "La estimación actual no admite este tipo de estrella o su masa.",
+      "bodyUnavailable": "No hay datos de masa o clase del cuerpo; hace falta un escaneo completo.",
+      "lowerBound": "Límite inferior del valor base: no consta si es terraformable, así que no se supone ningún plus por terraformación. Bonificaciones por descubrimiento excluidas.",
+      "estimated": "Valor estimado de escaneo/cartografiado según el tipo y la masa registrados del cuerpo. Bonificaciones por descubrimiento excluidas."
+    }
+  },
+  "sourceNote": {
+    "text": {
+      "observed": " · Observado ",
+      "journal": "Diario",
+      "simulated": "Simulado",
+      "journalObservation": "Observación del diario",
+      "simulatedFixture": "Datos simulados"
+    },
+    "message": {
+      "retrieved": "Obtenido {{value}}",
+      "providerReport": "Informe de {{provider}}",
+      "cached": "{{source}} · en caché",
+      "stale": "{{source}} · obsoleto",
+      "description": "{{source}} · Observado: {{observed}} · Obtenido: {{retrieved}}"
+    }
+  },
+  "systemBanner": {
+    "accessible": {
+      "bookmarkSystem": "Añadir sistema {{name}} a marcadores",
+      "savedSystem": "Sistema {{name}} guardado"
+    },
+    "text": {
+      "illustrativeArtwork": "Ilustración de referencia"
+    },
+    "message": {
+      "systemIntelligence": "{{value}} · Información del sistema"
+    },
+    "label": {
+      "distance": "Distancia a la referencia"
+    }
+  },
+  "overview": {
+    "title": {
+      "systemOverview": "Resumen del sistema",
+      "noObservationAvailable": "No hay observaciones disponibles"
+    },
+    "text": {
+      "yes": "Sí",
+      "no": "No",
+      "noneReported": "Ninguna registrada"
+    },
+    "label": {
+      "allegiance": "Lealtad",
+      "government": "Gobierno",
+      "primaryEconomy": "Economía principal",
+      "secondaryEconomy": "Economía secundaria",
+      "security": "Seguridad",
+      "population": "Población",
+      "controllingFaction": "Facción controladora",
+      "permitRequired": "Permiso necesario",
+      "primaryStar": "Estrella principal",
+      "coordinates": "Coordenadas",
+      "powerPresence": "Presencia de potencias"
+    }
+  },
+  "stationsPanel": {
+    "title": {
+      "stationsServices": "Estaciones y servicios"
+    },
+    "text": {
+      "station": "Estación",
+      "arrival": "Llegada",
+      "typePads": "Tipo / plataformas",
+      "services": "Servicios",
+      "details": "Detalles",
+      "ls": "{{value}} Ls",
+      "pad": "Plataforma ",
+      "noStationRecords": "No hay registros de estaciones para este sistema. Active EDSM o busque en Estaciones y servicios informes de la comunidad."
+    },
+    "accessible": {
+      "stationsSelectedSystem": "Estaciones en el sistema seleccionado",
+      "detailsFor": "Detalles de {{name}}"
+    },
+    "message": {
+      "known": "{{length}} conocidas"
+    }
+  },
+  "factionsPanel": {
+    "title": {
+      "localFactionsBgs": "Facciones locales (BGS)"
+    },
+    "text": {
+      "faction": "Facción",
+      "influence": "Influencia",
+      "reportedState": "Estado notificado",
+      "noFactionObservations": "No hay observaciones de facciones para este sistema."
+    },
+    "accessible": {
+      "factionObservations": "Observaciones de facciones"
+    },
+    "message": {
+      "known": "{{length}} conocidas"
+    }
+  },
+  "bodiesPanel": {
+    "title": {
+      "bodiesExploration": "Cuerpos y exploración"
+    },
+    "text": {
+      "knownRecords": "Registros conocidos",
+      "journalSurveyBodies": " · Estudio del diario: {{surveyCount}} cuerpos",
+      "completenessUnknown": "; completitud desconocida",
+      "typeUnknown": "Tipo desconocido",
+      "ls": "{{value}} Ls",
+      "noRecordedBody": "No hay detalles registrados de cuerpos.",
+      "firstKnownBodies": "Se muestran los primeros 100 cuerpos conocidos."
+    },
+    "label": {
+      "stars": "Estrellas",
+      "planets": "Planetas",
+      "landable": "Aterrizables",
+      "moons": "Lunas",
+      "rings": "Anillos"
+    }
+  },
+  "details": {
+    "text": {
+      "yes": "Sí",
+      "no": "No"
+    },
+    "label": {
+      "stationType": "Tipo de estación",
+      "arrivalDistance": "Distancia desde la llegada",
+      "largestPad": "Mayor plataforma registrada",
+      "economy": "Economía",
+      "systemSecurity": "Seguridad del sistema",
+      "type": "Tipo",
+      "landable": "Aterrizable",
+      "gravity": "Gravedad",
+      "atmosphere": "Atmósfera"
+    }
+  },
+  "stationDialog": {
+    "title": {
+      "stationDetails": "Detalles de la estación"
+    },
+    "action": {
+      "openCommoditiesHere": "Abrir Mercancías aquí",
+      "openOutfittingSearch": "Abrir búsqueda de equipamiento",
+      "addDestinationRoute": "Añadir destino / ruta"
+    },
+    "text": {
+      "illustrativeStationArtwork": "Ilustración de referencia de la estación",
+      "reportedUnavailable": "Notificado como no disponible",
+      "journalObservation": "Observación del diario",
+      "communityReported": "Notificado por la comunidad",
+      "notReportedUnknown": "No notificado · desconocido"
+    },
+    "accessible": {
+      "saveStation": "Guardar estación {{name}}"
+    },
+    "heading": {
+      "availableServices": "Servicios disponibles"
+    }
+  },
+  "factionDialog": {
+    "title": {
+      "factionDetails": "Detalles de la facción"
+    },
+    "action": {
+      "checkHgePotential": "Comprobar potencial de HGE"
+    },
+    "text": {
+      "controllingFaction": " · Facción controladora",
+      "factionConditionsCan": "Las condiciones de facción pueden respaldar una predicción. No confirman una emisión ni garantizan un material."
+    }
+  },
+  "bodyDialog": {
+    "title": {
+      "bodyDetails": "Detalles del cuerpo"
+    },
+    "action": {
+      "openMining": "Abrir en Minería",
+      "engineeringMaterials": "Materiales de ingeniería"
+    },
+    "heading": {
+      "knownRings": "Anillos conocidos"
+    },
+    "text": {
+      "unnamedRing": "Anillo sin nombre",
+      "typeUnknown": "Tipo desconocido",
+      "noRingObservations": "No hay observaciones de anillos.",
+      "onlyKnownScan": "Solo se muestran los registros conocidos de escaneos o de la comunidad. Los cuerpos no notificados no se cuentan."
+    }
+  },
+  "itineraryDialog": {
+    "title": {
+      "localDestinationItinerary": "Itinerario de destinos locales"
+    },
+    "action": {
+      "orderByTravel": "Ordenar por distancia de viaje"
+    },
+    "text": {
+      "localPlanningOnly": "Solo planificación local. Copie cada sistema en el juego; esto no establece una ruta en el juego. Máximo 20 destinos.",
+      "noDestinationsAdded": "No se han añadido destinos."
+    },
+    "accessible": {
+      "removeDestination": "Quitar destino {{value}}"
+    },
+    "message": {
+      "ordered": "Ruta ordenada: {{distance}} al entre coordenadas conocidas; no se calculan los saltos individuales."
+    }
+  },
+  "explorationTerms": {
+    "factionState": {
+      "none": "Ninguno",
+      "boom": "Auge",
+      "bust": "Depresión",
+      "civilUnrest": "Disturbios civiles",
+      "civilWar": "Guerra civil",
+      "election": "Elecciones",
+      "expansion": "Expansión",
+      "famine": "Hambruna",
+      "investment": "Inversión",
+      "lockdown": "Confinamiento",
+      "outbreak": "Brote",
+      "retreat": "Retirada",
+      "war": "Guerra",
+      "civilLiberty": "Libertad civil",
+      "pirateAttack": "Ataque pirata",
+      "blight": "Plaga",
+      "drought": "Sequía",
+      "infrastructureFailure": "Fallo de infraestructuras",
+      "naturalDisaster": "Desastre natural",
+      "publicHoliday": "Festividad pública",
+      "terrorism": "Terrorismo",
+      "coldWar": "Guerra fría",
+      "colonisation": "Colonización",
+      "historicEvent": "Evento histórico",
+      "revolution": "Revolución",
+      "technicalLeap": "Salto tecnológico",
+      "tradeWar": "Guerra comercial"
+    },
+    "classification": {
+      "liveConfirmed": "Confirmado en el diario",
+      "communityReported": "Informado por la comunidad",
+      "predicted": "Previsto",
+      "cached": "En caché",
+      "simulated": "Simulado",
+      "localOnly": "Solo local",
+      "unknown": "Desconocido",
+      "confirmed": "Confirmado",
+      "possible": "Posible"
+    },
+    "bodyType": {
+      "star": "Estrella",
+      "planet": "Planeta"
+    },
+    "event": {
+      "location": "Ubicación registrada",
+      "fsdJump": "Salto hiperespacial",
+      "carrierJump": "Salto de portanaves",
+      "navRoute": "Ruta trazada",
+      "route": "Ruta trazada",
+      "navRouteClear": "Ruta borrada",
+      "discoveryScan": "Escaneo de descubrimiento",
+      "fssDiscoveryScan": "Escaneo del sistema (bocina)",
+      "fssAllBodiesFound": "Todos los cuerpos encontrados",
+      "scan": "Cuerpo escaneado",
+      "saaScanComplete": "Superficie cartografiada",
+      "saaSignalsFound": "Señales de superficie encontradas",
+      "fssBodySignals": "Señales de cuerpo detectadas",
+      "scanOrganic": "Muestra orgánica",
+      "codexEntry": "Entrada del Códice",
+      "sellExplorationData": "Datos de exploración vendidos",
+      "multiSellExplorationData": "Datos de exploración vendidos",
+      "sellOrganicData": "Datos orgánicos vendidos",
+      "died": "Nave destruida",
+      "resurrect": "Recompra",
+      "approachBody": "Aproximación a un cuerpo",
+      "leaveBody": "Cuerpo abandonado",
+      "touchdown": "Aterrizaje",
+      "liftoff": "Despegue",
+      "disembark": "Desembarcado",
+      "embark": "Embarcado"
+    },
+    "historyTab": {
+      "history": "Historial",
+      "checklist": "Lista de control",
+      "sales": "Ventas"
+    },
+    "bodyTab": {
+      "overview": "Resumen",
+      "composition": "Composición",
+      "signals": "Señales",
+      "exploration": "Exploración"
+    },
+    "bodyFilter": {
+      "allBodies": "Todos los cuerpos",
+      "stars": "Estrellas",
+      "planets": "Planetas",
+      "moons": "Lunas",
+      "landable": "Aterrizable",
+      "atmospheres": "Atmósferas",
+      "rings": "Anillos",
+      "biologicalSignals": "Señales biológicas",
+      "geologicalSignals": "Señales geológicas",
+      "highValue": "Alto valor"
+    },
+    "bodyFact": {
+      "system": "Sistema",
+      "distanceFromArrival": "Distancia desde la llegada",
+      "radius": "Radio",
+      "earthMasses": "Masas terrestres",
+      "gravity": "Gravedad",
+      "surfaceTemperature": "Temperatura superficial",
+      "atmosphere": "Atmósfera",
+      "pressure": "Presión",
+      "volcanism": "Vulcanismo",
+      "terraforming": "Terraformación",
+      "firstFootfall": "Primera pisada"
+    },
+    "composition": {
+      "ice": "Hielo",
+      "rock": "Roca",
+      "metal": "Metales"
+    },
+    "gas": {
+      "hydrogen": "Hidrógeno",
+      "helium": "Helio",
+      "water": "Agua",
+      "ammonia": "Amoníaco",
+      "methane": "Metano",
+      "nitrogen": "Nitrógeno",
+      "oxygen": "Oxígeno",
+      "neon": "Neón",
+      "argon": "Argón",
+      "carbonDioxide": "Dióxido de carbono",
+      "sulphurDioxide": "Dióxido de azufre",
+      "silicates": "Silicatos",
+      "iron": "Hierro"
+    },
+    "organicEvidence": {
+      "observed": "Muestra orgánica registrada el {{date}}. Especie observada; descubrimiento global y bonificación desconocidos.",
+      "genusOnly": "El escaneo de superficie solo confirma el género. Especie y variante desconocidas.",
+      "observedUndated": "Muestra orgánica registrada. Especie observada; descubrimiento global y bonificación desconocidos."
+    },
+    "value": {
+      "notRecorded": "No registrado"
+    }
+  },
+  "hgeTerms": {
+    "observationAge": {
+      "unknown": "Antigüedad de la observación desconocida",
+      "justNow": "Observado ahora mismo",
+      "minutes": "Observado hace {{minutes}} min",
+      "hours": "Observado hace {{hours}} h",
+      "days": "Observado hace {{days}} d"
+    },
+    "reportStatus": {
+      "stale": "Caché obsoleta",
+      "cached": "Informe en caché",
+      "community": "Informe de la comunidad",
+      "unknown": "Clasificación de la fuente desconocida"
+    }
+  }
+}

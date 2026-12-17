@@ -1,24 +1,34 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { isOneOf, keysOf } from '../lib/closed-sets';
+import { useNow } from '../lib/use-now';
 import { ArrowLeft, ArrowRight, Compass, Copy, Settings2, X } from 'lucide-react';
-import { useNavigationHud } from '../lib/navigation-overlay';
+import { useNavigationHud, type HudSettings } from '../lib/navigation-overlay';
 import { emptyNavigation, routeTotals, scheduleStatus } from '../lib/navigation-plan';
 import '../navigation-workspace.css';
+
+const modeLabels: Record<HudSettings['mode'], string> = {
+  minimal: 'Minimal navigation',
+  ship: 'Neutron / ship navigation',
+  carrier: 'Fleet Carrier navigation',
+};
 export function NavigationOverlaySettings() {
+  const { t: l10n } = useTranslation('overlay');
   const { view, error, configure, action } = useNavigationHud();
   const s = view.settings;
   return (
     <article className="nav-panel">
       <header>
         <h2>
-          <Settings2 size={20} /> Navigation HUD
+          <Settings2 size={20} />
+          {l10n('navigationOverlaySettings.heading.navigationHud')}
         </h2>
-        <span>{view.supported ? 'Windows companion' : 'Available in the desktop application'}</span>
+        <span>
+          {view.supported
+            ? l10n('navigationOverlaySettings.text.windowsCompanion')
+            : l10n('navigationOverlaySettings.text.availableDesktopApplication')}
+        </span>
       </header>
-      <p className="nav-note">
-        Movable, resizable and always on top. Use borderless-windowed gameplay. Exclusive fullscreen
-        can cover desktop overlays; switch to borderless if the HUD is not visible. No game process
-        hooks are used.
-      </p>
+      <p className="nav-note">{l10n('navigationOverlaySettings.text.movableResizableAlways')}</p>
       {error && (
         <p role="alert" className="nav-warning">
           {error}
@@ -30,9 +40,9 @@ export function NavigationOverlaySettings() {
             type="checkbox"
             checked={s.visible}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, visible: e.target.checked })}
+            onChange={(e) => void configure({ ...s, visible: e.target.checked })}
           />{' '}
-          Show HUD
+          {l10n('navigationOverlaySettings.text.showHud')}
         </label>
         <label className="nav-check">
           <input
@@ -40,39 +50,44 @@ export function NavigationOverlaySettings() {
             checked={s.locked}
             disabled={!view.supported}
             onChange={(e) =>
-              configure({
+              void configure({
                 ...s,
                 locked: e.target.checked,
                 clickThrough: e.target.checked ? s.clickThrough : false,
               })
             }
           />{' '}
-          Lock position and size
+          {l10n('navigationOverlaySettings.text.lockPositionSize')}
         </label>
         <label className="nav-check">
           <input
             type="checkbox"
             checked={s.clickThrough}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, clickThrough: e.target.checked })}
+            onChange={(e) => void configure({ ...s, clickThrough: e.target.checked })}
           />{' '}
-          Click through
+          {l10n('navigationOverlaySettings.text.clickThrough')}
         </label>
-        <button disabled={!view.supported} onClick={() => action('recover')}>
-          Recover / unlock HUD
+        <button disabled={!view.supported} onClick={() => void action('recover')}>
+          {l10n('navigationOverlaySettings.action.recoverUnlockHud')}
         </button>
       </div>
       <div className="nav-form">
         <label>
-          Mode
+          {l10n('navigationOverlaySettings.text.mode')}
           <select
             value={s.mode}
             disabled={!view.supported}
-            onChange={(e) => configure({ ...s, mode: e.target.value as typeof s.mode })}
+            onChange={(e) => {
+              if (isOneOf(keysOf(modeLabels), e.target.value))
+                void configure({ ...s, mode: e.target.value });
+            }}
           >
-            <option value="minimal">Minimal navigation</option>
-            <option value="ship">Neutron / ship navigation</option>
-            <option value="carrier">Fleet Carrier navigation</option>
+            {keysOf(modeLabels).map((mode) => (
+              <option key={mode} value={mode}>
+                {modeLabels[mode]}
+              </option>
+            ))}
           </select>
         </label>
         {(
@@ -93,29 +108,26 @@ export function NavigationOverlaySettings() {
               max={max}
               step={step}
               value={s[key]}
-              onChange={(e) => configure({ ...s, [key]: Number(e.target.value) })}
+              onChange={(e) => void configure({ ...s, [key]: Number(e.target.value) })}
             />
           </label>
         ))}
       </div>
       <details>
-        <summary>Optional global shortcuts</summary>
-        <p className="nav-note">
-          Ctrl+Alt plus one uppercase letter or digit. Defaults: Ctrl+Alt+N hide/show, Ctrl+Alt+C
-          copy next system. Conflicts are reported; shortcuts start disabled.
-        </p>
+        <summary>{l10n('navigationOverlaySettings.text.optionalGlobalShortcuts')}</summary>
+        <p className="nav-note">{l10n('navigationOverlaySettings.text.ctrlAltPlus')}</p>
         <div className="nav-actions">
           <label className="nav-check">
             <input
               disabled={!view.supported}
               type="checkbox"
               checked={s.hotkeys}
-              onChange={(e) => configure({ ...s, hotkeys: e.target.checked })}
+              onChange={(e) => void configure({ ...s, hotkeys: e.target.checked })}
             />{' '}
-            Enable global shortcuts
+            {l10n('navigationOverlaySettings.text.enableGlobalShortcuts')}
           </label>
           <label>
-            Hide/show
+            {l10n('navigationOverlaySettings.text.hideShow')}
             <input
               disabled={!view.supported}
               defaultValue={s.toggleKey}
@@ -127,7 +139,7 @@ export function NavigationOverlaySettings() {
             />
           </label>
           <label>
-            Copy next
+            {l10n('navigationOverlaySettings.text.copyNext')}
             <input
               disabled={!view.supported}
               defaultValue={s.copyKey}
@@ -143,12 +155,9 @@ export function NavigationOverlaySettings() {
   );
 }
 export function NavigationOverlay() {
+  const { t: l10n } = useTranslation(['overlay', 'common']);
   const { view, error, action } = useNavigationHud(),
-    [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+    now = useNow();
   const { settings: s, route: r } = view;
   const n = {
     ...emptyNavigation(),
@@ -162,9 +171,7 @@ export function NavigationOverlay() {
   return (
     <main
       className="navigation-hud"
-      style={
-        { '--hud-opacity': s.opacity, '--hud-font': `${s.fontSize * s.scale}px` } as CSSProperties
-      }
+      style={{ '--hud-opacity': s.opacity, '--hud-font': `${s.fontSize * s.scale}px` }}
     >
       <header
         onPointerDown={(e) => {
@@ -172,50 +179,74 @@ export function NavigationOverlay() {
         }}
       >
         <span>
-          <Compass size={18} /> NAVIGATION {view.demo ? '· REPLAY' : ''}
+          <Compass size={18} />
+          {l10n('navigationOverlay.text.navigation')}
+          {view.demo ? l10n('navigationOverlay.text.replay') : ''}
         </span>
         <div>
-          <button aria-label="Open Navigation settings" onClick={() => action('settings')}>
+          <button
+            aria-label={l10n('navigationOverlay.accessible.openNavigationSettings')}
+            onClick={() => void action('settings')}
+          >
             <Settings2 size={14} />
           </button>
-          <button aria-label="Hide Navigation HUD" onClick={() => action('hide')}>
+          <button
+            aria-label={l10n('navigationOverlay.accessible.hideNavigationHud')}
+            onClick={() => void action('hide')}
+          >
             <X size={14} />
           </button>
         </div>
       </header>
       <section>
-        <small>{r ? `${r.kind.toUpperCase()} · ${r.status}` : 'ROUTE GUIDANCE'}</small>
-        <h1>{next?.system ?? (r ? 'Route complete' : 'No active route')}</h1>
+        <small>
+          {r
+            ? `${l10n(`routeLabels.${r.kind}`)} · ${l10n(`routeLabels.${r.status}`)}`
+            : l10n('navigationOverlay.text.routeGuidance')}
+        </small>
+        <h1>{next?.system ?? l10n(r ? 'routeLabels.complete' : 'routeLabels.empty')}</h1>
         {r && (
           <p>
-            {r.completed.length} / {r.waypoints.length - 1} stops complete ·{' '}
-            {r.waypoints.length - r.next} remaining
+            {l10n('navigationOverlay.message.stopsComplete', {
+              length: r.completed.length,
+              value2: r.waypoints.length - 1,
+              value3: ' ',
+              value4: r.waypoints.length - r.next,
+            })}
           </p>
         )}
         {mode === 'carrier' && r?.kind === 'carrier' && (
           <>
             <strong className="hud-countdown">
-              {schedule?.label ?? 'No observed departure scheduled'}
+              {schedule?.label ?? l10n('navigationOverlay.text.noObservedDeparture')}
             </strong>
             <p>
-              Tritium estimate:{' '}
-              {totals?.fuel == null ? 'Unknown' : `${totals.fuel.toFixed(0)} t remaining`}
+              {l10n('navigationOverlay.text.tritiumEstimate')}{' '}
+              {totals?.fuel == null
+                ? l10n('common:status.unknown')
+                : l10n('navigationOverlay.text.tRemaining', { value: totals.fuel.toFixed(0) })}
             </p>
-            <p>Carrier arrival requires confirmation.</p>
+            <p>{l10n('navigationOverlay.text.carrierArrivalRequires')}</p>
           </>
         )}
         {mode === 'ship' && r?.kind !== 'carrier' && (
           <>
             <p>
-              Boost:{' '}
-              {view.telemetry?.boost ? `${view.telemetry.boost.value}× observed` : 'Not confirmed'}{' '}
-              · FSD{' '}
+              {l10n('navigationOverlay.text.boost')}{' '}
+              {view.telemetry?.boost
+                ? l10n('navigationOverlay.text.observed', { value: view.telemetry.boost.value })
+                : l10n('navigationOverlay.text.notConfirmed')}{' '}
+              {l10n('navigationOverlay.text.fsd')}{' '}
               {view.telemetry?.fsd?.health != null
                 ? `${Math.round(view.telemetry.fsd.health * 100)}%`
-                : 'unknown'}
+                : l10n('navigationOverlay.text.unknown')}
             </p>
-            {next?.refuel && <p className="hud-warning">Refuelling stop</p>}
-            {next?.neutron && <p className="hud-warning">Neutron stop · check escape range</p>}
+            {next?.refuel && (
+              <p className="hud-warning">{l10n('navigationOverlay.text.refuellingStop')}</p>
+            )}
+            {next?.neutron && (
+              <p className="hud-warning">{l10n('navigationOverlay.text.neutronStopCheck')}</p>
+            )}
             {view.telemetry?.warning && (
               <p className="hud-warning">{view.telemetry.warning.text}</p>
             )}
@@ -226,21 +257,23 @@ export function NavigationOverlay() {
       {!s.clickThrough && (
         <footer>
           <button
-            aria-label="Previous waypoint"
+            aria-label={l10n('navigationOverlay.accessible.previousWaypoint')}
             disabled={!r || r.next <= 1}
-            onClick={() => action('previous')}
+            onClick={() => void action('previous')}
           >
             <ArrowLeft size={16} />
           </button>
-          <button disabled={!next} onClick={() => action('copy')}>
-            <Copy size={16} /> Copy next
+          <button disabled={!next} onClick={() => void action('copy')}>
+            <Copy size={16} />
+            {l10n('navigationOverlay.action.copyNext')}
           </button>
           <button
             disabled={!next}
-            title="Manually confirm next waypoint"
-            onClick={() => action('confirm')}
+            title={l10n('navigationOverlay.title.manuallyConfirmNext')}
+            onClick={() => void action('confirm')}
           >
-            <ArrowRight size={16} /> Manual next
+            <ArrowRight size={16} />
+            {l10n('navigationOverlay.action.manualNext')}
           </button>
         </footer>
       )}

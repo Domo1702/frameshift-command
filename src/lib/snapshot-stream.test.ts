@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applySnapshotChange, SnapshotReceiver } from './snapshot-stream';
+import { applySnapshotChange, SnapshotReceiver, type SnapshotChange } from './snapshot-stream';
 import type { Snapshot } from './types';
 const snapshot = (revision = 1, demo = false): Snapshot => ({
   stream_revision: revision,
@@ -27,7 +27,7 @@ describe('incremental desktop snapshots', () => {
   it('accepts ordered updates and ignores duplicate/late frames including late initial reads', async () => {
     const changed: Snapshot[] = [];
     const receiver = new SnapshotReceiver(
-      async () => snapshot(),
+      () => Promise.resolve(snapshot()),
       (s) => changed.push(s),
     );
     receiver.accept(snapshot());
@@ -45,9 +45,9 @@ describe('incremental desktop snapshots', () => {
   it('resynchronizes on a missed update or cold subscription without mixing replay state', async () => {
     let calls = 0;
     const receiver = new SnapshotReceiver(
-      async () => {
+      () => {
         calls++;
-        return snapshot(4, true);
+        return Promise.resolve(snapshot(4, true));
       },
       () => {},
     );
@@ -83,10 +83,13 @@ describe('incremental desktop snapshots', () => {
     expect(receiver.current?.stream_revision).toBe(5);
   });
   it('does not mutate prototypes for journal-owned object keys', () => {
-    const patch = JSON.parse('{"fields":{"__proto__":{"value":{"polluted":true}}}}');
+    // Parsed from JSON, as a frame arrives: an object literal would set the prototype instead of a key.
+    const patch = JSON.parse(
+      '{"fields":{"__proto__":{"value":{"polluted":true}}}}',
+    ) as SnapshotChange;
     const result = applySnapshotChange({}, patch) as object;
     expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
     expect(Object.hasOwn(result, '__proto__')).toBe(true);
-    expect(({} as any).polluted).toBeUndefined();
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });

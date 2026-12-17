@@ -1,11 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureSnapshot, fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
+import { fixtureSnapshot } from '../dashboard-fixture.mjs';
 
 async function open(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: fixtureSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, fixtureSnapshot());
   await page.goto('/');
   await expect(
     page.getByRole('region', { name: 'Current system discoveries', exact: true }),

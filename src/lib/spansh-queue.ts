@@ -1,10 +1,15 @@
-import { command } from './bridge';
-import type { JournalRecord, ProviderResult } from './types';
-import { errorText } from './utils';
+import { querySpansh } from './spansh';
+import type { ProviderResult } from './types';
+import type { NearbySearch } from './generated/NearbySearch';
 
+/** Why a request was abandoned: the signal's own reason (an AbortError when none was given), as an Error. */
+function abortReason(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  return reason instanceof Error ? reason : new Error(String(reason));
+}
 let lastStart = 0;
 type Task = {
-  search: JournalRecord;
+  search: NearbySearch;
   refresh: boolean;
   signal: AbortSignal;
   resolve: (value: ProviderResult) => void;
@@ -18,7 +23,7 @@ function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const abort = () => {
       clearTimeout(timer);
-      reject(signal.reason);
+      reject(abortReason(signal));
     };
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', abort);
@@ -30,7 +35,7 @@ function wait(ms: number, signal: AbortSignal) {
 }
 // One paced queue. Arrival checks take precedence over a full mining scan;
 // obsolete queued work is removed as soon as its jump context is abandoned.
-const priority = (search: JournalRecord) =>
+const priority = (search: NearbySearch) =>
   ['intelligence', 'services', 'outfitting'].includes(search.kind)
     ? -1
     : search.kind === 'pristine'
@@ -44,7 +49,8 @@ async function drain() {
   try {
     while (pending.length) {
       pending.sort((a, b) => priority(a.search) - priority(b.search));
-      const task = pending.shift()!;
+      const task = pending.shift();
+      if (!task) break;
       task.signal.removeEventListener('abort', task.abort);
       try {
         task.signal.throwIfAborted();
@@ -53,19 +59,13 @@ async function drain() {
         lastStart = Date.now();
         let result: ProviderResult;
         try {
-          result = await command<ProviderResult>('query_spansh', {
-            search: task.search,
-            refresh: task.refresh,
-          });
+          result = await querySpansh(task.search, task.refresh);
         } catch (error) {
-          if (!/throttled/i.test(errorText(error))) throw error;
+          if (!(error instanceof Error && /throttled/i.test(error.message))) throw error;
           await wait(1600, task.signal);
           task.signal.throwIfAborted();
           lastStart = Date.now();
-          result = await command<ProviderResult>('query_spansh', {
-            search: task.search,
-            refresh: task.refresh,
-          });
+          result = await querySpansh(task.search, task.refresh);
         }
         task.signal.throwIfAborted();
         task.resolve(result);
@@ -78,13 +78,13 @@ async function drain() {
   }
 }
 export function queuedSpansh(
-  search: JournalRecord,
+  search: NearbySearch,
   signal: AbortSignal,
   refresh = true,
 ): Promise<ProviderResult> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
-      reject(signal.reason);
+      reject(abortReason(signal));
       return;
     }
     const task: Task = {
@@ -96,7 +96,7 @@ export function queuedSpansh(
       abort: () => {
         const index = pending.indexOf(task);
         if (index >= 0) pending.splice(index, 1);
-        reject(signal.reason);
+        reject(abortReason(signal));
       },
     };
     pending.push(task);

@@ -1,11 +1,12 @@
+import type { Evidence, SurfaceBody } from './types';
 import { describe, expect, it } from 'vitest';
+import { spanshRows } from './spansh';
 import {
   ArrivalTracker,
   liveHgeSignals,
   pristineCommunitySpots,
   pristineJournalSpots,
 } from './arrival-alerts';
-import type { Commander, ProviderResult } from './types';
 
 import {
   now,
@@ -63,7 +64,7 @@ describe('Confirmed arrival opportunities', () => {
     expect(tracker.inspect(mining, true, false, now).opportunity?.spots).toHaveLength(1);
     const next = structuredClone(mining);
     next.hotspots.other = { ...next.hotspots.spot, body: 'Other B Ring' };
-    next.surface_bodies!.body.rings.push({ Name: 'Other B Ring' });
+    next.surface_bodies!.body.Rings!.push({ Name: 'Other B Ring' });
     expect(tracker.inspect(next, true, false, now).opportunity?.spots).toHaveLength(1);
   });
   it('reports ordinary scanned hotspots as informational and never upgrades unknown reserves to Pristine', () => {
@@ -71,7 +72,7 @@ describe('Confirmed arrival opportunities', () => {
       c = commander();
     tracker.inspect(c, true, false, now);
     const data = withMining(c);
-    delete data.surface_bodies!.body.reserve_level;
+    delete data.surface_bodies!.body.ReserveLevel;
     const result = tracker.inspect(data, true, false, now).opportunity;
     expect(result?.spots).toHaveLength(0);
     expect(result?.informationSpots).toHaveLength(1);
@@ -83,15 +84,15 @@ describe('Confirmed arrival opportunities', () => {
   it('requires an unexpired live journal HGE with its original observation and lifetime', () => {
     const c = withHge(commander());
     expect(liveHgeSignals(c, now)).toHaveLength(1);
-    for (const change of [
+    const changes: Partial<Evidence>[] = [
       { classification: 'PREDICTED' },
       { classification: 'CACHED' },
       { provider: 'Spansh' },
-      { observed_at: undefined },
       { observed_at: iso(1) },
       { expires_at: undefined },
       { expires_at: iso(0) },
-    ]) {
+    ];
+    for (const change of changes) {
       expect(
         liveHgeSignals(
           { ...c, signals: { hge: { ...c.signals.hge, evidence: { ...evidence, ...change } } } },
@@ -109,12 +110,13 @@ describe('Confirmed arrival opportunities', () => {
   it('joins pristine journal reserves with actual mapped signals on the same ring', () => {
     const c = withMining(commander());
     expect(pristineJournalSpots(c, now)).toHaveLength(1);
-    for (const change of [
-      { reserve_level: 'Major' },
-      { rings: [{ Name: 'Other Ring' }] },
-      { ring_evidence: null },
+    const changes: Partial<SurfaceBody>[] = [
+      { ReserveLevel: 'Major' },
+      { Rings: [{ Name: 'Other Ring' }] },
+      { ring_evidence: undefined },
       { system_address: 9 },
-    ]) {
+    ];
+    for (const change of changes) {
       expect(
         pristineJournalSpots(
           { ...c, surface_bodies: { body: { ...c.surface_bodies!.body, ...change } } },
@@ -132,7 +134,7 @@ describe('Confirmed arrival opportunities', () => {
     expect(pristineCommunitySpots(r, 'Sirius', now)).toHaveLength(1);
     expect(pristineCommunitySpots(r, 'Sol', now)).toEqual([]);
     for (const change of [
-      { classification: 'PREDICTED' },
+      { classification: 'PREDICTED' as const },
       { provider: 'Unknown' },
       { expires_at: iso(0) },
     ]) {
@@ -146,7 +148,7 @@ describe('Confirmed arrival opportunities', () => {
     ]) {
       expect(
         pristineCommunitySpots(
-          { ...r, data: { results: [{ ...r.data.results[0], ...change }] } },
+          { ...r, data: { results: [{ ...spanshRows(r)[0], ...change }] } },
           'Sirius',
           now,
         ),

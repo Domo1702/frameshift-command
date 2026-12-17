@@ -51,7 +51,9 @@ it('shows live per-material free capacity, updates while collecting and expires 
     'value',
     '297',
   );
-  act(() => vi.advanceTimersByTime(20_000));
+  act(() => {
+    vi.advanceTimersByTime(20_000);
+  });
   view.rerender(
     <MaterialCollectionNotice c={commander([pickup(), pickup('2')], 300)} demo={false} />,
   );
@@ -66,7 +68,9 @@ it('shows live per-material free capacity, updates while collecting and expires 
     />,
   );
   expect(screen.getByText('+6')).toBeVisible();
-  act(() => vi.advanceTimersByTime(30_001));
+  act(() => {
+    vi.advanceTimersByTime(30_001);
+  });
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
 
@@ -99,7 +103,11 @@ it('uses journal names and counts for uncatalogued Thargoid pickups without clai
 
 it('preserves batched pickups and uses each material’s catalog limit, with honest unknowns', () => {
   const c = commander();
-  c.materials.pharmaceuticalisolators = { name: 'pharmaceuticalisolators', count: 75 };
+  c.materials.pharmaceuticalisolators = {
+    name: 'pharmaceuticalisolators',
+    category: 'Manufactured',
+    count: 75,
+  };
   expect(pickupStorage(c, pickup('2', 'pharmaceuticalisolators'))).toMatchObject({
     capacity: 100,
     percentFree: 25,
@@ -142,9 +150,13 @@ it('does not alert on initial history, replay, reconnect, profile switching or s
     <MaterialCollectionNotice c={{ ...commander([pickup('7')]), id: 'OTHER:Live' }} demo={false} />,
   );
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
-  act(() => useApp.setState({ snapshot: { connection: { status: 'Disconnected' } } as Snapshot }));
+  act(() => {
+    useApp.setState({ snapshot: { connection: { status: 'Disconnected' } } as Snapshot });
+  });
   view.rerender(<MaterialCollectionNotice c={commander([pickup('8')])} demo={false} />);
-  act(() => useApp.setState({ snapshot: { connection: { status: 'Watching' } } as Snapshot }));
+  act(() => {
+    useApp.setState({ snapshot: { connection: { status: 'Watching' } } as Snapshot });
+  });
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
 });
 
@@ -163,4 +175,8 @@ it('dismisses without resurfacing and clears on a system change', () => {
     />,
   );
   expect(screen.queryByLabelText('Material collection storage')).toBeNull();
+});
+
+it('spells out a material no catalogue names rather than showing its symbol', () => {
+  expect(pickupStorage(commander(), pickup('9', 'tg_futuredata')).name).toBe('Tg futuredata');
 });

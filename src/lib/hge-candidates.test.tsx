@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { hgeGroups, nearestHgeCandidate, useHgeCandidates } from './hge-candidates';
 import { hgeRules } from './intelligence';
 import { queuedSpansh } from './spansh-queue';
+import { spanshRows } from './spansh';
 import type { Commander, ProviderResult } from './types';
 vi.mock('./spansh-queue', () => ({ queuedSpansh: vi.fn() }));
 const c = {
@@ -12,7 +13,13 @@ const c = {
   system: {
     StarSystem: 'Sol',
     SystemAddress: 1,
-    evidence: { observed_at: '2026-10-12T12:00:00Z' },
+    evidence: {
+      provider: 'Journal',
+      source_id: 'test',
+      retrieved_at: '2026-10-12T12:00:00Z',
+      observed_at: '2026-10-12T12:00:00Z',
+      classification: 'LIVE_CONFIRMED',
+    },
   },
 } as unknown as Commander;
 function response(material: string, name = 'Closest', distance = 10): ProviderResult {
@@ -38,7 +45,7 @@ function response(material: string, name = 'Closest', distance = 10): ProviderRe
     },
   };
 }
-function wrapper({ children }: { children: ReactNode }) {
+function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
@@ -60,15 +67,17 @@ describe('automatic HGE material candidates', () => {
   it('chooses one nearest same-faction match and excludes permits and out-of-range reports', () => {
     const rule = hgeRules[5];
     const result = response(rule.material, 'Far', 500);
-    result.data.results.push({ ...result.data.results[0], name: 'Near', distance: 20 });
-    result.data.results.push({
-      ...result.data.results[0],
+    // The same rows the result holds, so adding to them adds to the result.
+    const rows = spanshRows(result);
+    rows.push({ ...rows[0], name: 'Near', distance: 20 });
+    rows.push({
+      ...rows[0],
       name: 'Permit',
       distance: 1,
       needs_permit: true,
     });
-    result.data.results.push({ ...result.data.results[0], name: 'Outside', distance: 5001 });
-    result.data.results.push({
+    rows.push({ ...rows[0], name: 'Outside', distance: 5001 });
+    rows.push({
       name: 'Split factions',
       distance: 2,
       needs_permit: false,
@@ -80,9 +89,9 @@ describe('automatic HGE material candidates', () => {
     expect(nearestHgeCandidate(result, rule)?.name).toBe('Near');
   });
   it('respects consent/replay and produces one row per material when enabled', async () => {
-    vi.mocked(queuedSpansh).mockImplementation(async (q) => response(q.mineral));
+    vi.mocked(queuedSpansh).mockImplementation((q) => Promise.resolve(response(q.mineral ?? '')));
     const view = renderHook(({ demo, enabled }) => useHgeCandidates(c, demo, enabled), {
-      wrapper,
+      wrapper: Wrapper,
       initialProps: { demo: false, enabled: false },
     });
     expect(queuedSpansh).not.toHaveBeenCalled();
@@ -106,11 +115,13 @@ describe('automatic HGE material candidates', () => {
     vi.mocked(queuedSpansh).mockImplementation((q, signal) => {
       signals.push(signal);
       return q.system === 'Sol'
-        ? new Promise((resolve) => old.push(() => resolve(response(q.mineral, 'Old Sol result'))))
-        : Promise.resolve(response(q.mineral, 'New Sirius result'));
+        ? new Promise((resolve) =>
+            old.push(() => resolve(response(q.mineral ?? '', 'Old Sol result'))),
+          )
+        : Promise.resolve(response(q.mineral ?? '', 'New Sirius result'));
     });
     const view = renderHook(({ commander }) => useHgeCandidates(commander, false, true), {
-      wrapper,
+      wrapper: Wrapper,
       initialProps: { commander: c },
     });
     await waitFor(() => expect(old).toHaveLength(6));
@@ -120,7 +131,13 @@ describe('automatic HGE material candidates', () => {
         system: {
           StarSystem: 'Sirius',
           SystemAddress: 2,
-          evidence: { observed_at: '2026-10-12T12:10:00Z' },
+          evidence: {
+            provider: 'Journal',
+            source_id: 'test',
+            retrieved_at: '2026-10-12T12:10:00Z',
+            observed_at: '2026-10-12T12:10:00Z',
+            classification: 'LIVE_CONFIRMED',
+          },
         },
       },
     });

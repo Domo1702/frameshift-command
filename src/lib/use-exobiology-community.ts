@@ -1,13 +1,17 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
+import type { ParseKeys } from 'i18next';
+import { useState, useEffect, useEffectEvent } from 'react';
 import { emitNotification, notificationSystemKey } from './notifications';
-import { communitySpecies, geneticGenera } from './exobiology-intelligence';
+import { communityBodies, communitySpecies, geneticGenera } from './exobiology-intelligence';
 import { command, desktop } from './bridge';
 import { useApp } from './store';
 import { systemScope } from './system-workspace';
 import { systemId } from './explorer';
 import type { Commander, ProviderResult } from './types';
 import type { IntelligencePreferences } from './exobiology-prefs';
+import { useConsent } from './consent';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export function useExobiologyCommunity(
   c: Commander | undefined,
   demo: boolean,
@@ -23,13 +27,9 @@ export function useExobiologyCommunity(
   const context = `${scope}:${id}:${name}`;
   const [error, setError] = useState({ context: '', message: '' }),
     [busy, setBusy] = useState(false);
-  const consent = useQuery({
-    queryKey: ['exobiology-consent'],
-    queryFn: () => command<boolean | null>('get_preference', { key: 'exobiology_canonn_opt_in' }),
-    staleTime: Infinity,
-  });
+  const consent = useConsent('exobiology_canonn_opt_in');
   const allowed =
-    !!c && !demo && !!name && desktop && prefs.enabled && prefs.community && consent.data === true;
+    !!c && !demo && !!name && desktop && prefs.enabled && prefs.community && consent.enabled;
   const key = ['exobiology-community', scope, id, name];
   const args = {
     scope,
@@ -46,18 +46,10 @@ export function useExobiologyCommunity(
     staleTime: 6 * 60 * 60 * 1000,
     refetchInterval: allowed && prefs.autoRefresh && watching ? 6 * 60 * 60 * 1000 : false,
   });
-  useEffect(() => {
-    const report = query.data;
-    if (
-      !allowed ||
-      !watching ||
-      report?.classification !== 'COMMUNITY_REPORTED' ||
-      !Array.isArray(report.data?.bodies)
-    )
-      return;
-    for (const body of report.data.bodies)
-      for (const name of body.reported_species ?? []) {
-        if (typeof name !== 'string') continue;
+  // Reads the commander's current system when a report arrives, without re-announcing when only that changes.
+  const announce = useEffectEvent((report: ProviderResult) => {
+    for (const body of communityBodies(report))
+      for (const name of body.reported_species) {
         const ref = communitySpecies(name),
           value = ref && geneticGenera.has(ref.genus) ? ref.value : undefined;
         // The provider has no organism observation timestamp. Record the sighting as
@@ -67,6 +59,10 @@ export function useExobiologyCommunity(
           category: 'exobiology',
           severity: 'potential',
           title: 'Community-known organism',
+          localizedCopy: {
+            title: 'events.community',
+            detail: { key: 'events.communityDetail', values: { name } },
+          },
           description: `${name} · Previously reported; observation date unknown. Not confirmed by this Commander.`,
           system: c?.system?.StarSystem,
           systemKey: notificationSystemKey(c),
@@ -84,6 +80,11 @@ export function useExobiologyCommunity(
           destination: { module: 'Explorer', systemKey: id, bodyKey: `${id}:${body.BodyID}` },
         });
       }
+  });
+  useEffect(() => {
+    const report = query.data;
+    if (!allowed || !watching || report?.classification !== 'COMMUNITY_REPORTED') return;
+    announce(report);
   }, [query.data, allowed, watching, scope, id]);
   async function refresh() {
     if (!allowed || busy) return;
@@ -97,30 +98,36 @@ export function useExobiologyCommunity(
       });
       client.setQueryData(key, data);
     } catch (e) {
-      setError({ context, message: String(e) });
+      setError({ context, message: localizedErrorText(translator.engine, e) });
     } finally {
       setBusy(false);
     }
   }
+  /** Why community data is unavailable or limited, as a `settings` catalogue key. */
+  const message: ParseKeys<'settings'> | undefined = demo
+    ? 'exobiologySettings.message.replay'
+    : !desktop
+      ? 'exobiologySettings.message.desktopOnly'
+      : !consent.enabled
+        ? 'exobiologySettings.message.providerOff'
+        : !prefs.community
+          ? 'exobiologySettings.message.commanderOff'
+          : !watching
+            ? 'exobiologySettings.message.offline'
+            : undefined;
   return {
     data: allowed ? query.data : undefined,
     allowed,
-    consent: consent.data === true,
+    consent: consent.enabled,
     loading: (allowed && query.isFetching) || busy,
     refresh,
     error: allowed
-      ? (error.context === context ? error.message : '') || (query.error ? String(query.error) : '')
+      ? (error.context === context ? error.message : '') ||
+        (query.error ? localizedErrorText(translator.engine, query.error) : '')
       : '',
-    message: demo
-      ? 'Community lookups disabled during replay.'
-      : !desktop
-        ? 'Community lookups require the desktop Preview.'
-        : !consent.data
-          ? 'Canonn lookups are off. Enable the provider in Exobiology settings.'
-          : !prefs.community
-            ? 'Community lookups disabled for this Commander.'
-            : !watching
-              ? 'Offline: cached reports only.'
-              : '',
+    message,
   };
 }
+
+/** Forgets cached Canonn reports. */
+export const clearExobiologyCache = () => command<void>('clear_exobiology_cache');

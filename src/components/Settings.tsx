@@ -1,7 +1,26 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { isOneOf } from '../lib/closed-sets';
+import {
+  advanceDemo,
+  connectJournal,
+  detectJournalDirectory,
+  disconnectJournal,
+  startDemo,
+} from '../lib/journal-connection';
+import { setAssistantKey } from '../lib/assistant';
+import { exportBackup, readDiagnostics } from '../lib/database';
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
+import { savePreference } from '../lib/preferences';
+import { useTranslation } from 'react-i18next';
+import type { english } from '../localization/catalogues';
+import { LanguageSettings } from './LanguageSettings';
+import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
+import { useRoutedTab } from '../lib/routed-tab';
+import { connectionStatusKeys } from '../lib/journal-connection';
 import {
   Bell,
   ChevronRight,
+  Crosshair,
   Database,
   Download,
   FolderOpen,
@@ -16,40 +35,61 @@ import {
 } from 'lucide-react';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { command, desktop } from '../lib/bridge';
+import { desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
-import type { JournalRecord, Snapshot } from '../lib/types';
-import { errorText } from '../lib/utils';
-import { useApp } from '../lib/store';
+import type { Snapshot } from '../lib/types';
+import { localizedErrorText } from '../lib/localized-text';
+import { navigationLayouts, textSizes, useApp } from '../lib/store';
+import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
 import { UpdateSettings } from './AppUpdates';
+import { JournalPerformanceSettings } from './JournalPerformanceSettings';
 import { NotificationSettingsPanel } from './Notifications';
 import { VoiceSettingsPanel } from './VoiceSettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import { PowerplaySettings } from './powerplay/PowerplaySettings';
 import { EliteIntelSettings } from './EliteIntelIntegration';
+import { useQueryClient } from '@tanstack/react-query';
+import { setConsent, type ConsentKey } from '../lib/consent';
 import './powerplay/powerplay-intelligence.css';
 import './settings.css';
+import { aiModel, aiModels } from '../lib/ai-models';
+
 export type Preferences = {
   external: boolean;
   spansh: boolean;
   ai: boolean;
-  model: string;
+  model: import('../lib/generated/AiModel').AiModel;
   keyConfigured: boolean;
 };
+const TacticalHudSettings = lazy(() => import('./tactical-hud/TacticalHudSettings'));
+const tacticalSection = 'Tactical HUD — Experimental';
+const languageSection = 'Language & Voice';
 const categories = [
   { name: 'Journal Connection', icon: FolderOpen },
   { name: 'Display & Replay', icon: Monitor },
   { name: 'Notifications & Overlay', icon: Bell },
+  { name: tacticalSection, icon: Crosshair },
+  { name: languageSection, icon: Settings2 },
   { name: 'Voice Announcements', icon: Mic },
   { name: 'Providers & Privacy', icon: ShieldCheck },
   { name: 'Integrations', icon: Plug },
   { name: 'Data & Updates', icon: Database },
 ] as const;
+const categoryKeys = {
+  'Journal Connection': 'journal',
+  'Display & Replay': 'display',
+  'Notifications & Overlay': 'notifications',
+  'Tactical HUD — Experimental': 'tacticalHud',
+  'Voice Announcements': 'announcements',
+  'Providers & Privacy': 'providers',
+  Integrations: 'integrations',
+  'Data & Updates': 'data',
+} as const;
 type Category = (typeof categories)[number]['name'];
 
 type SettingsGroup = {
-  title: string;
+  id: keyof typeof english.settings.groups;
   summary?: string;
   icon: typeof Settings2;
   content: ReactNode;
@@ -66,6 +106,8 @@ function SettingsDisclosure({
   toggle: () => void;
 }) {
   const id = useId();
+  const { t } = useTranslation('settings');
+  const title = t(`groups.${group.id}`);
   const { icon: Icon } = group;
   return (
     <section className="settings-disclosure">
@@ -74,14 +116,14 @@ function SettingsDisclosure({
           type="button"
           id={`${id}-trigger`}
           aria-controls={id}
-          aria-label={group.title}
+          aria-label={title}
           aria-describedby={group.summary && !expanded ? `${id}-summary` : undefined}
           aria-expanded={expanded}
           onClick={toggle}
         >
           <Icon size={19} aria-hidden="true" />
           <span>
-            <strong>{group.title}</strong>
+            <strong>{title}</strong>
             {group.summary && !expanded && <small id={`${id}-summary`}>{group.summary}</small>}
           </span>
           <ChevronRight size={18} className="settings-chevron" aria-hidden="true" />
@@ -111,11 +153,23 @@ export function Settings({
   preferences: Preferences;
   update: (p: Partial<Preferences>) => void;
 }) {
+  const queryClient = useQueryClient();
+  const { t: l10n, i18n } = useTranslation(['settings', 'navigation']);
+  const connectionError = readLocalizedMessage(snapshot?.connection.presentation);
+  const categoryName = (category: Category) =>
+    category === languageSection
+      ? l10n('language.title')
+      : l10n(`categories.${categoryKeys[category]}`);
   const [section, setSection] = useState<Category>(initialSection);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  useRoutedTab('Settings', section === tacticalSection ? 'tactical-hud' : '', (tab) => {
+    if (tab !== 'tactical-hud') return;
+    setSection(tacticalSection);
+    setOpenGroup(null);
+  });
   const [directoryDraft, setDirectory] = useState<string | null>(null),
     [key, setKey] = useState(''),
-    [diagnostics, setDiagnostics] = useState<JournalRecord | null>(null),
+    [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [topmost, setTopmost] = useState(false);
@@ -128,51 +182,61 @@ export function Settings({
     setNavigation = useApp((s) => s.setNavigation);
   const savedDirectory = snapshot?.connection.directory;
   const directory = directoryDraft ?? savedDirectory ?? '';
-  const journalOpen = section === 'Journal Connection' && openGroup === 'Journal folder';
+  const journalOpen = section === 'Journal Connection' && openGroup === 'journalFolder';
   useEffect(() => {
     if (!journalOpen || directoryDraft !== null || savedDirectory) return;
     let cancelled = false;
-    void command<string | null>('detect_directory')
+    void detectJournalDirectory()
       .then((path) => {
         if (!cancelled && path) setDirectory((current) => current ?? path);
       })
       .catch((error) => {
-        if (!cancelled) setError(errorText(error));
+        if (!cancelled) setError(localizedErrorText(i18n, error));
       });
     return () => {
       cancelled = true;
     };
-  }, [journalOpen, directoryDraft, savedDirectory, setError]);
+  }, [journalOpen, directoryDraft, savedDirectory, setError, i18n]);
   async function action(fn: () => Promise<unknown>, success?: string) {
     setBusy(true);
     try {
       await fn();
       if (success) setNotice(success);
     } catch (e) {
-      setError(errorText(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
   }
   async function preference(key: string, value: unknown, state: Partial<Preferences>) {
-    await command('set_preference', { key, value });
+    await savePreference(key, value);
     update(state);
   }
+  /** Consents go through the shared consent store, so every screen sees the change at once. */
+  async function consent(key: ConsentKey, value: boolean, state: Partial<Preferences>) {
+    await setConsent(queryClient, key, value);
+    update(state);
+  }
+  // The watcher's state (`Watching`, `Importing`) in words, as the header names it.
+  const connectionStatus = snapshot?.connection.status;
+  const connectionLabel = connectionStatus
+    ? l10n(`navigation:${connectionStatusKeys[connectionStatus]}`)
+    : l10n('settings.text.starting');
   const groups: Record<Category, SettingsGroup[]> = {
     'Journal Connection': [
       {
-        title: 'Journal folder',
+        id: 'journalFolder',
         icon: FolderOpen,
-        summary: snapshot?.connection.status ?? 'Starting',
+        summary: connectionLabel,
         content: (
           <>
             <label className="field">
-              Elite Dangerous journal directory
+              {l10n('settings.text.eliteDangerousJournal')}
               <input
-                aria-label="Journal directory"
+                aria-label={l10n('settings.accessible.journalDirectory')}
                 value={directory}
                 onChange={(e) => setDirectory(e.target.value)}
-                placeholder="Saved Games\Frontier Developments\Elite Dangerous"
+                placeholder={l10n('settings.placeholder.savedGamesFrontier')}
               />
             </label>
             <div className="button-row">
@@ -180,83 +244,98 @@ export function Settings({
                 variant="outline"
                 disabled={!desktop || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     const selected = await open({
                       directory: true,
                       multiple: false,
-                      title: 'Select Elite Dangerous journal folder',
+                      title: l10n('dialog.selectJournal'),
                     });
                     if (typeof selected === 'string') setDirectory(selected);
                   })
                 }
               >
                 <FolderOpen size={15} />
-                Browse
+                {l10n('settings.action.browse')}
               </Button>
               <Button
                 disabled={!desktop || !directory.trim() || busy}
                 onClick={() =>
-                  action(
-                    () => command('connect_journal', { directory: directory.trim() }),
-                    'Import started. Your journal files remain read-only.',
-                  )
+                  void action(() => connectJournal(directory.trim()), l10n('notice.importStarted'))
                 }
               >
-                Import & watch
+                {l10n('settings.action.importWatch')}
               </Button>
               <Button
                 variant="ghost"
                 disabled={busy}
                 onClick={() =>
-                  action(() => command('disconnect_journal'), 'Journal watcher disconnected.')
+                  void action(() => disconnectJournal(), l10n('notice.watcherDisconnected'))
                 }
               >
-                Disconnect
+                {l10n('settings.action.disconnect')}
               </Button>
             </div>
             <p className="subtle">
-              Status: {snapshot?.connection.status ?? 'Starting'} · Importing historical records may
-              take a moment. The watcher processes appends and file rotation.
+              {l10n('settings.text.status')}
+              {connectionLabel}
+              {l10n('settings.text.importingHistoricalRecords')}
             </p>
             {snapshot?.connection.message && (
-              <p className="error-line">{snapshot.connection.message}</p>
+              <p className="error-line">
+                {connectionError && isLocale(i18n.language)
+                  ? messageText(i18n, i18n.language, connectionError)
+                  : snapshot.connection.message}
+              </p>
             )}
           </>
         ),
       },
+      {
+        id: 'journalPerformance',
+        icon: Settings2,
+        content: <JournalPerformanceSettings connection={snapshot?.connection} />,
+      },
     ],
     'Display & Replay': [
       {
-        title: 'Interface',
+        id: 'interface',
         icon: Monitor,
         content: (
           <>
             <label className="settings-control-row">
-              Text size
+              {l10n('settings.text.textSize')}
               <select
-                aria-label="Interface text size"
+                aria-label={l10n('settings.accessible.interfaceTextSize')}
                 value={textSize}
-                onChange={(e) => setTextSize(e.target.value as typeof textSize)}
+                onChange={(e) => {
+                  if (isOneOf(textSizes, e.target.value)) setTextSize(e.target.value);
+                }}
               >
-                <option value="standard">Standard</option>
-                <option value="large">Large</option>
-                <option value="extra-large">Extra large</option>
+                {textSizes.map((size) => (
+                  <option key={size} value={size}>
+                    {l10n(`preferences.textSize.${size === 'extra-large' ? 'extraLarge' : size}`)}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="settings-control-row">
-              Navigation layout
+              {l10n('settings.text.navigationLayout')}
               <select
-                aria-label="Navigation layout"
+                aria-label={l10n('settings.accessible.navigationLayout')}
                 value={navigation}
-                onChange={(e) => setNavigation(e.target.value as typeof navigation)}
+                onChange={(e) => {
+                  if (isOneOf(navigationLayouts, e.target.value)) setNavigation(e.target.value);
+                }}
               >
-                <option value="auto">Automatic</option>
-                <option value="expanded">Full sidebar</option>
-                <option value="rail">Icon rail</option>
+                {navigationLayouts.map((layout) => (
+                  <option key={layout} value={layout}>
+                    {l10n(`preferences.navigation.${layout}`)}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="settings-control-row">
-              Compact interface
+              {l10n('settings.text.compactInterface')}
               <input
                 type="checkbox"
                 checked={compact}
@@ -267,9 +346,9 @@ export function Settings({
         ),
       },
       {
-        title: 'Window',
+        id: 'window',
         icon: Square,
-        summary: 'Always on top',
+        summary: l10n('groupDescriptions.detailAlwaysOnTop'),
         content: (
           <>
             <label className="check">
@@ -278,53 +357,40 @@ export function Settings({
                 checked={topmost}
                 disabled={!desktop || busy}
                 onChange={(e) =>
-                  action(async () => {
+                  void action(async () => {
                     await getCurrentWindow().setAlwaysOnTop(e.target.checked);
                     setTopmost(e.target.checked);
                   })
                 }
               />
-              Always on top (this session)
+              {l10n('settings.text.alwaysTopSession')}
             </label>
-            <p className="subtle">The window can be resized and moved to another monitor.</p>
+            <p className="subtle">{l10n('settings.text.windowCanResized')}</p>
           </>
         ),
       },
       {
-        title: 'Simulated Replay',
+        id: 'simulatedReplay',
         icon: Play,
-        summary: 'Start or advance a replay',
+        summary: l10n('groupDescriptions.detailStartOrAdvance'),
         content: (
           <>
-            <p className="muted">
-              Deterministic replay uses a separate simulated state, so your actual inventory is kept
-              separate.
-            </p>
+            <p className="muted">{l10n('settings.text.deterministicReplayUses')}</p>
             <div className="button-row">
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  action(
-                    () => command('start_demo'),
-                    'Simulated replay loaded. Reconnect the journal folder to return to real records.',
-                  )
-                }
+                onClick={() => void action(() => startDemo(), l10n('notice.replayLoaded'))}
               >
                 <Play size={15} />
-                Start simulated replay
+                {l10n('settings.action.startSimulatedReplay')}
               </Button>
               <Button
                 variant="outline"
                 disabled={!snapshot?.demo || !snapshot.state.active || busy}
-                onClick={() =>
-                  action(
-                    () => command('advance_demo'),
-                    'Replay advanced: system, materials, and HGE observation updated.',
-                  )
-                }
+                onClick={() => void action(() => advanceDemo(), l10n('notice.replayAdvanced'))}
               >
-                Advance replay
+                {l10n('settings.action.advanceReplay')}
               </Button>
             </div>
           </>
@@ -333,29 +399,30 @@ export function Settings({
     ],
     'Notifications & Overlay': [
       {
-        title: 'Popup Delivery',
+        id: 'popupDelivery',
         icon: Bell,
-        summary: 'Destination, duration and sound',
+        summary: l10n('groupDescriptions.detailDestinationDurationAnd'),
         content: <NotificationSettingsPanel section="delivery" />,
       },
       {
-        title: 'Discovery Alerts',
+        id: 'discoveryAlerts',
         icon: Bell,
-        summary: 'Categories and sample collection',
+        summary: l10n('groupDescriptions.detailCategoriesAndSample'),
         content: <NotificationSettingsPanel section="categories" />,
       },
       {
-        title: 'Game Overlay',
+        id: 'gameOverlay',
         icon: Monitor,
-        summary: 'Monitor, position, size and tests',
+        summary: l10n('groupDescriptions.detailMonitorPositionSize'),
         content: <NotificationSettingsPanel section="overlay" />,
       },
     ],
+    [languageSection]: [],
     'Voice Announcements': [
       {
-        title: 'Voice and audio',
+        id: 'voiceAndAudio',
         icon: Mic,
-        summary: 'Voice assignments and local voice library',
+        summary: l10n('groupDescriptions.detailVoiceAssignmentsAnd'),
         content: (
           <>
             <VoiceSettingsPanel />
@@ -365,7 +432,7 @@ export function Settings({
     ],
     'Providers & Privacy': [
       {
-        title: 'EDSM',
+        id: 'edsm',
         icon: ShieldCheck,
         content: (
           <>
@@ -374,25 +441,19 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.external}
                 onChange={(e) =>
-                  action(() =>
-                    preference('external_opt_in', e.target.checked, { external: e.target.checked }),
+                  void action(() =>
+                    consent('external_opt_in', e.target.checked, { external: e.target.checked }),
                   )
                 }
               />
-              Allow EDSM system lookups
+              {l10n('settings.text.allowEdsmSystem')}
             </label>
-            <p className="subtle">
-              Sends queried system names to EDSM. It does not upload your journal, inventory,
-              commander identity, or history. Requests refresh on system changes; cached results
-              expire after six hours. Explorer also checks plotted route destination names in
-              background batches to show EDSM coverage; a missing record does not prove a system was
-              never visited.
-            </p>
+            <p className="subtle">{l10n('settings.text.sendsQueriedSystem')}</p>
           </>
         ),
       },
       {
-        title: 'Spansh',
+        id: 'spansh',
         icon: ShieldCheck,
         content: (
           <>
@@ -401,26 +462,19 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.spansh}
                 onChange={(e) =>
-                  action(() =>
-                    preference('spansh_opt_in', e.target.checked, { spansh: e.target.checked }),
+                  void action(() =>
+                    consent('spansh_opt_in', e.target.checked, { spansh: e.target.checked }),
                   )
                 }
               />
-              Allow Spansh nearby searches
+              {l10n('settings.text.allowSpanshNearby')}
             </label>
-            <p className="subtle">
-              Searches share the reference system, radius and selected filters with Spansh. Enabling
-              this also searches all eight HGE materials automatically after journal jumps, at your
-              selected HGE range (100 LY by default, up to 5,000 LY), including while another tab is
-              open. No journals, inventory or commander identity are uploaded. Search cache lasts
-              one hour; market and component seller caches last fifteen minutes. Source observation
-              dates remain visible.
-            </p>
+            <p className="subtle">{l10n('settings.text.searchesShareReference')}</p>
           </>
         ),
       },
       {
-        title: 'Powerplay Intelligence',
+        id: 'powerplayIntelligence',
         icon: ShieldCheck,
         content: (
           <>
@@ -429,7 +483,7 @@ export function Settings({
         ),
       },
       {
-        title: 'Exobiology Intelligence',
+        id: 'exobiologyIntelligence',
         icon: ShieldCheck,
         content: (
           <>
@@ -440,7 +494,7 @@ export function Settings({
         ),
       },
       {
-        title: 'OpenAI Assistant',
+        id: 'openaiAssistant',
         icon: ShieldCheck,
         content: (
           <>
@@ -449,81 +503,84 @@ export function Settings({
                 type="checkbox"
                 checked={preferences.ai}
                 onChange={(e) =>
-                  action(() => preference('ai_opt_in', e.target.checked, { ai: e.target.checked }))
+                  void action(() =>
+                    consent('ai_opt_in', e.target.checked, { ai: e.target.checked }),
+                  )
                 }
               />
-              Allow on-demand AI sharing of commander context
+              {l10n('settings.text.allowDemandAi')}
             </label>
-            <p className="subtle">
-              Your submitted question and requested local records are sent to OpenAI. Requests use
-              store:false. No request occurs on game events. Inara and EDDN uploads are not
-              implemented.
-            </p>
+            <p className="subtle">{l10n('settings.text.submittedQuestionRequested')}</p>
             <label className="field">
-              API key
+              {l10n('settings.text.apiKey')}
               <input
                 type="password"
                 autoComplete="off"
-                aria-label="OpenAI API key"
+                aria-label={l10n('settings.accessible.openaiApiKey')}
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
-                placeholder="Stored in your system credential store"
+                placeholder={l10n('settings.placeholder.storedSystemCredential')}
               />
             </label>
             <div className="button-row">
               <Button
                 disabled={!desktop || !key.trim() || busy}
                 onClick={() =>
-                  action(async () => {
-                    await command('set_api_key', { key });
+                  void action(async () => {
+                    await setAssistantKey(key);
                     setKey('');
                     update({ keyConfigured: true });
-                  }, 'API key stored in your system credential store.')
+                  }, l10n('notice.apiKeyStored'))
                 }
               >
-                Store key securely
+                {l10n('settings.action.storeKeySecurely')}
               </Button>
               <Button
                 variant="ghost"
                 disabled={!desktop || !preferences.keyConfigured || busy}
                 onClick={() =>
-                  action(async () => {
-                    await command('set_api_key', { key: '' });
+                  void action(async () => {
+                    await setAssistantKey('');
                     update({ keyConfigured: false });
-                  }, 'Stored API key removed.')
+                  }, l10n('notice.apiKeyRemoved'))
                 }
               >
-                Remove key
+                {l10n('settings.action.removeKey')}
               </Button>
             </div>
             <span className="evidence">
-              {preferences.keyConfigured ? 'Key configured' : 'No API key'}
+              {preferences.keyConfigured
+                ? l10n('settings.text.keyConfigured')
+                : l10n('settings.text.noApiKey')}
             </span>
             <label className="field">
-              Model
+              {l10n('settings.text.model')}
               <select
-                aria-label="AI model"
+                aria-label={l10n('settings.accessible.aiModel')}
                 value={preferences.model}
                 onChange={(e) =>
-                  action(() => preference('ai_model', e.target.value, { model: e.target.value }))
+                  void action(() => {
+                    const model = aiModel(e.target.value);
+                    return preference('ai_model', model, { model });
+                  })
                 }
               >
-                <option>gpt-6-luna</option>
-                <option>gpt-6.1-sol</option>
+                {aiModels.map((model) => (
+                  <option key={model}>{model}</option>
+                ))}
               </select>
             </label>
-            <p className="subtle">
-              All journal, inventory, and planning functionality works without an AI key.
-            </p>
+            <p className="subtle">{l10n('settings.text.allJournalInventory')}</p>
           </>
         ),
       },
     ],
+    [tacticalSection]: [],
     Integrations: [
       {
-        title: 'Elite Intel',
+        id: 'eliteIntel',
         icon: Plug,
-        summary: 'Open FrameShift pages from Elite Intel',
+        summary: l10n('groupDescriptions.detailOpenFrameShiftPages'),
         embedded: true,
         content: (
           <>
@@ -534,9 +591,9 @@ export function Settings({
     ],
     'Data & Updates': [
       {
-        title: 'Database & Diagnostics',
+        id: 'databaseAndDiagnostics',
         icon: Database,
-        summary: 'Backup and diagnostic details',
+        summary: l10n('groupDescriptions.detailBackupAndDiagnostic'),
         content: (
           <>
             <div className="button-row">
@@ -544,62 +601,61 @@ export function Settings({
                 variant="outline"
                 disabled={!desktop || busy}
                 onClick={() =>
-                  action(async () => {
+                  void action(async () => {
                     const path = await save({
-                      title: 'Export SQLite backup',
+                      title: l10n('dialog.exportBackup'),
                       defaultPath: 'frameshift-backup.sqlite',
-                      filters: [{ name: 'SQLite backup', extensions: ['sqlite'] }],
+                      filters: [{ name: l10n('dialog.backupFilter'), extensions: ['sqlite'] }],
                     });
                     if (path) {
-                      await command('export_backup', { path });
-                      setNotice('Consistent SQLite backup exported.');
+                      await exportBackup(path);
+                      setNotice(l10n('notice.backupExported'));
                     }
                   })
                 }
               >
-                Export SQLite backup
+                {l10n('settings.action.exportSqliteBackup')}
               </Button>
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  action(async () => setDiagnostics(await command<JournalRecord>('diagnostics')))
-                }
+                onClick={() => void action(async () => setDiagnostics(await readDiagnostics()))}
               >
                 <RefreshCw size={14} />
-                Read diagnostics
+                {l10n('settings.action.readDiagnostics')}
               </Button>
             </div>
             {diagnostics && (
               <div className="diagnostics">
-                <p>Database: {diagnostics.database_path}</p>
                 <p>
-                  {diagnostics.events_processed} journal events processed ·{' '}
-                  {diagnostics.errors?.length ?? 0} recent parse warnings
+                  {l10n('settings.message.database', { database_path: diagnostics.database_path })}
                 </p>
-                {diagnostics.errors?.map((e: JournalRecord, i: number) => (
+                <p>
+                  {l10n('settings.message.journalEventsProcessed', {
+                    events_processed: diagnostics.events_processed,
+                    value2: ' ',
+                    length: diagnostics.errors.length,
+                  })}
+                </p>
+                {diagnostics.errors.map((e, i) => (
                   <p className="error-line" key={i}>
                     {e.message} · {e.source} @ {e.position}
                   </p>
                 ))}
                 <details>
-                  <summary>Full diagnostics</summary>
+                  <summary>{l10n('settings.text.fullDiagnostics')}</summary>
                   <pre>{JSON.stringify(diagnostics, null, 2)}</pre>
                 </details>
               </div>
             )}
-            <p className="subtle">
-              SQLite uses atomic transactions and a startup integrity check. A corrupt database is
-              preserved; restore a backup or move it aside and reimport. Detailed instructions are
-              in README.
-            </p>
+            <p className="subtle">{l10n('settings.text.sqliteUsesAtomic')}</p>
           </>
         ),
       },
       {
-        title: 'Application Updates',
+        id: 'applicationUpdates',
         icon: Download,
-        summary: 'Manual and automatic update checks',
+        summary: l10n('groupDescriptions.detailManualAndAutomatic'),
         embedded: true,
         content: (
           <>
@@ -608,22 +664,22 @@ export function Settings({
         ),
       },
       {
-        title: 'Build Information',
+        id: 'buildInformation',
         icon: Settings2,
         summary: applicationVersion,
         content: (
           <>
             <div className="data-lines">
               <div>
-                <span>Application</span>
+                <span>{l10n('settings.text.application')}</span>
                 <strong>FrameShift Command {applicationVersion}</strong>
               </div>
               <div>
-                <span>Runtime</span>
+                <span>{l10n('settings.text.runtime')}</span>
                 <strong>
                   {desktop
-                    ? 'Tauri 2 · Windows native backend'
-                    : 'Browser preview · simulated only'}
+                    ? l10n('settings.text.tauriWindowsNative')
+                    : l10n('settings.text.browserPreviewSimulated')}
                 </strong>
               </div>
             </div>
@@ -635,9 +691,9 @@ export function Settings({
 
   return (
     <div className="settings-workspace">
-      <h1 className="settings-title">Settings</h1>
+      <h1 className="settings-title">{l10n('navigation:settings')}</h1>
       <div className="settings-layout">
-        <div className="settings-sections" role="group" aria-label="Settings sections">
+        <div className="settings-sections" role="group" aria-label={l10n('sections')}>
           {categories.map(({ name, icon: Icon }) => (
             <button
               type="button"
@@ -652,19 +708,26 @@ export function Settings({
                 }
               }}
             >
-              <Icon size={20} aria-hidden="true" /> <span>{name}</span>
+              <Icon size={20} aria-hidden="true" /> <span>{categoryName(name)}</span>
             </button>
           ))}
         </div>
         <div className="settings-category">
-          <h2>{section}</h2>
+          {section === tacticalSection ? (
+            <Suspense fallback={<p role="status">{l10n('settings.text.loadingTacticalHud')}</p>}>
+              <TacticalHudSettings />
+            </Suspense>
+          ) : (
+            <h2>{categoryName(section)}</h2>
+          )}
+          {section === languageSection && <LanguageSettings />}
           {groups[section].map((group) => (
             <SettingsDisclosure
-              key={group.title}
+              key={group.id}
               group={group}
-              expanded={openGroup === group.title}
+              expanded={openGroup === group.id}
               toggle={() => {
-                setOpenGroup((current) => (current === group.title ? null : group.title));
+                setOpenGroup((current) => (current === group.id ? null : group.id));
                 setKey('');
               }}
             />

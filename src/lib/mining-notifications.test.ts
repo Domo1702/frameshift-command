@@ -1,8 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { miningBodyNotifications } from './mining-notifications';
 import type { PristineSpot } from './arrival-alerts';
 import { NotificationManager, type NotificationInput } from './notification-core';
-const now = Date.now();
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+const now = fixedNow;
 const spot = (
   ring: string,
   mineral = 'Platinum',
@@ -99,7 +109,11 @@ describe('Mining body notifications', () => {
     a.advance(now, true, false);
     a.finish(now + 3000);
     const b = manager();
-    b.restore('live:F1', JSON.parse(JSON.stringify(a.archives['live:F1'])), now + 4000);
+    b.restore(
+      'live:F1',
+      JSON.parse(JSON.stringify(a.archives['live:F1'])) as (typeof a.archives)['live:F1'],
+      now + 4000,
+    );
     const more = group([{ ...spot('Sol 1 A Ring'), count: 3 }])[0];
     b.receive(input(more), now + 5000);
     expect(b.queue).toHaveLength(0);

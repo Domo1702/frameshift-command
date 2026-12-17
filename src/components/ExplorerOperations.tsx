@@ -1,10 +1,20 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useEffect, useLayoutEffect, useRef, useState, useEffectEvent } from 'react';
 import { Compass, History, MapPin, Settings2, Ship, User, Wallet } from 'lucide-react';
-import type { Commander, JournalRecord } from '../lib/types';
+import type { Commander } from '../lib/types';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
-import { explorerIndex, gameRoute, known, systemId, text, type Waypoint } from '../lib/explorer';
 import {
+  explorerIndex,
+  gameRoute,
+  known,
+  systemId,
+  text,
+  type Waypoint,
+  type IndexedBody,
+} from '../lib/explorer';
+import {
+  explorerTabLabels,
   explorerViews,
   loadExplorerWorkspace,
   newExplorerSession,
@@ -16,7 +26,7 @@ import {
 import { openSystemSearch, systemScope } from '../lib/system-workspace';
 import { shipName } from '../lib/catalog';
 import { useRouteKnowledge } from '../lib/use-route-knowledge';
-import { ExplorerPanel, CopyText, Note, Status } from './explorer/ExplorerShared';
+import { CopyText, Note, Status } from './explorer/ExplorerShared';
 import { ExplorerOverview } from './explorer/ExplorerOverview';
 import { ExplorerRoute } from './explorer/ExplorerRoute';
 import { BodyDetails, ExplorerBodies } from './explorer/ExplorerBodies';
@@ -28,6 +38,7 @@ import { ExplorerOverlaySettings } from './explorer/ExplorerOverlaySettings';
 import { ExobiologySettings } from './explorer/ExobiologySettings';
 import './explorer/explorer.css';
 import './explorer/route-knowledge.css';
+import { localizedErrorText } from '../lib/localized-text';
 export function ExplorerOperations({
   c,
   demo,
@@ -37,20 +48,24 @@ export function ExplorerOperations({
   demo: boolean;
   external?: boolean;
 }) {
+  const { t: l10n, i18n } = useTranslation(['exploration', 'common']);
   const scope = systemScope(c, demo),
     saved = useExplorerWorkspace((s) => s.entries[scope]);
   const session = saved ?? newExplorerSession(),
     view = session.view;
-  const index = useMemo(() => explorerIndex(c, scope), [c?.explorer, c?.surface_bodies, scope]);
+  // explorerIndex caches the index per commander and Explorer revision, so this returns the same object between events.
+  const index = explorerIndex(c, scope);
   const activeId = useApp((s) => s.snapshot?.state.active),
     connected = useApp((s) => s.snapshot?.connection.status === 'Watching');
   const [error, setError] = useState(''),
-    [detail, setDetail] = useState<JournalRecord>(),
+    [detail, setDetail] = useState<IndexedBody>(),
     [history, setHistory] = useState(false),
     [settings, setSettings] = useState(false);
   const container = useRef<HTMLDivElement>(null),
     scopeRef = useRef(scope);
-  scopeRef.current = scope;
+  useLayoutEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
   const simpleOverview = view === 'Overview';
   useLayoutEffect(() => {
     if (!simpleOverview || !container.current) return;
@@ -82,17 +97,24 @@ export function ExplorerOperations({
   const update = (patch: Partial<ExplorerSession>) => {
     useExplorerWorkspace.getState().update(scope, patch);
     void saveExplorerWorkspace(scope).catch((e) => {
-      if (scopeRef.current === scope) setError(`Could not save Explorer preferences: ${e}`);
+      if (scopeRef.current === scope)
+        setError(
+          l10n('explorerOperations.message.saveFailed', { error: localizedErrorText(i18n, e) }),
+        );
     });
   };
+  // Reads the current language when a load fails, without reloading when only that changes.
+  const loadFailed = useEffectEvent((e: unknown) =>
+    setError(l10n('explorerOperations.message.loadFailed', { error: localizedErrorText(i18n, e) })),
+  );
   useEffect(() => {
-    void loadExplorerWorkspace(scope).catch((e) =>
-      setError(`Could not load Explorer preferences: ${e}`),
-    );
+    void loadExplorerWorkspace(scope).catch(loadFailed);
   }, [scope]);
+  // The saved position is restored when the view opens, not again each time it is saved.
+  const savedScroll = useEffectEvent((v: ExplorerView) => session.scroll[v] ?? 0);
   useLayoutEffect(() => {
     const main = document.scrollingElement;
-    if (main) main.scrollTop = session.scroll[view] ?? 0;
+    if (main) main.scrollTop = savedScroll(view);
     return () => {
       if (main) {
         useExplorerWorkspace.getState().update(scope, {
@@ -101,6 +123,7 @@ export function ExplorerOperations({
             [view]: main.scrollTop,
           },
         });
+        // WHY: this runs while the screen unmounts, so there is nowhere to show an error; the next save retries.
         void saveExplorerWorkspace(scope).catch(() => {});
       }
     };
@@ -111,22 +134,11 @@ export function ExplorerOperations({
     bodies = index.bodies.get(selectedSystem) ?? [];
   const body =
     bodies.find((b) => b.key === session.body) ||
-    bodies.find((b) =>
-      b.signals?.some((s: JournalRecord) => text(s.Type).toLowerCase().includes('biological')),
-    ) ||
+    bodies.find((b) => b.signals?.some((s) => text(s.Type).toLowerCase().includes('biological'))) ||
     bodies[0];
-  const liveRoute = useMemo(
-    () => gameRoute(c),
-    [
-      c?.explorer?.revision,
-      c?.companion?.NavRoute?.timestamp,
-      c?.system?.SystemAddress,
-      c?.system?.StarSystem,
-    ],
-  );
   const route: Waypoint[] =
     session.mode === 'In-game Route'
-      ? liveRoute
+      ? gameRoute(c)
       : (session.mode === 'Imported CSV' ? session.imported : session.destinations).map((w) => {
           const observed =
             index.systems.get(w.address ?? '') ?? index.byName.get(w.system.trim().toLowerCase());
@@ -141,7 +153,7 @@ export function ExplorerOperations({
         });
   const knowledge = useRouteKnowledge(c, route, demo, external);
   const changeView = (next: ExplorerView) => update({ view: next });
-  const biology = (b?: JournalRecord, species?: string) => {
+  const biology = (b?: { key?: string }, species?: string) => {
     setDetail(undefined);
     update({ view: 'Exobiology', body: b?.key ?? body?.key, species });
   };
@@ -154,7 +166,7 @@ export function ExplorerOperations({
     <div
       className={`explorer-operations ${simpleOverview ? 'ex-simple-workspace' : ''}`}
       ref={container}
-      aria-label="Explorer Operations"
+      aria-label={l10n('explorerOperations.accessible.explorerOperations')}
     >
       <header className="ex-page-header">
         <Compass size={35} />
@@ -162,47 +174,60 @@ export function ExplorerOperations({
           <h1>
             {simpleOverview ? (
               <>
-                Explorer<span className="sr-only"> &amp; Exobiology</span>
+                {l10n('explorerOperations.text.explorer')}
+                <span className="sr-only">{l10n('explorerOperations.text.exobiology')}</span>
               </>
             ) : (
-              'Explorer & Exobiology'
+              l10n('explorerOperations.heading.explorerExobiology')
             )}
           </h1>
-          <p>Live journal intelligence, route tracking and biological survey operations.</p>
+          <p>{l10n('explorerOperations.text.liveJournalIntelligence')}</p>
         </div>
         <button onClick={() => setHistory(true)}>
           <History size={16} />
-          History & Discoveries
+          {l10n('explorerOperations.action.historyDiscoveries')}
         </button>
-        <button aria-label="Explorer notification settings" onClick={() => setSettings(true)}>
+        <button
+          aria-label={l10n('explorerOperations.accessible.explorerNotificationSettings')}
+          onClick={() => setSettings(true)}
+        >
           <Settings2 size={17} />
         </button>
       </header>
       <div className={`ex-commander-strip ${view === 'Overview' ? 'ex-overview-strip' : ''}`}>
         <span>
           <User size={20} />
-          <strong>CMDR {c?.name || 'Unknown'}</strong>
+          <strong>CMDR {c?.name || l10n('common:status.unknown')}</strong>
         </span>
         <span>
           <Ship size={20} />
-          <strong>{currentShip ? shipName(currentShip.Ship) : 'Unknown ship'}</strong>
+          <strong>
+            {currentShip ? shipName(currentShip.Ship) : l10n('explorerOperations.text.unknownShip')}
+          </strong>
         </span>
         <span>
           <MapPin size={19} />
-          <strong>{c?.system?.StarSystem || 'Unknown system'}</strong>
+          <strong>{c?.system?.StarSystem || l10n('explorerOperations.text.unknownSystem')}</strong>
         </span>
         <Status kind={connected ? 'good' : 'info'}>
-          {demo ? 'Simulated replay' : connected ? 'Journal · Live' : 'Journal · Offline / cached'}
+          {demo
+            ? l10n('explorerOperations.text.simulatedReplay')
+            : connected
+              ? l10n('explorerOperations.text.journalLive')
+              : l10n('explorerOperations.text.journalOfflineCached')}
         </Status>
         <span>
           <Wallet size={18} />
           {known(c?.credits, ' Cr')}
         </span>
       </div>
-      <nav className="ex-tabs" aria-label="Explorer workspace views">
+      <nav
+        className="ex-tabs"
+        aria-label={l10n('explorerOperations.accessible.explorerWorkspaceViews')}
+      >
         {explorerViews.map((v) => (
           <button key={v} aria-pressed={view === v} onClick={() => changeView(v)}>
-            {v}
+            {l10n(explorerTabLabels[v])}
           </button>
         ))}
       </nav>
@@ -212,7 +237,7 @@ export function ExplorerOperations({
       {error && (
         <div className="ex-error" role="alert">
           {error}
-          <button onClick={() => setError('')}>Dismiss</button>
+          <button onClick={() => setError('')}>{l10n('explorerOperations.action.dismiss')}</button>
         </div>
       )}
       {view === 'Overview' && (
@@ -253,9 +278,9 @@ export function ExplorerOperations({
         <>
           <div className="ex-context-bar">
             <label>
-              Recorded system
+              {l10n('explorerOperations.text.recordedSystem')}
               <select
-                aria-label="Explorer selected system"
+                aria-label={l10n('explorerOperations.accessible.explorerSelectedSystem')}
                 value={selectedSystem}
                 onChange={(e) =>
                   update({
@@ -266,18 +291,22 @@ export function ExplorerOperations({
                 }
               >
                 <option value={current}>
-                  {c?.system?.StarSystem || 'Current system'} · Live location
+                  {c?.system?.StarSystem || l10n('explorerOperations.option.currentSystem')}
+                  {l10n('explorerOperations.option.liveLocation')}
                 </option>
                 {[...index.systems.entries()]
                   .filter(([id]) => id !== current)
                   .map(([id, s]) => (
                     <option key={id} value={id}>
-                      {s.name || id}
+                      {s.name || l10n('explorerOperations.text.unknownSystem')}
                     </option>
                   ))}
               </select>
             </label>
-            <CopyText value={system?.name || c?.system?.StarSystem || ''} label="Copy system" />
+            <CopyText
+              value={system?.name || c?.system?.StarSystem || ''}
+              label={l10n('explorerOperations.label.copySystem')}
+            />
             <button
               onClick={() =>
                 openSystemSearch({
@@ -286,10 +315,12 @@ export function ExplorerOperations({
                 })
               }
             >
-              Open System Search
+              {l10n('explorerOperations.action.openSystemSearch')}
             </button>
             <Status>
-              {system?.fss_complete ? 'FSS completion recorded' : 'Partial / unknown survey'}
+              {system?.fss_complete
+                ? l10n('explorerOperations.text.fssCompletionRecorded')
+                : l10n('explorerOperations.text.partialUnknownSurvey')}
             </Status>
           </div>
           {view === 'System & Bodies' ? (
@@ -320,12 +351,16 @@ export function ExplorerOperations({
               openSystemSearch({ system: c?.system?.StarSystem, returnTo: 'Explorer' })
             }
           >
-            Open Current System Search
+            {l10n('explorerOperations.action.openCurrentSystem')}
           </button>
-          <button onClick={() => useApp.getState().setPage('Galaxy Map')}>Open Galaxy Map</button>
-          <button onClick={() => changeView('Active Route')}>Manage Local Destinations</button>
+          <button onClick={() => useApp.getState().setPage('Galaxy Map')}>
+            {l10n('explorerOperations.action.openGalaxyMap')}
+          </button>
+          <button onClick={() => changeView('Active Route')}>
+            {l10n('explorerOperations.action.manageLocalDestinations')}
+          </button>
           <button onClick={() => useApp.getState().setPage('Materials')}>
-            Engineering Materials
+            {l10n('explorerOperations.action.engineeringMaterials')}
           </button>
         </div>
       )}
@@ -337,21 +372,21 @@ export function ExplorerOperations({
           onBiology={biology}
         />
       )}
-      {history && <ExplorerHistory index={index} onClose={() => setHistory(false)} />}
+      {history && <ExplorerHistory commander={c} index={index} onClose={() => setHistory(false)} />}
       {settings && (
-        <StudioModal title="Explorer Notifications" onClose={() => setSettings(false)}>
+        <StudioModal
+          title={l10n('explorerOperations.title.explorerNotifications')}
+          onClose={() => setSettings(false)}
+        >
           <div className="explorer-operations">
             <ExobiologySettings commander={c} replay={demo} />
-            <Note>
-              Discovery alerts use new live evidence only. Route updates and arrival messages stay
-              silent; historical imports and replay do not produce notifications.
-            </Note>
+            <Note>{l10n('explorerOperations.text.discoveryAlertsUse')}</Note>
             {Object.entries({
-              biology: 'Confirmed biological signals',
-              analysis: 'Genetic analysis completed',
-              sampling: 'Genetic sample recorded',
-              codex: 'Recorded Codex entry',
-              value: 'High-value scanned body',
+              biology: l10n('explorerOperations.label.alertBiology'),
+              analysis: l10n('explorerOperations.label.alertAnalysis'),
+              sampling: l10n('explorerOperations.label.alertSampling'),
+              codex: l10n('explorerOperations.label.alertCodex'),
+              value: l10n('explorerOperations.label.alertValue'),
             }).map(([key, label]) => (
               <label key={key} className="ex-checkbox">
                 <input
@@ -370,10 +405,7 @@ export function ExplorerOperations({
           </div>
         </StudioModal>
       )}
-      <Note>
-        Journal confirmed observations and estimates remain separate. Missing surveys are Unknown.
-        No game input, journal uploads or automatic route plotting.
-      </Note>
+      <Note>{l10n('explorerOperations.text.journalConfirmedObservations')}</Note>
     </div>
   );
 }

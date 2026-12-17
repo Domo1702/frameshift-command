@@ -1,15 +1,17 @@
+import { useTranslation } from 'react-i18next';
+import { readPreference, savePreference } from '../lib/preferences';
 import {
   createContext,
+  Fragment,
+  type PointerEvent,
+  type ReactNode,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
-  Fragment,
-  type ReactNode,
-  type PointerEvent,
 } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw, Settings2 } from 'lucide-react';
-import { command } from '../lib/bridge';
 import { combatOrder, moveCombatPanel, type CombatPanelId } from '../lib/combat-layout';
 import './combat-panel-layout.css';
 type Panel = { id: CombatPanelId; title: string; content: ReactNode; pinned?: boolean };
@@ -30,10 +32,11 @@ export function CombatPanelLayout({
   banner?: ReactNode;
   toolbar?: ReactNode;
 }) {
+  const { t: l10n } = useTranslation('combat');
   const [order, setOrder] = useState(combatOrder(null));
   const [ready, setReady] = useState(false),
     [editing, setEditing] = useState(false);
-  const [error, setError] = useState(''),
+  const [error, setError] = useState<'' | 'load' | 'save'>(''),
     [status, setStatus] = useState('');
   const [dragged, setDragged] = useState<CombatPanelId | null>(null),
     [over, setOver] = useState<CombatPanelId | null>(null);
@@ -53,7 +56,7 @@ export function CombatPanelLayout({
   useEffect(() => {
     alive.current = true;
     let cancelled = false;
-    void command<unknown>('get_preference', { key })
+    void readPreference(key)
       .then((value) => {
         if (cancelled) return;
         const next = combatOrder(value);
@@ -62,7 +65,7 @@ export function CombatPanelLayout({
         setReady(true);
       })
       .catch(() => {
-        if (!cancelled) setError('Panel arrangement could not be loaded. Reopen Combat to retry.');
+        if (!cancelled) setError('load');
       });
     return () => {
       cancelled = true;
@@ -71,6 +74,7 @@ export function CombatPanelLayout({
   }, [key]);
   // Pointer capture works in Windows WebView as well as browsers, without taking
   // over the application's native file-drop handler. Scroll near an edge while held.
+  const panelUnder = useEffectEvent((x: number, y: number) => panelAt(x, y));
   useEffect(() => {
     if (!dragged) return;
     let frame = 0;
@@ -95,7 +99,7 @@ export function CombatPanelLayout({
         const delta = p.y < top + 48 ? -10 : p.y > bottom - 48 ? 10 : 0;
         if (delta) {
           el.scrollTop += delta;
-          setOver(panelAt(p.x, p.y));
+          setOver(panelUnder(p.x, p.y));
         }
       }
       frame = requestAnimationFrame(tick);
@@ -116,21 +120,21 @@ export function CombatPanelLayout({
     queue.current = queue.current
       .catch(() => {})
       .then(async () => {
-        await command('set_preference', { key, value: { version: 1, order: next } });
+        await savePreference(key, { version: 1, order: next });
       })
       .then(() => {
         if (alive.current) setError('');
       })
       .catch(() => {
-        if (alive.current)
-          setError('Panel arrangement could not be saved. Retry to keep the current positions.');
+        if (alive.current) setError('save');
       });
   }
   function move(from: CombatPanelId, to: CombatPanelId) {
     if (!ready || from === to || pinned.some((p) => p.id === from || p.id === to)) return;
     const next = moveCombatPanel(latest.current, from, to);
     save(next);
-    setStatus(`${panels.find((p) => p.id === from)?.title ?? 'Panel'} moved.`);
+    const title = panels.find((p) => p.id === from)?.title;
+    setStatus(title ? l10n('combatPanelLayout.message.panelMoved', { title }) : '');
   }
   function step(id: CombatPanelId, delta: number) {
     const ids = latest.current.filter((v) => panels.some((p) => p.id === v && !p.pinned));
@@ -140,7 +144,7 @@ export function CombatPanelLayout({
   function panelAt(x: number, y: number): CombatPanelId | null {
     const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('.ops-layout-panel')
       ?.dataset.panelId;
-    return panels.some((p) => p.id === id && !p.pinned) ? (id as CombatPanelId) : null;
+    return panels.find((p) => p.id === id && !p.pinned)?.id ?? null;
   }
   function cancelDrag() {
     pointer.current = null;
@@ -196,19 +200,21 @@ export function CombatPanelLayout({
           }}
         >
           <Settings2 size={15} />
-          {editing ? 'Done arranging' : 'Arrange panels'}
+          {editing
+            ? l10n('combatPanelLayout.action.doneArranging')
+            : l10n('combatPanelLayout.action.arrangePanels')}
         </button>
         {editing && (
           <>
-            <span>Drag a panel handle, or use its arrow buttons. My Ship stays at the top.</span>
+            <span>{l10n('combatPanelLayout.text.dragPanelHandle')}</span>
             <button
               onClick={() => {
                 save(combatOrder(null));
-                setStatus('Default panel order restored.');
+                setStatus(l10n('combatPanelLayout.message.defaultOrderRestored'));
               }}
             >
               <RotateCcw size={14} />
-              Reset panel order
+              {l10n('combatPanelLayout.action.resetPanelOrder')}
             </button>
           </>
         )}
@@ -217,16 +223,20 @@ export function CombatPanelLayout({
         </span>
         {error && (
           <span role="alert">
-            {error}
+            {error === 'load'
+              ? l10n('combatPanelLayout.message.loadFailed')
+              : l10n('combatPanelLayout.message.saveFailed')}
             {ready && (
-              <button onClick={() => save(latest.current)}>Retry saving arrangement</button>
+              <button onClick={() => save(latest.current)}>
+                {l10n('combatPanelLayout.action.retrySavingArrangement')}
+              </button>
             )}
           </span>
         )}
       </div>
       <div
         className={`ops-combat-layout ${editing ? 'is-arranging' : ''}`}
-        aria-label="Combat panels"
+        aria-label={l10n('combatPanelLayout.accessible.combatPanels')}
       >
         {visible.map((panel, index) => (
           <Fragment key={panel.id}>
@@ -261,22 +271,28 @@ export function CombatPanelLayout({
                             cancelDrag();
                           }
                         }}
-                        aria-label={`Move ${panel.title}`}
-                        title="Drag, or use arrow keys to move"
+                        aria-label={l10n('combatPanelLayout.accessible.move', {
+                          title: panel.title,
+                        })}
+                        title={l10n('combatPanelLayout.title.dragUseArrow')}
                       >
                         <GripVertical size={17} />
                       </button>
                       <button
                         disabled={panel.id === movable[0]?.id}
                         onClick={() => step(panel.id, -1)}
-                        aria-label={`Move ${panel.title} earlier`}
+                        aria-label={l10n('combatPanelLayout.accessible.moveEarlier', {
+                          title: panel.title,
+                        })}
                       >
                         <ArrowUp size={14} />
                       </button>
                       <button
                         disabled={panel.id === movable[movable.length - 1]?.id}
                         onClick={() => step(panel.id, 1)}
-                        aria-label={`Move ${panel.title} later`}
+                        aria-label={l10n('combatPanelLayout.accessible.moveLater', {
+                          title: panel.title,
+                        })}
                       >
                         <ArrowDown size={14} />
                       </button>

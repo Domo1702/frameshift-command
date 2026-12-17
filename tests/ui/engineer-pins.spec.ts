@@ -50,7 +50,7 @@ test('engineering types, manual pins and existing legacy plans persist and stay 
     expect(await card.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
     await card.scrollIntoViewIfNeeded();
     if (width === 1440 || width === 760)
-      await card.screenshot({ path: `docs/screenshots/engineer-pin-${width}.png` });
+      await card.screenshot({ path: `test-results/screenshots/engineer-pin-${width}.png` });
   }
   await page.reload();
   await page.getByRole('button', { name: 'Try simulated replay' }).click();

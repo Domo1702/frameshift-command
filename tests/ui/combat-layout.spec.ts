@@ -1,13 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { operationsSnapshot, installOperationsBridge } from '../operations-fixture.mjs';
 
 const defaults = ['ship', 'target', 'session', 'activity', 'history', 'loadout'];
 async function open(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: operationsSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, operationsSnapshot());
   await page.addInitScript(installOperationsBridge);
   await page.goto('/');
   await combat(page);
@@ -57,9 +54,9 @@ test('drag panels across rows; hide History without a hole; save and restore arr
     .toEqual(['ship', 'loadout', 'target', 'session', 'activity', 'history']);
   await page.getByRole('checkbox', { name: 'Show history' }).uncheck();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    s.state.commanders[s.state.active].operations.target.PilotName = 'SYNTHETIC LIVE UPDATE';
+    s.state.commanders[s.state.active!].operations!.target!.PilotName = 'SYNTHETIC LIVE UPDATE';
     f.update(s);
   });
   await expect(page.locator('[data-panel-id="target"]')).toContainText('SYNTHETIC LIVE UPDATE');
@@ -68,7 +65,10 @@ test('drag panels across rows; hide History without a hole; save and restore arr
     .toEqual(['ship', 'loadout', 'target', 'session', 'activity']);
   await page.getByRole('button', { name: 'Cockpit settings' }).click();
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.screenshot({ path: 'docs/screenshots/combat-layout/landscape.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/screenshots/combat-layout/landscape.png',
+    fullPage: true,
+  });
   await page.reload();
   await combat(page);
   await expect
@@ -91,23 +91,23 @@ test('keyboard movements and Commander/replay layouts stay isolated', async ({ p
   await grip.press('Escape');
   await expect(page.getByRole('button', { name: 'Arrange panels', exact: true })).toBeVisible();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.state.active = 'OTHER:Live';
     f.update(s);
   });
   await expect.poll(() => order(page)).toEqual(defaults);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    s.state.active = Object.keys(s.state.commanders).find((k) => k !== 'OTHER:Live');
+    s.state.active = Object.keys(s.state.commanders).find((k) => k !== 'OTHER:Live') ?? null;
     f.update(s);
   });
   await expect
     .poll(() => order(page))
     .toEqual(['ship', 'session', 'target', 'activity', 'history', 'loadout']);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);
@@ -120,19 +120,19 @@ test('failed save can be retried and rapid moves serialize their saved positions
 }) => {
   await open(page);
   await page.evaluate(() => {
-    const t = (window as any).__TAURI_INTERNALS__,
+    const t = window.__TAURI_INTERNALS__,
       base = t.invoke;
     let failed = false,
       pending = 0;
-    (window as any).__layoutConcurrent = false;
-    t.invoke = async (name: string, args: any) => {
-      if (name === 'set_preference' && args.key.startsWith('operations_combat_layout:')) {
+    window.__layoutConcurrent = false;
+    t.invoke = async (name: string, args: Record<string, unknown> = {}) => {
+      if (name === 'set_preference' && String(args.key).startsWith('operations_combat_layout:')) {
         if (!failed) {
           failed = true;
           throw new Error('Synthetic disk write failure');
         }
         pending++;
-        if (pending > 1) (window as any).__layoutConcurrent = true;
+        if (pending > 1) window.__layoutConcurrent = true;
         await new Promise((r) => setTimeout(r, 150));
         const result = await base(name, args);
         pending--;
@@ -154,11 +154,11 @@ test('failed save can be retried and rapid moves serialize their saved positions
         const key = Object.keys(localStorage).find((k) =>
           k.startsWith('qa:preference:operations_combat_layout:'),
         );
-        return key ? JSON.parse(localStorage.getItem(key)!).order : null;
+        return key ? (JSON.parse(localStorage.getItem(key)!) as { order: string[] }).order : null;
       }),
     )
     .toEqual(['ship', 'session', 'activity', 'history', 'target', 'loadout']);
-  expect(await page.evaluate(() => (window as any).__layoutConcurrent)).toBe(false);
+  expect(await page.evaluate(() => window.__layoutConcurrent)).toBe(false);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
@@ -179,7 +179,7 @@ test('arrange controls remain readable in half-screen portrait and minimum windo
       })),
     ).toEqual({ overflow: false, clipped: false });
     await page.screenshot({
-      path: `docs/screenshots/combat-layout/arrange-${width}.png`,
+      path: `test-results/screenshots/combat-layout/arrange-${width}.png`,
       fullPage: true,
     });
   }

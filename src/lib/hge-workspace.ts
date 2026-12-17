@@ -1,8 +1,11 @@
+import { spanshRows, type SpanshRow } from './spansh';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import { hgeRules, matchingFactions } from './intelligence';
 import { compareNearbyReports, type SearchRadius } from './search-preferences';
-import type { JournalRecord, ProviderResult } from './types';
+import type { ProviderResult } from './types';
+import type { CatalogueText } from './localized-text';
 
 export type HgeFilters = {
   material: string;
@@ -53,7 +56,11 @@ export const useHgeWorkspace = create<{
           };
         }),
     }),
-    { name: 'frameshift-hge-operations-v1', version: 1 },
+    {
+      name: 'frameshift-hge-operations-v1',
+      storage: createJSONStorage(() => settingsStorage),
+      version: 1,
+    },
   ),
 );
 
@@ -75,14 +82,14 @@ export function hgePayload(q: HgeQuery) {
     page: q.page,
   };
 }
-export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): JournalRecord[] {
+export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): SpanshRow[] {
   const { query, report } = search;
   const rule = hgeRules.find((r) => r.material === query.material);
   if (!rule) return [];
-  return (Array.isArray(report.data.results) ? report.data.results.slice(0, 50) : [])
+  return spanshRows(report)
+    .slice(0, 50)
     .filter(
-      (r: JournalRecord) =>
-        typeof r.name === 'string' &&
+      (r) =>
         r.name.trim() &&
         Number.isFinite(r.distance) &&
         r.distance >= 0 &&
@@ -90,42 +97,46 @@ export function hgeRows(search: HgeSearch, sort: HgeSort, now: number): JournalR
         (!query.excludePermit || r.needs_permit === false) &&
         matchingFactions(r, query.state, rule.allegiances).length > 0,
     )
-    .sort((a: JournalRecord, b: JournalRecord) => {
+    .sort((a, b) => {
       if (sort === 'distance') return a.distance - b.distance;
       if (sort === 'age')
         return (
           validObservation(b.updated_at, now) - validObservation(a.updated_at, now) ||
           a.distance - b.distance
         );
-      return compareNearbyReports(
-        a as { distance: number },
-        b as { distance: number },
-        a.updated_at,
-        b.updated_at,
-        now,
-      );
+      return compareNearbyReports(a, b, a.updated_at, b.updated_at, now);
     });
 }
 export function validObservation(value: unknown, now: number) {
   const stamp = typeof value === 'string' ? Date.parse(value) : NaN;
   return Number.isFinite(stamp) && stamp <= now + 300000 ? stamp : 0;
 }
-export function observationAge(value: unknown, now: number) {
+/** How long ago a candidate was observed, for the screen to word. */
+export function observationAge(value: unknown, now: number): CatalogueText {
   const stamp = validObservation(value, now);
-  if (!stamp) return 'Observation age unknown';
+  if (!stamp) return { key: 'exploration:hgeTerms.observationAge.unknown' };
   const minutes = Math.max(0, Math.floor((now - stamp) / 60000));
   return minutes < 1
-    ? 'Observed just now'
+    ? { key: 'exploration:hgeTerms.observationAge.justNow' }
     : minutes < 60
-      ? `Observed ${minutes}m ago`
+      ? { key: 'exploration:hgeTerms.observationAge.minutes', values: { minutes } }
       : minutes < 1440
-        ? `Observed ${Math.floor(minutes / 60)}h ago`
-        : `Observed ${Math.floor(minutes / 1440)}d ago`;
+        ? {
+            key: 'exploration:hgeTerms.observationAge.hours',
+            values: { hours: Math.floor(minutes / 60) },
+          }
+        : {
+            key: 'exploration:hgeTerms.observationAge.days',
+            values: { days: Math.floor(minutes / 1440) },
+          };
 }
-export function reportStatus(report: ProviderResult, now: number) {
-  if (Date.parse(report.expires_at) <= now) return 'Stale cache';
-  if (/cached/i.test(report.classification)) return 'Cached report';
+/** How current a search report is, for the screen to word. */
+export function reportStatus(report: ProviderResult, now: number): CatalogueText {
+  if (Date.parse(report.expires_at) <= now)
+    return { key: 'exploration:hgeTerms.reportStatus.stale' };
+  if (/cached/i.test(report.classification))
+    return { key: 'exploration:hgeTerms.reportStatus.cached' };
   return report.classification === 'COMMUNITY_REPORTED'
-    ? 'Community report'
-    : 'Source classification unknown';
+    ? { key: 'exploration:hgeTerms.reportStatus.community' }
+    : { key: 'exploration:hgeTerms.reportStatus.unknown' };
 }

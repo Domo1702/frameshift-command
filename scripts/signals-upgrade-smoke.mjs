@@ -94,15 +94,6 @@ async function eventually(check, label) {
   }
   throw new Error(`${label}: ${last?.message ?? 'timed out'}`);
 }
-const click = (label, selector = 'button') =>
-  execute(
-    'const button=Array.from(document.querySelectorAll(arguments[1])).find(b=>b.textContent.trim()===arguments[0]); if(!button) throw new Error("Missing button "+arguments[0]); button.click();',
-    [label, selector],
-  );
-async function screenshot(file) {
-  const data = await request('GET', `/session/${session}/screenshot`);
-  writeFileSync(`docs/screenshots/${file}`, Buffer.from(data, 'base64'));
-}
 try {
   await eventually(() => fetch('http://127.0.0.1:4447/status').then((r) => r.ok), 'Driver startup');
   const created = await request('POST', '/session', {

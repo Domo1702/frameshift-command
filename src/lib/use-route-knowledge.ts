@@ -5,35 +5,32 @@ import { systemScope } from './system-workspace';
 import { useApp } from './store';
 import { normalize, type Waypoint } from './explorer';
 import type { Commander, ProviderResult } from './types';
+import { serialQueue } from './serial-queue';
 
 // One bounded batch at a time, at least two seconds apart. Cancel obsolete queued
 // work on route/profile changes rather than flooding the provider on every jump.
-let queue: Promise<unknown> = Promise.resolve();
+const batches = serialQueue();
 let lastRequest = 0;
 let backoffUntil = 0;
 function enqueue(systems: string[], cacheOnly: boolean, signal: AbortSignal) {
-  const run = queue
-    .catch(() => {})
-    .then(async () => {
+  return batches.run('edsm', async () => {
+    if (signal.aborted) throw new Error('Route check cancelled');
+    if (!cacheOnly && Date.now() < backoffUntil)
+      throw new Error('EDSM route checks temporarily paused after an unavailable response');
+    if (!cacheOnly) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(0, lastRequest + 2100 - Date.now())),
+      );
       if (signal.aborted) throw new Error('Route check cancelled');
-      if (!cacheOnly && Date.now() < backoffUntil)
-        throw new Error('EDSM route checks temporarily paused after an unavailable response');
-      if (!cacheOnly) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, Math.max(0, lastRequest + 2100 - Date.now())),
-        );
-        if (signal.aborted) throw new Error('Route check cancelled');
-        lastRequest = Date.now();
-      }
-      try {
-        return await command<ProviderResult>('query_route_systems', { systems, cacheOnly });
-      } catch (error) {
-        if (!cacheOnly) backoffUntil = Date.now() + 60000;
-        throw error;
-      }
-    });
-  queue = run;
-  return run;
+      lastRequest = Date.now();
+    }
+    try {
+      return await command<ProviderResult>('query_route_systems', { systems, cacheOnly });
+    } catch (error) {
+      if (!cacheOnly) backoffUntil = Date.now() + 60000;
+      throw error;
+    }
+  });
 }
 export function useRouteKnowledge(
   c: Commander | undefined,

@@ -1,5 +1,8 @@
 # Ships & Builds Studio — Private Preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Historical preview acceptance record. The user subsequently approved production publication and the master update; see [v0.8.0 release report](RELEASE-0.8.0.md).
 
 This upgrade keeps the existing ship catalog, fitting and engineering models, saved-build schema, journal projection and local model viewer. It replaces the three-tab interface with four views matching the supplied fleet, stored-module, build-planner and saved-build compositions.

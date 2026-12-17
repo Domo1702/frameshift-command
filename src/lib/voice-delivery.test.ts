@@ -4,7 +4,9 @@ vi.mock('./bridge', () => ({ desktop: true, command: invoke }));
 beforeEach(() => {
   vi.resetModules();
   invoke.mockReset();
-  invoke.mockImplementation(async (name: string) => (name === 'voice_enqueue' ? true : null));
+  invoke.mockImplementation((name: string) =>
+    Promise.resolve(name === 'voice_enqueue' ? true : null),
+  );
 });
 const event = () => ({
   scope: 'live:VOICE:Live',
@@ -35,7 +37,7 @@ it('hands off accepted events independently of hidden/off visuals without double
   await n.emitNotification(event());
   const record = n.notificationManager.archives['live:VOICE:Live'].records[0];
   expect(invoke).toHaveBeenCalledWith('voice_enqueue', {
-    event: expect.objectContaining({ id: record.id }),
+    event: expect.objectContaining({ id: record.id }) as unknown,
   });
   await n.notificationBeep(record.id);
   expect(invoke.mock.calls.filter((c) => c[0] === 'notification_sound')).toHaveLength(0);
@@ -43,7 +45,9 @@ it('hands off accepted events independently of hidden/off visuals without double
   expect(invoke.mock.calls.filter((c) => c[0] === 'voice_enqueue')).toHaveLength(1);
 });
 it('preserves the existing beep for speech-ineligible events', async () => {
-  invoke.mockImplementation(async (name: string) => (name === 'voice_enqueue' ? false : null));
+  invoke.mockImplementation((name: string) =>
+    Promise.resolve(name === 'voice_enqueue' ? false : null),
+  );
   const n = await setup();
   await n.emitNotification(event());
   const record = n.notificationManager.archives['live:VOICE:Live'].records[0];

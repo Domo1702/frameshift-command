@@ -1,0 +1,63 @@
+.tactical-hud-workbench[data-spatial] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tactical-hud-workbench[data-spatial] > .tactical-hud-preview {
+  display: none;
+}
+.tactical-hud-workbench[data-spatial] > .tactical-hud-inspector {
+  max-height: none;
+  overflow: visible;
+}
+.vr-settings,
+.vr-profiles,
+.vr-exclusion-controls {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.vr-settings .button-row {
+  flex-wrap: wrap;
+}
+.vr-angle-preview {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  max-height: 360px;
+  aspect-ratio: 15 / 8;
+  overflow: hidden;
+  border: 1px solid #6c461e;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 49.8%, #925d2a 50%, transparent 50.2%),
+    linear-gradient(transparent 49.8%, #925d2a 50%, transparent 50.2%), #10161c;
+}
+.vr-angle-panel,
+.vr-exclusion {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #e8a34e;
+  font-size: 0.65rem;
+  line-height: 1;
+  overflow: hidden;
+  text-align: center;
+}
+.vr-angle-panel {
+  min-height: 12px;
+  background: #422910;
+  color: #ffe4ba;
+}
+.vr-angle-panel[data-guarded='true'] {
+  border-color: #fa6f67;
+  background: #512525;
+}
+.vr-exclusion {
+  border-style: dashed;
+  border-color: #5b7787;
+  color: #d6e5ed;
+  background: #10161c;
+}
+.vr-profiles input {
+  max-width: 100%;
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
 import { formatNumber } from '../lib/utils';
 export function EngineerDistance({
@@ -7,14 +8,14 @@ export function EngineerDistance({
   distance: number | null;
   system?: string;
 }) {
+  const { t: l10n } = useTranslation('engineering');
   return (
-    <span
-      className="engineer-distance"
-      title="Straight-line system distance from your current journal position; not a jump route or station arrival distance."
-    >
+    <span className="engineer-distance" title={l10n('engineerDistance.title.straightLineSystem')}>
       <MapPin size={12} aria-hidden="true" />
       <span>
-        {distance == null ? 'Distance unavailable' : `${formatNumber(distance)} LY`}
+        {distance == null
+          ? l10n('engineerDistance.text.distanceUnavailable')
+          : l10n('engineerDistance.text.ly', { distance: formatNumber(distance) })}
         {system ? ` · ${system}` : ''}
       </span>
     </span>

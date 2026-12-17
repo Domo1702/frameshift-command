@@ -1,15 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNow } from '../lib/use-now';
 import { ArrowRight, Orbit, Radar } from 'lucide-react';
-import type { Commander, Evidence, JournalRecord, Page } from '../lib/types';
-import { formatNumber, formatTime, humanize } from '../lib/utils';
-import { catalog, shipName, materialBySymbol } from '../lib/catalog';
+import type { Commander, Evidence, Page } from '../lib/types';
+import { formatNumber, formatTime } from '../lib/utils';
+import { catalog, shipName } from '../lib/catalog';
+import { spelledOut } from '../localization/game-text';
+import { pageNameKeys } from '../lib/page-names';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import type { GameTermCategory } from '../localization/terminology/identity';
+import type { LocaleId } from '../localization/locale-registry';
 import { useApp } from '../lib/store';
 import { Button } from './ui/button';
 import { ShipVisual } from './ShipVisual';
 import { materialCategories, replenishmentRows } from '../lib/replenishment';
 import { currentSignals, isHighGradeSignal } from '../lib/signals';
 import { MaterialArtwork } from './MaterialArtwork';
+/** A journal value (`$economy_HighTech;`, `PilotsFederation`) by the game's name for it; empty when there is none. */
+function systemTerm(locale: LocaleId, category: GameTermCategory, value: unknown) {
+  return typeof value === 'string' && value.trim()
+    ? gameLabel(
+        locale,
+        category,
+        value.replace(/^\$(?:SYSTEM_SECURITY|government|economy)_/i, '').replace(/;$/, ''),
+      )
+    : '';
+}
 export function Empty({ text, detail, page }: { text: string; detail?: string; page?: Page }) {
+  const { t: l10n } = useTranslation('common');
+  const { i18n } = useTranslation();
   const navigate = useApp((s) => s.setPage);
   return (
     <div className="empty-state">
@@ -18,7 +36,8 @@ export function Empty({ text, detail, page }: { text: string; detail?: string; p
       {detail && <p>{detail}</p>}
       {page && (
         <Button variant="outline" size="sm" onClick={() => navigate(page)}>
-          Open {page}
+          {l10n('empty.action.open')}
+          {i18n.t(pageNameKeys[page])}
           <ArrowRight size={13} />
         </Button>
       )}
@@ -29,25 +48,32 @@ export function Provenance({
   evidence,
   demo = false,
 }: {
-  evidence?: Evidence | JournalRecord | null;
+  evidence?: Evidence | null;
   demo?: boolean;
 }) {
-  const classification = demo
-    ? 'Simulated'
-    : evidence?.classification === 'LIVE_CONFIRMED'
-      ? 'Confirmed at event time'
-      : evidence?.classification === 'CACHED'
-        ? 'Cached journal'
-        : evidence?.classification === 'COMMUNITY_REPORTED'
-          ? 'Community reported'
-          : 'Unknown';
+  const { t: l10n } = useTranslation('common');
+  const classification = l10n(
+    demo
+      ? 'provenance.classification.simulated'
+      : evidence?.classification === 'LIVE_CONFIRMED'
+        ? 'provenance.classification.confirmed'
+        : evidence?.classification === 'CACHED'
+          ? 'provenance.classification.cached'
+          : evidence?.classification === 'COMMUNITY_REPORTED'
+            ? 'provenance.classification.community'
+            : 'provenance.classification.unknown',
+  );
   return (
     <span
       className={`evidence ${demo ? 'simulated' : evidence?.classification === 'LIVE_CONFIRMED' ? 'confirmed' : ''}`}
       title={
         evidence
-          ? `${evidence.provider} · ${evidence.source_id}\nObserved: ${formatTime(evidence.observed_at)}\nRetrieved: ${formatTime(evidence.retrieved_at)}`
-          : 'No observation available'
+          ? l10n('provenance.title.observedRetrieved', {
+              provider: evidence.provider,
+              value: formatTime(evidence.observed_at),
+              value4: formatTime(evidence.retrieved_at),
+            })
+          : l10n('provenance.title.noObservationAvailable')
       }
     >
       {classification}
@@ -55,6 +81,8 @@ export function Provenance({
   );
 }
 export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation('common');
+  const termLocale = useGameTermLocale();
   const system = c?.system;
   if (!system?.StarSystem)
     return (
@@ -71,17 +99,23 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
           <Orbit size={45} strokeWidth={1} />
         </div>
         <div>
-          <div className="eyebrow">CURRENT STAR SYSTEM</div>
+          <div className="eyebrow">{l10n('currentSystem.text.currentStarSystem')}</div>
           <h3 className="system-name">{system.StarSystem}</h3>
           <div className="muted">
-            {humanize(system.SystemAllegiance)} <span className="dot-separator">·</span>{' '}
-            {system.SystemSecurity_Localised || humanize(system.SystemSecurity)}
+            {systemTerm(termLocale, 'allegiance', system.SystemAllegiance) ||
+              l10n('status.unknown')}{' '}
+            <span className="dot-separator">·</span>{' '}
+            {system.SystemSecurity_Localised ||
+              systemTerm(termLocale, 'security', system.SystemSecurity) ||
+              l10n('status.unknown')}
           </div>
         </div>
         <div className="system-station">
-          <span className="eyebrow">LAST KNOWN STATION</span>
-          <strong>{system.StationName || 'In flight / unknown'}</strong>
-          <span className="muted">{humanize(system.StationType)}</span>
+          <span className="eyebrow">{l10n('currentSystem.text.lastKnownStation')}</span>
+          <strong>{system.StationName || l10n('currentSystem.text.flightUnknown')}</strong>
+          <span className="muted">
+            {systemTerm(termLocale, 'stationType', system.StationType) || l10n('status.unknown')}
+          </span>
         </div>
         <div className="system-source">
           <Provenance evidence={system.evidence} demo={demo} />
@@ -89,12 +123,12 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
         </div>
       </div>
       <details className="system-details">
-        <summary>Faction influence & system details</summary>
+        <summary>{l10n('currentSystem.text.factionInfluenceSystem')}</summary>
         <div className="system-detail-grid">
           <div>
-            <div className="eyebrow">FACTION INFLUENCE</div>
+            <div className="eyebrow">{l10n('currentSystem.text.factionInfluence')}</div>
             {(system.Factions ?? []).length ? (
-              system.Factions.slice(0, 4).map((f: JournalRecord) => (
+              (system.Factions ?? []).slice(0, 4).map((f) => (
                 <div className="faction" key={f.Name}>
                   <div>
                     <span>{f.Name}</span>
@@ -106,27 +140,32 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
                 </div>
               ))
             ) : (
-              <p className="muted">No faction snapshot recorded.</p>
+              <p className="muted">{l10n('currentSystem.text.noFactionSnapshot')}</p>
             )}
           </div>
           <div className="data-lines">
             <div>
-              <span>Economy</span>
-              <strong>{system.SystemEconomy_Localised || humanize(system.SystemEconomy)}</strong>
-            </div>
-            <div>
-              <span>Population</span>
-              <strong>{formatNumber(system.Population)}</strong>
-            </div>
-            <div>
-              <span>Coordinates</span>
+              <span>{l10n('currentSystem.text.economy')}</span>
               <strong>
-                {system.StarPos?.map((n: number) => n.toFixed(2)).join(' / ') || 'Unknown'}
+                {system.SystemEconomy_Localised ||
+                  systemTerm(termLocale, 'economy', system.SystemEconomy) ||
+                  l10n('status.unknown')}
               </strong>
             </div>
             <div>
-              <span>Controlling faction</span>
-              <strong>{system.SystemFaction?.Name || 'Unknown'}</strong>
+              <span>{l10n('currentSystem.text.population')}</span>
+              <strong>{formatNumber(system.Population)}</strong>
+            </div>
+            <div>
+              <span>{l10n('currentSystem.text.coordinates')}</span>
+              <strong>
+                {system.StarPos?.map((n: number) => n.toFixed(2)).join(' / ') ||
+                  l10n('status.unknown')}
+              </strong>
+            </div>
+            <div>
+              <span>{l10n('currentSystem.text.controllingFaction')}</span>
+              <strong>{system.SystemFaction?.Name || l10n('status.unknown')}</strong>
             </div>
           </div>
         </div>
@@ -135,6 +174,7 @@ export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
   );
 }
 export function CurrentShip({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation('common');
   const ship = c?.current_ship ? c.ships[c.current_ship] : null;
   if (!ship) return <Empty text="No current ship recorded" />;
   return (
@@ -143,34 +183,35 @@ export function CurrentShip({ c }: { c?: Commander }) {
         <h3>{ship.ShipName || shipName(ship.Ship)}</h3>
         <span className="cyan">{shipName(ship.Ship)}</span>
       </div>
-      <ShipVisual key={ship.Ship} symbol={ship.Ship} />
+      <ShipVisual key={ship.Ship} symbol={ship.Ship ?? ''} />
       <div className="ship-reading">
-        <span>Journal jump range</span>
+        <span>{l10n('currentShip.text.journalJumpRange')}</span>
         <strong>
           {ship.MaxJumpRange != null ? (
             <>
               {formatNumber(ship.MaxJumpRange)} <small>LY</small>
             </>
           ) : (
-            'Unknown'
+            l10n('status.unknown')
           )}
         </strong>
       </div>
       <div className="data-lines">
         <div>
-          <span>Ship ID</span>
+          <span>{l10n('currentShip.text.shipId')}</span>
           <strong>{ship.ShipID}</strong>
         </div>
         <div>
-          <span>Recorded modules</span>
-          <strong>{ship.Modules?.length ?? 'Unknown'}</strong>
+          <span>{l10n('currentShip.text.recordedModules')}</span>
+          <strong>{ship.Modules?.length ?? l10n('status.unknown')}</strong>
         </div>
       </div>
-      <p className="subtle">{ship.loadout_status || 'Loadout not recorded'}</p>
+      <p className="subtle">{ship.loadout_status || l10n('currentShip.text.loadoutNotRecorded')}</p>
     </>
   );
 }
 export function MaterialsSummary({ c }: { c?: Commander }) {
+  const { t: l10n } = useTranslation('common');
   const { category, percent, lowOnly } = useApp((s) => s.materialsWidget);
   const update = useApp((s) => s.setMaterialsWidget);
   const inventory = replenishmentRows(c, category, percent);
@@ -180,9 +221,13 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
   return (
     <div
       className="dashboard-materials"
-      title={`Replenish to ${percent}% of capacity. Only recorded stock is assessed; missing quantities remain unknown.`}
+      title={l10n('materialsSummary.title.replenishCapacityOnly', { percent })}
     >
-      <div className="dashboard-material-types" role="group" aria-label="Dashboard material type">
+      <div
+        className="dashboard-material-types"
+        role="group"
+        aria-label={l10n('materialsSummary.accessible.dashboardMaterialType')}
+      >
         {materialCategories.map((type) => (
           <button
             key={type}
@@ -209,17 +254,17 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
       </div>
       <div className="dashboard-material-options">
         <label className="dashboard-stock-target">
-          Replenish below
+          {l10n('materialsSummary.text.replenishBelow')}
           <span>
             <input
-              aria-label="Replenishment threshold percent"
+              aria-label={l10n('materialsSummary.accessible.replenishmentThresholdPercent')}
               type="number"
               min={1}
               max={100}
               value={percent}
               onChange={(e) => update({ percent: Number(e.target.value) || 25 })}
             />{' '}
-            % capacity
+            {l10n('materialsSummary.text.capacity')}
           </span>
         </label>
         <label className="check">
@@ -228,20 +273,23 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
             checked={lowOnly}
             onChange={(e) => update({ lowOnly: e.target.checked })}
           />{' '}
-          Low stock only
+          {l10n('materialsSummary.text.lowStockOnly')}
         </label>
       </div>
       <p className="dashboard-stock-count" role="status">
-        {lowCount} {category.toLowerCase()} materials below target
+        {l10n('materialsSummary.message.materialsBelowTarget', {
+          lowCount,
+          value2: category.toLowerCase(),
+        })}
       </p>
       {rows.length ? (
         <div className="dashboard-material-list table-scroll">
           <table>
             <thead>
               <tr>
-                <th>Material</th>
-                <th>Owned</th>
-                <th>Top up</th>
+                <th>{l10n('materialsSummary.text.material')}</th>
+                <th>{l10n('materialsSummary.text.owned')}</th>
+                <th>{l10n('materialsSummary.text.topUp')}</th>
               </tr>
             </thead>
             <tbody>
@@ -256,7 +304,11 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
                     {m.name}
                     <span
                       className="grade-dots"
-                      aria-label={m.grade ? `Grade ${m.grade}` : 'Grade unknown'}
+                      aria-label={
+                        m.grade
+                          ? l10n('materialsSummary.accessible.grade', { grade: m.grade })
+                          : l10n('materialsSummary.accessible.gradeUnknown')
+                      }
                     >
                       {Array.from({ length: 5 }, (_, index) => (
                         <i
@@ -267,12 +319,17 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
                     </span>
                     <small>
                       {m.grade && m.grade > 0 ? `G${m.grade} · ` : ''}
-                      {m.target == null ? 'Target unknown' : `Target ${m.target}`}
+                      {m.target == null
+                        ? l10n('materialsSummary.text.targetUnknown')
+                        : l10n('materialsSummary.text.target', { target: m.target })}
                     </small>
                   </td>
                   <td
                     className="tabular"
-                    title={`Capacity: ${m.capacity ?? 'unknown'} · Target: ${m.target ?? 'unknown'}`}
+                    title={l10n('materialsSummary.title.capacityTarget', {
+                      value: m.capacity ?? 'unknown',
+                      value2: m.target ?? 'unknown',
+                    })}
                   >
                     {formatNumber(m.count)}
                     {m.capacity != null && <small>/ {m.capacity}</small>}
@@ -284,10 +341,10 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
                   </td>
                   <td className={m.low ? 'orange' : 'cyan'}>
                     {m.needed == null
-                      ? 'Unknown'
+                      ? l10n('status.unknown')
                       : m.needed > 0
-                        ? `Get ${formatNumber(m.needed)}`
-                        : 'Stocked'}
+                        ? l10n('materialsSummary.text.get', { value: formatNumber(m.needed) })
+                        : l10n('materialsSummary.text.stocked')}
                   </td>
                 </tr>
               ))}
@@ -308,21 +365,18 @@ export function MaterialsSummary({ c }: { c?: Commander }) {
       )}
       {unknownCount > 0 && (
         <p className="subtle">
-          {unknownCount} {unknownCount === 1 ? 'record has' : 'records have'} unknown quantities or
-          capacities. Turn off Low stock only to view them.
+          {unknownCount}{' '}
+          {unknownCount === 1
+            ? l10n('materialsSummary.text.recordHas')
+            : l10n('materialsSummary.text.recordsHave')}
+          {l10n('materialsSummary.text.unknownQuantitiesCapacities')}
         </p>
       )}
     </div>
   );
 }
-export function useNow() {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
+/** A signal the journal named without its localised name: its symbol spelled out, never shown as it is. */
+const signalName = (value?: string | null) => (value ? spelledOut(value) : '');
 export function confirmedSignals(c: Commander | undefined, now: number, expired = false) {
   return currentSignals(c, now, expired).filter(isHighGradeSignal);
 }
@@ -335,6 +389,7 @@ export function SignalRows({
   demo: boolean;
   includeExpired?: boolean;
 }) {
+  const { t: l10n } = useTranslation('common');
   const now = useNow();
   const signals = confirmedSignals(c, now, includeExpired);
   if (!signals.length)
@@ -354,18 +409,21 @@ export function SignalRows({
           <div className="signal-item" key={`${s.timestamp}:${i}`}>
             <Radar size={18} />
             <div>
-              <strong>{s.SignalName_Localised || humanize(s.SignalName)}</strong>
+              <strong>{s.SignalName_Localised || signalName(s.SignalName)}</strong>
               <small>
-                {s.SpawningFaction_Localised || s.SpawningFaction || 'Faction unknown'} · Threat{' '}
-                {s.ThreatLevel ?? 'unknown'}
+                {s.SpawningFaction_Localised ||
+                  (s.SpawningFaction && !/^\$/.test(s.SpawningFaction)
+                    ? s.SpawningFaction
+                    : l10n('signalRows.text.factionUnknown'))}
+                {l10n('signalRows.text.threat')} {s.ThreatLevel ?? l10n('signalRows.text.unknown')}
               </small>
               <Provenance evidence={s.evidence} demo={demo} />
             </div>
             <span className="countdown">
               {remaining == null
-                ? 'Expiry unknown'
+                ? l10n('signalRows.text.expiryUnknown')
                 : remaining === 0
-                  ? 'Expired'
+                  ? l10n('signalRows.text.expired')
                   : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`}
             </span>
           </div>

@@ -1,7 +1,11 @@
 //! Read-only mining/combat observations. Event snapshots are never simulated telemetry.
+use crate::journal_fields::{event_name, text, timestamp_ms};
+use crate::operation_records::{
+    CollectorLaunch, HullReading, OperationFields, OperationWarning, SessionSummary, ShieldReading,
+};
 use crate::state::{Commander, GalaxyState};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::BTreeMap;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PriceQuote {
@@ -60,7 +64,7 @@ impl Preferences {
                 && v.price <= 1e9
                 && v.source.len() <= 160
                 && !v.source.chars().any(char::is_control)
-                && time(&v.timestamp).is_some()
+                && timestamp_ms(&v.timestamp).is_some()
         });
         while self.price_quotes.len() > 32 {
             self.price_quotes.pop_last();
@@ -70,15 +74,20 @@ impl Preferences {
         self
     }
 }
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, ts_rs::TS)]
 #[serde(default)]
+#[ts(export, rename = "OperationSession")]
 pub struct Session {
     pub started: Option<String>,
     pub ended: Option<String>,
+    #[ts(type = "number")]
     pub floor: i64,
     pub paused: bool,
+    #[ts(type = "Record<string, number>")]
     pub counts: BTreeMap<String, u64>,
+    #[ts(type = "Record<string, number>")]
     pub refined: BTreeMap<String, u64>,
+    #[ts(type = "Record<string, number>")]
     pub collected: BTreeMap<String, u64>,
 }
 impl Session {
@@ -97,7 +106,8 @@ impl Session {
         self.started.is_some() && self.ended.is_none()
     }
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export, rename = "OperationRecord")]
 pub struct Record {
     pub id: String,
     pub event: String,
@@ -106,47 +116,99 @@ pub struct Record {
     pub system: String,
     pub ship: String,
     pub historical: bool,
-    pub data: Value,
+    pub data: OperationFields,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Operations {
-    pub collector_launches: Vec<Value>,
+    pub mining_intel: crate::mining_intel::MiningIntel,
+    pub exo_hud: crate::hud_exobiology::ExoHud,
+    pub combat_intel: crate::shared::Shared<crate::combat_intel::CombatIntel>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub collector_launches: Vec<CollectorLaunch>,
     pub collector_floor: i64,
     pub mining_settings: Preferences,
     pub combat_settings: Preferences,
     pub mining: Session,
     pub combat: Session,
-    pub sessions: Vec<Value>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub sessions: Vec<SessionSummary>,
     pub recent: Vec<Record>,
-    pub targets: Vec<Value>,
-    pub prospector: Option<Value>,
-    pub target: Option<Value>,
-    pub hull: Option<Value>,
-    pub shields: Option<Value>,
-    pub warning: Option<Value>,
+    #[serde(deserialize_with = "crate::state::lenient_vec")]
+    pub targets: Vec<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub prospector: Option<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub target: Option<OperationFields>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub hull: Option<HullReading>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub shields: Option<ShieldReading>,
+    #[serde(deserialize_with = "crate::state::lenient")]
+    pub warning: Option<OperationWarning>,
     pub context: String,
     pub body: Option<String>,
+    /// Alerts decided here (`alert_rules`), newest first, for the screens and voice to deliver.
+    pub alerts: Vec<OperationAlert>,
+    /// When each alert kind last fired, in event milliseconds, for the per-kind cooldown.
+    pub alert_cooldowns: BTreeMap<String, i64>,
+    /// The hold level last seen, so a cargo alert fires only when the hold gets fuller.
+    pub cargo_level: crate::mining_intel::CargoLevel,
 }
-pub fn time(v: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(v)
-        .ok()
-        .map(|t| t.timestamp_millis())
+/// An alert ready for delivery: the rule's decision, where it happened, and which channels the commander allows.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct OperationAlert {
+    pub id: String,
+    pub timestamp: String,
+    pub system: String,
+    #[serde(flatten)]
+    pub alert: crate::alert_rules::Alert,
+    pub popup: bool,
+    pub speech: bool,
 }
-fn string(v: &Value, k: &str) -> String {
-    v[k].as_str().unwrap_or_default().to_owned()
+/// The same alert kind fires at most once per this many milliseconds.
+const ALERT_COOLDOWN_MS: i64 = 30_000;
+/// Only events this recent raise alerts; older ones are catching up, not happening now.
+const ALERT_MAX_AGE_MS: i64 = 10_000;
+fn raise(
+    ops: &mut Operations,
+    alert: crate::alert_rules::Alert,
+    id: String,
+    stamp: &str,
+    at: i64,
+    system: &str,
+) {
+    let prefs = if alert.category == crate::alert_rules::AlertCategory::Mining {
+        &ops.mining_settings
+    } else {
+        &ops.combat_settings
+    };
+    let (popup, speech) = (prefs.notifications, prefs.speech);
+    if !popup && !speech {
+        return;
+    }
+    let last = ops.alert_cooldowns.get(&alert.kind).copied();
+    if last.is_some_and(|last| (0..ALERT_COOLDOWN_MS).contains(&(at - last))) {
+        return;
+    }
+    ops.alert_cooldowns.insert(alert.kind.clone(), at);
+    ops.alerts.insert(
+        0,
+        OperationAlert {
+            id,
+            timestamp: stamp.into(),
+            system: system.into(),
+            alert,
+            popup,
+            speech,
+        },
+    );
+    ops.alerts.truncate(20);
 }
 fn amount(v: &Value, k: &str) -> Option<u64> {
     v[k].as_u64()
-}
-fn fields(v: &Value, keys: &[&str]) -> Value {
-    let mut result = json!({"timestamp":v["timestamp"]});
-    for k in keys {
-        if let Some(value) = v.get(*k) {
-            result[*k] = value.clone();
-        }
-    }
-    result
 }
 fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
     let session = if kind == "mining" {
@@ -154,14 +216,18 @@ fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
     } else {
         &mut ops.combat
     };
-    if time(stamp).is_some_and(|at| at < session.floor) {
+    if timestamp_ms(stamp).is_some_and(|at| at < session.floor) {
         return;
     }
     if session.started.is_some() && session.ended.is_none() {
         session.ended = Some(stamp.into());
         ops.sessions.insert(
             0,
-            json!({"kind":kind,"system":ops.context,"session":session}),
+            SessionSummary {
+                kind: kind.into(),
+                system: ops.context.clone(),
+                session: session.clone(),
+            },
         );
         ops.sessions.truncate(20);
     }
@@ -176,8 +242,11 @@ fn finish(ops: &mut Operations, kind: &str, stamp: &str) {
 pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
     // Starting an already-running combat session must not discard its awards.
     // Reset remains the explicit way to begin a fresh active session.
-    if kind == "combat" && action == "start"
-        && ops.combat.started.is_some() && ops.combat.ended.is_none() && !ops.combat.paused
+    if kind == "combat"
+        && action == "start"
+        && ops.combat.started.is_some()
+        && ops.combat.ended.is_none()
+        && !ops.combat.paused
     {
         return;
     }
@@ -188,7 +257,7 @@ pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
         &mut ops.combat
     };
     *session = Session {
-        floor: time(stamp).unwrap_or(0),
+        floor: timestamp_ms(stamp).unwrap_or(0),
         paused: action == "stop",
         started: (action != "stop").then(|| stamp.into()),
         ..Default::default()
@@ -204,11 +273,14 @@ pub fn control(ops: &mut Operations, kind: &str, action: &str, stamp: &str) {
 pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
     for (id, c) in &previous.commanders {
         let mut ops = Operations {
+            mining_intel: c.operations.mining_intel.clone(),
+            exo_hud: c.operations.exo_hud.clone(),
             mining_settings: c.operations.mining_settings.clone(),
             combat_settings: c.operations.combat_settings.clone(),
             collector_floor: c.operations.collector_floor,
             ..Default::default()
         };
+        crate::combat_intel::seed_preferences(&c.operations.combat_intel, &mut ops.combat_intel);
         ops.mining.floor = c.operations.mining.floor;
         ops.mining.paused = c.operations.mining.paused;
         ops.combat.floor = c.operations.combat.floor;
@@ -219,18 +291,19 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
             .sessions
             .iter()
             .filter(|row| {
-                let floor = if row["kind"] == "mining" {
+                let floor = if row.kind == "mining" {
                     ops.mining.floor
                 } else {
                     ops.combat.floor
                 };
-                row["session"]["ended"]
-                    .as_str()
-                    .and_then(time)
+                row.session
+                    .ended
+                    .as_deref()
+                    .and_then(timestamp_ms)
                     .is_some_and(|at| floor > 0 && at <= floor)
             })
-            .cloned()
             .take(20)
+            .cloned()
             .collect();
         // Manual sessions with no activity yet must remain explicitly started.
         if ops.mining.floor > 0 && !ops.mining.paused {
@@ -241,31 +314,49 @@ pub fn seed_controls(previous: &GalaxyState, next: &mut GalaxyState) {
         }
         next.commanders
             .entry(id.clone())
-            .or_insert_with(|| Commander {
-                id: id.clone(),
-                ..Default::default()
-            })
+            .or_insert_with(|| Commander::new(id.clone(), c.name.clone(), c.mode))
             .operations = ops;
     }
 }
-pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
-    let stamp = string(v, "timestamp");
-    let Some(at) = time(&stamp) else { return };
-    let event = string(v, "event");
+/// `now` is when the event was read (Unix milliseconds), for deciding whether it is recent enough to alert.
+pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool, now: i64) {
+    let stamp = text(v, "timestamp");
+    let Some(at) = timestamp_ms(&stamp) else {
+        return;
+    };
+    // Mining facts (scans, motherlodes, refined units) count only when mining intelligence accepted the same event
+    // (decision D3); this session keeps its own window, controls and the counts mining intelligence does not keep.
+    let mining_fact = crate::mining_intel::observe(c, v, source, historical, at);
+    crate::hud_exobiology::observe(c, v, historical, at);
+    let event = event_name(v).to_owned();
+    let live = !historical && now - at <= ALERT_MAX_AGE_MS;
+    let system = c.system_name().unwrap_or_default().to_owned();
+    crate::combat_intel::observe(c, v, source, &stamp, at, &system);
+    if let Some(reading) = crate::mining_intel::cargo_reading(c) {
+        let previous = std::mem::replace(&mut c.operations.cargo_level, reading.level);
+        let mining = c.operations.mining.started.is_some() && c.operations.mining.ended.is_none();
+        if live && mining {
+            if let Some(alert) = crate::alert_rules::cargo(previous, &reading) {
+                let id = format!("{source}:{}", alert.kind);
+                raise(&mut c.operations, alert, id, &stamp, at, &system);
+            }
+        }
+    }
     let context = format!(
         "{}:{}",
-        c.system["StarSystem"].as_str().unwrap_or_default(),
+        c.system_name().unwrap_or_default(),
         c.current_ship.as_deref().unwrap_or_default()
     );
     let ops = &mut c.operations;
     let ship_changed = !ops.context.is_empty()
         && ops.context.rsplit(':').next().unwrap_or_default()
             != c.current_ship.as_deref().unwrap_or_default();
+    // Events that end the current Operations context (a new place or a new ship). Different from a mining location
+    // boundary (`mining_intel::LOCATION_BOUNDARIES`, which also ends on docking) and the game session (`hud_telemetry`).
     let transition = matches!(
         event.as_str(),
         "LoadGame"
             | "Shutdown"
-            | "ShutDown"
             | "FSDJump"
             | "CarrierJump"
             | "StartJump"
@@ -283,8 +374,11 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         finish(ops, "mining", &stamp);
         // Travel invalidates local observations, not a Commander's combat total.
         // Close the combat outing on logout/login, ship replacement or own loss.
-        if ship_changed || matches!(event.as_str(),
-            "LoadGame" | "Shutdown" | "ShutDown" | "ShipyardSwap" | "ShipyardNew")
+        if ship_changed
+            || matches!(
+                event.as_str(),
+                "LoadGame" | "Shutdown" | "ShipyardSwap" | "ShipyardNew"
+            )
         {
             finish(ops, "combat", &stamp);
         }
@@ -306,15 +400,16 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             && at >= ops.collector_floor
             && v["Taxi"] != true
             && v["Multicrew"] != true
-            && !ops.collector_launches.iter().any(|r| r["id"] == source)
+            && !ops.collector_launches.iter().any(|r| r.id == source)
         {
-            ops.collector_launches.retain(|r| {
-                r["timestamp"]
-                    .as_str()
-                    .and_then(time)
-                    .is_some_and(|t| t >= at - 3_600_000)
+            ops.collector_launches
+                .retain(|r| timestamp_ms(&r.timestamp).is_some_and(|t| t >= at - 3_600_000));
+            ops.collector_launches.push(CollectorLaunch {
+                id: source.into(),
+                timestamp: stamp.clone(),
+                ship: c.current_ship.clone(),
+                system: c.system.as_ref().and_then(|s| s.star_system.clone()),
             });
-            ops.collector_launches.push(json!({"id":source,"timestamp":stamp,"ship":c.current_ship,"system":c.system["StarSystem"]}));
             if ops.collector_launches.len() > 256 {
                 ops.collector_launches.remove(0);
             }
@@ -332,9 +427,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             .as_f64()
             .is_some_and(|n| (0. ..=1.).contains(&n))
         {
-            ops.hull = Some(
-                json!({"value":v["HullHealth"],"timestamp":stamp,"source":"Loadout","ship":c.current_ship}),
-            );
+            ops.hull = v["HullHealth"].as_f64().map(|value| HullReading {
+                value,
+                timestamp: stamp.clone(),
+                source: "Loadout".into(),
+                ship: c.current_ship.clone(),
+            });
         }
         return;
     }
@@ -342,7 +440,8 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
         "ProspectedAsteroid" | "MiningRefined" | "AsteroidCracked" | "CollectCargo" => "mining",
         "ShipTargeted" | "Bounty" | "FactionKillBond" | "CapShipBond" | "RedeemVoucher"
         | "PVPKill" | "Died" | "UnderAttack" | "ShieldState" | "HullDamage" | "HeatWarning"
-        | "HeatDamage" | "Interdicted" | "Interdiction" => "combat",
+        | "HeatDamage" | "Interdicted" | "Interdiction" | "EscapeInterdiction"
+        | "FighterDestroyed" => "combat",
         _ => return,
     };
     if ops.recent.iter().any(|r| r.id == source) {
@@ -358,7 +457,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     }
     let data = match event.as_str() {
         "ProspectedAsteroid" => {
-            let d = fields(
+            let d = OperationFields::from_event(
                 v,
                 &[
                     "Materials",
@@ -392,7 +491,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                     "Power",
                 ]);
             }
-            let d = fields(v, &keys);
+            let d = OperationFields::from_event(v, &keys);
             if v["TargetLocked"] == true {
                 ops.target = Some(d.clone());
                 ops.targets.insert(0, d.clone());
@@ -402,7 +501,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             }
             d
         }
-        _ => fields(
+        _ => OperationFields::from_event(
             v,
             &[
                 "Type",
@@ -420,6 +519,9 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                 "PlayerPilot",
                 "Fighter",
                 "Interdicted",
+                "Interdictor",
+                "IsPlayer",
+                "IsThargoid",
                 "Submitted",
                 "Success",
             ],
@@ -427,17 +529,25 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
     };
     // Fighter/suit health must not replace the mothership's last measurement.
     if event == "HullDamage"
-        && v["Fighter"] != true
+        && v["Fighter"] == false
+        && v["SRV"] != true
         && v["Health"]
             .as_f64()
             .is_some_and(|n| (0. ..=1.).contains(&n))
     {
-        ops.hull = Some(
-            json!({"value":v["Health"],"timestamp":stamp,"source":"HullDamage","ship":c.current_ship}),
-        );
+        ops.hull = v["Health"].as_f64().map(|value| HullReading {
+            value,
+            timestamp: stamp.clone(),
+            source: "HullDamage".into(),
+            ship: c.current_ship.clone(),
+        });
     }
     if event == "ShieldState" && v["ShieldsUp"].is_boolean() {
-        ops.shields = Some(json!({"up":v["ShieldsUp"],"timestamp":stamp,"ship":c.current_ship}));
+        ops.shields = v["ShieldsUp"].as_bool().map(|up| ShieldReading {
+            up,
+            timestamp: stamp.clone(),
+            ship: c.current_ship.clone(),
+        });
     }
     if matches!(
         event.as_str(),
@@ -451,7 +561,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             | "ShieldState"
     ) && !(event == "HullDamage" && v["Fighter"] == true)
     {
-        ops.warning = Some(json!({"event":event,"timestamp":stamp,"expires":at+12000,"data":data}));
+        ops.warning = Some(OperationWarning {
+            event: event.clone(),
+            timestamp: stamp.clone(),
+            expires: at + 12000,
+            data: data.clone(),
+        });
     }
     let active = if kind == "mining" {
         ops.mining.active(&stamp, at, &ops.mining_settings)
@@ -465,7 +580,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             &mut ops.combat
         };
         match event.as_str() {
-            "ProspectedAsteroid" => {
+            "ProspectedAsteroid" if mining_fact => {
                 session.count("prospected", 1);
                 if v["MotherlodeMaterial"]
                     .as_str()
@@ -474,12 +589,11 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                     session.count("motherlodes", 1);
                 }
             }
-            "MiningRefined" => {
-                session.count("refined", 1);
-                *session
-                    .refined
-                    .entry(string(v, "Type").to_lowercase())
-                    .or_default() += 1;
+            "MiningRefined" if mining_fact => {
+                if let Some(mineral) = crate::mining_intel::mineral(&text(v, "Type")) {
+                    session.count("refined", 1);
+                    *session.refined.entry(mineral).or_default() += 1;
+                }
             }
             "AsteroidCracked" => session.count("cracked", 1),
             "CollectCargo" => {
@@ -487,7 +601,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                 if let Some(n) = amount(v, "Count") {
                     *session
                         .collected
-                        .entry(string(v, "Type").to_lowercase())
+                        .entry(text(v, "Type").to_lowercase())
                         .or_default() += n;
                 } else {
                     session.count("unknown_pickup_quantity", 1);
@@ -510,7 +624,7 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
                 }
             }
             "RedeemVoucher" => {
-                let voucher = string(v, "Type").to_lowercase();
+                let voucher = text(v, "Type").to_lowercase();
                 if let Some(n) = amount(v, "Amount") {
                     if voucher == "bounty" {
                         session.count("bounty_redeemed", n);
@@ -522,10 +636,29 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             "PVPKill" => session.count("pvp_kills", 1),
             "Died" => session.count("own_losses", 1),
             "Interdicted" | "Interdiction" => session.count("interdictions", 1),
+            "EscapeInterdiction" => session.count("interdiction_escapes", 1),
+            "FighterDestroyed" => session.count("fighters_lost", 1),
             "UnderAttack" => session.count("attacks", 1),
             _ => {}
         }
     }
+    if live {
+        let mining_heat = ops.mining.started.is_some()
+            && ops.mining.ended.is_none()
+            && !ops.combat.counts.contains_key("attacks");
+        let found = if event == "ProspectedAsteroid" {
+            crate::mining_intel::scan_finding(c, at)
+                .as_ref()
+                .and_then(crate::alert_rules::scan)
+        } else {
+            crate::alert_rules::journal(v, mining_heat)
+        };
+        if let Some(alert) = found {
+            let id = format!("{source}:{}", alert.kind);
+            raise(&mut c.operations, alert, id, &stamp, at, &system);
+        }
+    }
+    let ops = &mut c.operations;
     ops.recent.insert(
         0,
         Record {
@@ -533,7 +666,12 @@ pub fn apply(c: &mut Commander, v: &Value, source: &str, historical: bool) {
             event: event.clone(),
             kind: kind.into(),
             timestamp: stamp.clone(),
-            system: c.system["StarSystem"].as_str().unwrap_or_default().into(),
+            system: c
+                .system
+                .as_ref()
+                .and_then(|s| s.star_system.as_deref())
+                .unwrap_or_default()
+                .into(),
             ship: c.current_ship.clone().unwrap_or_default(),
             historical,
             data,

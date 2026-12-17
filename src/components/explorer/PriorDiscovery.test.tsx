@@ -4,7 +4,7 @@ import { PriorDiscovery } from './PriorDiscovery';
 afterEach(cleanup);
 it('distinguishes prior discovery from personal scans, mapping and first footfall', () => {
   const { getByLabelText, rerender } = render(
-    <PriorDiscovery body={{ WasDiscovered: false, mapped_at: 'now', FirstFootfall: true }} />,
+    <PriorDiscovery body={{ WasDiscovered: false, mapped_at: 'now' }} />,
   );
   expect(getByLabelText('Not previously discovered').title).toContain('determined on sale');
   rerender(<PriorDiscovery body={{ WasDiscovered: true, WasMapped: false }} />);

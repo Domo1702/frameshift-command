@@ -29,11 +29,11 @@ it('scales targets by capacity, rounds whole units and uses a strict below-targe
   expect(replenishmentRows(c, 'Manufactured')[0]).toMatchObject({ target: 25, needed: 22 });
   expect(replenishmentRows(c, 'Manufactured', 50)[0]).toMatchObject({ target: 50, needed: 47 });
 });
-it('preserves unknown counts/capacities and never invents missing inventory records', () => {
+it('treats counts JavaScript cannot represent exactly as unknown, and never invents missing inventory records', () => {
   const rows = replenishmentRows(
     {
       materials: {
-        iron: { name: 'iron', category: 'Raw' },
+        iron: { name: 'iron', category: 'Raw', count: Number.MAX_SAFE_INTEGER + 2 },
         future: { name: 'future', category: 'Raw', count: 0 },
       },
     },

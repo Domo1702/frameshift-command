@@ -1,9 +1,30 @@
+import { isOneOf } from './closed-sets';
+import { record } from './source-row';
 import { catalog, journalSymbol, materialByName, normalize, type Material } from './catalog';
 import { evaluate, engineeringRequirements, type Build } from './builder';
-import { personalRecipes, type EngineeringGoal } from './engineer-planner';
-import type { Commander, JournalRecord } from './types';
+import {
+  goalCopy,
+  personalRecipes,
+  type EngineeringGoal,
+  type PlannerValue,
+} from './engineer-planner';
+import type { Commander } from './types';
+import type { CatalogueKey, CatalogueText } from './localized-text';
 export const materialCategories = ['Raw', 'Manufactured', 'Encoded'] as const;
 export type MaterialCategory = (typeof materialCategories)[number];
+const categoryKeys = {
+  Raw: 'engineering:materials.tab.raw',
+  Manufactured: 'engineering:materials.tab.manufactured',
+  Encoded: 'engineering:materials.tab.encoded',
+} as const satisfies Record<MaterialCategory, CatalogueKey>;
+/** A material category (the journal's `Raw`, `Manufactured`, `Encoded`) in words for the screen to translate. */
+export function materialCategoryText(category: string | null | undefined): CatalogueText {
+  return {
+    key: isOneOf(materialCategories, category)
+      ? categoryKeys[category]
+      : 'engineering:materialTerms.category.unknown',
+  };
+}
 export type InventoryMaterial = Omit<Material, 'grade'> & {
   /** Journal-only materials have no verified catalogue grade. */
   grade: number | null;
@@ -37,14 +58,11 @@ export function materialDisplayFamily(m: Pick<Material, 'family' | 'symbol'>) {
   return 'Special';
 }
 export function parseMaterialView(raw: unknown) {
-  const saved = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const category: MaterialCategory = materialCategories.includes(saved.category as MaterialCategory)
-    ? (saved.category as MaterialCategory)
+  const saved = record(raw) ?? {};
+  const category: MaterialCategory = isOneOf(materialCategories, saved.category)
+    ? saved.category
     : 'Raw';
-  const f =
-    saved.filter && typeof saved.filter === 'object'
-      ? (saved.filter as Record<string, unknown>)
-      : {};
+  const f = record(saved.filter) ?? {};
   const filter = defaultMaterialFilters();
   if (typeof f.query === 'string') filter.query = f.query.slice(0, 200);
   if (
@@ -103,15 +121,17 @@ export const familyName = (category: string, family: string) =>
     : family === 'None' || family === '0'
       ? 'Special / non-tradable'
       : family;
+/** What needs a material: a saved build by its name, or an engineering goal by its name as planner copy. */
+export type MaterialDemandSource = { readonly build: string } | { readonly goal: PlannerValue };
 export function materialDemand(builds: Build[], goals: EngineeringGoal[] = []) {
-  const rows: { materialId: string; required: number; source: string }[] = [];
-  const add = (cost: Record<string, number>, source: string) => {
+  const rows: { materialId: string; required: number; source: MaterialDemandSource }[] = [];
+  const add = (cost: Record<string, number>, source: MaterialDemandSource) => {
     for (const [name, qty] of Object.entries(cost)) {
       const m = materialByName.get(normalize(name));
       if (m && qty > 0) rows.push({ materialId: m.symbol, required: qty, source });
     }
   };
-  for (const build of builds) add(evaluate(build).requirements, build.name);
+  for (const build of builds) add(evaluate(build).requirements, { build: build.name });
   for (const goal of goals.filter(
     (g) => g.state === 'active' && !builds.some((b) => b.id === g.buildId),
   )) {
@@ -121,7 +141,7 @@ export function materialDemand(builds: Build[], goals: EngineeringGoal[] = []) {
         : goal.assignment
           ? engineeringRequirements(goal.assignment)
           : {};
-    add(cost ?? {}, `Goal: ${goal.name}`);
+    add(cost ?? {}, { goal: goalCopy(goal).name });
   }
   return rows;
 }
@@ -131,7 +151,7 @@ export function materialInventory(
   goals: EngineeringGoal[] = [],
 ): InventoryMaterial[] {
   const required: Record<string, number> = {};
-  const records = new Map<string, JournalRecord>(
+  const records = new Map<string, Commander['materials'][string]>(
     Object.entries(c?.materials ?? {}).map(([key, r]) => [
       normalize(journalSymbol(r.name || key)),
       { ...r, name: journalSymbol(r.name || key) },
@@ -185,18 +205,22 @@ export function materialRows(
   category: MaterialCategory,
   filter: MaterialFilters,
   favorites: string[],
+  matchesLocalized?: (material: InventoryMaterial) => boolean,
 ) {
+  const search = normalize(filter.query);
   const rows = items.filter(
     (m) =>
       m.category === category &&
       (filter.grade == null || m.grade === filter.grade) &&
       (!filter.owned || (m.owned ?? 0) > 0) &&
-      (!filter.missing || (m.required > 0 && (m.owned == null || m.missing! > 0))) &&
+      (!filter.missing || (m.required > 0 && (m.owned == null || (m.missing ?? 0) > 0))) &&
       (!filter.favorites || favorites.includes(m.symbol)) &&
       (filter.family === 'All' ||
         m.family === filter.family ||
         materialDisplayFamily(m) === filter.family) &&
-      normalize(m.name + ' ' + m.symbol).includes(normalize(filter.query)),
+      (!filter.query.trim() ||
+        (!!search && normalize(m.name + ' ' + m.symbol).includes(search)) ||
+        matchesLocalized?.(m)),
   );
   const order = families[category];
   rows.sort((a, b) =>

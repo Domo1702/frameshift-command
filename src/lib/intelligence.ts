@@ -1,12 +1,12 @@
 import { catalog, type Material } from './catalog';
-import type { JournalRecord } from './types';
+import type { SpanshRow } from './spansh';
 import mining from '../../data/mining.json';
+import { LocalizedError } from './localized-text';
 
 export { default as hgeRules } from '../../data/hge-rules.json';
 export const hgeRuleSource = 'https://newp.io/engineeringguide';
 export const hgeRuleVersion = '2026-10-11.1';
 export const miningCatalogue = mining;
-export const miningCommodities = mining.commodities.map((c) => c.name);
 export const hotspotCommodities = mining.commodities.filter((c) => c.hotspot).map((c) => c.name);
 export const miningName = (name: string) =>
   name
@@ -14,21 +14,23 @@ export const miningName = (name: string) =>
     .replace(/[^a-z0-9]/g, '')
     .replace(/^voidopals$/, 'voidopal')
     .replace(/^lowtemperaturediamonds$/, 'lowtemperaturediamond');
-export function matchingFactions(system: JournalRecord, state: string, allegiances: string[] = []) {
+export function matchingFactions(
+  system: Pick<SpanshRow, 'minor_faction_presences'>,
+  state: string,
+  allegiances: string[] = [],
+) {
   return (system.minor_faction_presences ?? []).filter(
-    (f: JournalRecord) =>
+    (f) =>
       (!state || state === 'All' || f.state === state || f.active_states?.includes(state)) &&
-      (!allegiances.length || allegiances.includes(f.allegiance)),
-  ) as JournalRecord[];
+      (!allegiances.length || allegiances.includes(f.allegiance ?? '')),
+  );
 }
-export function reportedHotspots(bodies: JournalRecord[], mineral: string) {
+export function reportedHotspots(bodies: SpanshRow[], mineral: string) {
   return bodies.flatMap((body) =>
-    (body.rings ?? []).flatMap((ring: JournalRecord) =>
+    (body.rings ?? []).flatMap((ring) =>
       (ring.signals ?? [])
-        .filter(
-          (s: JournalRecord) => miningName(s.name ?? '') === miningName(mineral) && s.count > 0,
-        )
-        .map((s: JournalRecord) => ({
+        .filter((s) => miningName(s.name ?? '') === miningName(mineral) && (s.count ?? 0) > 0)
+        .map((s) => ({
           system: body.system_name,
           body: body.name,
           ring: ring.name,
@@ -40,12 +42,6 @@ export function reportedHotspots(bodies: JournalRecord[], mineral: string) {
           observed: ring.signals_updated_at ?? null,
         })),
     ),
-  );
-}
-export function marketFreshness(time: unknown, maxHours: number, now = Date.now()) {
-  const observed = typeof time === 'string' ? Date.parse(time) : NaN;
-  return (
-    Number.isFinite(observed) && observed <= now + 300_000 && now - observed <= maxHours * 3_600_000
   );
 }
 export const tradableMaterials = catalog.materials.filter(
@@ -63,7 +59,7 @@ export function tradeRatio(from: Material, to: Material) {
     from.symbol === to.symbol ||
     from.category !== to.category
   )
-    throw new Error('Select different tradable materials in the same category');
+    throw new LocalizedError('engineering:materialTrade.error.differentMaterials');
   const difference = to.grade - from.grade;
   let pay = (from.family === to.family ? 1 : 6) * (difference > 0 ? 6 ** difference : 1);
   let receive = difference < 0 ? 3 ** -difference : 1;
@@ -82,7 +78,7 @@ export function planTrade(
 ) {
   const { pay, receive } = tradeRatio(from, to);
   if (!Number.isInteger(wanted) || wanted < 1 || wanted > 1000)
-    throw new Error('Choose 1–1000 materials to receive');
+    throw new LocalizedError('engineering:materialTrade.error.wantedRange', { min: 1, max: 1000 });
   const bundles = Math.ceil(wanted / receive);
   const cost = bundles * pay,
     gained = bundles * receive;

@@ -1,9 +1,12 @@
+import { record } from './source-row';
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { command, desktop } from './bridge';
 import { useApp } from './store';
 import { validateTarget, type SurfaceTarget } from './surface-navigation';
 import type { Snapshot } from './types';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 export type SurfaceSettings = {
   arrival: number;
   compact: boolean;
@@ -24,7 +27,7 @@ const defaults: SurfaceSettings = {
   restore: false,
 };
 function settingsValue(raw: unknown): SurfaceSettings {
-  const s = raw && typeof raw === 'object' ? (raw as Partial<SurfaceSettings>) : {};
+  const s = record(raw) ?? {};
   return {
     arrival:
       typeof s.arrival === 'number' &&
@@ -95,7 +98,7 @@ export function useSurfaceState() {
           }
         })
         .catch((e) => {
-          if (!disposed) setError(String(e));
+          if (!disposed) setError(localizedErrorText(translator.engine, e));
         });
     };
     refresh();

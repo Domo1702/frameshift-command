@@ -1,8 +1,9 @@
+import { record } from './source-row';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import type { Snapshot, Page } from './types';
 import type { MaterialCategory } from './replenishment';
-import type { SystemNotification } from './arrival-alerts';
 import { normalizeSearchRadius, type SearchRadius } from './search-preferences';
 export const widgetIds = [
   'banner',
@@ -31,105 +32,19 @@ type Layout = {
   hidden: WidgetId[];
   sizes: Partial<Record<WidgetId, 'normal' | 'wide' | 'tall'>>;
 };
-const legacyDefaultLayout = (): Layout => ({
-  order: [
-    'system',
-    'missions',
-    'materials',
-    'engineers',
-    'traders',
-    'ai',
-    'outlook',
-    'commander',
-    'hge',
-    'mining',
-  ],
-  hidden: ['commander', 'hge', 'mining'],
-  sizes: {},
-});
-// Upgrade existing and saved dashboards once, preserving other panel preferences.
-export function migrateDashboardLayout(value: unknown): Layout {
-  if (!value || typeof value !== 'object') return legacyDefaultLayout();
-  const old = value as Partial<Layout>;
-  const valid = (id: unknown): id is WidgetId => widgetIds.includes(id as WidgetId);
-  const order: WidgetId[] = [
-    ...new Set((Array.isArray(old.order) ? old.order : []).filter(valid)),
-  ].filter((id) => id !== 'missions');
-  for (const id of legacyDefaultLayout().order) {
-    if (id !== 'missions' && !order.includes(id)) order.push(id);
-  }
-  order.splice(order.indexOf('system') + 1, 0, 'missions');
-  const hidden = [...new Set((Array.isArray(old.hidden) ? old.hidden : []).filter(valid))].filter(
-    (id) => id !== 'missions',
-  );
-  const sizes: Layout['sizes'] = {};
-  for (const id of widgetIds) {
-    const size = old.sizes?.[id];
-    if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
-  }
-  return { order, hidden, sizes };
-}
-const referenceLayout = (): Layout => ({
-  order: [
-    'banner',
-    'system',
-    'candidates',
-    'opportunities',
-    'missions',
-    'materials',
-    'engineers',
-    'traders',
-    'ai',
-    'outlook',
-    'commander',
-    'hge',
-    'mining',
-  ],
-  hidden: ['traders', 'ai', 'outlook', 'commander', 'hge', 'mining'],
-  sizes: {},
-});
-// Split the old system panel in place. Keep optional widgets, hidden choices,
-// custom order, sizes and saved layouts; version 4 layouts are idempotent.
-export function migrateRedesignedDashboardLayout(value: unknown): Layout {
-  if (!value || typeof value !== 'object') return referenceLayout();
-  const old = value as Partial<Layout>;
-  const valid = (id: unknown): id is WidgetId => widgetIds.includes(id as WidgetId);
-  const order = [...new Set((Array.isArray(old.order) ? old.order : []).filter(valid))];
-  if (!order.includes('system')) order.unshift('system');
-  const added: WidgetId[] = [];
-  if (!order.includes('banner')) {
-    order.splice(order.indexOf('system'), 0, 'banner');
-    added.push('banner');
-  }
-  if (!order.includes('candidates')) {
-    order.splice(order.indexOf('system') + 1, 0, 'candidates');
-    added.push('candidates');
-  }
-  if (!order.includes('opportunities')) {
-    order.splice(order.indexOf('candidates') + 1, 0, 'opportunities');
-    added.push('opportunities');
-  }
-  for (const id of referenceLayout().order) if (!order.includes(id)) order.push(id);
-  const hidden = [...new Set((Array.isArray(old.hidden) ? old.hidden : []).filter(valid))];
-  if (hidden.includes('system')) for (const id of added) if (!hidden.includes(id)) hidden.push(id);
-  const sizes: Layout['sizes'] = {};
-  for (const id of widgetIds) {
-    const size = old.sizes?.[id];
-    if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
-  }
-  return { order, hidden, sizes };
-}
 export const consoleWidgetIds = ['banner', 'system', 'station', 'ai'] as const;
 const defaultLayout = (): Layout => ({ order: [...consoleWidgetIds], hidden: [], sizes: {} });
 export function migrateConsoleDashboardLayout(value: unknown): Layout {
-  const previous = (value && typeof value === 'object' ? value : {}) as Partial<Layout>;
+  const previous = record(record(value)?.sizes);
   const sizes: Layout['sizes'] = {};
   for (const id of consoleWidgetIds) {
-    const size = previous.sizes?.[id];
+    const size = previous?.[id];
     if (size === 'normal' || size === 'wide' || size === 'tall') sizes[id] = size;
   }
   return { ...defaultLayout(), sizes };
 }
+export const textSizes = ['standard', 'large', 'extra-large'] as const;
+export const navigationLayouts = ['auto', 'expanded', 'rail'] as const;
 type Store = {
   discoveryRequest?: {
     scope?: string;
@@ -156,8 +71,6 @@ type Store = {
   setShowUnavailableServices: (show: boolean) => void;
   hgeMaterial?: string;
   arrivalAlerts: boolean;
-  arrivalPopupActive: boolean;
-  systemNotifications: SystemNotification[];
   setArrivalAlerts: (enabled: boolean) => void;
   searchRadii: { hge: SearchRadius; mining: SearchRadius };
   setSearchRadius: (kind: 'hge' | 'mining', radius: number) => void;
@@ -172,8 +85,8 @@ type Store = {
   selected: string | null;
   error: string | null;
   compact: boolean;
-  textSize: 'standard' | 'large' | 'extra-large';
-  navigation: 'auto' | 'expanded' | 'rail';
+  textSize: (typeof textSizes)[number];
+  navigation: (typeof navigationLayouts)[number];
   layout: Layout;
   savedLayout: Layout | null;
   favorites: string[];
@@ -200,7 +113,6 @@ export const useApp = create<Store>()(
   persist(
     (set) => ({
       page: 'Dashboard',
-      arrivalPopupActive: false,
       builderTab: 'Owned ships',
       builderHull: 'python',
       setBuilderTab: (builderTab) => set({ builderTab }),
@@ -242,7 +154,6 @@ export const useApp = create<Store>()(
       materialsWidget: { category: 'Raw', percent: 25, lowOnly: true },
       searchRadii: { hge: 100, mining: 100 },
       arrivalAlerts: true,
-      systemNotifications: [],
       setArrivalAlerts: (arrivalAlerts) => set({ arrivalAlerts }),
       setSearchRadius: (kind, radius) =>
         set((s) => ({ searchRadii: { ...s.searchRadii, [kind]: normalizeSearchRadius(radius) } })),
@@ -336,9 +247,14 @@ export const useApp = create<Store>()(
     }),
     {
       name: 'frameshift-ui-v1',
+      storage: createJSONStorage(() => settingsStorage),
       version: 5,
       migrate: (persisted, version) => {
+        // WHY: the stored state is what an earlier version of this store saved under the same name; the fields that
+        // changed between versions are converted below.
         const previous = persisted as Partial<Store>;
+        const savedSource =
+          version < 3 ? previous.savedLayout || previous.layout : previous.savedLayout;
         return {
           compact: previous.compact ?? false,
           textSize: previous.textSize ?? 'large',
@@ -364,29 +280,10 @@ export const useApp = create<Store>()(
             hge: normalizeSearchRadius(previous.searchRadii?.hge),
             mining: normalizeSearchRadius(previous.searchRadii?.mining),
           },
-          layout: migrateConsoleDashboardLayout(
-            migrateRedesignedDashboardLayout(
-              version < 2
-                ? legacyDefaultLayout()
-                : version < 3
-                  ? migrateDashboardLayout(previous.layout)
-                  : previous.layout,
-            ),
-          ),
-          savedLayout:
-            version < 3
-              ? previous.savedLayout || previous.layout
-                ? migrateConsoleDashboardLayout(
-                    migrateRedesignedDashboardLayout(
-                      migrateDashboardLayout(previous.savedLayout ?? previous.layout),
-                    ),
-                  )
-                : null
-              : previous.savedLayout
-                ? migrateConsoleDashboardLayout(
-                    migrateRedesignedDashboardLayout(previous.savedLayout),
-                  )
-                : null,
+          // Older layouts (versions 1 to 4) keep only the sizes of the four console sections; their full
+          // arrangement is archived above. Version 1 had no customisable layout.
+          layout: migrateConsoleDashboardLayout(version < 2 ? null : previous.layout),
+          savedLayout: savedSource ? migrateConsoleDashboardLayout(savedSource) : null,
         };
       },
       partialize: (s) => ({

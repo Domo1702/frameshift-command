@@ -10,7 +10,7 @@ const bodyKey = (spot: PristineSpot) => miningNotificationBody(spot).toLowerCase
 const snapshotKey = (findings: MiningNotificationFinding[]) => {
   let hash = 14695981039346656037n;
   for (const char of JSON.stringify(findings))
-    hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0)!)) * 1099511628211n);
+    hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0) ?? 0)) * 1099511628211n);
   return hash.toString(16);
 };
 
@@ -24,6 +24,7 @@ export function miningBodyNotifications(
   | 'body'
   | 'title'
   | 'description'
+  | 'localizedCopy'
   | 'source'
   | 'sourceId'
   | 'verification'
@@ -67,6 +68,10 @@ export function miningBodyNotifications(
       bodyKey: key,
       body,
       title: pristine ? 'Pristine mining hotspot identified' : 'Mining hotspot detected',
+      localizedCopy: {
+        title: pristine ? 'events.miningPristine' : 'events.miningDetected',
+        detail: { key: 'events.miningSummary', values: { hotspots: count, rings } },
+      },
       description: `${count} hotspot${count === 1 ? '' : 's'} across ${rings} ring${rings === 1 ? '' : 's'}. Evidence and reserve status are listed per resource.`,
       source:
         local && remote

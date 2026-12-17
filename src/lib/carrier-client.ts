@@ -9,6 +9,8 @@ import {
   type CarrierSettings,
   type CarrierView,
 } from './carrier';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 const changed = () => window.dispatchEvent(new Event('carrier-preferences'));
 async function read(): Promise<CarrierView> {
   if (desktop) return command<CarrierView>('get_carrier_state');
@@ -70,7 +72,7 @@ export function useCarrierView() {
           if (!disposed && ticket === revision) accept(v);
         })
         .catch((e) => {
-          if (!disposed) setError(String(e));
+          if (!disposed) setError(localizedErrorText(translator.engine, e));
         });
     };
     refresh();
@@ -87,7 +89,7 @@ export function useCarrierView() {
           }
         })
         .catch((e) => {
-          if (!disposed) setError(String(e));
+          if (!disposed) setError(localizedErrorText(translator.engine, e));
         });
     const stopStore = useApp.subscribe((s, old) => {
       if (!desktop && (s.snapshot !== old.snapshot || s.selected !== old.selected)) refresh();
@@ -107,7 +109,7 @@ export function useCarrierView() {
       setView(value);
       setError('');
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(translator.engine, e));
     }
   }
   return { ...view, error, configure };

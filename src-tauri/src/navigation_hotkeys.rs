@@ -7,11 +7,16 @@ use windows_sys::Win32::{
     System::{DataExchange::*, Memory::*, Threading::GetCurrentThreadId},
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
+/// `CF_UNICODETEXT` from winuser.h. windows-sys only defines it (as `u16`) under the `Win32_System_Ole` feature, which
+/// this crate does not enable, and `SetClipboardData` takes a `u32`.
+const CF_UNICODETEXT: u32 = 13;
 pub struct Keys {
     thread: u32,
     error: Mutex<String>,
 }
 fn register(app: &tauri::AppHandle) {
+    // SAFETY: called only on the shortcut thread (see `initialize`), which owns the registrations; the calls take
+    // plain integers and a null window handle.
     unsafe {
         UnregisterHotKey(std::ptr::null_mut(), 1);
         UnregisterHotKey(std::ptr::null_mut(), 2);
@@ -51,6 +56,8 @@ pub fn initialize(app: tauri::AppHandle) -> Result<()> {
     let handle = app.clone();
     std::thread::Builder::new()
         .name("navigation-shortcuts".into())
+        // SAFETY: this thread owns its message queue and hotkey registrations; `msg` is a zeroed plain-data MSG
+        // written only by the system.
         .spawn(move || unsafe {
             let mut msg: MSG = std::mem::zeroed();
             PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
@@ -85,6 +92,7 @@ pub fn initialize(app: tauri::AppHandle) -> Result<()> {
 }
 pub fn update(app: &tauri::AppHandle) -> Result<()> {
     let keys = app.state::<Keys>();
+    // SAFETY: posting a message to a thread id only queues it; a failed post is reported as an error.
     unsafe {
         if PostThreadMessageW(keys.thread, WM_APP, 0, 0) == 0 {
             return Err("Could not configure Navigation shortcuts".into());
@@ -106,7 +114,9 @@ pub fn copy_next(app: &tauri::AppHandle) -> Result<()> {
         .ok_or("Main window unavailable")?
         .hwnd()
         .map_err(|e| e.to_string())?
-        .0 as *mut core::ffi::c_void;
+        .0;
+    // SAFETY: `mem` holds `wide.len()` UTF-16 units (including the terminating 0) and is written only while
+    // locked. On success the clipboard owns `mem`; on every failure path it is freed here exactly once.
     unsafe {
         let mem = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2);
         if mem.is_null() {
@@ -123,7 +133,7 @@ pub fn copy_next(app: &tauri::AppHandle) -> Result<()> {
             GlobalFree(mem);
             return Err("Clipboard is busy; try again".into());
         }
-        let result = if EmptyClipboard() != 0 && !SetClipboardData(13, mem).is_null() {
+        let result = if EmptyClipboard() != 0 && !SetClipboardData(CF_UNICODETEXT, mem).is_null() {
             Ok(())
         } else {
             GlobalFree(mem);

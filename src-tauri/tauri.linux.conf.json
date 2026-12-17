@@ -16,7 +16,25 @@
       "deb": {
         "depends": [
           "libwebkit2gtk-4.1-0",
-          "libgtk-3-0"
+          "libgtk-3-0",
+          "libgl1",
+          "libx11-6",
+          "libxext6",
+          "libxrender1",
+          "libxrandr2",
+          "xfonts-base"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3",
+          "libglvnd-glx",
+          "libX11",
+          "libXext",
+          "libXrender",
+          "libXrandr",
+          "xorg-x11-fonts-misc"
         ]
       }
     }

@@ -1,8 +1,17 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander, ExplorerSystem, Observation, Organic, Sale, SurfaceBody } from './types';
 import { coordinates, distance, type Point } from './routes';
 import { sphericalNavigation, surfaceNavigation, type SurfaceTarget } from './surface-navigation';
 import reference from '../../data/exobiology-reference.json';
-import { environmentPredictions, biologyRuleVersion } from './exobiology-predictions';
+import {
+  environmentPredictions,
+  biologyRuleVersion,
+  type SpeciesEvidence,
+} from './exobiology-predictions';
+import { commonWord, displayLocale } from './utils';
+import { displayFormat } from '../localization/formatters';
+import { englishLocale } from '../localization/locale-registry';
+import type { english } from '../localization/catalogues';
+import { LocalizedError } from './localized-text';
 
 export const predictionVersion = biologyRuleVersion;
 export const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -12,9 +21,28 @@ export const symbol = (v: unknown) =>
   normalize(v)
     .replace(/^\$codex_ent_/, '')
     .replace(/_(?:genus_)?name;$/, '');
+/** A figure in the display language's digits with its unit, or the word for unknown. */
 export const known = (v: unknown, suffix = '') =>
-  finite(v) ? `${v.toLocaleString(undefined, { maximumFractionDigits: 2 })}${suffix}` : 'Unknown';
-export function organicName(row: JournalRecord) {
+  finite(v)
+    ? `${displayFormat(displayLocale() ?? englishLocale).decimal(v)}${suffix}`
+    : commonWord('status.unknown', 'Unknown');
+/** The names an organism record carries (all optional: a sighting or sale may lack any of them). */
+export type OrganismNames = {
+  Genus?: string | null;
+  Genus_Localised?: string | null;
+  Species?: string | null;
+  Species_Localised?: string | null;
+  Variant_Localised?: string | null;
+};
+/** A body as the helpers read it: a stored body, or a body-shaped row from elsewhere with any of its facts. */
+/** A body's facts as the exobiology rules read them. `SystemAddress` comes from raw journal rows; `DistanceToNebula` is
+ * added by the prediction context, like the Rust engine does (exobiology_intelligence.rs). */
+export type BodyFacts = Partial<SurfaceBody> & {
+  BodyName?: string;
+  SystemAddress?: number;
+  DistanceToNebula?: number;
+};
+export function organicName(row: OrganismNames) {
   const localized = text(row.Variant_Localised || row.Species_Localised || row.Genus_Localised);
   return localized && !localized.startsWith('$')
     ? localized
@@ -24,7 +52,7 @@ export function organicName(row: JournalRecord) {
 }
 export const speciesReference = new Map(reference.species.map((r) => [r.id, r]));
 export const separationReference = new Map(reference.genera.map((r) => [r.id, r.distance]));
-export function organicValue(row: JournalRecord): number | undefined {
+export function organicValue(row: { Species?: string | null }): number | undefined {
   return speciesReference.get(symbol(row.Species))?.value;
 }
 /** Reference rewards within a recorded genus, not a species prediction. */
@@ -34,27 +62,24 @@ export function genusValueRange(genus: string) {
     .map((s) => s.value);
   return values.length ? { min: Math.min(...values), max: Math.max(...values) } : undefined;
 }
-export function beltCluster(body: JournalRecord) {
+export function beltCluster(body: BodyFacts) {
   return (
     !body.StarType &&
     !body.PlanetClass &&
     /\bbelt cluster\b/i.test(text(body.body || body.BodyName))
   );
 }
-export function separationDistance(row: JournalRecord): number | undefined {
+export function separationDistance(row: { Genus?: string | null }): number | undefined {
   return separationReference.get(symbol(row.Genus));
 }
-export function biologicalSignals(
-  body?: JournalRecord,
-  category = 'biological',
-): number | undefined {
-  const rows: JournalRecord[] = Array.isArray(body?.signals) ? body.signals : [];
+export function biologicalSignals(body?: BodyFacts, category = 'biological'): number | undefined {
+  const rows = body?.signals ?? [];
   const matches = rows.filter((r) => normalize(r.Type).includes(category));
   return matches.length && matches.every((r) => finite(r.Count) && r.Count >= 0)
     ? matches.reduce((n, r) => n + r.Count, 0)
     : undefined;
 }
-export function bodyEstimate(body: JournalRecord): number | undefined {
+export function bodyEstimate(body: BodyFacts): number | undefined {
   // Conservative standard scan/mapping baseline. No inferred first discovery,
   // first mapping or first-footfall multipliers. See source audit for assumptions.
   if (!body.scanned_at || /navbeacon/i.test(text(body.scan_type))) return undefined;
@@ -94,23 +119,23 @@ export function bodyEstimate(body: JournalRecord): number | undefined {
   }
   return Math.round(Math.max(500, estimate));
 }
-export function bodyValueNote(body: JournalRecord) {
-  if (!body.scanned_at)
-    return 'Awaiting a body Scan event; a honk or biological-signal report alone has no mass/class data.';
-  if (/navbeacon/i.test(text(body.scan_type)))
-    return 'Nav beacon data does not earn personal exploration scan credit.';
-  if (beltCluster(body)) return 'Asteroid belt clusters do not earn a Cartographics payout.';
+type ExplorationKey = import('i18next').ParseKeys<'exploration'>;
+/** The catalogue key explaining a body's estimate; translated where it is shown. */
+export function bodyValueNote(body: BodyFacts): ExplorationKey {
+  if (!body.scanned_at) return 'explorerSimpleOverview.valueNote.awaitingScan';
+  if (/navbeacon/i.test(text(body.scan_type))) return 'explorerSimpleOverview.valueNote.navBeacon';
+  if (beltCluster(body)) return 'explorerSimpleOverview.valueNote.beltCluster';
   if (bodyEstimate(body) == null)
     return body.StarType
-      ? 'This star type or its mass is not supported by the current estimate.'
-      : 'Body mass or class is unavailable; a full body scan is needed.';
+      ? 'explorerSimpleOverview.valueNote.starUnsupported'
+      : 'explorerSimpleOverview.valueNote.bodyUnavailable';
   return !body.StarType && typeof body.TerraformState !== 'string'
-    ? 'Base lower bound: terraformability is not recorded, so no terraforming uplift is assumed. Discovery bonuses excluded.'
-    : 'Estimated scan/mapping value from recorded body type and mass. Discovery bonuses excluded.';
+    ? 'explorerSimpleOverview.valueNote.lowerBound'
+    : 'explorerSimpleOverview.valueNote.estimated';
 }
 export function discoveryValue(
   c: Commander | undefined,
-  row: JournalRecord,
+  row: Observation,
 ): { credits: number; basis: 'organic' | 'cartographic' } | undefined {
   if (row.event === 'ScanOrganic') {
     const credits = organicValue({ Species: row.species_id });
@@ -123,13 +148,22 @@ export function discoveryValue(
   const credits = body && bodyEstimate(body);
   return credits == null ? undefined : { credits, basis: 'cartographic' };
 }
+/** A system in the index: an Explorer system, or one known only from a scanned body (name and address). */
+export type IndexedSystem = Partial<Omit<ExplorerSystem, 'name' | 'address'>> & {
+  id: string;
+  name: string | null;
+  address: number | null;
+};
+/** A scanned body in the index, with its `surface_bodies` key. */
+export type IndexedBody = SurfaceBody & { key: string };
 export type ExplorerIndex = {
-  systems: Map<string, JournalRecord>;
-  byName: Map<string, JournalRecord>;
-  bodies: Map<string, JournalRecord[]>;
-  organics: Map<string, JournalRecord[]>;
-  history: JournalRecord[];
-  sales: JournalRecord[];
+  systems: Map<string, IndexedSystem>;
+  byName: Map<string, IndexedSystem>;
+  bodies: Map<string, IndexedBody[]>;
+  organics: Map<string, Organic[]>;
+  sales: Sale[];
+  /** When the commander last died (empty when never recorded). */
+  lastDeath: string;
 };
 const indexes = new Map<string, { fingerprint: string; index: ExplorerIndex }>();
 const emptyIndex: ExplorerIndex = {
@@ -137,8 +171,8 @@ const emptyIndex: ExplorerIndex = {
   byName: new Map(),
   bodies: new Map(),
   organics: new Map(),
-  history: [],
   sales: [],
+  lastDeath: '',
 };
 export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   if (!c) return emptyIndex;
@@ -146,39 +180,40 @@ export function explorerIndex(c?: Commander, scope?: string): ExplorerIndex {
   const fingerprint = `${c.explorer?.revision}:${c.explorer?.latest_id}:${c.explorer?.route_updated}`;
   const cached = indexes.get(token);
   if (c.explorer && cached?.fingerprint === fingerprint) return cached.index;
-  const systems = new Map<string, JournalRecord>();
+  const systems = new Map<string, IndexedSystem>();
   for (const [id, row] of Object.entries(c.explorer?.systems ?? {}))
     systems.set(id, { ...row, id });
-  const bodies = new Map<string, JournalRecord[]>(),
-    organics = new Map<string, JournalRecord[]>();
+  const bodies = new Map<string, IndexedBody[]>(),
+    organics = new Map<string, Organic[]>();
   for (const [key, body] of Object.entries(c.surface_bodies ?? {})) {
     const system = String(
       body.explorer_system_key ?? body.system_address ?? `name:${normalize(body.system)}`,
     );
     const row = { ...body, key };
-    if (!bodies.has(system)) bodies.set(system, []);
-    bodies.get(system)!.push(row);
+    const list = bodies.get(system) ?? [];
+    list.push(row);
+    bodies.set(system, list);
     if (!systems.has(system))
       systems.set(system, { id: system, name: body.system, address: body.system_address });
   }
   for (const row of Object.values(c.explorer?.organics ?? {})) {
     const key = `${row.system_key ?? row.system_address}:${row.body_id}`;
-    if (!organics.has(key)) organics.set(key, []);
-    organics.get(key)!.push(row);
+    const list = organics.get(key) ?? [];
+    list.push(row);
+    organics.set(key, list);
   }
   const index = {
     systems,
     byName: new Map([...systems.values()].map((s) => [normalize(s.name), s])),
     bodies,
     organics,
-    history: Object.values(c.explorer?.history ?? {}).sort((a, b) =>
-      text(b.timestamp).localeCompare(text(a.timestamp)),
-    ),
+    lastDeath: c.explorer?.last_death ?? '',
     sales: Object.values(c.explorer?.sales ?? {}).sort((a, b) =>
       text(b.timestamp).localeCompare(text(a.timestamp)),
     ),
   };
-  if (indexes.size > 8) indexes.delete(indexes.keys().next().value!);
+  const oldest = indexes.keys().next();
+  if (indexes.size > 8 && !oldest.done) indexes.delete(oldest.value);
   indexes.set(token, { fingerprint, index });
   return index;
 }
@@ -188,7 +223,7 @@ export function systemId(c?: Commander) {
     String(c?.system?.SystemAddress ?? `name:${normalize(c?.system?.StarSystem)}`)
   );
 }
-export function bodyOrganics(index: ExplorerIndex, body: JournalRecord) {
+export function bodyOrganics(index: ExplorerIndex, body: BodyFacts) {
   return (
     index.organics.get(`${body.explorer_system_key ?? body.system_address}:${body.BodyID}`) ?? []
   );
@@ -198,14 +233,18 @@ export type Prediction = {
   genus: string;
   species?: string;
   classification: 'CONFIRMED' | 'POSSIBLE' | 'UNKNOWN';
-  evidence: string;
+  /**
+   * Why a possible or unknown organism is listed, by the documented rules; a confirmed one has none here, as its
+   * journal record is its evidence.
+   */
+  evidence: readonly SpeciesEvidence[];
   value?: number;
-  record?: JournalRecord;
+  record?: Organic;
   model: string;
 };
 export function predictOrganics(
-  body: JournalRecord,
-  records: JournalRecord[],
+  body: BodyFacts,
+  records: Organic[],
   index?: ExplorerIndex,
 ): Prediction[] {
   const rows: Prediction[] = records.map((r) => ({
@@ -213,18 +252,18 @@ export function predictOrganics(
     genus: text(r.Genus_Localised || r.Genus),
     species: organicName(r),
     classification: 'CONFIRMED',
-    evidence: `ScanOrganic · ${r.last_recorded}. Species observed; global discovery and bonus unknown.`,
+    evidence: [],
     value: organicValue(r),
     record: r,
     model: predictionVersion,
   }));
-  for (const genus of Array.isArray(body.genuses) ? (body.genuses as JournalRecord[]) : []) {
+  for (const genus of body.genuses ?? []) {
     if (records.some((r) => symbol(r.Genus) === symbol(genus.Genus))) continue;
     rows.push({
       id: genus.Genus,
       genus: genus.Genus_Localised || genus.Genus,
       classification: 'CONFIRMED',
-      evidence: 'SAASignalsFound confirms genus only. Species and variant unknown.',
+      evidence: [],
       model: predictionVersion,
     });
   }
@@ -242,7 +281,11 @@ export function predictOrganics(
       species: candidate.name,
       classification: 'POSSIBLE',
       value: candidate.value,
-      evidence: `${candidate.evidence.join('. ')}. Source: ${candidate.source}. No variant or occurrence probability inferred.`,
+      evidence: [
+        ...candidate.evidence,
+        { key: 'exobiology:speciesEvidence.source', values: { source: candidate.source } },
+        { key: 'exobiology:speciesEvidence.noProbability' },
+      ],
       model: candidate.model,
     });
   }
@@ -252,9 +295,13 @@ export function predictOrganics(
       id: 'unknown',
       genus: 'Unidentified biology',
       classification: 'UNKNOWN',
-      evidence: biologicalSignals(body)
-        ? 'Biological signals recorded; genus and species not yet identified.'
-        : 'Insufficient recorded biological evidence.',
+      evidence: [
+        {
+          key: biologicalSignals(body)
+            ? 'exobiology:speciesEvidence.signalsUnidentified'
+            : 'exobiology:speciesEvidence.insufficient',
+        },
+      ],
       model: predictionVersion,
     });
   return rows;
@@ -271,22 +318,15 @@ export type Waypoint = {
   current?: boolean;
 };
 export function gameRoute(c?: Commander): Waypoint[] {
-  const route = c?.explorer ? c.explorer.route : c?.companion?.NavRoute;
-  return (Array.isArray(route?.Route) ? route.Route : []).flatMap((r: JournalRecord) =>
-    typeof r.StarSystem === 'string'
-      ? [
-          {
-            system: r.StarSystem,
-            address:
-              r.address_id ?? (r.SystemAddress == null ? undefined : String(r.SystemAddress)),
-            coords: coordinates(r.StarPos) ?? undefined,
-            starClass: r.StarClass,
-            visited: r.visited_at,
-            current: r.current === true,
-          },
-        ]
-      : [],
-  );
+  const route = c?.explorer?.route;
+  return (route?.Route ?? []).map((r) => ({
+    system: r.StarSystem,
+    address: r.address_id ?? (r.SystemAddress == null ? undefined : String(r.SystemAddress)),
+    coords: coordinates(r.StarPos) ?? undefined,
+    starClass: r.StarClass,
+    visited: r.visited_at,
+    current: r.current === true,
+  }));
 }
 export function matchesWaypoint(w: Waypoint, c?: Commander) {
   return w.address && c?.system?.SystemAddress != null
@@ -311,9 +351,13 @@ export function routeProgress(route: Waypoint[], c?: Commander) {
   }
   return { current, next, remaining, visited, distance: length, final: route.at(-1) };
 }
+/** A route file the parser refused, for a reason in the exploration catalogue's `explorerRoute.message`. */
+const refuseCsv = (
+  reason: keyof (typeof english)['exploration']['explorerRoute']['message'],
+  values?: { row: number },
+) => new LocalizedError(`exploration:explorerRoute.message.${reason}`, values);
 export function parseCsv(input: string): Waypoint[] {
-  if (input.length > 5_000_000)
-    throw new Error('CSV exceeds 5 MB. Split the route into smaller files.');
+  if (input.length > 5_000_000) throw refuseCsv('csvTooLarge');
   const rows: string[][] = [];
   let row: string[] = [],
     field = '',
@@ -333,7 +377,7 @@ export function parseCsv(input: string): Waypoint[] {
         }
       } else field += ch;
     } else if (ch === '"') {
-      if (field || closed) throw new Error('Unexpected quote in CSV.');
+      if (field || closed) throw refuseCsv('unexpectedQuote');
       quote = true;
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
       row.push(field.trim());
@@ -344,21 +388,18 @@ export function parseCsv(input: string): Waypoint[] {
         row = [];
         if (ch === '\r' && input[i + 1] === '\n') i++;
       }
-    } else if (closed && ch.trim()) throw new Error('Unexpected text after a quoted CSV field.');
+    } else if (closed && ch.trim()) throw refuseCsv('textAfterQuote');
     else if (!closed) field += ch;
-    if (rows.length > 20000) throw new Error('CSV contains more than 20,000 rows.');
+    if (rows.length > 20000) throw refuseCsv('tooManyRows');
   }
-  if (quote) throw new Error('CSV contains an unterminated quoted field.');
+  if (quote) throw refuseCsv('unterminatedQuote');
   row.push(field.trim());
   if (row.some(Boolean)) rows.push(row);
   const header = rows.shift()?.map((s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? [];
   const find = (...names: string[]) =>
     names.map((n) => header.indexOf(n)).find((i) => i >= 0) ?? -1;
   const system = find('system', 'systemname', 'starsystem');
-  if (system < 0)
-    throw new Error(
-      'Missing System Name column. Use a Spansh CSV with System, System Name or Star System.',
-    );
+  if (system < 0) throw refuseCsv('missingSystemColumn');
   const cols = {
     x: find('x', 'systemx'),
     y: find('y', 'systemy'),
@@ -371,12 +412,13 @@ export function parseCsv(input: string): Waypoint[] {
   const seen = new Set<string>();
   const route: Waypoint[] = [];
   for (const [i, r] of rows.entries()) {
-    if (!r[system] || r[system].length > 250)
-      throw new Error(`Row ${i + 2}: missing or invalid system name.`);
+    if (!r[system] || r[system].length > 250) throw refuseCsv('invalidSystemName', { row: i + 2 });
     const raw = [r[cols.x], r[cols.y], r[cols.z]];
     if (raw.some(Boolean) && (!raw.every(Boolean) || raw.some((n) => !Number.isFinite(Number(n)))))
-      throw new Error(`Row ${i + 2}: invalid or incomplete coordinates.`);
-    const coords = raw.every(Boolean) ? (raw.map(Number) as Point) : undefined;
+      throw refuseCsv('invalidCoordinates', { row: i + 2 });
+    const coords: Point | undefined = raw.every(Boolean)
+      ? [Number(raw[0]), Number(raw[1]), Number(raw[2])]
+      : undefined;
     const key = JSON.stringify([normalize(r[system]), normalize(r[cols.body])]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -389,15 +431,17 @@ export function parseCsv(input: string): Waypoint[] {
       note: r[cols.note] || undefined,
     });
   }
-  if (!route.length) throw new Error('CSV contains no route systems.');
+  if (!route.length) throw refuseCsv('noSystems');
   return route;
 }
-export function csv(rows: unknown[][]) {
+/** A CSV cell: text and numbers as written, anything structured as JSON. */
+export type CsvCell = string | number | boolean | object | null | undefined;
+export function csv(rows: CsvCell[][]) {
   return rows
     .map((row) =>
       row
         .map((v) => {
-          const s = v == null ? '' : String(v);
+          const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
           return `"${typeof v === 'string' && /^[=+\-@\t\r]/.test(s) ? "'" : ''}${s.replace(/"/g, '""')}"`;
         })
         .join(','),
@@ -418,13 +462,13 @@ export function routeCsv(route: Waypoint[]) {
   ]);
 }
 export function exobiologyNavigation(
-  record: JournalRecord | undefined,
+  record: Organic | undefined,
   c: Commander | undefined,
   activeId: string | null | undefined,
   connected: boolean,
   now = Date.now(),
 ) {
-  const sample = (Array.isArray(record?.samples) ? (record.samples as JournalRecord[]) : []).at(-1);
+  const sample = record?.samples.at(-1);
   const target: SurfaceTarget | null = record
     ? {
         id: record.id,
@@ -439,15 +483,15 @@ export function exobiologyNavigation(
   const nav = surfaceNavigation(target, c, { now, activeId, connected });
   const valid = nav.status === 'active' || nav.status === 'arrived';
   const radius = c?.companion?.Status?.PlanetRadius;
-  const samples: JournalRecord[] = Array.isArray(record?.samples) ? record.samples : [];
+  const samples = record?.samples ?? [];
+  const { latitude, longitude } = nav;
   const distances =
-    valid && finite(radius) && radius > 0
+    valid && finite(radius) && radius > 0 && finite(latitude) && finite(longitude)
       ? samples
           .filter((p) => finite(p.latitude) && finite(p.longitude))
           .map(
             (p) =>
-              sphericalNavigation(nav.latitude!, nav.longitude!, p.latitude, p.longitude, radius)
-                .distance!,
+              sphericalNavigation(latitude, longitude, p.latitude, p.longitude, radius).distance,
           )
           .filter(finite)
       : [];
@@ -472,7 +516,7 @@ export function earnings(index: ExplorerIndex) {
     index.sales.find((s) =>
       event === 'organic' ? s.event === 'SellOrganicData' : s.event !== 'SellOrganicData',
     )?.timestamp ?? '';
-  const death = index.history.find((r) => r.event === 'Died')?.timestamp ?? '';
+  const death = index.lastDeath;
   const organicCutoff = [saleTime('organic'), death].sort().at(-1) ?? '';
   const cartoCutoff = [saleTime('cartographic'), death].sort().at(-1) ?? '';
   let organic = 0,

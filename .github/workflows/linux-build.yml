@@ -1,17 +1,19 @@
 name: Linux build
 on:
   workflow_dispatch:
-  push:
-    branches: [preview, master]
-  pull_request:
-    branches: [master]
 
 permissions:
   contents: read
 
+concurrency:
+  group: linux-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: github.ref != 'refs/heads/2.0.0'
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +21,16 @@ jobs:
           node-version: 24
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -41,3 +53,143 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 14
+
+  combined-preview:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/2.0.0'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+      NO_STRIP: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake file libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev \
+            librsvg2-dev libayatana-appindicator3-dev libxdo-dev patchelf libfuse2 \
+            libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev xfonts-base rpm libarchive-tools xvfb xauth xcompmgr libgl1-mesa-dri
+          rustup default stable
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
+      - run: npm ci
+      - run: npm run i18n:check
+      - name: Build and verify the native HUD helper
+        run: |
+          npm run build:hud
+          ctest --test-dir .tools/tactical-hud/linux-x64 --output-on-failure
+      - name: Check managed X11 transport with a headless display
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +extension RENDER' bash -c '
+            xcompmgr -n &
+            compositor=$!
+            trap "kill $compositor" EXIT
+            sleep 1
+            node scripts/test-tactical-hud-native.mjs
+          '
+      - name: Build Debian, RPM and AppImage packages
+        run: npm run desktop:preview:linux -- --all-bundles
+      - name: Test FrameShift and production telemetry on Linux
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features preview --lib
+      - name: Verify package contents and HUD helper
+        shell: bash
+        run: |
+          bundle=src-tauri/target/release/bundle
+          debs=("$bundle"/deb/*.deb)
+          rpms=("$bundle"/rpm/*.rpm)
+          appimages=("$bundle"/appimage/*.AppImage)
+          test "${#debs[@]}" -eq 1
+          test "${#rpms[@]}" -eq 1
+          test "${#appimages[@]}" -eq 1
+          deb="${debs[0]}"
+          rpm="${rpms[0]}"
+          appimage="${appimages[0]}"
+          test -f "$deb"
+          test -f "$rpm"
+          test -f "$appimage"
+          stage=.tools/hud-linux
+          mkdir -p "$stage"
+          printf 'Inspecting %s\n' "$deb"
+          dpkg-deb -x "$deb" "$RUNNER_TEMP/frameshift-deb"
+          node scripts/verify-preview-resources.mjs "$RUNNER_TEMP/frameshift-deb"
+          printf 'Inspecting %s\n' "$rpm"
+          mkdir "$RUNNER_TEMP/frameshift-rpm"
+          bsdtar -xf "$rpm" -C "$RUNNER_TEMP/frameshift-rpm"
+          node scripts/verify-preview-resources.mjs "$RUNNER_TEMP/frameshift-rpm"
+          dpkg-deb --contents "$deb" > "$RUNNER_TEMP/deb-files"
+          grep -E '^-rwx.*tactical-hud/frameshift-tactical-hud$' "$RUNNER_TEMP/deb-files"
+          grep -E 'tactical-hud/libopenvr_api.so$' "$RUNNER_TEMP/deb-files"
+          grep -E 'tactical-hud/OPENVR-LICENSE.txt$' "$RUNNER_TEMP/deb-files"
+          rpm -qp --dump "$rpm" > "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/frameshift-tactical-hud .* 0100755 ' "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/libopenvr_api.so ' "$RUNNER_TEMP/rpm-files"
+          grep -E 'tactical-hud/OPENVR-LICENSE.txt ' "$RUNNER_TEMP/rpm-files"
+          sudo dpkg -i "$deb"
+          package="$(dpkg-deb --field "$deb" Package)"
+          installed_helper="$(dpkg-query -L "$package" | grep -E '/tactical-hud/frameshift-tactical-hud$')"
+          installed_app="$(dpkg-query -L "$package" | grep -Ex '/usr/bin/frameshift-command')"
+          test -x "$installed_helper"
+          test -x "$installed_app"
+          "$installed_helper" --self-test
+          profile="$(mktemp -d "$RUNNER_TEMP/frameshift-deb-profile.XXXXXX")"
+          status=0
+          FRAMESHIFT_PREVIEW_DATA_DIR="$profile" XDG_DATA_HOME="$profile/data" \
+            LIBGL_ALWAYS_SOFTWARE=1 timeout --kill-after=5s 15s xvfb-run -a "$installed_app" || status=$?
+          test "$status" -eq 124
+          test -s "$profile/frameshift.sqlite"
+          cmp "$(dirname "$installed_helper")/libopenvr_api.so" native/tactical-hud/vendor/openvr/libopenvr_api.so
+          cmp "$(dirname "$installed_helper")/OPENVR-LICENSE.txt" native/tactical-hud/vendor/openvr/LICENSE
+          printf 'Inspecting %s\n' "$appimage"
+          (
+            cd "$RUNNER_TEMP"
+            "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null
+            node "$GITHUB_WORKSPACE/scripts/verify-preview-resources.mjs" squashfs-root
+            helper="$(find squashfs-root -path '*/tactical-hud/frameshift-tactical-hud' -type f -print -quit)"
+            test -n "$helper" && test -x "$helper"
+            "$helper" --self-test
+            test -f "$(dirname "$helper")/libopenvr_api.so"
+            test -f "$(dirname "$helper")/OPENVR-LICENSE.txt"
+            "$helper" --vr-probe | grep -Ex 'runtime-not-installed|runtime-inactive'
+          )
+          prefix=FrameShift-2.0-Preview-linux-x86_64
+          cp "$deb" "$stage/$prefix.deb"
+          cp "$rpm" "$stage/$prefix.rpm"
+          cp "$appimage" "$stage/$prefix.AppImage"
+          git rev-parse HEAD > "$stage/source.txt"
+          ( cd "$stage" && sha256sum "$prefix".* > linux-sha256.txt )
+          version="$(node -p 'require("./src-tauri/tauri.preview.conf.json").version')"
+          {
+            printf 'filename\tversion\tplatform\tarchitecture\tformat\tbytes\tsha256\tcommit\trunner\ttimestamp_utc\tsigning\tvalidation\tprovisioning\n'
+            for archive in "$stage"/"$prefix".*; do
+              file="${archive##*/}"
+              printf '%s\t%s\tlinux\tx86_64\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+                "$file" "$version" "${file##*.}" "$(stat --printf='%s' "$archive")" \
+                "$(sha256sum "$archive" | cut -d' ' -f1)" "$GITHUB_SHA" "$RUNNER_OS $RUNNER_ARCH ${ImageOS:-}" \
+                "$(date -u +%FT%TZ)" 'unsigned' 'extracted notices and resources; DEB startup under Xvfb' 'Voice library'
+            done
+          } > "$stage/artifacts.tsv"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frameshift-2.0-preview-linux-x86_64
+          path: .tools/hud-linux/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

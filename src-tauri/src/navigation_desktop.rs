@@ -1,4 +1,4 @@
-use crate::{desktop::Runtime, navigation};
+use crate::{desktop::Runtime, localization::LocalizedMessage as Message, navigation};
 use serde_json::{json, Value};
 use std::{
     collections::BTreeMap,
@@ -12,46 +12,62 @@ pub fn navigation_action(
     app: tauri::AppHandle,
     commander_id: String,
     demo: bool,
-    action: String,
-    value: Value,
-) -> navigation::Result<()> {
-    if value.to_string().len() > 2_000_000 {
-        return Err("Navigation input exceeds 2 MB".into());
+    request: navigation::NavigationAction,
+) -> crate::error::CommandResult<()> {
+    use crate::error::{AppError, Classify, ErrorCode};
+    if serde_json::to_string(&request).map_or(0, |s| s.len()) > 2_000_000 {
+        return Err(AppError::new(
+            ErrorCode::InvalidInput,
+            "Navigation input exceeds 2 MB",
+        ));
     }
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; retry".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            Message::ProfileChangedRetry,
+        ));
     }
-    let db = runtime.db();
-    let mut db = db.lock().map_err(|_| "Database unavailable")?;
+    let db = runtime.state_db();
+    let mut db = db
+        .lock()
+        .map_err(|_| "Database unavailable")
+        .code(ErrorCode::Storage)?;
     let mut next = db.state.clone();
-    navigation::action(
-        next.commanders
-            .get_mut(&commander_id)
-            .ok_or("Select an imported Commander")?,
-        &action,
-        value,
-        &chrono::Utc::now().to_rfc3339(),
-    )?;
-    db.save_state(next)?;
+    let commander = next
+        .commanders
+        .get_mut(&commander_id)
+        .ok_or(Message::CommanderSelectImported)
+        .code(ErrorCode::NotFound)?;
+    // WHY: everything the route rules reject is a refusal of a well-formed request (the plan belongs to another
+    // ship, the route is finished, ...); Elite Intel reports these to the commander as "refused".
+    navigation::apply_action(commander, &request, &chrono::Utc::now().to_rfc3339())
+        .code(ErrorCode::Refused)?;
+    db.save_state(next).code(ErrorCode::Storage)?;
     drop(db);
     crate::desktop::publish(&app);
     Ok(())
 }
 #[tauri::command]
-pub fn navigation_open_planner(kind: String) -> navigation::Result<()> {
+pub fn navigation_open_planner(kind: String) -> crate::error::CommandResult<()> {
     let url = match kind.as_str() {
         "carrier" => "https://spansh.co.uk/fleet-carrier",
         "neutron" => "https://spansh.co.uk/plotter",
         "galaxy" => "https://spansh.co.uk/exact-plotter",
-        _ => return Err("Unknown planner".into()),
+        _ => {
+            return Err(crate::error::AppError::new(
+                crate::error::ErrorCode::InvalidInput,
+                "Unknown planner",
+            ))
+        }
     };
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
         std::process::Command::new("rundll32.exe")
             .args(["url.dll,FileProtocolHandler", url])
-            .creation_flags(0x08000000)
+            .creation_flags(CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| e.to_string())?;
         Ok(())
@@ -90,9 +106,12 @@ pub fn normalize_system(v: &Value, id: &str) -> navigation::Result<Value> {
 }
 fn access(runtime: &Runtime, commander_id: &str, demo: bool) -> navigation::Result<()> {
     if demo || runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Network lookup is disabled in replay".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::ReplayActive,
+            Message::NavigationNetworkReplay,
+        ));
     }
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
     if !db
         .state
@@ -101,7 +120,10 @@ fn access(runtime: &Runtime, commander_id: &str, demo: bool) -> navigation::Resu
         .is_some_and(|c| c.navigation.settings.network)
         || db.get_pref("spansh_opt_in")? != Some(json!(true))
     {
-        return Err("Enable Spansh consent and Navigation network access first".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::ConsentRequired,
+            Message::NavigationNetworkConsent,
+        ));
     }
     Ok(())
 }
@@ -112,7 +134,7 @@ pub async fn navigation_lookup(
     demo: bool,
     address: String,
     request_id: String,
-) -> navigation::Result<Value> {
+) -> crate::error::CommandResult<Value> {
     if address.parse::<u64>().ok().filter(|n| *n > 0).is_none()
         || request_id.is_empty()
         || request_id.len() > 100
@@ -122,9 +144,10 @@ pub async fn navigation_lookup(
     let runtime = app.state::<Runtime>();
     access(&runtime, &commander_id, demo)?;
     let cache_key = format!("Navigation:Spansh:system:{address}");
+    // Provider caches live on disk whatever the mode (see `Runtime`); `access` already refuses the replay.
     {
-        let db = runtime.db();
-        let db = db.lock().map_err(|_| "Database unavailable")?;
+        use rusqlite::OptionalExtension;
+        let db = runtime.disk.lock().map_err(|_| "Database unavailable")?;
         let cached: Option<String> = db
             .connection
             .query_row(
@@ -132,8 +155,10 @@ pub async fn navigation_lookup(
                 rusqlite::params![cache_key, chrono::Utc::now().to_rfc3339()],
                 |r| r.get(0),
             )
-            .ok();
+            .optional()
+            .map_err(|e| e.to_string())?;
         if let Some(raw) = cached {
+            // WHY: an unreadable cache entry is treated as a miss; the fresh lookup below overwrites it.
             if let Ok(mut v) = serde_json::from_str::<Value>(&raw) {
                 v["cached"] = json!(true);
                 return Ok(v);
@@ -149,16 +174,18 @@ pub async fn navigation_lookup(
             .lock()
             .map_err(|_| "Lookup registry unavailable")?;
         if pending.len() >= 4 || pending.contains_key(&key) {
-            return Err("Another lookup is busy; cancel or wait".into());
+            return Err(crate::error::AppError::localized(
+                crate::error::ErrorCode::Refused,
+                Message::NavigationLookupBusy,
+            ));
         }
         let job = tauri::async_runtime::spawn(async move {
-            let client = reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(15))
-                .connect_timeout(std::time::Duration::from_secs(5))
-                .redirect(reqwest::redirect::Policy::none())
-                .user_agent("FrameShiftCommand-Navigation")
-                .build()
-                .map_err(|e| e.to_string())?;
+            let client =
+                crate::http::client("navigation lookup", std::time::Duration::from_secs(15))
+                    .connect_timeout(std::time::Duration::from_secs(5))
+                    .redirect(reqwest::redirect::Policy::none())
+                    .build()
+                    .map_err(|e| e.to_string())?;
             fetch_system(
                 &client,
                 &format!("https://spansh.co.uk/api/system/{address}"),
@@ -178,8 +205,7 @@ pub async fn navigation_lookup(
         .remove(&lookup_key);
     let value = result.map_err(|_| "Lookup cancelled")??;
     access(&runtime, &commander_id, demo)?;
-    let db = runtime.db();
-    let db = db.lock().map_err(|_| "Database unavailable")?;
+    let db = runtime.disk.lock().map_err(|_| "Database unavailable")?;
     let now = chrono::Utc::now();
     db.connection.execute("INSERT OR REPLACE INTO external_cache(key,provider,retrieved,expires,data) VALUES(?1,'Spansh',?2,?3,?4)",rusqlite::params![cache_key,now.to_rfc3339(),(now+chrono::Duration::hours(24)).to_rfc3339(),value.to_string()]).map_err(|e|e.to_string())?;
     db.connection.execute("DELETE FROM external_cache WHERE key LIKE 'Navigation:Spansh:system:%' AND key NOT IN (SELECT key FROM external_cache WHERE key LIKE 'Navigation:Spansh:system:%' ORDER BY retrieved DESC LIMIT 200)",[]).map_err(|e|e.to_string())?;
@@ -190,7 +216,7 @@ pub fn navigation_cancel_lookup(
     app: tauri::AppHandle,
     commander_id: String,
     request_id: String,
-) -> navigation::Result<()> {
+) -> crate::error::CommandResult<()> {
     if let Some(handle) = app
         .state::<Lookups>()
         .0
@@ -211,26 +237,36 @@ async fn fetch_system(
     let mut response = crate::spansh_gate::send(|| client.get(url))
         .await
         .map_err(|e| match e {
-            crate::spansh_gate::GateError::Network(e) => format!("System lookup failed: {e}"),
-            paused => paused.to_string(),
+            crate::spansh_gate::GateError::Network(e) => crate::error::AppError::new(
+                crate::error::ErrorCode::Unavailable,
+                format!("System lookup failed: {e}"),
+            ),
+            crate::spansh_gate::GateError::Paused(delay) => crate::error::AppError::localized(
+                crate::error::ErrorCode::Throttled,
+                Message::SpanshPaused {
+                    seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
+                },
+            ),
         })?;
     let status = response.status().as_u16();
     if !response.status().is_success() {
-        return Err(format!("Spansh returned HTTP {status}"));
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::Unavailable,
+            Message::ProviderHttp {
+                provider: "Spansh".into(),
+                status,
+            },
+        ));
     }
-    if response.content_length().is_some_and(|n| n > 8_000_000) {
-        return Err("System response exceeds limit".into());
-    }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-        if bytes.len() + chunk.len() > 8_000_000 {
-            return Err("System response exceeds limit".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
+        .await
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete system response",
+            crate::http::BodyError::TooLarge => "System response exceeds limit",
+        })?;
     normalize_system(
         &serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid system JSON")?,
-        &address,
+        address,
     )
 }
 
@@ -310,6 +346,7 @@ mod tests {
             assert!(fetch_system(&client, &url, "42")
                 .await
                 .unwrap_err()
+                .message
                 .contains("failed"));
             thread.join().unwrap();
             let (url, thread) = server(vec![(150, response("200 OK", &valid()))]);

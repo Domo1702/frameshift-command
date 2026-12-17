@@ -3,7 +3,7 @@ import { NotificationCard } from '../src/components/Notifications';
 import type { NotificationEvent } from '../src/lib/notification-core';
 
 let root: Root;
-export function renderCard(size: string, mining: boolean) {
+export function renderCard(size: string, mining: boolean, localized = false) {
   if (!root) {
     const mount = document.createElement('div');
     mount.id = 'compact-overlay-test';
@@ -32,6 +32,12 @@ export function renderCard(size: string, mining: boolean) {
     verification: 'journal',
     timestamp: new Date().toISOString(),
     dedupKey: 'compact',
+    ...(localized && {
+      localizedCopy: {
+        title: 'events.miningDetected' as const,
+        detail: { key: 'events.miningSummary' as const, values: { hotspots: 3, rings: 2 } },
+      },
+    }),
     ...(mining
       ? {
           miningFindings: [

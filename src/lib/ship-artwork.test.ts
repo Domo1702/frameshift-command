@@ -5,6 +5,8 @@ import originals from '../../data/ship-media.json';
 import provenance from '../../data/ship-artwork.json';
 import index from '../../data/ship-artwork-index.json';
 import { shipArtwork } from './ship-artwork';
+import { shipCatalogKey, shipJournalSymbol, shipName, shipTerminologyRows } from './catalog';
+import { shipPhoto } from './ship-photos';
 
 it('covers every bundled ship and alias with its own intact local artwork and source record', () => {
   expect(index).toHaveLength(originals.photos.length);
@@ -31,6 +33,21 @@ it('covers every bundled ship and alias with its own intact local artwork and so
     expect(record.bytes).toBe(bytes.length);
     expect(item!.width / item!.height).toBeGreaterThan(2.8);
   }
+});
+
+it('resolves persisted Copperhead journal records and the build planner selection to the same artwork', () => {
+  expect(shipCatalogKey('MediumSmuggler01')).toBe('mediumsmuggler01');
+  expect(shipJournalSymbol('MediumSmuggler01')).toBe('mediumsmuggler01');
+  expect(shipName('MEDIUMSMUGGLER01')).toBe('Copperhead');
+  expect(shipTerminologyRows).toContainEqual({
+    id: '129051870',
+    symbol: 'MediumSmuggler01',
+    name: 'Copperhead',
+  });
+  expect(shipArtwork('MediumSmuggler01')?.local).toBe('/ships/artwork/mediumsmuggler01.webp');
+  expect(shipArtwork('mediumsmuggler01')).toBe(shipArtwork('MediumSmuggler01'));
+  expect(shipPhoto('MediumSmuggler01')?.local).toBe('/ships/photos/mediumsmuggler01.webp');
+  expect(shipPhoto('mediumsmuggler01')).toBe(shipPhoto('MediumSmuggler01'));
 });
 
 it('keeps related variants distinct and leaves unknown hulls without invented matches', () => {

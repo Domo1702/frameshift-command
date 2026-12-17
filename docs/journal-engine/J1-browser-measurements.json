@@ -1,0 +1,66 @@
+{
+  "baselineCommit": "908ba7c4fad5790b2399b45605fe918a304d04b3",
+  "mode": "compiled Preview renderer, headless Edge, synthetic Tauri fixture",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "timingOrigin": "browser navigation",
+  "warmupsPerBundle": 1,
+  "runs": [
+    {
+      "run": 1,
+      "phase": "J0",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 40,
+      "contentfulPaintMs": 6172,
+      "navigationMs": 6201.10000000149
+    },
+    {
+      "run": 1,
+      "phase": "J1",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 40,
+      "contentfulPaintMs": 276,
+      "navigationMs": 311.79999999701977
+    },
+    {
+      "run": 2,
+      "phase": "J0",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 40,
+      "contentfulPaintMs": 6104,
+      "navigationMs": 6166.5
+    },
+    {
+      "run": 2,
+      "phase": "J1",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 40,
+      "contentfulPaintMs": 284,
+      "navigationMs": 300
+    },
+    {
+      "run": 3,
+      "phase": "J0",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 36,
+      "contentfulPaintMs": 6116,
+      "navigationMs": 6180.20000000298
+    },
+    {
+      "run": 3,
+      "phase": "J1",
+      "browser": "158.0.4370.61",
+      "delayMs": 6000,
+      "firstPaintMs": 40,
+      "contentfulPaintMs": 296,
+      "navigationMs": 312.8999999985099
+    }
+  ]
+}

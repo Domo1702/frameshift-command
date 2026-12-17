@@ -220,6 +220,14 @@ try {
   assert.equal(build.version, config.version);
   assert.equal(build.updatesEnabled, stable);
   report.build = build;
+  const localization = await invoke('get_localization');
+  await invoke('set_localization', {
+    preferences: {
+      ...localization.preferences,
+      applicationMode: 'manual',
+      applicationLocale: 'en-GB',
+    },
+  });
   await invoke('connect_journal', { directory: journals });
   await until(
     async () => !!(await invoke('get_snapshot')).state.commanders['INTEL-QA:Live'],
@@ -240,10 +248,16 @@ try {
   );
   const dashboard = await execute(`return {
     categories: document.querySelectorAll('.settings-sections button').length,
+    language: [...document.querySelectorAll('.settings-sections button')].some(b=>b.textContent.trim()==='Language & Voice'),
     expanded: document.querySelectorAll('.settings-disclosure button[aria-expanded="true"]').length,
     hasJournalControl: !!document.querySelector('[aria-label="Journal directory"]'),
   }`);
-  assert.deepEqual(dashboard, { categories: 7, expanded: 0, hasJournalControl: false });
+  assert.deepEqual(dashboard, {
+    categories: 9,
+    language: true,
+    expanded: 0,
+    hasJournalControl: false,
+  });
   await execute(
     `[...document.querySelectorAll('.settings-sections button')].find(b=>b.textContent.trim()==='Display & Replay').click();`,
   );

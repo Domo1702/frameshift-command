@@ -1,14 +1,13 @@
+import { record } from './source-row';
 export type Point = [number, number, number];
 export type Stop = { system: string; coords: Point; source: string; missionCount: number };
+const isPoint = (a: readonly unknown[]): a is Point =>
+  a.length === 3 && a.every((v) => typeof v === 'number' && Number.isFinite(v));
+/** Coordinates written as `[x, y, z]` or `{ x, y, z }`, when all three are finite numbers. */
 export function coordinates(value: unknown): Point | null {
-  const a = Array.isArray(value)
-    ? value
-    : value && typeof value === 'object'
-      ? [(value as { x: number }).x, (value as { y: number }).y, (value as { z: number }).z]
-      : null;
-  return a?.length === 3 && a.every((v) => typeof v === 'number' && Number.isFinite(v))
-    ? (a as Point)
-    : null;
+  const xyz = record(value);
+  const a: unknown[] | null = Array.isArray(value) ? value : xyz ? [xyz.x, xyz.y, xyz.z] : null;
+  return a && isPoint(a) ? a : null;
 }
 export function distance(a: Point, b: Point) {
   return Math.hypot(...a.map((v, i) => v - b[i]));
@@ -24,7 +23,8 @@ export function orderMissionStops(start: Point, stops: Stop[]) {
       (a, b) =>
         distance(last, a.coords) - distance(last, b.coords) || a.system.localeCompare(b.system),
     );
-    const next = remaining.shift()!;
+    const next = remaining.shift();
+    if (!next) break;
     route.push(next);
     last = next.coords;
   }

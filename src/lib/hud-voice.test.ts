@@ -1,0 +1,284 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { command } from './bridge';
+import { selectHudMode, switchHud } from './hud-voice';
+import { defaults, type Config, type Mode } from './tactical-hud/model';
+import { saveHudSettings, useHud } from './tactical-hud/store';
+
+vi.mock('./bridge', () => ({ desktop: true, command: vi.fn() }));
+
+type Status = { emergency: boolean; visible: boolean; vr?: { visible: boolean } };
+type Snapshot = {
+  ready: boolean;
+  config: Config;
+  status: Status;
+  action: (action: 'resume') => Promise<boolean>;
+};
+
+/** A HUD store whose runtime clears Emergency hide on a resume, and a save that updates its settings. */
+function store(start: Partial<Snapshot> = {}) {
+  const listeners = new Set<(state: Snapshot) => void>();
+  const action = vi.fn((): Promise<boolean> => {
+    set({ status: { ...state.status, emergency: false } });
+    return Promise.resolve(true);
+  });
+  let state: Snapshot = {
+    ready: true,
+    config: { ...defaults(), enabled: false },
+    status: { emergency: false, visible: false },
+    action,
+    ...start,
+  };
+  function set(patch: Partial<Snapshot>) {
+    state = { ...state, ...patch };
+    listeners.forEach((listener) => listener(state));
+  }
+  const save = vi.fn((change: (config: Config) => Config) => {
+    set({ config: change(state.config) });
+    return Promise.resolve();
+  });
+  return {
+    action,
+    save,
+    set,
+    getState: () => state,
+    subscribe: (listener: (state: Snapshot) => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    listeners,
+  };
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+it('turns the HUD off through the Enable Tactical HUD setting', async () => {
+  const hud = store({ config: { ...defaults(), enabled: true } });
+  await expect(switchHud('hide', hud, hud.save, true)).resolves.toEqual({
+    ok: true,
+    enabled: false,
+    visible: false,
+  });
+  expect(hud.getState().config.enabled).toBe(false);
+  expect(hud.action).not.toHaveBeenCalled();
+});
+
+it('turns the HUD on, and reports drawing once the renderer says so', async () => {
+  const hud = store();
+  const answer = switchHud('show', hud, hud.save, true);
+  await vi.advanceTimersByTimeAsync(700);
+  hud.set({ status: { emergency: false, visible: true } });
+  await expect(answer).resolves.toEqual({ ok: true, enabled: true, visible: true });
+  expect(hud.getState().config.enabled).toBe(true);
+  expect(hud.listeners.size).toBe(0);
+});
+
+it('counts a headset as drawing', async () => {
+  const hud = store();
+  const answer = switchHud('show', hud, hud.save, true);
+  hud.set({ status: { emergency: false, visible: false, vr: { visible: true } } });
+  await expect(answer).resolves.toMatchObject({ visible: true });
+});
+
+it('clears a leftover Emergency hide when turning the HUD on', async () => {
+  const hud = store({ status: { emergency: true, visible: false } });
+  const answer = switchHud('show', hud, hud.save, true, 1000);
+  await vi.advanceTimersByTimeAsync(1000);
+  await expect(answer).resolves.toEqual({ ok: true, enabled: true, visible: false });
+  expect(hud.action).toHaveBeenCalledWith('resume');
+  expect(hud.getState().status.emergency).toBe(false);
+});
+
+it('refuses as emergency_hidden, with the setting on, when the Emergency hide could not be cleared', async () => {
+  const hud = store({ status: { emergency: true, visible: false } });
+  hud.action.mockImplementationOnce(() => Promise.resolve(false));
+  await expect(switchHud('show', hud, hud.save, true)).resolves.toMatchObject({
+    ok: false,
+    code: 'emergency_hidden',
+  });
+  expect(hud.getState().config.enabled).toBe(true);
+  expect(hud.listeners.size).toBe(0);
+});
+
+it('answers with the state at answer time when the HUD is turned off meanwhile', async () => {
+  const hud = store();
+  const answer = switchHud('show', hud, hud.save, true);
+  await switchHud('hide', hud, hud.save, true);
+  hud.set({ status: { emergency: false, visible: true } });
+  await expect(answer).resolves.toEqual({ ok: true, enabled: false, visible: false });
+});
+
+it('turns on but reports not drawing when the game keeps it suppressed', async () => {
+  const hud = store();
+  const answer = switchHud('show', hud, hud.save, true, 3000);
+  await vi.advanceTimersByTimeAsync(3000);
+  await expect(answer).resolves.toEqual({ ok: true, enabled: true, visible: false });
+  expect(hud.listeners.size).toBe(0);
+});
+
+it('refuses while settings load or outside the desktop app, changing nothing', async () => {
+  const loading = store({ ready: false });
+  await expect(switchHud('show', loading, loading.save, true)).resolves.toMatchObject({
+    ok: false,
+    code: 'not_ready',
+  });
+  const browser = store();
+  await expect(switchHud('hide', browser, browser.save, false)).resolves.toMatchObject({
+    ok: false,
+    code: 'not_ready',
+  });
+  expect(loading.save).not.toHaveBeenCalled();
+  expect(browser.save).not.toHaveBeenCalled();
+});
+
+it('reports a HUD that could not be switched as failed', async () => {
+  const hud = store();
+  const failing = vi.fn(() => Promise.reject(new Error('disk full')));
+  await expect(switchHud('show', hud, failing, true)).resolves.toMatchObject({
+    ok: false,
+    code: 'hud_failed',
+  });
+  expect(hud.action).not.toHaveBeenCalled();
+});
+
+it('reports the switch when only writing the setting failed', async () => {
+  const hud = store({ config: { ...defaults(), enabled: true } });
+  const unsaved = vi.fn((change: (config: Config) => Config) => {
+    hud.set({ config: change(hud.getState().config) });
+    return Promise.reject(new Error('disk full'));
+  });
+  await expect(switchHud('hide', hud, unsaved, true)).resolves.toEqual({
+    ok: true,
+    enabled: false,
+    visible: false,
+  });
+});
+
+function layoutControls(config: Config, temporaryMode: Mode | null = null) {
+  const hud = store({ config });
+  const read = vi.fn(() => {
+    const { mode } = hud.getState().config;
+    return Promise.resolve({
+      sessionMs: 1,
+      lifecycle: 'Live' as const,
+      adaptive: { requested: mode, layout: temporaryMode ?? mode, temporaryMode },
+    });
+  });
+  const override = vi.fn((mode: Mode | null) => {
+    temporaryMode = mode;
+    return read();
+  });
+  const present = vi.fn(() => Promise.resolve({ ...hud.getState().status, test: false }));
+  return { ...hud, desktop: true, read, override, present };
+}
+
+it('enables the HUD and saves the selected layout without lifting Emergency hide', async () => {
+  const hud = layoutControls(defaults());
+  hud.set({ status: { emergency: true, visible: true } });
+  await expect(selectHudMode({ mode: 'mining', temporary: false }, hud)).resolves.toEqual({
+    ok: true,
+    enabled: true,
+    visible: false,
+    requestedMode: 'mining',
+    effectiveMode: 'mining',
+    temporaryMode: null,
+  });
+  expect(hud.getState().status.emergency).toBe(true);
+  expect(hud.action).not.toHaveBeenCalled();
+});
+
+it('temporarily switches the layout and restores Automatic even when already saved', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: true });
+  hud.set({ status: { emergency: false, visible: false, vr: { visible: true } } });
+  await expect(selectHudMode({ mode: 'combat', temporary: true }, hud)).resolves.toMatchObject({
+    requestedMode: 'automatic',
+    effectiveMode: 'combat',
+    temporaryMode: 'combat',
+    visible: true,
+  });
+  expect(hud.save).not.toHaveBeenCalled();
+  await expect(selectHudMode({ mode: 'automatic', temporary: false }, hud)).resolves.toMatchObject({
+    requestedMode: 'automatic',
+    temporaryMode: null,
+  });
+  expect(hud.override.mock.calls).toEqual([['combat'], [null]]);
+  expect(hud.save).toHaveBeenCalledOnce();
+});
+
+it('refuses temporary overrides when the HUD is disabled or there is no live session', async () => {
+  const hud = layoutControls(defaults());
+  const selection = { mode: 'combat', temporary: true } as const;
+  await expect(selectHudMode(selection, hud)).resolves.toMatchObject({ code: 'hud_disabled' });
+  hud.set({ config: { ...defaults(), enabled: true } });
+  hud.read.mockResolvedValueOnce({ ...(await hud.read()), sessionMs: 0 });
+  await expect(selectHudMode(selection, hud)).resolves.toMatchObject({ code: 'not_ready' });
+  expect(hud.save).not.toHaveBeenCalled();
+  expect(hud.override).not.toHaveBeenCalled();
+});
+
+it('reports a selected layout truthfully when no live frame or status is available', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: true });
+  hud.present.mockResolvedValueOnce({ emergency: false, visible: true, test: true });
+  await expect(selectHudMode({ mode: 'minimal', temporary: false }, hud)).resolves.toMatchObject({
+    effectiveMode: 'minimal',
+    visible: false,
+  });
+  hud.present.mockRejectedValueOnce(new Error('Status unavailable'));
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, hud)).resolves.toMatchObject({
+    effectiveMode: 'combat',
+    visible: null,
+  });
+});
+
+it('waits for the renderer when a saved layout turns the HUD on', async () => {
+  const hud = layoutControls({ ...defaults(), enabled: false });
+  hud.present
+    .mockResolvedValueOnce({ emergency: false, visible: false, test: false })
+    .mockResolvedValueOnce({ emergency: false, visible: true, test: false });
+  const answer = selectHudMode({ mode: 'mining', temporary: false }, hud);
+  await vi.advanceTimersByTimeAsync(350);
+  await expect(answer).resolves.toMatchObject({
+    enabled: true,
+    visible: true,
+    requestedMode: 'mining',
+  });
+  expect(hud.present).toHaveBeenCalledTimes(2);
+});
+
+it('answers hidden once the wait passes, and does not wait when the HUD was already on', async () => {
+  const off = layoutControls({ ...defaults(), enabled: false });
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, off, 0)).resolves.toMatchObject({
+    enabled: true,
+    visible: false,
+  });
+  expect(off.present).toHaveBeenCalledOnce();
+
+  const disabled = layoutControls({ ...defaults(), enabled: true, mode: 'disabled' });
+  const answer = selectHudMode({ mode: 'mining', temporary: false }, disabled);
+  await vi.advanceTimersByTimeAsync(3500);
+  await expect(answer).resolves.toMatchObject({ visible: false, requestedMode: 'mining' });
+  expect(disabled.present.mock.calls.length).toBeGreaterThan(1);
+
+  const on = layoutControls({ ...defaults(), enabled: true });
+  await expect(selectHudMode({ mode: 'combat', temporary: false }, on)).resolves.toMatchObject({
+    visible: false,
+  });
+  expect(on.present).toHaveBeenCalledOnce();
+});
+
+it('restores the HUD settings after a failed layout save', async () => {
+  const original = useHud.getState();
+  const config = defaults();
+  useHud.setState({ ready: true, config });
+  vi.mocked(command).mockRejectedValueOnce(new Error('Disk full'));
+  try {
+    await expect(
+      saveHudSettings((state) => ({ ...state, enabled: true, mode: 'mining' }), {
+        rollbackOnError: true,
+      }),
+    ).rejects.toThrow('could not be saved');
+    expect(useHud.getState().config).toBe(config);
+  } finally {
+    useHud.setState(original);
+  }
+});

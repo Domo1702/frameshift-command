@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -214,7 +214,7 @@ try {
       (b.rings ?? []).flatMap((r) =>
         (r.signals ?? [])
           .filter((s) => s.name === 'Platinum' && s.count > 0)
-          .map((s) => ({
+          .map(() => ({
             system: b.system_name,
             ring: r.name,
             distance: b.distance,

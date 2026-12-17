@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { isOneOf } from '../lib/closed-sets';
 import { useState } from 'react';
 import { ArrowRight, Download, MapPin, Settings2, Sparkles, Users } from 'lucide-react';
 import { useApp, type WidgetId } from '../lib/store';
@@ -12,6 +14,8 @@ import { ConsoleArtworkStatus } from './ConsoleArtworkStatus';
 import { DockedLocation } from './DockedLocation';
 import { RecentDiscoveries } from './Notifications';
 import { MaterialCollectionNotice } from './MaterialCollectionNotice';
+
+const densities = ['compact', 'comfortable'] as const;
 export { EngineersSummary } from './EngineersSummary';
 
 export function Dashboard({
@@ -30,6 +34,7 @@ export function Dashboard({
   hgeCandidates?: HgeCandidateScan;
   miningSpots?: MiningSpotScan;
 }) {
+  const { t: l10n } = useTranslation('dashboard');
   const [customize, setCustomize] = useState(false),
     [query, setQuery] = useState('');
   const navigate = useApp((s) => s.setPage),
@@ -70,13 +75,15 @@ export function Dashboard({
     <div className={`command-console dashboard-redesign ship-console density-${density}`}>
       <div className="console-toolbar">
         <div>
-          <span className="eyebrow">DASHBOARD</span>
-          <span className="console-context">Ship information console</span>
+          <span className="eyebrow">{l10n('dashboard.text.dashboard')}</span>
+          <span className="console-context">{l10n('dashboard.text.shipInformationConsole')}</span>
         </div>
         {!!c?.explorer?.route?.Route?.length && (
           <Button variant="ghost" size="sm" onClick={() => navigate('Explorer')}>
             <MapPin size={14} />
-            Explorer route · {c.explorer.route.Route.length} waypoints
+            {l10n('dashboard.action.explorerRoute')}
+            {c.explorer.route.Route.length}
+            {l10n('dashboard.action.waypoints')}
           </Button>
         )}
         <Button
@@ -87,24 +94,31 @@ export function Dashboard({
           onClick={() => setCustomize(!customize)}
         >
           <Settings2 size={15} />
-          {customize ? 'Done' : 'Customize'}
+          {customize ? l10n('dashboard.action.done') : l10n('dashboard.action.customize')}
         </Button>
       </div>
       {customize && (
         <section
           id="console-preferences"
           className="layout-toolbar console-preferences"
-          aria-label="Dashboard preferences"
+          aria-label={l10n('dashboard.accessible.dashboardPreferences')}
         >
           <label>
-            Spacing
+            {l10n('dashboard.text.spacing')}
             <select
-              aria-label="Dashboard spacing"
+              aria-label={l10n('dashboard.accessible.dashboardSpacing')}
               value={density}
-              onChange={(e) => setDensity(e.target.value as typeof density)}
+              onChange={(e) => {
+                if (isOneOf(densities, e.target.value)) setDensity(e.target.value);
+              }}
             >
-              <option value="compact">Compact</option>
-              <option value="comfortable">Comfortable</option>
+              {densities.map((d) => (
+                <option key={d} value={d}>
+                  {d === 'compact'
+                    ? l10n('dashboard.option.compact')
+                    : l10n('dashboard.option.comfortable')}
+                </option>
+              ))}
             </select>
           </label>
           <label className="check">
@@ -113,21 +127,21 @@ export function Dashboard({
               checked={showUnavailable}
               onChange={(e) => setShowUnavailable(e.target.checked)}
             />
-            Show unlisted station services
+            {l10n('dashboard.text.showUnlistedStation')}
           </label>
           <Button size="sm" variant="outline" onClick={useApp.getState().saveLayout}>
-            Save layout
+            {l10n('dashboard.action.saveLayout')}
           </Button>
           <Button size="sm" variant="ghost" onClick={useApp.getState().restoreLayout}>
-            Load saved
+            {l10n('dashboard.action.loadSaved')}
           </Button>
           <Button size="sm" variant="ghost" onClick={useApp.getState().resetLayout}>
-            Reset default
+            {l10n('dashboard.action.resetDefault')}
           </Button>
           {previous != null && (
             <Button size="sm" variant="ghost" onClick={exportPrevious}>
               <Download size={14} />
-              Export previous layout
+              {l10n('dashboard.action.exportPreviousLayout')}
             </Button>
           )}
         </section>
@@ -136,7 +150,7 @@ export function Dashboard({
       <div className="dashboard-grid command-grid console-grid">
         <div className={style('banner')}>
           <Panel
-            title="COMMANDER / SHIP"
+            title={l10n('dashboard.title.commanderShip')}
             icon={Users}
             action={<ConsoleArtworkStatus kind="system" />}
           >
@@ -144,7 +158,11 @@ export function Dashboard({
           </Panel>
         </div>
         <div className={style('system')}>
-          <Panel title="CURRENT SYSTEM" icon={MapPin} action={<ConsoleSystemCounts c={c} />}>
+          <Panel
+            title={l10n('dashboard.title.currentSystem')}
+            icon={MapPin}
+            action={<ConsoleSystemCounts c={c} />}
+          >
             <ConsoleSystem c={c} demo={demo} />
           </Panel>
         </div>
@@ -153,11 +171,13 @@ export function Dashboard({
         </div>
         <div className={style('ai')}>
           <Panel
-            title="AI SEARCH / ASSISTANT"
+            title={l10n('dashboard.title.aiSearchAssistant')}
             icon={Sparkles}
             action={
               <span className="console-ai-status">
-                {aiAvailable ? 'Available on demand' : 'Optional · configure in Settings'}
+                {aiAvailable
+                  ? l10n('dashboard.text.availableDemand')
+                  : l10n('dashboard.text.optionalConfigureSettings')}
               </span>
             }
           >
@@ -172,20 +192,23 @@ export function Dashboard({
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ask about systems, services, engineering…"
-                  aria-label="AI quick search"
+                  placeholder={l10n('dashboard.placeholder.askAboutSystems')}
+                  aria-label={l10n('dashboard.accessible.aiQuickSearch')}
                 />
                 <Button
                   size="icon"
                   variant="ghost"
-                  aria-label="Open AI search"
+                  aria-label={l10n('dashboard.accessible.openAiSearch')}
                   type="submit"
                   disabled={!query.trim()}
                 >
                   <ArrowRight size={18} />
                 </Button>
               </form>
-              <div className="quick-prompts" aria-label="Assistant suggestions">
+              <div
+                className="quick-prompts"
+                aria-label={l10n('dashboard.accessible.assistantSuggestions')}
+              >
                 {['Nearest material trader', 'What services are available here?'].map((q) => (
                   <button key={q} onClick={() => submit(q)}>
                     {q}

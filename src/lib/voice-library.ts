@@ -1,4 +1,5 @@
 import { command } from './bridge';
+import type { LocalizedMessage } from './generated/LocalizedMessage';
 export type LibraryVoice = {
   id: string;
   name: string;
@@ -20,11 +21,14 @@ export type LibraryStatus = {
   packId: string;
   installed: boolean;
   present: boolean;
+  runtimeUpgradeAvailable: boolean;
   root: string;
   settings: EngineSettings;
   busy: boolean;
   progress: { phase: string; done: number; total: number } | null;
   error: string | null;
+  /** `error` for the display language, when the backend has one. */
+  errorPresentation?: LocalizedMessage | null;
   voices: LibraryVoice[];
   downloadBytes: number;
   installedBytes: number;
@@ -57,6 +61,8 @@ export function filterVoices(
       ),
   );
 }
+/** Voices from the managed Supertonic pack; every other voice is a Windows system voice. */
+export const supertonicVoicePrefix = 'supertonic:';
 export function withVoiceAssignment<T extends { voice: string; fallbackVoice?: string }>(
   profile: T,
   voice: string,
@@ -64,8 +70,8 @@ export function withVoiceAssignment<T extends { voice: string; fallbackVoice?: s
   return {
     ...profile,
     voice,
-    fallbackVoice: voice.startsWith('kokoro:')
-      ? profile.voice.startsWith('kokoro:')
+    fallbackVoice: voice.startsWith(supertonicVoicePrefix)
+      ? profile.voice.startsWith(supertonicVoicePrefix)
         ? profile.fallbackVoice
         : profile.voice
       : profile.fallbackVoice,

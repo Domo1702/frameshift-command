@@ -1,25 +1,26 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
-import cases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
+import predictionCases from '../../fixtures/exobiology-prediction-cases.json' with { type: 'json' };
+import type { PredictionCase } from '../../src/test/prediction-cases';
+// WHY: some cases carry deliberately malformed input (see prediction-cases.ts); Node needs the JSON imported here.
+const cases = predictionCases as unknown as PredictionCase[];
+import { surfaceBody } from '../../src/test/arrival-fixtures';
 test('DSS rocky-ice argon scan resolves four species and the OD comparison value without claiming samples', async ({
   page,
 }) => {
   const s = explorerSnapshot(),
-    c = s.state.commanders[s.state.active];
+    c = s.state.commanders[s.state.active!];
   const example = cases.find((c) => c.name.startsWith('Rocky ice argon DSS'))!;
-  const planet = { ...c.surface_bodies['1:Synthetic Alpha 2'], ...example.body };
+  const planet = surfaceBody({ ...c.surface_bodies!['1:Synthetic Alpha 2'], ...example.body });
   c.surface_bodies = {
     '1:Synthetic Alpha 2': planet,
-    star: { ...example.context![0], explorer_system_key: '1', system_address: 1 },
+    star: surfaceBody({ ...example.context[0], explorer_system_key: '1', system_address: 1 }),
   };
-  c.explorer.organics = {};
-  c.explorer.sales = {};
+  c.explorer!.organics = {};
+  c.explorer!.sales = {};
   await page.setViewportSize({ width: 1064, height: 921 });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: s,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, s);
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page
@@ -44,24 +45,24 @@ test('DSS rocky-ice argon scan resolves four species and the OD comparison value
 
 test('HMC DSS resolves Caputus instead of an unknown Tussock genus', async ({ page }) => {
   const s = explorerSnapshot(),
-    c = s.state.commanders[s.state.active];
+    c = s.state.commanders[s.state.active!];
   const example = cases.find((c) => c.name.startsWith('HMC carbon dioxide DSS'))!;
   c.surface_bodies = {
-    '1:Synthetic Alpha 2': { ...c.surface_bodies['1:Synthetic Alpha 2'], ...example.body },
+    '1:Synthetic Alpha 2': surfaceBody({
+      ...c.surface_bodies!['1:Synthetic Alpha 2'],
+      ...example.body,
+    }),
     ...Object.fromEntries(
-      example.context!.map((star, i) => [
+      example.context.map((star, i) => [
         `star${i}`,
-        { ...star, explorer_system_key: '1', system_address: 1 },
+        surfaceBody({ ...star, explorer_system_key: '1', system_address: 1 }),
       ]),
     ),
   };
-  c.explorer.organics = {};
-  c.explorer.sales = {};
+  c.explorer!.organics = {};
+  c.explorer!.sales = {};
   await page.setViewportSize({ width: 1064, height: 921 });
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: s,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, s);
   await page.addInitScript(installExplorerBridge);
   await page.goto('/');
   await page

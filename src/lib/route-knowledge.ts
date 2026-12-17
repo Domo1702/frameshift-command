@@ -1,13 +1,34 @@
+import type { CatalogueKey, CatalogueText, CatalogueValues } from './localized-text';
 import { normalize, type Waypoint } from './explorer';
 import type { ProviderResult } from './types';
+import type { RouteSystems } from './generated/RouteSystems';
+
+/** The systems of an EDSM route lookup. */
+function routeSystems(report: ProviderResult) {
+  // WHY: provider results carry their data untyped; the backend builds this lookup's data as `RouteSystems`
+  // (route_knowledge.rs).
+  const data = report.data as Partial<RouteSystems>;
+  return Array.isArray(data.systems) ? data.systems : [];
+}
 
 export type RouteKnowledge = {
   state: 'known' | 'unreported' | 'pending' | 'unavailable' | 'off';
-  label: string;
-  description: string;
+  labelText: CatalogueText;
+  descriptionText: CatalogueText;
 };
 export const routeNames = (route: Waypoint[]) =>
   [...new Map(route.map((w) => [normalize(w.system), w.system.trim()])).values()].filter(Boolean);
+
+const knowledge = (
+  state: RouteKnowledge['state'],
+  label: CatalogueKey,
+  description: CatalogueKey,
+  values?: CatalogueValues,
+): RouteKnowledge => ({
+  state,
+  labelText: { key: label },
+  descriptionText: { key: description, values },
+});
 
 export function routeKnowledge(
   waypoint: Waypoint,
@@ -18,50 +39,48 @@ export function routeKnowledge(
   replay = false,
 ): RouteKnowledge {
   if (!enabled)
-    return {
-      state: 'off',
-      label: replay ? 'Replay · no lookup' : 'EDSM off',
-      description: replay
-        ? 'External route checks are disabled during replay.'
-        : 'Enable EDSM system lookups in Settings to check plotted destinations.',
-    };
-  const row =
-    report?.provider === 'EDSM' && Array.isArray(report.data.systems)
-      ? report.data.systems.find(
-          (r: { name?: string }) => normalize(r.name) === normalize(waypoint.system),
+    return replay
+      ? knowledge(
+          'off',
+          'common:routeKnowledge.label.replay',
+          'common:routeKnowledge.description.replay',
         )
+      : knowledge(
+          'off',
+          'common:routeKnowledge.label.off',
+          'common:routeKnowledge.description.off',
+        );
+  const row =
+    report?.provider === 'EDSM'
+      ? routeSystems(report).find((r) => normalize(r.name) === normalize(waypoint.system))
       : undefined;
   const fresh = report && Date.parse(report.expires_at) > Date.now();
   const matches = !row?.address || !waypoint.address || row.address === waypoint.address;
   if (fresh && matches && typeof row?.known === 'boolean') {
-    const stamp = ` Checked ${report.retrieved_at}.`;
+    const checked = { checked: report.retrieved_at };
     return row.known
-      ? {
-          state: 'known',
-          label: 'Known to EDSM',
-          description:
-            'Community system record found. This does not establish that every body was explored.' +
-            stamp,
-        }
-      : {
-          state: 'unreported',
-          label: 'No EDSM record',
-          description:
-            'No matching community record returned. Potential discovery opportunity; previous visits by other players remain unknown.' +
-            stamp,
-        };
+      ? knowledge(
+          'known',
+          'common:routeKnowledge.label.known',
+          'common:routeKnowledge.description.known',
+          checked,
+        )
+      : knowledge(
+          'unreported',
+          'common:routeKnowledge.label.unreported',
+          'common:routeKnowledge.description.unreported',
+          checked,
+        );
   }
   return pending && !failed
-    ? {
-        state: 'pending',
-        label: 'Checking EDSM…',
-        description:
-          'Checking community records in the background. Discovery status is not yet known.',
-      }
-    : {
-        state: 'unavailable',
-        label: 'EDSM unavailable',
-        description:
-          'No current, matching EDSM result is available. This is not evidence of an undiscovered system.',
-      };
+    ? knowledge(
+        'pending',
+        'common:routeKnowledge.label.pending',
+        'common:routeKnowledge.description.pending',
+      )
+    : knowledge(
+        'unavailable',
+        'common:routeKnowledge.label.unavailable',
+        'common:routeKnowledge.description.unavailable',
+      );
 }

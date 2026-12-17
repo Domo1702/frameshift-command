@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   useLayoutEffect,
   useRef,
@@ -10,6 +11,7 @@ import { GripHorizontal, RotateCcw } from 'lucide-react';
 import { normalizeDiscoveriesHeight, useApp } from '../lib/store';
 
 export function DiscoveryWindow({ children }: { children: ReactNode }) {
+  const { t: l10n } = useTranslation('common');
   const root = useRef<HTMLElement>(null);
   const stored = useApp((s) => normalizeDiscoveriesHeight(s.discoveriesHeight));
   const save = useApp((s) => s.setDiscoveriesHeight);
@@ -88,7 +90,7 @@ export function DiscoveryWindow({ children }: { children: ReactNode }) {
     <section
       ref={root}
       className="recent-discoveries dashboard-discoveries"
-      aria-label="Current system discoveries"
+      aria-label={l10n('discoveryWindow.accessible.currentSystemDiscoveries')}
       data-resized={height != null ? 'true' : undefined}
       style={height == null ? undefined : { height: bounded(height) }}
     >
@@ -97,12 +99,12 @@ export function DiscoveryWindow({ children }: { children: ReactNode }) {
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label="Resize Current System Discoveries"
+          aria-label={l10n('discoveryWindow.accessible.resizeCurrentSystem')}
           aria-valuemin={minimum}
           aria-valuemax={maximum}
           aria-valuenow={height == null ? measuredHeight || minimum : bounded(height)}
           tabIndex={0}
-          title="Drag up or down. Arrow keys resize; Shift moves faster. Home/End select minimum/maximum."
+          title={l10n('discoveryWindow.title.dragUpDown')}
           className="discovery-resize-handle"
           onPointerDown={start}
           onPointerMove={move}
@@ -112,7 +114,7 @@ export function DiscoveryWindow({ children }: { children: ReactNode }) {
           onKeyDown={keyboard}
         >
           <GripHorizontal size={20} aria-hidden="true" />
-          <span>Drag to resize</span>
+          <span>{l10n('discoveryWindow.text.dragResize')}</span>
         </div>
         <button
           type="button"
@@ -121,8 +123,8 @@ export function DiscoveryWindow({ children }: { children: ReactNode }) {
             cancel();
             save(null);
           }}
-          aria-label="Reset discoveries height"
-          title="Reset to automatic height"
+          aria-label={l10n('discoveryWindow.accessible.resetDiscoveriesHeight')}
+          title={l10n('discoveryWindow.title.resetAutomaticHeight')}
         >
           <RotateCcw size={14} />
         </button>

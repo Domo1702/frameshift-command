@@ -1,6 +1,15 @@
 # Shared Preview channel
 
-The single development build is **FrameShift Command Preview 0.12.4-preview.1**. It contains Navigation alongside **Explorer, Exobiology, Powerplay, Live Mining, Combat Operations and offline Windows/Kokoro voice announcements together**. All stable v0.12.4 features are retained. Discovery notifications use the approved Option 01 style.
+The combined private development build uses branch **`2.0.0`** and the **FrameShift Command Preview** identity. It includes Navigation, Explorer, Exobiology, Powerplay, Live Mining, Combat Operations, offline voice announcements and the opt-in Tactical HUD. Earlier Preview sections record feature acceptance for their specific versions. [Phase 8 internal candidate guide](tactical-hud/PHASE-8-IMPLEMENTATION.md)
+
+## Development handoff
+
+- Routine development uses local verification; GitHub Preview installers are manually requested. See [local-first CI/CD](LOCAL-FIRST-CI.md) for VS Code tasks, validation and dispatch instructions.
+
+- Start on private branch `2.0.0`. Run `git status -sb` and `git log -1 --oneline` before making changes.
+- The download label is **FrameShift 2.0 Preview**. Windows and Linux workflow downloads use `FrameShift-2.0-Preview-*` filenames. The installed version is `2.0.0-rc.1` and the Preview identity is `com.frameshift.command.preview`.
+- Use the current verified installers and receipts in `.tools/preview/delivery/Localization-L8/` on the build PC. The artifact manifest records the build revisions and SHA-256 values. [Artifact manifest](localization/LOCALIZATION_ARTIFACT_MANIFEST.md)
+- Phase L8 delivered localization tooling and passed the Windows and Ubuntu reference checks. The five translations are available without native-speaker review (user decision, 2026-12-09); wording problems are fixed as testers report them. Interactive installer lifecycle, Linux desktop and audio, and physical game overlays remain open. Public distribution requires explicit approval. [Phase L8 report](localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](localization/LOCALIZATION_RELEASE_READINESS.md)
 
 ## Compact Settings
 
@@ -58,15 +67,16 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 
 | Channel | Location | Purpose |
 | --- | --- | --- |
-| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source; v0.12.4 (27 November 2026) |
-| Preview | Same private repository, branch `preview` | All work under test, combined in one application |
+| Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source |
+| Development | Same private repository, branch `2.0.0` | All feature and fix development, combined in one Preview application |
+| Historical Preview | Same private repository, branch `preview` | Earlier shared Preview builds |
 | Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
 
-Do future feature work on `preview`, retaining reviewable commits. Do not create a branch or application identity for every feature. Test the combined application, then promote to Master and publish Public only when the user authorises release. Previous feature-branch commits remain in Preview's history; see [consolidation record](preview-branch-consolidation.json).
+Keep feature work on `2.0.0` in reviewable commits. Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
 
 ## Install
 
-Run **FrameShift Command Preview_0.12.4-preview.1_x64-setup.exe**, delivered in `.tools/preview/delivery/`. Close the existing Preview first. Launch **FrameShift Command Preview**, then select the journal folder in Settings. Navigation appears under Operations, between Combat Operations and Explorer. Optional Kokoro voices install from Settings → Voice Announcements → Voice Library.
+Choose a versioned combined installer from the approved Preview artifacts. Close the existing Preview first. Launch **FrameShift Command Preview** and select the journal folder under **Settings → Journal Connection**. Navigation appears under Operations, between Combat Operations and Explorer. **Settings → Language & Voice** sets the interface and speech languages independently. **Voice library** provisions the verified Supertonic pack, including offline archive import. [Windows instructions](INSTALL-WINDOWS.md) · [Linux instructions](INSTALL-LINUX.md) · [Localization validation](localization/LOCALIZATION_DOCUMENTATION_INDEX.md)
 
 This is one Preview application with one preview database/preferences/WebView directory, identified as `com.frameshift.command.preview`. Its default data is under `%APPDATA%\com.frameshift.command.preview` and `%LOCALAPPDATA%\com.frameshift.command.preview`. It remains separate from the stable installed app for testing and has production update installation disabled. Journals are read without modification. The installer is unsigned; Windows may request confirmation.
 
@@ -83,7 +93,7 @@ Powerplay now has an optional, separately consented EliteHub Vault Intelligence 
 
 ## Build and validation
 
-Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1` or `npm run desktop:preview`. Existing feature-specific build entry points forward to the same shared builder; they no longer create separate feature applications.
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-preview.ps1` or `npm run desktop:preview`. Existing feature-specific build entry points forward to the same shared builder; they no longer create separate feature applications. To build both the Windows and Linux installers for testers from one machine, or through GitHub Actions, see [Building Preview installers for testers](PREVIEW-BUILDER.md).
 
 The canonical configuration is `src-tauri/tauri.preview.conf.json`. Historical feature configurations and acceptance reports describe earlier builds and do not define the current channel. [Combined acceptance and build receipt](preview-integration-verification.json).
 
@@ -423,3 +433,27 @@ The user authorised publication to all repositories and updated READMEs. Preview
 ## Stable v0.12.2 promotion — 4 November 2026
 
 The user authorised all repositories and README updates. The approved compact material cards and inventory overflow/retained-journal repair are promoted together. Production keeps its existing identity, data and updater trust; Preview keeps its isolated test identity. [Stable report](RELEASE-0.12.2.md).
+
+## Historical Preview downloads
+
+The Tactical HUD Phase 8 `2.0.0-rc.1` candidate predates the L8 localization packages. Its private draft contains the installers and verification files for that build. [Phase 8 candidate](https://github.com/Domo1702/frameshift-command/releases/tag/untagged-7c1a3809051ef551ed81) · [Release-readiness report](tactical-hud/PHASE-8-COMPLETION-REPORT.md)
+
+| Build | App version | Windows x64 | Debian/Ubuntu x86-64 | RPM x86-64 | Linux x86-64 |
+| --- | --- | --- | --- | --- | --- |
+| [HUD Phase 7 Native VR](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase7) | `1.0.1-preview.7` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase7/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [HUD Phase 6 Elite Intel Integration](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase6) | `1.0.1-preview.6` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase6/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [HUD Phase 5 Adaptive HUD](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase5) | `1.0.1-preview.5` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase5/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [HUD Phase 4 Combat Intelligence](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase4) | `1.0.1-preview.4` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase4/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [Combined Preview 3](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-preview.3) | `1.0.1-preview.3` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-preview.3/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [HUD Phase 3 Exobiology](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase3) | `1.0.1-preview.2` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase3/FrameShift-Command-Preview-Tactical-HUD-Phase-3-linux-x86_64.AppImage) |
+| [Combined 2.0.0 Preview](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-combined-preview) | `1.0.1-preview.1` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-combined-preview/FrameShift-Command-Preview-linux-x86_64.AppImage) |
+| [HUD Phase 1](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase1) | `0.12.4-preview.1` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase1/FrameShift-Command-Preview-Tactical-HUD-Phase-1-linux-x86_64.AppImage) |
+| [HUD Phase 2](https://github.com/Domo1702/frameshift-command/releases/tag/2.0.0-hud-phase2) | `0.12.4-preview.2` | [EXE](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-windows-x64.exe) | [DEB](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.deb) | [RPM](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.rpm) | [AppImage](https://github.com/Domo1702/frameshift-command/releases/download/2.0.0-hud-phase2/FrameShift-Command-Preview-Tactical-HUD-Phase-2-linux-x86_64.AppImage) |
+
+**Live Mining and Combat Operations are included in stable v0.12.2.** The shared Preview keeps the same features in its isolated test identity. Production uses its own existing data. [Cockpit guide, evidence limits and screenshots](operations-preview.md)
+
+**Navigation is included in stable v0.12.2.** One clean screen imports completed Spansh routes and tracks progress. [Tracker guide](NAVIGATION-SIMPLE.md) · [File formats](NAVIGATION-IMPORT.md)
+
+**Preview 0.12.2-preview.1** validated the compact Materials update in its isolated test identity. The stable build retains production data and update settings; Preview data is not migrated.
+
+**Earlier Preview 0.12.4-preview.1** introduced full shutdown on main-window close and Elite Intel tab navigation. [Elite Intel developer protocol](ELITE-INTEL.md)

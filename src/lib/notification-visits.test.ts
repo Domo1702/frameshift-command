@@ -1,6 +1,16 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationManager, type NotificationInput } from './notification-core';
-const now = Date.now();
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+const now = fixedNow;
 const input = (key: string, systemKey = '1'): NotificationInput => ({
   scope: 'live:F1',
   category: 'hge',
@@ -28,7 +38,10 @@ describe('Discovery visit ownership', () => {
     m.setContext({ ...m.context });
     expect(m.archives['live:F1'].visit?.id).toBe(first.visitId);
     const b = manager();
-    b.restore('live:F1', JSON.parse(JSON.stringify(m.archives['live:F1'])));
+    b.restore(
+      'live:F1',
+      JSON.parse(JSON.stringify(m.archives['live:F1'])) as (typeof m.archives)['live:F1'],
+    );
     expect(b.archives['live:F1'].visit?.id).toBe(first.visitId);
     b.setContext({ ...b.context, systemKey: '2' });
     const second = b.receive(input('second', '2'), now)!;

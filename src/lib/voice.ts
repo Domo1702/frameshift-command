@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
+import { serialQueue } from './serial-queue';
+import type { NotificationInput } from './notification-core';
+import { failureText, localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export const voiceCategories = ['hge', 'exobiology', 'mining', 'other'] as const;
 export type VoiceCategory = (typeof voiceCategories)[number];
@@ -17,12 +21,23 @@ export type VoiceSettings = {
 };
 export type InstalledVoice = { id: string; name: string; gender: string; language: string };
 export type VoiceStatus = {
-  supported: boolean;
   provider: string;
   settings: VoiceSettings;
+  /** The profiles a new install starts with (`Settings::default` in Rust), offered as the recommended voices. */
+  defaultProfiles: Record<VoiceCategory, VoiceProfile>;
   catalog: { voices: InstalledVoice[]; outputs: { id: string; name: string }[] };
+  /** The OS the app runs on (`windows`, `linux`); only Windows has system voices and outputs. */
+  platform: string;
   profiles: Partial<
-    Record<VoiceCategory, { voice: InstalledVoice; fallback: string | null } | null>
+    Record<
+      VoiceCategory,
+      {
+        voice: InstalledVoice;
+        fallback: string | null;
+        /** The profile names its default Supertonic voice, not yet installed; automatic speaks until then. */
+        awaitingDefault: boolean;
+      } | null
+    >
   >;
   error: string | null;
   warning: string | null;
@@ -32,37 +47,35 @@ export type VoiceStatus = {
 export const useVoice = create<{ status: VoiceStatus | null; error: string; pending: boolean }>(
   () => ({ status: null, error: '', pending: false }),
 );
-let writes = Promise.resolve();
-let pending = 0;
+const writes = serialQueue();
 export async function loadVoiceStatus() {
   if (!desktop) return;
   try {
     const status = await command<VoiceStatus | null>('voice_status');
     if (!status?.settings) return;
-    if (pending) status.settings = useVoice.getState().status?.settings ?? status.settings;
+    if (writes.pending()) status.settings = useVoice.getState().status?.settings ?? status.settings;
     useVoice.setState({ status });
   } catch (e) {
-    useVoice.setState({ error: String(e) });
+    useVoice.setState({ error: localizedErrorText(translator.engine, e) });
   }
 }
 export function configureVoice(settings: VoiceSettings) {
   const state = useVoice.getState();
   if (!state.status) return;
   useVoice.setState({ status: { ...state.status, settings }, pending: true, error: '' });
-  pending++;
-  writes = writes
-    .catch(() => {})
-    .then(() => command('voice_configure', { settings }))
+  void writes
+    .run('settings', () => command('voice_configure', { settings }))
     .then(
       () => {},
       (e) => {
-        useVoice.setState({ error: `Could not save voice preferences: ${String(e)}` });
+        useVoice.setState({
+          error: failureText(translator.engine, 'errors:storage.voicePreferences', e),
+        });
       },
     )
     .finally(() => {
-      pending--;
-      useVoice.setState({ pending: pending > 0 });
-      if (!pending) void loadVoiceStatus();
+      useVoice.setState({ pending: writes.pending() > 0 });
+      if (!writes.pending()) void loadVoiceStatus();
     });
 }
 export async function voiceAction(
@@ -70,11 +83,14 @@ export async function voiceAction(
   category?: VoiceCategory,
 ) {
   try {
-    await writes;
-    await command(action, category ? { category } : {});
+    // Queued behind any settings save, so a test or refresh uses the settings just chosen.
+    await writes.run('settings', () => command(action, category ? { category } : {}));
     useVoice.setState({ error: '' });
     await loadVoiceStatus();
   } catch (e) {
-    useVoice.setState({ error: String(e) });
+    useVoice.setState({ error: localizedErrorText(translator.engine, e) });
   }
 }
+
+/** Queues a notification to be spoken (voice only, no card); the voice engine reports its own errors. */
+export const announce = (event: NotificationInput) => command<void>('voice_enqueue', { event });

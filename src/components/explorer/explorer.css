@@ -32,9 +32,20 @@
   font-size: 12px;
   color: #9bbdce;
 }
-.ex-intelligence-settings h3 { margin: 0 0 8px; }
-.ex-community-controls { margin: 10px 0; padding: 10px; border: 1px solid var(--ex-line); border-radius: 4px; }
-.ex-community-status { font-size: 13px; color: #9bbdce; margin-bottom: 8px !important; }
+.ex-intelligence-settings h3 {
+  margin: 0 0 8px;
+}
+.ex-community-controls {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--ex-line);
+  border-radius: 4px;
+}
+.ex-community-status {
+  font-size: 13px;
+  color: #9bbdce;
+  margin-bottom: 8px !important;
+}
 .explorer-operations svg {
   flex-shrink: 0;
 }
@@ -172,37 +183,104 @@
 .ex-earnings-value + .ex-earnings-value {
   border-left: 1px solid var(--ex-line);
 }
-.ex-earnings-exo { color: #55e99f; }
-.explorer-operations .ex-earnings-dual { display: flex; align-items: end; gap: 12px; }
-.explorer-operations .ex-earnings-dual > div { display: grid; gap: 1px; }
-.explorer-operations .ex-earnings-dual small { font-size: 10px; color: #a3c8b9; line-height: 1.1; }
+.ex-earnings-exo {
+  color: #55e99f;
+}
+.explorer-operations .ex-earnings-dual {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.explorer-operations .ex-earnings-dual > div {
+  display: grid;
+  gap: 1px;
+}
+.explorer-operations .ex-earnings-dual small {
+  font-size: 10px;
+  color: #a3c8b9;
+  line-height: 1.1;
+}
 .explorer-operations .ex-earnings-dual strong,
-.explorer-operations .ex-earnings-bonus-total { font-size: 18px; line-height: 1.2; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.explorer-operations .ex-earnings-bonus-total { color: #b0f0ca; }
-.ex-earnings-slash { color: #537969; padding-bottom: 1px; }
-.ex-earnings-value > div { display: grid; gap: 2px; }
-.ex-earnings-label { color: #d8eaf2; font-size: 14px; }
+.explorer-operations .ex-earnings-bonus-total {
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.explorer-operations .ex-earnings-bonus-total {
+  color: #b0f0ca;
+}
+.ex-earnings-slash {
+  color: #537969;
+  padding-bottom: 1px;
+}
+.ex-earnings-value > div {
+  display: grid;
+  gap: 2px;
+}
+.ex-earnings-label {
+  color: #d8eaf2;
+  font-size: 14px;
+}
 .ex-earnings-value strong {
   font-size: clamp(19px, 2vw, 25px);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.ex-earnings-basis { padding: 6px 14px; border-top: 1px solid var(--ex-line); }
-.ex-earnings-basis summary { cursor: pointer; color: #a5c6d4; font-size: 12px; }
-.ex-earnings-basis summary:focus-visible { outline: 2px solid var(--ex-cyan); outline-offset: 2px; }
-.explorer-operations .ex-earnings-basis p { font-size: 12px; color: #a5c6d4; margin-top: 6px; }
+.ex-earnings-basis {
+  padding: 6px 14px;
+  border-top: 1px solid var(--ex-line);
+}
+.ex-earnings-basis summary {
+  cursor: pointer;
+  color: #a5c6d4;
+  font-size: 12px;
+}
+.ex-earnings-basis summary:focus-visible {
+  outline: 2px solid var(--ex-cyan);
+  outline-offset: 2px;
+}
+.explorer-operations .ex-earnings-basis p {
+  font-size: 12px;
+  color: #a5c6d4;
+  margin-top: 6px;
+}
 @media (max-width: 650px) {
-  .ex-earnings-value { padding: 9px; gap: 7px; align-items: flex-start; }
-  .ex-earnings-value > svg { width: 20px; height: 20px; }
-  .ex-earnings-label { font-size: 13px; }
+  .ex-earnings-value {
+    padding: 9px;
+    gap: 7px;
+    align-items: flex-start;
+  }
+  .ex-earnings-value > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ex-earnings-label {
+    font-size: 13px;
+  }
 }
 @media (max-width: 900px) {
-  .explorer-operations .ex-earnings-dual { flex-direction: column; align-items: start; gap: 1px; }
-  .explorer-operations .ex-earnings-dual > div { display: flex; gap: 5px; align-items: center; }
+  .explorer-operations .ex-earnings-dual {
+    flex-direction: column;
+    align-items: start;
+    gap: 1px;
+  }
+  .explorer-operations .ex-earnings-dual > div {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
   .explorer-operations .ex-earnings-dual strong,
-  .explorer-operations .ex-earnings-bonus-total { font-size: 13px; }
-  .explorer-operations .ex-earnings-slash { display: none; }
-  .explorer-operations .ex-earnings-exo > svg { display: none; }
+  .explorer-operations .ex-earnings-bonus-total {
+    font-size: 13px;
+  }
+  .explorer-operations .ex-earnings-slash {
+    display: none;
+  }
+  .explorer-operations .ex-earnings-exo > svg {
+    display: none;
+  }
 }
 .ex-panel {
   border: 1px solid #a95b12;
@@ -957,10 +1035,28 @@
     flex-basis: 100%;
   }
 }
-.ex-prior-discovery { display: inline-flex; align-items: center; gap: 5px; color: #91afc1; flex-shrink: 0; vertical-align: middle; }
-.ex-prior-discovery.new { color: #52e8a3; }
-.ex-prior-discovery svg { display: inline-block !important; color: inherit !important; }
-.ex-route-body { display: flex !important; align-items: center; gap: 6px; color: #9ab8c8; font-size: 11px; }
+.ex-prior-discovery {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #91afc1;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.ex-prior-discovery.new {
+  color: #52e8a3;
+}
+.ex-prior-discovery svg {
+  display: inline-block !important;
+  color: inherit !important;
+}
+.ex-route-body {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  color: #9ab8c8;
+  font-size: 11px;
+}
 
 .ex-route-stops :is(th, td):first-child {
   min-width: 3.5rem;

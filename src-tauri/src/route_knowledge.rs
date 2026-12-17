@@ -1,7 +1,30 @@
-use crate::{db::Result, providers::ProviderResult};
+use crate::{
+    error::{AppError, CommandResult as Result, ErrorCode},
+    localization::LocalizedMessage as Message,
+    providers::ProviderResult,
+};
 use chrono::{Duration, Utc};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+
+/// Whether EDSM knows a system on the route.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct RouteSystem {
+    /// The name as the route gives it.
+    pub name: String,
+    pub known: bool,
+    /// EDSM's system address, when it knows the system.
+    pub address: Option<String>,
+}
+
+/// The data of an EDSM route lookup.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct RouteSystems {
+    pub systems: Vec<RouteSystem>,
+}
 
 pub fn names(systems: &[String]) -> Result<Vec<String>> {
     if systems.is_empty()
@@ -39,36 +62,49 @@ pub fn normalize(systems: &[String], data: Value) -> Result<Value> {
             return Err("Unrecognized EDSM route response".into());
         }
     }
-    Ok(json!({"systems":names.iter().map(|name| {
-        let row=rows.iter().find(|r|r["name"].as_str().is_some_and(|n|n.eq_ignore_ascii_case(name)));
-        json!({"name":name,"known":row.is_some(),"address":row.and_then(|r|r["id64"].as_u64()).map(|n|n.to_string())})
-    }).collect::<Vec<_>>()}))
+    let systems = names
+        .iter()
+        .map(|name| {
+            let row = rows.iter().find(|r| {
+                r["name"]
+                    .as_str()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
+            });
+            RouteSystem {
+                name: name.clone(),
+                known: row.is_some(),
+                address: row.and_then(|r| r["id64"].as_u64()).map(|n| n.to_string()),
+            }
+        })
+        .collect();
+    Ok(json!(RouteSystems { systems }))
 }
 pub async fn fetch(systems: &[String]) -> Result<ProviderResult> {
     let source = url(systems)?;
-    let response = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
-        .user_agent("FrameShiftCommand (read-only route lookup)")
+    let mut response = crate::http::client("route lookup", std::time::Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?
         .get(source.clone())
         .send()
         .await
-        .map_err(|_| "EDSM route lookup could not be reached")?
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnreachable))?
         .error_for_status()
-        .map_err(|_| "EDSM route lookup is unavailable")?;
+        .map_err(|_| AppError::localized(ErrorCode::Unavailable, Message::EdsmRouteUnavailable))?;
+    let bytes = crate::http::read_capped(&mut response, 8_000_000)
+        .await
+        .map_err(|e| match e {
+            crate::http::BodyError::Incomplete => "Incomplete EDSM route response",
+            crate::http::BodyError::TooLarge => "EDSM route response exceeds size limit",
+        })?;
     let data = normalize(
         systems,
-        response
-            .json::<Value>()
-            .await
-            .map_err(|_| "Invalid EDSM route response")?,
+        serde_json::from_slice::<Value>(&bytes).map_err(|_| "Invalid EDSM route response")?,
     )?;
     Ok(ProviderResult {
         provider: "EDSM".into(),
         retrieved_at: Utc::now().to_rfc3339(),
         expires_at: (Utc::now() + Duration::hours(6)).to_rfc3339(),
-        classification: "COMMUNITY_REPORTED".into(),
+        classification: crate::state::Classification::CommunityReported,
         source_id: source.to_string(),
         data,
         warning: Some(

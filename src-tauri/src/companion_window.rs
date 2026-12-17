@@ -1,6 +1,52 @@
 //! Shared, non-activating desktop companion construction and monitor-safe placement.
 use crate::{db::Result, desktop::Runtime};
+use serde_json::Value;
+use std::{
+    collections::HashMap,
+    sync::{Mutex, OnceLock},
+    time::Duration,
+};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+
+/// How often a window's position is written while it is being dragged.
+const POSITION_WRITE_INTERVAL: Duration = Duration::from_millis(250);
+
+/// Records a window position (or geometry) under preference `key` while the window moves. Writes happen at most
+/// once per interval, and the last value of a drag is always written, without holding the database lock per event.
+pub fn remember_position(app: &tauri::AppHandle, key: &'static str, value: Value) {
+    static PENDING: OnceLock<Mutex<HashMap<&'static str, Value>>> = OnceLock::new();
+    let pending = PENDING.get_or_init(Default::default);
+    let Ok(mut waiting) = pending.lock() else {
+        tracing::error!(key, "Window position queue lock is poisoned");
+        return;
+    };
+    // A value already waiting means a write is scheduled; it will pick up this newer one.
+    if waiting.insert(key, value).is_some() {
+        return;
+    }
+    drop(waiting);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(POSITION_WRITE_INTERVAL);
+        let Some(latest) = pending.lock().ok().and_then(|mut w| w.remove(key)) else {
+            return;
+        };
+        save_position(&app, key, &latest);
+    });
+}
+
+/// Writes a window position now (for example when the window closes).
+pub fn save_position(app: &tauri::AppHandle, key: &str, value: &Value) {
+    let result = app
+        .state::<Runtime>()
+        .disk
+        .lock()
+        .map_err(|_| "Preferences lock failed".to_string())
+        .and_then(|db| db.set_pref(key, value));
+    if let Err(error) = result {
+        tracing::warn!(key, %error, "Could not save window position");
+    }
+}
 pub fn create(
     app: &tauri::AppHandle,
     label: &str,
@@ -35,7 +81,11 @@ pub fn create(
 /// Applies click-through and visibility together. On Linux (GTK), cursor-event changes
 /// require a realised GdkWindow, which a hidden window does not have yet, so they
 /// are applied after showing and skipped while hidden.
-pub fn apply_visibility(w: &tauri::WebviewWindow, click_through: bool, visible: bool) -> Result<()> {
+pub fn apply_visibility(
+    w: &tauri::WebviewWindow,
+    click_through: bool,
+    visible: bool,
+) -> Result<()> {
     #[cfg(windows)]
     w.set_ignore_cursor_events(click_through)
         .map_err(|e| e.to_string())?;
@@ -50,7 +100,7 @@ pub fn apply_visibility(w: &tauri::WebviewWindow, click_through: bool, visible: 
 pub fn place(app: &tauri::AppHandle, w: &tauri::WebviewWindow, key: &str) -> Result<()> {
     let geometry = app
         .state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .get_pref(key)?;

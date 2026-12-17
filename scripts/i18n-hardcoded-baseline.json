@@ -1,0 +1,16 @@
+[
+  {
+    "path": "src/components/PowerplayOperations.tsx",
+    "kind": "JSX text",
+    "value": "Zachary Hudson",
+    "count": 1,
+    "reason": "Canonical Power name."
+  },
+  {
+    "path": "src/components/explorer/ExplorerSimpleOverview.tsx",
+    "kind": "presentation property",
+    "value": "compact",
+    "count": 1,
+    "reason": "Component variant selector."
+  }
+]

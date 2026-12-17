@@ -1,4 +1,5 @@
 import { catalog, normalize } from './catalog';
+import { isOneOf } from './closed-sets';
 import type { Commander } from './types';
 import media from '../../data/engineer-media.json';
 export const engineerReferenceSource = 'https://inara.cz/elite/engineers/';
@@ -318,32 +319,31 @@ const portraits = new Map(media.portraits.map((p) => [p.key, p]));
 const references = new Map(engineerReferences.map((r) => [engineerKey(r.name), r]));
 export const engineerPortrait = (name: string) => portraits.get(engineerKey(name));
 export const engineerReference = (name: string) => references.get(engineerKey(name));
-const specialtyLabels: Record<string, string> = {
-  fsd: 'FSD',
-  s: 'Sensors',
-  sg: 'Shields',
-  t: 'Thrusters',
-  pp: 'Power Plant',
-  pd: 'Distributor',
-  sb: 'Shield Boosters',
-  mc: 'Multi-cannon',
-  rg: 'Rail Guns',
-  c: 'Cannons',
-  mr: 'Missiles',
-  bh: 'Armour',
-  hr: 'Hull Reinforcements',
-  fs: 'Fuel Scoop',
-  ss: 'Surface Scanner',
-  ls: 'Life Support',
-};
+/** The engineering groups an engineer's specialties come from, in the order they are listed. */
+const specialtyGroups = [
+  'fsd',
+  's',
+  'sg',
+  't',
+  'pp',
+  'pd',
+  'sb',
+  'mc',
+  'rg',
+  'c',
+  'mr',
+  'bh',
+  'hr',
+  'fs',
+  'ss',
+  'ls',
+] as const;
 const specialties = new Map<string, Set<string>>();
 for (const [group, data] of Object.entries(catalog.engineeringModules)) {
-  if (!specialtyLabels[group]) continue;
-  for (const blueprint of Object.values(data.blueprints ?? {}) as {
-    grades?: Record<string, { engineers?: string[] }>;
-  }[]) {
-    for (const grade of Object.values(blueprint.grades ?? {}))
-      for (const name of grade.engineers ?? []) {
+  if (!isOneOf(specialtyGroups, group)) continue;
+  for (const blueprint of Object.values(data.blueprints)) {
+    for (const grade of Object.values(blueprint.grades))
+      for (const name of grade.engineers) {
         const key = engineerKey(name),
           found = specialties.get(key) ?? new Set<string>();
         found.add(group);
@@ -351,24 +351,40 @@ for (const [group, data] of Object.entries(catalog.engineeringModules)) {
       }
   }
 }
-export function engineerSpecialties(name: string): string {
+export type EngineerSpecialty = (typeof specialtyGroups)[number] | 'personal';
+/**
+ * An engineer's first three specialties as codes (`fsd`, `s`), or `personal` for an Odyssey engineer; a screen names
+ * them with `engineering:engineerReference.specialty.<code>`.
+ */
+export function engineerSpecialtyCodes(name: string): EngineerSpecialty[] {
   const found = specialties.get(engineerKey(name));
-  return found
-    ? Object.keys(specialtyLabels)
-        .filter((group) => found.has(group))
-        .slice(0, 3)
-        .map((group) => specialtyLabels[group])
-        .join(', ')
-    : engineerReference(name)?.kind === 'personal'
-      ? 'Suit & weapon upgrades'
-      : '';
+  if (found) return specialtyGroups.filter((group) => found.has(group)).slice(0, 3);
+  return engineerReference(name)?.kind === 'personal' ? ['personal'] : [];
 }
 export function engineerRankCheck(
   c: Commander | undefined,
   reference: (typeof engineerReferences)[number],
 ) {
   if (!reference.rank || reference.minimumRank == null) return null;
-  const category = reference.rank === 'Exploration' ? 'Explore' : reference.rank;
-  const rank = c?.ranks?.Promotion?.[category] ?? c?.ranks?.Rank?.[category];
-  return typeof rank === 'number' ? rank >= reference.minimumRank : null;
+  const rank = commanderRank(c, reference.rank);
+  return rank != null ? rank >= reference.minimumRank : null;
+}
+const rankFields = [
+  'Combat',
+  'Trade',
+  'Explore',
+  'Soldier',
+  'Exobiologist',
+  'Empire',
+  'Federation',
+  'CQC',
+] as const;
+/**
+ * The commander's rank in the category an engineer reference names ("Exploration" is the journal's Explore): the
+ * last promotion when there is one, otherwise the Rank table.
+ */
+export function commanderRank(c: Commander | undefined, rank: string): number | undefined {
+  const category = rank === 'Exploration' ? 'Explore' : rank;
+  const field = rankFields.find((f) => f === category);
+  return field ? (c?.ranks?.Promotion?.[field] ?? c?.ranks?.Rank?.[field]) : undefined;
 }

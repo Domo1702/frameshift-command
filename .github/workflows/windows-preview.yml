@@ -1,0 +1,90 @@
+name: Windows Preview installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [2.0.0]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-preview-${{ github.ref }}-${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[build preview]') && github.sha || 'installer' }}
+  cancel-in-progress: false
+
+jobs:
+  preview-installer:
+    if: github.ref == 'refs/heads/2.0.0' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build preview]'))
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            cargo-downloads-${{ runner.os }}-${{ runner.arch }}-
+      - run: npm ci
+      - run: npm run i18n:check
+      - name: Build the combined Preview
+        run: npm run desktop:preview
+      - name: Check packaged HUD components
+        shell: pwsh
+        run: |
+          ctest --test-dir .tools/tactical-hud/win32-x64 -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw 'Native HUD tests failed' }
+          $config = Get-Content -Raw 'src-tauri/tauri.preview.conf.json' | ConvertFrom-Json
+          $installer = ".tools/preview/delivery/$($config.productName)_$($config.version)_x64-setup.exe"
+          $inspection = Join-Path $env:RUNNER_TEMP 'frameshift-preview-inspection'
+          & 'C:/Program Files/7-Zip/7z.exe' x "-o$inspection" $installer -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract installer for validation' }
+          node scripts/verify-preview-resources.mjs $inspection
+          if ($LASTEXITCODE -ne 0) { throw 'Localized Preview resources failed validation' }
+          $hud = Join-Path $inspection 'tactical-hud'
+          & "$hud/frameshift-tactical-hud.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged HUD helper self-test failed' }
+          foreach ($item in @(@{ installed = 'openvr_api.dll'; source = 'openvr_api.dll' }, @{ installed = 'OPENVR-LICENSE.txt'; source = 'LICENSE' })) {
+            $actual = (Get-FileHash -LiteralPath "$hud/$($item.installed)").Hash
+            $expected = (Get-FileHash -LiteralPath "native/tactical-hud/vendor/openvr/$($item.source)").Hash
+            if ($actual -ne $expected) { throw "Packaged $($item.installed) differs from the pinned SDK" }
+          }
+          $stage = New-Item -ItemType Directory -Force '.tools/hud-windows'
+          $name = 'FrameShift-2.0-Preview-windows-x64.exe'
+          Copy-Item -LiteralPath $installer -Destination (Join-Path $stage.FullName $name)
+          $digest = (Get-FileHash -LiteralPath (Join-Path $stage.FullName $name)).Hash.ToLowerInvariant()
+          "$digest  $name" | Set-Content -LiteralPath (Join-Path $stage.FullName 'windows-sha256.txt') -Encoding ascii
+          git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $stage.FullName 'source.txt') -Encoding ascii
+          $artifact = Get-Item -LiteralPath (Join-Path $stage.FullName $name)
+          [ordered]@{
+            filename = $name
+            version = $config.version
+            platform = 'windows'
+            architecture = 'x64'
+            format = 'nsis'
+            size = $artifact.Length
+            sha256 = $digest
+            commit = $env:GITHUB_SHA
+            environment = "$env:RUNNER_OS $env:RUNNER_ARCH $env:ImageOS"
+            timestamp = [DateTimeOffset]::UtcNow.ToString('o')
+            signing = (Get-AuthenticodeSignature -LiteralPath $artifact.FullName).Status.ToString()
+            validation = 'extracted bundled resources and HUD helper'
+            supertonic = 'verified runtime and model provisioning in Voice library'
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage.FullName 'artifact.json') -Encoding utf8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frameshift-2.0-preview-windows-x64
+          path: .tools/hud-windows/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

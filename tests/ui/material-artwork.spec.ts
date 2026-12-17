@@ -71,7 +71,7 @@ test('manufactured items use individual industrial parts in both tiles and detai
     '/materials/artwork/manufactured-pharmaceuticalisolators.webp',
   );
   await page.screenshot({
-    path: 'docs/artwork-previews/materials/manufactured-chemical-family.png',
+    path: 'test-results/artwork-previews/materials/manufactured-chemical-family.png',
   });
   await tile
     .getByRole('button', { name: 'Details for Pharmaceutical Isolators', exact: true })
@@ -89,7 +89,7 @@ test('manufactured items use individual industrial parts in both tiles and detai
     )
     .toBe(256);
   await page.screenshot({
-    path: 'docs/artwork-previews/materials/pharmaceutical-isolators-details.png',
+    path: 'test-results/artwork-previews/materials/pharmaceutical-isolators-details.png',
   });
 });
 for (const [width, height] of [
@@ -130,7 +130,7 @@ for (const [width, height] of [
       expect(clipped).toEqual([]);
       if (width === 1064)
         await page.screenshot({
-          path: `docs/artwork-previews/materials/inventory-${category.toLowerCase()}-${width}x${height}.png`,
+          path: `test-results/artwork-previews/materials/inventory-${category.toLowerCase()}-${width}x${height}.png`,
         });
     }
     await page.getByRole('tab', { name: 'RAW', exact: true }).click();
@@ -152,7 +152,7 @@ for (const [width, height] of [
     expect(r!.x + r!.width).toBeLessThanOrEqual(width);
     if (width === 1064)
       await page.screenshot({
-        path: 'docs/artwork-previews/materials/polonium-details-1064x921.png',
+        path: 'test-results/artwork-previews/materials/polonium-details-1064x921.png',
       });
     await dialog.getByRole('button', { name: 'Track Location', exact: true }).click();
     await expect(dialog.getByRole('status')).toContainText('Target saved');
@@ -165,7 +165,7 @@ for (const [width, height] of [
     );
     if (width === 1064)
       await tracker.screenshot({
-        path: 'docs/artwork-previews/materials/tracker-illustration.png',
+        path: 'test-results/artwork-previews/materials/tracker-illustration.png',
       });
   });
 }

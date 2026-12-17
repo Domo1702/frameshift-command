@@ -1,6 +1,9 @@
 import reference from '../../data/powerplay-reference.json';
 import type { Commander, Evidence } from './types';
+import type { PowerplayActivityDetail } from './generated/PowerplayActivityDetail';
 import { coordinates, distance, type Point } from './routes';
+/** A message in the powerplay catalogue; the screen translates it. */
+export type PowerplayKey = import('i18next').ParseKeys<'powerplay'>;
 export { reference as powerplayReference };
 export const powers = reference.powers;
 export const powerKey = (value?: string | null) =>
@@ -35,7 +38,8 @@ export type PowerActivity = {
   delta?: number | null;
   total?: number | null;
   reported_gain?: number | null;
-  detail: string;
+  /** What the record adds to its event (`powerplay.rs` `ActivityDetail`); null when it says nothing more. */
+  detail: PowerplayActivityDetail | null;
   evidence: Evidence;
 };
 export type PowerProfile = {
@@ -81,6 +85,12 @@ export function freshness(r: PowerSystem, now = Date.now()) {
   if (!Number.isFinite(stamp) || stamp > now + 300000) return 'Unknown date';
   return stamp < cycleBounds(now).start ? 'Before current cycle' : 'This cycle';
 }
+/** The label for each `freshness` value, which code compares and the screen translates. */
+export const freshnessKeys = {
+  'Unknown date': 'freshness.unknownDate',
+  'Before current cycle': 'freshness.beforeCurrentCycle',
+  'This cycle': 'freshness.thisCycle',
+} as const satisfies Record<ReturnType<typeof freshness>, PowerplayKey>;
 export function rankThreshold(rank: number): number | undefined {
   if (!Number.isInteger(rank) || rank < 1 || rank > 100000) return undefined;
   return rank <= 5 ? reference.progression.firstThresholds[rank] : 15000 + (rank - 5) * 8000;
@@ -121,17 +131,17 @@ export const defaultPowerFilters = (): PowerFilters => ({
 });
 export interface PowerplayProvider {
   id: string;
-  label: string;
+  labelKey: PowerplayKey;
   coverage: 'personal' | 'regional' | 'galaxy';
   enabled: boolean;
   capabilities: { systems: boolean; controlPoints: boolean; completeCoverage: boolean };
   records: () => PowerSystem[];
-  unavailableReason?: string;
+  unavailableReason?: PowerplayKey;
 }
 export function localPowerplayProvider(c?: Commander): PowerplayProvider {
   return {
     id: 'journal',
-    label: 'Personal journal observations',
+    labelKey: 'powerplayOperations.provider.personalJournal',
     coverage: 'personal',
     enabled: true,
     capabilities: { systems: true, controlPoints: true, completeCoverage: false },
@@ -140,13 +150,12 @@ export function localPowerplayProvider(c?: Commander): PowerplayProvider {
 }
 export const unavailableGalaxyProvider: PowerplayProvider = {
   id: 'galaxy',
-  label: 'Galaxy-wide intelligence',
+  labelKey: 'powerplayOperations.provider.galaxyWide',
   coverage: 'galaxy',
   enabled: false,
   capabilities: { systems: false, controlPoints: false, completeCoverage: false },
   records: () => [],
-  unavailableReason:
-    'This view uses local journal observations. Open Intelligence for optional EliteHub Vault community reports.',
+  unavailableReason: 'powerplayOperations.provider.galaxyUnavailable',
 };
 export function referencePoint(c: Commander | undefined, name: string): Point | null {
   const key = name.trim().toLowerCase();
@@ -167,10 +176,10 @@ export function filterPowerSystems(
   now = Date.now(),
 ) {
   return rows
-    .map((r) => ({
-      ...r,
-      distance: origin && coordinates(r.coords) ? distance(origin, r.coords!) : undefined,
-    }))
+    .map((r) => {
+      const at = coordinates(r.coords);
+      return { ...r, distance: origin && at ? distance(origin, at) : undefined };
+    })
     .filter(
       (r) =>
         (!f.query || r.name.toLowerCase().includes(f.query.toLowerCase())) &&
@@ -191,39 +200,38 @@ export function filterPowerSystems(
           : (a.distance ?? Infinity) - (b.distance ?? Infinity) || a.name.localeCompare(b.name),
     );
 }
+/** Support radius in light years by system state; other states give no support. */
+const supportRadii: Record<string, number | undefined> = reference.support;
 export function supportRadius(row: PowerSystem): number {
-  return row.model === 'powerplay-2'
-    ? ((reference.support as Record<string, number>)[row.state ?? ''] ?? 0)
-    : 0;
+  return row.model === 'powerplay-2' ? (supportRadii[row.state ?? ''] ?? 0) : 0;
 }
 export type SupportLink = { from: string; to: string; distance: number; radius: number };
 export function supportNetwork(rows: PowerSystem[], now = Date.now()): SupportLink[] {
-  const available = rows.filter(
-    (r) =>
-      r.model === 'powerplay-2' &&
-      r.power &&
-      coordinates(r.coords) &&
-      freshness(r, now) === 'This cycle',
-  );
-  const anchors = available.filter((r) => supportRadius(r) > 0),
+  const available = rows.flatMap((r) => {
+    const at = coordinates(r.coords);
+    return r.model === 'powerplay-2' && r.power && at && freshness(r, now) === 'This cycle'
+      ? [{ row: r, at }]
+      : [];
+  });
+  const anchors = available.filter(({ row }) => supportRadius(row) > 0),
     links: SupportLink[] = [];
-  const cells = new Map<string, PowerSystem[]>();
+  const cells = new Map<string, { row: PowerSystem; at: Point }[]>();
   const cell = (p: Point) => p.map((v) => Math.floor(v / 30));
   for (const a of anchors) {
-    const key = `${powerKey(a.power)}:${cell(a.coords!).join(',')}`;
+    const key = `${powerKey(a.row.power)}:${cell(a.at).join(',')}`;
     cells.set(key, [...(cells.get(key) ?? []), a]);
   }
-  for (const r of available.filter((r) => r.state === 'Exploited')) {
-    const [x, y, z] = cell(r.coords!);
+  for (const { row: r, at } of available.filter(({ row }) => row.state === 'Exploited')) {
+    const [x, y, z] = cell(at);
     for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++)
         for (let dz = -1; dz <= 1; dz++)
           for (const a of cells.get(`${powerKey(r.power)}:${[x + dx, y + dy, z + dz].join(',')}`) ??
             []) {
-            const d = distance(r.coords!, a.coords!),
-              radius = supportRadius(a);
-            if (d <= radius && a.id !== r.id)
-              links.push({ from: a.id, to: r.id, distance: d, radius });
+            const d = distance(at, a.at),
+              radius = supportRadius(a.row);
+            if (d <= radius && a.row.id !== r.id)
+              links.push({ from: a.row.id, to: r.id, distance: d, radius });
           }
   }
   return links;
@@ -260,42 +268,45 @@ export function targetReason(
   type: PowerFilters['target'],
   now = Date.now(),
   knownLinks?: SupportLink[],
-): string | undefined {
-  if (type === 'All' || type === 'Saved') return 'Reported system';
+): PowerplayKey | undefined {
+  if (type === 'All' || type === 'Saved') return 'powerplayOperations.reason.reportedSystem';
   if (!power || r.model !== 'powerplay-2' || freshness(r, now) !== 'This cycle') return undefined;
   if (
     type === 'Reinforcement' &&
     powerKey(r.power) === powerKey(power) &&
     ['Exploited', 'Fortified', 'Stronghold'].includes(r.state ?? '')
   )
-    return 'Rule-based candidate · observed allied holding';
+    return 'powerplayOperations.reason.alliedHolding';
   if (
     type === 'Undermining' &&
     r.power &&
     powerKey(r.power) !== powerKey(power) &&
     ['Exploited', 'Fortified', 'Stronghold'].includes(r.state ?? '')
   )
-    return 'Rule-based candidate · observed rival holding';
+    return 'powerplayOperations.reason.rivalHolding';
   if (
     type === 'Defence' &&
     powerKey(r.power) === powerKey(power) &&
     r.state === 'Exploited' &&
     !(knownLinks ?? supportNetwork(rows, now)).some((l) => l.to === r.id)
   )
-    return 'Investigation candidate · no support in the observed coverage';
+    return 'powerplayOperations.reason.noSupport';
+  const target = coordinates(r.coords);
   if (
     type === 'Acquisition' &&
     ['Unoccupied', 'Contested'].includes(r.state ?? '') &&
-    coordinates(r.coords) &&
-    rows.some(
-      (a) =>
+    target &&
+    rows.some((a) => {
+      const anchor = coordinates(a.coords);
+      return (
         powerKey(a.power) === powerKey(power) &&
         freshness(a, now) === 'This cycle' &&
-        coordinates(a.coords) &&
+        anchor !== null &&
         supportRadius(a) > 0 &&
-        distance(a.coords!, r.coords!) <= supportRadius(a),
-    )
+        distance(anchor, target) <= supportRadius(a)
+      );
+    })
   )
-    return 'Rule-based candidate · within observed allied support range';
+    return 'powerplayOperations.reason.withinSupport';
   return undefined;
 }

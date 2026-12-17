@@ -1,8 +1,10 @@
 // Keep automated browser output out of committed design/reference screenshots.
-const fs = require('node:fs'), path = require('node:path');
+const fs = require('node:fs'),
+  path = require('node:path');
 const original = fs.promises.writeFile.bind(fs.promises);
 fs.promises.writeFile = async function (file, ...args) {
-  const name = String(file).replaceAll('\\', '/'), marker = 'docs/screenshots/';
+  const name = String(file).replaceAll('\\', '/'),
+    marker = 'docs/screenshots/';
   const at = name.indexOf(marker);
   if (at >= 0 && name.endsWith('.png')) {
     const root = path.resolve('.tools/qa-browser-output') + path.sep;

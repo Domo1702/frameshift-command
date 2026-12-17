@@ -1,12 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 import { installVoiceBridge } from '../voice-fixture.mjs';
-async function setup(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: explorerSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+async function setup(page: Page, { platform = 'windows', installed = true } = {}) {
+  await page.addInitScript(
+    ([p, i]) => {
+      localStorage.setItem('qa:voice-platform', p);
+      localStorage.setItem('qa:voice-installed', i ? '1' : '0');
+    },
+    [platform, installed] as const,
+  );
+  await installBridge(page, explorerSnapshot());
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(installVoiceBridge);
   await page.goto('/');
@@ -20,46 +24,107 @@ async function setup(page: Page) {
     .click();
   const disclosure = page.getByRole('button', { name: 'Voice and audio', exact: true });
   if ((await disclosure.getAttribute('aria-expanded')) === 'false') await disclosure.click();
-  await expect(page.getByLabel('Enable voice announcements')).toBeVisible();
+  await expect(
+    installed || platform === 'windows'
+      ? page.getByLabel('Enable voice announcements')
+      : page.getByRole('heading', { name: 'Install the voice engine' }),
+  ).toBeVisible();
 }
 
-test('Kokoro is opt-in, searchable and independently previewed before assignment', async ({
+test('on Windows the settings stay usable before Supertonic is installed, which is opt-in', async ({
   page,
 }) => {
-  await setup(page);
+  await setup(page, { installed: false });
+  const settings = page.locator('.voice-settings');
+  await expect(page.getByLabel('Enable voice announcements')).toBeEnabled();
+  await expect(page.getByRole('group', { name: 'Voice settings sections' })).toBeVisible();
   await page.getByRole('button', { name: 'Voice Library', exact: true }).click();
   await expect(page.getByText('Not installed', { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() =>
-      (window as any).__voiceFixture.calls.some((c: any) => c.name === 'voice_library_install'),
+      window.__voiceFixture.calls.some((c) => c.name === 'voice_library_install'),
     ),
   ).toBe(false);
+  await page.getByRole('button', { name: 'Download & install Supertonic', exact: true }).click();
   await page.getByLabel('Voice gender filter').selectOption('Male');
-  await page.getByLabel('Voice provider filter').selectOption('Kokoro');
+  await expect(page.getByLabel('Voice provider filter')).toHaveCount(0);
   await page.getByLabel('Search voices').fill('George');
   await expect(page.locator('.voice-card')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: /Play Sample/ })).toBeDisabled();
-  await page.getByRole('button', { name: 'Download & install Kokoro', exact: true }).click();
-  await expect(page.getByRole('button', { name: /Play Sample/ })).toBeEnabled();
   await page.getByLabel('Voice sample text').fill('Commander, High Grade Emissions detected.');
   await page.getByRole('button', { name: /Play Sample/ }).click();
-  await expect(page.locator('.voice-settings').getByRole('status').last()).toContainText(
-    'Voice preview',
-  );
+  await expect(settings.getByRole('status').last()).toContainText('Voice preview');
   expect(
     await page.evaluate(
-      () =>
-        (window as any).__voiceFixture.calls.filter((c: any) => c.name === 'voice_configure')
-          .length,
+      () => window.__voiceFixture.calls.filter((c) => c.name === 'voice_configure').length,
     ),
   ).toBe(0);
-  await page.getByRole('button', { name: 'Assign to hge', exact: true }).click();
+  await page.getByRole('button', { name: 'Assign to HGE', exact: true }).click();
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
-  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('kokoro:bm_george');
+  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:GEORGE');
   await expect(page.getByLabel('Mining voice', { exact: true })).toHaveValue('');
   await page.getByRole('button', { name: 'Advanced', exact: true }).click();
-  await expect(page.getByLabel('threads')).toHaveValue('2');
+  await expect(page.getByLabel('CPU threads')).toHaveValue('2');
   await expect(page.getByText('No neural generation in this session.')).toBeVisible();
+});
+test('on Windows without the pack, the untouched Supertonic default is shown without a fallback engine', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const profiles = {
+      hge: { voice: 'supertonic:M5', rate: 3, volume: 100 },
+      exobiology: { voice: 'supertonic:EMMA', rate: 0, volume: 100 },
+      mining: { voice: 'supertonic:M5', rate: 5, volume: 100 },
+      other: { voice: 'supertonic:M5', rate: 3, volume: 100 },
+    };
+    localStorage.setItem(
+      'qa:voice',
+      JSON.stringify({
+        enabled: false,
+        categories: { hge: true, exobiology: true, mining: true, other: false },
+        importantOnly: true,
+        suppressRepeats: true,
+        volume: 80,
+        rate: 0,
+        output: '',
+        profiles,
+        options: {},
+      }),
+    );
+  });
+  await setup(page, { installed: false });
+  await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
+  const hge = page.getByLabel('HGE voice', { exact: true });
+  await expect(hge.locator('option:checked')).toHaveText(
+    'Default Supertonic voice · install required',
+  );
+  await expect(page.locator('[data-voice-category="hge"] .voice-warning')).toHaveCount(0);
+  await expect(
+    page.getByLabel('Mining voice', { exact: true }).locator('option:checked'),
+  ).toHaveText('Requested voice unavailable · choose a Supertonic voice');
+});
+test('the recommended voices are the Rust defaults, named and applied with their rates', async ({
+  page,
+}) => {
+  await setup(page, { installed: true });
+  await page.getByRole('button', { name: 'Voice Library', exact: true }).click();
+  const offer = page.locator('.voice-pack', { hasText: 'Recommended category voices' });
+  await expect(offer).toContainText(
+    'HGE: Draven, rate +3 · Exobiology: Emma · Mining: Draven, rate +3 · Other: Draven, rate +3.',
+  );
+  await offer.getByRole('button', { name: 'Apply recommended Supertonic voices' }).click();
+  const saved = await page.evaluate(
+    () => window.__voiceFixture.calls.filter((c) => c.name === 'voice_configure').at(-1)?.args,
+  );
+  expect(saved).toMatchObject({
+    settings: {
+      profiles: {
+        hge: { voice: 'supertonic:M5', rate: 3, fallbackVoice: '' },
+        exobiology: { voice: 'supertonic:EMMA', rate: 0 },
+        mining: { voice: 'supertonic:M5', rate: 3 },
+        other: { voice: 'supertonic:M5', rate: 3 },
+      },
+    },
+  });
 });
 test('defaults off, resolves four profiles and persists independent voice/output controls', async ({
   page,
@@ -73,7 +138,7 @@ test('defaults off, resolves four profiles and persists independent voice/output
     await expect(
       page.locator(`[data-voice-category="${category}"] .voice-effective`),
     ).toContainText(category === 'exobiology' ? 'Female' : 'Male');
-  await page.getByLabel('HGE voice', { exact: true }).selectOption('qa-female');
+  await page.getByLabel('HGE voice', { exact: true }).selectOption('supertonic:EMMA');
   await expect(page.locator('[data-voice-category="hge"] .voice-effective')).toContainText(
     'Female',
   );
@@ -91,7 +156,7 @@ test('defaults off, resolves four profiles and persists independent voice/output
   await expect(page.getByLabel('Enable voice announcements')).toBeChecked();
   await expect(page.getByLabel('Speech output device')).toHaveValue('qa-headphones');
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
-  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('qa-female');
+  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:EMMA');
 });
 test('preview and stop are explicit, and missing voices/devices have truthful labels', async ({
   page,
@@ -100,12 +165,12 @@ test('preview and stop are explicit, and missing voices/devices have truthful la
   await page.getByLabel('Speech output device').selectOption('qa-headphones');
   await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
   await page.getByRole('button', { name: 'Preview Exobiology voice', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Voice preview');
+  await expect(page.getByRole('status').filter({ hasText: 'Voice preview' })).toBeVisible();
   await page.getByRole('button', { name: 'Stop Playback', exact: true }).click();
-  await page.getByLabel('Exobiology voice', { exact: true }).selectOption('qa-female');
+  await page.getByLabel('Exobiology voice', { exact: true }).selectOption('supertonic:NOVA');
   await page.evaluate(() => {
-    const f = (window as any).__voiceFixture;
-    f.voices = f.voices.filter((v: any) => v.gender === 'Male');
+    const f = window.__voiceFixture;
+    f.voices = f.voices.filter((v) => v.gender === 'Male');
     f.outputs = [];
     f.error = 'Selected audio output is unavailable.';
   });
@@ -188,3 +253,28 @@ for (const [width, height] of [
     await page.getByRole('button', { name: 'Voice Library', exact: true }).click();
     await page.screenshot({ path: `.tools/neural-voice/browser/library-${width}.png` });
   });
+
+test('on Linux a first visit shows only the install; afterwards no Windows options and voices preview and assign', async ({
+  page,
+}) => {
+  await setup(page, { platform: 'linux', installed: false });
+  const settings = page.locator('.voice-settings');
+  await expect(page.getByLabel('Enable voice announcements')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Voice settings sections' })).toHaveCount(0);
+  await expect(settings).not.toContainText('Windows');
+  await page.getByRole('button', { name: 'Download & install Supertonic', exact: true }).click();
+  await expect(page.getByLabel('Speech output device')).toHaveCount(0);
+  await expect(settings.getByText(/system default output/)).toBeVisible();
+  await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
+  await expect(page.getByLabel('HGE fallback voice')).toHaveCount(0);
+  await expect(settings).not.toContainText('Windows');
+  await page.getByRole('button', { name: 'Voice Library', exact: true }).click();
+  await expect(settings).not.toContainText('Windows');
+  await page.getByLabel('Search voices').fill('George');
+  await page.getByRole('button', { name: /Play Sample/ }).click();
+  await expect(settings.getByRole('status').last()).toContainText('Voice preview');
+  await page.getByRole('button', { name: 'Assign to HGE', exact: true }).click();
+  await page.getByRole('button', { name: 'Voice Assignments', exact: true }).click();
+  await expect(page.getByLabel('HGE voice', { exact: true })).toHaveValue('supertonic:GEORGE');
+  await expect(page.getByRole('button', { name: 'Preview HGE voice' })).toBeEnabled();
+});

@@ -38,12 +38,14 @@ describe('Arrival producers use unified manager', () => {
         severity: 'high',
         verification: 'journal',
         title: 'High Grade Emissions confirmed',
-        destination: expect.objectContaining({ module: 'HGE Finder' }),
+        destination: expect.objectContaining({ module: 'HGE Finder' }) as unknown,
       }),
     );
     const count = vi.mocked(emitNotification).mock.calls.length;
     rerender(tree(withHge(commander())));
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
     expect(emitNotification).toHaveBeenCalledTimes(count);
     expect(container).toBeEmptyDOMElement();
   });
@@ -74,7 +76,7 @@ describe('Arrival producers use unified manager', () => {
     expect(calls()).toHaveLength(1);
     expect(calls()[0].miningFindings).toHaveLength(2);
     const next = structuredClone(c);
-    next.surface_bodies!.body.rings.push({ Name: 'Test B Ring' });
+    next.surface_bodies!.body.Rings!.push({ Name: 'Test B Ring' });
     next.hotspots.tritium = { ...next.hotspots.spot, body: 'Test B Ring', type: 'Tritium' };
     rerender(tree(next));
     expect(calls()).toHaveLength(2);

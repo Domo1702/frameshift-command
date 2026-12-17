@@ -1,13 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { installBridge } from '../fixture-bridge';
 import { mkdirSync } from 'node:fs';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import { powerplaySnapshot, installPowerplayBridge } from '../powerplay-fixture.mjs';
 import { installVaultBridge } from '../powerplay-intelligence-fixture.mjs';
 async function open(page: Page) {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: powerplaySnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, powerplaySnapshot());
   await page.addInitScript(installPowerplayBridge);
   await page.addInitScript(installVaultBridge);
   await page.goto('/');
@@ -31,27 +28,26 @@ test('consent, real-data structure, contradictions, selection, copy, filters and
   page,
 }) => {
   await open(page);
-  expect(await page.evaluate(() => (window as any).__vaultFixture.calls.length)).toBe(0);
+  expect(await page.evaluate(() => window.__vaultFixture.calls.length)).toBe(0);
   await enable(page);
+  await expect(page.locator('.pp-note')).toContainText('25 reports per page');
   await expect(page.locator('.pp-vault-layout')).toContainText('Sources disagree');
   await page
     .locator('.pp-vault-layout')
     .getByRole('button', { name: 'Copy system Synthetic Anchor' })
     .first()
     .click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Anchor',
-  );
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Anchor');
   await page.getByRole('button', { name: 'Inspect community Synthetic Other' }).click();
   await expect(page.locator('.pp-vault-layout')).toContainText('24.0 LY');
   await page.getByRole('button', { name: 'Copy coordinates 24, 0, 0' }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('24, 0, 0');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('24, 0, 0');
   await page.getByRole('button', { name: 'Refresh system data', exact: true }).click();
   await expect
     .poll(() =>
       page.evaluate(() =>
-        (window as any).__vaultFixture.calls.some(
-          (c: any) => c.args?.search.system === 'Synthetic Other' && c.args.refresh,
+        window.__vaultFixture.calls.some(
+          (c) => c.args?.search.system === 'Synthetic Other' && c.args.refresh,
         ),
       ),
     )
@@ -83,16 +79,21 @@ test('provider schema/auth/rate/offline errors, cache labels, cache clear and se
     ['offline', 'offline or timed out'],
   ]) {
     await page.evaluate((m) => {
-      (window as any).__vaultFixture.mode = m;
+      window.__vaultFixture.mode = m;
     }, mode);
     await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
     await expect(page.locator('.pp-intelligence').getByRole('alert')).toContainText(message);
+    await expect(page.locator('.pp-note')).toContainText(
+      'Refresh failed; previously retrieved reports retained.',
+    );
+    await expect(page.locator('.pp-note')).toContainText(message);
   }
   await page.evaluate(() => {
-    (window as any).__vaultFixture.mode = 'cached';
+    window.__vaultFixture.mode = 'cached';
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await expect(page.locator('.pp-intelligence')).toContainText('Cached community reports');
+  await expect(page.locator('.pp-note')).toContainText('Previously retrieved EliteHub reports');
   await page.getByRole('checkbox', { name: 'Automatic Powerplay refresh' }).uncheck();
   await page.getByLabel('Powerplay search radius', { exact: true }).selectOption('500');
   await page.reload();
@@ -117,15 +118,15 @@ test('obsolete search, system changes and replay cannot display another context'
   await open(page);
   await enable(page);
   await page.evaluate(() => {
-    (window as any).__vaultFixture.delay = 800;
+    window.__vaultFixture.delay = 800;
   });
   await page.getByRole('button', { name: 'Refresh reports', exact: true }).click();
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      c = s.state.commanders[s.state.active];
+      c = s.state.commanders[s.state.active!];
     c.system = { StarSystem: 'Synthetic Beta', SystemAddress: 9, StarPos: [100, 0, 0] };
-    c.powerplay.revision++;
+    c.powerplay!.revision++;
     f.update(s);
   });
   await expect(
@@ -135,7 +136,7 @@ test('obsolete search, system changes and replay cannot display another context'
     page.getByRole('button', { name: 'Inspect community Synthetic Anchor' }),
   ).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);
@@ -156,21 +157,22 @@ test('merit updates stay silent while significant Powerplay changes still notify
   const notice = page.locator('.unified-notice-layer [data-category=powerplay]');
   await expect(notice).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      p = s.state.commanders[s.state.active].powerplay;
+      p = s.state.commanders[s.state.active!].powerplay;
     const t = new Date().toISOString();
-    p.revision++;
-    p.merits += 50;
-    p.recent.push({
+    p!.revision++;
+    p!.merits = (p!.merits ?? 0) + 50;
+    p!.recent.push({
       id: 'fresh-1',
       timestamp: t,
+      session: 'synthetic',
       event: 'PowerplayMerits',
       delta: 50,
-      total: p.merits,
-      detail: 'synthetic',
+      total: p!.merits,
+      detail: { code: 'reconciled' },
       evidence: {
-        classification: 'LIVE_CONFIRMED',
+        classification: 'LIVE_CONFIRMED' as const,
         provider: 'Journal',
         source_id: 'fresh-1',
         observed_at: t,
@@ -183,17 +185,17 @@ test('merit updates stay silent while significant Powerplay changes still notify
   await expect(notice).toHaveCount(0);
   await expect(page.getByText('Powerplay merits updated', { exact: true })).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     f.update(s);
   });
   await expect(notice).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot(),
-      p = s.state.commanders[s.state.active].powerplay;
-    p.revision++;
-    const row = Object.values(p.systems).find((r: any) => r.name === 'Synthetic Anchor') as any;
+      p = s.state.commanders[s.state.active!].powerplay;
+    p!.revision++;
+    const row = Object.values(p!.systems).find((r) => r.name === 'Synthetic Anchor')!;
     row.state = 'Fortified';
     row.observed_at = new Date().toISOString();
     row.evidence.classification = 'LIVE_CONFIRMED';
@@ -209,7 +211,7 @@ test('all requested viewports fit without page overflow and retain readable cont
   await open(page);
   await enable(page);
   await page.locator('.pp-intelligence-preferences summary').click();
-  mkdirSync('docs/screenshots/powerplay-intelligence', { recursive: true });
+  mkdirSync('test-results/screenshots/powerplay-intelligence', { recursive: true });
   for (const [width, height] of [
     [1064, 921],
     [884, 861],
@@ -238,7 +240,7 @@ test('all requested viewports fit without page overflow and retain readable cont
     expect(result.clipped).toBe(false);
     expect(result.font).toBeGreaterThanOrEqual(13);
     await page.screenshot({
-      path: `docs/screenshots/powerplay-intelligence/client-${width}x${height}.png`,
+      path: `test-results/screenshots/powerplay-intelligence/client-${width}x${height}.png`,
       fullPage: true,
     });
   }

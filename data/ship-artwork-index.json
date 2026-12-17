@@ -466,5 +466,15 @@
     "local": "/ships/artwork/anacondamkii.webp",
     "width": 2172,
     "height": 724
+  },
+  {
+    "name": "Copperhead",
+    "symbols": [
+      "mediumsmuggler01",
+      "copperhead"
+    ],
+    "local": "/ships/artwork/mediumsmuggler01.webp",
+    "width": 2172,
+    "height": 724
   }
 ]

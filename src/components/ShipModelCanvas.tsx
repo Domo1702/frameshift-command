@@ -1,14 +1,18 @@
-import { useEffect, useRef, useImperativeHandle, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useEffect, useLayoutEffect, useRef, useImperativeHandle, type Ref } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import type { ShipModelAsset } from '../lib/ship-models';
+import { LocalizedError, type CatalogueText } from '../lib/localized-text';
 
 export type ModelControls = { reset: () => void; zoom: (factor: number) => void };
+/** A mesh, typed with its geometry and materials (`instanceof` alone narrows to `Mesh<any>`). */
+const isMesh = (node: THREE.Object3D): node is THREE.Mesh => node instanceof THREE.Mesh;
 function disposeModel(model: THREE.Object3D) {
   model.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) return;
+    if (!isMesh(node)) return;
     node.geometry.dispose();
     for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
       for (const value of Object.values(material))
@@ -17,6 +21,7 @@ function disposeModel(model: THREE.Object3D) {
     }
   });
 }
+// WHY: default export because it is loaded with React.lazy, which needs one.
 export default function ShipModelCanvas({
   asset,
   spinning,
@@ -27,13 +32,22 @@ export default function ShipModelCanvas({
   asset: ShipModelAsset;
   spinning: boolean;
   onReady: () => void;
-  onError: (message: string) => void;
+  onError: (message: CatalogueText | string) => void;
   ref?: Ref<ModelControls>;
 }) {
+  const { t: l10n } = useTranslation('commander');
   const host = useRef<HTMLDivElement>(null);
+  const canvasLabel = l10n('shipModelCanvas.accessible.rotatableModel');
+  const label = useRef(canvasLabel);
+  useLayoutEffect(() => {
+    label.current = canvasLabel;
+    host.current?.querySelector('canvas')?.setAttribute('aria-label', canvasLabel);
+  }, [canvasLabel]);
   const actions = useRef<ModelControls>({ reset: () => {}, zoom: () => {} });
   const spin = useRef(spinning);
-  spin.current = spinning;
+  useLayoutEffect(() => {
+    spin.current = spinning;
+  }, [spinning]);
   const wake = useRef(() => {});
   useEffect(() => {
     wake.current();
@@ -47,18 +61,19 @@ export default function ShipModelCanvas({
     [],
   );
   useEffect(() => {
-    const container = host.current!;
+    const container = host.current;
+    if (!container) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      onError('3D rendering is unavailable on this device.');
+      onError({ key: 'commander:shipModel.error.webglUnavailable' });
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
-    renderer.domElement.setAttribute('aria-label', 'Rotatable ship model');
+    renderer.domElement.setAttribute('aria-label', label.current);
     renderer.domElement.setAttribute('role', 'img');
     container.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
@@ -182,18 +197,18 @@ export default function ShipModelCanvas({
         }
         let triangleVertices = 0;
         model.traverse((node) => {
-          if (node instanceof THREE.Mesh)
+          if (isMesh(node))
             triangleVertices +=
               node.geometry.index?.count ?? node.geometry.getAttribute('position')?.count ?? 0;
         });
         if (!triangleVertices || triangleVertices > 1_200_000)
-          throw new Error('Use a mesh with fewer than 400,000 triangles.');
+          throw new LocalizedError('commander:shipModel.error.tooManyTriangles');
         const bounds = new THREE.Box3().setFromObject(model),
           size = bounds.getSize(new THREE.Vector3()),
           center = bounds.getCenter(new THREE.Vector3());
         const extent = Math.max(size.x, size.y, size.z);
         if (!Number.isFinite(extent) || extent <= 0)
-          throw new Error('The model has no usable geometry.');
+          throw new LocalizedError('commander:shipModel.error.noGeometry');
         const group = new THREE.Group();
         group.add(model);
         model.position.sub(center);
@@ -205,7 +220,12 @@ export default function ShipModelCanvas({
         requestDraw();
       } catch (error) {
         if (!disposed)
-          onError(error instanceof Error ? error.message : 'Could not open this 3D model.');
+          // A loader's own message is technical; the commander is told only that the model did not open.
+          onError(
+            error instanceof LocalizedError
+              ? error.text
+              : { key: 'commander:shipModel.error.openFailed' },
+          );
       }
     };
     void load();
@@ -230,7 +250,7 @@ export default function ShipModelCanvas({
       className="ship-model-canvas"
       ref={host}
       tabIndex={0}
-      aria-label="Ship viewer. Drag to rotate, scroll to zoom. Arrow keys rotate, plus and minus zoom, Home resets."
+      aria-label={l10n('shipModelCanvas.accessible.shipViewerDrag')}
     />
   );
 }

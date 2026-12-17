@@ -1,0 +1,290 @@
+{
+  "hull": {
+    "title": "Корпус повреждён",
+    "message": "Целостность корпуса: {{percent}}"
+  },
+  "evidence": {
+    "test": "Тестовое уведомление",
+    "complete": "Анализ завершён",
+    "logged": "Записано в журнал",
+    "identified": "Опознано",
+    "predicted": "Прогноз",
+    "mixed": "Разнородные сообщения",
+    "reported": "По сообщению",
+    "signal": "Подтверждённый сигнал",
+    "confirmed": "Подтверждено",
+    "recorded": "Зафиксировано",
+    "unverified": "Не проверено"
+  },
+  "counts": {
+    "mining_one": "{{count}} небесное тело",
+    "mining_few": "{{count}} небесных тела",
+    "mining_many": "{{count}} небесных тел",
+    "mining_other": "{{count}} небесного тела",
+    "hge_one": "{{count}} уведомление",
+    "hge_few": "{{count}} уведомления",
+    "hge_many": "{{count}} уведомлений",
+    "hge_other": "{{count}} уведомления"
+  },
+  "operations": {
+    "hullAt": "Целостность корпуса: {{percent}}",
+    "shieldUp": "Щиты восстановлены",
+    "shieldDown": "Щиты отключены",
+    "shieldsLost": "Щиты корабля потеряны",
+    "heatDamage": "Повреждение от перегрева",
+    "overheating": "Предупреждение о перегреве",
+    "checkShip": "Проверьте корабль",
+    "attack": "Под атакой",
+    "attackFighter": "Сообщение об атаке на истребитель",
+    "attackMothership": "Сообщение об атаке на корабль-носитель",
+    "attackVehicle": "Сообщение об атаке на вашу машину",
+    "incomingAttack": "Сообщение об атаке",
+    "interdicted": "Перехват",
+    "submission": "Сообщение о подчинении перехвату",
+    "forcedDrop": "Сообщение о вынужденном выходе из гиперкрейсерского режима",
+    "interdictionOutcome": "Сообщение об исходе перехвата",
+    "escaped": "Удалось уйти от перехвата",
+    "escapeReported": "Сообщение об уходе",
+    "fighterDestroyed": "Истребитель уничтожен",
+    "fighterLoss": "Сообщение о потере истребителя",
+    "bounty": "Начислена награда за голову",
+    "bond": "Начислена военная облигация",
+    "reward": "{{credits}} Cr · начислено, ещё не получено",
+    "core": "Обнаружено ядро астероида",
+    "compositionExcellent": "По данным разведки, отличное содержание сырья",
+    "compositionRecommended": "По данным разведки, рекомендуемое содержание сырья",
+    "compositionReported": "{{name}} · по данным разведки: {{percent}} %",
+    "cargoFilling": "Трюм заполняется",
+    "cargoFull": "Трюм заполнен",
+    "cargoWeight": "{{used}} / {{capacity}} т"
+  },
+  "hgeTime": {
+    "message": {
+      "timeRemaining": "Осталось времени: {{expiry}}"
+    }
+  },
+  "miningFindings": {
+    "text": {
+      "pristineReserves": "Нетронутые запасы",
+      "reserveGradeUnknown": "Уровень запасов неизвестен"
+    },
+    "message": {
+      "moreResourcesDashboard_one": "Ещё {{count}} ресурс — на карточке панели",
+      "moreResourcesDashboard_few": "Ещё {{count}} ресурса — на карточке панели",
+      "moreResourcesDashboard_many": "Ещё {{count}} ресурсов — на карточке панели",
+      "moreResourcesDashboard_other": "Ещё {{count}} ресурса — на карточке панели"
+    }
+  },
+  "sampleCollectionCard": {
+    "accessible": {
+      "testSampleCollection": "Тест: сбор образца",
+      "dismissPopup": "Закрыть уведомление"
+    },
+    "text": {
+      "testSampleCollection": "ТЕСТ · СБОР ОБРАЗЦА",
+      "analysisComplete": "АНАЛИЗ ЗАВЕРШЁН",
+      "sampleCollected": "ОБРАЗЕЦ СОБРАН",
+      "bodyNotRecorded": "Тело не зафиксировано",
+      "estimatedBase": "Базовая оценка",
+      "firstLoggedBonus": "С бонусом за первую регистрацию*",
+      "conditionalTotalEligibility": "* Условно ×5 к итогу · право на бонус не проверено · выплачивается после анализа и продажи данных."
+    },
+    "action": {
+      "openDetails": "Подробнее "
+    },
+    "message": {
+      "sampleSeparation": "Расстояние между образцами: {{separationMetres}} м"
+    }
+  },
+  "notificationCard": {
+    "accessible": {
+      "body": "Тело {{body}}",
+      "testNotification": "Тестовое уведомление",
+      "dismissPopup": "Закрыть уведомление"
+    },
+    "heading": {
+      "speciesIdentified": "Вид определён",
+      "possibleExobiology": "Возможная экзобиология"
+    },
+    "text": {
+      "signalsOnly": "Только сигналы",
+      "terraformable": "Пригодно для терраформирования",
+      "landable": " · Возможна посадка",
+      "estimatedBaseValue": "Базовая оценка стоимости ",
+      "bonusesExcluded": "Бонусы исключены",
+      "speciesUnknown": "Вид неизвестен"
+    },
+    "action": {
+      "openDetails": "Подробнее "
+    },
+    "message": {
+      "body": "Тело {{body}}"
+    }
+  },
+  "notificationsHost": {
+    "accessible": {
+      "discoveryNotifications": "Уведомления об открытиях"
+    },
+    "message": {
+      "overlayError": "Игровой оверлей: {{error}}",
+      "soundError": "Звук уведомления: {{error}}"
+    }
+  },
+  "notificationDetails": {
+    "title": {
+      "discoveryDetails": "Сведения об открытии"
+    },
+    "text": {
+      "sourceRecordNot": "Исходная запись недоступна для прямого перехода."
+    },
+    "message": {
+      "baseEstimate": "Базовая оценка: {{value}} Cr. Бонусы не учтены."
+    },
+    "verification": {
+      "predicted": "Прогноз",
+      "community": "Сообщено сообществом",
+      "journal": "Подтверждено журналом",
+      "unknown": "Не проверено",
+      "test": "Тестовое уведомление",
+      "mixed": "Смешанные данные · см. ресурсы"
+    },
+    "source": {
+      "liveJournal": "Журнал в реальном времени",
+      "journal": "Журнал",
+      "factionConditions": "Состояния фракций",
+      "navigationGuidance": "Навигационные подсказки",
+      "settingsTest": "Проверка из настроек",
+      "journalAndSpansh": "Журнал в реальном времени + отчёт сообщества Spansh",
+      "spanshReport": "Отчёт сообщества Spansh",
+      "canonnSighting": "Наблюдение сообщества Canonn"
+    }
+  },
+  "discoveryEntry": {
+    "accessible": {
+      "markAsRead": "Отметить «{{title}}» как прочитанное",
+      "dismiss": "Скрыть «{{title}}»"
+    },
+    "message": {
+      "estimatedBase": "Базовая оценка: {{value}} Cr · Бонусы не учтены"
+    }
+  },
+  "recentDiscoveries": {
+    "heading": {
+      "currentSystemDiscoveries": " Открытия в текущей системе"
+    },
+    "text": {
+      "currentSystem": "Текущая система",
+      "currentVisit": " · Текущий визит",
+      "potentialCurrentSystem": "Возможно в текущей системе",
+      "possibleExobiologySystem": "Возможная экзобиология в этой системе",
+      "viewFindingsExplorer": "Находки — в разделе «Исследование».",
+      "liveDiscoveriesAppear": "Открытия в реальном времени появятся после подключения к вашим журналам.",
+      "noExobiologyPossibilities": "За этот визит пока не отмечено возможной экзобиологии.",
+      "noFindingsRecorded": "Находок «{{name}}» за этот визит пока нет.",
+      "emptyCurrentVisit": "Текущий визит"
+    },
+    "accessible": {
+      "discoveries": "Открытия: {{name}}",
+      "clearDiscoveries": "Очистить открытия: {{name}}",
+      "discoveryList": "Список открытий: {{name}}"
+    },
+    "title": {
+      "clearDiscoveriesFor": "Очистить открытия «{{name}}» за этот визит"
+    },
+    "action": {
+      "openPage": "Открыть раздел «{{page}}»"
+    }
+  },
+  "notificationSettingsPanel": {
+    "accessible": {
+      "notifications": "Уведомления",
+      "notificationDestination": "Куда выводить уведомления",
+      "popupDuration": "Длительность показа уведомления",
+      "overlayMonitor": "Монитор оверлея",
+      "overlayPosition": "Положение оверлея",
+      "overlaySize": "Размер оверлея",
+      "overlayOpacity": "Непрозрачность оверлея"
+    },
+    "heading": {
+      "displayLocation": "Место показа"
+    },
+    "text": {
+      "notificationDestination": "Куда выводить уведомления",
+      "gameOverlayRequires": "Для игрового оверлея нужно настольное приложение для Windows.",
+      "popupDuration": "Длительность показа уведомления",
+      "playOneNotification": "Воспроизвести звук уведомления",
+      "popupsOffContinues": "При отключённых всплывающих уведомлениях история продолжает пополняться. Отключение категории прекращает приём новых событий этой категории. История относится к выбранному командиру; воспроизведение никогда не создаёт реальных оповещений.",
+      "notificationCategories": "Категории уведомлений",
+      "sampleCollection": "Сбор образцов",
+      "showSampleCollection": "Показывать карточки сбора образцов",
+      "showsOrganismSample": "Показывает организм, ход сбора образцов, базовую оценку и условный итог с бонусом за первую регистрацию. Использует место вывода, длительность и положение игрового оверлея, заданные ниже. Также действуют фильтры образцов и анализа в разделах «Экзобиология» и «Исследование».",
+      "gameOverlay": "Игровой оверлей",
+      "overlayEnabled": "Оверлей включён",
+      "monitor": "Монитор",
+      "position": "Положение",
+      "popupSize": "Размер уведомления",
+      "opacity": "Непрозрачность ",
+      "eliteDangerousWindow": "Обнаружено окно Elite Dangerous.",
+      "waitingForElite": "Ожидание Elite Dangerous.",
+      "gameForeground": "Игра на переднем плане.",
+      "overlayRemainsHidden": "Оверлей скрыт, пока окно игры не в фокусе.",
+      "manualMonitorPlacement": "При ручном выборе монитора оверлей остаётся в пределах окна игры. Оконный режим и режим без рамки должны поддерживаться игрой. Эксклюзивный полноэкранный режим не проверен и может скрывать оверлеи рабочего стола.",
+      "chooseDestinationIncludes": "Чтобы настроить игровой оверлей, выберите в разделе «Всплывающие уведомления» вариант, включающий его."
+    },
+    "option": {
+      "frameshiftCommandOnly": "Только FrameShift Command",
+      "eliteDangerousGame": "Только игровой оверлей Elite Dangerous",
+      "bothApplicationGame": "Приложение и игровой оверлей",
+      "popupNotificationsDisabled": "Всплывающие уведомления отключены",
+      "automaticGameClient": "Автоматически — клиент игры"
+    },
+    "action": {
+      "testOverlay": "Проверить оверлей",
+      "testSampleCollection": "Проверить сбор образца"
+    },
+    "message": {
+      "seconds": "{{v}} с"
+    }
+  },
+  "events": {
+    "hgeConfirmed": "Подтверждены высококачественные выбросы",
+    "hgeActive": "Активные подтверждённые сигналы: {{value}}. Срок их действия ограничен.",
+    "hgePotential": "Возможные материалы из высококачественных выбросов",
+    "miningPristine": "Обнаружена горячая точка добычи с нетронутыми запасами",
+    "miningDetected": "Обнаружена горячая точка добычи",
+    "miningSummary": "Горячие точки: {{hotspots}} · Кольца: {{rings}}",
+    "analysis": "Генетический анализ завершён",
+    "firstSample": "Первый генетический образец зафиксирован",
+    "sample": "Генетический образец зафиксирован",
+    "biology": "Биологические сигналы подтверждены",
+    "codex": "Запись в кодексе зафиксирована",
+    "valuableBody": "Обнаружено ценное небесное тело",
+    "explorationUpdated": "Журнал исследований обновлён",
+    "exoConfirmed": "ЭКЗОБИОЛОГИЯ · Подтверждён ценный вид",
+    "exoPotential": "ЭКЗОБИОЛОГИЯ · Возможен ценный вид",
+    "exoIdentified": "{{place}} · Вид определён",
+    "exoPredicted": "{{place}} · Прогноз · проверьте на поверхности",
+    "community": "Организм известен сообществу",
+    "communityDetail": "{{name}} · Сообщалось ранее. Дата наблюдения неизвестна. Ваш командир не подтвердил находку.",
+    "powerChange": "Зафиксировано изменение Powerplay в системе",
+    "powerRank": "Ранг Powerplay обновлён",
+    "powerRankDetail": "{{power}} · Ранг {{rank}}",
+    "departure": "Скоро отправление флотоносца",
+    "tritium": "По записям недостаточно трития",
+    "tritiumDeficit": "Расчётная нехватка: {{amount}} т с учётом резерва",
+    "testTitle": "Проверка игрового оверлея",
+    "testDetail": "Это проверка уведомлений в игровом оверлее.",
+    "testSample": "Проверка на тестовом образце",
+    "testQueued": "Проверка поставлена в очередь. Вернитесь в игру в течение 30 секунд.",
+    "sampleQueued": "Проверка образца поставлена в очередь. Вернитесь в игру в течение 30 секунд.",
+    "categoryExobiology": "Экзобиология",
+    "categoryMining": "Добыча",
+    "categoryCombat": "Бой",
+    "categoryNavigation": "Навигация",
+    "fuelLow": "МАЛО ТОПЛИВА",
+    "limpetsLow": "МАЛО ДРОНОВ",
+    "reportedHull": "ЗАФИКСИРОВАНО ПОВРЕЖДЕНИЕ КОРПУСА",
+    "bountyHigh": "НАЧИСЛЕНА КРУПНАЯ НАГРАДА ЗА ГОЛОВУ",
+    "departureIn": "Отправление через {{countdown}} · UTC {{time}}"
+  }
+}

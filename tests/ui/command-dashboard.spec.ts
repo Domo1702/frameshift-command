@@ -1,3 +1,4 @@
+import { savedUi } from './saved-state';
 import { test, expect } from '@playwright/test';
 
 test('console keeps four sections and preserves navigation, replay and saved display preferences', async ({
@@ -8,7 +9,7 @@ test('console keeps four sections and preserves navigation, replay and saved dis
   expect(
     await page
       .locator('.console-grid > .widget')
-      .evaluateAll((els) => els.map((el) => el.className.match(/widget-(\w+)/)?.[1])),
+      .evaluateAll((els: Element[]) => els.map((el) => /widget-(\w+)/.exec(el.className)?.[1])),
   ).toEqual(['banner', 'system', 'station', 'ai']);
   await expect(page.getByRole('figure', { name: 'Current ship' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sol', exact: true })).toBeVisible();
@@ -65,9 +66,7 @@ for (const version of [1, 2, 3, 4])
       );
       await page.goto('/');
       await page.getByRole('button', { name: 'Try simulated replay' }).click();
-      const stored = await page.evaluate(() =>
-        JSON.parse(localStorage.getItem('frameshift-ui-v1')!),
-      );
+      const stored = await savedUi(page);
       expect(stored.version).toBe(5);
       expect(stored.state.layout.order).toEqual(['banner', 'system', 'station', 'ai']);
       expect(stored.state.layout.hidden).toEqual([]);
@@ -92,9 +91,11 @@ for (const version of [1, 2, 3, 4])
       await expect(page.getByRole('button', { name: 'Export previous layout' })).toBeVisible();
       await page.getByRole('button', { name: 'Save layout', exact: true }).click();
       await page.reload();
-      expect(
-        (await page.evaluate(() => JSON.parse(localStorage.getItem('frameshift-ui-v1')!))).state
-          .layout.order,
-      ).toEqual(['banner', 'system', 'station', 'ai']);
+      expect((await savedUi(page)).state.layout.order).toEqual([
+        'banner',
+        'system',
+        'station',
+        'ai',
+      ]);
     },
   );

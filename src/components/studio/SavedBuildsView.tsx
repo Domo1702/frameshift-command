@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Library, Copy, Trash2, Download, Upload, GitCompareArrows, Wrench } from 'lucide-react';
-import { catalog } from '../../lib/catalog';
+import { catalog, shipName } from '../../lib/catalog';
 import { evaluate, type Build } from '../../lib/builder';
 import { defense } from '../../lib/defense';
 import { formatNumber, formatTime } from '../../lib/utils';
@@ -29,6 +30,7 @@ export function SavedBuildsView({
   exportBuild: (b: Build, slef: boolean) => void;
   importFile: () => void;
 }) {
+  const { t: l10n } = useTranslation(['commander', 'common']);
   const [search, setSearch] = useState(''),
     [hull, setHull] = useState(''),
     [sort, setSort] = useState('updated');
@@ -67,52 +69,57 @@ export function SavedBuildsView({
     right = compare ? metrics(compare) : undefined;
   return (
     <div className="studio-saved-grid">
-      <Panel title="Saved Build Library" icon={Library} className="studio-library">
-        <p className="studio-caption">Saved plans, grouped by hull · not fitted in-game ships</p>
+      <Panel
+        title={l10n('savedBuildsView.title.savedBuildLibrary')}
+        icon={Library}
+        className="studio-library"
+      >
+        <p className="studio-caption">{l10n('savedBuildsView.text.savedPlansGrouped')}</p>
         <label>
-          Search
+          {l10n('common:actions.search')}
           <input
-            aria-label="Search saved builds"
-            placeholder="Search saved builds…"
+            aria-label={l10n('savedBuildsView.accessible.searchSavedBuilds')}
+            placeholder={l10n('savedBuildsView.placeholder.searchSavedBuilds')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
         <div className="studio-form-grid">
           <label>
-            Hull
+            {l10n('savedBuildsView.text.hull')}
             <select
-              aria-label="Saved build hull filter"
+              aria-label={l10n('savedBuildsView.accessible.savedBuildHull')}
               value={hull}
               onChange={(e) => setHull(e.target.value)}
             >
-              <option value="">All ships</option>
+              <option value="">{l10n('savedBuildsView.option.allShips')}</option>
               {[...new Set(builds.map((b) => b.ship))].map((key) => (
                 <option key={key} value={key}>
-                  {catalog.ships[key]?.properties.name ?? key}
+                  {shipName(key)}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Sort
+            {l10n('savedBuildsView.text.sort')}
             <select
-              aria-label="Sort saved builds"
+              aria-label={l10n('savedBuildsView.accessible.sortSavedBuilds')}
               value={sort}
               onChange={(e) => setSort(e.target.value)}
             >
-              <option value="updated">Last updated</option>
-              <option value="name">Name (A–Z)</option>
+              <option value="updated">{l10n('savedBuildsView.option.lastUpdated')}</option>
+              <option value="name">{l10n('savedBuildsView.option.nameZ')}</option>
             </select>
           </label>
         </div>
-        <p className="studio-caption">{visible.length} saved builds</p>
+        <p className="studio-caption">
+          {l10n('savedBuildsView.message.savedBuilds', { length: visible.length })}
+        </p>
         <div className="studio-library-scroll">
           {ships.map((key) => (
             <details key={key} open>
               <summary>
-                {catalog.ships[key]?.properties.name ?? key} (
-                {visible.filter((b) => b.ship === key).length})
+                {shipName(key)} ({visible.filter((b) => b.ship === key).length})
               </summary>
               {visible
                 .filter((b) => b.ship === key)
@@ -122,22 +129,30 @@ export function SavedBuildsView({
                     className={`studio-library-row ${b.id === primary?.id ? 'selected' : ''}`}
                   >
                     <button
-                      aria-label={`Select saved build ${b.name}`}
+                      aria-label={l10n('savedBuildsView.accessible.selectSavedBuild', {
+                        name: b.name,
+                      })}
                       onClick={() => setPrimary(b.id)}
                     >
                       <ShipArtwork symbol={b.ship} />
                       <span>
                         <strong>{b.name}</strong>
-                        <small className="cyan">{b.role || 'Role not assigned'}</small>
+                        <small className="cyan">
+                          {b.role || l10n('savedBuildsView.text.roleNotAssigned')}
+                        </small>
                         <small>
-                          {b.updatedAt ? formatTime(b.updatedAt) : 'Update time not recorded'}
+                          {b.updatedAt
+                            ? formatTime(b.updatedAt)
+                            : l10n('savedBuildsView.text.updateTimeNot')}
                         </small>
                       </span>
                     </button>
                     <Button
                       size="icon"
                       variant="outline"
-                      aria-label={`Duplicate saved build ${b.name}`}
+                      aria-label={l10n('savedBuildsView.accessible.duplicateSavedBuild', {
+                        name: b.name,
+                      })}
                       onClick={() => duplicate(b)}
                     >
                       <Copy size={14} />
@@ -147,23 +162,25 @@ export function SavedBuildsView({
             </details>
           ))}
         </div>
-        {!visible.length && <p>No saved builds match this library.</p>}
+        {!visible.length && <p>{l10n('savedBuildsView.text.noSavedBuilds')}</p>}
         <Button variant="outline" onClick={importFile}>
           <Upload size={15} />
-          Import FrameShift JSON / SLEF
+          {l10n('savedBuildsView.action.importFrameshiftJson')}
         </Button>
       </Panel>
       <div className="studio-comparison">
         <Panel
-          title="Build Comparison"
+          title={l10n('savedBuildsView.title.buildComparison')}
           icon={GitCompareArrows}
           action={
             primary && (
               <div className="studio-toolbar-actions">
-                <Button onClick={() => load(primary)}>Load Build</Button>
+                <Button onClick={() => load(primary)}>
+                  {l10n('savedBuildsView.action.loadBuild')}
+                </Button>
                 <Button variant="outline" onClick={() => duplicate(primary)}>
                   <Copy size={14} />
-                  Duplicate
+                  {l10n('savedBuildsView.action.duplicate')}
                 </Button>
               </div>
             )
@@ -171,13 +188,13 @@ export function SavedBuildsView({
         >
           <div className="studio-comparison-controls">
             <label>
-              Compare against
+              {l10n('savedBuildsView.text.compareAgainst')}
               <select
-                aria-label="Compare build"
+                aria-label={l10n('savedBuildsView.accessible.compareBuild')}
                 value={compare?.id ?? ''}
                 onChange={(e) => setCompare(e.target.value)}
               >
-                <option value="">Choose another saved build…</option>
+                <option value="">{l10n('savedBuildsView.option.chooseAnotherSaved')}</option>
                 {builds
                   .filter((b) => b.id !== primary?.id)
                   .map((b) => (
@@ -191,14 +208,14 @@ export function SavedBuildsView({
               <>
                 <Button variant="outline" onClick={() => exportBuild(primary, false)}>
                   <Download size={14} />
-                  Export FrameShift JSON
+                  {l10n('savedBuildsView.action.exportFrameshiftJson')}
                 </Button>
                 <Button variant="outline" onClick={() => exportBuild(primary, true)}>
-                  Export SLEF
+                  {l10n('savedBuildsView.action.exportSlef')}
                 </Button>
                 <Button variant="outline" onClick={() => remove(primary)}>
                   <Trash2 size={14} />
-                  Delete
+                  {l10n('common:actions.delete')}
                 </Button>
               </>
             )}
@@ -206,51 +223,56 @@ export function SavedBuildsView({
           <div className="studio-build-comparison-cards">
             {[primary, compare].map((b, i) => (
               <article className="studio-frame studio-saved-card" key={i}>
-                <h3>{i ? 'Compare With' : 'Primary Build'}</h3>
+                <h3>
+                  {i
+                    ? l10n('savedBuildsView.heading.compare')
+                    : l10n('savedBuildsView.heading.primaryBuild')}
+                </h3>
                 {b ? (
                   <>
                     <ShipArtwork symbol={b.ship} />
                     <h3>{b.name}</h3>
                     <p className="cyan">
-                      {catalog.ships[b.ship]?.properties.name} · {b.role || 'Role not assigned'}
+                      {catalog.ships[b.ship]?.properties.name} ·{' '}
+                      {b.role || l10n('savedBuildsView.text.roleNotAssigned')}
                     </p>
                     <dl className="studio-detail-lines">
                       <div>
-                        <dt>Updated</dt>
+                        <dt>{l10n('savedBuildsView.text.updated')}</dt>
                         <dd>{formatTime(b.updatedAt)}</dd>
                       </div>
                       <div>
-                        <dt>Catalog</dt>
-                        <dd title={b.catalogVersion}>
-                          {b.catalogVersion.length > 15
-                            ? `${b.catalogVersion.slice(0, 12)}…`
-                            : b.catalogVersion}
+                        <dt>{l10n('savedBuildsView.text.catalog')}</dt>
+                        <dd>
+                          {b.catalogVersion === catalog.version
+                            ? l10n('savedBuildsView.text.catalogCurrent')
+                            : l10n('savedBuildsView.text.catalogOlder')}
                         </dd>
                       </div>
                       <div>
-                        <dt>Owner</dt>
+                        <dt>{l10n('savedBuildsView.text.owner')}</dt>
                         <dd>
                           {b.commanderId === c?.id
-                            ? c?.name || 'Current Commander'
-                            : 'Unassigned local'}
+                            ? c?.name || l10n('savedBuildsView.text.currentCommander')
+                            : l10n('savedBuildsView.text.unassignedLocal')}
                         </dd>
                       </div>
                       {b.notes && (
                         <div>
-                          <dt>Notes</dt>
+                          <dt>{l10n('savedBuildsView.text.notes')}</dt>
                           <dd>{b.notes}</dd>
                         </div>
                       )}
                     </dl>
                     <Button variant="outline" onClick={() => load(b)}>
-                      Load This Build
+                      {l10n('savedBuildsView.action.loadComparison')}
                     </Button>
                   </>
                 ) : (
                   <p>
                     {i
-                      ? 'Choose a second build for a side-by-side comparison.'
-                      : 'Save a draft or import a supported file to start.'}
+                      ? l10n('savedBuildsView.text.chooseSecondBuild')
+                      : l10n('savedBuildsView.text.saveDraftImport')}
                   </p>
                 )}
               </article>
@@ -258,48 +280,48 @@ export function SavedBuildsView({
           </div>
         </Panel>
         {primary && left && (
-          <Panel title="Key Statistics Comparison" icon={GitCompareArrows}>
-            <p className="studio-caption">
-              Differences show right minus left. Lower mass, cost and power are not automatically
-              better across different roles. Estimates use the existing bounded models.
-            </p>
+          <Panel
+            title={l10n('savedBuildsView.title.keyStatisticsComparison')}
+            icon={GitCompareArrows}
+          >
+            <p className="studio-caption">{l10n('savedBuildsView.text.differencesShowRight')}</p>
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Metric</th>
+                    <th>{l10n('savedBuildsView.text.metric')}</th>
                     <th>{primary.name}</th>
-                    <th>{compare?.name || 'Choose second build'}</th>
-                    <th>Difference</th>
+                    <th>{compare?.name || l10n('savedBuildsView.text.emptyComparison')}</th>
+                    <th>{l10n('savedBuildsView.text.difference')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(
                     [
-                      ['range', 'Single Jump Estimate', 'LY'],
-                      ['cargo', 'Cargo Capacity', 't'],
-                      ['power', 'Power Draw', 'MW'],
-                      ['mass', 'Dry Mass', 't'],
-                      ['shield', 'Shield Estimate', 'MJ'],
-                      ['hull', 'Hull Integrity Model', ''],
-                      ['cost', 'Base Build Cost', 'Cr'],
+                      ['range', 'buildStats.singleJumpEstimate', 'LY'],
+                      ['cargo', 'commanderBanner.text.cargoCapacity', 't'],
+                      ['power', 'buildStats.powerDraw', 'MW'],
+                      ['mass', 'buildStats.dryMass', 't'],
+                      ['shield', 'buildStats.shieldEstimate', 'MJ'],
+                      ['hull', 'buildStats.hullIntegrityModel', ''],
+                      ['cost', 'buildStats.baseBuildCost', 'Cr'],
                     ] as const
                   ).map(([key, label, unit]) => (
                     <tr key={key}>
-                      <td>{label}</td>
+                      <td>{l10n(label)}</td>
                       <td>
                         {left[key] == null
-                          ? 'NOT MODELLED / incomplete'
+                          ? l10n('savedBuildsView.text.notModelledIncomplete')
                           : `${formatNumber(left[key])} ${unit}`}
                       </td>
                       <td>
                         {right?.[key] == null
-                          ? 'Unknown / not modelled'
+                          ? l10n('savedBuildsView.text.unknownNotModelled')
                           : `${formatNumber(right[key])} ${unit}`}
                       </td>
                       <td>
                         {left[key] != null && right?.[key] != null
-                          ? `${right[key]! - left[key]! > 0 ? '+' : ''}${formatNumber(right[key]! - left[key]!)} ${unit}`
+                          ? `${right[key] - left[key] > 0 ? '+' : ''}${formatNumber(right[key] - left[key])} ${unit}`
                           : '—'}
                       </td>
                     </tr>
@@ -310,7 +332,7 @@ export function SavedBuildsView({
           </Panel>
         )}
         {primary && (
-          <Panel title="Engineering Materials Missing" icon={Wrench}>
+          <Panel title={l10n('savedBuildsView.title.engineeringMaterialsMissing')} icon={Wrench}>
             <div className="studio-build-comparison-cards">
               {[primary, compare].map((b, i) =>
                 b ? (

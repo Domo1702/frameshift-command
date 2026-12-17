@@ -38,7 +38,7 @@ pub fn valid_shortcut(s: &str) -> bool {
 pub fn settings(app: &tauri::AppHandle) -> Result<Value> {
     Ok(normalize(
         &app.state::<Runtime>()
-            .live
+            .disk
             .lock()
             .map_err(|_| "Preferences lock failed")?
             .get_pref(KEY)?
@@ -47,7 +47,7 @@ pub fn settings(app: &tauri::AppHandle) -> Result<Value> {
 }
 fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     app.state::<Runtime>()
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .set_pref(KEY, s)
@@ -55,7 +55,7 @@ fn save(app: &tauri::AppHandle, s: &Value) -> Result<()> {
 pub fn payload(app: &tauri::AppHandle) -> Result<Value> {
     let runtime = app.state::<Runtime>();
     let s = settings(app)?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database unavailable")?;
     let selected = db.get_pref("selected_commander")?;
     let id = selected
@@ -91,8 +91,8 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_navigation_overlay(app: tauri::AppHandle) -> Result<Value> {
-    payload(&app)
+pub fn get_navigation_overlay(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
     if let Some(w) = app.get_webview_window(LABEL) {
@@ -104,7 +104,11 @@ fn configure_window(app: &tauri::AppHandle, s: &Value) -> Result<()> {
         w.set_resizable(s["locked"] != true)
             .map_err(|e| e.to_string())?;
         crate::companion_window::place(app, &w, "navigation_overlay_position")?;
-        crate::companion_window::apply_visibility(&w, s["clickThrough"] == true, s["visible"] == true)?;
+        crate::companion_window::apply_visibility(
+            &w,
+            s["clickThrough"] == true,
+            s["visible"] == true,
+        )?;
     }
     Ok(())
 }
@@ -113,7 +117,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let w = crate::companion_window::create(
         app,
         LABEL,
-        "FrameShift — Navigation guidance",
+        crate::localization_desktop::overlay_caption(app, "navigation"),
         420.,
         260.,
         true,
@@ -125,9 +129,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     let handle = app.clone();
     w.on_window_event(move |e| {
         if let tauri::WindowEvent::Moved(p) = e {
-            if let Ok(db) = handle.state::<Runtime>().live.lock() {
-                let _ = db.set_pref("navigation_overlay_position", &json!({"x":p.x,"y":p.y}));
-            }
+            crate::companion_window::remember_position(
+                &handle,
+                "navigation_overlay_position",
+                json!({"x":p.x,"y":p.y}),
+            );
         }
         if let tauri::WindowEvent::Resized(size) = e {
             if let Some(w) = handle.get_webview_window(LABEL) {
@@ -160,31 +166,46 @@ pub fn toggle(app: &tauri::AppHandle, visible: Option<bool>) -> Result<()> {
     Ok(())
 }
 #[tauri::command]
-pub async fn configure_navigation_overlay(app: tauri::AppHandle, value: Value) -> Result<Value> {
+pub async fn configure_navigation_overlay(
+    app: tauri::AppHandle,
+    value: Value,
+) -> crate::error::CommandResult<Value> {
     if value.to_string().len() > 2000
         || ["toggleKey", "copyKey"]
             .iter()
             .any(|key| value[*key].as_str().is_some_and(|s| !valid_shortcut(s)))
     {
-        return Err("Use Ctrl+Alt plus one uppercase letter or digit for each shortcut".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::NavigationShortcutFormat,
+        ));
     }
     let s = normalize(&value);
     if s["toggleKey"] == s["copyKey"] {
-        return Err("Choose different hide/show and copy shortcuts".into());
+        return Err(crate::error::AppError::localized(
+            crate::error::ErrorCode::InvalidInput,
+            crate::localization::LocalizedMessage::NavigationShortcutDistinct,
+        ));
     }
     save(&app, &s)?;
     configure_window(&app, &s)?;
     #[cfg(windows)]
     crate::navigation_hotkeys::update(&app)?;
     publish(&app);
-    payload(&app)
+    (payload(&app)).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
-pub async fn navigation_overlay_action(app: tauri::AppHandle, action: String) -> Result<()> {
+pub async fn navigation_overlay_action(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     match action.as_str() {
         "drag" => {
             if settings(&app)?["locked"] == true {
-                return Err("Unlock Navigation HUD first".into());
+                return Err(crate::error::AppError::localized(
+                    crate::error::ErrorCode::Refused,
+                    crate::localization::LocalizedMessage::NavigationUnlockHud,
+                ));
             }
             app.get_webview_window(LABEL)
                 .ok_or("HUD unavailable")?
@@ -197,7 +218,7 @@ pub async fn navigation_overlay_action(app: tauri::AppHandle, action: String) ->
             s["locked"] = json!(false);
             s["clickThrough"] = json!(false);
             app.state::<Runtime>()
-                .live
+                .disk
                 .lock()
                 .map_err(|_| "Preferences unavailable")?
                 .set_pref("navigation_overlay_position", &Value::Null)?;
@@ -211,12 +232,16 @@ pub async fn navigation_overlay_action(app: tauri::AppHandle, action: String) ->
         }
         "previous" | "confirm" => {
             let v = payload(&app)?;
+            let request = if action == "previous" {
+                crate::navigation::NavigationAction::Previous
+            } else {
+                crate::navigation::NavigationAction::Confirm
+            };
             crate::navigation_desktop::navigation_action(
                 app.clone(),
                 v["commanderId"].as_str().unwrap_or_default().into(),
                 v["demo"] == true,
-                action,
-                Value::Null,
+                request,
             )?;
         }
         "settings" => {

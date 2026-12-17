@@ -1,0 +1,905 @@
+{
+  "engineerDistance": {
+    "title": {
+      "straightLineSystem": "Расстояние по прямой между системами от вашего текущего положения по журналу; это не маршрут прыжков и не расстояние до станции."
+    },
+    "text": {
+      "distanceUnavailable": "Расстояние недоступно",
+      "ly": "{{distance}} св. лет"
+    },
+    "band": {
+      "unavailable": "Расстояние недоступно",
+      "here": "В этой системе",
+      "near": "В пределах 100 св. лет",
+      "mid": "100–500 св. лет",
+      "far": "500–1 000 св. лет",
+      "veryFar": "1 000+ св. лет"
+    }
+  },
+  "engineerPlans": {
+    "title": {
+      "engineerLocationsBlueprints": "Местоположения инженеров и чертежи"
+    },
+    "placeholder": {
+      "searchEngineerSystem": "Поиск инженера, системы или требования…"
+    },
+    "text": {
+      "reference": "Справка ",
+      "inaraEngineerRequirements": "Требования инженеров на Inara",
+      "referralGradesGenerally": ". По рекомендации обычно открывается доступ к классам G3–G4; проверьте фактическое приглашение. Реальный доступ подтверждает только EngineerProgress.",
+      "accessUnknown": "Доступ неизвестен",
+      "meetingDiscovery": "ЗНАКОМСТВО / ОБНАРУЖЕНИЕ",
+      "unlockRequirement": "УСЛОВИЕ РАЗБЛОКИРОВКИ",
+      "referralAnotherEngineer": "РЕКОМЕНДАЦИЯ К ДРУГОМУ ИНЖЕНЕРУ",
+      "rankRequirement": "Требования к рангу:",
+      "notRecorded": "Не записано",
+      "recordedRankMeets": "Записанный ранг соответствует условию",
+      "recordedRankBelow": "Записанный ранг ниже требуемого"
+    },
+    "accessible": {
+      "locations": "Местоположения: {{label}}",
+      "referenceFor": "Справка: {{name}}"
+    }
+  },
+  "engineerPortrait": {
+    "accessible": {
+      "portraitUnavailableFor": "Портрет недоступен для {{name}}"
+    },
+    "alt": {
+      "portrait": "Портрет: {{name}}"
+    }
+  },
+  "engineerRequirements": {
+    "accessible": {
+      "unlockRequirementsFor": "Условия разблокировки: {{name}}"
+    },
+    "heading": {
+      "unlock": "Для разблокировки"
+    },
+    "text": {
+      "provide": "Сдать ",
+      "visit": "Посетить ",
+      "invitationConditions": "Условия приглашения",
+      "referral": " и рекомендация",
+      "partialDeliveriesTask": "Частичные поставки и выполнение задания по этим записям не подтверждаются.",
+      "viewRequirementsInara": "Посмотреть требования на Inara",
+      "invitationRecordedPartial": "Приглашение записано. Частичные поставки и выполнение задания по этим записям не подтверждаются; доступ обновится, когда журнал сообщит Unlocked.",
+      "unlockRequirementsNot": "Условий разблокировки нет во встроенном справочнике. Проверьте этого инженера в игре или на Inara."
+    },
+    "message": {
+      "referralAnotherEngineer": "Рекомендация к другому инженеру: {{referral}}"
+    }
+  },
+  "engineerServices": {
+    "accessible": {
+      "engineeringTypesFor": "Типы модификаций: {{name}}"
+    },
+    "heading": {
+      "suitWeaponUpgrades": "Улучшения костюмов и оружия",
+      "engineeringTypes": "Типы модификаций"
+    },
+    "text": {
+      "engineeringTypesNot": "Типов модификаций нет во встроенном справочнике."
+    }
+  },
+  "engineerPinnedBlueprint": {
+    "accessible": {
+      "for": "{{value}}{{value2}} для {{name}}",
+      "manualBlueprintFor": "{{value}}Чертёж, введённый вручную, для {{name}}"
+    },
+    "option": {
+      "noneRecorded": "Нет записей",
+      "otherEnterManually": "Другое / ввести вручную…"
+    },
+    "placeholder": {
+      "moduleBlueprintName": "Модуль и название чертежа"
+    },
+    "text": {
+      "savedUpgrade": "Сохранённое улучшение",
+      "pinned": "Закреплено",
+      "pinnedManual": "Закреплённый чертёж (вручную)",
+      "savedManual": "Сохранённое улучшение (вручную)",
+      "pinnedBlueprint": "Закреплённый чертёж",
+      "reference": "Справка ",
+      "moduleNotRecorded": "{{blueprint}} · модуль не записан"
+    }
+  },
+  "status": {
+    "text": {
+      "accessG": " · Доступ G{{c}}"
+    },
+    "progress": {
+      "known": "Известен",
+      "invited": "Приглашение получено",
+      "acquainted": "Знакомство состоялось",
+      "unlocked": "Доступ открыт",
+      "barred": "Доступ запрещён",
+      "unknown": "Неизвестно"
+    }
+  },
+  "engineeringWorkbench": {
+    "accessible": {
+      "engineersSections": "Разделы инженеров",
+      "engineeringSystem": "Система инженера"
+    },
+    "heading": {
+      "pinnedBlueprints": "Закреплённые чертежи",
+      "suggestedProgression": "Рекомендуемый порядок"
+    },
+    "text": {
+      "localPlansPer": "Локальные планы для каждого командира. Сверьте их с закреплёнными чертежами в игре.",
+      "planNextUpgrade": "Спланируйте следующее улучшение ·",
+      "cmdr": "КМДР {{name}} · {{mode}}",
+      "selectCommander": "Выберите командира",
+      "simulated": " · СИМУЛЯЦИЯ",
+      "engineeringFocus": "Цель модификаций",
+      "inaraReference": "Справка Inara",
+      "verified": "· проверено ",
+      "solidLinesReal": ". Сплошные линии — реальные рекомендации. Предлагаемый порядок носит рекомендательный характер. Нет истории в журнале — статус неизвестен.",
+      "blueprintPins": "Закреплённые чертежи: ",
+      "loadingSavedEngineering": "Загрузка сохранённых планов модификаций…",
+      "savingLocalPlan": "Сохранение локального плана…",
+      "unlocked": "Доступ открыт",
+      "invited": "Приглашение получено",
+      "independentRootsAlternatives": "Независимые корни — это альтернативы, а не рекомендации. Выберите узел, чтобы увидеть его условия и максимальные услуги.",
+      "unlockRequirementsEvidence": "Условия разблокировки · проверка по записям",
+      "invitedNotUnlocked": "Приглашение — ещё не открытый доступ. Локальные проверки никогда не меняют доступ в игре. Счётчики журнала могут быть историческими снимками.",
+      "guidanceNextSteps": "Рекомендации и следующие шаги",
+      "nextBestAction": "ЛУЧШИЙ СЛЕДУЮЩИЙ ШАГ",
+      "prerequisitesFirstThen": "Сначала предварительные условия, затем записанный доступ, невыполненные проверки и расстояние по прямой. Маршрут и выпадение материалов не гарантируются.",
+      "providesSelectedUpgrades": "Предлагает выбранные улучшения",
+      "requiredReferralAncestor": "Требуется рекомендующий инженер выше по цепочке",
+      "outstandingUnknownChecks": "невыполненные / неизвестные проверки"
+    },
+    "action": {
+      "shipEngineers": "Инженеры кораблей",
+      "odysseyEngineers": "Инженеры Odyssey",
+      "saveFocusGoal": "Сохранить цель",
+      "reloadPins": "Перезагрузить закреплённые",
+      "reloadSavedPlans": "Перезагрузить сохранённые планы",
+      "addUnlockGoal": "Добавить цель разблокировки",
+      "materialsTradePlanner": "Планировщик материалов и обмена",
+      "findTraders": "Найти торговцев материалами",
+      "galaxyInformation": "Сведения о галактике"
+    },
+    "title": {
+      "engineerUnlockTree": "Дерево доступа к инженерам",
+      "selectedEngineer": "Выбранный инженер"
+    },
+    "tab": {
+      "overview": "Обзор",
+      "engineeringPlanner": "Планировщик модификаций",
+      "unlockTree": "Дерево доступа",
+      "pinnedBlueprints": "Закреплённые чертежи"
+    },
+    "focus": {
+      "jumpRange": "Дальность прыжка / FSD",
+      "thrusters": "Двигатели",
+      "shields": "Щиты",
+      "weapons": "Оружие и бой",
+      "powerPlant": "Силовая установка",
+      "powerDistributor": "Распределитель питания",
+      "armour": "Броня и корпус",
+      "sensors": "Сенсоры и вспомогательные модули",
+      "otherShip": "Прочие модификации корабля",
+      "odysseySuits": "Костюмы Odyssey",
+      "odysseyWeapons": "Оружие Odyssey",
+      "allEngineers": "Все инженеры"
+    }
+  },
+  "unlockGraph": {
+    "accessible": {
+      "scrollableEngineerReferral": "Прокручиваемая схема рекомендаций инженеров",
+      "selectEngineer": "Выберите инженера {{name}}"
+    },
+    "text": {
+      "services": " · +{{value}} услуг",
+      "from": "По рекомендации {{value}}",
+      "independentDiscovery": "Независимое открытие",
+      "referralAncestor": " · Рекомендующий инженер выше по цепочке"
+    }
+  },
+  "requirementCard": {
+    "accessible": {
+      "requirement": "Требование: {{text}}",
+      "manualAmountFor": "Количество вручную для {{text}}"
+    },
+    "text": {
+      "conditionEstablished": "✓ Условие выполнено",
+      "requirementPending": "Требование не выполнено",
+      "completionUnknown": "Выполнение неизвестно",
+      "required": " · Требуется {{value}}",
+      "recorded": " · Записано {{value}}",
+      "progressUnknown": " · Прогресс неизвестен",
+      "missing": " · Не хватает {{value}}",
+      "manualNoteConflicts": "Ручная запись противоречит журналу или выведенным данным. Сохранены обе; проверьте ручную запись.",
+      "manualTracking": "Ручное отслеживание ",
+      "saved": "· сохранено",
+      "localCompletion": "Локальная отметка о выполнении",
+      "recordedAmount": "Записанное количество",
+      "evidenceNote": "Примечание о подтверждении"
+    },
+    "action": {
+      "saveManualRecord": "Сохранить ручную запись",
+      "clearManualRecord": "Очистить ручную запись"
+    },
+    "option": {
+      "manuallyCompleted": "Выполнено (вручную)",
+      "manuallyIncomplete": "Не выполнено (вручную)"
+    },
+    "message": {
+      "select": "Выберите {{parent}}"
+    }
+  },
+  "upgradePlanner": {
+    "title": {
+      "editEngineeringGoal": "Изменить цель модификации",
+      "engineeringBlueprintPlanner": "Планировщик чертежей модификаций",
+      "fixedModificationMaterials": "Материалы фиксированной модификации",
+      "estimatedRollMaterials": "Ориентировочные материалы на применения",
+      "fixedExperimentalCost": "Фиксированная цена экспериментального эффекта — одно применение",
+      "combinedMaterialBudget": "Общий бюджет материалов"
+    },
+    "text": {
+      "equipmentModification": "Оборудование и модификация",
+      "engineeringCategory": "Категория модификаций",
+      "compatibleModule": "Совместимый модуль",
+      "blueprint": "Чертёж",
+      "desiredGrade": "Желаемый уровень",
+      "experimentalEffect": "Экспериментальный эффект",
+      "goalName": "Название цели",
+      "recipeSource": "Источник рецепта",
+      "catalogPlanningTarget": "Цель планирования из каталога; наличие у вас не записано.",
+      "lastLoadoutEngineering": " · Модификация по последнему оснащению: {{value}} G{{value2}}. Этот снимок может быть устаревшим; оставшиеся применения укажите ниже.",
+      "estimatedRemainingRolls": "Ориентировочно оставшиеся применения — можно изменить, не гарантируется",
+      "defaultBudgetUses": "По умолчанию бюджет рассчитан на 1 / 2 / 3 / 4 / 5 применений. Для выполненных уровней укажите 0 и учтите частичный прогресс в игре. Полное выполнение по уровню модификации не предполагается.",
+      "recordedWorkshopAccess": "Записанный доступ к мастерской ниже запланированного уровня. Повысьте доступ, прежде чем применять эту цель.",
+      "combinedStockShortages": "Общий запас и нехватка",
+      "noCompatibleVerified": "Для этого выбора нет совместимого проверенного рецепта или модуля.",
+      "goalSaved": "Цель модификации сохранена локально. Запасы и оснащение не изменены.",
+      "personalRecipeNote": "Фиксированная разовая модификация инженера · {{credits}} Cr. Наличие целевого модуля и свободные слоты модификаций нужно проверить в игре. Предлагается только совместимое оборудование, сверенное со справочником; уровни экспериментальных эффектов здесь не применяются."
+    },
+    "option": {
+      "none": "Нет"
+    },
+    "placeholder": {
+      "useUpgradeName": "Использовать название улучшения"
+    },
+    "action": {
+      "useRecordedModule": "Учесть записанный прогресс модуля в бюджете",
+      "saveGoalChanges": "Сохранить изменения цели",
+      "saveEngineeringGoal": "Сохранить цель модификации",
+      "cancelEdit": "Отменить изменения",
+      "saveManualBlueprint": "Сохранить чертёж вручную",
+      "saveManualUpgrade": "Сохранить заметку об улучшении",
+      "openPlannedBuild": "Открыть запланированную сборку",
+      "openMaterialsTrade": "Открыть планировщик материалов / обмена"
+    },
+    "message": {
+      "catalogTarget": "{{value}} · цель из каталога",
+      "maximumG": "{{name}} · максимум G{{grade}}",
+      "grade": "Уровень {{value}}"
+    },
+    "label": {
+      "recordedModulesLocal": "Записанные модули и локальные сборки",
+      "catalogTargetsOwnership": "Цели из каталога — наличие не проверено"
+    }
+  },
+  "materialBudget": {
+    "text": {
+      "grade": "Класс {{grade}}",
+      "personalEquipmentMaterial": "Материал личного снаряжения · без класса материалов кораблей",
+      "required": "Требуется",
+      "recorded": "Записано",
+      "missing": "Не хватает",
+      "noMaterialRequirements": "Для выбранного оставшегося бюджета материалы не требуются.",
+      "unknownStockRemains": "Неизвестный запас остаётся неизвестным. Снимки могут устареть; проверьте запасы перед поездкой. Обмен у торговцев рассчитывается по записанному запасу с помощью калькулятора обмена."
+    },
+    "message": {
+      "possibleTrade": "Возможный обмен: {{trade}}"
+    }
+  },
+  "goalList": {
+    "title": {
+      "personalEngineeringGoals": "Личные цели модификаций"
+    },
+    "text": {
+      "savedPerCommander": "Сохраняется для каждого командира и профиля Live/Legacy. Цели воспроизведения хранятся отдельно. Отметка о выполнении здесь — это локальный прогресс планирования; реальный доступ определяется по журналу.",
+      "planSavedShip": "Спланировать сохранённую сборку корабля",
+      "buildHasNo": "В этой сборке нет поддерживаемых модификаций с уровнями для планирования.",
+      "noSavedGoals": "Нет сохранённых целей. Сохраните улучшение, инженера или текущую цель, чтобы начать план."
+    },
+    "option": {
+      "selectLocalBuild": "Выберите локальную сборку"
+    },
+    "action": {
+      "saveBuildEngineering": "Сохранить цель модификации сборки"
+    }
+  },
+  "goalCard": {
+    "accessible": {
+      "engineeringGoal": "Цель модификации: {{name}}"
+    },
+    "text": {
+      "locallyComplete": "Выполнено локально",
+      "accessRequirementsEstablished": "Условия доступа выполнены",
+      "linkedBuildUnavailable": "Связанная сборка недоступна; её бюджет материалов неизвестен. Цель сохранена.",
+      "editGoalName": "Изменить название цели и заметки",
+      "goalName": "Название цели",
+      "planningNotes": "Заметки к плану"
+    },
+    "title": {
+      "goalMaterials": "Материалы для цели"
+    },
+    "action": {
+      "saveNameNotes": "Сохранить название и заметки",
+      "editUpgradePlan": "Изменить план улучшения",
+      "selectGoalEngineers": "Выбрать инженеров для цели",
+      "resume": "Продолжить",
+      "pause": "Приостановить",
+      "reopen": "Открыть снова",
+      "markLocallyComplete": "Отметить как выполненное",
+      "openPlannedBuild": "Открыть запланированную сборку",
+      "removeGoal": "Удалить цель"
+    },
+    "message": {
+      "next": "Далее: {{c}}",
+      "remainingMaterialBudget": "Оставшийся бюджет материалов ({{length}} типов)"
+    },
+    "state": {
+      "active": "активна",
+      "paused": "приостановлена"
+    }
+  },
+  "engineersSummary": {
+    "accessible": {
+      "nearbyEngineers": "Инженеры поблизости"
+    }
+  },
+  "engineerSummaryEntry": {
+    "accessible": {
+      "dashboardEngineer": "Инженер на панели: {{Engineer}}"
+    },
+    "title": {
+      "accessGrade": "Уровень доступа {{value}}"
+    },
+    "text": {
+      "accessGrade": "Уровень доступа {{value}}",
+      "unlockRequirements": "Условия разблокировки"
+    }
+  },
+  "engineersOverview": {
+    "title": {
+      "engineers": "Инженеры",
+      "commanderProgress": "Прогресс командира",
+      "progressionChecklist": "Контрольный список прогресса"
+    },
+    "placeholder": {
+      "searchEngineers": "Поиск инженеров…"
+    },
+    "text": {
+      "engineeringTypesShow": "Для каждого типа модификаций указан максимальный уровень, который предлагает инженер; ваш доступ может быть ниже.",
+      "inaraReference": "Справка Inara",
+      "pinnedBlueprintsEntered": ". Закреплённые чертежи вводятся вручную и сохраняются для каждого командира. Приведите их в соответствие с закреплёнными в игре. Записи для личного снаряжения сохраняются как заметки об улучшениях.",
+      "savingBlueprint": "Сохранение чертежа…",
+      "accessGrade": "Уровень доступа",
+      "progress": "Прогресс",
+      "chooseModuleBlueprint": "Выберите модуль и чертёж в разделе «Корабли и сборки», чтобы увидеть требуемые материалы и инженеров из каталога, которые его выполняют. Справка выше содержит известные местоположения и требования. Выполнение незаписанных условий по полётам, торговле, добыче, пропускам и рекомендациям нужно проверять в игре.",
+      "eyebrow": "ПРОГРЕСС ИНЖЕНЕРИИ",
+      "nearestFrom": "Сначала ближайшие · от {{system}}. Расстояния по прямой, в св. годах.",
+      "nearestUnknown": "Сначала ближайшие · текущее положение неизвестно. Расстояния по прямой, в св. годах.",
+      "noMatch": "Нет подходящего прогресса инженеров",
+      "noMatchDetail": "Записи EngineerProgress подтверждают доступ. Отсутствующая история помечается как неизвестная."
+    },
+    "action": {
+      "retryLoadingPins": "Повторить загрузку закреплённых"
+    },
+    "accessible": {
+      "progress": "Прогресс: {{label}}",
+      "progressFor": "Прогресс: {{Engineer}}"
+    },
+    "message": {
+      "catalogedBlueprints": "Чертежи в каталоге ({{length}})"
+    }
+  },
+  "missions": {
+    "heading": {
+      "missions": "Миссии"
+    },
+    "text": {
+      "acceptedMissionsProgress": "Принятые миссии, прогресс и планирование пунктов назначения.",
+      "simulatedReplayMission": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ · записи миссий отделены от реальной игры.",
+      "includeHistory": "Показать историю",
+      "mission": "Миссия",
+      "faction": "Фракция",
+      "destination": "Пункт назначения",
+      "reward": "Награда",
+      "expiry": "Срок",
+      "status": "Статус",
+      "journalRecord": "Запись в журнале",
+      "cr": "{{value}} Cr",
+      "pastExpiryAwaiting": "Срок истёк; ожидается статус от игры",
+      "destinationPlanner": " Планировщик пунктов назначения ",
+      "orderAcceptedMission": "Упорядочить остановки по принятым миссиям",
+      "missionBoardOffers": "Предложения на доске миссий не попадают в стандартные журналы. Статус и прогресс обновляются по событиям принятых миссий."
+    },
+    "title": {
+      "missionLog": "Журнал миссий",
+      "missionTracker": "Трекер миссий"
+    },
+    "placeholder": {
+      "searchMissions": "Поиск миссий…"
+    },
+    "message": {
+      "shown": "Показано: {{length}} ·{{value2}}{{length3}} активных"
+    },
+    "status": {
+      "active": "Активна",
+      "notInSnapshot": "Больше нет в списке активных",
+      "completed": "Выполнена",
+      "failed": "Провалена",
+      "abandoned": "Брошена",
+      "unknown": "Неизвестно"
+    },
+    "groupBy": {
+      "type": "Тип",
+      "unknownDestination": "Неизвестный пункт назначения"
+    }
+  },
+  "materialCollectionNotice": {
+    "accessible": {
+      "materialCollectionStorage": "Хранилище собранных материалов",
+      "dismissMaterialCollection": "Закрыть уведомление о сборе материалов",
+      "storageUsed": "{{name}}: занято в хранилище"
+    },
+    "text": {
+      "materialsCollected": " СОБРАНЫ МАТЕРИАЛЫ",
+      "stored": "{{owned}}{{value}} в хранилище",
+      "inventoryTotalUnknown": "Общий запас неизвестен",
+      "limitUnverified": "лимит не проверен",
+      "spaceLeft": "свободно",
+      "storageLimitsApply": "Лимит хранения действует для каждого материала · Последние подобранные · Исчезнет через 30 секунд"
+    }
+  },
+  "materialDetails": {
+    "text": {
+      "material": " Материал ",
+      "grade": "· Класс ",
+      "unknown": "неизвестно",
+      "ownedLimitUnverified": "В наличии · лимит не проверен",
+      "ownedCapacity": "В наличии / вместимость",
+      "neededForBuilds": "Нужно для сборок / активных целей",
+      "selectSourceClick": "Выберите источник. Нажмите на название системы или координаты, чтобы скопировать их; названия планет — обычный текст.",
+      "useCurrentHge": "Использовать текущие кандидаты HGE",
+      "surfaceCoordinates": "КООРДИНАТЫ НА ПОВЕРХНОСТИ",
+      "noFixedCoordinates": "Нет фиксированных координат",
+      "distanceUnavailable": "Расстояние недоступно",
+      "ly": "{{dist}} св. лет",
+      "reported": "Сообщено {{observedAt}}",
+      "reportDateUnknown": "Дата отчета неизвестна",
+      "referenceReviewed": " · Справочник проверен 2026-10-14",
+      "sourceReference": "Справочный источник ↗",
+      "system": "Система",
+      "planetBody": "Планета / Тело",
+      "siteName": "Название места",
+      "latitude": "Широта",
+      "longitude": "Долгота",
+      "observedDate": "Дата наблюдения",
+      "gameVersion": "Версия игры",
+      "notes": "Примечания",
+      "iPersonallyVerified": " Я лично проверил этот материал на этих координатах.",
+      "collectRawMaterials": "Сырьё собирают на поверхности планет, в подходящих биологических и геологических образованиях, при добыче на астероидах или получают в награду за миссии. Нужный элемент должен действительно встречаться на планете или в этом месте.",
+      "obtainEncodedData": "Закодированные данные получают, сканируя корабли, следы РСД, маяки данных и подходящие точки данных на поверхности, или выбирают в награду за миссии. Конкретные места дают определённые семейства данных, а не все закодированные материалы.",
+      "collectManufacturedMaterials": "Произведённые материалы собирают с обломков кораблей, в источниках сигналов, среди обломков на поверхности и получают в награду за миссии. Смотрите список источников для конкретного материала; условия для HGE — это прогнозы.",
+      "perMaterialCapacity": " · Лимит на каждый материал:",
+      "noQuantityRecorded": "В выбранном профиле количество этого материала не записано.",
+      "ownedSelectedCommander": "{{owned}} в запасе выбранного командира.",
+      "required": "Требуется ",
+      "stockUnknown": "запас неизвестен",
+      "missingForSaved": "Не хватает {{missing}} для планов сохранённых сборок",
+      "quantitiesNotReserved": ". Количества не резервируются.",
+      "noSupportedShip": "Ни один поддерживаемый чертёж корабля во встроенном каталоге не использует этот материал.",
+      "tradeWithinMaterial": "Обменивайте в пределах этого типа материалов. Обмен между разными семействами стоит дороже; количества приблизительны, пока вы не воспользуетесь настоящим торговцем материалами.",
+      "referenceVersion": "Версия справочника ",
+      "reportsPreserveTheir": ". Отчёты сохраняют исходные даты. Старые отчёты и различия рельефа между Live и Legacy явно отмечены. Расстояния считаются только по известным звёздным координатам.",
+      "sourceSitesReference": "Места-источники — это ориентировочные области; прибытие по координатам не подтверждает наличие залежей. Сверяйтесь с картой в игре и фактически собранным материалом. Личные места хранятся отдельно для этого командира и режима.",
+      "reference": "Справка ↗"
+    },
+    "accessible": {
+      "closeMaterialDetails": "Закрыть сведения о материале",
+      "materialDetailSections": "Разделы сведений о материале",
+      "locationType": "Тип местоположения",
+      "copySystem": "Копировать систему {{systemName}}",
+      "copyCoordinates": "Копировать координаты {{value}}, {{value2}}"
+    },
+    "action": {
+      "personalLocation": " Личное место",
+      "removePersonalSite": "Удалить личное место",
+      "saving": "Сохранение…",
+      "savePersonalLocation": "Сохранить личное место",
+      "findNearbyMaterial": "Найти ближайших торговцев материалами",
+      "backLocations": "Назад к местам",
+      "copySystem": " Копировать систему",
+      "findHgeCandidates": " Найти кандидаты HGE",
+      "trackLocation": " Отслеживать место",
+      "addWatchlist": " Добавить в список наблюдения",
+      "close": " Закрыть"
+    },
+    "heading": {
+      "personallyVerifiedSurface": "Лично проверенное место на поверхности",
+      "acquisition": "Получение",
+      "savedBuilds": "Сохранённые сборки",
+      "sourceFarmingNotes": "Источники и заметки о фарме"
+    },
+    "option": {
+      "live": "Live",
+      "legacy": "Legacy"
+    },
+    "message": {
+      "blueprintsUsing": "Чертежи с материалом {{name}}",
+      "materialTrading": "Обмен материалов: {{category}}",
+      "receive": "Отдать {{pay}} {{name}} → получить {{receive}} {{name4}} ·{{value5}}{{owned}} записано в запасе",
+      "familyGrade": "Семейство: {{family}} · Класс {{grade}}",
+      "sourceRequired": "{{source}} · требуется {{required}}",
+      "storedLocationsInvalid": "Сохранённые личные места повреждены; исходные данные сохранены.",
+      "systemCopied": "Система скопирована",
+      "coordinatesCopied": "Координаты скопированы",
+      "clipboardUnavailable": "Буфер обмена недоступен. Выделите показанный текст и скопируйте его вручную.",
+      "trackerOpened": "Surface Tracker открыт. Отслеживание продолжится после закрытия этого окна.",
+      "trackerPreviewSaved": "Цель сохранена для имитации трекера в браузере.",
+      "confirmVerified": "Подтвердите, что вы лично проверили это место.",
+      "personalSaved": "Личное место сохранено отдельно от справочных.",
+      "noReliableSite": "Во встроенном справочнике пока нет надёжного места для этого материала. Способы получения смотрите во вкладке «Подробности» или добавьте лично проверенное место.",
+      "noReliableSiteOfType": "Во встроенном справочнике пока нет надёжного места этого типа для этого материала. Способы получения смотрите во вкладке «Подробности» или добавьте лично проверенное место.",
+      "buildRequires": "{{build}} · требуется: {{amount}}",
+      "addedToWatchlist": "Добавлено в список наблюдения",
+      "goalRequired": "Цель: {{name}} · требуется {{required}}"
+    },
+    "tab": {
+      "bestLocations": "Лучшие места",
+      "details": "Подробности",
+      "usedIn": "Где используется",
+      "traders": "Торговцы",
+      "notes": "Заметки"
+    },
+    "filter": {
+      "all": "Все",
+      "surface": "Поверхность",
+      "hge": "HGE",
+      "mission": "Задания",
+      "other": "Другие"
+    }
+  },
+  "materialTraderLocations": {
+    "action": {
+      "searching": "Поиск…",
+      "searchTradersWithin": "Искать торговцев в пределах 100 св. лет"
+    },
+    "text": {
+      "specialMaterialOutside": "Это особый материал вне стандартных семейств торговцев материалами.",
+      "simulatedReplayDoes": "Воспроизведение симуляции не обращается к внешним сервисам.",
+      "enableSpanshSystem": "Включите передачу названий систем в Spansh в настройках, чтобы искать реальные отчёты сообщества о станциях.",
+      "currentSystemUnknown": "Текущая система неизвестна.",
+      "cachedCommunityReports": "Отчёты сообщества из кэша",
+      "communityReports": "Отчёты сообщества",
+      "noMatchingTrader": "Подходящих торговцев не найдено.",
+      "ly": "{{value}} св. лет",
+      "distanceUnavailable": "Расстояние недоступно",
+      "unknown": "неизвестно"
+    },
+    "message": {
+      "nearby": "Торговцы поблизости: {{value}}",
+      "source": "{{provider}} · {{kind}} · Получено {{time}}",
+      "distanceUpdated": "{{distance}} · Обновлено {{time}}"
+    }
+  },
+  "materialTile": {
+    "accessible": {
+      "detailsFor": "Сведения о материале {{name}}",
+      "gradeUnknown": "Класс неизвестен",
+      "grade": "Класс {{grade}}",
+      "favorite": "В избранное: {{symbol}}"
+    },
+    "text": {
+      "quantityUnknown": "Количество неизвестно",
+      "owned": "{{owned}} в наличии",
+      "limitUnverified": "Лимит не проверен",
+      "needStockUnknown": "Нужно {{required}} · запас неизвестен",
+      "short": "Не хватает {{missing}}",
+      "readyPlanned": "Готово · запланировано {{required}}"
+    }
+  },
+  "materials": {
+    "text": {
+      "commanderInventory": "ЗАПАС КОМАНДИРА",
+      "inventoryEngineeringRequirements": "Ваш запас, требования модификаций и места добычи ресурсов",
+      "simulatedReplayQuantities": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ · количества и навигация отделены от реальных записей командира",
+      "grade": "Класс",
+      "ownedOnly": "Только в наличии",
+      "missingForBuilds": "Не хватает для сборок",
+      "watchlistOnly": "Только из списка наблюдения",
+      "family": "Семейство",
+      "sort": "Сортировка",
+      "noMatchingMaterials": "Подходящих материалов нет. Измените или сбросьте фильтры.",
+      "nonTradableMaterials": "Материалы, не подлежащие обмену",
+      "alphabeticalOrder": "Алфавитный порядок",
+      "engineeringMaterials": "Материалы для модификаций",
+      "surfaceTrackerBrowser": "Предпросмотр Surface Tracker в браузере (симуляция)"
+    },
+    "heading": {
+      "materials": "Материалы"
+    },
+    "action": {
+      "inventory": "Запас",
+      "tradePlanner": "Планировщик обмена",
+      "tracker": " Трекер",
+      "all": "Все",
+      "resetFilters": " Сбросить фильтры"
+    },
+    "accessible": {
+      "materialType": "Тип материала",
+      "materialFilters": "Фильтры материалов",
+      "searchMaterials": "Поиск материалов",
+      "materialGrade": "Класс материала",
+      "grade": "Класс {{g}}",
+      "materialFamily": "Семейство материала",
+      "materialSort": "Сортировка материалов",
+      "family": "Семейство: {{category}}"
+    },
+    "placeholder": {
+      "searchMaterials": "Поиск материалов…"
+    },
+    "option": {
+      "allFamilies": "Все семейства",
+      "allSpecialMaterials": "Все особые материалы"
+    },
+    "title": {
+      "cargoOdysseyInventory": "Груз и снаряжение Odyssey",
+      "cargoSnapshot": "Снимок груза",
+      "backpackSnapshot": "Снимок рюкзака",
+      "shipLockerSnapshot": "Снимок шкафчика на корабле"
+    },
+    "message": {
+      "engineeringGoalsCould": "Не удалось загрузить цели модификаций: {{error}}",
+      "materialsCapacitiesApply": "{{length}} материалов · лимит действует для каждого материала",
+      "edcdFdevidsCatalogue": "EDCD / FDevIDs · каталог {{value}} · Лимиты G1–G5 указаны для каждого материала. В наличии учтены и записанные материалы вне каталога. Планы включают сохранённые сборки и дополнительные активные цели; связанные сборки учитываются один раз. Лимиты особых материалов неизвестны до проверки.",
+      "categoryTitle": "Материалы: {{category}}"
+    },
+    "tab": {
+      "raw": "Сырьё",
+      "manufactured": "Произведённые",
+      "encoded": "Закодированные"
+    }
+  },
+  "materialRequirements": {
+    "text": {
+      "material": "Материал",
+      "required": "Требуется",
+      "owned": "В наличии",
+      "missing": "Не хватает",
+      "noEngineeringMaterial": "Требования к материалам для модификаций не выбраны."
+    }
+  },
+  "materialTrade": {
+    "error": {
+      "differentMaterials": "Выберите два разных обмениваемых материала одной категории",
+      "wantedRange": "Укажите от {{min}} до {{max}} единиц материала для получения"
+    }
+  },
+  "personalLocation": {
+    "error": {
+      "invalid": "Недопустимое личное место",
+      "incomplete": "Укажите материал, систему, тело, название места и корректные координаты"
+    }
+  },
+  "engineeringPlanner": {
+    "error": {
+      "unreadable": "Сохранённый планировщик не читается. Исходные данные сохранены.",
+      "unsupported": "Неподдерживаемые данные планировщика. Исходные данные сохранены.",
+      "invalidGoal": "Недопустимая сохранённая цель. Исходные данные сохранены.",
+      "personalRecipeMissing": "Ссылка на личный рецепт недоступна.",
+      "incompatibleUpgrade": "Сохранённое улучшение несовместимо со встроенным каталогом.",
+      "invalidRollBudget": "Недопустимое сохранённое число попыток.",
+      "invalidCheck": "Недопустимая ручная отметка. Исходные данные сохранены."
+    },
+    "module": {
+      "recorded": "{{module}} · {{ship}} / {{slot}} (записанное оснащение)",
+      "stored": "{{module}} · на хранении (записано)",
+      "planned": "{{module}} · план {{build}} / {{slot}} (наличие не подтверждено)"
+    },
+    "evidence": {
+      "journalConfirmed": "Подтверждено журналом",
+      "manuallyRecorded": "Записано вручную",
+      "derived": "Выведено",
+      "unknown": "Неизвестно"
+    },
+    "good": {
+      "amount": "{{amount}} × {{good}}",
+      "minedAmount": "{{amount}} × {{good}} (добыто)"
+    },
+    "trade": "{{cost}} × {{from}} → {{gained}} × {{to}}",
+    "measured": {
+      "distance": "Статистика: наибольшее расстояние от стартовой системы карьеры, а не от вашего текущего положения.",
+      "mining": "Объём добычи по общей статистике. Это не подтверждает, что был добыт конкретный товар.",
+      "markets": "Разные рынки по общей статистике.",
+      "blackMarkets": "Разные чёрные рынки по общей статистике.",
+      "bounties": "Полученные награды за головы по общей статистике."
+    },
+    "requirement": {
+      "referral": "Рекомендация: {{engineer}}",
+      "referralShipDetail": "Добейтесь доступа G3–G4 у этого инженера. Выполнение подтверждает только фактическая рекомендация или приглашение, а не один лишь ранг.",
+      "referralPersonalDetail": "Выполните задание рекомендующего инженера на доступ и рекомендацию: {{task}}. Нужны все предшествующие инженеры.",
+      "referralAction": "Выберите {{engineer}} и выполните условия рекомендации.",
+      "conditionDetail": "Сохранённый журнал не подтверждает это условие полностью. Проверьте репутацию, допуски или активность в игре.",
+      "completeOrVerify": "Выполните или проверьте: {{condition}}.",
+      "rank": "Ранг ({{category}}): {{condition}}",
+      "rankDetail": "Запись Rank / Promotion в журнале. Числа — индексы рангов, а не проценты.",
+      "rankAction": "Достигните нужного ранга ({{category}}).",
+      "deliveryDetail": "EngineerContribution TotalQuantity фиксирует поставку. Груз или запас материалов сами по себе поставку не подтверждают.",
+      "uncalculatedDetail": "Это условие нельзя надёжно рассчитать по сохранённым данным; подтвердите его в игре.",
+      "deliverAction": "Добудьте недостающее и доставьте на {{base}}.",
+      "outgoingReferral": "Рекомендация к следующему инженеру: {{condition}}",
+      "outgoingReferralDetail": "Это пожертвование даёт рекомендацию к другому инженеру; оно не связано с доступом к этой мастерской.",
+      "outgoingReferralAction": "Передайте {{engineer}}: {{condition}} — для следующей рекомендации.",
+      "unlockedDetail": "Журнал отмечает доступ к этому инженеру как открытый, что подтверждает прежние условия доступа. Точные объёмы поставок недоступны.",
+      "manualDetail": "Только локальная заметка. Она не подтверждает реальный доступ в игре."
+    },
+    "rank": {
+      "category": {
+        "exploration": "Исследование",
+        "combat": "Бой",
+        "trade": "Торговля",
+        "federation": "Федерация",
+        "empire": "Империя"
+      },
+      "condition": {
+        "exploration": "{{rank}}",
+        "combat": "{{rank}}",
+        "trade": "{{rank}}",
+        "federalNavy": "{{rank}}",
+        "index": "ранг {{value}}",
+        "imperialNavy": "{{rank}}"
+      }
+    },
+    "next": {
+      "barred": "Проверьте ограничения доступа к инженеру в игре; записанный статус — «Доступ запрещён».",
+      "conflict": "Проверьте противоречащие ручные записи и данные журнала: {{requirement}}.",
+      "visit": "Посетите {{base}}, чтобы применить запланированные улучшения.",
+      "verifyInvitation": "Проверьте приглашение и посетите мастерскую. Ручные списки проверок не подтверждают реальный доступ.",
+      "improveAccess": "Повысьте доступ к мастерской {{engineer}} с G{{from}} до G{{to}}.",
+      "acquire": "Добудьте: {{good}} × {{amount}}.{{sourcing}}",
+      "possibleTrade": " Возможный обмен из записанного запаса: {{trade}}.",
+      "openSourcing": " Откройте «Материалы» или «Торговцы», чтобы спланировать добычу.",
+      "verifyStock": "Проверьте запас ({{good}}) перед применением этой цели; записанный запас неизвестен.",
+      "reviewRolls": "Соответствующее событие журнала подтверждает цель для модуля на тот момент. Проверьте оставшийся бюджет применений и отметьте локальную цель выполненной, когда результат вас устроит.",
+      "restoreBuild": "Восстановите или выберите связанную сборку; её текущий бюджет материалов недоступен."
+    },
+    "progress": {
+      "notRecorded": "Прогресс модификации модуля для этой цели не записан.",
+      "summary": "{{source}}: {{blueprint}} G{{grade}}{{quality}}. {{verdict}}",
+      "craft": "Модификация по журналу",
+      "loadout": "Последний снимок оснащения",
+      "unknownBlueprint": "неизвестный чертёж",
+      "quality": " · качество {{percent}}%",
+      "met": "Цель достигнута на момент этого события; проверьте оставшиеся применения, прежде чем отмечать локальную цель выполненной.",
+      "notMet": "Достижение цели не подтверждено. Проверьте записанный модуль и оставшийся бюджет применений."
+    }
+  },
+  "engineerReference": {
+    "phrase": {
+      "public": "Открыт для всех",
+      "permit": "пропуск",
+      "bountyVouchers15": "более 15 полученных наград за головы",
+      "blackMarkets5": "торговать на 5 чёрных рынках",
+      "eurybiaBlueMafia": "Eurybia Blue Mafia: сердечное/дружеское отношение",
+      "federalBonds50": "более 50 федеральных боевых облигаций",
+      "federationFriendly": "Федерация: дружеское отношение",
+      "empireFriendly": "Империя: дружеское отношение",
+      "siriusInvitationPermit": "приглашение и пропуск Sirius Corporation",
+      "markets50": "торговать более чем на 50 рынках",
+      "mine500": "добыть 500 т руды",
+      "allianceAlioth": "Альянс: дружеское отношение, Alioth Independents: союзники",
+      "coloniaFriendly": "Colonia Council: дружеское отношение",
+      "shuttle100": "100 св. лет на шаттле",
+      "surfaceCz10": "10 наземных зон конфликта",
+      "restoreMissions10": "10 миссий по восстановлению/реактивации",
+      "opinionPolls5": "продать 5 Opinion Polls",
+      "smearCampaign5": "продать 5 Smear Campaign Plans",
+      "covertMissions6": "6 тайных миссий по краже/ограблению",
+      "geneticData20": "продать всего 20 Biological Sample/Employee Genetic Data/Genetic Research",
+      "entertainment15": "продать всего 15 Multimedia/Classic Entertainment/Cat Media",
+      "siriusUnfriendly": "Sirius Corporation: недружелюбное отношение или хуже",
+      "coloniaSettlements5": "Посетить 5 поселений в Colonia",
+      "recipes10": "Продать 10 Culinary/Cocktail Recipes в Colonia",
+      "coloniaReferrals": "Получить рекомендации Baltanos/Bresa/Dayette",
+      "bountyVouchersCr": "награды за головы на 100 000 Cr",
+      "credits500k": "500 000 Cr",
+      "federalBondsLow": "Федеральные боевые облигации: 100 000 или 1 000 000 Cr; условия в источниках расходятся",
+      "federalBondsHigh": "Федеральные боевые облигации: 1 000 000 или 10 000 000 Cr; условия в источниках расходятся",
+      "noFurtherReferral": "Других условий рекомендации не указано",
+      "referralTasks": "Выполнение рекомендаций даёт приглашение",
+      "shuttleApex": "Пролететь не меньше 100 св. лет на шаттлах Apex",
+      "surfaceCzComplete": "Завершить 10 наземных зон конфликта",
+      "restoreComplete": "Выполнить 10 миссий по восстановлению или реактивации",
+      "opinionPollsBar": "Продать бармену 5 Opinion Polls",
+      "smearCampaignBar": "Продать бармену 5 Smear Campaign Plans",
+      "covertComplete": "Выполнить 6 тайных миссий по краже или ограблению",
+      "geneticDataBar": "Продать бармену всего 20 Biological Samples, Employee Genetic Data или Genetic Research",
+      "entertainmentBar": "Продать бармену всего 15 Multimedia Entertainment, Classic Entertainment или Cat Media",
+      "siriusUnfriendlyReach": "Опустить репутацию у Sirius Corporation до недружелюбной или ниже",
+      "coloniaVisit": "Посетить 5 поселений в системе Colonia",
+      "recipesStations": "Продать всего 10 Culinary Recipes или Cocktail Recipes на станциях в Colonia",
+      "coloniaFriendlyReach": "Добиться дружеской репутации у Colonia Council",
+      "coloniaReferralTasks": "Выполнить задания на рекомендацию для Baltanos, Eleanor Bresa и Rosa Dayette"
+    },
+    "referralFrom": "Рекомендация: {{engineer}}",
+    "fromStart": "{{distance}} св. лет от стартовой системы",
+    "systemPermit": "пропуск в {{system}}",
+    "invitation": "приглашение от {{faction}}",
+    "list": "{{first}}; {{rest}}",
+    "rankExploration": "ранг исследователя {{rank}}",
+    "rankCombat": "боевой ранг {{rank}}",
+    "rankTrade": "торговый ранг {{rank}}",
+    "rankFederalNavy": "Флот Федерации: {{rank}}",
+    "rankImperialNavy": "Флот Империи: {{rank}}",
+    "specialty": {
+      "fsd": "FSD",
+      "s": "Сенсоры",
+      "sg": "Щиты",
+      "t": "Двигатели",
+      "pp": "Силовая установка",
+      "pd": "Распределитель",
+      "sb": "Усилители щита",
+      "mc": "Многоствольное орудие",
+      "rg": "Рельсотроны",
+      "c": "Пушки",
+      "mr": "Ракеты",
+      "bh": "Броня",
+      "hr": "Усиление корпуса",
+      "fs": "Топливозаборник",
+      "ss": "Сканер поверхности",
+      "ls": "Жизнеобеспечение",
+      "personal": "Улучшения костюмов и оружия"
+    }
+  },
+  "materialTerms": {
+    "category": {
+      "unknown": "Другое"
+    },
+    "sort": {
+      "trader": "Порядок торговца",
+      "alphabetical": "По алфавиту"
+    },
+    "storageFull": "ЗАПОЛНЕНО",
+    "snapshot": {
+      "items": "Предметы",
+      "components": "Компоненты",
+      "consumables": "Расходники",
+      "data": "Данные",
+      "empty": "Ничего не записано",
+      "missionCargo": "Миссионный груз",
+      "incomplete": "Количества могут быть неполными",
+      "stolen_one": "украдено: {{count}}",
+      "stolen_few": "украдено: {{count}}",
+      "stolen_many": "украдено: {{count}}",
+      "stolen_other": "украдено: {{count}}"
+    }
+  },
+  "engineeringGoal": {
+    "name": {
+      "draftUpgrade": "Улучшение сборки корабля",
+      "focusUnlock": "Прогресс: {{focus}}",
+      "engineerUnlock": "Разблокировать: {{engineer}}",
+      "buildEngineering": "Модификации сборки {{build}}"
+    },
+    "desired": {
+      "unlock": "Разблокировать выбранных инженеров и их реальные предварительные условия",
+      "buildEngineering": "Применить модификации, уже запланированные в {{build}}; наличие не подтверждено",
+      "upgrade": "{{blueprint}} G{{grade}} · {{module}}",
+      "upgradeExperimental": "{{blueprint}} G{{grade}} + {{experimental}} · {{module}}"
+    },
+    "notes": {
+      "buildEngineering": "Мастерские предложены из совместимых инженеров с учётом записанного доступа и близости. Альтернативы остаются доступны в дереве."
+    }
+  }
+}

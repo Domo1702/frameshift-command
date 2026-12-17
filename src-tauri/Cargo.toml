@@ -1,6 +1,6 @@
 [package]
 name = "frameshift-command"
-version = "1.0.1"
+version = "2.0.0"
 edition = "2021"
 rust-version = "1.90"
 
@@ -11,7 +11,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [features]
 preview = ["desktop"]
 default = []
-desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:windows-sys", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:webview2-com", "dep:windows"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -19,10 +19,10 @@ tauri-build = { version = "2", features = [], optional = true }
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.37", features = ["bundled", "backup"] }
+rusqlite = { version = "0.41.1", features = ["bundled", "backup", "fallible_uint"] }
 chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
-notify = "8"
+notify = { version = "8", optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 tokio = { version = "1", features = ["rt", "time"] }
 tar = "0.4"
@@ -30,7 +30,11 @@ bzip2 = "0.6"
 tauri = { version = "2", features = [], optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }
 keyring = { version = "3", features = ["windows-native"], optional = true }
-tauri-plugin-updater = { version = "2.13.3", optional = true }
+tauri-plugin-updater = { version = "2.14.1", optional = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"], optional = true }
+tracing-appender = { version = "0.2", optional = true }
+ts-rs = { version = "12", features = ["serde-json-impl", "chrono-impl", "no-serde-warnings"] }
 
 [dev-dependencies]
 tempfile = "3"
@@ -43,7 +47,7 @@ keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"], op
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", optional = true, features = ["Win32_Media_Speech", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
 webview2-com = { version = "0.39.1", optional = true }
-windows-sys = { version = "0.61.2", optional = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Diagnostics_Debug", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_System_Diagnostics_Debug", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem"] }
 
 [[bin]]
 name = "frameshift-command"

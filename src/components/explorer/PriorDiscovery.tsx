@@ -1,7 +1,7 @@
+import type { BodyFacts } from '../../lib/explorer';
 import { CircleHelp, Eye, Sparkles } from 'lucide-react';
-import type { JournalRecord } from '../../lib/types';
 
-export function priorDiscovery(body?: JournalRecord) {
+export function priorDiscovery(body?: BodyFacts) {
   return body?.WasDiscovered === true
     ? 'Previously discovered'
     : body?.WasDiscovered === false
@@ -15,7 +15,7 @@ export function PriorDiscovery({
   label = false,
   context,
 }: {
-  body?: JournalRecord;
+  body?: BodyFacts;
   label?: boolean | 'compact';
   context?: string;
 }) {

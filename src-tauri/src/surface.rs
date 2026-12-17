@@ -1,18 +1,16 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
-use std::{
-    sync::{atomic::Ordering, Mutex},
-    time::{Duration, Instant},
-};
+use std::sync::atomic::Ordering;
 use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 fn owner(runtime: &Runtime) -> Result<(String, bool)> {
     let selected = runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Preferences lock failed")?
         .get_pref("surface_selected")?;
-    let db = runtime.db();
+    let db = runtime.state_db();
     let db = db.lock().map_err(|_| "Database lock failed")?;
     let id = selected
         .as_ref()
@@ -32,12 +30,17 @@ fn preference(id: &str, demo: bool) -> String {
 pub fn payload(runtime: &Runtime) -> Result<Value> {
     let (id, demo) = owner(runtime)?;
     let snapshot = {
-        let source=runtime.db();
-        let db=source.lock().map_err(|_| "Database lock failed")?;
-        crate::snapshot_stream::tracker_snapshot(&db.state, &id, demo,
-            runtime.status.lock().map_err(|_| "Status lock failed")?.clone())
+        let source = runtime.state_db();
+        let db = source.lock().map_err(|_| "Database lock failed")?;
+        crate::snapshot_stream::tracker_snapshot(
+            &db.state,
+            &id,
+            demo,
+            serde_json::to_value(&*runtime.status.lock().map_err(|_| "Status lock failed")?)
+                .map_err(|e| e.to_string())?,
+        )
     };
-    let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+    let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     Ok(
         json!({"snapshot":snapshot,"commanderId":id,"target":db.get_pref(&preference(&id,demo))?,"settings":db.get_pref("surface_settings")?,"exobiologyId":db.get_pref(&format!("exobiology_target:{}:{id}",if demo{"simulated"}else{"local"}))?,"exobiologySettings":db.get_pref("exobiology_settings")?}),
     )
@@ -48,22 +51,53 @@ pub fn publish(app: &tauri::AppHandle) {
     }
 }
 #[tauri::command]
-pub fn get_surface_state(runtime: State<Runtime>) -> Result<Value> {
-    payload(&runtime)
+pub fn get_surface_state(runtime: State<Runtime>) -> crate::error::CommandResult<Value> {
+    (payload(&runtime)).map_err(AppError::from)
 }
 #[tauri::command]
-pub fn set_exobiology_target(app: tauri::AppHandle, commander_id: String, demo: bool, id: Option<String>) -> Result<()> {
-    let runtime=app.state::<Runtime>();
-    if demo!=runtime.simulated.load(Ordering::SeqCst){return Err("Profile mode changed; select the species again".into());}
-    {
-        let db=runtime.db();let db=db.lock().map_err(|_|"Database lock failed")?;
-        let c=db.state.commanders.get(&commander_id).ok_or("Unknown Commander")?;
-        if id.as_ref().is_some_and(|id|!c.explorer.organics.contains_key(id)){return Err("Select a journal-recorded organism first".into());}
+pub fn set_exobiology_target(
+    app: tauri::AppHandle,
+    commander_id: String,
+    demo: bool,
+    id: Option<String>,
+) -> crate::error::CommandResult<()> {
+    let runtime = app.state::<Runtime>();
+    if demo != runtime.simulated.load(Ordering::SeqCst) {
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedSelectSpecies,
+        ));
     }
-    let db=runtime.live.lock().map_err(|_|"Preferences lock failed")?;
-    db.set_pref("surface_selected",&json!(commander_id))?;
-    db.set_pref(&format!("exobiology_target:{}:{commander_id}",if demo{"simulated"}else{"local"}),&json!(id))?;
-    drop(db);publish(&app);Ok(())
+    {
+        let db = runtime.state_db();
+        let db = db.lock().map_err(|_| "Database lock failed")?;
+        let c = db
+            .state
+            .commanders
+            .get(&commander_id)
+            .ok_or("Unknown Commander")?;
+        if id
+            .as_ref()
+            .is_some_and(|id| !c.explorer.organics.contains_key(id))
+        {
+            return Err(AppError::localized(
+                ErrorCode::InvalidInput,
+                crate::localization::LocalizedMessage::SurfaceSelectOrganism,
+            ));
+        }
+    }
+    let db = runtime.disk.lock().map_err(|_| "Preferences lock failed")?;
+    db.set_pref("surface_selected", &json!(commander_id))?;
+    db.set_pref(
+        &format!(
+            "exobiology_target:{}:{commander_id}",
+            if demo { "simulated" } else { "local" }
+        ),
+        &json!(id),
+    )?;
+    drop(db);
+    publish(&app);
+    Ok(())
 }
 #[tauri::command]
 pub fn set_surface_target(
@@ -71,16 +105,22 @@ pub fn set_surface_target(
     commander_id: String,
     demo: bool,
     target: Option<Value>,
-) -> Result<()> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<Runtime>();
     if demo != runtime.simulated.load(Ordering::SeqCst) {
-        return Err("Profile mode changed; select the location again".into());
+        return Err(AppError::localized(
+            ErrorCode::StateChanged,
+            crate::localization::LocalizedMessage::ProfileChangedSelectLocation,
+        ));
     }
     {
-        let db = runtime.db();
+        let db = runtime.state_db();
         let db = db.lock().map_err(|_| "Database lock failed")?;
         if !db.state.commanders.contains_key(&commander_id) {
-            return Err("Select an imported Commander first".into());
+            return Err(AppError::localized(
+                ErrorCode::NotFound,
+                crate::localization::LocalizedMessage::CommanderSelectImported,
+            ));
         }
     }
     if let Some(t) = &target {
@@ -105,7 +145,7 @@ pub fn set_surface_target(
         }
     }
     {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         db.set_pref("surface_selected", &json!(commander_id))?;
         db.set_pref(
             &preference(&commander_id, demo),
@@ -116,7 +156,10 @@ pub fn set_surface_target(
     Ok(())
 }
 #[tauri::command]
-pub fn set_surface_settings(app: tauri::AppHandle, settings: Value) -> Result<()> {
+pub fn set_surface_settings(
+    app: tauri::AppHandle,
+    settings: Value,
+) -> crate::error::CommandResult<()> {
     let arrival = settings["arrival"]
         .as_f64()
         .filter(|v| v.is_finite() && *v >= 10.0 && *v <= 1000.0)
@@ -124,7 +167,7 @@ pub fn set_surface_settings(app: tauri::AppHandle, settings: Value) -> Result<()
     let settings = json!({"arrival":arrival,"alwaysOnTop":settings["alwaysOnTop"]==true,"compact":settings["compact"]==true,"restore":settings["restore"]==true});
     let changed_compact = {
         let runtime = app.state::<Runtime>();
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         let old = db.get_pref("surface_settings")?.unwrap_or(json!({}));
         db.set_pref("surface_settings", &settings)?;
         old["compact"] != settings["compact"]
@@ -145,31 +188,55 @@ pub fn set_surface_settings(app: tauri::AppHandle, settings: Value) -> Result<()
     Ok(())
 }
 #[tauri::command]
-pub async fn surface_window(app: tauri::AppHandle, action: String, mode: Option<String>) -> Result<()> {
-    let exobiology=mode.as_deref()==Some("exobiology");
-    let window_label=if exobiology{"exobiology-tracker"}else{"surface-tracker"};
-    let geometry_key=if exobiology{"exobiology_geometry"}else{"surface_geometry"};
-    if action=="open" {
+pub async fn surface_window(
+    app: tauri::AppHandle,
+    action: String,
+    mode: Option<String>,
+) -> crate::error::CommandResult<()> {
+    let exobiology = mode.as_deref() == Some("exobiology");
+    let window_label = if exobiology {
+        "exobiology-tracker"
+    } else {
+        "surface-tracker"
+    };
+    let geometry_key = if exobiology {
+        "exobiology_geometry"
+    } else {
+        "surface_geometry"
+    };
+    if action == "open" {
         // One optional navigation companion at a time; each mode keeps its own target/geometry.
-        if let Some(other)=app.get_webview_window(if exobiology{"surface-tracker"}else{"exobiology-tracker"}) {other.close().map_err(|e|e.to_string())?;}
+        if let Some(other) = app.get_webview_window(if exobiology {
+            "surface-tracker"
+        } else {
+            "exobiology-tracker"
+        }) {
+            other.close().map_err(|e| e.to_string())?;
+        }
     }
     if let Some(w) = app.get_webview_window(window_label) {
-        return match action.as_str() {
-            "open" => w.unminimize().and_then(|_|w.show()),
+        return (match action.as_str() {
+            "open" => w.unminimize().and_then(|_| w.show()),
             "close" => w.close(),
             "minimize" => w.minimize(),
             _ => return Err("Unknown window action".into()),
         }
-        .map_err(|e| e.to_string());
+        .map_err(|e| e.to_string()))
+        .map_err(AppError::from);
     }
     if action != "open" {
         return Ok(());
     }
     let runtime = app.state::<Runtime>();
     let (settings, geometry) = {
-        let db = runtime.live.lock().map_err(|_| "Database lock failed")?;
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
         (
-            db.get_pref(if exobiology{"exobiology_settings"}else{"surface_settings"})?.unwrap_or(json!({})),
+            db.get_pref(if exobiology {
+                "exobiology_settings"
+            } else {
+                "surface_settings"
+            })?
+            .unwrap_or(json!({})),
             db.get_pref(geometry_key)?,
         )
     };
@@ -177,12 +244,34 @@ pub async fn surface_window(app: tauri::AppHandle, action: String, mode: Option<
     let window = WebviewWindowBuilder::new(
         &app,
         window_label,
-        WebviewUrl::App(if exobiology{"index.html?view=exobiology-tracker"}else{"index.html?view=surface-tracker"}.into()),
+        WebviewUrl::App(
+            if exobiology {
+                "index.html?view=exobiology-tracker"
+            } else {
+                "index.html?view=surface-tracker"
+            }
+            .into(),
+        ),
     )
-    .title(if exobiology{"FrameShift Command — Exobiology Tracker"}else{"FrameShift Command — Surface Tracker"})
+    .title(crate::localization_desktop::overlay_caption(
+        &app,
+        if exobiology { "exobiology" } else { "surface" },
+    ))
     .inner_size(
-        if exobiology { 360.0 } else if compact { 260.0 } else { 320.0 },
-        if exobiology { 490.0 } else if compact { 280.0 } else { 550.0 },
+        if exobiology {
+            360.0
+        } else if compact {
+            260.0
+        } else {
+            320.0
+        },
+        if exobiology {
+            490.0
+        } else if compact {
+            280.0
+        } else {
+            550.0
+        },
     )
     .min_inner_size(260.0, 280.0)
     .resizable(true)
@@ -225,14 +314,19 @@ pub async fn surface_window(app: tauri::AppHandle, action: String, mode: Option<
     }
     let app_handle = app.clone();
     let w = window.clone();
-    let last_write = Mutex::new(Instant::now() - Duration::from_secs(1));
-    window.on_window_event(move |event|{
-        let closing=matches!(event,tauri::WindowEvent::CloseRequested{..});
-        if closing||matches!(event,tauri::WindowEvent::Moved(_)|tauri::WindowEvent::Resized(_)) {
-            let Ok(mut last)=last_write.lock() else{return};if !closing&&last.elapsed()<Duration::from_millis(250){return}*last=Instant::now();
-            if let(Ok(p),Ok(s),Ok(outer))=(w.outer_position(),w.inner_size(),w.outer_size()) {
-                if let Ok(db)=app_handle.state::<Runtime>().live.lock(){let _=db.set_pref(geometry_key,&json!({"x":p.x,"y":p.y,"width":s.width,"height":s.height,"outerWidth":outer.width,"outerHeight":outer.height}));}
-            }
+    window.on_window_event(move |event| {
+        let closing = matches!(event, tauri::WindowEvent::CloseRequested { .. });
+        if !closing && !matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)) {
+            return;
+        }
+        let (Ok(p), Ok(s), Ok(outer)) = (w.outer_position(), w.inner_size(), w.outer_size()) else {
+            return;
+        };
+        let geometry = json!({"x":p.x,"y":p.y,"width":s.width,"height":s.height,"outerWidth":outer.width,"outerHeight":outer.height});
+        if closing {
+            crate::companion_window::save_position(&app_handle, geometry_key, &geometry);
+        } else {
+            crate::companion_window::remember_position(&app_handle, geometry_key, geometry);
         }
     });
     Ok(())

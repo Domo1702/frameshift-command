@@ -1,7 +1,8 @@
+import { isOneOf } from './closed-sets';
 export const searchRadii = [100, 250, 500, 1000, 5000] as const;
 export type SearchRadius = (typeof searchRadii)[number];
 export const normalizeSearchRadius = (value: unknown): SearchRadius =>
-  searchRadii.includes(value as SearchRadius) ? (value as SearchRadius) : 100;
+  isOneOf(searchRadii, value) ? value : 100;
 
 // Soft preference: recent nearby reports beat similarly close stale/undated reports.
 // Older records remain usable. This score is not a spawn probability.

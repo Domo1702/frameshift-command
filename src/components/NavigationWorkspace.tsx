@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { useNow } from '../lib/use-now';
 import { useEffect, useRef, useState } from 'react';
 import {
   Compass,
@@ -12,9 +15,14 @@ import {
   Check,
   ArrowLeft,
   Trash2,
+  RotateCcw,
 } from 'lucide-react';
 import type { Commander } from '../lib/types';
-import { command } from '../lib/bridge';
+import {
+  navigationAction,
+  type NavigationAction,
+  useNavigationActionPending,
+} from '../lib/navigation-action';
 import { ownedCarrier } from '../lib/carrier';
 import {
   currentRoute,
@@ -27,20 +35,23 @@ import {
 } from '../lib/navigation-plan';
 import { NavigationOverlaySettings } from './NavigationOverlay';
 import { importNavigationFile, type NavigationImport } from '../lib/navigation-import';
+import { LocalizedError, localizedErrorText, localizedText } from '../lib/localized-text';
 import './navigation-simple.css';
+import { formatNumber } from '../lib/utils';
 
-const fmt = (n: number | null | undefined, unit = '') =>
-  n == null ? '—' : `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit}`;
+/** A distance in light years, or "—" when it is not known. */
+const lightYears = (l10n: TFunction<['navigation', 'common']>, n: number | null | undefined) =>
+  n == null ? '—' : l10n('common:units.lightYears', { value: formatNumber(n) });
 const routeStatus = (r: RoutePlan, active: boolean) =>
   active
     ? r.status === 'completed'
-      ? 'Completed'
-      : 'Tracking'
+      ? 'navigationWorkspace.status.completed'
+      : 'navigationWorkspace.status.tracking'
     : r.status === 'paused'
-      ? 'Paused'
+      ? 'navigationWorkspace.status.paused'
       : r.status === 'completed'
-        ? 'Completed'
-        : 'Saved';
+        ? 'navigationWorkspace.status.completed'
+        : 'navigationWorkspace.status.saved';
 export function NavigationWorkspace({
   c,
   demo,
@@ -50,10 +61,13 @@ export function NavigationWorkspace({
   demo: boolean;
   settingsRequest?: number;
 }) {
+  const { t: l10n, i18n } = useTranslation(['navigation', 'common']);
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
-    [busy, setBusy] = useState(false),
+    [acting, setActing] = useState(false),
     [reading, setReading] = useState(false);
+  // Busy also while Elite Intel runs a route action, so the screen never acts on state about to change.
+  const busy = useNavigationActionPending() || acting;
   const [selected, setSelected] = useState<string | null>(null),
     [settings, setSettings] = useState(false);
   const [pending, setPending] = useState<{ scope: string; result: NavigationImport } | null>(null);
@@ -61,56 +75,60 @@ export function NavigationWorkspace({
     generation = useRef(0),
     scope = `${demo}:${c?.id}`,
     scopeRef = useRef(scope);
-  scopeRef.current = scope;
   const n = c?.navigation ?? emptyNavigation(),
     active = currentRoute(n),
     route = n.routes.find((r) => r.id === selected) ?? active ?? n.routes[0];
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
+  const now = useNow();
+  // Each new request from elsewhere opens the settings.
+  const [shownSettingsRequest, setShownSettingsRequest] = useState<number>();
+  if (settingsRequest !== shownSettingsRequest) {
+    setShownSettingsRequest(settingsRequest);
     if (settingsRequest) setSettings(true);
-  }, [settingsRequest]);
-  useEffect(() => {
-    scopeRef.current = scope;
-    generation.current++;
+  }
+  // Another commander or mode starts clean; work still in flight for the old one is ignored.
+  const [shownScope, setShownScope] = useState(scope);
+  if (shownScope !== scope) {
+    setShownScope(scope);
     setPending(null);
     setSelected(null);
     setError('');
     setMessage('');
-    setBusy(false);
+    setActing(false);
     setReading(false);
+  }
+  useEffect(() => {
+    const tickets = generation;
+    scopeRef.current = scope;
+    tickets.current++;
     return () => {
-      generation.current++;
+      tickets.current++;
       if (scopeRef.current === scope) scopeRef.current = '';
     };
   }, [scope]);
-  async function act(action: string, value: unknown = null) {
+  async function act(request: NavigationAction) {
     if (!c) return false;
     const owner = scope;
-    setBusy(true);
+    setActing(true);
     setError('');
     setMessage('');
     try {
-      await command('navigation_action', { commanderId: c.id, demo, action, value });
+      await navigationAction({ commanderId: c.id, demo, request });
       return true;
     } catch (e) {
-      if (scopeRef.current === owner) setError(String(e));
+      if (scopeRef.current === owner) setError(localizedErrorText(i18n, e));
       return false;
     } finally {
-      if (scopeRef.current === owner) setBusy(false);
+      if (scopeRef.current === owner) setActing(false);
     }
   }
   async function copy(system: string) {
     const owner = scope;
     try {
       await navigator.clipboard.writeText(system);
-      if (scopeRef.current === owner) setMessage('System copied');
+      if (scopeRef.current === owner) setMessage(l10n('navigationWorkspace.message.systemCopied'));
     } catch {
       if (scopeRef.current === owner)
-        setError('Clipboard unavailable. Select the system name to copy it manually.');
+        setError(l10n('navigationWorkspace.message.clipboardUnavailable'));
     }
   }
   async function readFile(f?: File) {
@@ -122,18 +140,20 @@ export function NavigationWorkspace({
     setMessage('');
     setPending(null);
     try {
-      if (f.size > 2_000_000) throw Error('Import exceeds 2 MB');
+      if (f.size > 2_000_000)
+        throw new LocalizedError('navigation:routePlan.error.tooLarge', {
+          size: { key: 'common:units.megabytes', values: { value: 2 } },
+        });
       const text = await f.text();
       if (owner !== scopeRef.current || ticket !== generation.current) return;
       const result = importNavigationFile(text);
       if (result.chooseKind)
-        throw Error(
-          'This CSV does not identify the route type. Download the Spansh JSON file instead.',
-        );
+        throw new LocalizedError('navigation:navigationWorkspace.message.csvKindUnknown');
       result.plan.name = f.name.replace(/\.(json|csv)$/i, '').slice(0, 120) || result.plan.name;
       setPending({ scope: owner, result });
     } catch (e) {
-      if (owner === scopeRef.current && ticket === generation.current) setError(String(e));
+      if (owner === scopeRef.current && ticket === generation.current)
+        setError(localizedErrorText(i18n, e));
     } finally {
       if (owner === scopeRef.current && ticket === generation.current) setReading(false);
     }
@@ -143,29 +163,39 @@ export function NavigationWorkspace({
     const owner = scope,
       ticket = generation.current,
       plan = pending.result.plan;
-    if (!(await act('save', plan)) || owner !== scopeRef.current || ticket !== generation.current)
+    if (
+      !(await act({ action: 'save', value: plan })) ||
+      owner !== scopeRef.current ||
+      ticket !== generation.current
+    )
       return;
     setPending(null);
     setSelected(plan.id);
     if (track) {
-      if ((await act('track', plan.id)) && owner === scopeRef.current)
-        setMessage('Route saved and tracking');
-    } else setMessage('Route saved');
+      if ((await act({ action: 'track', value: plan.id })) && owner === scopeRef.current)
+        setMessage(l10n('navigationWorkspace.message.routeSavedTracking'));
+    } else setMessage(l10n('navigationWorkspace.message.routeSaved'));
   }
   const imported = pending?.scope === scope ? pending.result : null;
   const tracking = !!route && route.id === active?.id;
+  // A finished route can be tracked again from the start, by this button or by Elite Intel.
+  const finished = !!route && route.next >= route.waypoints.length;
   const total = route ? route.waypoints.length - 1 : 0,
     reached = route ? new Set(route.completed.map((x) => x.index)).size : 0;
   const totals = route ? routeTotals(route, n.settings) : null;
+  const schedule = tracking ? scheduleStatus(n, route, now) : null;
   return (
-    <section className="nav-workspace nav-simple" aria-label="Navigation workspace">
+    <section
+      className="nav-workspace nav-simple"
+      aria-label={l10n('navigationWorkspace.accessible.navigationWorkspace')}
+    >
       <header className="nav-heading">
         <div>
           <h1>
             <Compass aria-hidden />
-            Route Planner
+            {l10n('navigationWorkspace.heading.routePlanner')}
           </h1>
-          <p>Import a Spansh file and follow your route.</p>
+          <p>{l10n('navigationWorkspace.text.importSpanshFile')}</p>
         </div>
         <div className="nav-actions">
           <button
@@ -174,10 +204,12 @@ export function NavigationWorkspace({
             onClick={() => file.current?.click()}
           >
             <Upload size={17} />
-            {reading ? 'Reading file…' : 'Import Spansh file'}
+            {reading
+              ? l10n('navigationWorkspace.action.readingFile')
+              : l10n('navigationWorkspace.action.importSpanshFile')}
           </button>
           <button
-            aria-label="Route overlay settings"
+            aria-label={l10n('navigationWorkspace.accessible.routeOverlaySettings')}
             aria-expanded={settings}
             onClick={() => setSettings(!settings)}
           >
@@ -188,7 +220,7 @@ export function NavigationWorkspace({
             hidden
             type="file"
             accept=".json,.csv,application/json,text/csv"
-            aria-label="Navigation route file"
+            aria-label={l10n('navigationWorkspace.accessible.navigationRouteFile')}
             onChange={(e) => {
               void readFile(e.target.files?.[0]);
               e.target.value = '';
@@ -196,7 +228,7 @@ export function NavigationWorkspace({
           />
         </div>
       </header>
-      {demo && <p className="nav-note">Replay · separate from your live routes.</p>}
+      {demo && <p className="nav-note">{l10n('navigationWorkspace.text.replaySeparateLive')}</p>}
       {error && (
         <p role="alert" className="nav-warning">
           {error}
@@ -211,20 +243,23 @@ export function NavigationWorkspace({
         <div className="nav-simple-settings">
           <button onClick={() => setSettings(false)}>
             <X size={15} />
-            Close overlay settings
+            {l10n('navigationWorkspace.action.closeOverlaySettings')}
           </button>
           <NavigationOverlaySettings />
         </div>
       )}
       {!c ? (
-        <p className="nav-note">Select a Commander to import and track routes.</p>
+        <p className="nav-note">{l10n('navigationWorkspace.text.selectCommanderImport')}</p>
       ) : (
         <div className="nav-simple-grid">
-          <aside className="nav-panel nav-library" aria-label="Saved routes">
+          <aside
+            className="nav-panel nav-library"
+            aria-label={l10n('navigationWorkspace.accessible.savedRoutes')}
+          >
             <header>
               <h2>
                 <Route size={18} />
-                Saved routes
+                {l10n('navigationWorkspace.heading.savedRoutes')}
               </h2>
               <span>{n.routes.length} / 20</span>
             </header>
@@ -247,26 +282,39 @@ export function NavigationWorkspace({
                       {r.waypoints[0].system} → {r.waypoints.at(-1)?.system}
                     </span>
                     <small>
-                      {r.waypoints.length - 1} stops · {routeStatus(r, r.id === active?.id)}
+                      {l10n('navigationWorkspace.message.routeSummary', {
+                        count: r.waypoints.length - 1,
+                        displayCount: r.waypoints.length - 1,
+                        status: l10n(routeStatus(r, r.id === active?.id)),
+                      })}
                     </small>
                   </button>
                 ))
               ) : (
-                <p className="nav-note">Your imported routes will be saved here.</p>
+                <p className="nav-note">{l10n('navigationWorkspace.text.importedRoutesWill')}</p>
               )}
             </div>
           </aside>
           <div className="nav-tracker">
             {imported ? (
-              <article className="nav-panel" role="region" aria-label="Imported route preview">
+              <article
+                className="nav-panel"
+                role="region"
+                aria-label={l10n('navigationWorkspace.accessible.importedRoutePreview')}
+              >
                 <header>
-                  <h2>Import route</h2>
-                  <span>{imported.plan.waypoints.length - 1} stops</span>
+                  <h2>{l10n('navigationWorkspace.heading.importRoute')}</h2>
+                  <span>
+                    {l10n('navigationWorkspace.message.stopCount', {
+                      count: imported.plan.waypoints.length - 1,
+                      displayCount: imported.plan.waypoints.length - 1,
+                    })}
+                  </span>
                 </header>
                 <label className="nav-simple-name">
-                  Route name
+                  {l10n('navigationWorkspace.text.routeName')}
                   <input
-                    aria-label="Imported route name"
+                    aria-label={l10n('navigationWorkspace.accessible.importedRouteName')}
                     maxLength={120}
                     value={imported.plan.name}
                     onChange={(e) =>
@@ -283,16 +331,24 @@ export function NavigationWorkspace({
                   {imported.plan.waypoints.at(-1)?.system}
                 </p>
                 <p className="nav-note">
-                  {imported.plan.kind === 'carrier' ? 'Fleet Carrier jumps' : 'Ship waypoints'} ·{' '}
-                  {imported.format}. Your current route stays unchanged until you choose to track
-                  this one.
+                  {l10n('navigationWorkspace.message.importSummary', {
+                    kind:
+                      imported.plan.kind === 'carrier'
+                        ? l10n('navigationWorkspace.text.fleetCarrierJumps')
+                        : l10n('navigationWorkspace.text.shipWaypoints'),
+                    format: imported.format,
+                  })}
                 </p>
-                <RouteRows key={imported.plan.id} plan={imported.plan} onCopy={copy} />
+                <RouteRows
+                  key={imported.plan.id}
+                  plan={imported.plan}
+                  onCopy={(system) => void copy(system)}
+                />
                 <details className="nav-file-details">
-                  <summary>File details</summary>
+                  <summary>{l10n('navigationWorkspace.text.fileDetails')}</summary>
                   {imported.warnings.map((w) => (
-                    <p className="nav-note" key={w}>
-                      {w}
+                    <p className="nav-note" key={w.key}>
+                      {localizedText(i18n, w)}
                     </p>
                   ))}
                 </details>
@@ -303,13 +359,13 @@ export function NavigationWorkspace({
                     onClick={() => void saveImport(true)}
                   >
                     <Play size={16} />
-                    Save &amp; track
+                    {l10n('navigationWorkspace.action.saveTrack')}
                   </button>
                   <button
                     disabled={busy || !imported.plan.name.trim()}
                     onClick={() => void saveImport(false)}
                   >
-                    Save for later
+                    {l10n('navigationWorkspace.action.saveForLater')}
                   </button>
                   <button
                     disabled={busy}
@@ -318,7 +374,7 @@ export function NavigationWorkspace({
                       setPending(null);
                     }}
                   >
-                    Cancel import
+                    {l10n('navigationWorkspace.action.cancelImport')}
                   </button>
                 </div>
               </article>
@@ -334,102 +390,121 @@ export function NavigationWorkspace({
                         {route.waypoints.at(-1)?.system}
                       </p>
                     </div>
-                    <span className="nav-status">{routeStatus(route, tracking)}</span>
+                    <span className="nav-status">{l10n(routeStatus(route, tracking))}</span>
                   </header>
                   {active && !tracking && (
                     <button className="nav-show-active" onClick={() => setSelected(active.id)}>
-                      Show tracking route: {active.name}
+                      {l10n('navigationWorkspace.message.showTrackingRoute', { name: active.name })}
                     </button>
                   )}
                   <div className="nav-next-system">
                     <small>
-                      {route.next >= route.waypoints.length ? 'DESTINATION REACHED' : 'NEXT SYSTEM'}
+                      {route.next >= route.waypoints.length
+                        ? l10n('navigationWorkspace.text.destinationReached')
+                        : l10n('navigationWorkspace.text.nextSystem')}
                     </small>
                     <h3>{route.waypoints[route.next]?.system ?? route.waypoints.at(-1)?.system}</h3>
                     <div className="nav-actions">
                       {route.waypoints[route.next] && (
                         <button
                           className="primary"
-                          onClick={() => copy(route.waypoints[route.next].system)}
+                          onClick={() => void copy(route.waypoints[route.next].system)}
                         >
                           <Copy size={16} />
-                          Copy next system
+                          {l10n('navigationWorkspace.action.copyNextSystem')}
                         </button>
                       )}
-                      {tracking ? (
+                      {tracking && !finished ? (
                         <>
-                          <button disabled={busy} onClick={() => void act('pause')}>
+                          <button disabled={busy} onClick={() => void act({ action: 'pause' })}>
                             <Pause size={16} />
-                            Pause
+                            {l10n('navigationWorkspace.action.pause')}
                           </button>
-                          <button
-                            disabled={busy || route.next >= route.waypoints.length}
-                            onClick={() => void act('confirm')}
-                          >
+                          <button disabled={busy} onClick={() => void act({ action: 'confirm' })}>
                             <Check size={16} />
-                            Mark reached
+                            {l10n('navigationWorkspace.action.markReached')}
                           </button>
                         </>
                       ) : (
                         <button
                           className="primary"
-                          disabled={busy || route.next >= route.waypoints.length}
-                          onClick={() => void act('track', route.id)}
+                          disabled={busy}
+                          onClick={() => void act({ action: 'track', value: route.id })}
                         >
-                          <Play size={16} />
-                          {route.status === 'paused' ? 'Resume route' : 'Track route'}
+                          {finished ? <RotateCcw size={16} /> : <Play size={16} />}
+                          {finished
+                            ? l10n('navigationWorkspace.action.restartRoute')
+                            : route.status === 'paused'
+                              ? l10n('navigationWorkspace.action.resumeRoute')
+                              : l10n('navigationWorkspace.action.trackRoute')}
                         </button>
                       )}
                     </div>
                   </div>
                   <div className="nav-simple-progress">
                     <span>
-                      {reached} / {total} stops reached
+                      {l10n('navigationWorkspace.message.stopsReached', { reached, total })}
                     </span>
                     <b>{total ? Math.round((reached / total) * 100) : 0}%</b>
                     <progress max={Math.max(1, total)} value={reached} />
-                    <span>{Math.max(0, total - reached)} remaining</span>
-                    <small>{fmt(totals?.distance, ' LY')} remaining</small>
+                    <span>
+                      {l10n('navigationWorkspace.message.remaining', {
+                        value: Math.max(0, total - reached),
+                      })}
+                    </span>
+                    <small>
+                      {l10n('navigationWorkspace.message.remaining', {
+                        value: lightYears(l10n, totals?.distance),
+                      })}
+                    </small>
                   </div>
                   {route.granularity === 'waypoints' && (
                     <p className="nav-note">
-                      Waypoints only · intermediate jumps may not appear in the file.
+                      {l10n('navigationWorkspace.text.waypointsOnlyIntermediate')}
                     </p>
                   )}
                   {tracking && (
                     <p className="nav-note">
-                      Progress updates when you arrive. Use Mark reached only to correct a missed
-                      arrival.
+                      {l10n('navigationWorkspace.text.progressUpdatesArrive')}
                     </p>
                   )}
-                  {tracking && scheduleStatus(n, route, now) && (
-                    <p className="nav-note">{scheduleStatus(n, route, now)?.label}</p>
+                  {tracking && schedule && (
+                    <p className="nav-note">
+                      {l10n(schedule.message.key, schedule.message.values ?? {})}
+                    </p>
                   )}
                   {route.kind !== 'carrier' &&
                     route.ship_id &&
                     route.ship_id !== c.current_ship && (
                       <p className="nav-warning">
-                        This route is linked to another ship. Switch to that ship to continue
-                        tracking.
+                        {l10n('navigationWorkspace.text.routeLinkedAnother')}
                       </p>
                     )}
                   {route.kind === 'carrier' &&
                     route.carrier_id &&
                     ownedCarrier(c.carrier)?.id &&
                     route.carrier_id !== ownedCarrier(c.carrier)?.id && (
-                      <p className="nav-warning">This route is linked to a different carrier.</p>
+                      <p className="nav-warning">
+                        {l10n('navigationWorkspace.text.routeLinkedDifferent')}
+                      </p>
                     )}
                   {tracking && n.telemetry?.warning && (
                     <div className="nav-warning">
                       {n.telemetry.warning.text}
-                      <button onClick={() => void act('dismiss_warning')}>Dismiss</button>
+                      <button onClick={() => void act({ action: 'dismiss_warning' })}>
+                        {l10n('navigationWorkspace.action.dismiss')}
+                      </button>
                     </div>
                   )}
                   {route.kind === 'carrier' && route.carrier_id && !ownedCarrier(c.carrier)?.id && (
-                    <p className="nav-note">Waiting for your carrier to be identified.</p>
+                    <p className="nav-note">{l10n('navigationWorkspace.text.waitingForCarrier')}</p>
                   )}
                 </article>
-                <RouteRows key={`rows:${route.id}`} plan={route} onCopy={copy} />
+                <RouteRows
+                  key={`rows:${route.id}`}
+                  plan={route}
+                  onCopy={(system) => void copy(system)}
+                />
                 <RouteActions
                   key={`actions:${route.id}`}
                   plan={route}
@@ -441,14 +516,14 @@ export function NavigationWorkspace({
             ) : (
               <article className="nav-panel nav-empty">
                 <Upload size={32} />
-                <h2>Import a route to begin</h2>
-                <p>Download your completed Spansh route as JSON or CSV, then import it here.</p>
+                <h2>{l10n('navigationWorkspace.heading.importRouteBegin')}</h2>
+                <p>{l10n('navigationWorkspace.text.downloadCompletedSpansh')}</p>
                 <button
                   className="primary"
                   disabled={busy || reading}
                   onClick={() => file.current?.click()}
                 >
-                  Import Spansh file
+                  {l10n('navigationWorkspace.action.importSpanshFile')}
                 </button>
               </article>
             )}
@@ -465,12 +540,21 @@ export function RouteRows({
   plan: RoutePlan;
   onCopy: (name: string) => void;
 }) {
+  const { t: l10n } = useTranslation(['navigation', 'common']);
   const [limit, setLimit] = useState(50);
   return (
-    <article className="nav-panel nav-itinerary" aria-label="Route stops">
+    <article
+      className="nav-panel nav-itinerary"
+      aria-label={l10n('routeRows.accessible.routeStops')}
+    >
       <header>
-        <h2>Route stops</h2>
-        <span>{r.waypoints.length} systems</span>
+        <h2>{l10n('routeRows.heading.routeStops')}</h2>
+        <span>
+          {l10n('routeRows.message.systemCount', {
+            count: r.waypoints.length,
+            displayCount: r.waypoints.length,
+          })}
+        </span>
       </header>
       <div className="nav-route-list" role="list">
         {r.waypoints.slice(0, limit).map((w, i) => {
@@ -486,26 +570,26 @@ export function RouteRows({
                 <strong>{w.system}</strong>
                 <small>
                   {i === 0
-                    ? 'Start'
+                    ? l10n('routeRows.text.start')
                     : done
                       ? done.method === 'manual'
-                        ? 'Marked reached'
-                        : 'Arrived'
+                        ? l10n('routeRows.text.markedReached')
+                        : l10n('routeRows.text.arrived')
                       : i === r.next
-                        ? 'Next'
+                        ? l10n('routeRows.text.next')
                         : i < r.next
-                          ? 'Skipped'
-                          : 'Upcoming'}
-                  {w.neutron ? ' · Neutron stop' : ''}
-                  {w.refuel ? ' · Refuel stop' : ''}
+                          ? l10n('routeRows.text.skipped')
+                          : l10n('routeRows.text.upcoming')}
+                  {w.neutron ? l10n('routeRows.text.neutronStop') : ''}
+                  {w.refuel ? l10n('routeRows.text.refuelStop') : ''}
                 </small>
               </div>
               <span className="nav-leg-distance">
-                {i ? fmt(distance(r.waypoints[i - 1], w), ' LY') : '—'}
+                {i ? lightYears(l10n, distance(r.waypoints[i - 1], w)) : '—'}
               </span>
               <button
-                aria-label={`Copy ${w.system}`}
-                title="Copy system"
+                aria-label={l10n('routeRows.accessible.copy', { system: w.system })}
+                title={l10n('routeRows.title.copySystem')}
                 onClick={() => onCopy(w.system)}
               >
                 <Copy size={16} />
@@ -515,7 +599,7 @@ export function RouteRows({
         })}
       </div>
       {r.waypoints.length > limit && (
-        <button onClick={() => setLimit((l) => l + 50)}>Show 50 more</button>
+        <button onClick={() => setLimit((l) => l + 50)}>{l10n('routeRows.action.showMore')}</button>
       )}
     </article>
   );
@@ -529,19 +613,20 @@ function RouteActions({
   plan: RoutePlan;
   tracking: boolean;
   busy: boolean;
-  act: (action: string, value?: unknown) => Promise<boolean>;
+  act: (request: NavigationAction) => Promise<boolean>;
 }) {
+  const { t: l10n } = useTranslation(['navigation', 'common']);
   const [name, setName] = useState(r.name),
     [next, setNext] = useState<number | null>(null);
   const nextStop = next ?? Math.min(r.next, r.waypoints.length - 1);
   return (
     <details className="nav-panel nav-route-actions">
-      <summary>Route actions</summary>
+      <summary>{l10n('routeActions.text.routeActions')}</summary>
       <div className="nav-actions">
         <label>
-          Route name
+          {l10n('routeActions.text.routeName')}
           <input
-            aria-label="Saved route name"
+            aria-label={l10n('routeActions.accessible.savedRouteName')}
             maxLength={120}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -549,29 +634,32 @@ function RouteActions({
         </label>
         <button
           disabled={busy || name === r.name || !name.trim()}
-          onClick={() => void act('rename', { id: r.id, name })}
+          onClick={() => void act({ action: 'rename', value: { id: r.id, name } })}
         >
-          Rename
+          {l10n('routeActions.action.rename')}
         </button>
         <button onClick={() => downloadPlan(r)}>
           <Download size={15} />
-          Export
+          {l10n('common:actions.export')}
         </button>
-        <button disabled={busy || tracking} onClick={() => void act('delete', r.id)}>
+        <button
+          disabled={busy || tracking}
+          onClick={() => void act({ action: 'delete', value: r.id })}
+        >
           <Trash2 size={15} />
-          Delete
+          {l10n('common:actions.delete')}
         </button>
       </div>
       {tracking && (
         <div className="nav-actions">
-          <button disabled={busy || r.next <= 1} onClick={() => void act('previous')}>
+          <button disabled={busy || r.next <= 1} onClick={() => void act({ action: 'previous' })}>
             <ArrowLeft size={15} />
-            Previous stop
+            {l10n('routeActions.action.previousStop')}
           </button>
           <label>
-            Correct next stop
+            {l10n('routeActions.text.correctNextStop')}
             <select
-              aria-label="Correct next stop"
+              aria-label={l10n('routeActions.accessible.correctNextStop')}
               value={nextStop}
               onChange={(e) => setNext(Number(e.target.value))}
             >
@@ -584,11 +672,13 @@ function RouteActions({
           </label>
           <button
             disabled={busy}
-            onClick={async () => {
-              if (await act('set_next', nextStop)) setNext(null);
-            }}
+            onClick={() =>
+              void act({ action: 'set_next', value: nextStop }).then((done) => {
+                if (done) setNext(null);
+              })
+            }
           >
-            Set next stop
+            {l10n('routeActions.action.setNextStop')}
           </button>
         </div>
       )}

@@ -8,12 +8,10 @@ import {
   localIntelligence,
   localIntelligenceIndex,
   mergeIntelligence,
-  sourceDescription,
   stationIntel,
   stationMatches,
   systemArtwork,
   systemIntel,
-  type SystemIntel,
 } from './system-intelligence';
 import { destinationId, systemScope, useSystemWorkspace } from './system-workspace';
 import type { Commander, ProviderResult } from './types';
@@ -146,6 +144,9 @@ describe('system intelligence evidence boundaries', () => {
         [0, 0, 0],
       ),
     ).toHaveLength(1);
+    const unclaimed = systemIntel({ name: 'Sol', Powers: [] })!;
+    expect(unclaimed.powers).toEqual([]);
+    expect(unclaimed.facts['Power presence']?.value).toBe('');
   });
   it('rejects cross-system station and detail joins and never borrows missing source dates', () => {
     expect(stationIntel({ name: 'Wrong Port', system_name: 'Sirius' }, 'Sol')).toBeNull();
@@ -195,7 +196,7 @@ describe('system intelligence evidence boundaries', () => {
         serviceMatch: 'any',
       }),
     ).toBe(true);
-    expect(sourceDescription(raw.origin)).toContain('2024-01-01');
+    expect(raw.origin.observed).toContain('2024-01-01');
   });
   it('prefers matching journal facts without overwriting community provenance on other fields', () => {
     const journal = systemIntel({
@@ -292,7 +293,10 @@ describe('scoped destinations and search preferences', () => {
     api.route(scope, record);
     api.route(scope, record);
     expect(useSystemWorkspace.getState().entries[scope].itinerary).toHaveLength(1);
-    const persisted = JSON.parse(localStorage.getItem('frameshift-system-intelligence-v1')!);
+    const persisted = JSON.parse(localStorage.getItem('frameshift-system-intelligence-v1')!) as {
+      state: { entries: Record<string, { filters: { radius: number } }> };
+      version: number;
+    };
     expect(persisted.state.entries[scope].filters.radius).toBe(25);
     expect(persisted.version).toBe(1);
     api.remove(scope, station.id);

@@ -1,6 +1,15 @@
+import { speechPreviewSample } from '../localization/catalogues';
+import { fromKeys, isOneOf, keysOf } from '../lib/closed-sets';
+import { useLocalization } from '../localization/session';
+import { isLocale } from '../localization/locale-registry';
+import { messageText, readLocalizedMessage } from '../localization/messages';
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { command } from '../lib/bridge';
+import type { CommandName } from '../lib/generated/commands';
+import type { TFunction } from 'i18next';
+import { localizedErrorText } from '../lib/localized-text';
 import {
   configureVoice,
   voiceCategories,
@@ -12,51 +21,98 @@ import {
   voiceBytes,
   withVoiceAssignment,
   type LibraryStatus,
-  type LibraryVoice,
+  supertonicVoicePrefix,
 } from '../lib/voice-library';
-export type VoiceSection =
-  'General' | 'Voice Assignments' | 'Voice Library' | 'Speech Engines' | 'Advanced';
+/**
+ * `Setup` displays the pack installation controls before a voice is available.
+ */
+export type VoiceSection = 'Setup' | 'General' | 'Voice Assignments' | 'Voice Library' | 'Advanced';
+/** The recommended (default) voice per category, by name: `HGE: Draven, rate +3 · Exobiology: Emma · ...`. */
+function recommendedSummary(status: VoiceStatus, l10n: TFunction<'settings'>) {
+  return voiceCategories
+    .map((c) => {
+      const { voice, rate } = status.defaultProfiles[c];
+      const values = {
+        category: l10n(`settingsTerms.voiceCategory.${c}`),
+        voice:
+          status.catalog.voices.find((v) => v.id === voice)?.name.split(' · ')[0] ??
+          l10n('settingsTerms.voice.selectedVoice'),
+        rate: `${rate > 0 ? '+' : ''}${rate}`,
+      };
+      return rate
+        ? l10n('settingsTerms.voice.recommendedRate', values)
+        : l10n('settingsTerms.voice.recommended', values);
+    })
+    .join(' · ');
+}
+/** The voice catalogue's filter values (`Male`, `installed`), by their catalogue word. */
+const filterOptions = {
+  gender: [
+    ['Male', 'male'],
+    ['Female', 'female'],
+  ],
+  language: [
+    ['English', 'english'],
+    ['Multilingual', 'multilingual'],
+  ],
+  accent: [
+    ['American', 'american'],
+    ['British', 'british'],
+  ],
+  availability: [
+    ['installed', 'installed'],
+    ['download', null],
+  ],
+} as const;
+type OptionWord = Exclude<(typeof filterOptions)[keyof typeof filterOptions][number][1], null>;
+const optionWords: Readonly<Record<string, OptionWord>> = Object.fromEntries(
+  Object.values(filterOptions)
+    .flat()
+    .flatMap(([value, key]) => (key ? [[value, key]] : [])),
+);
+/** The backend's install phases, by their catalogue word; any other phase reads as work in progress. */
+const phaseKeys: Readonly<Record<string, 'downloading' | 'verifying'>> = {
+  Downloading: 'downloading',
+  'Verifying and extracting': 'verifying',
+};
 export function VoiceLibrary({
   library,
   status,
   section,
   refresh,
+  speechImplemented,
 }: {
   library: LibraryStatus | null;
   status: VoiceStatus;
   section: VoiceSection;
   refresh: () => Promise<void>;
+  speechImplemented: boolean;
 }) {
+  const { t: l10n, i18n } = useTranslation('settings');
+  const { speechLocale } = useLocalization();
+  const libraryError = readLocalizedMessage(library?.errorPresentation);
+  const sampleDefault = isLocale(speechLocale) ? speechPreviewSample(speechLocale) : '';
+  const speechAvailable =
+    speechImplemented && !(library?.runtimeUpgradeAvailable && speechLocale !== 'en-GB');
   const [search, setSearch] = useState(''),
     [filters, setFilters] = useState<Record<string, string>>({}),
-    [sample, setSample] = useState(
-      'Commander, the FrameShift Command voice communication system is operational.',
-    ),
+    [sample, setSample] = useState<string>(),
     [category, setCategory] = useState<VoiceCategory>('hge'),
     [error, setError] = useState(''),
     [pending, setPending] = useState(false);
-  async function action(name: string, args: Record<string, unknown> = {}) {
+  async function action(name: CommandName, args: Record<string, unknown> = {}) {
     setPending(true);
     setError('');
     try {
       await command(name, args);
       await refresh();
     } catch (e) {
-      setError(String(e));
+      setError(localizedErrorText(i18n, e));
     } finally {
       setPending(false);
     }
   }
-  const windows: LibraryVoice[] = status.catalog.voices
-    .filter((v) => !v.id.startsWith('kokoro:'))
-    .map((v) => ({
-      ...v,
-      provider: 'Windows TTS',
-      accent: v.language === '809' ? 'British' : v.language === '409' ? 'American' : 'Unknown',
-      language: ['809', '409'].includes(v.language) ? 'English' : v.language || 'Unknown',
-      installed: true,
-    }));
-  const voices = filterVoices([...windows, ...(library?.voices ?? [])], search, filters);
+  const voices = filterVoices(library?.voices ?? [], search, filters);
   const assign = (voice: string) =>
     configureVoice({
       ...status.settings,
@@ -66,48 +122,62 @@ export function VoiceLibrary({
       },
     });
   const pack = library && (
-    <section className="voice-pack" aria-label="Kokoro voice pack">
+    <section
+      className="voice-pack"
+      aria-label={l10n('voiceLibrary.accessible.supertonicVoicePack')}
+    >
       <div>
-        <h3>Kokoro · Local neural voices</h3>
-        <p>28 English voices · American &amp; British · CPU · Offline after installation</p>
+        <h3>{l10n('voiceLibrary.heading.supertonicLocalNeural')}</h3>
+        <p>{l10n('voiceLibrary.text.voicesSharedElite')}</p>
         <p className="subtle">
-          Shared download {voiceBytes(library.downloadBytes)} · Installed{' '}
-          {voiceBytes(library.installedBytes)}. No Python or cloud account required.
+          {l10n('voiceLibrary.message.sharedDownload', {
+            value: voiceBytes(library.downloadBytes),
+            value2: ' ',
+            value3: voiceBytes(library.installedBytes),
+          })}
         </p>
       </div>
       <strong>
         {library.installed
-          ? 'Verified and installed'
+          ? l10n('voiceLibrary.text.verifiedInstalled')
           : library.present
-            ? 'Pack requires verification or repair'
-            : 'Not installed'}
+            ? l10n('voiceLibrary.text.packRequiresVerification')
+            : l10n('voiceLibrary.text.notInstalled')}
       </strong>
       <div className="button-row">
-        {!library.present && (
+        {(!library.present || library.runtimeUpgradeAvailable) && (
           <button
             disabled={pending || library.busy}
             onClick={() => void action('voice_library_install')}
           >
-            Download &amp; install Kokoro
+            {l10n(
+              library.runtimeUpgradeAvailable
+                ? 'language.runtimeUpdateAction'
+                : 'voiceLibrary.action.downloadInstallSupertonic',
+            )}
           </button>
         )}
-        {!library.present && (
+        {(!library.present || library.runtimeUpgradeAvailable) && (
           <button
             disabled={pending || library.busy}
             onClick={() =>
               void (async () => {
                 const files = await open({
-                  multiple: true,
-                  filters: [{ name: 'Official Kokoro/runtime archives', extensions: ['bz2'] }],
+                  multiple: !library.runtimeUpgradeAvailable,
+                  filters: [{ name: 'Official Supertonic/runtime archives', extensions: ['bz2'] }],
                 });
                 if (files)
                   await action('voice_library_install', {
                     archives: Array.isArray(files) ? files : [files],
                   });
-              })().catch((e) => setError(String(e)))
+              })().catch((e) => setError(localizedErrorText(i18n, e)))
             }
           >
-            Import original archives
+            {l10n(
+              library.runtimeUpgradeAvailable
+                ? 'language.runtimeImportAction'
+                : 'voiceLibrary.action.importOriginalArchives',
+            )}
           </button>
         )}
         {library.present && (
@@ -115,7 +185,7 @@ export function VoiceLibrary({
             disabled={pending || library.busy}
             onClick={() => void action('voice_library_maintain', { action: 'verify' })}
           >
-            Verify pack
+            {l10n('voiceLibrary.action.verifyPack')}
           </button>
         )}
         {library.present && (
@@ -123,42 +193,60 @@ export function VoiceLibrary({
             disabled={pending || library.busy}
             onClick={() => void action('voice_library_maintain', { action: 'remove' })}
           >
-            Remove unused pack
+            {l10n('voiceLibrary.action.removeUnusedPack')}
           </button>
         )}
         {library.busy && (
-          <button onClick={() => void action('voice_library_cancel')}>Cancel installation</button>
+          <button onClick={() => void action('voice_library_cancel')}>
+            {l10n('voiceLibrary.action.cancelInstallation')}
+          </button>
         )}
       </div>
       {library.progress && library.progress.phase !== 'Installed' && (
         <div role="status">
-          <span>{library.progress.phase}</span>
+          <span>
+            {l10n(`settingsTerms.voicePhase.${phaseKeys[library.progress.phase] ?? 'working'}`)}
+          </span>
           <progress
-            aria-label="Voice pack progress"
+            aria-label={l10n('voiceLibrary.accessible.voicePackProgress')}
             value={library.progress.done}
             max={library.progress.total || 1}
           />
         </div>
       )}
-      {library.error && <p className="error-text">{library.error}</p>}
+      {library.error && (
+        <p className="error-text">
+          {libraryError && isLocale(i18n.language)
+            ? messageText(i18n, i18n.language, libraryError)
+            : library.error}
+        </p>
+      )}
       <details className="subtle">
-        <summary>Import details, sources &amp; licences</summary>
+        <summary>{l10n('voiceLibrary.text.importDetailsSources')}</summary>
         <p>
-          Install only on request. Imports require both unmodified, pinned upstream archives.
-          SHA-256 verification is mandatory. Model: Apache 2.0; runtime includes Apache/MIT and GPL
-          phonemization components.{' '}
+          {l10n('voiceLibrary.text.installOnlyRequest')}{' '}
           <a
-            href="https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.38"
+            href="https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8"
             target="_blank"
             rel="noreferrer"
           >
-            Sources &amp; licences
+            {l10n('voiceLibrary.text.sourcesLicences')}
           </a>
-          . Full attribution is saved with the pack.
+          {l10n('voiceLibrary.text.fullAttributionSaved')}
         </p>
       </details>
     </section>
   );
+  if (section === 'Setup')
+    return (
+      <div className="voice-library">
+        <section className="voice-pack">
+          <h3>{l10n('voiceLibrary.heading.installVoiceEngine')}</h3>
+          <p>{l10n('voiceLibrary.text.frameshiftSpeaksIts')}</p>
+        </section>
+        {pack}
+      </div>
+    );
   return (
     <div className="voice-library">
       {section === 'Voice Library' && (
@@ -167,37 +255,27 @@ export function VoiceLibrary({
           {library?.installed &&
             !library.settings.recommendationsDismissed &&
             voiceCategories.some(
-              (c) => !status.settings.profiles[c].voice.startsWith('kokoro:'),
+              (c) => !status.settings.profiles[c].voice.startsWith(supertonicVoicePrefix),
             ) && (
               <div className="voice-pack">
-                <h3>Recommended category voices</h3>
-                <p>
-                  George · HGE, Emma · Exobiology, Michael · Mining, Daniel · Other. Your current
-                  Windows choice is retained for fallback.
-                </p>
+                <h3>{l10n('voiceLibrary.heading.recommendedCategoryVoices')}</h3>
+                <p>{recommendedSummary(status, l10n)}.</p>
                 <button
                   onClick={() => {
-                    const recommended: Record<VoiceCategory, string> = {
-                      hge: 'kokoro:bm_george',
-                      exobiology: 'kokoro:bf_emma',
-                      mining: 'kokoro:am_michael',
-                      other: 'kokoro:bm_daniel',
-                    };
+                    const recommended = status.defaultProfiles;
                     configureVoice({
                       ...status.settings,
-                      profiles: Object.fromEntries(
-                        voiceCategories.map((c) => [
-                          c,
-                          withVoiceAssignment(status.settings.profiles[c], recommended[c]),
-                        ]),
-                      ) as VoiceStatus['settings']['profiles'],
+                      profiles: fromKeys(voiceCategories, (c) => ({
+                        ...withVoiceAssignment(status.settings.profiles[c], recommended[c].voice),
+                        rate: recommended[c].rate,
+                      })),
                     });
                     void action('voice_library_configure', {
                       settings: { ...library.settings, recommendationsDismissed: true },
                     });
                   }}
                 >
-                  Apply recommended Kokoro voices
+                  {l10n('voiceLibrary.action.applyRecommendedSupertonic')}
                 </button>
                 <button
                   onClick={() =>
@@ -206,145 +284,129 @@ export function VoiceLibrary({
                     })
                   }
                 >
-                  Keep my current voices
+                  {l10n('voiceLibrary.action.keepMyCurrent')}
                 </button>
               </div>
             )}
           <label>
-            Sample text
+            {l10n('voiceLibrary.text.sampleText')}
             <textarea
-              aria-label="Voice sample text"
+              aria-label={l10n('voiceLibrary.accessible.voiceSampleText')}
               maxLength={350}
-              value={sample}
+              value={sample ?? sampleDefault}
               onChange={(e) => setSample(e.target.value)}
             />
           </label>
           <div className="voice-library-filters">
             <label>
-              Search voices
+              {l10n('voiceLibrary.text.searchVoices')}
               <input
-                aria-label="Search voices"
+                aria-label={l10n('voiceLibrary.accessible.searchVoices')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            {Object.entries({
-              gender: ['Male', 'Female'],
-              language: ['English'],
-              accent: ['American', 'British'],
-              provider: ['Kokoro', 'Windows TTS'],
-              availability: ['installed', 'download'],
-            }).map(([key, options]) => (
+            {keysOf(filterOptions).map((key) => (
               <label key={key}>
-                {key}
+                {l10n(`settingsTerms.voiceFilter.${key}`)}
                 <select
-                  aria-label={`Voice ${key} filter`}
+                  aria-label={l10n(`settingsTerms.voiceFilterAccessible.${key}`)}
                   value={filters[key] ?? ''}
                   onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                 >
-                  <option value="">All</option>
-                  {options.map((v) => (
-                    <option key={v} value={v}>
-                      {v === 'download' ? 'Available to download' : v}
+                  <option value="">{l10n('voiceLibrary.option.all')}</option>
+                  {filterOptions[key].map(([value, word]) => (
+                    <option key={value} value={value}>
+                      {word
+                        ? l10n(`settingsTerms.voiceOption.${word}`)
+                        : l10n('voiceLibrary.option.availableDownload')}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
             <label>
-              Assign to
+              {l10n('voiceLibrary.text.assign')}
               <select
-                aria-label="Library assignment category"
+                aria-label={l10n('voiceLibrary.accessible.libraryAssignmentCategory')}
                 value={category}
-                onChange={(e) => setCategory(e.target.value as VoiceCategory)}
+                onChange={(e) => {
+                  if (isOneOf(voiceCategories, e.target.value)) setCategory(e.target.value);
+                }}
               >
                 {voiceCategories.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {l10n(`settingsTerms.voiceCategory.${c}`)}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <p className="subtle">
-            {voices.length} voices. Previewing never changes an assignment. Download size is for the
-            shared pack, not each voice.
+            {l10n('voiceLibrary.message.voicesPreviewingNever', { length: voices.length })}
           </p>
-          <div className="voice-browser" aria-label="Available voices">
+          <div
+            className="voice-browser"
+            aria-label={l10n('voiceLibrary.accessible.availableVoices')}
+          >
             {voices.map((v) => (
               <article className="voice-card" key={v.id}>
                 <div>
                   <strong>{v.name}</strong>
                   <p>
-                    {v.provider} · {v.language} · {v.accent} · {v.gender}
+                    {[v.provider, v.language, v.accent, v.gender]
+                      .filter(Boolean)
+                      .map((word) =>
+                        Object.hasOwn(optionWords, word)
+                          ? l10n(`settingsTerms.voiceOption.${optionWords[word]}`)
+                          : word,
+                      )
+                      .join(' · ')}
                   </p>
                   <small>
                     {v.installed
-                      ? 'Installed · Preview available'
-                      : `Download shared pack · ${voiceBytes(v.downloadBytes ?? 0)}`}
+                      ? l10n('voiceLibrary.text.installedPreviewAvailable')
+                      : l10n('voiceLibrary.text.downloadSharedPack', {
+                          value: voiceBytes(v.downloadBytes ?? 0),
+                        })}
                   </small>
                 </div>
                 <div className="button-row">
                   <button
-                    disabled={!v.installed || pending || !sample.trim()}
-                    onClick={() => void action('voice_sample', { voice: v.id, text: sample })}
+                    disabled={
+                      !v.installed ||
+                      !speechAvailable ||
+                      pending ||
+                      !(sample ?? sampleDefault).trim()
+                    }
+                    onClick={() => void action('voice_sample', { voice: v.id, text: sample ?? '' })}
                   >
-                    Play Sample<span className="sr-only"> · {v.name}</span>
+                    {l10n('voiceLibrary.action.playSample')}
+                    <span className="sr-only"> · {v.name}</span>
                   </button>
                   <button disabled={!v.installed} onClick={() => assign(v.id)}>
-                    Assign to {category}
+                    {l10n('voiceLibrary.message.assign', {
+                      category: l10n(`settingsTerms.voiceCategory.${category}`),
+                    })}
                   </button>
                 </div>
               </article>
             ))}
-            {!voices.length && <p>No voices match these filters.</p>}
+            {!voices.length && <p>{l10n('voiceLibrary.text.noVoicesMatch')}</p>}
           </div>
-        </>
-      )}
-      {section === 'Speech Engines' && (
-        <>
-          <section className="voice-pack">
-            <h3>Windows TTS · Installed</h3>
-            <p>
-              {windows.length} Microsoft desktop voices. Existing SAPI output routing and
-              preferences are retained.
-            </p>
-          </section>
-          {pack}
-          <section className="voice-pack">
-            <h3>Optional engines</h3>
-            <p>
-              Piper, Qwen3-TTS Voice Designer and local speech servers are not integrated in this
-              build. No model download or background service is started for them.
-            </p>
-            <p className="subtle">
-              Kokoro uses CPU inference. GPU acceleration and advanced voice design have not been
-              validated; no acceleration is claimed.
-            </p>
-          </section>
         </>
       )}
       {section === 'Advanced' && library && (
         <>
           <section className="voice-pack">
-            <h3>CPU inference &amp; generation</h3>
-            <p>
-              One low-priority generation at a time. The process releases the model after each
-              phrase. No resident or idle model, and no GPU workload.
-            </p>
+            <h3>{l10n('voiceLibrary.heading.cpuInferenceGeneration')}</h3>
+            <p>{l10n('voiceLibrary.text.oneLowPriority')}</p>
             <div className="voice-general">
               {(['threads', 'timeoutSeconds', 'cacheMb'] as const).map((key) => (
                 <label key={key}>
-                  {
-                    {
-                      threads: 'CPU threads',
-                      timeoutSeconds: 'Generation timeout (seconds)',
-                      cacheMb: 'Maximum audio cache (MiB)',
-                    }[key]
-                  }
+                  {l10n(`settingsTerms.voiceEngine.${key}`)}
                   <input
                     type="number"
-                    aria-label={key}
                     min={key === 'threads' ? 1 : key === 'timeoutSeconds' ? 3 : 0}
                     max={key === 'threads' ? 4 : key === 'timeoutSeconds' ? 15 : 512}
                     value={library.settings[key]}
@@ -356,30 +418,20 @@ export function VoiceLibrary({
                   />
                 </label>
               ))}
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={library.settings.fallback}
-                  onChange={(e) =>
-                    void action('voice_library_configure', {
-                      settings: { ...library.settings, fallback: e.target.checked },
-                    })
-                  }
-                />
-                Use Windows speech if neural generation fails or times out
-              </label>
             </div>
           </section>
           <section className="voice-pack">
-            <h3>Storage</h3>
+            <h3>{l10n('voiceLibrary.heading.storage')}</h3>
             <p className="voice-path">{library.root}</p>
-            <p>Audio cache · {voiceBytes(library.cacheBytes)}</p>
+            <p>
+              {l10n('voiceLibrary.message.audioCache', { value: voiceBytes(library.cacheBytes) })}
+            </p>
             <div className="button-row">
               <button
                 disabled={pending || library.busy}
                 onClick={() => void action('voice_library_maintain', { action: 'clear-cache' })}
               >
-                Clear audio cache
+                {l10n('voiceLibrary.action.clearAudioCache')}
               </button>
               <button
                 disabled={pending || library.busy}
@@ -391,39 +443,33 @@ export function VoiceLibrary({
                         folder,
                         settings: library.settings,
                       });
-                  })().catch((e) => setError(String(e)))
+                  })().catch((e) => setError(localizedErrorText(i18n, e)))
                 }
               >
-                Choose model storage folder
+                {l10n('voiceLibrary.action.chooseModelStorage')}
               </button>
             </div>
-            <p className="subtle">
-              Creates a dedicated managed subfolder. Existing packs stay in their original folder;
-              files are never moved or deleted automatically. Install or import the pack in the
-              newly selected folder.
-            </p>
+            <p className="subtle">{l10n('voiceLibrary.text.createsDedicatedManaged')}</p>
           </section>
           <section className="voice-pack">
-            <h3>Last generation diagnostics</h3>
+            <h3>{l10n('voiceLibrary.heading.lastGenerationDiagnostics')}</h3>
             {library.metrics ? (
               <p>
                 {library.metrics.cacheHit
-                  ? 'Cached audio'
-                  : `Generation: ${library.metrics.generationMs ?? 0} ms`}{' '}
-                · Peak generator memory:{' '}
+                  ? l10n('voiceLibrary.text.cachedAudio')
+                  : l10n('voiceLibrary.text.generationMs', {
+                      value: library.metrics.generationMs ?? 0,
+                    })}{' '}
+                {l10n('voiceLibrary.text.peakGeneratorMemory')}{' '}
                 {library.metrics.peakWorkingSetBytes
                   ? voiceBytes(library.metrics.peakWorkingSetBytes)
-                  : 'not measured for cache hit'}{' '}
-                · Model released
+                  : l10n('voiceLibrary.text.notMeasuredFor')}{' '}
+                {l10n('voiceLibrary.text.modelReleased')}
               </p>
             ) : (
-              <p>No neural generation in this session.</p>
+              <p>{l10n('voiceLibrary.text.noNeuralGeneration')}</p>
             )}
-            <p className="subtle">
-              Measurements describe this PC and phrase. A first phrase takes longer than cached
-              audio. Elite Dangerous performance and physical GoXLR/headphone sound require your
-              listening check.
-            </p>
+            <p className="subtle">{l10n('voiceLibrary.text.measurementsDescribePc')}</p>
           </section>
         </>
       )}

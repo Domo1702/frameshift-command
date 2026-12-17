@@ -30,10 +30,8 @@ it('keeps module-specific weapon blueprints distinct, caps supported grades and 
       );
     }
   }
-  expect(pinnedBlueprintLabel('FSD_LongRange', 'Felicity Farseer')).toBe(
-    'Increased range · module not recorded',
-  );
-  expect(pinnedBlueprintLabel('manual:Shield Generator / Thermal Resistant', 'Unknown')).toBe(
+  expect(pinnedBlueprintLabel('manual:Shield Generator / Thermal Resistant')).toBe(
     'Shield Generator / Thermal Resistant',
   );
+  expect(pinnedBlueprintLabel('personal:Rail Gun')).toBe('Rail Gun');
 });

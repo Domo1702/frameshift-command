@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { commanderDetails, systemCounts } from './console-details';
-import { commander } from '../test/arrival-fixtures';
+import { commander, journalEvidence, surfaceBody } from '../test/arrival-fixtures';
 
 it('uses observed Commander and loadout values without confusing local system allegiance with personal affiliation', () => {
   const c = commander();
@@ -46,6 +46,17 @@ it('retains unknown states and never invents full hull or shield health from mis
   expect(row.power).toBe('Unknown');
   expect(row.powerAllegiance).toBe('Unknown');
   expect(row.rank).toBe('Rank unknown');
+  expect(
+    commanderDetails(undefined, {
+      unknown: 'Unbekannt',
+      unavailable: 'Nicht verfügbar',
+      rankUnknown: 'Rang unbekannt',
+    }),
+  ).toMatchObject({
+    rank: 'Rang unbekannt',
+    powerAllegiance: 'Unbekannt',
+    hull: 'Nicht verfügbar',
+  });
 });
 
 it('retains Type-11 cargo, fuel and fitted module names after heat-sink engineering', () => {
@@ -75,7 +86,7 @@ it('derives the pledged Power allegiance without borrowing the local system or s
   c.system = { SystemAllegiance: 'Federation' };
   c.companion = {
     Powerplay: { event: 'Powerplay', Power: 'Aisling Duval', Rank: 35 },
-    Squadron: { SquadronName: 'Actual Squadron', Allegiance: 'Alliance' },
+    Squadron: { SquadronName: 'Actual Squadron' },
   };
   expect(commanderDetails(c)).toMatchObject({ power: 'Aisling Duval', powerAllegiance: 'Empire' });
   c.companion.Powerplay = { event: 'Powerplay', Power: 'New Unrecognised Power' };
@@ -88,11 +99,8 @@ it('updates the Power and its allegiance together when joining, defecting or lea
   const c = commander();
   c.companion = { Powerplay: { event: 'PowerplayJoin', Power: 'Nakato Kaine' } };
   expect(commanderDetails(c)).toMatchObject({ power: 'Nakato Kaine', powerAllegiance: 'Alliance' });
-  c.companion.Powerplay = {
-    event: 'PowerplayDefect',
-    FromPower: 'Nakato Kaine',
-    ToPower: 'Jerome Archer',
-  };
+  // As the backend stores a defection: the new Power in Power.
+  c.companion.Powerplay = { event: 'PowerplayDefect', Power: 'Jerome Archer' };
   expect(commanderDetails(c)).toMatchObject({
     power: 'Jerome Archer',
     powerAllegiance: 'Federation',
@@ -115,14 +123,14 @@ it('scopes survey totals and observed ringed/station counts to the active system
   c.system = { StarSystem: 'Sol', SystemAddress: 1 };
   c.companion.SystemSurvey = { '1': { BodyCount: 20 }, '2': { BodyCount: 99 } };
   c.surface_bodies = {
-    a: { system_address: 1, rings: [{}] },
-    b: { system_address: 2, rings: [{}] },
+    a: surfaceBody({ system_address: 1, Rings: [{ Name: 'A 1 A Ring' }] }),
+    b: surfaceBody({ system_address: 2, Rings: [{ Name: 'B 1 A Ring' }] }),
   };
   c.signals = {
-    a: { system: 'Sol', SignalName: 'A', IsStation: true },
-    b: { system: 'Elsewhere', SignalName: 'B', IsStation: true },
+    a: { system: 'Sol', SignalName: 'A', IsStation: true, evidence: journalEvidence() },
+    b: { system: 'Elsewhere', SignalName: 'B', IsStation: true, evidence: journalEvidence() },
   };
-  expect(systemCounts(c)).toEqual({ bodies: '20 BODIES', ringed: 1, stations: 1 });
+  expect(systemCounts(c)).toEqual({ bodies: 20, ringed: 1, stations: 1 });
   c.system = { StarSystem: 'Unknown' };
-  expect(systemCounts(c)).toEqual({ bodies: 'BODIES UNKNOWN', ringed: 0, stations: 0 });
+  expect(systemCounts(c)).toEqual({ bodies: null, ringed: 0, stations: 0 });
 });

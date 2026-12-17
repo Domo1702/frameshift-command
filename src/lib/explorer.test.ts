@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bodyEstimate,
   bodyValueNote,
@@ -16,32 +16,57 @@ import {
   routeProgress,
   systemId,
 } from './explorer';
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
+import {
+  explorerSystem,
+  navigationRoute,
+  observation,
+  organic,
+  sale,
+  surfaceBody,
+} from '../test/arrival-fixtures';
+
+// A fixed clock: these checks compare against freshness windows, so they must not depend on when the run happens.
+const fixedNow = Date.parse('2026-12-01T12:00:00Z');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(fixedNow);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 let serial = 0;
 it('discovery notification values require supported species or matching scanned body evidence', () => {
   const c = commander();
   expect(
-    discoveryValue(c, { event: 'ScanOrganic', species_id: '$Codex_Ent_Stratum_07_Name;' }),
+    discoveryValue(
+      c,
+      observation({ event: 'ScanOrganic', species_id: '$Codex_Ent_Stratum_07_Name;' }),
+    ),
   ).toEqual({ credits: 19010800, basis: 'organic' });
   expect(
-    discoveryValue(c, { event: 'ScanOrganic', species: 'Stratum Tectonicas' }),
+    discoveryValue(c, observation({ event: 'ScanOrganic', species: 'Stratum Tectonicas' })),
   ).toBeUndefined();
   expect(
-    discoveryValue(c, { event: 'SAASignalsFound', biological_confirmed: true }),
+    discoveryValue(c, observation({ event: 'SAASignalsFound', biological_confirmed: true })),
   ).toBeUndefined();
-  c.surface_bodies!['1:Alpha 1'] = {
+  c.surface_bodies!['1:Alpha 1'] = surfaceBody({
     body: 'Alpha 1',
     system_address: 1,
     scanned_at: 'now',
     PlanetClass: 'Earthlike body',
     MassEM: 1,
     TerraformState: '',
-  };
-  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '1' })).toEqual({
+  });
+  expect(
+    discoveryValue(c, observation({ event: 'Scan', body: 'Alpha 1', system_key: '1' })),
+  ).toEqual({
     credits: 101520,
     basis: 'cartographic',
   });
-  expect(discoveryValue(c, { event: 'Scan', body: 'Alpha 1', system_key: '2' })).toBeUndefined();
+  expect(
+    discoveryValue(c, observation({ event: 'Scan', body: 'Alpha 1', system_key: '2' })),
+  ).toBeUndefined();
 });
 function commander(): Commander {
   return {
@@ -64,9 +89,8 @@ function commander(): Commander {
     warnings: [],
     surface_bodies: {},
     explorer: {
-      systems: { '1': { name: 'Alpha', address: 1 } },
+      systems: { '1': explorerSystem({ name: 'Alpha', address: 1 }) },
       organics: {},
-      history: {},
       sales: {},
       route: null,
       route_updated: '',
@@ -106,16 +130,14 @@ describe('Explorer evidence and progress', () => {
   it('retains exact route addresses beyond JavaScript safe integers', () => {
     const c = commander();
     c.explorer!.current_system = '72057594037927935';
-    c.explorer!.route = {
-      Route: [
-        {
-          StarSystem: 'Alpha',
-          SystemAddress: 72057594037927935,
-          address_id: '72057594037927935',
-          current: true,
-        },
-      ],
-    };
+    c.explorer!.route = navigationRoute([
+      {
+        StarSystem: 'Alpha',
+        SystemAddress: 72057594037927935,
+        address_id: '72057594037927935',
+        current: true,
+      },
+    ]);
     expect(systemId(c)).toBe('72057594037927935');
     expect(routeProgress(gameRoute(c), c).current).toBe(0);
   });
@@ -145,8 +167,7 @@ describe('Explorer evidence and progress', () => {
   });
   it('keeps genus confirmation distinct from documented environmental candidates', () => {
     const c = commander(),
-      body = {
-        key: '1:Alpha 1',
+      body = surfaceBody({
         system_address: 1,
         BodyID: 1,
         Landable: true,
@@ -156,13 +177,13 @@ describe('Explorer evidence and progress', () => {
         SurfaceTemperature: 190,
         SurfaceGravity: 2,
         genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }],
-      };
+      });
     c.surface_bodies = {
-      star: { BodyID: 0, StarType: 'F', explorer_system_key: '1' },
+      star: surfaceBody({ BodyID: 0, StarType: 'F', explorer_system_key: '1' }),
       '1:Alpha 1': body,
-      '1:Alpha 2': { ...body, key: '1:Alpha 2', BodyID: 2, body: 'Alpha 2' },
+      '1:Alpha 2': { ...body, BodyID: 2, body: 'Alpha 2' },
     };
-    c.explorer!.organics.r = {
+    c.explorer!.organics.r = organic({
       id: 'r',
       system_address: 1,
       body_id: 2,
@@ -171,7 +192,7 @@ describe('Explorer evidence and progress', () => {
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
       Species: '$Codex_Ent_Stratum_07_Name;',
       first_recorded: '2026-10-23T10:00:00Z',
-    };
+    });
     const index = explorerIndex(c);
     const predictions = predictOrganics(body, [], index);
     expect(predictions.find((p) => p.classification === 'CONFIRMED')?.species).toBeUndefined();
@@ -193,13 +214,13 @@ describe('Explorer evidence and progress', () => {
   });
   it('never treats an estimate as a confirmed sale and excludes pre-sale estimates', () => {
     const c = commander();
-    const r = {
+    const r = organic({
       Species: '$Codex_Ent_Stratum_07_Name;',
       complete: true,
       completed_at: '2026-10-23T10:00:00Z',
       system_address: 1,
       body_id: 1,
-    };
+    });
     c.explorer!.organics.r = r;
     expect(organicValue(r)).toBe(19010800);
     let e = earnings(explorerIndex(c));
@@ -207,11 +228,11 @@ describe('Explorer evidence and progress', () => {
     expect(e.organicPotentialBonus).toBe(76043200);
     expect(e.organicWithBonus).toBe(95054000);
     expect(e.organicSales).toBe(0);
-    c.explorer!.sales.sale = {
+    c.explorer!.sales.sale = sale({
       event: 'SellOrganicData',
       timestamp: '2026-10-23T11:00:00Z',
       total: 95054000,
-    };
+    });
     c.explorer!.revision++;
     e = earnings(explorerIndex(c));
     expect(e.organic).toBe(0);
@@ -229,48 +250,50 @@ describe('Explorer evidence and progress', () => {
     const basic = { PlanetClass: 'Icy body', MassEM: 0.190769, scanned_at: '2026-10-27T12:00:00Z' };
     expect(bodyEstimate(basic)).toBe(bodyEstimate({ ...basic, TerraformState: '' }));
     expect(bodyEstimate(basic)).toBeGreaterThan(0);
-    expect(bodyValueNote(basic)).toContain('lower bound');
+    expect(bodyValueNote(basic)).toBe('explorerSimpleOverview.valueNote.lowerBound');
     const belt = { body: 'Synthetic A Belt Cluster 1', scanned_at: basic.scanned_at };
     expect(bodyEstimate(belt)).toBe(0);
-    expect(bodyValueNote(belt)).toContain('do not earn');
+    expect(bodyValueNote(belt)).toBe('explorerSimpleOverview.valueNote.beltCluster');
     expect(
       bodyEstimate({ body: 'Synthetic A 1', signals: [{ Type: 'Biological', Count: 1 }] }),
     ).toBeUndefined();
-    expect(bodyValueNote({ body: 'Synthetic A 1' })).toContain('Awaiting a body Scan');
+    expect(bodyValueNote({ body: 'Synthetic A 1' })).toBe(
+      'explorerSimpleOverview.valueNote.awaitingScan',
+    );
     expect(genusValueRange('bacterial')).toEqual({ min: 1000000, max: 8418000 });
     expect(genusValueRange('unsupported')).toBeUndefined();
   });
   it('keeps collected base estimates separate by sale type and excludes partial samples, losses and unsupported values', () => {
     const c = commander();
     const timestamp = '2026-10-27T10:00:00Z';
-    c.surface_bodies!.body = {
+    c.surface_bodies!.body = surfaceBody({
       system_address: 1,
       scanned_at: timestamp,
       PlanetClass: 'Water world',
       MassEM: 1,
       TerraformState: '',
-    };
-    c.explorer!.organics.known = {
+    });
+    c.explorer!.organics.known = organic({
       system_address: 1,
       body_id: 1,
       Species: '$Codex_Ent_Stratum_07_Name;',
       complete: true,
       completed_at: timestamp,
-    };
-    c.explorer!.organics.partial = {
+    });
+    c.explorer!.organics.partial = organic({
       system_address: 1,
       body_id: 2,
       Species: '$Codex_Ent_Stratum_07_Name;',
       complete: false,
       progress: 2,
-    };
-    c.explorer!.organics.unknown = {
+    });
+    c.explorer!.organics.unknown = organic({
       system_address: 1,
       body_id: 3,
       Species: '$unknown;',
       complete: true,
       completed_at: timestamp,
-    };
+    });
     let totals = earnings(explorerIndex(c));
     expect(totals).toMatchObject({
       organic: 19010800,
@@ -281,11 +304,11 @@ describe('Explorer evidence and progress', () => {
       unknown: 1,
     });
     const carto = totals.cartographic;
-    c.explorer!.sales.organic = {
+    c.explorer!.sales.organic = sale({
       event: 'SellOrganicData',
       timestamp: '2026-10-27T11:00:00Z',
       total: 95054000,
-    };
+    });
     c.explorer!.revision++;
     expect(earnings(explorerIndex(c))).toMatchObject({
       organic: 0,
@@ -294,26 +317,26 @@ describe('Explorer evidence and progress', () => {
       organicSales: 95054000,
     });
     delete c.explorer!.sales.organic;
-    c.explorer!.sales.carto = {
+    c.explorer!.sales.carto = sale({
       event: 'MultiSellExplorationData',
       timestamp: '2026-10-27T11:00:00Z',
       total: 123456,
-    };
+    });
     c.explorer!.revision++;
     expect(earnings(explorerIndex(c))).toMatchObject({
       organic: 19010800,
       cartographic: 0,
       cartographicCount: 0,
     });
-    c.explorer!.history.loss = { event: 'Died', timestamp: '2026-10-27T12:00:00Z' };
+    c.explorer!.last_death = '2026-10-27T12:00:00Z';
     c.explorer!.revision++;
     totals = earnings(explorerIndex(c));
     expect(totals).toMatchObject({ organic: 0, cartographic: 0, unknown: 0 });
-    c.explorer!.organics.new = {
+    c.explorer!.organics.new = organic({
       ...c.explorer!.organics.known,
       body_id: 4,
       completed_at: '2026-10-27T13:00:00Z',
-    };
+    });
     c.explorer!.revision++;
     expect(earnings(explorerIndex(c))).toMatchObject({ organic: 19010800, organicCount: 1 });
   });
@@ -334,13 +357,13 @@ describe('Exobiology shared surface navigation', () => {
       frameshift_commander_id: c.id,
       frameshift_system: 'Alpha',
     };
-    const r: JournalRecord = {
+    const r = organic({
       id: 'r',
       system: 'Alpha',
       body: 'Alpha 1',
       Genus: '$Codex_Ent_Stratum_Genus_Name;',
-      samples: [{ latitude: 0, longitude: 179.9 }],
-    };
+      samples: [{ latitude: 0, longitude: 179.9, radius: null, timestamp: '' }],
+    });
     return { c, r, now };
   }
   it('handles longitude wrapping and verified diversity distance', () => {
@@ -352,17 +375,17 @@ describe('Exobiology shared surface navigation', () => {
   });
   it('uses nearest of all recorded samples, not only the last one', () => {
     const { c, r, now } = setup();
-    r.samples.push({ latitude: 0, longitude: -179.901 });
+    r.samples.push({ latitude: 0, longitude: -179.901, radius: null, timestamp: '' });
     const n = exobiologyNavigation(r, c, c.id, true, now);
     expect(n.distance).toBeLessThan(20);
     expect(n.sufficient).toBe(false);
   });
   it('refuses wrong body, stale data, missing radius and wrong Commander', () => {
     const { c, r, now } = setup();
-    c.companion.Status.BodyName = 'Alpha 2';
+    c.companion.Status!.BodyName = 'Alpha 2';
     expect(exobiologyNavigation(r, c, c.id, true, now).distance).toBeUndefined();
-    c.companion.Status.BodyName = 'Alpha 1';
-    delete c.companion.Status.PlanetRadius;
+    c.companion.Status!.BodyName = 'Alpha 1';
+    delete c.companion.Status!.PlanetRadius;
     expect(exobiologyNavigation(r, c, c.id, true, now).sufficient).toBeUndefined();
     expect(exobiologyNavigation(r, c, 'Other', true, now).status).toBe('lost');
     expect(exobiologyNavigation(r, c, c.id, true, now + 61000).distance).toBeUndefined();

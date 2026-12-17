@@ -43,7 +43,7 @@ test('replay changes system and material balances; layout and favorites persist'
   await page.getByRole('textbox', { name: 'Search materials' }).fill('iron');
   await expect(page.locator('.material-card')).toHaveCount(1);
   await expect(page.locator('.material-card')).toContainText('131');
-  await page.getByRole('button', { name: 'Favorite iron' }).click();
+  await page.getByRole('button', { name: 'Favorite Iron' }).click();
   await page
     .getByRole('navigation')
     .getByRole('button', { name: 'Dashboard', exact: true })
@@ -58,7 +58,7 @@ test('replay changes system and material balances; layout and favorites persist'
     .getByRole('navigation')
     .getByRole('button', { name: 'Materials', exact: true })
     .click();
-  await expect(page.getByRole('button', { name: 'Favorite iron' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Favorite Iron' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -76,11 +76,11 @@ test('build preset saves, reloads, and compares without console errors', async (
   await page.getByLabel('Build preset').selectOption('Trading');
   await page.getByLabel('Build name', { exact: true }).fill('Trader test');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   await page.getByLabel('Build name', { exact: true }).fill('Trader comparison');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Build saved');
+  await expect(page.getByRole('status').filter({ hasText: 'Build saved' })).toBeVisible();
   await page.getByRole('button', { name: 'Saved Builds', exact: true }).click();
   await page.getByLabel('Compare build').selectOption({ label: 'Trader test' });
   await expect(page.locator('main')).toContainText('Cargo Capacity');

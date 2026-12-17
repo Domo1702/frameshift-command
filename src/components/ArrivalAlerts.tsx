@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { spanshResults, spanshRows } from '../lib/spansh';
 import { useQuery } from '@tanstack/react-query';
 import { ArrivalTracker, arrivalVisitKey, pristineCommunitySpots } from '../lib/arrival-alerts';
 import { queuedSpansh } from '../lib/spansh-queue';
 import type { Commander, ProviderResult } from '../lib/types';
 import type { MiningSpotScan } from '../lib/mining-spots';
 import { systemScope } from '../lib/system-workspace';
-import { useNow } from './records';
+import { useNow } from '../lib/use-now';
 import { notificationSystemKey, emitNotification } from '../lib/notifications';
 import { miningBodyNotifications } from '../lib/mining-notifications';
 
@@ -34,23 +35,22 @@ export function ArrivalAlerts({
     queryKey: ['arrival-pristine', key, spanshEnabled, active],
     enabled: active && spanshEnabled && !miningSpots && !!key && armedVisit === key,
     queryFn: async ({ signal }) => {
+      const system = c?.system?.StarSystem ?? '';
       let first: ProviderResult | undefined;
       const bodies: unknown[] = [];
       for (let page = 0; page < 20; page++) {
-        const result = await queuedSpansh(
-          { kind: 'pristine', system: c!.system!.StarSystem, radius: 100, page },
-          signal,
-        );
+        const result = await queuedSpansh({ kind: 'pristine', system, radius: 100, page }, signal);
         signal.throwIfAborted();
         first ??= result;
-        bodies.push(...result.data.results);
+        bodies.push(...spanshRows(result));
         if (
-          pristineCommunitySpots(result, c!.system!.StarSystem, Date.now()).length ||
-          (page + 1) * 50 >= result.data.count
+          pristineCommunitySpots(result, system, Date.now()).length ||
+          (page + 1) * 50 >= (spanshResults(result)?.count ?? 0)
         )
           break;
       }
-      return { ...first!, data: { ...first!.data, results: bodies } };
+      if (!first) throw new Error('No Spansh answer'); // The first page always runs.
+      return { ...first, data: { ...first.data, results: bodies } };
     },
     retry: false,
     staleTime: Infinity,
@@ -88,6 +88,10 @@ export function ArrivalAlerts({
         category: 'hge',
         severity: 'high',
         title: 'High Grade Emissions confirmed',
+        localizedCopy: {
+          title: 'events.hgeConfirmed',
+          detail: { key: 'events.hgeActive', values: { value: o.hge } },
+        },
         description: `${o.hge} active journal-confirmed ${o.hge === 1 ? 'signal' : 'signals'}. Signals may expire.`,
         verification: 'journal',
         dedupKey: JSON.stringify(o.eventIds ?? [o.visit, o.hge]),
@@ -114,6 +118,7 @@ export function ArrivalAlerts({
         category: 'hge',
         severity: 'potential',
         title: 'Potential HGE materials',
+        localizedCopy: { title: 'events.hgePotential' },
         description: o.potential.join(' · '),
         verification: 'predicted',
         source: 'Faction conditions',

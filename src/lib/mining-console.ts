@@ -1,9 +1,14 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
+import type { Commander, ProviderResult, SurfaceBody } from './types';
 import { miningCatalogue, miningName, reportedHotspots } from './intelligence';
 import { miningBodyRows } from './mining';
+import { spanshRows } from './spansh';
 import { coordinates, distance } from './routes';
+import { isOneOf } from './closed-sets';
+import type { i18n } from 'i18next';
+import { localizedText, type CatalogueKey } from './localized-text';
 
 export type MiningMode = 'Asteroid Mining' | 'Rhino Surface Mining';
 export type MiningSearch = 'Reported Sites' | 'Prospect Locations';
@@ -83,24 +88,26 @@ export const useMiningWorkspace = create(
           };
         }),
     }),
-    { name: 'frameshift-mining-console-v1' },
+    { name: 'frameshift-mining-console-v1', storage: createJSONStorage(() => settingsStorage) },
   ),
 );
 export function miningFilters(raw?: Partial<MiningFilters>): MiningFilters {
+  const { resource, reserve, ring, freshness, minCount, sort } = raw ?? {};
   return {
-    resource: asteroidResources.some((r) => r.name === raw?.resource) ? raw!.resource! : 'Platinum',
+    resource:
+      typeof resource === 'string' && asteroidResources.some((r) => r.name === resource)
+        ? resource
+        : 'Platinum',
     reference: typeof raw?.reference === 'string' ? raw.reference.slice(0, 200) : '',
     source: raw?.source === 'journal' ? 'journal' : 'all',
-    reserve: ['Pristine', 'Major', 'Common', 'Low', 'Depleted'].includes(raw?.reserve ?? '')
-      ? raw!.reserve!
-      : 'All',
-    ring: ['Metallic', 'Metal Rich', 'Rocky', 'Icy'].includes(raw?.ring ?? '') ? raw!.ring! : 'All',
-    freshness: [7, 30, 90].includes(raw?.freshness ?? 0) ? raw!.freshness! : 0,
+    reserve: isOneOf(['Pristine', 'Major', 'Common', 'Low', 'Depleted'], reserve) ? reserve : 'All',
+    ring: isOneOf(['Metallic', 'Metal Rich', 'Rocky', 'Icy'], ring) ? ring : 'All',
+    freshness: isOneOf([7, 30, 90], freshness) ? freshness : 0,
     minCount:
-      Number.isInteger(raw?.minCount) && raw!.minCount! >= 0 && raw!.minCount! <= 100
-        ? raw!.minCount!
+      typeof minCount === 'number' && Number.isInteger(minCount) && minCount >= 0 && minCount <= 100
+        ? minCount
         : 0,
-    sort: ['freshness', 'reserve', 'count'].includes(raw?.sort ?? '') ? raw!.sort! : 'distance',
+    sort: isOneOf(['freshness', 'reserve', 'count'], sort) ? sort : 'distance',
     currentOnly: raw?.currentOnly === true,
     favoritesOnly: raw?.favoritesOnly === true,
   };
@@ -135,9 +142,21 @@ const date = (v: unknown) =>
     ? v
     : undefined;
 export const reserveLevel = (v: unknown) =>
-  ['Pristine', 'Major', 'Common', 'Low', 'Depleted'].find(
+  (['Pristine', 'Major', 'Common', 'Low', 'Depleted'] as const).find(
     (s) => typeof v === 'string' && s.toLowerCase() === v.replace(/Resources$/i, '').toLowerCase(),
   );
+/** A reserve level (`Pristine`, `PristineResources`) in words in the display language; undefined for one not known. */
+export const reserveLevelText = (engine: i18n, v: unknown) => {
+  const level = reserveLevel(v);
+  return level ? localizedText(engine, { key: reserveLevelKeys[level] }) : undefined;
+};
+const reserveLevelKeys = {
+  Pristine: 'mining:reserveLevel.pristine',
+  Major: 'mining:reserveLevel.major',
+  Common: 'mining:reserveLevel.common',
+  Low: 'mining:reserveLevel.low',
+  Depleted: 'mining:reserveLevel.depleted',
+} as const satisfies Record<NonNullable<ReturnType<typeof reserveLevel>>, CatalogueKey>;
 const ringType = (v: unknown) =>
   ({
     eRingClass_Metalic: 'Metallic',
@@ -152,25 +171,21 @@ export function miningAge(row: MiningRow, now = Date.now()) {
     ? Math.max(0, (now - stamp) / 86400000)
     : null;
 }
-export function miningEvidence(row: MiningRow) {
-  if (row.prospect) return 'PROSPECT — SURVEY REQUIRED';
-  if (row.source === 'Simulated') return 'SIMULATED';
+/** What backs a row: a recorded scan, a community report, a prospect, and so on; `mining:miningEvidence.<kind>` names it. */
+export function miningEvidenceKind(
+  row: MiningRow,
+): 'prospect' | 'simulated' | 'stale' | 'journal' | 'community' | 'unknown' {
+  if (row.prospect) return 'prospect';
+  if (row.source === 'Simulated') return 'simulated';
   const age = miningAge(row);
-  if (age !== null && age > 30) return 'STALE REPORT';
-  return row.source === 'Journal'
-    ? 'JOURNAL CONFIRMED'
-    : row.source === 'Spansh'
-      ? 'COMMUNITY REPORTED'
-      : 'UNKNOWN';
+  if (age !== null && age > 30) return 'stale';
+  return row.source === 'Journal' ? 'journal' : row.source === 'Spansh' ? 'community' : 'unknown';
 }
 function localDistance(c: Commander, origin: string, system: string) {
   const point = (name: string) =>
     same(c.system?.StarSystem, name)
       ? coordinates(c.system?.StarPos)
-      : coordinates(
-          Object.values(c.known_systems ?? {}).find((r) => same(r.name ?? r.StarSystem, name))
-            ?.coords,
-        );
+      : coordinates(Object.values(c.known_systems ?? {}).find((r) => same(r.name, name))?.coords);
   const from = point(origin),
     to = point(system);
   return same(origin, system) ? 0 : from && to ? distance(from, to) : null;
@@ -187,7 +202,7 @@ export function localMiningRows(
   if (!c || !origin || (mode === 'Rhino Surface Mining' && search === 'Prospect Locations'))
     return [];
   const source = demo ? 'Simulated' : 'Journal';
-  const validBody = (b: JournalRecord) =>
+  const validBody = (b: SurfaceBody) =>
     typeof b.system === 'string' &&
     !(
       same(b.system, c.system?.StarSystem) &&
@@ -200,9 +215,13 @@ export function localMiningRows(
     const ly = localDistance(c, origin, system);
     return ly !== null && ly <= radius ? ly : null;
   };
-  const base = (b: JournalRecord, observed: unknown, prospect = false): MiningRow | undefined => {
-    const ly = locate(b.system);
-    if (ly === null || !b.body) return;
+  const base = (
+    b: Partial<SurfaceBody>,
+    observed: unknown,
+    prospect = false,
+  ): MiningRow | undefined => {
+    const ly = b.system ? locate(b.system) : null;
+    if (ly === null || !b.body || !b.system) return;
     return {
       id: '',
       system: b.system,
@@ -211,12 +230,12 @@ export function localMiningRows(
       source,
       prospect,
       observed: date(observed),
-      reserve: reserveLevel(b.reserve_level),
+      reserve: reserveLevel(b.ReserveLevel),
       reserveObserved: date(b.ring_evidence?.observed_at),
-      landable: b.landable,
-      bodyType: b.planet_class,
-      gravity: num(b.surface_gravity) ? b.surface_gravity / 9.80665 : undefined,
-      arrival: num(b.arrival_distance) ? b.arrival_distance : undefined,
+      landable: b.Landable,
+      bodyType: b.PlanetClass,
+      gravity: num(b.SurfaceGravity) ? b.SurfaceGravity / 9.80665 : undefined,
+      arrival: num(b.DistanceFromArrivalLS) ? b.DistanceFromArrivalLS : undefined,
     };
   };
   let rows: MiningRow[] = [];
@@ -227,6 +246,7 @@ export function localMiningRows(
         miningName(String(h.type ?? '')) !== miningName(resource) ||
         h.evidence?.provider !== source ||
         !date(h.evidence?.observed_at) ||
+        h.count == null ||
         !Number.isInteger(h.count) ||
         h.count <= 0
       )
@@ -239,7 +259,7 @@ export function localMiningRows(
             String(b.system_address) === String(h.system_address)) &&
           b.ring_evidence?.provider === source &&
           !!date(b.ring_evidence?.observed_at) &&
-          b.rings?.some((r: JournalRecord) => r.Name === h.body),
+          b.Rings?.some((r) => r.Name === h.body),
       );
       const b = base(
         { ...(parent ?? {}), system: h.system, body: parent?.body ?? h.body },
@@ -252,39 +272,38 @@ export function localMiningRows(
               ring: h.body,
               resource,
               count: h.count,
-              composition: ringType(
-                parent?.rings?.find((r: JournalRecord) => r.Name === h.body)?.RingClass,
-              ),
+              composition: ringType(parent?.Rings?.find((r) => r.Name === h.body)?.RingClass),
             },
           ]
         : [];
     });
   } else if (mode === 'Asteroid Mining') {
     const resourceTypes = asteroidResources.find((r) => r.name === resource)?.rings ?? [];
-    rows = bodies.flatMap((b) =>
-      b.ring_evidence?.provider !== source || !date(b.ring_evidence?.observed_at)
+    rows = bodies.flatMap((b) => {
+      const evidence = b.ring_evidence;
+      return evidence?.provider !== source || !date(evidence.observed_at)
         ? []
-        : (b.rings ?? []).flatMap((r: JournalRecord) => {
+        : (b.Rings ?? []).flatMap((r) => {
             const composition = ringType(r.RingClass);
-            const row = base(b, b.ring_evidence.observed_at, true);
+            const row = base(b, evidence.observed_at, true);
             return row &&
               composition &&
               resourceTypes.includes(composition) &&
               typeof r.Name === 'string'
               ? [{ ...row, ring: r.Name, composition, resource }]
               : [];
-          }),
-    );
+          });
+    });
   } else {
     rows = bodies.flatMap((b) => {
       if (
-        b.landable !== true ||
+        b.Landable !== true ||
         b.signal_evidence?.provider !== source ||
         !date(b.signal_evidence.observed_at)
       )
         return [];
       const signal = (b.signals ?? []).find(
-        (s: JournalRecord) =>
+        (s) =>
           ['planetarymininglocation', 'saasignaltypeplanetarymining'].includes(
             miningName(String(s.Type_Localised ?? s.Type ?? '')),
           ) &&
@@ -314,16 +333,12 @@ export function communityMiningRows(
     (mode === 'Rhino Surface Mining' && search === 'Prospect Locations')
   )
     return [];
-  const bodies = (Array.isArray(result.data.results) ? result.data.results : []).filter(
-    (b: JournalRecord) =>
-      typeof b.system_name === 'string' &&
-      b.system_name.trim() &&
-      typeof b.name === 'string' &&
-      b.name.trim() &&
-      num(b.distance) &&
-      b.distance <= radius,
+  const bodies = spanshRows(result).flatMap((b) =>
+    b.system_name?.trim() && b.name.trim() && num(b.distance) && b.distance <= radius
+      ? [{ ...b, system_name: b.system_name }]
+      : [],
   );
-  return bodies.flatMap((b: JournalRecord) => {
+  return bodies.flatMap((b) => {
     const common = {
       system: b.system_name,
       body: b.name,
@@ -341,11 +356,8 @@ export function communityMiningRows(
       mode === 'Asteroid Mining' && search === 'Reported Sites'
         ? reportedHotspots([b], resource)
             .filter(
-              (s) =>
-                typeof s.ring === 'string' &&
-                s.ring.trim() &&
-                Number.isInteger(s.count) &&
-                s.count > 0,
+              (s): s is typeof s & { ring: string; count: number } =>
+                !!s.ring?.trim() && Number.isInteger(s.count) && (s.count ?? 0) > 0,
             )
             .map((s) => ({
               ...common,
@@ -388,7 +400,7 @@ export function filterMiningRows(
         (filters.reserve === 'All' || r.reserve === filters.reserve) &&
         (filters.ring === 'All' || r.composition === filters.ring) &&
         (!filters.minCount || (r.count ?? 0) >= filters.minCount) &&
-        (!filters.freshness || (miningAge(r) !== null && miningAge(r)! <= filters.freshness)) &&
+        (!filters.freshness || (miningAge(r) ?? Infinity) <= filters.freshness) &&
         (!filters.favoritesOnly || favorites.includes(r.id)),
     )
     .sort(

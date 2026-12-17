@@ -1,5 +1,8 @@
 # Explorer game notifications — private preview 0.10.0-preview.3
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 This preview adds native Windows notifications above Elite Dangerous. Exploration remains in private testing on `codex/exploration-game-overlays`; production master and the public update feed are unchanged.
 
 ## Controls

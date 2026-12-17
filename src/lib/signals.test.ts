@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { currentSignals, signalName, signalRemaining } from './signals';
+import { currentSignals, signalName, signalSecondsLeft } from './signals';
 import { confirmedSignals } from '../components/records';
 import type { Commander } from './types';
+import { journalEvidence } from '../test/arrival-fixtures';
 
 describe('journal signal observations', () => {
   it('keeps all types in the dashboard and only HGEs in HGE Finder, scoped by system address and expiry', () => {
@@ -37,9 +38,12 @@ describe('journal signal observations', () => {
       }),
     ).toBe('High grade emissions');
     expect(signalName({ USSType: '$USS_Type_ValuableSalvage;' })).toBe('Encoded Emissions');
-    expect(signalRemaining({}, 0)).toBe('No expiry reported');
-    expect(signalRemaining({ evidence: { expires_at: '1970-01-01T00:02:00Z' } }, 0)).toBe(
-      '2:00 left',
-    );
+    expect(signalSecondsLeft({ evidence: journalEvidence() }, 0)).toBeNull();
+    expect(
+      signalSecondsLeft({ evidence: journalEvidence({ expires_at: '1970-01-01T00:02:00Z' }) }, 0),
+    ).toBe(120);
+    expect(
+      signalSecondsLeft({ evidence: journalEvidence({ expires_at: '1970-01-01T00:02:00Z' }) }, 3e5),
+    ).toBe(0);
   });
 });

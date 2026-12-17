@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    "checkJs": false,
+    // Specs import app and test modules inside the page by their dev-server URL (`/src/...`, `/tests/...`), with
+    // their `.ts` extension as Vite serves them.
+    "allowImportingTsExtensions": true,
+    "paths": { "/src/*": ["../src/*"], "/tests/*": ["./*"] }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs", "../playwright.config.ts"]
+}

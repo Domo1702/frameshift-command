@@ -754,4 +754,6 @@
   display: flex;
 }
 
-:is(.unified-notice, .notification-history-row)[data-category='combat'] { --notice: #ff6269; }
+:is(.unified-notice, .notification-history-row)[data-category='combat'] {
+  --notice: #ff6269;
+}

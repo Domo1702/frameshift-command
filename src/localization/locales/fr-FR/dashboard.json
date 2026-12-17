@@ -1,0 +1,274 @@
+{
+  "commandSystem": {
+    "text": {
+      "stationArtwork": "Illustration de la station",
+      "systemOverview": "Vue d'ensemble du système",
+      "allegiance": "Allégeance ",
+      "security": "Sécurité",
+      "awaitingSystemTelemetry": "En attente de la télémétrie du système",
+      "connectJournals": "Connectez les journaux pour déterminer votre position.",
+      "simulatedReplay": " · Rejeu simulé",
+      "flightUnknown": "En vol / inconnu",
+      "stationTypeUnknown": "Type de station inconnu",
+      "noServicesListed": "Aucun service listé dans cet enregistrement",
+      "servicesNotRecorded": "Services non enregistrés"
+    },
+    "accessible": {
+      "systemDetails": "Détails du système",
+      "currentStation": "Station actuelle"
+    },
+    "title": {
+      "journalObservation": "Observation du journal : {{value}} {{value2}}",
+      "stationObservation": "Observation de la station : {{value}}"
+    },
+    "heading": {
+      "services": "Services"
+    },
+    "label": {
+      "faction": "Faction dominante",
+      "government": "Gouvernement",
+      "economy": "Économie",
+      "population": "Population",
+      "coordinates": "Coordonnées"
+    },
+    "message": {
+      "lsArrivalStar": "{{value}} Ls de l'étoile d'arrivée",
+      "factionInfluence": "Influence des factions ({{length}})"
+    }
+  },
+  "commandTraders": {
+    "title": {
+      "retrieved": "{{value}} · Récupéré {{value2}}. {{value3}}",
+      "stationUpdated": "{{name}} · {{system_name}} · Station mise à jour {{value}}"
+    },
+    "accessible": {
+      "traderCategory": "Catégorie de négociant"
+    },
+    "text": {
+      "nearestLocations": "Emplacements les plus proches",
+      "locationUnknown": "Lieu inconnu",
+      "ly": " · 100 LY",
+      "noMatchingCommunity": "Aucun rapport communautaire correspondant dans un rayon de 100 LY.",
+      "communitySearchesDisabled": "Les recherches communautaires sont désactivées pendant le rejeu.",
+      "enableSpanshSearches": "Activez les recherches Spansh pour trouver des négociants à proximité.",
+      "searchReportedTraders": "Rechercher les négociants signalés près de votre position dans le journal.",
+      "communityNote": "Les rapports de la communauté peuvent être incomplets. Les dates d'observation proviennent des enregistrements sources ; la récupération n'établit pas la disponibilité actuelle."
+    },
+    "action": {
+      "searching": "Recherche…",
+      "findNearest": "Trouver le plus proche",
+      "viewAllTraders": "Voir tous les négociants "
+    }
+  },
+  "consoleArtworkStatus": {
+    "title": {
+      "thematicIllustrationNot": "Illustration thématique, pas une représentation exacte de ce lieu. L'illustration reste la même jusqu'au changement de lieu."
+    },
+    "text": {
+      "systemArtwork": "Une des 10 illustrations de système générées par IA (change à l'arrivée dans un système)",
+      "stationArtwork": "Une des 10 illustrations de station générées par IA (en rotation)",
+      "refreshUnavailable": "Actualisation de l'instantané indisponible"
+    },
+    "accessible": {
+      "refreshSystemSnapshot": "Actualiser l'instantané du système depuis le journal",
+      "refreshStationSnapshot": "Actualiser l'instantané de la station depuis le journal"
+    }
+  },
+  "consoleSystemCounts": {
+    "title": {
+      "totalBodiesJournal": "Nombre total de corps issu d'un scan de découverte du journal. Les corps à anneaux et les stations comptent les observations enregistrées, pas un recensement complet du système."
+    },
+    "text": {
+      "bodiesObserved": "{{bodies}} CORPS",
+      "bodiesUnknown": "CORPS INCONNUS",
+      "ringedObserved": "{{ringed}} À ANNEAUX OBSERVÉS",
+      "ringedUnknown": "ANNEAUX INCONNUS",
+      "stationsObserved": "{{stations}} STATIONS OBSERVÉES",
+      "stationsUnknown": "STATIONS INCONNUES"
+    }
+  },
+  "consoleSystem": {
+    "title": {
+      "coordinates": "{{value}} · {{value2}} · Coordonnées {{position}}",
+      "recordedGalacticCoordinates": "Coordonnées galactiques enregistrées"
+    },
+    "accessible": {
+      "decorativeSystemSchematic": "Schéma décoratif du système",
+      "systemDetails": "Détails du système",
+      "openLiveGalaxy": "Ouvrir la galaxie en direct",
+      "starSystem": "Ajouter le système {{name}} aux favoris",
+      "unstarSystem": "Retirer le système {{name}} des favoris"
+    },
+    "text": {
+      "systemUnknown": "SYSTÈME INCONNU",
+      "schematic": "Schéma",
+      "simulatedJournal": "Journal simulé",
+      "journal": "Journal"
+    },
+    "heading": {
+      "awaitingSystemTelemetry": "En attente de la télémétrie du système"
+    },
+    "action": {
+      "viewSystemDetails": "Voir les détails du système "
+    },
+    "label": {
+      "allegiance": "Allégeance",
+      "government": "Gouvernement",
+      "security": "Sécurité",
+      "economy": "Économie",
+      "population": "Population du système",
+      "controllingFaction": "Faction dirigeante"
+    }
+  },
+  "dashboard": {
+    "text": {
+      "dashboard": "TABLEAU DE BORD",
+      "shipInformationConsole": "Console d'informations du vaisseau",
+      "spacing": "Espacement",
+      "showUnlistedStation": "Afficher les services de station non listés",
+      "availableDemand": "Disponible sur demande",
+      "optionalConfigureSettings": "Facultatif · à configurer dans les Paramètres"
+    },
+    "action": {
+      "explorerRoute": "Itinéraire d'exploration · ",
+      "waypoints": " points de passage",
+      "done": "Terminé",
+      "customize": "Personnaliser",
+      "saveLayout": "Enregistrer la disposition",
+      "loadSaved": "Charger la disposition enregistrée",
+      "resetDefault": "Rétablir par défaut",
+      "exportPreviousLayout": "Exporter la disposition précédente"
+    },
+    "accessible": {
+      "dashboardPreferences": "Préférences du tableau de bord",
+      "dashboardSpacing": "Espacement du tableau de bord",
+      "aiQuickSearch": "Recherche rapide IA",
+      "openAiSearch": "Ouvrir la recherche IA",
+      "assistantSuggestions": "Suggestions de l'assistant"
+    },
+    "option": {
+      "compact": "Compact",
+      "comfortable": "Aéré"
+    },
+    "title": {
+      "commanderShip": "COMMANDANT / VAISSEAU",
+      "currentSystem": "SYSTÈME ACTUEL",
+      "aiSearchAssistant": "RECHERCHE IA / ASSISTANT"
+    },
+    "placeholder": {
+      "askAboutSystems": "Posez une question sur les systèmes, les services, l'ingénierie…"
+    }
+  },
+  "dashboardMissions": {
+    "accessible": {
+      "activeMissions": "Missions actives"
+    },
+    "text": {
+      "mission": "Mission",
+      "destinationUnknown": "Destination inconnue",
+      "cr": "{{value}} Cr",
+      "rewardUnknown": "Récompense inconnue"
+    },
+    "action": {
+      "openMissions": "Ouvrir les missions "
+    }
+  },
+  "stationServiceTile": {
+    "title": {
+      "open": "Ouvrir {{page}}",
+      "notListedAvailable": "Non mentionné dans l'observation disponible; la disponibilité est inconnue"
+    },
+    "text": {
+      "notListed": "Non listé"
+    }
+  },
+  "dockedLocation": {
+    "title": {
+      "currentLocationNot": "POSITION ACTUELLE — NON AMARRÉ",
+      "currentLocationFoot": "POSITION ACTUELLE — À PIED",
+      "stationDockedAt": "STATION D'AMARRAGE",
+      "stationTypeEdsm": "Type de station d'après le rapport communautaire EDSM",
+      "stationTypeJournal": "Type de station d'après le journal"
+    },
+    "text": {
+      "noCurrentDocked": "{{StarSystem}} · Aucune observation de station d'amarrage actuelle",
+      "awaitingLocationTelemetry": "En attente de la télémétrie de position",
+      "arrivalStar": "Depuis l'étoile d'arrivée",
+      "ls": "{{arrivalDistance}} Ls",
+      "stationState": "État de la station",
+      "landingPads": "Plateformes d'atterrissage",
+      "transport": "Transports",
+      "taxiArrival": "Arrivée en taxi",
+      "simulatedRecord": "Enregistrement simulé",
+      "journalConfirmed": "Journal confirmé",
+      "communityReported": "Signalé par la communauté",
+      "servicesUnknown": "Services inconnus",
+      "noTraderService": "Aucun service de négociant enregistré",
+      "noVerifiedService": "Aucune liste de services vérifiée n'est disponible. Les installations ne sont pas déterminées par le type de station.",
+      "noServicesListed": "Aucun service ne figure dans cette observation.",
+      "checkingOptedStation": "Vérification des rapports de station autorisés…",
+      "communityDataUnavailable": "Données communautaires indisponibles · journal conservé",
+      "thematic": "Thématique",
+      "surface": "surface",
+      "orbital": "orbitale",
+      "location": "lieu",
+      "illustration": "illustration",
+      "faction": "Faction",
+      "allegiance": "Allégeance",
+      "government": "Gouvernement",
+      "economy": "Économie",
+      "onBody": "Sur {{body}}",
+      "orbitingBody": "En orbite autour de {{body}}"
+    },
+    "accessible": {
+      "stationServices": "Services de la station",
+      "availableTradersServices": "Négociants et services disponibles",
+      "starStation": "Ajouter la station {{StationName}} aux favoris",
+      "unstarStation": "Retirer la station {{StationName}} des favoris"
+    },
+    "heading": {
+      "stationServices": "Services de la station",
+      "availableTradersServices": "Négociants et services disponibles"
+    },
+    "message": {
+      "journal": "Journal · {{value}}",
+      "servicesRecorded": "Services enregistrés {{value}}",
+      "edsmCommunityReported": "Signalé par la communauté EDSM ·{{value}}{{value2}}"
+    }
+  },
+  "opsTerms": {
+    "showPanel": {
+      "loadout": "Afficher l'équipement",
+      "activity": "Afficher l'activité",
+      "cargo": "Afficher la cargaison",
+      "history": "Afficher l'historique"
+    },
+    "missionType": {
+      "massacre": "Mission de massacre",
+      "assassination": "Mission d'assassinat",
+      "courier": "Mission de messagerie",
+      "delivery": "Mission de livraison",
+      "collect": "Mission d'approvisionnement",
+      "mining": "Mission minière",
+      "salvage": "Mission de récupération",
+      "passenger": "Mission de passagers",
+      "donation": "Mission de don",
+      "rescue": "Mission de sauvetage",
+      "scan": "Mission de scan",
+      "onFoot": "Mission à pied"
+    },
+    "mission": {
+      "deadlineUnknown": "Échéance inconnue",
+      "deadlineElapsed": "Échéance signalée dépassée",
+      "remaining": "Reste {{time}}",
+      "noMissions": "Aucune mission active enregistrée",
+      "noMissionsDetail": "Les missions acceptées apparaissent à partir des événements du journal."
+    },
+    "report": {
+      "staleCache": "Cache périmé",
+      "cachedReport": "Rapport en cache",
+      "communityReport": "Rapport communautaire"
+    },
+    "shipUnavailable": "Vaisseau indisponible"
+  }
+}

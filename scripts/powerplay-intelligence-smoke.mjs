@@ -2,11 +2,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createHash } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 const app = resolve('.tools/preview/FrameShift-Command-Preview.exe');
-const config = JSON.parse(readFileSync('src-tauri/tauri.preview.conf.json', 'utf8'));
 const root = resolve('.tools/preview/powerplay-intelligence-' + Date.now()),
   journals = resolve(root, 'journals');
 mkdirSync(journals, { recursive: true });

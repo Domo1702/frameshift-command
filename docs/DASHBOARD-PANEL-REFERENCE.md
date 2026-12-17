@@ -1,5 +1,8 @@
 # Dashboard panels — attachment layout follow-up
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Private branch: `codex/dashboard-ship-console`. This follows the first console preview and implements the user's newer instruction to use the three cropped attachments as the panel layout reference. Preview version: **0.5.0-preview.2**. The preceding preview and its evidence remain available.
 
 ## Layout

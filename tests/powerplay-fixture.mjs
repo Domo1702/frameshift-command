@@ -1,5 +1,6 @@
 import { fixtureSnapshot } from './dashboard-fixture.mjs';
 // Synthetic acceptance data only; never bundled with the application.
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function powerplaySnapshot(empty = false) {
   const s = fixtureSnapshot(),
     c = s.state.commanders[s.state.active],
@@ -59,7 +60,8 @@ export function powerplaySnapshot(empty = false) {
     delta: i % 3 ? 10 : null,
     total: i % 3 ? 250000 : null,
     reported_gain: i % 3 ? 20 : null,
-    detail: 'Synthetic acceptance activity; no guessed attribution',
+    detail:
+      i % 3 ? { code: 'reconciled' } : { code: 'quantity', amount: 12, kind: 'Synthetic supplies' },
     evidence,
   }));
   c.powerplay = {

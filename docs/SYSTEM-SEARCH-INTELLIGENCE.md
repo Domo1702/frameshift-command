@@ -1,5 +1,8 @@
 # System Search & Galaxy Intelligence preview
 
+> **Preview builds today.** This page records how the feature was first delivered in its own Preview build. All features now ship together in the single combined Preview: build it with `npm run desktop:preview` (or `scripts/build-preview.ps1`); its identity is `com.frameshift.command.preview`. The older `scripts/build-*-preview.ps1` scripts forward to that builder, and the per-feature identities named below are no longer built. See [PREVIEW.md](PREVIEW.md).
+
+
 Version: **0.9.0-preview.2**. Branch: `codex/system-search-intelligence-redesign`, based on approved production v0.8.0 (`0cb9623`). This is an isolated Windows acceptance build. Production versions, update endpoints, original artwork and master are unchanged.
 
 Preview 2 fixes slow System Search tab opening with large visited-system histories. Journal systems, stations and bodies are indexed in one pass, reused across tab mounts, and invalidated when the relevant snapshot records change. Synthetic browser measurements with 1,000 visited systems improved from 1,578–1,760 ms to 70–189 ms. The rebuilt Windows app measured 171 ms from Dashboard, 48 ms from Materials and 56 ms from Ships & Builds with 1,000 journal-recorded systems; full measurements are in the acceptance receipt.

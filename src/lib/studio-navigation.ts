@@ -6,6 +6,10 @@ import { openSystemSearch } from './system-workspace';
 
 type Request = {
   serial: number;
+  /** Unique per request; a goal the request creates takes it as its id. */
+  id: string;
+  /** When the request was made (ISO time). */
+  at: string;
   owner: string;
   demo: boolean;
   page: Page;
@@ -19,7 +23,7 @@ export function openStudioFeature(
   page: Page,
   owner: string,
   demo: boolean,
-  context: Partial<Request> = {},
+  context: Partial<Omit<Request, 'serial' | 'id' | 'at' | 'page' | 'owner' | 'demo'>> = {},
 ) {
   if (page === 'Components') {
     openSystemSearch({
@@ -29,6 +33,17 @@ export function openStudioFeature(
     });
     return;
   }
-  useStudioNavigation.setState({ request: { ...context, serial: Date.now(), page, owner, demo } });
+  const now = Date.now();
+  useStudioNavigation.setState({
+    request: {
+      ...context,
+      serial: now,
+      id: crypto.randomUUID(),
+      at: new Date(now).toISOString(),
+      page,
+      owner,
+      demo,
+    },
+  });
   useApp.getState().setPage(page);
 }

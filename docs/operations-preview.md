@@ -68,9 +68,11 @@ still determine app/game/both/off delivery. Combat has its own category in that
 manager; the dashboard continues to have only its original three discovery panels.
 Mining operations use the existing Mining category.
 
-Eligible events include reported cores, at least 20% reported Platinum/Painite
-composition, mining cargo reaching 90%, heat warnings, attacks,
-shield changes, serious own hull damage (40% or less), bounty and bond awards.
+The backend decides which events become alerts (`src-tauri/src/alert_rules.rs`), the same rules for the
+Tactical HUD cards, these popups and voice. Eligible events: reported asteroid cores; prospector scans your active
+mining profile rates Recommended or better (its per-mineral thresholds); the hold reaching the profile's cargo
+warning ("filling") and then full; heat warnings and heat damage; attacks; interdictions; shield changes; hull damage
+to the ship you are flying (warning at 40% or less, critical at 25% or less); bounty and combat bond awards.
 Pristine hotspot notices retain the existing mining discovery path and evidence
 rules. Prospector reports are not announced indiscriminately. Per-kind cooldowns
 limit repeated alerts. History, reconnect baselines, other Commanders and replay

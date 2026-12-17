@@ -1,6 +1,8 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
+import type { PowerplayPledge } from './generated/PowerplayPledge';
 import { moduleBySymbol, journalSymbol } from './catalog';
-import { formatNumber, humanize } from './utils';
+import { formatNumber } from './utils';
+import { spelledOut } from '../localization/game-text';
 import { loadoutStatAvailable } from './loadout-freshness';
 
 // The pledged Power's superpower, independent of squadron and current-system allegiance.
@@ -23,21 +25,25 @@ const powerAllegiances = new Map(
   ].map(([name, allegiance]) => [name.toLowerCase().replace(/[\s-]+/g, ''), allegiance] as const),
 );
 
-function pledgedPower(record?: JournalRecord) {
+/** The pledged Power's name (the backend stores a defection's new Power as `Power`), "None" or "Unknown". */
+function pledgedPower(record?: PowerplayPledge) {
   if (record?.event === 'PowerplayLeave') return 'None';
-  const name =
-    record?.event === 'PowerplayDefect' ? (record.ToPower ?? record.Power) : record?.Power;
+  const name = record?.Power;
   return typeof name === 'string' ? name.trim() || 'None' : 'Unknown';
 }
 
 export const knownNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export function consoleLabel(value: unknown) {
-  return typeof value === 'string' && value.trim()
-    ? humanize(value.replace(/^\$(government|economy|SYSTEM_SECURITY)_/i, ''))
-    : 'Unknown';
+  return typeof value === 'string' && value.trim() ? spelledOut(value) : 'Unknown';
 }
-export function commanderDetails(c?: Commander) {
+const commanderFallbackLabels = {
+  unknown: 'Unknown',
+  unavailable: 'Unavailable',
+  rankUnknown: 'Rank unknown',
+};
+
+export function commanderDetails(c?: Commander, labels = commanderFallbackLabels) {
   const ship = c?.current_ship != null ? c.ships[c.current_ship] : undefined;
   const ranks = c?.ranks?.Rank;
   const promotion = c?.ranks?.Promotion;
@@ -63,11 +69,9 @@ export function commanderDetails(c?: Commander) {
   ];
   const power = pledgedPower(c?.companion?.Powerplay);
   const squadron = c?.companion?.Squadron;
-  const faction = c?.system?.Factions?.find(
-    (f: JournalRecord) => f.Name === c.system?.SystemFaction?.Name,
-  );
+  const faction = c?.system?.Factions?.find((f) => f.Name === c.system?.SystemFaction?.Name);
   const reputation = faction?.MyReputation;
-  const modules = Array.isArray(ship?.Modules) ? (ship.Modules as JournalRecord[]) : [];
+  const modules = ship?.Modules ?? [];
   const tags = !loadoutStatAvailable(ship, 'tags')
     ? []
     : [
@@ -80,38 +84,39 @@ export function commanderDetails(c?: Commander) {
       ];
   return {
     rank:
-      Number.isInteger(combat) && combat >= 0
+      combat != null && Number.isInteger(combat) && combat >= 0
         ? (combatNames[combat] ?? `Combat rank ${combat}`)
-        : 'Rank unknown',
+        : labels.rankUnknown,
     powerAllegiance:
       power === 'None'
         ? 'None'
-        : (powerAllegiances.get(power.toLowerCase().replace(/[\s-]+/g, '')) ?? 'Unknown'),
-    power,
+        : (powerAllegiances.get(power.toLowerCase().replace(/[\s-]+/g, '')) ?? labels.unknown),
+    power: power === 'Unknown' ? labels.unknown : power,
     squadron:
       typeof squadron?.SquadronName === 'string' && squadron.SquadronName.trim()
         ? squadron.SquadronName
-        : ['LeftSquadron', 'KickedFromSquadron', 'DisbandedSquadron'].includes(squadron?.event) ||
-            squadron?.SquadronName === ''
+        : ['LeftSquadron', 'KickedFromSquadron', 'DisbandedSquadron'].includes(
+              squadron?.event ?? '',
+            ) || squadron?.SquadronName === ''
           ? 'None'
-          : 'Unknown',
+          : labels.unknown,
     localRep:
       typeof reputation === 'number' && Number.isFinite(reputation) && Math.abs(reputation) <= 100
         ? `${formatNumber(reputation)}%`
-        : 'Unknown',
+        : labels.unknown,
     cargo:
       loadoutStatAvailable(ship, 'cargo') && knownNumber(ship?.CargoCapacity)
         ? `${formatNumber(ship.CargoCapacity)} T`
-        : 'Unavailable',
+        : labels.unavailable,
     fuel:
       loadoutStatAvailable(ship, 'fuel') && knownNumber(ship?.FuelCapacity?.Main)
         ? `${formatNumber(ship.FuelCapacity.Main)} T`
-        : 'Unavailable',
+        : labels.unavailable,
     hull:
       knownNumber(ship?.HullHealth) && ship.HullHealth <= 1
         ? `${formatNumber(ship.HullHealth * 100)}%`
-        : 'Unavailable',
-    rebuy: knownNumber(ship?.Rebuy) ? `${formatNumber(ship.Rebuy)} Cr` : 'Unavailable',
+        : labels.unavailable,
+    rebuy: knownNumber(ship?.Rebuy) ? `${formatNumber(ship.Rebuy)} Cr` : labels.unavailable,
     tags,
   };
 }
@@ -124,10 +129,8 @@ export function systemCounts(c?: Commander) {
       : body.system === system?.StarSystem,
   );
   return {
-    bodies: knownNumber(survey?.BodyCount)
-      ? `${formatNumber(survey.BodyCount)} BODIES`
-      : 'BODIES UNKNOWN',
-    ringed: bodies.filter((b) => Array.isArray(b.rings) && b.rings.length).length,
+    bodies: knownNumber(survey?.BodyCount) ? survey.BodyCount : null,
+    ringed: bodies.filter((b) => Array.isArray(b.Rings) && b.Rings.length).length,
     stations: new Set(
       Object.values(c?.signals ?? {})
         .filter(

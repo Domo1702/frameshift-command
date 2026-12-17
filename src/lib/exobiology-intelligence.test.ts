@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { observation } from '../test/arrival-fixtures';
 import { environmentPredictions } from './exobiology-predictions';
-import predictionCases from '../../fixtures/exobiology-prediction-cases.json';
+import { predictionCases } from '../test/prediction-cases';
 import { biologyBodies, biologyFindings, recommendedBiology } from './exobiology-intelligence';
 import { explorerIndex } from './explorer';
 import { exobiologyOpportunity } from './exobiology-opportunity';
 import { defaultIntelligencePreferences, intelligencePreferences } from './exobiology-prefs';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, Organic, ProviderResult } from './types';
+import type { CommunityBody } from './generated/CommunityBody';
+import type { BiologyBodyRow } from './exobiology-intelligence';
+import { englishText } from './localized-text';
 let sequence = 0;
-function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
+function sample(bodyPatch: BiologyBodyRow = {}, records: Partial<Organic>[] = []) {
   const body = {
     key: '1:A 1',
     body: 'A 1',
@@ -45,7 +49,7 @@ function sample(bodyPatch: JournalRecord = {}, records: JournalRecord[] = []) {
   return { body, c, index: explorerIndex(c) };
 }
 const organic = { Species: '$Codex_Ent_Stratum_07_Name;', Genus: '$Codex_Ent_Stratum_Genus_Name;' };
-const report = (bodies: JournalRecord[]) =>
+const report = (bodies: Partial<CommunityBody>[]) =>
   ({
     provider: 'Canonn',
     classification: 'COMMUNITY_REPORTED',
@@ -61,7 +65,7 @@ describe('documented biological conditions', () => {
       expect(
         environmentPredictions(example.body, {
           bodies: example.context,
-          coords: 'coords' in example ? example.coords : undefined,
+          coords: example.coords,
         })
           .map((s) => s.id)
           .sort(),
@@ -330,7 +334,13 @@ describe('evidence, earnings and recommendations', () => {
     expect(row.body.SurfaceTemperature).toBe(177);
     expect(row.signals).toBe(1);
     expect(row.reportedSignals).toBe(9);
-    expect(row.species.filter((s) => s.status === 'Known from Community')).toHaveLength(1);
+    const community = row.species.filter((s) => s.status === 'Known from Community');
+    expect(community).toHaveLength(1);
+    expect(community[0].evidence.map((e) => ('key' in e ? englishText(e) : e))).toEqual([
+      'Previously reported on this body; retrieved 2026-10-24T12:00:00Z',
+      'Not confirmed by this Commander; discovery/first-footfall status unverified',
+      'DSS confirms this genus only; the species uses the separately labelled evidence.',
+    ]);
     expect(row.estimate).toBe(19010800);
     expect(row.firstFootfall).toBe('Unverified');
     expect(biologyBodies([body], index, undefined, '1', false)[0].status).toBe('Signals Confirmed');
@@ -372,20 +382,21 @@ describe('evidence, earnings and recommendations', () => {
 it('clamps settings and uses the configured minimum for both notification strengths', () => {
   const prefs = intelligencePreferences({ minimumValue: -1 });
   expect(prefs.minimumValue).toBe(0);
-  const row = {
-    exobiology: {
-      signature: '1:2:stratum_07:predicted',
-      value: 19010800,
-      species: 'Stratum Tectonicas',
-      body: 'A 1',
-    },
+  const candidate = {
+    species_id: 'stratum_07',
+    confirmed: false,
+    signature: '1:2:stratum_07:predicted',
+    value: 19010800,
+    species: 'Stratum Tectonicas',
+    body: 'A 1',
   };
+  const row = observation({ exobiology: candidate });
   expect(exobiologyOpportunity(row, defaultIntelligencePreferences)?.kind).toBe(
     'exobiology-potential',
   );
   expect(
     exobiologyOpportunity(
-      { ...row, exobiology: { ...row.exobiology, confirmed: true } },
+      { ...row, exobiology: { ...candidate, confirmed: true } },
       defaultIntelligencePreferences,
     )?.kind,
   ).toBe('exobiology-high');

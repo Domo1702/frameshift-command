@@ -1,4 +1,5 @@
 import { consoleSnapshot } from './console-fixture.mjs';
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function miningSnapshot() {
   const snapshot = consoleSnapshot(),
     c = snapshot.state.commanders[snapshot.state.active],
@@ -28,16 +29,16 @@ export function miningSnapshot() {
       system: 'Sol',
       system_address: 1,
       body: 'Sol A 1',
-      rings: [{ Name: 'Sol A 1 A Ring', RingClass: 'eRingClass_Metalic' }],
-      reserve_level: 'PristineResources',
+      Rings: [{ Name: 'Sol A 1 A Ring', RingClass: 'eRingClass_Metalic' }],
+      ReserveLevel: 'PristineResources',
       ring_evidence: evidence,
     },
     b: {
       system: 'Sol',
       system_address: 1,
       body: 'Sol B 2',
-      landable: true,
-      surface_gravity: 2.94,
+      Landable: true,
+      SurfaceGravity: 2.94,
       signals: [{ Type_Localised: 'Planetary Mining Location', Count: 4 }],
       signal_evidence: evidence,
     },

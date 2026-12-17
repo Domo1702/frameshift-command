@@ -1,14 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { installBridge } from '../fixture-bridge';
 import { consoleSnapshot, installConsoleOptions } from '../console-fixture.mjs';
 
 test('reference console stays readable at all supported client sizes with accessible vertical scrolling', async ({
   page,
 }) => {
-  await page.addInitScript(installFixtureBridge, {
-    snapshot: consoleSnapshot(),
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, consoleSnapshot());
   await page.addInitScript(installConsoleOptions, {});
   await page.goto('/');
   await expect(page.getByRole('list', { name: 'Station services', exact: true })).toBeVisible();
@@ -64,9 +61,17 @@ test('reference console stays readable at all supported client sizes with access
     expect(geometry.font).toBeGreaterThanOrEqual(15);
     await page.getByRole('textbox', { name: 'AI quick search' }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('textbox', { name: 'AI quick search' })).toBeInViewport();
-    await page.evaluate(() => {let n: HTMLElement | null = document.querySelector('.widget-banner'); while(n){n.scrollTop=0;n=n.parentElement;}window.scrollTo(0,0);});
+    await page.evaluate(() => {
+      let n: HTMLElement | null = document.querySelector('.widget-banner');
+      while (n) {
+        n.scrollTop = 0;
+        n = n.parentElement;
+      }
+      window.scrollTo(0, 0);
+    });
     await page.screenshot({
-      path: 'docs/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
+      path:
+        'test-results/screenshots/panel-reference/browser-client-' + width + 'x' + height + '.png',
       fullPage: true,
     });
   }
@@ -76,23 +81,20 @@ test('long identities, missing data, failed artwork and optional provider errors
   page,
 }) => {
   const snapshot = consoleSnapshot(),
-    c = snapshot.state.commanders[snapshot.state.active];
+    c = snapshot.state.commanders[snapshot.state.active!];
   c.name = 'Synthetic long Commander identity for responsive verification';
-  c.system.SystemFaction = {
+  c.system!.SystemFaction = {
     Name: 'A very long controlling faction identity with spaces and descriptive information',
   };
-  c.companion.StationLocation.StationName =
+  c.companion.StationLocation!.StationName =
     'Synthetic Extremely Long Settlement Name for Responsive Verification';
-  c.companion.StationLocation.StationServices = undefined;
-  c.companion.StationLocation.StationType = 'OnFootSettlement';
+  c.companion.StationLocation!.StationServices = undefined;
+  c.companion.StationLocation!.StationType = 'OnFootSettlement';
   c.ships[20] = { Ship: 'unsupported_test_hull' };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installConsoleOptions, { external: true });
   await page.addInitScript(() => {
-    (window as any).__dashboardFixture.failStationReport = true;
+    window.__dashboardFixture.failStationReport = true;
   });
   await page.setViewportSize({ width: 560, height: 600 });
   await page.goto('/');
@@ -103,8 +105,7 @@ test('long identities, missing data, failed artwork and optional provider errors
   await expect(page.locator('.widget-banner')).toContainText('Ship artwork unavailable');
   await expect(page.locator('.commander-artwork')).toHaveCount(0);
   await page.evaluate(async () => {
-    const p = '/src/lib/store.ts';
-    const { useApp } = await import(p);
+    const { useApp } = await import('/src/lib/store.ts');
     useApp.getState().setTextSize('extra-large');
   });
   for (const width of [560, 744, 1064]) {

@@ -9,9 +9,9 @@ describe('Engineer distances from live journal position', () => {
   it('pins finite coordinates for every referenced home system without guessing missing positions', () => {
     for (const engineer of engineerReferences)
       expect(systems.systems.find((s) => s.name === engineer.system)?.coords).toEqual({
-        x: expect.any(Number),
-        y: expect.any(Number),
-        z: expect.any(Number),
+        x: expect.any(Number) as unknown,
+        y: expect.any(Number) as unknown,
+        z: expect.any(Number) as unknown,
       });
     expect(engineerDistance(commander('Unknown origin'), 'Felicity Farseer').distance).toBeNull();
     expect(

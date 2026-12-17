@@ -1,8 +1,7 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
 // Real signed updater feed with isolated synthetic data. No installation is executed.
 const app = resolve(
   process.env.UPDATE_TEST_APP || '.tools/update-verification/0.1.25/frameshift-command.exe',
@@ -115,7 +114,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     await pause(3500);
     await click('Check for updates');
@@ -173,7 +174,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     await click('Check for updates');
     await eventually(
@@ -191,7 +194,9 @@ try {
     await click('Settings', 'nav button');
     if (await execute('return !!document.querySelector(".settings-workspace")')) {
       await click('Data & Updates', '.settings-sections button');
-      await execute(`const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`);
+      await execute(
+        `const button=document.querySelector('.settings-category button[aria-label="Application Updates"]');if(button.getAttribute('aria-expanded')==='false')button.click();`,
+      );
     }
     assert.equal(
       await execute(

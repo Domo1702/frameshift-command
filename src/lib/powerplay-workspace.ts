@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 import { command, desktop } from './bridge';
-import { defaultPowerFilters, type PowerFilters, type PowerSystem } from './powerplay';
+import {
+  defaultPowerFilters,
+  type PowerActivity,
+  type PowerFilters,
+  type PowerSystem,
+} from './powerplay';
+import { serialQueue } from './serial-queue';
+import { failureText } from './localized-text';
+import { translator } from '../localization/i18n';
 export const powerViews = ['My Power', 'Intelligence', 'Systems', 'Targets', 'Strategy'] as const;
 export type SavedPowerTarget = {
   id: string;
@@ -32,10 +40,11 @@ export const usePowerWorkspace = create<{
   errors: Record<string, string>;
 }>(() => ({ entries: {}, loaded: {}, errors: {} }));
 const loads = new Map<string, Promise<void>>(),
-  saves = new Map<string, Promise<unknown>>();
+  saves = serialQueue();
 export function loadPowerWorkspace(scope: string, force = false) {
   if (!force && usePowerWorkspace.getState().loaded[scope]) return Promise.resolve();
-  if (loads.has(scope)) return loads.get(scope)!;
+  const loading = loads.get(scope);
+  if (loading) return loading;
   const pending = (async () => {
     try {
       const raw = await command<Partial<PowerWorkspace> | null>('get_preference', {
@@ -45,7 +54,8 @@ export function loadPowerWorkspace(scope: string, force = false) {
       const value: PowerWorkspace = {
         ...defaults,
         ...raw,
-        view: powerViews.includes(raw?.view as any) ? raw!.view! : defaults.view,
+        // A saved view this version still has; any other value opens the default.
+        view: powerViews.find((v) => v === raw?.view) ?? defaults.view,
         filters: { ...defaults.filters, ...raw?.filters },
         applied: { ...defaults.applied, ...raw?.applied },
         targets: Array.isArray(raw?.targets) ? raw.targets.slice(0, 200) : [],
@@ -57,7 +67,14 @@ export function loadPowerWorkspace(scope: string, force = false) {
       }));
     } catch (e) {
       usePowerWorkspace.setState((s) => ({
-        errors: { ...s.errors, [scope]: `Could not load Powerplay workspace: ${String(e)}` },
+        errors: {
+          ...s.errors,
+          [scope]: failureText(
+            translator.engine,
+            'powerplay:powerplayOperations.message.workspaceLoadFailed',
+            e,
+          ),
+        },
       }));
     } finally {
       loads.delete(scope);
@@ -74,9 +91,8 @@ export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspac
     entries: { ...s.entries, [scope]: value },
     errors: { ...s.errors, [scope]: '' },
   }));
-  const pending = (saves.get(scope) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() =>
+  return saves
+    .run(scope, () =>
       desktop
         ? command('set_powerplay_workspace', { scope, value })
         : command('set_preference', { key: `powerplay_workspace:${scope}`, value }),
@@ -84,12 +100,17 @@ export function updatePowerWorkspace(scope: string, patch: Partial<PowerWorkspac
     .then(() => true)
     .catch((e) => {
       usePowerWorkspace.setState((s) => ({
-        errors: { ...s.errors, [scope]: `Changes could not be saved: ${String(e)}` },
+        errors: {
+          ...s.errors,
+          [scope]: failureText(
+            translator.engine,
+            'powerplay:powerplayOperations.message.workspaceSaveFailed',
+            e,
+          ),
+        },
       }));
       return false;
     });
-  saves.set(scope, pending);
-  return pending;
 }
 export function savePowerTarget(
   scope: string,
@@ -98,7 +119,8 @@ export function savePowerTarget(
 ) {
   const w = usePowerWorkspace.getState().entries[scope];
   if (!w || w.targets.some((t) => t.id === record.id) || w.targets.length >= 200) return;
-  updatePowerWorkspace(scope, {
+  // Save failures show on the page; nothing waits for the save.
+  void updatePowerWorkspace(scope, {
     targets: [
       ...w.targets,
       {
@@ -127,5 +149,12 @@ export function editPowerTarget(
 }
 export function removePowerTarget(scope: string, id: string) {
   const w = usePowerWorkspace.getState().entries[scope];
-  if (w) updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
+  if (w) void updatePowerWorkspace(scope, { targets: w.targets.filter((t) => t.id !== id) });
 }
+
+/** A page of recorded Powerplay activity matching `filters` (dates as ISO times). */
+export const powerplayHistory = (commanderId: string, filters: Record<string, string | number>) =>
+  command<{ rows: PowerActivity[]; count: number }>('powerplay_history', {
+    commander: commanderId,
+    filters,
+  });

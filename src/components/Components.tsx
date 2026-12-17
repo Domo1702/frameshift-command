@@ -1,22 +1,31 @@
+import { useTranslation } from 'react-i18next';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { hasKey } from '../lib/closed-sets';
+import { useGameTermLocale } from '../localization/terminology/presentation';
+import { useModuleNames } from '../lib/use-module-names';
+import { findGameTerm, searchGameTerms } from '../localization/terminology/resolve';
+import { termSearchText } from '../localization/terminology/identity';
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import { spanshResults, spanshRows, querySpansh } from '../lib/spansh';
 import { Copy, Wrench } from 'lucide-react';
 import {
   catalog,
   componentName,
   componentSize,
-  componentSizeLabel,
   componentType,
   moduleById,
   hasOutfittingIdentity,
   type Module,
 } from '../lib/catalog';
-import { command } from '../lib/bridge';
-import type { Commander, JournalRecord, ProviderResult } from '../lib/types';
-import { errorText, formatNumber, formatTime } from '../lib/utils';
+import { englishLocale } from '../localization/locale-registry';
+import type { Commander, ProviderResult } from '../lib/types';
+import { formatNumber, formatTime } from '../lib/utils';
+import { localizedErrorText } from '../lib/localized-text';
 import { SearchInput, ViewHeading } from './Inventory';
 import { Panel } from './ui/panel';
 import { Button } from './ui/button';
 import { Empty } from './records';
+import { useNow } from '../lib/use-now';
 import { useStudioNavigation } from '../lib/studio-navigation';
 import { stationIntel, type StationIntel } from '../lib/system-intelligence';
 import { systemScope, useSystemWorkspace } from '../lib/system-workspace';
@@ -27,13 +36,16 @@ const modules = catalog.modules.map((module) => ({
   type: componentType(module),
   size: String(componentSize(module) ?? 'unknown'),
 }));
-const types = [...new Set(modules.map((m) => m.type))].sort((a, b) => a.localeCompare(b));
-const categoryLabels: Record<string, string> = {
-  'Frame shift drives (FSD)': 'Frame Shift Drives',
-  'Cargo racks': 'Cargo Racks',
-  'Armour / bulkheads': 'Armour / Bulkheads',
-  'Unknown type': 'Unknown Category',
-};
+/** Each module type (the filter's value, in English) with a module of that type, to name the type by. */
+const typeModules = new Map(modules.map((m) => [m.type, m.module]));
+const types = [...typeModules.keys()].sort((a, b) => a.localeCompare(b));
+/** The categories this screen names itself rather than by a module. */
+const categoryLabels = {
+  'Frame shift drives (FSD)': 'commander:componentCategory.frameShiftDrives',
+  'Cargo racks': 'commander:componentCategory.cargoRacks',
+  'Armour / bulkheads': 'commander:componentCategory.armour',
+  'Unknown type': 'commander:componentCategory.unknown',
+} as const;
 const sizes = [...new Set(modules.map((m) => m.size))].sort(
   (a, b) => Number(a) - Number(b) || a.localeCompare(b),
 );
@@ -59,52 +71,93 @@ export function Components({
   initialModuleId?: string;
   onStation?: (station: StationIntel) => void;
 }) {
+  const { t: l10n } = useTranslation(['common', 'commander']);
+  const format = useDisplayFormat();
+  const termLocale = useGameTermLocale();
+  const moduleNames = useModuleNames();
+  const moduleName = moduleNames.label;
+  const typeLabel = (type: string) =>
+    hasKey(categoryLabels, type)
+      ? l10n(categoryLabels[type])
+      : moduleNames.name({ symbol: typeModules.get(type)?.symbol ?? '', name: type });
+  // English keeps the catalogue's order; another language lists the categories by their names there.
+  const typeOptions =
+    termLocale === englishLocale
+      ? types
+      : [...types].sort((a, b) => typeLabel(a).localeCompare(typeLabel(b), termLocale));
+  const sizeLabel = (s: string) =>
+    s === 'hull'
+      ? l10n('commander:componentSize.hull')
+      : s === 'unknown'
+        ? l10n('commander:storedModulesView.option.unknownSize')
+        : s === '0'
+          ? l10n('commander:componentSize.utility')
+          : s;
   const scope = systemScope(c, demo);
   const saved = integrated ? useSystemWorkspace.getState().entries[scope]?.outfitting : undefined;
-  const [query, setQuery] = useState(saved?.query ?? '');
+  // A module another screen opened this one for shows on its own, with no other filters.
+  const initialModule = moduleById.get(initialModuleId ?? '');
+  // The module's name fills the search, never its symbol, which the search still matches.
+  const [query, setQuery] = useState(
+    (initialModule && moduleName(initialModule)) ?? saved?.query ?? '',
+  );
   const [exactId, setExactId] = useState<string | undefined>(initialModuleId ?? saved?.exactId);
   const [modulePage, setModulePage] = useState(0);
   const studioRequest = useStudioNavigation((s) => s.request);
-  useEffect(() => {
-    if (
-      studioRequest?.page !== 'Components' ||
-      studioRequest.owner !== (c?.id ?? '') ||
-      studioRequest.demo !== demo
-    )
-      return;
+  const forThisScreen =
+    studioRequest?.page === 'Components' &&
+    studioRequest.owner === (c?.id ?? '') &&
+    studioRequest.demo === demo;
+  // The requested module fills the search here; the effect below clears the request.
+  const [shownRequest, setShownRequest] = useState<typeof studioRequest>();
+  if (forThisScreen && studioRequest !== shownRequest) {
+    setShownRequest(studioRequest);
     const module = moduleById.get(studioRequest.moduleId ?? '');
-    if (module) setQuery(module.symbol);
-    useStudioNavigation.setState({ request: undefined });
-  }, [studioRequest, c?.id, demo]);
-  const [type, setType] = useState(saved?.type ?? 'All types');
-  const [size, setSize] = useState(saved?.size ?? 'all');
-  const [rating, setRating] = useState(saved?.rating ?? 'all');
+    if (module) setQuery(moduleName(module));
+  }
   useEffect(() => {
-    const module = moduleById.get(initialModuleId ?? '');
-    if (module) {
-      setExactId(module.id);
-      setQuery(module.symbol);
+    if (forThisScreen) useStudioNavigation.setState({ request: undefined });
+  }, [forThisScreen]);
+  const [type, setType] = useState(initialModule ? 'All types' : (saved?.type ?? 'All types'));
+  const [size, setSize] = useState(initialModule ? 'all' : (saved?.size ?? 'all'));
+  const [rating, setRating] = useState(initialModule ? 'all' : (saved?.rating ?? 'all'));
+  const [shownInitial, setShownInitial] = useState(initialModuleId);
+  if (initialModuleId !== shownInitial) {
+    setShownInitial(initialModuleId);
+    if (initialModule) {
+      setExactId(initialModule.id);
+      setQuery(moduleName(initialModule));
       setType('All types');
       setSize('all');
       setRating('all');
     }
-  }, [initialModuleId]);
+  }
   useEffect(() => {
     if (integrated)
       useSystemWorkspace
         .getState()
         .update(scope, { outfitting: { query, type, size, rating, exactId } });
   }, [integrated, scope, query, type, size, rating, exactId]);
-  useEffect(() => setModulePage(0), [query, type, size, rating, exactId]);
+  // Changing the search starts from the first page.
+  const searchKey = JSON.stringify([query, type, size, rating, exactId]);
+  const [shownSearch, setShownSearch] = useState(searchKey);
+  if (searchKey !== shownSearch) {
+    setShownSearch(searchKey);
+    setModulePage(0);
+  }
   const [largePad, setLargePad] = useState(false);
-  const q = useDeferredValue(query.trim().toLowerCase());
+  const q = useDeferredValue(termSearchText(query));
+  const matchingModuleIds = new Set(searchGameTerms('module', q, termLocale).map(({ id }) => id));
   const matches = modules.filter(
     (m) =>
       (!exactId || m.module.id === exactId) &&
       (type === 'All types' || m.type === type) &&
       (size === 'all' || m.size === size) &&
       (rating === 'all' || m.module.rating === rating) &&
-      `${componentName(m.module)} ${m.module.name} ${m.module.symbol}`.toLowerCase().includes(q),
+      (termSearchText(
+        [componentName(m.module), moduleName(m.module), m.module.name, m.module.symbol].join(' '),
+      ).includes(q) ||
+        matchingModuleIds.has(findGameTerm('module', m.module.edID ?? m.module.id)?.id ?? '')),
   );
   const origin =
     reference ?? (typeof c?.system?.StarSystem === 'string' ? c.system.StarSystem : '');
@@ -121,17 +174,21 @@ export function Components({
   return (
     <section
       className={`outfitting-console ${integrated ? 'outfitting-integrated' : ''}`}
-      aria-label="Outfitting catalogue"
+      aria-label={l10n('components.accessible.outfittingCatalogue')}
     >
       {!integrated && (
         <ViewHeading
-          eyebrow="VERSIONED GAME CATALOG"
-          title="Components"
-          detail={`${catalog.modules.length} cataloged modules. Filter by category and size, then find reported sellers near your journal position.`}
+          eyebrow={l10n('commander:outfittingCatalogue.eyebrow')}
+          title={l10n('components.title.components')}
+          detail={l10n('commander:outfittingCatalogue.detail', { length: catalog.modules.length })}
         />
       )}
       <Panel
-        title={integrated ? 'Outfitting Catalogue' : 'Component Database'}
+        title={
+          integrated
+            ? l10n('components.title.outfittingCatalogue')
+            : l10n('components.title.componentDatabase')
+        }
         icon={Wrench}
         className="outfitting-panel"
       >
@@ -142,46 +199,50 @@ export function Components({
               setExactId(undefined);
               setQuery(value);
             }}
-            placeholder={integrated ? 'Search modules…' : 'Search components or symbols…'}
+            placeholder={
+              integrated
+                ? l10n('components.placeholder.searchModules')
+                : l10n('components.placeholder.searchComponentsSymbols')
+            }
           />
           <label>
-            Category
+            {l10n('components.text.category')}
             <select
-              aria-label="Component category"
+              aria-label={l10n('components.accessible.componentCategory')}
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
-              <option value="All types">All Categories</option>
-              {types.map((t) => (
+              <option value="All types">{l10n('components.option.allCategories')}</option>
+              {typeOptions.map((t) => (
                 <option key={t} value={t}>
-                  {categoryLabels[t] ?? t}
+                  {typeLabel(t)}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Size
+            {l10n('components.text.size')}
             <select
-              aria-label="Component module size"
+              aria-label={l10n('components.accessible.componentModuleSize')}
               value={size}
               onChange={(e) => setSize(e.target.value)}
             >
-              <option value="all">All sizes</option>
+              <option value="all">{l10n('components.option.allSizes')}</option>
               {sizes.map((s) => (
                 <option key={s} value={s}>
-                  {componentSizeLabel(s === 'hull' ? 'hull' : s === 'unknown' ? null : Number(s))}
+                  {sizeLabel(s)}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Rating
+            {l10n('components.text.rating')}
             <select
-              aria-label="Component rating"
+              aria-label={l10n('components.accessible.componentRating')}
               value={rating}
               onChange={(e) => setRating(e.target.value)}
             >
-              <option value="all">All ratings</option>
+              <option value="all">{l10n('components.option.allRatings')}</option>
               {[...new Set(modules.map((m) => m.module.rating))].sort().map((r) => (
                 <option key={r}>{r}</option>
               ))}
@@ -199,20 +260,27 @@ export function Components({
               setRating('all');
             }}
           >
-            Clear filters
+            {l10n('components.action.clearFilters')}
           </Button>
           <span className="muted" role="status">
-            {matches.length} matches
+            {l10n('components.message.matches', { length: matches.length })}
           </span>
         </div>
         <div className="component-origin">
           <div>
             <strong>
-              {demo ? 'Simulated reference' : 'Reference'} · {origin || 'Unknown position'}
+              {demo
+                ? l10n('components.text.simulatedReference')
+                : l10n('components.text.reference')}{' '}
+              · {origin || l10n('components.text.unknownPosition')}
             </strong>
             <span className="subtle">
-              Within {radius} LY ·{' '}
-              {integrated ? 'Selected search reference' : 'Current journal location'}
+              {l10n('components.text.within')}
+              {radius}
+              {l10n('components.text.ly')}{' '}
+              {integrated
+                ? l10n('components.text.selectedSearchReference')
+                : l10n('components.text.currentJournalLocation')}
             </span>
           </div>
           {!integrated && (
@@ -222,17 +290,17 @@ export function Components({
                 checked={largePad}
                 onChange={(e) => setLargePad(e.target.checked)}
               />
-              Large landing pad only
+              {l10n('components.text.largeLandingPad')}
             </label>
           )}
         </div>
         {(!enabled || demo || !origin) && (
           <div className="info-banner">
             {demo
-              ? 'Seller searches are disabled during simulated replay.'
+              ? l10n('components.text.sellerSearchesDisabled')
               : !enabled
-                ? 'Enable “Allow Spansh nearby searches” in Settings to find sellers.'
-                : 'Record a journal location before searching for nearby sellers.'}
+                ? l10n('components.text.enableAllowSpansh')
+                : l10n('components.text.recordJournalLocation')}
           </div>
         )}
         {matches.length ? (
@@ -248,8 +316,8 @@ export function Components({
           />
         ) : (
           <Empty
-            text="No components match these filters"
-            detail="Clear filters to see the complete catalog."
+            text={l10n('commander:outfittingCatalogue.emptyTitle')}
+            detail={l10n('commander:outfittingCatalogue.emptyDetail')}
           />
         )}
         <div className="button-row">
@@ -258,28 +326,30 @@ export function Components({
             disabled={modulePage === 0}
             onClick={() => setModulePage((n) => n - 1)}
           >
-            Previous modules
+            {l10n('components.action.previousModules')}
           </Button>
           <small>
-            Showing {matches.length ? modulePage * 30 + 1 : 0}–
-            {Math.min((modulePage + 1) * 30, matches.length)} of {matches.length}
+            {l10n('components.message.showing', {
+              value: matches.length ? modulePage * 30 + 1 : 0,
+              value2: Math.min((modulePage + 1) * 30, matches.length),
+              length: matches.length,
+            })}
           </small>
           <Button
             variant="outline"
             disabled={(modulePage + 1) * 30 >= matches.length}
             onClick={() => setModulePage((n) => n + 1)}
           >
-            Next modules
+            {l10n('components.action.nextModules')}
           </Button>
         </div>
         <details className="outfitting-sources">
-          <summary>Catalogue and report details</summary>
+          <summary>{l10n('components.text.catalogueReportDetails')}</summary>
+          <p className="subtle">{l10n('components.text.baseCataloguePrices')}</p>
           <p className="subtle">
-            Base catalogue prices · Spansh reports may change; check stock and access in game.
-          </p>
-          <p className="subtle">
-            {catalog.source} · Revision {catalog.version.slice(0, 8)} · Retrieved{' '}
-            {catalog.retrieved}.
+            {l10n('components.message.catalogueSource', {
+              retrieved: format.date(catalog.retrieved),
+            })}
           </p>
         </details>
       </Panel>
@@ -305,9 +375,19 @@ function ComponentTable({
   pad?: 'Any' | 'S' | 'M' | 'L';
   onStation?: (station: StationIntel) => void;
 }) {
+  const { t: l10n, i18n } = useTranslation(['common', 'commander']);
+  const moduleName = useModuleNames().label;
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [details, setDetails] = useState<{ module: Module; result: ProviderResult }>();
+  // Report expiry needs only minute precision.
+  const now = useNow(60_000);
+  const detailsData = details && spanshResults(details.result);
+  // The next page of seller reports, while Spansh has more and the 20-page limit allows.
+  const detailsNext =
+    detailsData && (detailsData.page + 1) * 50 < detailsData.count && detailsData.page < 19
+      ? detailsData.page + 1
+      : undefined;
   const generation = useRef(0);
   useEffect(
     () => () => {
@@ -323,8 +403,8 @@ function ComponentTable({
     setBusy(module.id);
     update(module.id, { error: undefined, copied: false });
     try {
-      const result = await command<ProviderResult>('query_spansh', {
-        search: {
+      const result = await querySpansh(
+        {
           kind: 'outfitting',
           system: origin,
           radius,
@@ -333,14 +413,14 @@ function ComponentTable({
           ...(pad !== 'Any' ? { pad } : {}),
           page,
         },
-        refresh: page === 0 && !!lookups[module.id]?.result,
-      });
+        page === 0 && !!lookups[module.id]?.result,
+      );
       if (generation.current !== ticket) return;
-      const rows: JournalRecord[] = result.data.results ?? [];
-      const more = !rows.length && (page + 1) * 50 < result.data.count && page < 19;
+      const data = spanshResults(result);
+      const more = !data?.results.length && (page + 1) * 50 < (data?.count ?? 0) && page < 19;
       update(module.id, { result, nextPage: more ? page + 1 : undefined });
     } catch (e) {
-      if (generation.current === ticket) update(module.id, { error: errorText(e) });
+      if (generation.current === ticket) update(module.id, { error: localizedErrorText(i18n, e) });
     } finally {
       if (generation.current === ticket) setBusy(null);
     }
@@ -353,7 +433,7 @@ function ComponentTable({
     } catch {
       if (generation.current === ticket)
         update(module.id, {
-          error: 'Clipboard unavailable. Select the system name and copy it manually.',
+          error: l10n('commander:outfittingCatalogue.clipboardUnavailable'),
         });
     }
   }
@@ -363,20 +443,20 @@ function ComponentTable({
         <table>
           <thead>
             <tr>
-              <th>Module</th>
-              <th>Class / rating</th>
-              <th>Mass</th>
-              <th>Power draw</th>
-              <th>Base cost</th>
-              <th>Nearest reported seller</th>
+              <th>{l10n('componentTable.text.module')}</th>
+              <th>{l10n('componentTable.text.classRating')}</th>
+              <th>{l10n('componentTable.text.mass')}</th>
+              <th>{l10n('componentTable.text.powerDraw')}</th>
+              <th>{l10n('componentTable.text.baseCost')}</th>
+              <th>{l10n('componentTable.text.nearestReportedSeller')}</th>
             </tr>
           </thead>
           <tbody>
             {modules.map((module) => {
               const lookup = lookups[module.id];
               const result = lookup?.result;
-              const seller = result?.data.results?.[0] as JournalRecord | undefined;
-              const stale = !!result && Date.parse(result.expires_at) <= Date.now();
+              const seller = spanshRows(result).at(0);
+              const stale = !!result && Date.parse(result.expires_at) <= now;
               const findAction = (
                 <Button
                   size="sm"
@@ -385,24 +465,29 @@ function ComponentTable({
                   onClick={() => void find(module, lookup?.nextPage ?? 0)}
                 >
                   {busy === module.id
-                    ? 'Searching…'
+                    ? l10n('componentTable.action.searching')
                     : lookup?.nextPage !== undefined
-                      ? 'Search next 50 reports'
+                      ? l10n('componentTable.action.searchNextReports')
                       : result
-                        ? 'Refresh nearest'
-                        : 'Find nearest'}
+                        ? l10n('componentTable.action.refreshNearest')
+                        : l10n('componentTable.action.findNearest')}
                 </Button>
               );
               return (
                 <tr key={module.id} data-module-id={module.id}>
                   <td>
-                    <strong title={module.symbol}>{componentName(module)}</strong>
+                    <strong>{moduleName(module)}</strong>
                     <span className="component-compact-details subtle">
                       {formatNumber(module.mass)} t · {formatNumber(module.power)} MW
                       <br />
-                      {formatNumber(module.cost)} Cr base
+                      {formatNumber(module.cost)}
+                      {l10n('componentTable.text.crBase')}
                     </span>
-                    {module.preEngineered && <span className="subtle">Pre-engineered reward</span>}
+                    {module.preEngineered && (
+                      <span className="subtle">
+                        {l10n('componentTable.text.preEngineeredReward')}
+                      </span>
+                    )}
                   </td>
                   <td>
                     {module.class}
@@ -415,8 +500,8 @@ function ComponentTable({
                     {!hasOutfittingIdentity(module) ? (
                       <span className="muted">
                         {module.preEngineered
-                          ? 'Reward availability is not station stock'
-                          : 'No verified outfitting identity'}
+                          ? l10n('componentTable.text.rewardAvailabilityNot')
+                          : l10n('componentTable.text.noVerifiedOutfitting')}
                       </span>
                     ) : (
                       <>
@@ -427,30 +512,37 @@ function ComponentTable({
                               <Button
                                 size="sm"
                                 variant="outline"
-                                aria-label={`Copy system for ${componentName(module)}`}
-                                onClick={() => void copy(module, seller.system_name)}
+                                aria-label={l10n('componentTable.accessible.copySystemFor', {
+                                  module: moduleName(module),
+                                })}
+                                onClick={() => void copy(module, seller.system_name ?? '')}
                               >
                                 <Copy size={14} />
-                                {lookup?.copied ? 'Copied' : 'Copy'}
+                                {lookup?.copied
+                                  ? l10n('componentTable.action.copied')
+                                  : l10n('actions.copy')}
                               </Button>
                             </div>
                             <span>
                               {seller.name} · {formatNumber(seller.distance)} LY
                             </span>
                             <span className="subtle component-seller-meta">
-                              Pad{' '}
-                              {seller.large_pads > 0
+                              {l10n('componentTable.text.pad')}{' '}
+                              {(seller.large_pads ?? 0) > 0
                                 ? 'L'
-                                : seller.medium_pads > 0
+                                : (seller.medium_pads ?? 0) > 0
                                   ? 'M'
-                                  : seller.small_pads > 0
+                                  : (seller.small_pads ?? 0) > 0
                                     ? 'S'
-                                    : 'Unknown'}{' '}
-                              · {formatNumber(seller.distance_to_arrival)} Ls ·{' '}
-                              {seller.type || 'Station'}
+                                    : l10n('status.unknown')}{' '}
+                              · {formatNumber(seller.distance_to_arrival)}
+                              {l10n('componentTable.text.ls')}{' '}
+                              {seller.type || l10n('componentTable.text.station')}
                             </span>
                             <small className="component-stock-date">
-                              Stock reported {formatTime(seller.outfitting_updated_at)}
+                              {l10n('componentTable.message.stockReported', {
+                                value: formatTime(seller.outfitting_updated_at),
+                              })}
                             </small>
                             <div className="component-seller-actions">
                               {onStation && (
@@ -460,21 +552,21 @@ function ComponentTable({
                                   onClick={() => {
                                     const station = stationIntel(
                                       seller,
-                                      seller.system_name,
+                                      seller.system_name ?? '',
                                       result,
                                     );
                                     if (station) onStation(station);
                                   }}
                                 >
-                                  Station Details
+                                  {l10n('componentTable.action.stationDetails')}
                                 </Button>
                               )}
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => setDetails({ module, result: result! })}
+                                onClick={() => result && setDetails({ module, result })}
                               >
-                                View Seller Reports
+                                {l10n('componentTable.action.viewSellerReports')}
                               </Button>
                               {findAction}
                             </div>
@@ -483,36 +575,39 @@ function ComponentTable({
                         {result && !seller && (
                           <span className="muted">
                             {lookup?.nextPage !== undefined
-                              ? `No exact variant in the first ${(result.data.page + 1) * 50} station reports.`
+                              ? l10n('componentTable.text.noExactVariant', {
+                                  value: (result.data.page + 1) * 50,
+                                })
                               : result.data.count > 1000
-                                ? 'Search limit reached; no exact variant in 1,000 reports.'
-                                : `No exact stock report found within ${radius} LY.`}
+                                ? l10n('componentTable.text.searchLimitReached')
+                                : l10n('componentTable.text.noExactStock', { radius })}
                           </span>
                         )}
                         {result && (
                           <details className="component-report-details">
                             <summary>
                               {stale
-                                ? 'Stale report'
+                                ? l10n('componentTable.text.staleReport')
                                 : result.classification === 'CACHED'
-                                  ? 'Cached report'
-                                  : 'Community report'}{' '}
-                              · source details
+                                  ? l10n('componentTable.text.cachedReport')
+                                  : l10n('componentTable.text.communityReport')}{' '}
+                              {l10n('componentTable.text.sourceDetails')}
                             </summary>
                             <span className="subtle">
-                              Spansh ·{' '}
+                              {l10n('componentTable.text.spansh')}{' '}
                               {stale
-                                ? 'Stale cache'
+                                ? l10n('componentTable.text.staleCache')
                                 : result.classification === 'CACHED'
-                                  ? 'Cached report'
-                                  : 'Community report'}{' '}
-                              · Retrieved {formatTime(result.retrieved_at)}
+                                  ? l10n('componentTable.text.cachedReport')
+                                  : l10n('componentTable.text.communityReport')}{' '}
+                              {l10n('componentTable.text.retrieved')}
+                              {formatTime(result.retrieved_at)}
                             </span>
                             {result?.warning && (
                               <span className="subtle" title={result.warning}>
                                 {stale
                                   ? result.warning
-                                  : 'Availability and station access require checking in game.'}
+                                  : l10n('componentTable.text.availabilityStationAccess')}
                               </span>
                             )}
                           </details>
@@ -522,7 +617,7 @@ function ComponentTable({
                     )}
                     {lookup?.copied && (
                       <span className="subtle" role="status">
-                        System copied
+                        {l10n('componentTable.text.systemCopied')}
                       </span>
                     )}
                     {lookup?.error && (
@@ -539,58 +634,62 @@ function ComponentTable({
       </div>
       {details && (
         <StudioModal
-          title="Outfitting Seller Reports"
+          title={l10n('componentTable.title.outfittingSellerReports')}
           onClose={() => setDetails(undefined)}
-          actions={<Button onClick={() => setDetails(undefined)}>Close</Button>}
+          actions={<Button onClick={() => setDetails(undefined)}>{l10n('actions.close')}</Button>}
         >
-          <h3>{componentName(details.module)}</h3>
-          <p>
-            Reported exact variant · Reference {origin} · Within {radius} LY. Availability is not
-            guaranteed.
-          </p>
-          {(details.result.data.results ?? []).map((seller: JournalRecord) => (
+          <h3>{moduleName(details.module)}</h3>
+          <p>{l10n('componentTable.message.reportedExactVariant', { origin, radius })}</p>
+          {spanshRows(details.result).map((seller) => (
             <article
               key={seller.id ?? `${seller.system_name}:${seller.name}`}
               className="sys-seller-report"
             >
               <strong>{seller.name}</strong>
               <span>
-                {seller.system_name} · {formatNumber(seller.distance)} LY ·{' '}
-                {formatNumber(seller.distance_to_arrival)} Ls
+                {l10n('componentTable.message.ly', {
+                  system_name: seller.system_name,
+                  value2: formatNumber(seller.distance),
+                  value3: ' ',
+                  value4: formatNumber(seller.distance_to_arrival),
+                })}
               </span>
               <small>
-                Observation {formatTime(seller.outfitting_updated_at)} · {details.result.provider}{' '}
-                retrieved {formatTime(details.result.retrieved_at)}
+                {l10n('componentTable.message.observation', {
+                  value: formatTime(seller.outfitting_updated_at),
+                  provider: details.result.provider,
+                  value3: ' ',
+                  value4: formatTime(details.result.retrieved_at),
+                })}
               </small>
-              <Button onClick={() => void copy(details.module, seller.system_name)}>
-                Copy System
+              <Button onClick={() => void copy(details.module, seller.system_name ?? '')}>
+                {l10n('componentTable.action.copySystem')}
               </Button>
               {onStation && (
                 <Button
                   onClick={() => {
-                    const station = stationIntel(seller, seller.system_name, details.result);
+                    const station = stationIntel(seller, seller.system_name ?? '', details.result);
                     setDetails(undefined);
                     if (station) onStation(station);
                   }}
                 >
-                  Station Details
+                  {l10n('componentTable.action.stationDetails')}
                 </Button>
               )}
             </article>
           ))}
-          {(details.result.data.page + 1) * 50 < details.result.data.count &&
-            details.result.data.page < 19 && (
-              <Button
-                onClick={() => {
-                  const module = details.module,
-                    page = details.result.data.page + 1;
-                  setDetails(undefined);
-                  void find(module, page);
-                }}
-              >
-                Search Next 50 Reports
-              </Button>
-            )}
+          {detailsNext != null && (
+            <Button
+              onClick={() => {
+                const module = details.module,
+                  page = detailsNext;
+                setDetails(undefined);
+                void find(module, page);
+              }}
+            >
+              {l10n('components.action.sellerReportPage', { pageSize: 50 })}
+            </Button>
+          )}
         </StudioModal>
       )}
     </>

@@ -1,0 +1,364 @@
+{
+  "settings": "Einstellungen",
+  "app": {
+    "accessible": {
+      "expandNavigation": "Navigation ausklappen",
+      "collapseNavigation": "Navigation einklappen",
+      "commanderProfile": "Kommandantenprofil",
+      "mainNavigation": "Hauptnavigation",
+      "dismissError": "Fehler schließen"
+    },
+    "title": {
+      "expandNavigation": "Navigation ausklappen",
+      "collapseNavigation": "Navigation einklappen",
+      "estimateReconcilesLoadgame": "Schätzung wird bei LoadGame abgeglichen",
+      "bundledEngineerPortraits": "Mitgelieferte Ingenieursporträts und Anforderungen; keine Inara-Konto- oder API-Verbindung.",
+      "demandCommunitySearches": "Community-Suchen auf Anfrage, gemäß Ihrer Spansh-Einstellung."
+    },
+    "text": {
+      "command": "Command",
+      "preview": " VORSCHAU ",
+      "locationUnknown": "Standort unbekannt",
+      "journal": "Journal · ",
+      "simulated": "Simuliert",
+      "starting": "Startet",
+      "storageStartupFailed": "Lokale Daten konnten nicht geöffnet werden. Prüfe den Datenordner oder stelle eine Sicherung wieder her und starte FrameShift neu.",
+      "explore": "ERKUNDEN",
+      "discover": "ENTDECKEN",
+      "galaxy": "Ihre Galaxie.",
+      "oneCommand": "Ein Kommando.",
+      "localFirstJournal": "Lokal zuerst. Vom Journal gesteuert.",
+      "dataSources": "Datenquellen:",
+      "inaraReference": "Inara · Referenz",
+      "enabled": "aktiviert",
+      "off": "aus",
+      "noJournalUploads": "Keine Journal-Uploads",
+      "notObserved": "Nicht beobachtet",
+      "simulatedReplay": "SIMULIERTE WIEDERGABE",
+      "browserPreview": "BROWSER-VORSCHAU",
+      "allCommanderRecords": " · Alle hier angezeigten Kommandantendaten sind simuliert.",
+      "welcomeCommander": "WILLKOMMEN, KOMMANDANT",
+      "importEliteDangerous": "Importieren Sie Ihre Elite Dangerous-Journale, um Ihren Kommandanten zu rekonstruieren, und verfolgen Sie dann jedes neue Ereignis, sobald es eintrifft.",
+      "journalFolderDetected": "Journal-Ordner auf diesem Computer gefunden.",
+      "simulatedData": "SIMULIERTE DATEN",
+      "localJournalData": "LOKALE JOURNALDATEN",
+      "insight": " ANALYSE ",
+      "preparation": " VORBEREITUNG ",
+      "further": " WEITER",
+      "build": "BAUEN",
+      "trade": "HANDELN",
+      "fight": "KÄMPFEN",
+      "journalSource": "Journal",
+      "disconnected": "Getrennt",
+      "importing": "Import läuft",
+      "archiveIndexing": "Archiv wird indexiert",
+      "archiveIncomplete": "Archiv unvollständig",
+      "watching": "Journalüberwachung aktiv",
+      "connectionError": "Verbindungsfehler",
+      "browserConnectionPreview": "Browser-Vorschau",
+      "unknownCredits": "Unbekannt",
+      "footerData": "DATEN"
+    },
+    "option": {
+      "followingActiveCommander": "Aktivem Kommandanten folgen",
+      "noCommander": "Kein Kommandant ausgewählt"
+    },
+    "action": {
+      "advanceReplay": "Wiedergabe fortsetzen ",
+      "loadReplay": "Wiedergabe laden ",
+      "importDetectedJournals": "Gefundene Journale importieren",
+      "connectJournals": "Journale verbinden",
+      "trySimulatedReplay": "Simulierte Wiedergabe ausprobieren"
+    },
+    "heading": {
+      "connectGalaxy": "Verbinden Sie Ihre Galaxie."
+    },
+    "message": {
+      "lastSync": "Letzte Synchronisierung: {{time}}",
+      "eventsProcessed_one": "{{displayCount}} Ereignis verarbeitet",
+      "eventsProcessed_other": "{{displayCount}} Ereignisse verarbeitet"
+    }
+  },
+  "missionRoute": {
+    "title": {
+      "missionStopPlanner": "Planer für Missionsstopps"
+    },
+    "text": {
+      "orderAcceptedDestinations": "Ordnet die Ziele angenommener Missionen nach Luftlinienentfernung von Ihrem erfassten System.",
+      "planningLimits": "Grenzen der Planung",
+      "reviewJumpRoutes": "Prüfen Sie Sprungrouten, Treibstoff, Genehmigungen, Frachtkapazität und Fristen im Spiel. Dieser Planer schätzt nur die Reihenfolge der Stopps.",
+      "coordinatesAvailable": "Koordinaten verfügbar",
+      "coordinatesUnknown": "Koordinaten unbekannt",
+      "edsmCoordinateLookups": "EDSM-Koordinatenabfragen erfordern eine eigene Zustimmung in den Einstellungen. Lokale Koordinaten funktionieren offline.",
+      "currentSystemCoordinates": "Die Koordinaten des aktuellen Systems sind unbekannt.",
+      "selectAtMost": "Wählen Sie höchstens 20 Zielsysteme aus.",
+      "missionCount_one": "{{displayCount}} Mission",
+      "missionCount_other": "{{displayCount}} Missionen",
+      "previousStop": "{{distance}} vom vorherigen Stopp"
+    },
+    "action": {
+      "resolving": "Wird ermittelt…",
+      "resolveMissingCoordinates": "Fehlende Koordinaten über EDSM ermitteln"
+    },
+    "message": {
+      "routeTotal_one": "{{displayCount}} ermittelter Stopp · {{distance}} Luftlinie insgesamt.",
+      "routeTotal_other": "{{displayCount}} ermittelte Stopps · {{distance}} Luftlinie insgesamt.",
+      "unresolved_one": "{{displayCount}} ausgewähltes Ziel ist noch nicht ermittelt.",
+      "unresolved_other": "{{displayCount}} ausgewählte Ziele sind noch nicht ermittelt.",
+      "coordinatesUnavailable": "Koordinaten nicht verfügbar: {{system}}"
+    },
+    "source": {
+      "journal": "Journal-Koordinaten",
+      "navRoute": "Koordinaten aus der geplanten Route",
+      "current": "Aktuelle Journal-Koordinaten"
+    }
+  },
+  "navigationWorkspace": {
+    "accessible": {
+      "navigationWorkspace": "Navigationsbereich",
+      "routeOverlaySettings": "Einstellungen für das Routen-Overlay",
+      "navigationRouteFile": "Datei mit Navigationsroute",
+      "savedRoutes": "Gespeicherte Routen",
+      "importedRoutePreview": "Vorschau der importierten Route",
+      "importedRouteName": "Importierter Routenname"
+    },
+    "heading": {
+      "routePlanner": "Routenplaner",
+      "savedRoutes": "Gespeicherte Routen",
+      "importRoute": "Route importieren",
+      "importRouteBegin": "Importieren Sie eine Route, um zu beginnen"
+    },
+    "text": {
+      "importSpanshFile": "Importieren Sie eine Spansh-Datei und folgen Sie Ihrer Route.",
+      "replaySeparateLive": "Wiedergabe · getrennt von Ihren Live-Routen.",
+      "selectCommanderImport": "Wählen Sie einen Kommandanten, um Routen zu importieren und zu verfolgen.",
+      "importedRoutesWill": "Ihre importierten Routen werden hier gespeichert.",
+      "routeName": "Routenname",
+      "fleetCarrierJumps": "Flottenträger-Sprünge",
+      "shipWaypoints": "Schiffswegpunkte",
+      "fileDetails": "Dateidetails",
+      "destinationReached": "ZIEL ERREICHT",
+      "nextSystem": "NÄCHSTES SYSTEM",
+      "waypointsOnlyIntermediate": "Nur Wegpunkte · Zwischensprünge stehen eventuell nicht in der Datei.",
+      "progressUpdatesArrive": "Der Fortschritt wird bei Ihrer Ankunft aktualisiert. Nutzen Sie „Als erreicht markieren“ nur, um eine verpasste Ankunft zu korrigieren.",
+      "routeLinkedAnother": "Diese Route ist mit einem anderen Schiff verknüpft. Wechseln Sie zu diesem Schiff, um weiter zu verfolgen.",
+      "routeLinkedDifferent": "Diese Route ist mit einem anderen Flottenträger verknüpft.",
+      "waitingForCarrier": "Warte auf die Erkennung Ihres Flottenträgers.",
+      "downloadCompletedSpansh": "Laden Sie Ihre fertige Spansh-Route als JSON oder CSV herunter und importieren Sie sie hier."
+    },
+    "action": {
+      "readingFile": "Datei wird gelesen…",
+      "importSpanshFile": "Spansh-Datei importieren",
+      "closeOverlaySettings": "Overlay-Einstellungen schließen",
+      "saveTrack": "Speichern & verfolgen",
+      "saveForLater": "Für später speichern",
+      "cancelImport": "Import abbrechen",
+      "copyNextSystem": "Nächstes System kopieren",
+      "pause": "Pause",
+      "markReached": "Als erreicht markieren",
+      "restartRoute": "Route neu starten",
+      "resumeRoute": "Route fortsetzen",
+      "trackRoute": "Route verfolgen",
+      "dismiss": "Ausblenden"
+    },
+    "message": {
+      "showTrackingRoute": "Verfolgte Route anzeigen: {{name}}",
+      "stopsReached": "{{reached}} / {{total}} Stopps erreicht",
+      "remaining": "{{value}} verbleibend",
+      "systemCopied": "System kopiert",
+      "clipboardUnavailable": "Zwischenablage nicht verfügbar. Markieren Sie den Systemnamen, um ihn manuell zu kopieren.",
+      "routeSavedTracking": "Route gespeichert und wird verfolgt",
+      "routeSaved": "Route gespeichert",
+      "csvKindUnknown": "Diese CSV-Datei gibt den Routentyp nicht an. Laden Sie stattdessen die JSON-Datei von Spansh herunter.",
+      "stopCount_one": "{{displayCount}} Stopp",
+      "stopCount_other": "{{displayCount}} Stopps",
+      "routeSummary_one": "{{displayCount}} Stopp · {{status}}",
+      "routeSummary_other": "{{displayCount}} Stopps · {{status}}",
+      "importSummary": "{{kind}} · {{format}}. Ihre aktuelle Route bleibt unverändert, bis Sie diese verfolgen."
+    },
+    "status": {
+      "tracking": "Wird verfolgt",
+      "completed": "Abgeschlossen",
+      "paused": "Pausiert",
+      "saved": "Gespeichert"
+    }
+  },
+  "routeRows": {
+    "accessible": {
+      "routeStops": "Routenstopps",
+      "copy": "{{system}} kopieren"
+    },
+    "heading": {
+      "routeStops": "Routenstopps"
+    },
+    "text": {
+      "start": "Start",
+      "markedReached": "Als erreicht markiert",
+      "arrived": "Angekommen",
+      "next": "Nächste",
+      "skipped": "Übersprungen",
+      "upcoming": "Bevorstehend",
+      "neutronStop": " · Neutronenstopp",
+      "refuelStop": " · Tankstopp"
+    },
+    "title": {
+      "copySystem": "System kopieren"
+    },
+    "action": {
+      "showMore": "50 weitere anzeigen"
+    },
+    "message": {
+      "systemCount_one": "{{displayCount}} Sternsystem",
+      "systemCount_other": "{{displayCount}} Sternsysteme"
+    }
+  },
+  "routeActions": {
+    "text": {
+      "routeActions": "Routenaktionen",
+      "routeName": "Routenname",
+      "correctNextStop": "Nächsten Stopp korrigieren"
+    },
+    "accessible": {
+      "savedRouteName": "Name der gespeicherten Route",
+      "correctNextStop": "Nächsten Stopp korrigieren"
+    },
+    "action": {
+      "rename": "Umbenennen",
+      "previousStop": "Vorheriger Stopp",
+      "setNextStop": "Nächsten Stopp festlegen"
+    }
+  },
+  "journalSync": {
+    "details": "Synchronisierungsdetails",
+    "lastLive": "Letzte erfolgreiche Live-Prüfung",
+    "lastArchive": "Letzte abgeschlossene Archivprüfung",
+    "noSync": "Noch kein Zeitstempel",
+    "source": "Journalordner",
+    "scope": "Importzeitraum",
+    "fromUtc": "Ab {{date}} UTC",
+    "discovered": "Gefundene Journaldateien",
+    "retryFiles": "Dateien für erneuten Versuch",
+    "examined": "Geprüfte Archivdateien",
+    "committed": "Gespeicherte Bytes in diesem Lauf",
+    "rate": "Mittlerer Archivdurchsatz (B/s)",
+    "failedFiles": "Dateien mit Fehlern oder unvollständigen Einträgen",
+    "readiness": "Modulstatus",
+    "coverage": "Die Abdeckung gilt für den gewählten Ordner und Zeitraum. Daten aus früheren Importen können ebenfalls verfügbar sein.",
+    "live": {
+      "initializing": "Live-Verbindung wird aufgebaut",
+      "connected": "Live verbunden",
+      "idle": "Live im Leerlauf",
+      "unavailable": "Live nicht verfügbar",
+      "simulated": "Wiedergabe aktiv"
+    },
+    "archive": {
+      "Discovering": "Journaldateien werden gesucht",
+      "Indexing": "Archiv wird importiert",
+      "Reconciling": "Archivverlauf wird übernommen",
+      "Paused": "Archiv pausiert",
+      "Degraded": "Archiv teilweise verfügbar",
+      "Ready": "Archiv abgeschlossen",
+      "Retrying": "Archiv wird erneut geprüft",
+      "Failed": "Archiv fehlgeschlagen"
+    },
+    "scopes": {
+      "All": "Gesamter verfügbarer Verlauf",
+      "Last12Months": "Letzte 12 Monate",
+      "Last30Days": "Letzte 30 Tage",
+      "CurrentSession": "Aktuelle Sitzung"
+    },
+    "readinessStates": {
+      "current": "Aktuelle Journaldaten",
+      "cached": "Zwischengespeicherte Daten",
+      "partial": "Teilweise Abdeckung",
+      "complete": "Gewählter Zeitraum indexiert",
+      "unavailable": "Nicht verfügbar"
+    }
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "systemSearch": "Systemsuche",
+    "hgeFinder": "HGE-Suche",
+    "missions": "Missionen",
+    "materials": "Materialien",
+    "commodities": "Handelswaren",
+    "engineering": "Engineering",
+    "shipsBuilds": "Schiffe und Konfigurationen",
+    "mining": "Rohstoffabbau",
+    "combatOperations": "Kampfeinsätze",
+    "navigation": "Navigation",
+    "explorer": "Erkundung",
+    "powerplay": "Powerplay",
+    "fleetCarrier": "Flottenträger",
+    "aiSearch": "KI-Suche",
+    "marketAlerts": "Marktmeldungen",
+    "galaxyMap": "Galaxiekarte"
+  },
+  "aria": {
+    "liveGalaxy": "Live-Galaxie",
+    "engineers": "Ingenieure",
+    "aiSearchAi": "KI-Suche"
+  },
+  "sections": {
+    "galaxyIntelligence": "GALAKTISCHE AUFKLÄRUNG",
+    "operations": "EINSÄTZE",
+    "utilities": "WERKZEUGE"
+  },
+  "routePlan": {
+    "error": {
+      "objectExpected": "Routenobjekt erwartet",
+      "invalidHeader": "Ungültiger Routenname, ungültige Quelle, ungültiger Typ oder ungültige Detailstufe",
+      "systemCount": "Geben Sie {{min}}–{{max}} Systeme an, beginnend mit dem Startsystem",
+      "carrierJumps": "Flottenträger-Routen müssen jeden geplanten Sprung enthalten",
+      "jumpRange": "Ungültige Sprungreichweite",
+      "invalidSystem": "Ungültiges System in Zeile {{row}}",
+      "invalidCoordinates": "Ungültige Koordinaten in Zeile {{row}}",
+      "invalidLeg": "Ungültige Werte für Entfernung, Treibstoff oder Sprünge in Zeile {{row}}",
+      "invalidFlags": "Die Angaben für Neutronenstern, Auftanken, Eisring und unberührt müssen wahr oder falsch sein",
+      "fuelBasis": "Treibstoffschätzungen erfordern eine datierte Quelle und eine Berechnungsgrundlage",
+      "tooLarge": "Die Importdatei ist größer als {{size}}",
+      "notFrameShift": "Wählen Sie eine FrameShift-Navigationsdatei im JSON-Format",
+      "unsupportedVersion": "Nicht unterstütztes Navigationsformat oder nicht unterstützte Version"
+    },
+    "importError": {
+      "empty": "Die Routendatei ist leer",
+      "invalidJson": "Ungültige JSON-Routendatei",
+      "galaxyPlotter": "Dies ist ein Export des Galaxy Plotters. Verwenden Sie hier einen Export des Neutron Plotters oder des Fleet-Carrier-Planers.",
+      "noSpanshRoute": "Keine Spansh-Route gefunden. Laden Sie die fertige Neutronen- oder Fleet-Carrier-Route als JSON oder englische CSV herunter.",
+      "duplicateHeadings": "Die CSV enthält doppelte Spaltenüberschriften",
+      "missingSystemColumn": "Die Spalte „System Name“ fehlt. Laden Sie JSON herunter oder stellen Sie die CSV-Exporte von Spansh auf Englisch.",
+      "bodyList": "Dies ist eine Liste von Himmelskörpern zur Erkundung. Verwenden Sie einen Export einer Neutronen- oder Fleet-Carrier-Route.",
+      "fieldCount": "CSV-Zeile {{row}} hat eine andere Anzahl von Feldern als die Kopfzeile",
+      "invalidRow": "Ungültige Routenzeile {{row}}",
+      "invalidNumber": "Zeile {{row}}: ungültiger Wert für {{field}}",
+      "invalidFlag": "Zeile {{row}}: ungültige Markierung für {{field}}; verwenden Sie JSON oder englische CSV",
+      "missingSystem": "Zeile {{row}}: Systemname fehlt",
+      "originLeg": "Die erste Zeile muss der Startpunkt der Route sein, mit null oder leerer Entfernung zum vorherigen Abschnitt",
+      "unexpectedQuote": "Unerwartetes Anführungszeichen in der CSV",
+      "textAfterQuote": "Unerwarteter Text nach einem CSV-Feld in Anführungszeichen",
+      "routeTooLong": "Die Route umfasst mehr als {{max}} Systeme",
+      "unterminatedQuote": "Nicht abgeschlossenes CSV-Feld in Anführungszeichen"
+    },
+    "importField": {
+      "legDistance": "Abschnittsentfernung",
+      "jumpCount": "Anzahl der Sprünge",
+      "tritiumEstimate": "geschätztes Tritium pro Sprung",
+      "neutron": "Neutronenstern",
+      "refuel": "Auftanken",
+      "icyRing": "Eisring",
+      "pristine": "unberührt"
+    },
+    "importWarning": {
+      "origin": "Die erste Zeile ist der Startpunkt. Wegpunkte bleiben in der Reihenfolge der Datei; wiederholte Systeme bleiben erhalten.",
+      "neutronWaypoints": "Neutronen-Einträge sind Wegpunkte, nicht unbedingt jeder Sprung. Prüfen Sie Boost- und Tankentscheidungen in Spansh.",
+      "csvNoAddresses": "JSON behält Systemadressen und Koordinaten. CSV nicht, und Elite Intel kann ohne sie keine Route fliegen.",
+      "tritiumEstimates": "Tritiumwerte sind importierte Schätzungen, keine aktuellen Tankstände. Planen Sie neu, wenn sich die Beladung des Carriers ändert. Der Berechnungszeitpunkt ist unbekannt; das Quelldatum ist der Importzeitpunkt der Datei.",
+      "noTritium": "Diese Datei enthält keine Tritiumschätzungen pro Sprung. Der Treibstoffbedarf bleibt unbekannt."
+    }
+  },
+  "schedule": {
+    "unknownDeparture": "Geplant · Abflugzeit unbekannt",
+    "departureIn": "Abflug in {{countdown}} · UTC {{time}}",
+    "departurePassed": "Bestätigung ausstehend · geplanter Abflug ist verstrichen"
+  }
+}

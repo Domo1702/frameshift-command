@@ -13,7 +13,9 @@ test('materials remains available in its specialist tab with persistent type, wa
   await expect(
     page.getByRole('article', { name: 'Pharmaceutical Isolators', exact: true }),
   ).toContainText('3 / 100');
-  await page.getByRole('button', { name: 'Favorite pharmaceuticalisolators', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Favorite Pharmaceutical Isolators', exact: true })
+    .click();
   await page.getByRole('checkbox', { name: 'Watchlist only', exact: true }).check();
   await expect(page.locator('.material-card')).toHaveCount(1);
   await page.reload();

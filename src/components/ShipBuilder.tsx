@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { catalog } from '../lib/catalog';
+import { deleteBuild, saveBuild } from '../lib/saved-builds';
+import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import { Ship, Boxes, Wrench, Library } from 'lucide-react';
 import { evaluate, importBuild, slotsFor, compatible, type Build } from '../lib/builder';
 import { exportSlef, importSlef } from '../lib/slef';
-import { command } from '../lib/bridge';
-import { download, errorText } from '../lib/utils';
+import { download } from '../lib/utils';
+import { LocalizedError, localizedErrorText } from '../lib/localized-text';
 import { useApp } from '../lib/store';
 import { tabId, useRoutedTab } from '../lib/routed-tab';
 import {
   fingerprint,
   freshSession,
   studioScope,
+  studioTabLabels,
   studioTabs,
   storedBase,
   useShipsStudio,
@@ -51,9 +55,20 @@ function ShipStudio({
   initialDraft?: Build | null;
   consumeDraft?: () => void;
 }) {
+  const { t: l10n, i18n } = useTranslation(['commander', 'common']);
   const scope = studioScope(c, demo);
   const savedSession = useShipsStudio((s) => s.sessions[scope]);
-  const [initial] = useState(() => freshSession(useApp.getState().builderHull));
+  const [initial] = useState(() => {
+    const fresh = freshSession(useApp.getState().builderHull);
+    // The first draft is named in the display language, as the planner names the drafts it makes.
+    const draft = {
+      ...fresh.draft,
+      name: l10n('buildPlannerView.text.draftName', {
+        name: catalog.ships[fresh.draft.ship].properties.name,
+      }),
+    };
+    return { ...fresh, draft, baseline: fingerprint(draft) };
+  });
   const session = savedSession ?? initial,
     build = session.draft;
   const [notice, setNotice] = useState(''),
@@ -88,23 +103,52 @@ function ShipStudio({
     };
     if (dirty || session.editor)
       ask(
-        'Replace Unsaved Draft?',
-        'This will replace your current local draft and pending module edits. Saved builds and journal records are unchanged.',
+        l10n('shipStudio.confirm.replaceDraftTitle'),
+        l10n('shipStudio.confirm.replaceDraftDetail'),
         action,
       );
     else action();
   };
-  useEffect(() => {
+  // A draft handed over from another screen is taken once.
+  const takeDraft = useEffectEvent(() => {
     if (initialDraft && received.current !== initialDraft.id) {
       received.current = initialDraft.id;
       replace(initialDraft);
       consumeDraft?.();
     }
-  }, [initialDraft?.id]);
+  });
+  const draftId = initialDraft?.id;
   useEffect(() => {
-    if (globalTab === 'Build planner') write({ tab: 'Build Planner' });
-    else if (globalTab === 'Stored modules') write({ tab: 'Stored Modules' });
+    takeDraft();
+  }, [draftId]);
+  // The app's tab switch opens the matching tab here.
+  const followGlobalTab = useEffectEvent((next: typeof globalTab) => {
+    if (next === 'Build planner') write({ tab: 'Build Planner' });
+    else if (next === 'Stored modules') write({ tab: 'Stored Modules' });
+  });
+  useEffect(() => {
+    followGlobalTab(globalTab);
   }, [globalTab]);
+  /** Imports a build file (SLEF or this app's own format) as a local draft; errors show on the page. */
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 500000) throw new LocalizedError('commander:shipStudio.error.fileTooLarge');
+      const raw: unknown = JSON.parse(await file.text());
+      const next = (Array.isArray(raw) ? importSlef(raw) : [importBuild(raw)]).map((b) => ({
+        ...b,
+        id: crypto.randomUUID(),
+        commanderId: c?.id ?? 'local',
+      }));
+      setImported(next);
+      replace(next[0]);
+      setNotice(l10n('shipStudio.message.imported'));
+    } catch (e) {
+      error(localizedErrorText(i18n, e));
+    } finally {
+      if (importRef.current) importRef.current.value = '';
+    }
+  }
   const tab = session.tab;
   const setTab = (next: StudioTab) => {
     write({ tab: next });
@@ -138,12 +182,12 @@ function ShipStudio({
         updatedAt: now,
         createdAt: draft.createdAt ?? now,
       };
-      await command('save_build', { build: next });
+      await saveBuild(next);
       write({ draft: next, baseline: fingerprint(next) });
       await refreshBuilds();
-      setNotice('Build saved locally. Your actual ship and recorded inventory are unchanged.');
+      setNotice(l10n('shipStudio.message.buildSaved'));
     } catch (e) {
-      error(errorText(e));
+      error(localizedErrorText(i18n, e));
     } finally {
       setBusy(false);
     }
@@ -152,8 +196,8 @@ function ShipStudio({
     const existing = builds.find((b) => b.id === build.id);
     if (existing)
       ask(
-        'Replace Saved Build?',
-        `Replace the saved plan “${existing.name}” with this draft?`,
+        l10n('shipStudio.confirm.replaceSavedTitle'),
+        l10n('shipStudio.confirm.replaceSavedDetail', { name: existing.name }),
         () =>
           void persist({
             ...build,
@@ -170,7 +214,7 @@ function ShipStudio({
       ...structuredClone(source),
       id: crypto.randomUUID(),
       commanderId: c?.id ?? 'local',
-      name: `${source.name} copy`,
+      name: l10n('shipStudio.text.copyName', { name: source.name }),
       updatedAt: undefined,
       createdAt: undefined,
     });
@@ -181,39 +225,34 @@ function ShipStudio({
         slef ? exportSlef(draft) : draft,
       );
     } catch (e) {
-      error(errorText(e));
+      error(localizedErrorText(i18n, e));
     }
   };
-  const slot = session.editor
-    ? slotsFor(build.ship).find((s) => s.id === session.editor!.slot)
-    : undefined;
+  const editor = session.editor;
+  const slot = editor ? slotsFor(build.ship).find((s) => s.id === editor.slot) : undefined;
   return (
     <div className="ships-studio" aria-busy={busy}>
       <header className="studio-page-header">
         <div>
           <Ship size={34} />
           <span>
-            <h1>Ships & Builds</h1>
-            <p>Fleet management, outfitting, and deterministic build planning.</p>
+            <h1>{l10n('shipStudio.heading.shipsBuilds')}</h1>
+            <p>{l10n('shipStudio.text.fleetManagementOutfitting')}</p>
           </span>
         </div>
-        <nav aria-label="Ships & Builds views" className="studio-tabs">
+        <nav aria-label={l10n('shipStudio.accessible.shipsBuildsViews')} className="studio-tabs">
           {studioTabs.map((name, i) => {
             const Icon = [Ship, Boxes, Wrench, Library][i];
             return (
               <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
                 <Icon size={18} />
-                {name}
+                {l10n(studioTabLabels[name])}
               </button>
             );
           })}
         </nav>
       </header>
-      {demo && (
-        <p className="studio-caption">
-          SIMULATED REPLAY · fleet, drafts and saved builds are isolated from live records
-        </p>
-      )}
+      {demo && <p className="studio-caption">{l10n('shipStudio.text.simulatedReplayFleet')}</p>}
       {notice && (
         <p className="studio-notice" role="status">
           {notice}
@@ -224,27 +263,8 @@ function ShipStudio({
         hidden
         type="file"
         accept=".json"
-        aria-label="Import build file"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            if (file.size > 500000) throw Error('Build file too large');
-            const raw = JSON.parse(await file.text());
-            const next = (Array.isArray(raw) ? importSlef(raw) : [importBuild(raw)]).map((b) => ({
-              ...b,
-              id: crypto.randomUUID(),
-              commanderId: c?.id ?? 'local',
-            }));
-            setImported(next);
-            replace(next[0]);
-            setNotice('Imported as a local draft. Review warnings and save to keep it.');
-          } catch (e) {
-            error(errorText(e));
-          } finally {
-            if (importRef.current) importRef.current.value = '';
-          }
-        }}
+        aria-label={l10n('shipStudio.accessible.importBuildFile')}
+        onChange={(e) => void importFile(e.target.files?.[0])}
       />
       {tab === 'My Fleet' && (
         <FleetView
@@ -266,7 +286,7 @@ function ShipStudio({
             const module = storedBase(record),
               target = slotsFor(build.ship).find((s) => s.id === id);
             if (!module || !target || !compatible(target, module)) {
-              error('No compatible base fitting for this draft slot.');
+              error(l10n('shipStudio.message.noCompatibleBase'));
               return;
             }
             const action = () => {
@@ -278,14 +298,12 @@ function ShipStudio({
                 },
               });
               setTab('Build Planner');
-              setNotice(
-                'Stored module catalog base fit copied to the draft; recorded engineering and actual storage are unchanged.',
-              );
+              setNotice(l10n('shipStudio.message.storedModuleCopied'));
             };
             if (build.modules[id])
               ask(
-                'Replace Draft Module?',
-                'Replace this draft slot with the stored module’s catalog base fitting?',
+                l10n('shipStudio.confirm.replaceModuleTitle'),
+                l10n('shipStudio.confirm.replaceModuleDetail'),
                 action,
               );
             else action();
@@ -296,9 +314,9 @@ function ShipStudio({
         <>
           {imported.length > 1 && (
             <label>
-              Imported SLEF loadouts
+              {l10n('shipStudio.text.importedSlefLoadouts')}
               <select
-                aria-label="Imported loadout"
+                aria-label={l10n('shipStudio.accessible.importedLoadout')}
                 value={build.id}
                 onChange={(e) => {
                   const next = imported.find((b) => b.id === e.target.value);
@@ -336,19 +354,19 @@ function ShipStudio({
             selectedSlot={session.editor?.slot}
           />
           <details className="studio-frame studio-build-metadata">
-            <summary>Build Notes & Role</summary>
+            <summary>{l10n('shipStudio.text.buildNotesRole')}</summary>
             <label>
-              Role (local label)
+              {l10n('shipStudio.text.roleLocalLabel')}
               <input
-                aria-label="Build role"
+                aria-label={l10n('shipStudio.accessible.buildRole')}
                 value={build.role ?? ''}
                 onChange={(e) => edit({ ...build, role: e.target.value.slice(0, 100) })}
               />
             </label>
             <label>
-              Notes
+              {l10n('shipStudio.text.notes')}
               <textarea
-                aria-label="Build notes"
+                aria-label={l10n('shipStudio.accessible.buildNotes')}
                 value={build.notes ?? ''}
                 onChange={(e) => edit({ ...build, notes: e.target.value.slice(0, 2000) })}
               />
@@ -367,13 +385,13 @@ function ShipStudio({
           duplicate={duplicate}
           remove={(b) =>
             ask(
-              'Delete Saved Build?',
-              `Delete “${b.name}” from the local saved library? This cannot be undone. The working draft and journal records are retained.`,
+              l10n('shipStudio.confirm.deleteSavedTitle'),
+              l10n('shipStudio.confirm.deleteSavedDetail', { name: b.name }),
               () => {
-                void command('delete_build', { id: b.id, commanderId: c?.id ?? 'local' })
+                void deleteBuild(b.id, c?.id ?? 'local')
                   .then(refreshBuilds)
-                  .then(() => setNotice('Saved build deleted.'))
-                  .catch((e) => error(errorText(e)));
+                  .then(() => setNotice(l10n('shipStudio.message.buildDeleted')))
+                  .catch((e) => error(localizedErrorText(i18n, e)));
               },
             )
           }
@@ -392,10 +410,11 @@ function ShipStudio({
           change={(assignment) => write({ editor: { slot: slot.id, assignment } })}
           apply={() => {
             const modules = { ...build.modules };
-            if (session.editor!.assignment) modules[slot.id] = session.editor!.assignment;
+            const assignment = session.editor?.assignment;
+            if (assignment) modules[slot.id] = assignment;
             else delete modules[slot.id];
             write({ draft: { ...build, modules }, editor: undefined });
-            setNotice('Module configuration applied to this draft.');
+            setNotice(l10n('shipStudio.message.moduleApplied'));
           }}
           cancel={() => write({ editor: undefined })}
         />
@@ -413,10 +432,10 @@ function ShipStudio({
                   action();
                 }}
               >
-                Confirm
+                {l10n('common:actions.confirm')}
               </Button>
               <Button variant="outline" onClick={() => setConfirmation(null)}>
-                Cancel
+                {l10n('common:actions.cancel')}
               </Button>
             </>
           }

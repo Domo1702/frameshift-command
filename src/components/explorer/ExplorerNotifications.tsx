@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { Commander, JournalRecord } from '../../lib/types';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
+import type { Commander, Observation } from '../../lib/types';
 import { discoveryValue, explorerIndex } from '../../lib/explorer';
 import {
   loadExplorerWorkspace,
@@ -37,9 +37,11 @@ export function ExplorerNotifications({
   const seen = useRef({ connection: '', ids: new Set<string>() }),
     opportunitySeen = useRef({ ids: new Set<string>() });
   useLayoutEffect(() => {
+    // WHY: this background runtime has no screen; the Explorer screen loads the same workspace and shows the error.
     void loadExplorerWorkspace(scope).catch(() => {});
   }, [scope]);
-  useLayoutEffect(() => {
+  // Runs when the Explorer records a new observation; reads the current preferences without re-running on their change.
+  const observe = useEffectEvent(() => {
     const recent = c?.explorer?.recent ?? [],
       connection = `${scope}:${demo}:${watching}`;
     if (seen.current.connection !== connection) {
@@ -51,7 +53,7 @@ export function ExplorerNotifications({
     seen.current.ids = new Set(recent.map((r) => r.id));
     if (demo || !watching || c?.id !== useApp.getState().snapshot?.state.active) return;
     const base = (
-      r: JournalRecord,
+      r: Observation,
     ): Omit<
       NotificationInput,
       'severity' | 'title' | 'description' | 'verification' | 'dedupKey'
@@ -117,6 +119,21 @@ export function ExplorerNotifications({
           ...base(r),
           severity: opportunity.kind === 'exobiology-high' ? 'high' : 'potential',
           title: opportunity.title,
+          localizedCopy: {
+            title:
+              opportunity.kind === 'exobiology-high'
+                ? 'events.exoConfirmed'
+                : 'events.exoPotential',
+            ...(opportunity.place && {
+              detail: {
+                key:
+                  opportunity.kind === 'exobiology-high'
+                    ? 'events.exoIdentified'
+                    : 'events.exoPredicted',
+                values: { place: opportunity.place },
+              },
+            }),
+          },
           description: opportunity.detail,
           verification: opportunity.kind === 'exobiology-high' ? 'journal' : 'predicted',
           dedupKey: signature,
@@ -126,13 +143,15 @@ export function ExplorerNotifications({
       }
       const value = discoveryValue(c, r);
       let kind = '',
-        title = '';
+        title = '',
+        titleKey: NonNullable<NotificationInput['localizedCopy']>['title'];
       if (
         r.event === 'ScanOrganic' &&
         ['analyse', 'analyze'].includes(String(r.scan_type).toLowerCase())
       ) {
         kind = 'analysis';
         title = 'Genetic analysis complete';
+        titleKey = 'events.analysis';
       } else if (
         r.event === 'ScanOrganic' &&
         ['log', 'sample'].includes(String(r.scan_type).toLowerCase())
@@ -142,18 +161,23 @@ export function ExplorerNotifications({
           String(r.scan_type).toLowerCase() === 'log'
             ? 'First genetic sample recorded'
             : 'Genetic sample recorded';
+        titleKey =
+          String(r.scan_type).toLowerCase() === 'log' ? 'events.firstSample' : 'events.sample';
       } else if (['SAASignalsFound', 'FSSBodySignals'].includes(r.event)) {
         if (r.biological_confirmed === true) {
           kind = 'biology';
           title = 'Biological signals confirmed';
+          titleKey = 'events.biology';
         }
       } else if (r.event === 'CodexEntry') {
         kind = 'codex';
         title = 'Codex entry recorded';
+        titleKey = 'events.codex';
       } else if (['Scan', 'SAAScanComplete'].includes(r.event)) {
         if ((value?.credits ?? 0) >= 100000) {
           kind = 'value';
           title = 'High-value body observed';
+          titleKey = 'events.valuableBody';
         }
       }
       if (kind && !(opportunity && scan) && (prefs[kind] ?? kind === 'sampling'))
@@ -161,6 +185,14 @@ export function ExplorerNotifications({
           ...base(r),
           severity: 'info',
           title,
+          localizedCopy: {
+            ...(titleKey && { title: titleKey }),
+            ...(!r.species &&
+              !r.body &&
+              !r.system && {
+                detail: { key: 'events.explorationUpdated' },
+              }),
+          },
           description:
             [r.species, r.body, r.system].filter(Boolean).join(' · ') ||
             'Exploration journal updated',
@@ -173,6 +205,10 @@ export function ExplorerNotifications({
             : {}),
         });
     }
-  }, [scope, c?.explorer?.revision, demo, watching]);
+  });
+  const revision = c?.explorer?.revision;
+  useLayoutEffect(() => {
+    observe();
+  }, [scope, revision, demo, watching]);
   return null;
 }

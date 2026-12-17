@@ -5,6 +5,10 @@ import { useApp } from './store';
 import type { Commander } from './types';
 import type { MarketAlert, MarketQuery, TradeRoute, TradingTab } from './markets';
 import { marketScope } from './markets';
+import { serialQueue } from './serial-queue';
+import { isOneOf } from './closed-sets';
+import { localizedErrorText, type CatalogueText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export type Workspace = {
   alerts: MarketAlert[];
@@ -13,7 +17,8 @@ export type Workspace = {
   quantity?: number;
   commodityKind?: 'All' | 'Rare' | 'Standard';
 };
-type Entry = { ready: boolean; value: Workspace; error?: string };
+/** `loadFailed`: the stored workspace could not be read, so this one is never saved over it. */
+type Entry = { ready: boolean; value: Workspace; error?: string; loadFailed?: boolean };
 type Request = {
   serial: number;
   owner?: string;
@@ -25,12 +30,12 @@ type Request = {
 type State = {
   entries: Record<string, Entry>;
   request?: Request;
-  notice?: string;
+  notice?: CatalogueText;
   activeScope?: string;
   load: (scope: string) => Promise<void>;
   save: (scope: string, change: Partial<Workspace>) => void;
 };
-const queues = new Map<string, Promise<unknown>>();
+const writes = serialQueue();
 export const useMarkets = create<State>((set, get) => ({
   entries: {},
   load: async (scope) => {
@@ -45,8 +50,8 @@ export const useMarkets = create<State>((set, get) => ({
         routes: Array.isArray(raw?.routes) ? raw.routes.slice(0, 20) : [],
         query: raw?.query,
         quantity: raw?.quantity,
-        commodityKind: ['All', 'Rare', 'Standard'].includes(raw?.commodityKind ?? '')
-          ? raw!.commodityKind
+        commodityKind: isOneOf(['All', 'Rare', 'Standard'], raw?.commodityKind)
+          ? raw.commodityKind
           : 'All',
       };
       set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));
@@ -54,25 +59,32 @@ export const useMarkets = create<State>((set, get) => ({
       set((s) => ({
         entries: {
           ...s.entries,
-          [scope]: { ready: true, value: { alerts: [], routes: [] }, error: String(e) },
+          [scope]: {
+            ready: true,
+            value: { alerts: [], routes: [] },
+            error: localizedErrorText(translator.engine, e),
+            loadFailed: true,
+          },
         },
       }));
     }
   },
   save: (scope, change) => {
     const old = get().entries[scope];
-    if (!old?.ready) return;
+    // A workspace that failed to load is shown empty but never saved: that would replace the stored one.
+    if (!old?.ready || old.loadFailed) return;
     const value = { ...old.value, ...change };
     set((s) => ({ entries: { ...s.entries, [scope]: { ready: true, value } } }));
-    const pending = (queues.get(scope) ?? Promise.resolve())
-      .catch(() => {})
-      .then(() => command('set_preference', { key: scope, value }))
+    void writes
+      .run(scope, () => command('set_preference', { key: scope, value }))
       .catch((e) =>
         set((s) => ({
-          entries: { ...s.entries, [scope]: { ...s.entries[scope], error: String(e) } },
+          entries: {
+            ...s.entries,
+            [scope]: { ...s.entries[scope], error: localizedErrorText(translator.engine, e) },
+          },
         })),
       );
-    queues.set(scope, pending);
   },
 }));
 export function useMarketWorkspace(c: Commander | undefined, demo: boolean) {

@@ -1,0 +1,597 @@
+{
+  "miningEstimates": {
+    "text": {
+      "priceEstimatesSources": "Price estimates · sources and manual prices",
+      "usesRecordedPrices": "Uses recorded prices or explicit estimates. Historical quotes and galactic averages are labelled; these are not guaranteed sale proceeds. Limpets are excluded. Missing commodities produce a partial estimate.",
+      "requiresExistingMarket": "Requires existing market-provider consent · within 100 LY · up to 20 commodities",
+      "crT": " · Cr/t",
+      "recordedMarketAvailable": "Recorded market when available",
+      "collectRefineCommodity": "Collect or refine a commodity to configure its estimate.",
+      "manualEstimate": "Manual estimate"
+    },
+    "action": {
+      "fetchNearbySell": "Fetch nearby sell prices",
+      "stopLookup": "Stop lookup",
+      "saveManualPrices": "Save manual prices"
+    },
+    "message": {
+      "lookingUp": "Looking up nearby dated sell prices…",
+      "noDatedQuote": "{{commodity}}: no dated buyer quote",
+      "lookupFailed": "{{commodity}}: {{reason}}",
+      "estimatesSaved_one": "{{count}} price estimate saved.",
+      "estimatesSaved_other": "{{count}} price estimates saved.",
+      "invalidManualPrice": "Enter a positive credit value per tonne, or leave blank to remove an override.",
+      "manualSaved": "Manual price estimates saved.",
+      "stopped": "Stopped. The current provider request may finish in its cache."
+    }
+  },
+  "modeTabs": {
+    "accessible": {
+      "method": "Mining mode",
+      "source": "Mining search type"
+    },
+    "text": {
+      "ringsHotspotsMineable": "Rings & hotspots · Mineable commodities",
+      "planetaryMiningLocations": "Planetary mining locations · Site observations",
+      "recordedScansCommunity": "Recorded scans and community observations",
+      "candidateLocationsSurvey": "Candidate locations to survey"
+    },
+    "label": {
+      "asteroid": "Asteroid Mining",
+      "surface": "Rhino Surface Mining",
+      "reported": "Reported Sites",
+      "prospect": "Prospect Locations"
+    }
+  },
+  "miningOperations": {
+    "accessible": {
+      "miningOperations": "Mining Operations",
+      "miningLocationSearch": "Mining location search",
+      "miningResource": "Mining resource",
+      "miningReferenceSystem": "Mining reference system",
+      "useCurrentMining": "Use current mining system",
+      "miningReserveFilter": "Mining reserve filter",
+      "miningRingFilter": "Mining ring filter",
+      "refreshMiningLocations": "Refresh mining locations",
+      "miningSourceFilter": "Mining source filter",
+      "miningReportFreshness": "Mining report freshness",
+      "minimumMiningSites": "Minimum mining sites",
+      "miningLocations": "Mining Locations",
+      "sortMiningLocations": "Sort mining locations",
+      "scrollableMiningResults": "Scrollable mining results",
+      "openLocation": "Open location {{system}} {{value}}",
+      "viewDetails": "View details {{system}} {{value}}",
+      "previousMiningRows": "Previous mining rows",
+      "nextMiningRows": "Next mining rows",
+      "previousCommunityMining": "Previous community mining page",
+      "nextCommunityMining": "Next community mining page",
+      "rhinoSellCommodity": "Rhino sell commodity"
+    },
+    "heading": {
+      "miningOperations": "Mining Operations",
+      "miningLocations": "Mining Locations",
+      "noVerifiedProspect": "NO VERIFIED PROSPECT CANDIDATES AVAILABLE",
+      "searchingCommunityObservations": "Searching community observations…",
+      "noMatchingMining": "No matching mining locations"
+    },
+    "text": {
+      "findAsteroidHotspots": "Find asteroid hotspots and planetary mining locations using journal scans and community intelligence.",
+      "commodity": "Commodity",
+      "resourceCoverage": "Resource coverage",
+      "referenceSystem": "Reference system",
+      "searchRadius": "Search radius",
+      "reserve": "Reserve",
+      "ringType": "Ring type",
+      "source": "Source",
+      "observationAge": "Observation age",
+      "minimum": "Minimum ",
+      "hotspots": "hotspots",
+      "sites": "sites",
+      "referenceSystemOnly": "Reference system only",
+      "favoritesOnly": "Favorites only",
+      "followingJournal": "Following journal: {{value}}. ",
+      "manualReference": "Manual reference: {{reference}}. ",
+      "noSeparateVerified": "No separate, verified Rhino prospect dataset is available.",
+      "ringCompositionIdentifies": "Ring composition identifies prospects; survey required. Hotspots and yield are unconfirmed.",
+      "siteCommoditiesUnknown": "Site commodities unknown. Counts do not identify ore or deposit coordinates.",
+      "hotspotCountsNot": "Hotspot counts do not establish overlaps or yield.",
+      "spanshOffLocal": " Spansh is off; local observations remain available.",
+      "externalSearchesDisabled": " External searches are disabled in replay.",
+      "noCommunityHotspot": " No community hotspot index for this commodity; use Prospect Locations.",
+      "noReference": "No reference",
+      "sortBy": "Sort by",
+      "systemRing": "System / Ring",
+      "systemBody": "System / Body",
+      "resource": "Resource",
+      "locationType": "Location type",
+      "miningLocations": "Mining locations",
+      "bodyType": "Body type",
+      "gravity": "Gravity",
+      "distance": "Distance",
+      "evidenceDate": "Evidence / Date",
+      "evidenceObserved": "Evidence / Observed",
+      "actions": "Actions",
+      "saved": "★ Saved",
+      "ringTypeUnknown": "Ring type unknown",
+      "prospectSurveyRequired": "Prospect · Survey required",
+      "observedHotspot": "Observed hotspot",
+      "landable": "Landable",
+      "landabilityUnknown": "Landability unknown",
+      "arrivalUnknown": "Arrival unknown",
+      "ls": "{{value}} LS",
+      "unconfirmed": "Unconfirmed",
+      "observationDateUnknown": "Observation date unknown",
+      "currentProviderReports": "The current provider reports mapped mining-site counts, without an independent planetary prospect or ore-composition index.",
+      "searchSuitableRing": "Search suitable ring compositions, or scan rings locally. A candidate is not a confirmed hotspot.",
+      "searchCommunityReports": "Search community reports or record matching scans in game. Coverage is incomplete; missing reports do not prove absence.",
+      "rows": "Rows {{value}}–{{value2}} of {{length}}",
+      "noRows": "No rows",
+      "sortingAppliesLoaded": "· Sorting applies to loaded observations.",
+      "sellMiningResources": "Sell Mining Resources",
+      "sharedCommoditiesSearch": "Shared Commodities search · live system ·",
+      "tRecorded": "{{value}} t recorded",
+      "cargoUnknownSearch": "Cargo unknown; search amount remains editable",
+      "sellCommodity": "Sell commodity",
+      "journalConfirmedRecorded": "Journal confirmed = recorded scan · Community reported = external observation · Stale = over 30 days · Prospect = survey required · Dates are source observation dates, not download times.",
+      "hotspotsColumn": "Hotspots",
+      "unreportedSiteCommodities": "Site commodities unknown"
+    },
+    "action": {
+      "engineeringMaterials": "Engineering Materials ",
+      "searching": "Searching…",
+      "searchLocations": "Search Locations",
+      "resetFilters": "Reset filters",
+      "viewDetails": "View Details",
+      "openCommoditiesSell": "Open Commodities → Sell "
+    },
+    "option": {
+      "allReportedMining": "All reported mining locations",
+      "journalCommunity": "Journal + community",
+      "simulatedOnly": "Simulated only",
+      "journalConfirmedOnly": "Journal confirmed only",
+      "anyUnknown": "Any / unknown",
+      "withinDays": "Within {{days}} days",
+      "distance": "Distance",
+      "freshness": "Freshness",
+      "reserveLevel": "Reserve level",
+      "reportedCount": "Reported count",
+      "all": "All"
+    },
+    "placeholder": {
+      "currentJournalSystem": "Current journal system"
+    },
+    "title": {
+      "followCurrentJournal": "Follow current journal system",
+      "refreshSourceReports": "Refresh source reports"
+    },
+    "message": {
+      "requestedBody": "Requested body: {{body}} · {{system}}. The search uses reported data or composition candidates; this does not confirm a hotspot.",
+      "localObservationsRemain": "{{text}} Local observations remain available.",
+      "communityPage": "Community page {{value}} · {{value2}} indexed bodies",
+      "reportedSites": "{{quantity}} sites",
+      "noVerifiedProspects": "No verified prospect candidates available.",
+      "localOnly": "Showing matching local observations. Community searches require Spansh consent and live journal mode.",
+      "spanshRetrieved": "Spansh retrieved {{retrieved}}; cache expires {{expires}}.",
+      "matchingProspects_one": "{{count}} matching prospect · {{reference}} · {{radius}}",
+      "matchingProspects_other": "{{count}} matching prospects · {{reference}} · {{radius}}",
+      "matchingObservations_one": "{{count}} matching observation · {{reference}} · {{radius}}",
+      "matchingObservations_other": "{{count}} matching observations · {{reference}} · {{radius}}"
+    },
+    "label": {
+      "miningSearchRadius": "Mining search radius"
+    }
+  },
+  "miningDetails": {
+    "heading": {
+      "locationDetails": "Location Details"
+    },
+    "accessible": {
+      "closeMiningLocation": "Close mining location details"
+    },
+    "title": {
+      "copyOnlySystem": "Copy only the system name"
+    },
+    "text": {
+      "compositionSuitableFor": "Composition is suitable for prospecting; it does not prove this commodity, a hotspot or yield.",
+      "countsNotEstablish": "Counts do not establish overlaps or yield. No verified hotspot coordinates are supplied.",
+      "siteCommoditiesUnknown": "SITE COMMODITIES UNKNOWN. Reported counts do not identify ore or deposit coordinates.",
+      "communityCoverageCan": "Community coverage can be incomplete or stale.",
+      "siteCommoditiesUnknownShort": "SITE COMMODITIES UNKNOWN",
+      "ringCandidate": "Ring composition candidate — survey required",
+      "mappedHotspot": "Mapped ring hotspot observation",
+      "mappedPlanetarySite": "Mapped Planetary Mining Location observation",
+      "notEstablished": "Not established by composition",
+      "notLandable": "Not landable",
+      "bodyRecordNoTimestamp": "Body record; independent timestamp unavailable",
+      "localObservation": "Local journal observation"
+    },
+    "action": {
+      "copySystem": "Copy System",
+      "removeFavorites": "Remove from Favorites",
+      "addFavorites": "Add to Favorites",
+      "openCommoditiesSell": "Open Commodities → Sell"
+    },
+    "message": {
+      "systemCopied": "System name copied",
+      "clipboardUnavailable": "Clipboard unavailable. Select the system name and press Ctrl+C."
+    },
+    "fact": {
+      "resource": "Resource",
+      "locationMethod": "Location method",
+      "distance": "Distance",
+      "arrivalDistance": "Distance from arrival",
+      "ringComposition": "Ring composition",
+      "reserveLevel": "Reserve level",
+      "reportedCount": "Reported count",
+      "bodyType": "Body type",
+      "landability": "Landability",
+      "gravity": "Gravity",
+      "source": "Source",
+      "observed": "Observation date",
+      "reserveObserved": "Reserve observation",
+      "retrieved": "Retrieved"
+    }
+  },
+  "nearbyMiningSpots": {
+    "accessible": {
+      "miningSearchControls": "Mining search controls",
+      "dashboardMiningCommodity": "Dashboard mining commodity",
+      "refreshMiningHotspots": "Refresh mining hotspots",
+      "nearbyMiningHotspots": "Nearby Mining Hotspots",
+      "miningOpportunities": "Mining opportunities"
+    },
+    "title": {
+      "nearbyMiningWithin": "Nearby mining from {{value}} within {{radius}} LY. Mapped current-system hotspots and recent nearby reports are preferred.",
+      "hotspotObserved": "{{source}} hotspot · Observed {{value}}{{value3}}{{value4}}"
+    },
+    "text": {
+      "searchRange": "Search range",
+      "commodity": "Commodity",
+      "ringSystem": "Ring / system",
+      "reserves": "Reserves",
+      "source": "Source",
+      "distance": "Distance",
+      "action": "Action",
+      "replay": "Replay",
+      "replaySearchesOff": "Replay · Searches off",
+      "enableSpanshSearches": "Enable Spansh searches",
+      "awaitingJournalLocation": "Awaiting journal location",
+      "searching": "Searching…",
+      "searchUnavailable": "Search unavailable",
+      "noIndexedHotspot": "No indexed hotspot within {{radius}} LY",
+      "noMappedHotspot": "No mapped hotspot in returned reports",
+      "waitingSearch": "Waiting to search",
+      "mappedJournalObservation": "Mapped: journal observation · Reported: community data · Reserves stay unknown until recorded.",
+      "updatingNearbyHotspots": "Updating nearby hotspots…"
+    },
+    "option": {
+      "allCommodities": "All commodities"
+    },
+    "label": {
+      "dashboardMiningSearch": "Dashboard mining search radius"
+    },
+    "message": {
+      "hotspots_one": "{{count}} hotspot",
+      "hotspots_other": "{{count}} hotspots"
+    }
+  },
+  "profileEditor": {
+    "label": {
+      "profileName": "Profile name",
+      "method": "Method",
+      "preferredMotherlodesComma": "Preferred motherlodes (comma-separated)",
+      "ignoredMineralsComma": "Ignored minerals (comma-separated)",
+      "mineral": "Mineral",
+      "minimumRemaining": "Minimum remaining %",
+      "minimumPercent": "Minimum %",
+      "preferredPercent": "Preferred %",
+      "excellentPercent": "Excellent %",
+      "advisoryLimpets": "Limpet advisory stock",
+      "lowLimpets": "Low limpet stock",
+      "cargoWarning": "Cargo warning %",
+      "inactivityMinutes": "Maximum gap counted as mining (min)",
+      "minRateSeconds": "Minimum time before showing a rate (s)",
+      "quoteHours": "Maximum price age (hours)",
+      "scanRetention": "Scans to retain",
+      "productionMilestone": "Production milestone (t, 0 disables)",
+      "valueMilestone": "Estimated value milestone (Cr, 0 disables)"
+    },
+    "heading": {
+      "concentrationRules": "Concentration rules"
+    },
+    "action": {
+      "removeRule": "Remove rule",
+      "addMineralRule": "Add mineral rule",
+      "saveProfile": "Save profile",
+      "newProfile": "New profile",
+      "duplicateProfile": "Duplicate profile",
+      "exportProfile": "Export profile"
+    },
+    "message": {
+      "mineralRule": "Mineral rule {{value}}"
+    },
+    "method": {
+      "laser": "Laser",
+      "core": "Core",
+      "surface": "Surface",
+      "subsurface": "Subsurface",
+      "materials": "Materials",
+      "generic": "Generic"
+    },
+    "option": {
+      "autoStart": "Start a trip on mining activity",
+      "autoCompleteSale": "Complete after verified sales",
+      "notifications": "Scan and stock notifications",
+      "showValue": "Show estimated production value on HUD",
+      "showRate": "Show mining rate on HUD",
+      "lowYieldNotices": "Notify about optional and skipped scans"
+    },
+    "text": {
+      "copyName": "{{name}} copy",
+      "newProfileName": "New mining profile"
+    }
+  },
+  "miningIntelligence": {
+    "heading": {
+      "miningIntelligence": "Mining Intelligence",
+      "lastProspectorScan": "Last prospector scan",
+      "scanHistory": "Scan history",
+      "estimatedPrices": "Estimated prices",
+      "production": "Production",
+      "concentrationStatistics": "Concentration statistics",
+      "limpetActivity": "Limpet activity",
+      "recordedSales": "Recorded sales",
+      "miningJournalReplay": "Mining journal replay"
+    },
+    "accessible": {
+      "miningIntelligenceViews": "Mining Intelligence views"
+    },
+    "text": {
+      "openDesktopApp": "Open the desktop app and select a live Commander to view mining observations.",
+      "miningActivityObserved": "Mining activity observed. Start a trip to track production and sales.",
+      "waitingForNew": "Waiting for a new scan in the current location.",
+      "noScansMatch": "No scans match these filters.",
+      "noRecordedScans": "No recorded scans yet.",
+      "materialContent": "Material content",
+      "recoveredJournal": " · Recovered from journal",
+      "waitingForComplete": "Waiting for a complete cargo snapshot after the last inventory change.",
+      "snapshotRecoveredJournal": "Snapshot recovered from the journal.",
+      "missionCargo": " · Mission cargo",
+      "cargoValue": "Cargo value",
+      "tripProductionValue": "Trip production value",
+      "partial": " · Partial",
+      "recordedProductionOver": "Recorded production over time",
+      "attributed": "Attributed",
+      "uncertainAttribution": "Uncertain attribution",
+      "noMiningTrips": "No mining trips recorded.",
+      "unreported": "Unreported",
+      "idle": "Idle",
+      "waitingForScan": "Waiting for a scan",
+      "noActiveTrip": "No active trip",
+      "moreObservationsNeeded": "More observations needed",
+      "salesAttributed": "Recorded sales attributed",
+      "incompleteOrUncertain": "Incomplete or uncertain",
+      "waiting": "Waiting",
+      "missingList": " · Missing: {{list}}",
+      "staleList": " · Stale: {{list}}",
+      "limitedDemandList": " · Limited demand for {{list}}",
+      "demand": " · Demand {{value}}",
+      "cumulative": "{{tonnes}} t cumulative",
+      "limpetActivity": "{{bought}} bought · {{sold}} sold · {{synthesis}} synthesis events",
+      "stolen_one": " · {{count}} stolen",
+      "stolen_other": " · {{count}} stolen",
+      "concentrationSummary_one": "{{mineral}} · {{count}} scan · {{average}}% average · {{highest}}% highest",
+      "concentrationSummary_other": "{{mineral}} · {{count}} scans · {{average}}% average · {{highest}}% highest",
+      "recordedLaunches_one": "{{type}} · {{count}} recorded launch",
+      "recordedLaunches_other": "{{type}} · {{count}} recorded launches"
+    },
+    "action": {
+      "startTrip": "Start trip",
+      "rearmAutoStart": "Rearm auto-start",
+      "pauseTrip": "Pause trip",
+      "resumeTrip": "Resume trip",
+      "awaitSale": "Await sale",
+      "completeTrip": "Complete trip",
+      "openHudLayout": "Open HUD layout editor",
+      "clearLastScan": "Clear last scan",
+      "deleteCustomProfile": "Delete custom profile",
+      "restoreBuiltDefaults": "Restore built-in defaults",
+      "loadReplay": "Load replay",
+      "previousEvent": "Previous event",
+      "nextEvent": "Next event",
+      "exportFormat": "Export {{format}}"
+    },
+    "label": {
+      "searchScanHistory": "Search scan history",
+      "mineralFilter": "Mineral filter",
+      "recommendationFilter": "Recommendation filter",
+      "tripFilter": "Trip filter",
+      "sortScans": "Sort scans",
+      "miningTrip": "Mining trip",
+      "activeMiningProfile": "Active mining profile",
+      "importMiningProfile": "Import mining profile",
+      "simulatedMiningScenario": "Simulated mining scenario"
+    },
+    "option": {
+      "allMinerals": "All minerals",
+      "allRecommendations": "All recommendations",
+      "excellent": "Excellent",
+      "recommended": "Recommended",
+      "optional": "Optional",
+      "skip": "Skip",
+      "insufficientData": "Insufficient data",
+      "allTrips": "All trips",
+      "mostRecent": "Most recent",
+      "highestReportedConcentration": "Highest reported concentration",
+      "laserMiningSale": "Laser mining and a sale",
+      "motherlodeCoreCracking": "Motherlode and core cracking",
+      "scanQualityChanging": "Scan quality and changing inventory",
+      "mixedCargoPartial": "Mixed cargo, partial sale and stale prices",
+      "pauseDuplicateRecords": "Pause, duplicate records and ship loss"
+    },
+    "tab": {
+      "overview": "Overview",
+      "scans": "Scans",
+      "cargo": "Cargo",
+      "trips": "Trips",
+      "profiles": "Profiles",
+      "diagnostics": "Diagnostics"
+    },
+    "trip": {
+      "active": "Active",
+      "paused": "Paused",
+      "awaitingSale": "Awaiting sale",
+      "interrupted": "Interrupted",
+      "completed": "Completed"
+    },
+    "format": {
+      "duration": "{{minutes}}m {{seconds}}s"
+    },
+    "reading": {
+      "observed": "Observed",
+      "location": "Location",
+      "profile": "Profile",
+      "motherlode": "Motherlode",
+      "remainingAtScan": "Remaining at scan",
+      "recommendationAtScan": "Recommendation at scan",
+      "reason": "Reason",
+      "method": "Method",
+      "trip": "Trip",
+      "recommendation": "Recommendation",
+      "locationAtScan": "Location at scan",
+      "cargoAtReport": "Cargo at report",
+      "limpetsAtReport": "Limpets at report",
+      "refinedThisTrip": "Refined on this trip",
+      "tripElapsed": "Trip elapsed",
+      "productionEstimate": "Production estimate",
+      "shipCapacity": "Ship capacity",
+      "cargoUsed": "Cargo used",
+      "spaceAvailable": "Space available",
+      "limpets": "Limpets",
+      "cargoObserved": "Cargo observed",
+      "locations": "Locations",
+      "elapsed": "Elapsed",
+      "trackedMining": "Tracked mining",
+      "paused": "Paused",
+      "scans": "Scans",
+      "qualifyingScans": "Qualifying scans",
+      "coresCracked": "Cores cracked",
+      "excellentScans": "Excellent scans",
+      "skippedScans": "Skipped scans",
+      "motherlodes": "Motherlodes",
+      "qualifyingShare": "Qualifying share of eligible scans",
+      "tonnesPerLimpet": "Tonnes per recorded limpet launch",
+      "refined": "Refined",
+      "miningRate": "Mining rate",
+      "attributedRevenue": "Attributed revenue",
+      "limpetCosts": "Recorded limpet costs",
+      "marginAfterLimpets": "Recorded margin after limpet costs",
+      "attribution": "Attribution",
+      "lastMiningEvent": "Last mining event",
+      "invalidScans": "Invalid scans",
+      "invalidCargo": "Invalid cargo snapshots",
+      "duplicateEvents": "Duplicate events ignored",
+      "storedScans": "Stored scans",
+      "completedTrips": "Completed trips",
+      "simulatedEvent": "Simulated event",
+      "scan": "Scan",
+      "shipCargo": "Ship cargo",
+      "recordedRevenue": "Recorded revenue"
+    },
+    "message": {
+      "saved": "Saved."
+    },
+    "error": {
+      "profileTooLarge": "Choose a mining profile smaller than 16 KiB."
+    },
+    "export": {
+      "tracked": "{{duration}} tracked mining",
+      "revenue": "{{credits}} recorded revenue",
+      "attributed": "{{credits}} attributed to this trip",
+      "refined_one": "{{tonnes}} t refined across {{count}} prospector scan",
+      "refined_other": "{{tonnes}} t refined across {{count}} prospector scans"
+    },
+    "content": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "reason": {
+      "cargoFull": "The reported cargo hold is full.",
+      "noRemaining": "The scan reported no remaining content.",
+      "remainingBelow": "Remaining content below {{percent}}% for {{mineral}}.",
+      "remainingMissing": "Remaining content missing for the {{mineral}} rule.",
+      "concentration": "{{mineral}} {{percent}}% · minimum {{minimum}}% · preferred {{preferred}}% · excellent {{excellent}}%.",
+      "rulesMissing": "Concentrations or profile rules are missing.",
+      "noPreferred": "No preferred minerals reported.",
+      "motherlodeIgnored": "The reported motherlode is ignored.",
+      "preferredMotherlode": "Preferred motherlode reported: {{mineral}}.",
+      "motherlodeOutside": "Motherlode reported outside this profile's preferences.",
+      "noMotherlode": "The scan supplies no motherlode.",
+      "materialContent": "Material content is available in the scan.",
+      "noMethodDetails": "The scan supplies no method-specific deposit or extraction details.",
+      "cargoUnverified": "Cargo space is unverified.",
+      "noLimpets": "No limpets reported.",
+      "unrecorded": "Recorded by an earlier version; the reason was not kept."
+    },
+    "limpet": {
+      "Prospector": "Prospector limpet",
+      "Collection": "Collector limpet",
+      "Hatchbreaker": "Hatch breaker limpet",
+      "FuelTransfer": "Fuel transfer limpet",
+      "Repair": "Repair limpet",
+      "Research": "Research limpet",
+      "Decontamination": "Decontamination limpet",
+      "Recon": "Recon limpet"
+    },
+    "quoteSource": {
+      "marketData": "Market data",
+      "marketSale": "Recorded sale"
+    },
+    "builtInProfile": {
+      "platinum": "Platinum Laser Mining",
+      "osmium": "Osmium Mining",
+      "mixed": "Mixed Mineral Mining",
+      "core": "Core Mining",
+      "diamonds": "Low Temperature Diamonds",
+      "materials": "Materials Collection",
+      "custom": "Custom"
+    }
+  },
+  "reserveLevel": {
+    "pristine": "Pristine",
+    "major": "Major",
+    "common": "Common",
+    "low": "Low",
+    "depleted": "Depleted"
+  },
+  "miningEvidence": {
+    "prospect": "PROSPECT — SURVEY REQUIRED",
+    "simulated": "SIMULATED",
+    "stale": "STALE REPORT",
+    "journal": "JOURNAL CONFIRMED",
+    "community": "COMMUNITY REPORTED",
+    "unknown": "UNKNOWN"
+  },
+  "miningTerms": {
+    "source": {
+      "journal": "Journal",
+      "simulated": "Simulated"
+    },
+    "spotSource": {
+      "mapped": "Mapped",
+      "reported": "Reported"
+    },
+    "spotTitle": {
+      "reserves": "Reserves {{reserve}}",
+      "staleCachedReport": "Stale cached report",
+      "cachedReport": "Cached report",
+      "communityReport": "Community report",
+      "retrieved": "Retrieved {{time}}"
+    },
+    "providerNote": {
+      "cached": "Spansh could not be reached; this is the last report, retrieved {{time}}.",
+      "community": "Community reports can be incomplete; observation dates belong to the source records, not to this search."
+    }
+  }
+}

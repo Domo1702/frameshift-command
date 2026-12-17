@@ -1,9 +1,19 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { settingsStorage } from './settings-storage';
 import { command, desktop } from './bridge';
 import type { Waypoint } from './explorer';
+import type { Observation } from './types';
 import { defaultIntelligencePreferences, type IntelligencePreferences } from './exobiology-prefs';
+import { serialQueue } from './serial-queue';
 export const explorerViews = ['Overview', 'Active Route', 'System & Bodies', 'Exobiology'] as const;
+/** The tab buttons' names (`exploration` namespace); the views themselves stay English, as Elite Intel opens them by id. */
+export const explorerTabLabels = {
+  Overview: 'explorerOperations.tab.overview',
+  'Active Route': 'explorerOperations.tab.activeRoute',
+  'System & Bodies': 'explorerOperations.tab.systemBodies',
+  Exobiology: 'explorerOperations.tab.exobiology',
+} as const satisfies Record<(typeof explorerViews)[number], string>;
 export type ExplorerView = (typeof explorerViews)[number];
 export type RouteMode = 'In-game Route' | 'Imported CSV' | 'Saved Destinations';
 export type ExplorerSession = {
@@ -67,18 +77,18 @@ export const useExplorerWorkspace = create<{
           },
         })),
     }),
-    { name: 'frameshift-explorer-v1', version: 1 },
+    {
+      name: 'frameshift-explorer-v1',
+      storage: createJSONStorage(() => settingsStorage),
+      version: 1,
+    },
   ),
 );
-const writes = new Map<string, Promise<unknown>>();
+const writes = serialQueue();
 export async function saveExplorerWorkspace(scope: string) {
   if (!desktop) return;
   const data = useExplorerWorkspace.getState().entries[scope];
-  const next = (writes.get(scope) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => command('set_explorer_workspace', { scope, value: data }));
-  writes.set(scope, next);
-  await next;
+  await writes.run(scope, () => command('set_explorer_workspace', { scope, value: data }));
 }
 export async function loadExplorerWorkspace(scope: string) {
   if (!desktop) return;
@@ -108,4 +118,30 @@ export function exportCsv(name: string, content: string) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/** The full observation stream is requested for an explicit export. */
+export const explorerHistory = (commanderId: string | undefined) =>
+  command<Observation[]>('explorer_history', { commander: commanderId });
+
+export async function explorerHistoryPage(
+  commander: string | undefined,
+  filter: import('./generated/ExplorerHistoryFilter').ExplorerHistoryFilter,
+) {
+  const result = await command<import('./generated/ExplorerHistoryPage').ExplorerHistoryPage>(
+    'explorer_history_page',
+    { commander, filter },
+  );
+  if (
+    !Array.isArray(result?.rows) ||
+    result.rows.length > 30 ||
+    !Array.isArray(result.categories) ||
+    !Number.isSafeInteger(result.total) ||
+    result.total < 0 ||
+    !Number.isSafeInteger(result.page) ||
+    result.page < 0
+  ) {
+    throw new Error('Invalid Explorer history response');
+  }
+  return result;
 }

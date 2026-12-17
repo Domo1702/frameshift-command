@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { command } from './bridge';
 import { engineerKey } from './engineers';
-import { errorText } from './utils';
+import { localizedErrorText } from './localized-text';
+import { translator } from '../localization/i18n';
 
 export function engineerPinPreference(commanderId: string | undefined, demo: boolean) {
   return `engineer_plan:${demo ? 'simulated' : 'local'}:${commanderId ?? 'local'}`;
@@ -15,12 +16,19 @@ export function useEngineerPins(preference: string) {
     [retry, setRetry] = useState(0);
   const generation = useRef(0),
     writing = useRef(false);
-  useEffect(() => {
-    const ticket = ++generation.current;
+  // A new preference key (or a retry) starts from nothing while it loads.
+  const load = `${preference}:${retry}`;
+  const [loading, setLoading] = useState(load);
+  if (loading !== load) {
+    setLoading(load);
     setPins({});
     setReady(false);
     setError('');
     setSaving(false);
+  }
+  useEffect(() => {
+    const tickets = generation;
+    const ticket = ++tickets.current;
     writing.current = false;
     void command<unknown>('get_preference', { key: preference })
       .then((value) => {
@@ -35,7 +43,7 @@ export function useEngineerPins(preference: string) {
         setReady(true);
       })
       .catch((e) => {
-        if (generation.current === ticket) setError(errorText(e));
+        if (generation.current === ticket) setError(localizedErrorText(translator.engine, e));
       });
     return () => {
       generation.current += 1;
@@ -59,7 +67,7 @@ export function useEngineerPins(preference: string) {
       }
       return false;
     } catch (e) {
-      if (generation.current === ticket) setError(errorText(e));
+      if (generation.current === ticket) setError(localizedErrorText(translator.engine, e));
       return false;
     } finally {
       if (generation.current === ticket) {

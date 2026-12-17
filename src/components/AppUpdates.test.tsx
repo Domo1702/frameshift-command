@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUpdateController, type UpdatePackage } from '../lib/updates';
+import type { DownloadEvent } from '@tauri-apps/plugin-updater';
 let controller: ReturnType<typeof createUpdateController>;
 vi.mock('../lib/updates', async (original) => {
   const actual = await original<typeof import('../lib/updates')>();
@@ -38,20 +39,24 @@ describe('Update notice and Settings', () => {
     expect(screen.getByText(/Literal notes/).querySelector('b')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remind me later' }));
     expect(screen.queryByRole('region', { name: 'App update' })).toBeNull();
-    await act(async () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Check for updates' })),
-    );
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+      return Promise.resolve();
+    });
     expect(screen.getByRole('region', { name: 'App update' })).toBeVisible();
   });
   it('shows indeterminate download progress and keeps installation blocked on failure', async () => {
-    update.download = vi.fn(async (onEvent) => {
+    update.download = vi.fn((onEvent: (event: DownloadEvent) => void) => {
       onEvent({ event: 'Started', data: {} });
       onEvent({ event: 'Progress', data: { chunkLength: 2_000_000 } });
-      throw new Error('Signature verification failed');
+      return Promise.reject(new Error('Signature verification failed'));
     });
     render(<UpdateBanner />);
     await act(() => controller.check());
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Update now' })));
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
+      return Promise.resolve();
+    });
     expect(screen.getByRole('alert')).toHaveTextContent('Signature verification failed');
     expect(screen.getByRole('button', { name: 'Retry update' })).toBeEnabled();
     expect(update.install).not.toHaveBeenCalled();

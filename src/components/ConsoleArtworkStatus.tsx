@@ -1,20 +1,21 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { command } from '../lib/bridge';
+import { refreshSnapshot } from '../lib/bridge';
 import { useApp } from '../lib/store';
-import type { Snapshot } from '../lib/types';
 
 export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
+  const { t: l10n } = useTranslation('dashboard');
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   async function refresh() {
     setBusy(true);
     setError('');
     try {
-      const snapshot = await command<Snapshot>('get_snapshot');
+      const snapshot = await refreshSnapshot();
       useApp.setState({ snapshot });
     } catch {
-      setError('Snapshot refresh unavailable');
+      setError(l10n('consoleArtworkStatus.text.refreshUnavailable'));
     } finally {
       setBusy(false);
     }
@@ -22,17 +23,20 @@ export function ConsoleArtworkStatus({ kind }: { kind: 'system' | 'station' }) {
   return (
     <span
       className="reference-artwork-status"
-      title={
-        error ||
-        'Thematic illustration, not an exact depiction of this location. Artwork remains stable until the location changes.'
-      }
+      title={error || l10n('consoleArtworkStatus.title.thematicIllustrationNot')}
     >
       <span>
         {error ||
-          `One of 10 AI-generated ${kind} artworks${kind === 'system' ? ' (rotates on system arrival)' : ' (rotates)'}`}
+          (kind === 'system'
+            ? l10n('consoleArtworkStatus.text.systemArtwork')
+            : l10n('consoleArtworkStatus.text.stationArtwork'))}
       </span>
       <button
-        aria-label={`Refresh ${kind} journal snapshot`}
+        aria-label={
+          kind === 'system'
+            ? l10n('consoleArtworkStatus.accessible.refreshSystemSnapshot')
+            : l10n('consoleArtworkStatus.accessible.refreshStationSnapshot')
+        }
         disabled={busy}
         onClick={() => void refresh()}
       >

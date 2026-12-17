@@ -1,5 +1,6 @@
+import { journalEvidence } from '../../src/test/arrival-fixtures';
+import { installBridge } from '../fixture-bridge';
 import { test, expect, type Page } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
 import {
   systemSnapshot,
   systemReport,
@@ -9,16 +10,14 @@ import {
 import { mkdir } from 'node:fs/promises';
 async function start(page: Page, options = { spansh: false, external: true }, historySize = 0) {
   const snapshot = systemSnapshot();
-  const commander = snapshot.state.commanders[snapshot.state.active];
+  const commander = snapshot.state.commanders[snapshot.state.active!];
   for (let i = 0; i < historySize; i++)
-    commander.known_systems[`Visited ${i}`] = {
+    commander.known_systems![`Visited ${i}`] = {
       name: `Visited ${i}`,
       coords: [i % 50, Math.floor(i / 50), 0],
+      evidence: journalEvidence(),
     };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  await installBridge(page, snapshot);
   await page.addInitScript(installSystemFixture, {
     reports: Object.fromEntries(
       ['Karama', 'Sirius'].map((name) => [
@@ -57,7 +56,7 @@ test('exact lookup renders source-aware intelligence, scoped station/body/factio
   await expect(modal).toContainText('422 Ls');
   await expect(modal).toContainText('Observed');
   await modal.getByRole('button', { name: 'Copy system Karama', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe('Karama');
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Karama');
   const center = await modal.evaluate((e) => {
     const r = e.getBoundingClientRect();
     return {
@@ -114,9 +113,9 @@ test('large visited-system histories keep repeated tab switches responsive and s
     await expect(page.locator('.sys-selected-banner')).toContainText('Karama');
   }
   await page.evaluate(() => {
-    const fixture = (window as any).__dashboardFixture;
+    const fixture = window.__dashboardFixture;
     const snapshot = structuredClone(fixture.snapshot());
-    snapshot.state.commanders[snapshot.state.active].system.Population = 999999;
+    snapshot.state.commanders[snapshot.state.active!].system!.Population = 999999;
     fixture.update(snapshot);
   });
   await expect(page.locator('.sys-selected-banner')).toContainText('999,999');
@@ -136,9 +135,9 @@ test('advanced filters are sent to the supported backend and newer journal facts
   ).toHaveCount(0);
   const q = await page.evaluate(
     () =>
-      (window as any).__systemFixture.calls
-        .filter((c: any) => c.name === 'query_spansh' && c.args.search.kind === 'intelligence')
-        .at(-1).args.search,
+      window.__systemFixture.calls
+        .filter((c) => c.name === 'query_spansh' && c.args.search.kind === 'intelligence')
+        .at(-1)!.args.search,
   );
   expect(q.power).toBe('Aisling Duval');
   expect(q.population_max).toBe(10000);
@@ -168,9 +167,9 @@ test('nearby pages, service ALL/ANY filters, pad compatibility and missing-data 
   expect(
     await page.evaluate(
       () =>
-        (window as any).__systemFixture.calls
-          .filter((c: any) => c.name === 'query_spansh' && c.args.search.kind === 'services')
-          .at(-1).args.search.services,
+        window.__systemFixture.calls
+          .filter((c) => c.name === 'query_spansh' && c.args.search.kind === 'services')
+          .at(-1)!.args.search.services,
     ),
   ).toEqual(['raw', 'repair']);
   await page.locator('.sys-services-menu summary').click();
@@ -199,9 +198,9 @@ test('bookmarks, local notes and itinerary survive reload and isolate another Co
   );
   await page.keyboard.press('Escape');
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
-    const c = structuredClone(s.state.commanders[s.state.active]);
+    const c = structuredClone(s.state.commanders[s.state.active!]);
     c.id = 'OTHER:Live';
     s.state.commanders[c.id] = c;
     s.state.active = c.id;
@@ -210,7 +209,7 @@ test('bookmarks, local notes and itinerary survive reload and isolate another Co
   await page.getByLabel('System Search workflow').selectOption('Saved Destinations');
   await expect(page.locator('.sys-saved-row')).toHaveCount(0);
   await page.evaluate(() => {
-    const f = (window as any).__dashboardFixture,
+    const f = window.__dashboardFixture,
       s = f.snapshot();
     s.demo = true;
     f.update(s);
@@ -226,18 +225,18 @@ test('offline cache and consent remain usable and abandoned searches cannot repl
   await page.getByRole('button', { name: 'Search Systems', exact: true }).click();
   await expect(page.locator('.sys-result')).toHaveCount(1);
   await page.evaluate(() => {
-    (window as any).__systemFixture.fail = true;
+    window.__systemFixture.fail = true;
   });
   await page.getByRole('button', { name: 'Refresh', exact: true }).first().click();
   await expect(page.locator('.sys-console')).toContainText('Synthetic provider unavailable');
   await expect(page.locator('.sys-selected-banner')).toContainText('Karama');
-  const before = await page.evaluate(() => (window as any).__systemFixture.calls.length);
+  const before = await page.evaluate(() => window.__systemFixture.calls.length);
   await page.getByLabel('Local / saved records only', { exact: true }).check();
   await page.getByRole('button', { name: 'Search Systems', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__systemFixture.calls.length)).toBe(before);
+  expect(await page.evaluate(() => window.__systemFixture.calls.length)).toBe(before);
   await page.getByLabel('Local / saved records only', { exact: true }).uncheck();
   await page.evaluate(() => {
-    const f = (window as any).__systemFixture;
+    const f = window.__systemFixture;
     f.fail = false;
     f.delay = 500;
   });
@@ -251,7 +250,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
   page,
 }) => {
   await start(page);
-  await mkdir('docs/screenshots/system-search/browser', { recursive: true });
+  await mkdir('test-results/screenshots/system-search/browser', { recursive: true });
   for (const [width, height] of [
     [1184, 921],
     [1064, 921],
@@ -276,7 +275,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
     );
     if ([1184, 1064, 1904].includes(width))
       await page.screenshot({
-        path: `docs/screenshots/system-search/browser/main-${width}x${height}.png`,
+        path: `test-results/screenshots/system-search/browser/main-${width}x${height}.png`,
       });
     await page
       .getByRole('button', { name: 'Details for Synthetic Galaxy Port', exact: true })
@@ -297,7 +296,7 @@ test('all reference layouts and station dialog stay centered, scrollable and fre
     ).toBe(true);
     if ([1184, 1064, 1904].includes(width))
       await page.screenshot({
-        path: `docs/screenshots/system-search/browser/station-${width}x${height}.png`,
+        path: `test-results/screenshots/system-search/browser/station-${width}x${height}.png`,
       });
     await page.keyboard.press('Escape');
   }

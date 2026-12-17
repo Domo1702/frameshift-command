@@ -3,12 +3,18 @@
 use crate::{db::Result, desktop::Runtime};
 use serde_json::{json, Value};
 use std::{
-    sync::{mpsc, Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc, Mutex, OnceLock,
+    },
     time::Duration,
 };
 use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 const LABEL: &str = "explorer-notification";
-static WAKE: OnceLock<mpsc::Sender<()>> = OnceLock::new();
+/// Wakes the overlay loop. Bounded to one pending wake: a burst of window events needs only one tick.
+static WAKE: OnceLock<mpsc::SyncSender<()>> = OnceLock::new();
+/// Set by commands (a notification to show, a setting changed), so the next wake always runs a tick.
+static REQUESTED: AtomicBool = AtomicBool::new(false);
 struct Inner {
     presentation: Option<Value>,
     ready: bool,
@@ -21,13 +27,25 @@ struct Inner {
 pub struct OverlayRuntime {
     inner: Mutex<Inner>,
 }
+/// Wakes the overlay loop for a command; the loop runs a tick even when nothing is showing.
 fn wake() {
+    REQUESTED.store(true, Ordering::SeqCst);
+    nudge();
+}
+/// Wakes the overlay loop for a window event (move, focus, minimise). With no notification showing, the loop ignores
+/// it rather than looking for the game window: such events arrive for every window on the desktop, cursor and caret
+/// included. The status the settings screen shows still refreshes on the loop's one-second timer.
+fn nudge() {
     if let Some(tx) = WAKE.get() {
-        let _ = tx.send(());
+        // A full channel already has a wake pending.
+        let _ = tx.try_send(());
     }
 }
+/// The game window: native handle, client area in screen pixels (x, y, width, height), and whether it has focus.
+type GameWindow = (usize, (i32, i32, u32, u32), bool);
 #[cfg(windows)]
 mod game {
+    use super::GameWindow;
     use windows_sys::{
         core::BOOL,
         Win32::{
@@ -42,7 +60,9 @@ mod game {
             },
         },
     };
-    unsafe fn bounds(hwnd: HWND) -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    /// # Safety
+    /// `hwnd` must be a window handle; a stale handle only makes the Win32 calls fail, which returns `None`.
+    unsafe fn bounds(hwnd: HWND) -> Option<GameWindow> {
         if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
             return None;
         }
@@ -61,8 +81,13 @@ mod game {
             GetAncestor(GetForegroundWindow(), GA_ROOT) == hwnd,
         ))
     }
+    /// `EnumWindows` callback.
+    /// # Safety
+    /// `data` must be the address of an `Option<GameWindow>` that outlives the `EnumWindows` call (see `window`).
     unsafe extern "system" fn found(hwnd: HWND, data: LPARAM) -> BOOL {
-        let result = &mut *(data as *mut Option<(usize, (i32, i32, u32, u32), bool)>);
+        // SAFETY: `window` passes `&mut result` and blocks in `EnumWindows` until every callback has returned, so
+        // the pointer is valid and nothing else accesses `result` meanwhile.
+        let result = &mut *(data as *mut Option<GameWindow>);
         let mut pid = 0;
         GetWindowThreadProcessId(hwnd, &mut pid);
         let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
@@ -85,7 +110,9 @@ mod game {
         }
         1
     }
-    pub fn window() -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    pub fn window() -> Option<GameWindow> {
+        // SAFETY: plain Win32 queries on window handles the system just returned. `result` lives on this stack frame
+        // for the whole synchronous `EnumWindows` call, which is what `found` requires.
         unsafe {
             #[cfg(feature = "preview")]
             if let Ok(title) = std::env::var("FRAMESHIFT_OVERLAY_TEST_WINDOW_TITLE") {
@@ -103,7 +130,8 @@ mod game {
 }
 #[cfg(not(windows))]
 mod game {
-    pub fn window() -> Option<(usize, (i32, i32, u32, u32), bool)> {
+    use super::GameWindow;
+    pub fn window() -> Option<GameWindow> {
         None
     }
 }
@@ -116,8 +144,8 @@ fn monitor_key(m: &tauri::Monitor) -> String {
         m.position().y
     )
 }
-fn status(app: &tauri::AppHandle) -> Result<Value> {
-    let game = game::window();
+/// The overlay status the settings screen shows, given the game window (looked up once by the caller).
+fn status(app: &tauri::AppHandle, game: Option<GameWindow>) -> Result<Value> {
     let monitors = app.available_monitors().map_err(|e| e.to_string())?;
     let error = app
         .state::<OverlayRuntime>()
@@ -131,14 +159,14 @@ fn status(app: &tauri::AppHandle) -> Result<Value> {
     )
 }
 #[tauri::command]
-pub fn notification_overlay_status(app: tauri::AppHandle) -> Result<Value> {
-    status(&app)
+pub fn notification_overlay_status(app: tauri::AppHandle) -> crate::error::CommandResult<Value> {
+    (status(&app, game::window())).map_err(crate::error::AppError::from)
 }
 #[tauri::command]
 pub async fn notification_overlay_present(
     app: tauri::AppHandle,
     presentation: Option<Value>,
-) -> Result<bool> {
+) -> crate::error::CommandResult<bool> {
     if let Some(ref p) = presentation {
         let until = p["until"].as_i64().ok_or("Missing notification deadline")?;
         let now = chrono::Utc::now().timestamp_millis();
@@ -218,7 +246,10 @@ pub async fn notification_overlay_present(
 }
 
 #[tauri::command]
-pub fn notification_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> Result<()> {
+pub fn notification_overlay_ready(
+    app: tauri::AppHandle,
+    id: Option<String>,
+) -> crate::error::CommandResult<()> {
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
     s.ready = true;
@@ -235,11 +266,13 @@ pub fn notification_overlay_ready(app: tauri::AppHandle, id: Option<String>) -> 
     Ok(())
 }
 #[tauri::command]
-pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
+pub fn notification_sound(app: tauri::AppHandle, id: String) -> crate::error::CommandResult<()> {
     if id.is_empty() || id.len() > 200 {
         return Err("Invalid sound identity".into());
     }
-    if crate::voice::owns_sound(&app,&id) {return Ok(());}
+    if crate::voice::owns_sound(&app, &id) {
+        return Ok(());
+    }
     let state = app.state::<OverlayRuntime>();
     let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
     if s.sounds.contains(&id) {
@@ -251,6 +284,7 @@ pub fn notification_sound(app: tauri::AppHandle, id: String) -> Result<()> {
     }
     drop(s);
     #[cfg(windows)]
+    // SAFETY: `MessageBeep` takes a plain integer and touches no memory of ours.
     unsafe {
         windows_sys::Win32::System::Diagnostics::Debug::MessageBeep(0);
     }
@@ -268,12 +302,12 @@ fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
     if !r
         .status
         .lock()
-        .map(|s| s["status"] == "Watching")
+        .map(|s| s.status == crate::desktop::ConnectionStatus::Watching)
         .unwrap_or(false)
     {
         return false;
     }
-    let Ok(db) = r.live.lock() else {
+    let Ok(db) = r.disk.lock() else {
         return false;
     };
     let active = db.state.active.as_deref().unwrap_or("");
@@ -295,10 +329,10 @@ fn relevant(app: &tauri::AppHandle, p: &Value) -> bool {
     let Some(c) = db.state.commanders.get(active) else {
         return false;
     };
-    let key = c.system["SystemAddress"]
-        .as_u64()
+    let key = c
+        .system_address()
         .map(|n| n.to_string())
-        .unwrap_or_else(|| c.system["StarSystem"].as_str().unwrap_or("").to_string());
+        .unwrap_or_else(|| c.system_name().unwrap_or("").to_string());
     p["event"]["systemKey"].as_str().is_none_or(|k| k == key)
 }
 pub fn publish(app: &tauri::AppHandle) {
@@ -325,16 +359,25 @@ fn geometry(
     let (w, h) = if let Some((size, count)) = scan {
         let count = count.parse::<usize>().unwrap_or(1).clamp(1, 128);
         let rows = if count > 8 { count.div_ceil(2) } else { count };
-        let height = (132. + rows as f64 * if count > 8 {44.} else {26.}).min(720.);
-        (match size { "compact" => 360., "large" => 520., _ => 440. }, height)
-    } else { match size {
-        "compact" => (360., 220.),
-        "large" => (520., 300.),
-        "sample-compact" => (360., 196.),
-        "sample-normal" => (440., 208.),
-        "sample-large" => (520., 232.),
-        _ => (440., 260.),
-    }};
+        let height = (132. + rows as f64 * if count > 8 { 44. } else { 26. }).min(720.);
+        (
+            match size {
+                "compact" => 360.,
+                "large" => 520.,
+                _ => 440.,
+            },
+            height,
+        )
+    } else {
+        match size {
+            "compact" => (360., 220.),
+            "large" => (520., 300.),
+            "sample-compact" => (360., 196.),
+            "sample-normal" => (440., 208.),
+            "sample-large" => (520., 232.),
+            _ => (440., 260.),
+        }
+    };
     let margin = (12. * scale).round() as u32;
     let width = ((w * scale).round() as u32)
         .min(area.2.saturating_sub(margin * 2))
@@ -381,7 +424,9 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         }
         (s.presentation.clone(), s.ready, s.ack.clone())
     };
-    let value = status(app)?;
+    // One look for the game window per tick: it enumerates every top-level window.
+    let game = game::window();
+    let value = status(app, game)?;
     let text = value.to_string();
     let changed = {
         let mut s = state.inner.lock().map_err(|_| "Overlay lock failed")?;
@@ -399,7 +444,7 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
         let _ = w.hide();
         return Ok(());
     };
-    let Some(game) = game::window().filter(|g| g.2) else {
+    let Some(game) = game.filter(|g| g.2) else {
         if let Ok(mut s) = state.inner.lock() {
             s.shown.clear();
         }
@@ -433,11 +478,22 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     };
     let size = settings["size"].as_str().unwrap_or("normal");
     let sample_size = format!("sample-{size}");
-    let scan_size = format!("scan-{size}-{}", p["event"]["scanSpecies"]["species"].as_array().map_or(1, |s| s.len().max(1)));
+    let scan_size = format!(
+        "scan-{size}-{}",
+        p["event"]["scanSpecies"]["species"]
+            .as_array()
+            .map_or(1, |s| s.len().max(1))
+    );
     let g = geometry(
         area,
         monitor.scale_factor(),
-        if p["event"]["scanSpecies"].is_object() { &scan_size } else if p["event"]["sampleCollection"].is_object() { &sample_size } else { size },
+        if p["event"]["scanSpecies"].is_object() {
+            &scan_size
+        } else if p["event"]["sampleCollection"].is_object() {
+            &sample_size
+        } else {
+            size
+        },
         settings["position"].as_str().unwrap_or("centre"),
     );
     if w.inner_size().map_err(|e| e.to_string())? != tauri::PhysicalSize::new(g.2, g.3) {
@@ -465,6 +521,8 @@ fn tick(app: &tauri::AppHandle) -> Result<()> {
     }
     Ok(())
 }
+/// WinEvent hook callback. It reads none of its arguments and only wakes the overlay loop, so it is sound for any
+/// values the system passes.
 #[cfg(windows)]
 unsafe extern "system" fn window_event(
     _: windows_sys::Win32::UI::Accessibility::HWINEVENTHOOK,
@@ -475,7 +533,7 @@ unsafe extern "system" fn window_event(
     _: u32,
     _: u32,
 ) {
-    wake();
+    nudge();
 }
 pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     app.manage(OverlayRuntime {
@@ -489,13 +547,17 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
             sounds: std::collections::VecDeque::new(),
         }),
     });
+    // WHY: only the Windows-only setup below uses the handle; elsewhere the window is built for its side effect.
     #[cfg_attr(not(windows), allow(unused_variables))]
     let w = WebviewWindowBuilder::new(
         app,
         LABEL,
         WebviewUrl::App("index.html?view=notification-overlay".into()),
     )
-    .title("FrameShift Command — Discovery Notification")
+    .title(crate::localization_desktop::overlay_caption(
+        app,
+        "discovery",
+    ))
     .inner_size(440., 260.)
     .decorations(false)
     .transparent(true)
@@ -517,11 +579,13 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     #[cfg(windows)]
     w.set_ignore_cursor_events(true)
         .map_err(|e| e.to_string())?;
-    let (tx, rx) = mpsc::channel();
+    let (tx, rx) = mpsc::sync_channel(1);
     let _ = WAKE.set(tx);
     #[cfg(windows)]
     let hook_thread = {
         let (id_tx, id_rx) = mpsc::channel();
+        // SAFETY: this thread owns its message queue and the hooks it installs; `msg` is a zeroed plain-data MSG
+        // written only by the system; the hooks are removed on this same thread before it exits.
         std::thread::spawn(move || unsafe {
             use windows_sys::Win32::UI::{
                 Accessibility::{SetWinEventHook, UnhookWinEvent},
@@ -566,13 +630,22 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
     };
     let handle = app.clone();
     std::thread::spawn(move || {
+        let mut timed_out = true;
         while handle.get_webview_window("main").is_some() {
-            if let Err(error) = tick(&handle) {
-                if let Some(w) = handle.get_webview_window(LABEL) {
-                    let _ = w.hide();
-                }
-                if let Ok(mut s) = handle.state::<OverlayRuntime>().inner.lock() {
-                    s.error = Some(error);
+            let showing = handle
+                .state::<OverlayRuntime>()
+                .inner
+                .lock()
+                .is_ok_and(|s| s.presentation.is_some());
+            let requested = REQUESTED.swap(false, Ordering::SeqCst);
+            if showing || requested || timed_out {
+                if let Err(error) = tick(&handle) {
+                    if let Some(w) = handle.get_webview_window(LABEL) {
+                        let _ = w.hide();
+                    }
+                    if let Ok(mut s) = handle.state::<OverlayRuntime>().inner.lock() {
+                        s.error = Some(error);
+                    }
                 }
             }
             let remaining = handle
@@ -583,11 +656,14 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<()> {
                 .and_then(|s| s.presentation.as_ref().and_then(|p| p["until"].as_i64()))
                 .map(|until| (until - chrono::Utc::now().timestamp_millis()).clamp(1, 1000) as u64)
                 .unwrap_or(1000);
-            let _ = rx.recv_timeout(Duration::from_millis(remaining));
-            while rx.try_recv().is_ok() {}
+            timed_out = matches!(
+                rx.recv_timeout(Duration::from_millis(remaining)),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            );
         }
         #[cfg(windows)]
         if let Some(id) = hook_thread {
+            // SAFETY: posting a message to a thread id only queues it; an id that has exited makes the call fail.
             unsafe {
                 windows_sys::Win32::UI::WindowsAndMessaging::PostThreadMessageW(
                     id,
@@ -609,7 +685,17 @@ mod tests {
     #[test]
     fn centre_and_dpi_stay_inside_game() {
         for scale in [1., 1.25, 1.5, 2.] {
-            for size in ["compact", "normal", "large", "sample-compact", "sample-normal", "sample-large", "scan-compact-1", "scan-normal-6", "scan-large-16"] {
+            for size in [
+                "compact",
+                "normal",
+                "large",
+                "sample-compact",
+                "sample-normal",
+                "sample-large",
+                "scan-compact-1",
+                "scan-normal-6",
+                "scan-large-16",
+            ] {
                 for position in [
                     "centre",
                     "top-centre",

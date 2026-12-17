@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { shipReadings } from './ship-readings';
 import type { Commander } from './types';
+/** The current ship's fitted modules (the fixture always has a loadout). */
+const fitted = (commander: Commander) => commander.ships['1'].Modules ?? [];
 const c = (): Commander =>
   ({
     current_ship: '1',
@@ -21,7 +23,7 @@ const c = (): Commander =>
   }) as unknown as Commander;
 it('uses actual engineered DPS and percent shield modifiers, with disabled modules excluded', () => {
   const commander = c();
-  const modules = commander.ships['1'].Modules;
+  const modules = fitted(commander);
   modules[0].Engineering = {
     BlueprintName: 'Weapon_Efficient',
     Level: 5,
@@ -47,9 +49,9 @@ it('uses actual engineered DPS and percent shield modifiers, with disabled modul
 });
 it('keeps incomplete, stale, unknown weapon and unsupported engineering values unavailable', () => {
   const commander = c();
-  commander.ships['1'].Modules[0].Item = 'unknown_weapon';
+  fitted(commander)[0].Item = 'unknown_weapon';
   expect(shipReadings(commander).dps).toBeNull();
-  commander.ships['1'].Modules[1].Engineering = {
+  fitted(commander)[1].Engineering = {
     BlueprintName: 'ShieldGenerator_Reinforced',
     Level: 5,
   };
@@ -63,7 +65,7 @@ it('keeps incomplete, stale, unknown weapon and unsupported engineering values u
 it('uses unchanged shield strength for resistance engineering with Fast Charge, while requiring strength-changing modifiers', () => {
   const commander = c();
   commander.ships['1'].Ship = 'smallcombat01_nx';
-  const shield = commander.ships['1'].Modules[1];
+  const shield = fitted(commander)[1];
   shield.Item = 'int_shieldgenerator_size5_class3_fast';
   shield.Engineering = {
     BlueprintName: 'ShieldGenerator_Thermic',
@@ -88,7 +90,7 @@ it('uses unchanged shield strength for resistance engineering with Fast Charge, 
 });
 it('uses current fuel/cargo only for a matching fresh main-ship status and otherwise labels the journal maximum', () => {
   const commander = c();
-  commander.ships['1'].Modules.push({
+  fitted(commander).push({
     Slot: 'FrameShiftDrive',
     Item: 'int_hyperdrive_size2_class5',
     On: true,
@@ -111,7 +113,7 @@ it('uses current fuel/cargo only for a matching fresh main-ship status and other
 
 it('keeps shields and weapons visible after utility engineering but does not calculate range from stale mass', () => {
   const commander = c();
-  commander.ships['1'].Modules.push({
+  fitted(commander).push({
     Slot: 'FrameShiftDrive',
     Item: 'int_hyperdrive_size2_class5',
     On: true,

@@ -1,3 +1,4 @@
+use crate::error::{AppError, ErrorCode};
 use crate::{desktop::Runtime, voice::VoiceRuntime, voice_library::*};
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::Ordering};
@@ -6,7 +7,7 @@ pub const PREF: &str = "voice_library_v1";
 pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
     let runtime = app.state::<Runtime>();
     let v = runtime
-        .live
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
         .get_pref(PREF)?
@@ -22,7 +23,7 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<SharedLibrary, String> {
         .normalized();
     let warning = safe_path(&root).err();
     let manager = crate::voice_library::Manager::new(root, settings);
-    manager.inner.lock().unwrap().error = warning;
+    manager.library().error = warning;
     Ok(manager)
 }
 #[tauri::command]
@@ -37,19 +38,20 @@ fn persist(
     app: &tauri::AppHandle,
     root: &std::path::Path,
     settings: &EngineSettings,
-) -> Result<(), String> {
-    app.state::<Runtime>()
-        .live
+) -> crate::error::CommandResult<()> {
+    (app.state::<Runtime>()
+        .disk
         .lock()
         .map_err(|_| "Database lock failed")?
-        .set_pref(PREF, &json!({"root":root,"settings":settings}))
+        .set_pref(PREF, &json!({"root":root,"settings":settings})))
+    .map_err(AppError::from)
 }
 #[tauri::command]
 pub fn voice_library_configure(
     app: tauri::AppHandle,
     settings: EngineSettings,
     folder: Option<String>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     let mut l = runtime
         .library
@@ -57,7 +59,10 @@ pub fn voice_library_configure(
         .lock()
         .map_err(|_| "Voice library lock failed")?;
     if l.busy {
-        return Err("Wait for or cancel the current pack operation".into());
+        return Err(AppError::localized(
+            ErrorCode::Refused,
+            crate::localization::LocalizedMessage::VoicePackBusy,
+        ));
     }
     let root = folder
         .filter(|f| !f.trim().is_empty())
@@ -83,37 +88,46 @@ pub fn voice_library_configure(
 pub fn voice_library_install(
     app: tauri::AppHandle,
     archives: Option<Vec<String>>,
-) -> Result<(), String> {
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     let library = runtime.library.clone();
+    let total = library.status()["downloadBytes"]
+        .as_u64()
+        .unwrap_or_else(download_bytes);
     {
         let mut l = library
             .inner
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
         l.error = None;
-        l.progress = json!({"phase":"Preparing","done":0,"total":155628110u64});
+        l.progress = json!({"phase":"Preparing","done":0,"total":total});
     }
     library.cancel.store(false, Ordering::SeqCst);
     std::thread::Builder::new().name("voice-pack-installer".into()).spawn(move||{
         let result=install(&library,archives.map(|v|v.into_iter().map(PathBuf::from).collect()));
         let ok=result.is_ok();
-        {let mut l=library.inner.lock().unwrap();l.busy=false;l.verified=ok;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{155628110u64}else{0},"total":155628110u64});}
+        {let mut l=library.library();l.busy=false;l.verified=ok||l.verified;l.error=result.err();l.progress=json!({"phase":if ok{"Installed"}else if library.stopped(){"Cancelled"}else{"Failed"},"done":if ok{total}else{0},"total":total});}
         if let Some(r)=app.try_state::<VoiceRuntime>(){let _=crate::voice::voice_refresh(r);}
     }).map_err(|e|e.to_string())?;
     Ok(())
 }
 #[tauri::command]
-pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Result<(), String> {
+pub async fn voice_library_maintain(
+    app: tauri::AppHandle,
+    action: String,
+) -> crate::error::CommandResult<()> {
     let runtime = app.state::<VoiceRuntime>();
     if action == "remove" {
         let settings = app
             .state::<Runtime>()
-            .live
+            .disk
             .lock()
             .map_err(|_| "Database lock failed")?
             .get_pref("voice_announcements_v1")?
@@ -122,10 +136,13 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
             p.values().any(|p| {
                 p["voice"]
                     .as_str()
-                    .is_some_and(|v| v.starts_with("kokoro:"))
+                    .is_some_and(|v| migrated_voice(v).starts_with(VOICE_PREFIX))
             })
         }) {
-            return Err("Assign Windows voices to all categories before removing this pack".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceAssignBeforeRemove,
+            ));
         }
     }
     crate::voice::voice_stop(runtime.clone())?;
@@ -136,12 +153,15 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
             .lock()
             .map_err(|_| "Voice library lock failed")?;
         if l.busy {
-            return Err("A voice pack operation is already running".into());
+            return Err(AppError::localized(
+                ErrorCode::Refused,
+                crate::localization::LocalizedMessage::VoiceOperationRunning,
+            ));
         }
         l.busy = true;
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let root = library.inner.lock().unwrap().root.clone();
+        let root = library.library().root.clone();
         let result = match action.as_str() {
             "verify" => library.verify().map(|_| ()),
             "remove" => remove(&root),
@@ -155,7 +175,7 @@ pub async fn voice_library_maintain(app: tauri::AppHandle, action: String) -> Re
             _ => Err("Unknown library action".into()),
         };
         {
-            let mut l = library.inner.lock().unwrap();
+            let mut l = library.library();
             l.busy = false;
             l.error = result.as_ref().err().cloned();
             if action == "remove" && result.is_ok() {

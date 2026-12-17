@@ -1,0 +1,284 @@
+{
+  "hull": {
+    "title": "Rumpf beschädigt",
+    "message": "Rumpfintegrität: {{percent}}"
+  },
+  "evidence": {
+    "test": "Testmeldung",
+    "complete": "Analyse abgeschlossen",
+    "logged": "Protokolliert",
+    "identified": "Identifiziert",
+    "predicted": "Prognose",
+    "mixed": "Gemischte Meldungen",
+    "reported": "Gemeldet",
+    "signal": "Bestätigtes Signal",
+    "confirmed": "Bestätigt",
+    "recorded": "Erfasst",
+    "unverified": "Ungeprüft"
+  },
+  "counts": {
+    "mining_one": "{{count}} Himmelskörper",
+    "mining_other": "{{count}} Himmelskörper",
+    "hge_one": "{{count}} Meldung",
+    "hge_other": "{{count}} Meldungen"
+  },
+  "operations": {
+    "hullAt": "Rumpf bei {{percent}}",
+    "shieldUp": "Schilde wiederhergestellt",
+    "shieldDown": "Schilde ausgefallen",
+    "shieldsLost": "Schiffsschilde ausgefallen",
+    "heatDamage": "Hitzeschaden",
+    "overheating": "Überhitzungswarnung",
+    "checkShip": "Schiff prüfen",
+    "attack": "Unter Beschuss",
+    "attackFighter": "Angriff auf den Jäger gemeldet",
+    "attackMothership": "Angriff auf das Mutterschiff gemeldet",
+    "attackVehicle": "Angriff auf Ihr Fahrzeug gemeldet",
+    "incomingAttack": "Angriff gemeldet",
+    "interdicted": "Abgefangen",
+    "submission": "Unterwerfung gemeldet",
+    "forcedDrop": "Erzwungener Austritt aus dem Supercruise gemeldet",
+    "interdictionOutcome": "Ergebnis des Abfangversuchs gemeldet",
+    "escaped": "Dem Abfangversuch entkommen",
+    "escapeReported": "Flucht gemeldet",
+    "fighterDestroyed": "Jäger zerstört",
+    "fighterLoss": "Verlust des Jägers gemeldet",
+    "bounty": "Kopfgeld zugesprochen",
+    "bond": "Kampfanleihe zugesprochen",
+    "reward": "{{credits}} Cr · zugesprochen, noch nicht eingelöst",
+    "core": "Asteroidenkern entdeckt",
+    "compositionExcellent": "Erzsuche: ausgezeichnete Zusammensetzung",
+    "compositionRecommended": "Erzsuche: empfohlene Zusammensetzung",
+    "compositionReported": "{{name}} · {{percent}}% gemeldet",
+    "cargoFilling": "Frachtraum füllt sich",
+    "cargoFull": "Frachtraum voll",
+    "cargoWeight": "{{used}} / {{capacity}} t"
+  },
+  "hgeTime": {
+    "message": {
+      "timeRemaining": "Verbleibende Zeit: {{expiry}}"
+    }
+  },
+  "miningFindings": {
+    "text": {
+      "pristineReserves": "Unberührte Reserven",
+      "reserveGradeUnknown": "Reservenstufe unbekannt"
+    },
+    "message": {
+      "moreResourcesDashboard_one": "+{{count}} weiterer Rohstoff in der Übersichtskarte",
+      "moreResourcesDashboard_other": "+{{count}} weitere Rohstoffe in der Übersichtskarte"
+    }
+  },
+  "sampleCollectionCard": {
+    "accessible": {
+      "testSampleCollection": "Probenentnahme testen",
+      "dismissPopup": "Meldung schließen"
+    },
+    "text": {
+      "testSampleCollection": "TEST · PROBENENTNAHME",
+      "analysisComplete": "ANALYSE ABGESCHLOSSEN",
+      "sampleCollected": "PROBE GENOMMEN",
+      "bodyNotRecorded": "Himmelskörper nicht erfasst",
+      "estimatedBase": "Geschätzter Basiswert",
+      "firstLoggedBonus": "Mit Erstprotokollierungsbonus*",
+      "conditionalTotalEligibility": "* Bedingt 5× gesamt · Anspruch unbestätigt · Auszahlung nach Analyse und Verkauf."
+    },
+    "action": {
+      "openDetails": "Details öffnen "
+    },
+    "message": {
+      "sampleSeparation": "Probenabstand: {{separationMetres}} m"
+    }
+  },
+  "notificationCard": {
+    "accessible": {
+      "body": "Himmelskörper {{body}}",
+      "testNotification": "Testmeldung",
+      "dismissPopup": "Meldung schließen"
+    },
+    "heading": {
+      "speciesIdentified": "Art bestimmt",
+      "possibleExobiology": "Mögliche Exobiologie"
+    },
+    "text": {
+      "signalsOnly": "Nur Signale",
+      "terraformable": "Terraformierbar",
+      "landable": " · Landefähig",
+      "estimatedBaseValue": "Geschätzter Basiswert ",
+      "bonusesExcluded": "Ohne Boni",
+      "speciesUnknown": "Art unbekannt"
+    },
+    "action": {
+      "openDetails": "Details öffnen "
+    },
+    "message": {
+      "body": "Himmelskörper {{body}}"
+    }
+  },
+  "notificationsHost": {
+    "accessible": {
+      "discoveryNotifications": "Entdeckungsbenachrichtigungen"
+    },
+    "message": {
+      "overlayError": "Spiel-Overlay: {{error}}",
+      "soundError": "Benachrichtigungston: {{error}}"
+    }
+  },
+  "notificationDetails": {
+    "title": {
+      "discoveryDetails": "Entdeckungsdetails"
+    },
+    "text": {
+      "sourceRecordNot": "Der Quelleintrag ist für eine direkte Navigation nicht verfügbar."
+    },
+    "message": {
+      "baseEstimate": "Basisschätzung: {{value}} Cr. Ohne Boni."
+    },
+    "verification": {
+      "predicted": "Vorhergesagt",
+      "community": "Von der Community gemeldet",
+      "journal": "Im Journal bestätigt",
+      "unknown": "Unbestätigt",
+      "test": "Testbenachrichtigung",
+      "mixed": "Gemischte Belege · siehe Ressourcen"
+    },
+    "source": {
+      "liveJournal": "Live-Journal",
+      "journal": "Spieljournal",
+      "factionConditions": "Fraktionszustände",
+      "navigationGuidance": "Navigationshinweise",
+      "settingsTest": "Test aus den Einstellungen",
+      "journalAndSpansh": "Live-Journal + Spansh-Community-Bericht",
+      "spanshReport": "Spansh-Community-Bericht",
+      "canonnSighting": "Canonn-Community-Sichtung"
+    }
+  },
+  "discoveryEntry": {
+    "accessible": {
+      "markAsRead": "{{title}} als gelesen markieren",
+      "dismiss": "{{title}} schließen"
+    },
+    "message": {
+      "estimatedBase": "Geschätzter Basiswert: {{value}} Cr · ohne Boni"
+    }
+  },
+  "recentDiscoveries": {
+    "heading": {
+      "currentSystemDiscoveries": " Entdeckungen im aktuellen System"
+    },
+    "text": {
+      "currentSystem": "Aktuelles System",
+      "currentVisit": " · Aktueller Besuch",
+      "potentialCurrentSystem": "Potenzial im aktuellen System",
+      "possibleExobiologySystem": "Mögliche Exobiologie in diesem System",
+      "viewFindingsExplorer": "Funde unter Erkundung ansehen.",
+      "liveDiscoveriesAppear": "Live-Entdeckungen erscheinen, sobald Ihre Journale verbunden sind.",
+      "noExobiologyPossibilities": "Für diesen Besuch wurden noch keine exobiologischen Möglichkeiten gemeldet.",
+      "noFindingsRecorded": "Bei diesem Besuch noch keine Funde ({{name}}) erfasst.",
+      "emptyCurrentVisit": "Aktueller Besuch"
+    },
+    "accessible": {
+      "discoveries": "Entdeckungen: {{name}}",
+      "clearDiscoveries": "Entdeckungen ({{name}}) leeren",
+      "discoveryList": "Entdeckungsliste: {{name}}"
+    },
+    "title": {
+      "clearDiscoveriesFor": "Entdeckungen ({{name}}) für diesen Besuch leeren"
+    },
+    "action": {
+      "openPage": "{{page}} öffnen"
+    }
+  },
+  "notificationSettingsPanel": {
+    "accessible": {
+      "notifications": "Benachrichtigungen",
+      "notificationDestination": "Benachrichtigungsziel",
+      "popupDuration": "Popup-Dauer",
+      "overlayMonitor": "Overlay-Monitor",
+      "overlayPosition": "Overlay-Position",
+      "overlaySize": "Overlay-Größe",
+      "overlayOpacity": "Overlay-Deckkraft"
+    },
+    "heading": {
+      "displayLocation": "Anzeigeort"
+    },
+    "text": {
+      "notificationDestination": "Benachrichtigungsziel",
+      "gameOverlayRequires": "Das Spiel-Overlay erfordert die Windows-Desktop-App.",
+      "popupDuration": "Popup-Dauer",
+      "playOneNotification": "Einen Benachrichtigungston abspielen",
+      "popupsOffContinues": "Auch bei ausgeschalteten Popups wird der Verlauf weiter gesammelt. Wenn Sie eine Kategorie deaktivieren, werden keine neuen Ereignisse dieser Kategorie mehr erfasst. Der Verlauf gehört zum ausgewählten Kommandanten; die Wiedergabe löst nie Live-Warnungen aus.",
+      "notificationCategories": "Benachrichtigungskategorien",
+      "sampleCollection": "Probenentnahme",
+      "showSampleCollection": "Karten zur Probenentnahme anzeigen",
+      "showsOrganismSample": "Zeigt Organismus, Probenfortschritt, geschätzten Basiswert und bedingten Gesamtwert mit Erstprotokollierung. Verwendet Ziel, Dauer und Spiel-Overlay-Position unten. Die Proben-/Analysefilter von Exobiologie und Erkundung gelten ebenfalls.",
+      "gameOverlay": "Spiel-Overlay",
+      "overlayEnabled": "Overlay aktiviert",
+      "monitor": "Monitor",
+      "position": "Position",
+      "popupSize": "Popup-Größe",
+      "opacity": "Deckkraft ",
+      "eliteDangerousWindow": "Elite Dangerous-Fenster erkannt.",
+      "waitingForElite": "Warte auf Elite Dangerous.",
+      "gameForeground": "Das Spiel ist im Vordergrund.",
+      "overlayRemainsHidden": "Das Overlay bleibt verborgen, bis das Spiel den Fokus hat.",
+      "manualMonitorPlacement": "Die manuelle Monitorplatzierung bleibt innerhalb des Spielclients. Fenster- und randloser Modus müssen vom Spiel unterstützt werden. Exklusives Vollbild ist ungeprüft und kann Desktop-Overlays verdecken.",
+      "chooseDestinationIncludes": "Wählen Sie unter Popup-Zustellung ein Ziel, das das Spiel-Overlay einschließt, um es zu konfigurieren."
+    },
+    "option": {
+      "frameshiftCommandOnly": "Nur FrameShift Command",
+      "eliteDangerousGame": "Nur Elite Dangerous-Spiel-Overlay",
+      "bothApplicationGame": "App und Spiel-Overlay",
+      "popupNotificationsDisabled": "Popup-Benachrichtigungen deaktiviert",
+      "automaticGameClient": "Automatisch – Spielclient"
+    },
+    "action": {
+      "testOverlay": "Overlay testen",
+      "testSampleCollection": "Probenentnahme testen"
+    },
+    "message": {
+      "seconds": "{{v}} Sekunden"
+    }
+  },
+  "events": {
+    "hgeConfirmed": "Hochwertige Emissionen bestätigt",
+    "hgeActive": "Aktive bestätigte Signale: {{value}}. Signale können erlöschen.",
+    "hgePotential": "Mögliche HGE-Materialien",
+    "miningPristine": "Abbau-Hotspot mit unberührten Reserven erkannt",
+    "miningDetected": "Abbau-Hotspot erkannt",
+    "miningSummary": "Hotspots: {{hotspots}} · Ringe: {{rings}}",
+    "analysis": "Genanalyse abgeschlossen",
+    "firstSample": "Erste Genprobe erfasst",
+    "sample": "Genprobe erfasst",
+    "biology": "Biologische Signale bestätigt",
+    "codex": "Codex-Eintrag erfasst",
+    "valuableBody": "Wertvoller Himmelskörper beobachtet",
+    "explorationUpdated": "Erkundungsjournal aktualisiert",
+    "exoConfirmed": "EXOBIOLOGIE · Wertvolle Art bestätigt",
+    "exoPotential": "EXOBIOLOGIE · Potenziell wertvolle Art",
+    "exoIdentified": "{{place}} · Art bestimmt",
+    "exoPredicted": "{{place}} · Prognose · vor Ort prüfen",
+    "community": "Der Community bekannter Organismus",
+    "communityDetail": "{{name}} · Bereits gemeldet; Beobachtungsdatum unbekannt. Von Ihrem Kommandanten noch nicht bestätigt.",
+    "powerChange": "Powerplay-Systemänderung beobachtet",
+    "powerRank": "Powerplay-Rang aktualisiert",
+    "powerRankDetail": "{{power}} · Rang {{rank}}",
+    "departure": "Abflug des Flottenträgers steht bevor",
+    "tritium": "Zu wenig Tritium erfasst",
+    "tritiumDeficit": "Voraussichtlicher Fehlbestand: {{amount}} t einschließlich Reserve",
+    "testTitle": "Spiel-Overlay-Test",
+    "testDetail": "Dies ist ein Test der Benachrichtigungsanzeige im Spiel.",
+    "testSample": "Test mit simulierter Probe",
+    "testQueued": "Test bereit. Kehren Sie innerhalb von 30 Sekunden ins Spiel zurück.",
+    "sampleQueued": "Probentest bereit. Kehren Sie innerhalb von 30 Sekunden ins Spiel zurück.",
+    "categoryExobiology": "Exobiologie",
+    "categoryMining": "Abbau",
+    "categoryCombat": "Kampf",
+    "categoryNavigation": "Navigation",
+    "fuelLow": "WENIG TREIBSTOFF",
+    "limpetsLow": "WENIGE DROHNEN",
+    "reportedHull": "RUMPFSCHADEN GEMELDET",
+    "bountyHigh": "HOHES KOPFGELD ZUGESPROCHEN",
+    "departureIn": "Abflug in {{countdown}} · UTC {{time}}"
+  }
+}

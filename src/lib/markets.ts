@@ -1,6 +1,7 @@
 import catalog from '../../data/commodities.json';
 import rareCatalog from '../../data/rare-commodities.json';
-import type { Commander, JournalRecord, ProviderResult } from './types';
+import type { Commander, ProviderResult } from './types';
+import type { CatalogueText } from './localized-text';
 import { command } from './bridge';
 import { currentStation } from './station-location';
 import { catalog as shipCatalog, shipCatalogKey } from './catalog';
@@ -42,6 +43,7 @@ export type MarketRow = {
   station: string;
   system: string;
   commodity: string;
+  commodityId?: number;
   buy: number | null;
   sell: number | null;
   supply: number | null;
@@ -56,6 +58,8 @@ export type MarketRow = {
   source: string;
   coordinates?: (number | null)[];
   permit?: boolean | null;
+  /** The system's address (id64) as digits, when the provider gave it. */
+  systemAddress?: string | null;
 };
 export type MarketReport = ProviderResult & {
   search?: MarketQuery;
@@ -76,15 +80,19 @@ export function observationAge(stamp: string | null, now = Date.now()): number |
   const age = now - Date.parse(stamp);
   return Number.isFinite(age) && age >= -60000 ? Math.max(0, age) : null;
 }
-export function ageLabel(stamp: string | null, now = Date.now()) {
+/** How old a market observation is, in minutes, hours or days, for the screen to word. */
+export function ageLabel(stamp: string | null, now = Date.now()): CatalogueText {
   const age = observationAge(stamp, now);
-  if (age == null) return 'Unknown';
+  if (age == null) return { key: 'common:status.unknown' };
   const minutes = Math.floor(age / 60000);
   return minutes < 60
-    ? `${minutes}m`
+    ? { key: 'common:format.minutes', values: { minutes } }
     : minutes < 1440
-      ? `${Math.floor(minutes / 60)}h ${minutes % 60}m`
-      : `${Math.floor(minutes / 1440)}d`;
+      ? {
+          key: 'common:format.hoursMinutes',
+          values: { hours: Math.floor(minutes / 60), minutes: minutes % 60 },
+        }
+      : { key: 'common:format.days', values: { days: Math.floor(minutes / 1440) } };
 }
 export function filterMarkets(
   rows: MarketRow[],
@@ -94,34 +102,39 @@ export function filterMarkets(
   now = Date.now(),
 ) {
   const volume = q.side === 'buy' ? 'supply' : 'demand';
-  const filtered = rows.filter(
-    (r) =>
+  const filtered = rows.filter((r) => {
+    const price = r[q.side],
+      available = r[volume],
+      age = observationAge(r.observedAt, now);
+    return (
       commodityKey(r.commodity) === commodityKey(q.commodity) &&
-      validNumber(r[q.side]) &&
-      r[q.side]! > 0 &&
-      validNumber(r[volume]) &&
-      r[volume]! >= Math.max(1, q.min_volume) &&
+      validNumber(price) &&
+      price > 0 &&
+      validNumber(available) &&
+      available >= Math.max(1, q.min_volume) &&
       validNumber(r.distance) &&
       r.distance <= q.radius &&
       (!q.large_pad || r.pad === 'L') &&
       (q.planetary || r.planetary === false) &&
-      observationAge(r.observedAt, now) != null &&
-      observationAge(r.observedAt, now)! <= q.max_age * 3600000,
-  );
+      age != null &&
+      age <= q.max_age * 3600000
+    );
+  });
+  // The filter above admits only rows with a valid price, volume and distance, so `?? 0` never applies.
   return filtered.sort((a, b) => {
     // Adequate demand/supply is ranked before price for the entered load.
     if (sort === 'price') {
-      const enough = Number(b[volume]! >= quantity) - Number(a[volume]! >= quantity);
+      const enough = Number((b[volume] ?? 0) >= quantity) - Number((a[volume] ?? 0) >= quantity);
       if (enough) return enough;
     }
-    if (sort === 'distance') return a.distance! - b.distance!;
-    if (sort === 'volume') return b[volume]! - a[volume]!;
+    if (sort === 'distance') return (a.distance ?? 0) - (b.distance ?? 0);
+    if (sort === 'volume') return (b[volume] ?? 0) - (a[volume] ?? 0);
     if (sort === 'age')
       return (
         (observationAge(a.observedAt, now) ?? Infinity) -
         (observationAge(b.observedAt, now) ?? Infinity)
       );
-    return q.side === 'buy' ? a.buy! - b.buy! : b.sell! - a.sell!;
+    return q.side === 'buy' ? (a.buy ?? 0) - (b.buy ?? 0) : (b.sell ?? 0) - (a.sell ?? 0);
   });
 }
 export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[] {
@@ -137,8 +150,8 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
   )
     return [];
   const stamp = market.timestamp ?? market.evidence?.observed_at;
-  if (!Number.isFinite(Date.parse(stamp))) return [];
-  return market.Items.flatMap((r: JournalRecord) => {
+  if (!stamp || !Number.isFinite(Date.parse(stamp))) return [];
+  return market.Items.flatMap((r) => {
     const item = findCommodity(r.Name);
     if (!item) return [];
     return [
@@ -146,8 +159,9 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
         id: `Journal:${market.MarketID}:${item.symbol}`,
         marketId: market.MarketID,
         station: station.StationName,
-        system: station.StarSystem,
+        system: station.StarSystem ?? '',
         commodity: item.name,
+        commodityId: item.id,
         buy: validNumber(r.BuyPrice) ? r.BuyPrice : null,
         sell: validNumber(r.SellPrice) ? r.SellPrice : null,
         supply: validNumber(r.Stock) ? r.Stock : null,
@@ -155,8 +169,12 @@ export function localMarket(c: Commander | undefined, demo: boolean): MarketRow[
         distance: 0,
         arrival: station.DistFromStarLS,
         pad:
-          station.LandingPads?.Large > 0 ? 'L' : station.LandingPads?.Medium > 0 ? 'M' : 'Unknown',
-        planetary: /crater|surface|settlement|planetary/i.test(station.StationType),
+          (station.LandingPads?.Large ?? 0) > 0
+            ? 'L'
+            : (station.LandingPads?.Medium ?? 0) > 0
+              ? 'M'
+              : 'Unknown',
+        planetary: /crater|surface|settlement|planetary/i.test(station.StationType ?? ''),
         stationType: station.StationType,
         observedAt: stamp,
         retrievedAt: market.evidence?.retrieved_at ?? stamp,
@@ -175,35 +193,34 @@ export function cargoRows(c?: Commander) {
   )
     return [];
   return (Array.isArray(c.cargo.Inventory) ? c.cargo.Inventory : [])
-    .filter((r: JournalRecord) => validNumber(r.Count) && r.Count > 0)
-    .map((r: JournalRecord) => {
+    .filter((r) => validNumber(r.Count) && r.Count > 0)
+    .map((r) => {
       const commodity = findCommodity(r.Name),
-        basis = c.companion.CargoCosts?.[String(r.Name).toLowerCase()];
+        basis = c.companion.CargoCosts?.[r.Name.toLowerCase()];
       return {
         name: commodity?.name ?? r.Name_Localised ?? r.Name,
-        quantity: r.Count as number,
+        quantity: r.Count,
         cost:
           validNumber(basis?.cost) &&
           basis.quantity === r.Count &&
           String(basis.ship) === String(c.current_ship)
-            ? (basis.cost as number)
+            ? basis.cost
             : null,
         mission: !!r.MissionID,
         stolen: Number(r.Stolen) > 0,
       };
     });
 }
+/** Landing pad size by hull class. */
+const padSizes: Record<number, string | undefined> = { 1: 'S', 2: 'M', 3: 'L' };
 export function tradingShip(c?: Commander) {
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined,
     key = shipCatalogKey(ship?.Ship),
     hull = key ? shipCatalog.ships[key] : undefined;
-  const pad =
-    ({ 1: 'S', 2: 'M', 3: 'L' } as Record<number, string>)[Number(hull?.properties.class)] ??
-    'Unknown';
+  const pad = padSizes[Number(hull?.properties.class)] ?? 'Unknown';
+  const hold = ship?.CargoCapacity;
   const capacity =
-    validNumber(ship?.CargoCapacity) && !/changed|incomplete/i.test(ship?.loadout_status ?? '')
-      ? (ship.CargoCapacity as number)
-      : null;
+    validNumber(hold) && !/changed|incomplete/i.test(ship?.loadout_status ?? '') ? hold : null;
   const inventory = c?.cargo?.Inventory;
   const current =
     Array.isArray(inventory) &&
@@ -211,8 +228,8 @@ export function tradingShip(c?: Commander) {
     (c?.cargo?.frameshift_ship_id == null ||
       String(c.cargo.frameshift_ship_id) === String(c.current_ship));
   const occupied =
-    current && inventory.every((r: JournalRecord) => validNumber(r.Count))
-      ? inventory.reduce((n: number, r: JournalRecord) => n + r.Count, 0)
+    current && inventory.every((r) => validNumber(r.Count))
+      ? inventory.reduce((n, r) => n + r.Count, 0)
       : null;
   const available = capacity != null && occupied != null ? Math.max(0, capacity - occupied) : null;
   return { pad, capacity, occupied, available };
@@ -264,14 +281,15 @@ export function routeEstimate(
   )
     return null;
   let distance: number | null = null;
-  const a = buy.coordinates,
-    b = sell.coordinates;
+  const a = buy.coordinates ?? [],
+    b = sell.coordinates ?? [],
+    both = [...a, ...b];
   if (
-    a?.length === 3 &&
-    b?.length === 3 &&
-    [...a, ...b].every((n) => typeof n === 'number' && Number.isFinite(n))
+    a.length === 3 &&
+    b.length === 3 &&
+    both.every((n): n is number => typeof n === 'number' && Number.isFinite(n))
   )
-    distance = Math.hypot(...a.map((n, i) => n! - b[i]!));
+    distance = Math.hypot(both[0] - both[3], both[1] - both[4], both[2] - both[5]);
   else if (buy.system === sell.system) distance = 0;
   // These are lower bounds, never a claim that intermediate stars form a viable route.
   const estimatedJumps =
@@ -288,7 +306,7 @@ export function routeEstimate(
     grossMargin: (sell.sell - buy.buy) * count,
     distance,
     estimatedJumps,
-    observationAge: ages.every((a) => a != null) ? Math.max(...(ages as number[])) : null,
+    observationAge: ages.every((a) => a != null) ? Math.max(...ages) : null,
   };
 }
 export function tradeRoutes(
@@ -393,6 +411,9 @@ export type MarketAlert = {
   enabled: boolean;
   interval: number;
   lastChecked?: string;
+  /** How many reported markets matched at the last check. */
+  lastMatches?: number;
+  /** The English summary earlier versions saved instead of {@link lastMatches}; the next check removes it. */
   lastMatch?: string;
   lastSignature?: string;
   error?: string;
@@ -401,7 +422,9 @@ export function alertMatches(alert: MarketAlert, rows: MarketRow[]) {
   return rows.filter(
     (r) =>
       validNumber(r[alert.query.side]) &&
-      (alert.query.side === 'sell' ? r.sell! >= alert.price : r.buy! <= alert.price) &&
+      (alert.query.side === 'sell'
+        ? (r.sell ?? 0) >= alert.price
+        : (r.buy ?? Infinity) <= alert.price) &&
       ((alert.query.side === 'sell' ? r.demand : r.supply) ?? 0) >= alert.volume,
   );
 }

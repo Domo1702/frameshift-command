@@ -1,6 +1,9 @@
-import { act, cleanup, render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-vi.mock('../../lib/bridge', () => ({ desktop: false, command: vi.fn(async () => null) }));
+vi.mock('../../lib/bridge', () => ({
+  desktop: false,
+  command: vi.fn(() => Promise.resolve(null)),
+}));
 import { ExplorerNotifications } from './ExplorerNotifications';
 import { useApp } from '../../lib/store';
 import { useExplorerWorkspace, newExplorerSession } from '../../lib/explorer-workspace';
@@ -10,6 +13,7 @@ vi.mock('../../lib/notifications', async (importOriginal) => ({
   emitNotification: vi.fn(),
 }));
 import type { Commander, Snapshot } from '../../lib/types';
+import { navigationRoute } from '../../test/arrival-fixtures';
 let revision = 0;
 it('FSS and DSS attach compact species data and emit one card per scan refinement', () => {
   useExplorerWorkspace.getState().entries['live:QA:Live'].notifications.biology = true;
@@ -22,7 +26,7 @@ it('FSS and DSS attach compact species data and emit one card per scan refinemen
       body: 'Synthetic A AB 1 e',
       biological_confirmed: true,
     });
-    c.explorer!.recent![0].exobiology.body = 'Synthetic A AB 1 e';
+    c.explorer!.recent![0].exobiology!.body = 'Synthetic A AB 1 e';
     view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
   }
   expect(emitNotification).toHaveBeenCalledTimes(2);
@@ -92,7 +96,6 @@ function commander(id = '', confirmed = false, cached = false): Commander {
 beforeEach(() => {
   vi.useFakeTimers();
   useApp.setState({
-    arrivalPopupActive: false,
     snapshot: { state: { active: 'QA:Live' }, connection: { status: 'Watching' } } as Snapshot,
   });
   useExplorerWorkspace.setState({
@@ -137,9 +140,8 @@ it('sends predicted and confirmed valuable candidates to the unified manager wit
   expect(emitNotification).toHaveBeenCalledTimes(count);
   expect(view.container).toBeEmptyDOMElement();
 });
-it('does not render its own popup or block behind legacy arrival state', () => {
+it('does not render its own popup', () => {
   const view = render(<ExplorerNotifications c={commander()} demo={false} watching />);
-  act(() => useApp.setState({ arrivalPopupActive: true }));
   view.rerender(<ExplorerNotifications c={commander('1')} demo={false} watching />);
   expect(emitNotification).toHaveBeenCalledTimes(1);
   expect(view.container).toBeEmptyDOMElement();
@@ -168,7 +170,7 @@ it('ignores route and arrival status even with legacy preferences enabled while 
     const c = commander(event);
     delete c.explorer!.recent![0].exobiology;
     c.explorer!.recent![0].event = event;
-    c.explorer!.route = { Route: [{ current: true }] };
+    c.explorer!.route = navigationRoute([{ current: true }]);
     view.rerender(<ExplorerNotifications c={c} demo={false} watching />);
   }
   expect(emitNotification).not.toHaveBeenCalled();

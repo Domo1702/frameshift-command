@@ -1,0 +1,401 @@
+{
+  "sourceCommit": "908ba7c4fad5790b2399b45605fe918a304d04b3",
+  "date": "2026-12-08",
+  "host": {
+    "os": "Windows 11 Pro",
+    "build": "10.0.26300",
+    "cpu": "AMD Ryzen 7 7700X 8-Core Processor",
+    "logicalProcessors": 16,
+    "ramBytes": 33450725376,
+    "storage": "Fixed NTFS temporary volume. Physical storage model unavailable."
+  },
+  "toolchain": {
+    "rust": "1.90.0 x86_64-pc-windows-msvc",
+    "visualCpp": "14.44",
+    "windowsSdk": "10.0.26100.0",
+    "node": "v24.19.0",
+    "profile": "release",
+    "features": ["preview", "tauri/custom-protocol"]
+  },
+  "core": {
+    "conditions": "Synthetic NDJSON generated before timing, with fresh SQLite per process. Warm and appended starts reopen SQLite in the same process. OS cache state uncontrolled. Windows process I/O counters report logical transfers.",
+    "runs": [
+      {
+        "run": 1,
+        "bytes": 0,
+        "core_aggregate": {
+          "cpu_ms": 0,
+          "logical_read_bytes": 258196,
+          "logical_write_bytes": 494672,
+          "process_peak_working_set_bytes": 10272768
+        },
+        "events": 0,
+        "files": 0,
+        "fresh_open_ms": 79.4437,
+        "fresh_scan_ms": 0.1578,
+        "scenario": "empty",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 122880,
+        "warm_open_ms": 1.9314,
+        "warm_unchanged_scan_ms": 0.1425
+      },
+      {
+        "run": 1,
+        "appended_events": 1,
+        "appended_open_ms": 3.714,
+        "appended_scan_ms": 7.8226,
+        "bytes": 32378,
+        "core_aggregate": {
+          "cpu_ms": 46.875,
+          "logical_read_bytes": 2382715,
+          "logical_write_bytes": 2044501,
+          "process_peak_working_set_bytes": 17346560
+        },
+        "events": 256,
+        "files": 2,
+        "fresh_open_ms": 83.18499999999999,
+        "fresh_scan_ms": 16.563399999999998,
+        "scenario": "small",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 692224,
+        "warm_open_ms": 4.6717,
+        "warm_unchanged_scan_ms": 0.5694
+      },
+      {
+        "run": 1,
+        "appended_events": 1,
+        "appended_open_ms": 386.4661,
+        "appended_scan_ms": 172.8677,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 24328.125,
+          "logical_read_bytes": 5909041333,
+          "logical_write_bytes": 1908713237,
+          "process_peak_working_set_bytes": 298786816
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 80.8099,
+        "fresh_scan_ms": 27109.402299999998,
+        "scenario": "multi-year",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107962368,
+        "warm_open_ms": 397.7988,
+        "warm_unchanged_scan_ms": 27.0399
+      },
+      {
+        "run": 1,
+        "appended_events": 1,
+        "appended_open_ms": 690.8164,
+        "appended_scan_ms": 267.7582,
+        "bytes": 12509085,
+        "core_aggregate": {
+          "cpu_ms": 18234.375,
+          "logical_read_bytes": 15350239876,
+          "logical_write_bytes": 1012530909,
+          "process_peak_working_set_bytes": 514129920
+        },
+        "events": 98304,
+        "files": 1,
+        "fresh_open_ms": 78.9782,
+        "fresh_scan_ms": 17479.561700000002,
+        "scenario": "single",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 187293696,
+        "warm_open_ms": 689.3031,
+        "warm_unchanged_scan_ms": 0.3722
+      },
+      {
+        "run": 1,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 23875,
+          "logical_read_bytes": 5912753226,
+          "logical_write_bytes": 1909157905,
+          "process_peak_working_set_bytes": 298643456
+        },
+        "during": {
+          "append_at_ms": 31.087799999999998,
+          "append_to_core_visible_ms": 27512.4279,
+          "archive_scan_ms": 27382.3105,
+          "shared_mutex_wait_ms": 27351.2398
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 81.90939999999999,
+        "scenario": "during",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107966464
+      },
+      {
+        "run": 1,
+        "configured_hold_ms": 125,
+        "scenario": "sqlite-lock",
+        "write_ms": 131.9144
+      },
+      {
+        "run": 2,
+        "bytes": 0,
+        "core_aggregate": {
+          "cpu_ms": 15.625,
+          "logical_read_bytes": 258196,
+          "logical_write_bytes": 494672,
+          "process_peak_working_set_bytes": 10272768
+        },
+        "events": 0,
+        "files": 0,
+        "fresh_open_ms": 74.05829999999999,
+        "fresh_scan_ms": 0.17340000000000003,
+        "scenario": "empty",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 122880,
+        "warm_open_ms": 2.0309999999999997,
+        "warm_unchanged_scan_ms": 0.1336
+      },
+      {
+        "run": 2,
+        "appended_events": 1,
+        "appended_open_ms": 4.3287,
+        "appended_scan_ms": 8.346900000000002,
+        "bytes": 32378,
+        "core_aggregate": {
+          "cpu_ms": 46.875,
+          "logical_read_bytes": 2382715,
+          "logical_write_bytes": 2044501,
+          "process_peak_working_set_bytes": 17342464
+        },
+        "events": 256,
+        "files": 2,
+        "fresh_open_ms": 149.7869,
+        "fresh_scan_ms": 25.1775,
+        "scenario": "small",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 692224,
+        "warm_open_ms": 4.9011000000000005,
+        "warm_unchanged_scan_ms": 0.704
+      },
+      {
+        "run": 2,
+        "appended_events": 1,
+        "appended_open_ms": 378.1656,
+        "appended_scan_ms": 166.3752,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 24203.125,
+          "logical_read_bytes": 6077249757,
+          "logical_write_bytes": 1908939509,
+          "process_peak_working_set_bytes": 299806720
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 81.18440000000001,
+        "fresh_scan_ms": 26058.914,
+        "scenario": "multi-year",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107991040,
+        "warm_open_ms": 374.3772,
+        "warm_unchanged_scan_ms": 26.3381
+      },
+      {
+        "run": 2,
+        "appended_events": 1,
+        "appended_open_ms": 682.2713,
+        "appended_scan_ms": 275.3663,
+        "bytes": 12509085,
+        "core_aggregate": {
+          "cpu_ms": 18093.75,
+          "logical_read_bytes": 15177192734,
+          "logical_write_bytes": 1012580349,
+          "process_peak_working_set_bytes": 514150400
+        },
+        "events": 98304,
+        "files": 1,
+        "fresh_open_ms": 78.5799,
+        "fresh_scan_ms": 17174.9285,
+        "scenario": "single",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 187310080,
+        "warm_open_ms": 682.337,
+        "warm_unchanged_scan_ms": 0.37429999999999997
+      },
+      {
+        "run": 2,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 24187.5,
+          "logical_read_bytes": 6145935578,
+          "logical_write_bytes": 1908859113,
+          "process_peak_working_set_bytes": 297783296
+        },
+        "during": {
+          "append_at_ms": 31.1535,
+          "append_to_core_visible_ms": 28009.8985,
+          "archive_scan_ms": 27885.414999999997,
+          "shared_mutex_wait_ms": 27854.273400000002
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 88.0964,
+        "scenario": "during",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107970560
+      },
+      {
+        "run": 2,
+        "configured_hold_ms": 125,
+        "scenario": "sqlite-lock",
+        "write_ms": 133.5474
+      },
+      {
+        "run": 3,
+        "bytes": 0,
+        "core_aggregate": {
+          "cpu_ms": 0,
+          "logical_read_bytes": 258196,
+          "logical_write_bytes": 494672,
+          "process_peak_working_set_bytes": 10272768
+        },
+        "events": 0,
+        "files": 0,
+        "fresh_open_ms": 77.3815,
+        "fresh_scan_ms": 0.2297,
+        "scenario": "empty",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 122880,
+        "warm_open_ms": 1.7310999999999999,
+        "warm_unchanged_scan_ms": 0.11950000000000001
+      },
+      {
+        "run": 3,
+        "appended_events": 1,
+        "appended_open_ms": 3.6881,
+        "appended_scan_ms": 7.521,
+        "bytes": 32378,
+        "core_aggregate": {
+          "cpu_ms": 46.875,
+          "logical_read_bytes": 2382715,
+          "logical_write_bytes": 2044501,
+          "process_peak_working_set_bytes": 17342464
+        },
+        "events": 256,
+        "files": 2,
+        "fresh_open_ms": 80.4632,
+        "fresh_scan_ms": 16.5667,
+        "scenario": "small",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 692224,
+        "warm_open_ms": 4.5009999999999994,
+        "warm_unchanged_scan_ms": 0.5155
+      },
+      {
+        "run": 3,
+        "appended_events": 1,
+        "appended_open_ms": 378.736,
+        "appended_scan_ms": 167.4667,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 24515.625,
+          "logical_read_bytes": 6358959639,
+          "logical_write_bytes": 1908309349,
+          "process_peak_working_set_bytes": 297459712
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 81.2648,
+        "fresh_scan_ms": 26226.5516,
+        "scenario": "multi-year",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107954176,
+        "warm_open_ms": 377.74940000000004,
+        "warm_unchanged_scan_ms": 25.7091
+      },
+      {
+        "run": 3,
+        "appended_events": 1,
+        "appended_open_ms": 675.5065999999999,
+        "appended_scan_ms": 266.2113,
+        "bytes": 12509085,
+        "core_aggregate": {
+          "cpu_ms": 17890.625,
+          "logical_read_bytes": 15101333836,
+          "logical_write_bytes": 1012427885,
+          "process_peak_working_set_bytes": 514326528
+        },
+        "events": 98304,
+        "files": 1,
+        "fresh_open_ms": 92.9394,
+        "fresh_scan_ms": 17067.2742,
+        "scenario": "single",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 187318272,
+        "warm_open_ms": 680.0880999999999,
+        "warm_unchanged_scan_ms": 0.3692
+      },
+      {
+        "run": 3,
+        "bytes": 7022160,
+        "core_aggregate": {
+          "cpu_ms": 24015.625,
+          "logical_read_bytes": 6514702010,
+          "logical_write_bytes": 1909626761,
+          "process_peak_working_set_bytes": 297697280
+        },
+        "during": {
+          "append_at_ms": 31.7446,
+          "append_to_core_visible_ms": 27210.5181,
+          "archive_scan_ms": 27077.7988,
+          "shared_mutex_wait_ms": 27046.0672
+        },
+        "events": 55296,
+        "files": 144,
+        "fresh_open_ms": 75.357,
+        "scenario": "during",
+        "seed": 20261208,
+        "sqlite_bytes_after_close": 107974656
+      },
+      {
+        "run": 3,
+        "configured_hold_ms": 125,
+        "scenario": "sqlite-lock",
+        "write_ms": 147.81259999999997
+      }
+    ]
+  },
+  "stress": {
+    "scenario": "stress",
+    "originally_launched_as": "multi-year",
+    "seed": 20261208,
+    "files": 144,
+    "events": 589824,
+    "bytes": 75040848,
+    "process_wall_ms": 401009.0587,
+    "process_cpu_ms": 384140.625,
+    "sampled_working_set_bytes": 1755209728,
+    "observed_peak_working_set_bytes": 2102853632,
+    "committed_rows": 417792,
+    "completed": false
+  },
+  "nativeAttempts": [
+    {
+      "scenario": "empty",
+      "toolchain": "x86_64-pc-windows-gnu",
+      "probe": "WebView2 debugger",
+      "result": "timeout",
+      "timeoutMs": 120000
+    },
+    {
+      "scenario": "empty",
+      "toolchain": "x86_64-pc-windows-msvc",
+      "probe": "WebView2 debugger",
+      "result": "timeout",
+      "timeoutMs": 120000
+    },
+    {
+      "scenario": "during",
+      "toolchain": "x86_64-pc-windows-msvc",
+      "probe": "first committed archive batch",
+      "result": "timeout",
+      "timeoutMs": 120000
+    }
+  ]
+}

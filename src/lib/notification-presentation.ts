@@ -1,4 +1,5 @@
 import type { NotificationEvent } from './notification-core';
+import copy from '../localization/locales/en-GB/notifications.json';
 
 /** Visual evidence is independent of urgency. A journal scan does not identify its predictions. */
 export function notificationTone(event: NotificationEvent): 'confirmed' | 'predicted' {
@@ -13,23 +14,25 @@ export function notificationTone(event: NotificationEvent): 'confirmed' | 'predi
   if (event.miningFindings?.some((f) => f.source !== 'journal')) return 'predicted';
   return event.verification === 'journal' ? 'confirmed' : 'predicted';
 }
-export function notificationEvidence(event: NotificationEvent): string {
-  if (event.test || event.verification === 'test') return 'Test notification';
-  if (event.sampleCollection)
-    return event.sampleCollection.complete ? 'Analysis complete' : 'Logged';
+export function notificationEvidence(
+  event: NotificationEvent,
+  text: (key: keyof typeof copy.evidence) => string = (key) => copy.evidence[key],
+): string {
+  if (event.test || event.verification === 'test') return text('test');
+  if (event.sampleCollection) return text(event.sampleCollection.complete ? 'complete' : 'logged');
   if (event.scanSpecies)
-    return notificationTone(event) === 'confirmed' ? 'Identified' : 'Predicted';
+    return text(notificationTone(event) === 'confirmed' ? 'identified' : 'predicted');
   if (event.miningFindings?.some((f) => f.source !== 'journal'))
-    return event.miningFindings.some((f) => f.source === 'journal') ? 'Mixed reports' : 'Reported';
+    return text(event.miningFindings.some((f) => f.source === 'journal') ? 'mixed' : 'reported');
   if (event.verification === 'journal')
-    return event.category === 'hge'
-      ? 'Confirmed signal'
-      : event.category === 'mining'
-        ? 'Confirmed'
-        : 'Recorded';
-  return ({ predicted: 'Predicted', community: 'Reported', unknown: 'Unverified' } as const)[
-    event.verification
-  ];
+    return text(
+      event.category === 'hge' ? 'signal' : event.category === 'mining' ? 'confirmed' : 'recorded',
+    );
+  return text(
+    ({ predicted: 'predicted', community: 'reported', unknown: 'unverified' } as const)[
+      event.verification
+    ],
+  );
 }
 export function notificationLocation(event: NotificationEvent): string {
   const place = event.body ?? event.site;

@@ -1,41 +1,40 @@
-import { test, expect } from '@playwright/test';
-import { fixtureReport, installFixtureBridge } from '../dashboard-fixture.mjs';
+import { test, expect, type Page } from '@playwright/test';
+import { installBridge } from '../fixture-bridge';
+import { navigationRoute } from '../../src/test/arrival-fixtures';
 import { explorerSnapshot, installExplorerBridge } from '../explorer-fixture.mjs';
 
-async function setup(page, { consent = true, fail = false, delayed = false, replay = false } = {}) {
+async function setup(
+  page: Page,
+  { consent = true, fail = false, delayed = false, replay = false } = {},
+) {
   const snapshot = explorerSnapshot();
   snapshot.demo = replay;
-  const c = snapshot.state.commanders[snapshot.state.active];
-  c.explorer.route = {
-    Route: [
-      {
-        StarSystem: 'Synthetic Alpha',
-        SystemAddress: 1,
-        StarPos: [0, 0, 0],
-        StarClass: 'F',
-        current: true,
-      },
-      { StarSystem: 'Synthetic Known', SystemAddress: 2, StarPos: [10, 0, 0], StarClass: 'G' },
-      { StarSystem: 'Synthetic Missing', SystemAddress: 3, StarPos: [20, 0, 0], StarClass: 'K' },
-      {
-        StarSystem: 'Synthetic Known Long Sector AB-C b123-456789',
-        SystemAddress: 4,
-        StarPos: [30, 0, 0],
-        StarClass: 'M',
-      },
-    ],
-  };
-  await page.addInitScript(installFixtureBridge, {
-    snapshot,
-    reportFunction: fixtureReport.toString(),
-  });
+  const c = snapshot.state.commanders[snapshot.state.active!];
+  c.explorer!.route = navigationRoute([
+    {
+      StarSystem: 'Synthetic Alpha',
+      SystemAddress: 1,
+      StarPos: [0, 0, 0],
+      StarClass: 'F',
+      current: true,
+    },
+    { StarSystem: 'Synthetic Known', SystemAddress: 2, StarPos: [10, 0, 0], StarClass: 'G' },
+    { StarSystem: 'Synthetic Missing', SystemAddress: 3, StarPos: [20, 0, 0], StarClass: 'K' },
+    {
+      StarSystem: 'Synthetic Known Long Sector AB-C b123-456789',
+      SystemAddress: 4,
+      StarPos: [30, 0, 0],
+      StarClass: 'M',
+    },
+  ]);
+  await installBridge(page, snapshot);
   await page.addInitScript(installExplorerBridge);
   await page.addInitScript(
-    ({ consent, fail, delayed }) => {
-      const w = window as any,
+    ({ consent, fail, delayed }: { consent: boolean; fail: boolean; delayed: boolean }) => {
+      const w = window,
         original = w.__TAURI_INTERNALS__.invoke;
       w.__routeQa = { fail, delayed, calls: [], release: null };
-      w.__TAURI_INTERNALS__.invoke = async (name, args = {}) => {
+      w.__TAURI_INTERNALS__.invoke = async (name: string, args: Record<string, unknown> = {}) => {
         if (name === 'get_preference' && args.key === 'external_opt_in') return consent;
         if (name === 'query_route_systems') {
           w.__routeQa.calls.push(args);
@@ -51,7 +50,7 @@ async function setup(page, { consent = true, fail = false, delayed = false, repl
             retrieved_at: new Date().toISOString(),
             expires_at: new Date(Date.now() + 3600000).toISOString(),
             data: {
-              systems: args.systems.map((system) => ({
+              systems: (args.systems as string[]).map((system) => ({
                 name: system,
                 known: system !== 'Synthetic Missing',
                 address: system === 'Synthetic Known' ? '2' : null,
@@ -90,30 +89,28 @@ test('route names use muted coverage colours without changing journal discovery 
     .evaluate((e) => getComputedStyle(e).color);
   expect(grey).not.toBe(red);
   await route.getByRole('button', { name: 'Copy system Synthetic Missing', exact: true }).click();
-  expect(await page.evaluate(() => (window as any).__dashboardFixture.copied())).toBe(
-    'Synthetic Missing',
-  );
-  await page.screenshot({ path: 'docs/screenshots/route-knowledge/overview-1080x960.png' });
+  expect(await page.evaluate(() => window.__dashboardFixture.copied())).toBe('Synthetic Missing');
+  await page.screenshot({ path: 'test-results/screenshots/route-knowledge/overview-1080x960.png' });
   await page
     .getByRole('navigation', { name: 'Explorer workspace views' })
     .getByRole('button', { name: 'Active Route', exact: true })
     .click();
   await expect(page.locator('.ex-route-stops [data-edsm=unreported]')).toHaveCount(1);
-  expect(await page.evaluate(() => (window as any).__routeQa.calls.length)).toBe(1);
+  expect(await page.evaluate(() => window.__routeQa.calls.length)).toBe(1);
 });
 test('lookup pending and failures remain neutral and can be retried', async ({ page }) => {
   await setup(page, { delayed: true, fail: true });
   const route = page.getByRole('region', { name: 'Upcoming route systems' });
   await expect(route.locator('[data-edsm=pending]')).toHaveCount(3);
   await page.evaluate(() => {
-    const q = (window as any).__routeQa;
+    const q = window.__routeQa;
     q.delayed = false;
-    q.release();
+    q.release!();
   });
   await expect(route.locator('[data-edsm=unavailable]')).toHaveCount(3);
   await expect(route.locator('[data-edsm=unreported]')).toHaveCount(0);
   await page.evaluate(() => {
-    (window as any).__routeQa.fail = false;
+    window.__routeQa.fail = false;
   });
   await page.getByRole('button', { name: 'Retry EDSM route checks' }).click();
   await expect(route.locator('[data-edsm=known]')).toHaveCount(2);
@@ -122,7 +119,7 @@ for (const option of ['consent', 'replay'])
   test(`route lookups stay off with ${option} disabled or isolated`, async ({ page }) => {
     await setup(page, option === 'consent' ? { consent: false } : { replay: true });
     await expect(page.locator('.ex-summary-route [data-edsm=off]')).toHaveCount(3);
-    expect(await page.evaluate(() => (window as any).__routeQa.calls.length)).toBe(0);
+    expect(await page.evaluate(() => window.__routeQa.calls.length)).toBe(0);
   });
 
 test('a late lookup cannot restore destinations removed by a newly plotted route', async ({
@@ -131,17 +128,18 @@ test('a late lookup cannot restore destinations removed by a newly plotted route
   await setup(page, { delayed: true });
   await expect(page.locator('.ex-summary-route [data-edsm=pending]')).toHaveCount(3);
   await page.evaluate(() => {
-    const w = window as any,
+    const w = window,
       snapshot = w.__dashboardFixture.snapshot();
-    const c = snapshot.state.commanders[snapshot.state.active];
-    c.explorer.route.Route = [
-      c.explorer.route.Route[0],
+    const c = snapshot.state.commanders[snapshot.state.active!];
+    const route = c.explorer!.route!;
+    route.Route = [
+      route.Route[0],
       { StarSystem: 'Replacement Target', SystemAddress: 5, StarPos: [50, 0, 0] },
     ];
-    c.explorer.revision += 1;
+    c.explorer!.revision += 1;
     w.__dashboardFixture.update(snapshot);
     w.__routeQa.delayed = false;
-    w.__routeQa.release();
+    w.__routeQa.release!();
   });
   const route = page.getByRole('region', { name: 'Upcoming route systems' });
   await expect(route.locator('[data-edsm=known]')).toHaveCount(1);

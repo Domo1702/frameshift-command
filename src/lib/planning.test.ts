@@ -3,6 +3,7 @@ import { catalog, moduleById } from './catalog';
 import { evaluate, newBuild, preset, progressionBudget, optimizeJumpFit } from './builder';
 import { exportSlef, importSlef } from './slef';
 import { defense, shieldAtMass } from './defense';
+import { LocalizedError } from './localized-text';
 describe('Progression, constrained fitting and loadout exchange', () => {
   it('budgets all grades and permits explicitly completed grades', () => {
     expect(progressionBudget(5, 3)).toEqual({ '1': 0, '2': 0, '3': 0, '4': 4, '5': 5 });
@@ -51,11 +52,45 @@ describe('Progression, constrained fitting and loadout exchange', () => {
       Priority: 0,
     });
     const imported = importSlef(raw)[0];
-    expect(imported.importWarnings?.join()).toContain('UnknownSlot');
+    expect(imported.importWarnings).toEqual([
+      'Unsupported assignment: UnknownSlot / unknown_module',
+    ]);
     expect(evaluate(imported).range).toBeNull();
     expect(() => exportSlef(imported)).toThrow('incomplete');
     raw[0].data.Modules.push({ ...raw[0].data.Modules[1] });
     expect(() => importSlef(raw)).toThrow('Duplicate');
+  });
+  it('refuses a loadout whose build fails its checks with catalogue text', () => {
+    const raw = exportSlef(preset(newBuild(), 'Trading'));
+    const drive = raw[0].data.Modules.find((m) => m.Slot === 'frameshiftdrive');
+    if (drive) drive.Priority = 9;
+    let refused: unknown;
+    try {
+      importSlef(raw);
+    } catch (e) {
+      refused = e;
+    }
+    expect(refused).toBeInstanceOf(LocalizedError);
+    expect((refused as LocalizedError).text.key).toBe('commander:buildFile.error.failedChecks');
+    expect((refused as LocalizedError).message).toMatch(
+      /^Build does not pass its checks: Invalid power priority in /,
+    );
+  });
+  it('imports planned fuel and cargo only as finite non-negative numbers', () => {
+    const build = { ...preset(newBuild(), 'Trading'), fuel: 8, cargo: 64 };
+    expect(importSlef(exportSlef(build))[0]).toMatchObject({ fuel: 8, cargo: 64 });
+    for (const [fuel, cargo] of [
+      ['8', { many: 1 }],
+      [-1, Number.NaN],
+      [null, undefined],
+    ]) {
+      // A loosely typed copy, as a file read from disk would be.
+      const raw = JSON.parse(JSON.stringify(exportSlef(build))) as {
+        header: { appCustomProperties: unknown };
+      }[];
+      raw[0].header.appCustomProperties = { plannedFuel: fuel, plannedCargo: cargo };
+      expect(importSlef(raw)[0]).toMatchObject({ fuel: 0, cargo: 0 });
+    }
   });
   it('bounds fitting search and never changes the input draft', () => {
     const original = preset(newBuild(), 'Trading');
@@ -74,9 +109,9 @@ describe('Progression, constrained fitting and loadout exchange', () => {
   });
   it('validates the shield mass curve and basic hull model independently', () => {
     const sg = catalog.modules.find((m) => m.group === 'sg' && m.class === 6 && m.rating === 'A')!;
-    expect(shieldAtMass(sg.optmass, 100, sg)).toBeCloseTo(100 * sg.optmul);
-    expect(shieldAtMass(sg.minmass, 100, sg, 1.2)).toBeCloseTo(100 * sg.maxmul * 1.2);
-    expect(shieldAtMass(sg.maxmass + 1, 100, sg)).toBeNull();
+    expect(shieldAtMass(sg.optmass!, 100, sg)).toBeCloseTo(100 * sg.optmul!);
+    expect(shieldAtMass(sg.minmass!, 100, sg, 1.2)).toBeCloseTo(100 * sg.maxmul! * 1.2);
+    expect(shieldAtMass(sg.maxmass! + 1, 100, sg)).toBeNull();
     const b = newBuild('python');
     expect(defense(b).hull).toBe(468);
     const guardian = catalog.modules.find((m) => m.group === 'gsrp')!;

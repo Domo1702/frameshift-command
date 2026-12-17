@@ -1,6 +1,6 @@
-import type { JournalRecord } from './types';
+import type { Observation } from './types';
 import type { IntelligencePreferences } from './exobiology-prefs';
-export function exobiologyOpportunity(row: JournalRecord, prefs: IntelligencePreferences) {
+export function exobiologyOpportunity(row: Observation, prefs: IntelligencePreferences) {
   const candidate = row.exobiology;
   if (
     !prefs.enabled ||
@@ -17,6 +17,7 @@ export function exobiologyOpportunity(row: JournalRecord, prefs: IntelligencePre
   return {
     signature: candidate.signature,
     kind: confirmed ? 'exobiology-high' : 'exobiology-potential',
+    place: [candidate.body, candidate.species].filter(Boolean).join(' · '),
     title: confirmed
       ? 'EXOBIOLOGY · High-value species confirmed'
       : 'EXOBIOLOGY · Valuable candidate',

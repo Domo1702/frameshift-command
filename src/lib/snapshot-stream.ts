@@ -1,3 +1,4 @@
+import { record } from './source-row';
 import type { Snapshot } from './types';
 
 export type SnapshotChange =
@@ -13,11 +14,8 @@ export type SnapshotFrame = {
 export function applySnapshotChange(before: unknown, patch: SnapshotChange): unknown {
   if ('value' in patch) return patch.value;
   if (!('fields' in patch)) return undefined;
-  const old =
-    before && typeof before === 'object' && !Array.isArray(before)
-      ? (before as Record<string, unknown>)
-      : {};
-  const next = { ...old };
+  const old = record(before) ?? {};
+  const next: Record<string, unknown> = { ...old };
   for (const [key, change] of Object.entries(patch.fields)) {
     if ('remove' in change) delete next[key];
     else
@@ -39,23 +37,26 @@ export class SnapshotReceiver {
     private fetch: () => Promise<Snapshot>,
     private changed: (s: Snapshot) => void,
   ) {}
-  accept(snapshot: Snapshot) {
+  /** Keeps the snapshot unless it is older than the current one; returns the one kept. */
+  accept(snapshot: Snapshot): Snapshot {
+    const current = this.current;
     if (
-      !this.current ||
-      snapshot.stream_revision == null ||
-      snapshot.stream_revision >= (this.current.stream_revision ?? 0)
-    ) {
-      this.current = snapshot;
-    }
-    return this.current;
+      current &&
+      snapshot.stream_revision != null &&
+      snapshot.stream_revision < (current.stream_revision ?? 0)
+    )
+      return current;
+    this.current = snapshot;
+    return snapshot;
   }
   async refresh(): Promise<Snapshot> {
     if (!this.pending) {
       this.pending = (async () => {
+        let latest: Snapshot;
         do {
-          this.accept(await this.fetch());
-        } while ((this.current?.stream_revision ?? Infinity) < this.wanted);
-        return this.current!;
+          latest = this.accept(await this.fetch());
+        } while ((latest.stream_revision ?? Infinity) < this.wanted);
+        return latest;
       })().finally(() => {
         this.pending = undefined;
       });
@@ -77,6 +78,7 @@ export class SnapshotReceiver {
       frame.patch &&
       frame.base_revision === this.current.stream_revision
     ) {
+      // WHY: the backend computed the patch between two snapshots, so applying it to this one gives a snapshot.
       const next = applySnapshotChange(this.current, frame.patch) as Snapshot;
       this.changed(this.accept({ ...next, stream_revision: frame.revision }));
     } else this.changed(await this.refresh());

@@ -1,23 +1,30 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Flag, Network, RefreshCw, Search, Shield, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { isOneOf, keysOf } from '../lib/closed-sets';
+import { useEffect, useMemo, useState, useEffectEvent } from 'react';
+import { Flag, RefreshCw, Search, Shield, Star } from 'lucide-react';
 import type { Commander } from '../lib/types';
+import { coordinates } from '../lib/routes';
+import { useNow } from '../lib/use-now';
 import { formatNumber, formatTime } from '../lib/utils';
 import { systemScope } from '../lib/system-workspace';
+import { useDisplayFormat } from '../localization/use-display-format';
+import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
 import {
   cycleBounds,
-  defaultPowerFilters,
   filterPowerSystems,
   freshness,
-  localPowerplayProvider,
+  freshnessKeys,
   powerMeta,
   powers,
   profile,
+  emptyPowerplay,
   rankProgress,
   referencePoint,
   targetReason,
   supportNetwork,
   unavailableGalaxyProvider,
   type PowerFilters,
+  type PowerplayKey,
   type PowerSystem,
 } from '../lib/powerplay';
 import {
@@ -37,7 +44,6 @@ import {
   PPBadge,
   PPFacts,
   PPPanel,
-  PPSource,
   PowerHistory,
   PowerRewards,
   PowerSystemDetails,
@@ -45,30 +51,82 @@ import {
 import { StudioModal } from './studio/StudioModal';
 import './powerplay/powerplay.css';
 import { PowerplayIntelligence } from './powerplay/PowerplayIntelligence';
+import { usePowerplayText } from '../lib/use-powerplay-text';
+
+const freshnessLabels: Record<PowerFilters['freshness'], PowerplayKey> = {
+  all: 'powerplayOperations.option.freshnessAll',
+  cycle: 'freshness.thisCycle',
+  day: 'powerplayOperations.option.freshnessDay',
+};
+const targetTypes = [
+  'All',
+  'Acquisition',
+  'Reinforcement',
+  'Undermining',
+  'Defence',
+  'Saved',
+] as const satisfies readonly PowerFilters['target'][];
+const targetLabels: Record<PowerFilters['target'], PowerplayKey> = {
+  All: 'powerplayOperations.option.targetAll',
+  Acquisition: 'powerplayOperations.option.targetAcquisition',
+  Reinforcement: 'powerplayOperations.option.targetReinforcement',
+  Undermining: 'powerplayOperations.option.targetUndermining',
+  Defence: 'powerplayOperations.option.targetDefence',
+  Saved: 'powerplayOperations.option.targetSaved',
+};
+const sortLabels: Record<PowerFilters['sort'], PowerplayKey> = {
+  distance: 'powerplayOperations.option.sortDistance',
+  updated: 'powerplayOperations.option.sortUpdated',
+  name: 'powerplayOperations.option.sortName',
+};
+const viewLabels: Record<(typeof powerViews)[number], PowerplayKey> = {
+  'My Power': 'powerplayOperations.tab.myPower',
+  Intelligence: 'powerplayOperations.tab.intelligence',
+  Systems: 'powerplayOperations.tab.systems',
+  Targets: 'powerplayOperations.tab.targets',
+  Strategy: 'powerplayOperations.tab.strategy',
+};
+const targetPriorities = ['Normal', 'High', 'Low'] as const;
+const priorityLabels: Record<(typeof targetPriorities)[number], PowerplayKey> = {
+  Normal: 'targetNotes.option.normal',
+  High: 'targetNotes.option.high',
+  Low: 'targetNotes.option.low',
+};
 
 export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean }) {
+  const { t: l10n } = useTranslation(['powerplay', 'common']);
+  const text = usePowerplayText();
+  const locale = useGameTermLocale();
+  const format = useDisplayFormat();
   const scope = systemScope(c, demo),
     p = profile(c);
   const w = usePowerWorkspace((s) => s.entries[scope]) ?? freshPowerWorkspace(),
     loaded = usePowerWorkspace((s) => s.loaded[scope]),
     error = usePowerWorkspace((s) => s.errors[scope]);
   const [dialog, setDialog] = useState<'history' | 'system' | 'sources' | 'power' | undefined>(),
-    [searchError, setSearchError] = useState(''),
+    [searchError, setSearchError] = useState(false),
     [page, setPage] = useState(0);
-  const [now, setNow] = useState(Date.now());
+  // Cycle and freshness labels need only minute precision; "Refresh local view" brings them up to date at once.
+  const clock = useNow(60_000);
+  const [refreshedAt, setRefreshedAt] = useState(0);
+  const now = Math.max(clock, refreshedAt);
   useEffect(() => {
     void loadPowerWorkspace(scope);
-    const timer = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(timer);
   }, [scope]);
+  // Until a reference system is chosen, searches start from the current one.
+  const fillReference = useEffectEvent((system: string) => {
+    if (w.filters.reference) return;
+    const filters = { ...w.filters, reference: system };
+    void updatePowerWorkspace(scope, { filters, applied: filters });
+  });
+  const currentSystem = c?.system?.StarSystem;
   useEffect(() => {
-    if (loaded && !w.filters.reference && c?.system?.StarSystem) {
-      const filters = { ...w.filters, reference: c.system.StarSystem };
-      updatePowerWorkspace(scope, { filters, applied: filters });
-    }
-  }, [scope, loaded, c?.system?.StarSystem]);
-  const provider = useMemo(() => localPowerplayProvider(c), [c?.id, p.revision]);
-  const observations = useMemo(() => provider.records(), [provider]);
+    if (loaded && currentSystem) fillReference(currentSystem);
+  }, [scope, loaded, currentSystem]);
+  // Snapshots keep an unchanged branch's identity, so this follows the recorded Powerplay systems only.
+  const observedSystems = (c?.powerplay ?? emptyPowerplay).systems;
+  // The personal journal observations (what `localPowerplayProvider` offers).
+  const observations = useMemo(() => Object.values(observedSystems), [observedSystems]);
   const available = useMemo(
     () => [
       ...observations,
@@ -76,7 +134,12 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
     ],
     [observations, w.targets],
   );
-  const origin = referencePoint(c, w.applied.reference);
+  // Kept as one value while its coordinates are unchanged.
+  const originText = referencePoint(c, w.applied.reference)?.join(',');
+  const origin = useMemo(
+    () => (originText ? coordinates(originText.split(',').map(Number)) : null),
+    [originText],
+  );
   const filtered = useMemo(
     () =>
       filterPowerSystems(
@@ -85,10 +148,10 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
         origin,
         now,
       ),
-    [available, w.applied, w.view, origin?.join(','), now],
+    [available, w.applied, w.view, origin, now],
   );
   const knownLinks = useMemo(() => supportNetwork(observations, now), [observations, now]);
-  const selectedPower = w.applied.power || p.power || '';
+  const selectedPower = w.applied.power || c?.powerplay?.power || '';
   const results = useMemo(
     () =>
       w.view === 'Targets' && w.applied.target === 'Saved'
@@ -103,7 +166,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               targetReason(r, observations, selectedPower, w.applied.target, now, knownLinks),
             )
           : filtered,
-    [w.view, w.applied, filtered, observations, selectedPower, w.targets, now],
+    [w.view, w.applied, filtered, observations, selectedPower, w.targets, now, knownLinks, origin],
   );
   const selected =
     results.find((r) => r.id === w.selected) ??
@@ -115,37 +178,56 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   const bounds = cycleBounds(now),
     progress = rankProgress(p),
     meta = powerMeta(p.power);
-  const select = (id: string) => updatePowerWorkspace(scope, { selected: id });
-  const patch = (change: Partial<PowerFilters>) =>
-    updatePowerWorkspace(scope, { filters: { ...w.filters, ...change } });
+  // Saves report their own failures on the page, so nothing waits for them.
+  const select = (id: string) => {
+    void updatePowerWorkspace(scope, { selected: id });
+  };
+  const patch = (change: Partial<PowerFilters>) => {
+    void updatePowerWorkspace(scope, { filters: { ...w.filters, ...change } });
+  };
   const apply = () => {
     if (!referencePoint(c, w.filters.reference)) {
-      setSearchError(
-        'Choose a reference system with recorded coordinates. Use your current location or a system in your journal history.',
-      );
+      setSearchError(true);
       return;
     }
-    setSearchError('');
+    setSearchError(false);
     setPage(0);
-    updatePowerWorkspace(scope, { applied: { ...w.filters } });
+    void updatePowerWorkspace(scope, { applied: { ...w.filters } });
   };
   const unknownDistances = available.filter((r) => !r.coords).length;
   const saved = selected ? w.targets.find((t) => t.id === selected.id) : undefined;
+  const dialogRow = w.view === 'My Power' ? current : selected;
+  const reason = (row: PowerSystem) => {
+    const key = targetReason(row, observations, selectedPower, w.applied.target, now);
+    return key ? l10n(key) : null;
+  };
   return (
-    <div data-view={w.view} className="powerplay-workspace" aria-label="Powerplay Operations">
+    <div
+      data-view={w.view}
+      className="powerplay-workspace"
+      aria-label={l10n('powerplayOperations.accessible.powerplayOperations')}
+    >
       <header className="pp-banner">
         <div className="pp-banner-title">
           <Flag />
           <div>
-            <h1>POWERPLAY</h1>
-            <p>Commander operations · pledge, territory and strategic planning</p>
+            <h1>{l10n('powerplayOperations.heading.powerplay')}</h1>
+            <p>{l10n('powerplayOperations.text.commanderOperationsPledge')}</p>
           </div>
         </div>
         <div className="pp-banner-status">
-          <PPBadge>{demo ? 'Simulated replay' : 'Personal journal intelligence'}</PPBadge>
-          <span>{c?.name ? `CMDR ${c.name}` : 'No Commander selected'}</span>
+          <PPBadge>
+            {demo
+              ? l10n('powerplayOperations.text.simulatedReplay')
+              : l10n('powerplayOperations.text.personalJournalIntelligence')}
+          </PPBadge>
+          <span>
+            {c?.name
+              ? l10n('powerplayOperations.text.cmdr', { name: c.name })
+              : l10n('powerplayOperations.text.noCommanderSelected')}
+          </span>
         </div>
-        <nav aria-label="Powerplay workspace views">
+        <nav aria-label={l10n('powerplayOperations.accessible.powerplayWorkspaceViews')}>
           {powerViews.map((view) => (
             <button
               key={view}
@@ -153,10 +235,10 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               aria-pressed={w.view === view}
               onClick={() => {
                 setPage(0);
-                updatePowerWorkspace(scope, { view });
+                void updatePowerWorkspace(scope, { view });
               }}
             >
-              {view}
+              {l10n(viewLabels[view])}
             </button>
           ))}
         </nav>
@@ -164,11 +246,13 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
       {error && (
         <div role="alert" className="pp-error">
           {error}
-          <button onClick={() => void loadPowerWorkspace(scope, true)}>Retry load</button>
+          <button onClick={() => void loadPowerWorkspace(scope, true)}>
+            {l10n('powerplayOperations.action.retryLoad')}
+          </button>
         </div>
       )}
       {!loaded ? (
-        <p role="status">Loading Powerplay workspace…</p>
+        <p role="status">{l10n('powerplayOperations.text.loadingPowerplayWorkspace')}</p>
       ) : (
         <>
           {w.view === 'Intelligence' ? (
@@ -176,107 +260,137 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
           ) : w.view === 'My Power' ? (
             <>
               <PPPanel
-                title="Pledged power"
+                title={l10n('powerplayOperations.title.pledgedPower')}
                 className="pp-pledge-panel"
                 action={
-                  <PPBadge>{p.evidence ? 'Journal observation' : 'No pledge evidence'}</PPBadge>
+                  <PPBadge>
+                    {p.evidence
+                      ? l10n('powerplayOperations.text.journalObservation')
+                      : l10n('powerplayOperations.text.noPledgeEvidence')}
+                  </PPBadge>
                 }
               >
                 <div className="pp-pledge-grid">
                   <div className="pp-pledge-identity">
                     <PowerPortrait power={p.power} />
                     <div>
-                      <small>{meta?.allegiance ?? 'Affiliation unknown'}</small>
-                      <h2>{p.power ?? (p.pledge_known ? 'Not pledged' : 'Pledge unknown')}</h2>
-                      <p>Personal pledge · independent of the system’s controlling power</p>
-                      <span>Observed {formatTime(p.evidence?.observed_at)}</span>
+                      <small>
+                        {meta?.allegiance
+                          ? gameLabel(locale, 'allegiance', meta.allegiance, meta.allegiance)
+                          : l10n('powerplayOperations.text.affiliationUnknown')}
+                      </small>
+                      <h2>
+                        {p.power ??
+                          (p.pledge_known
+                            ? l10n('powerplayOperations.text.notPledged')
+                            : l10n('powerplayOperations.text.pledgeUnknown'))}
+                      </h2>
+                      <p>{l10n('powerplayOperations.text.personalPledgeIndependent')}</p>
+                      <span>
+                        {l10n('powerplayOperations.message.observed', {
+                          value: formatTime(p.evidence?.observed_at),
+                        })}
+                      </span>
                     </div>
                   </div>
                   <div className="pp-rank">
-                    <span>Recorded loyalty rank</span>
+                    <span>{l10n('powerplayOperations.text.recordedLoyaltyRank')}</span>
                     <strong>
                       <Shield />
                       {formatNumber(p.rank)}
                     </strong>
-                    <span>Rank observation: {formatTime(p.rank_at)}</span>
+                    <span>
+                      {l10n('powerplayOperations.message.rankObservation', {
+                        value: formatTime(p.rank_at),
+                      })}
+                    </span>
                   </div>
                   <div className="pp-merits">
-                    <span>Recorded merits</span>
+                    <span>{l10n('powerplayOperations.text.recordedMerits')}</span>
                     <strong>{formatNumber(p.merits)}</strong>
-                    <span>Observed balance: {formatTime(p.merits_at)}</span>
+                    <span>
+                      {l10n('powerplayOperations.message.observedBalance', {
+                        value: formatTime(p.merits_at),
+                      })}
+                    </span>
                   </div>
                   <div className="pp-pledge-actions">
-                    <button onClick={() => setDialog('power')}>Power information</button>
+                    <button onClick={() => setDialog('power')}>
+                      {l10n('powerplayOperations.action.powerInformation')}
+                    </button>
                     <a href="https://edpowerplay.com/guide" target="_blank" rel="noreferrer">
-                      Powerplay guide ↗
+                      {l10n('powerplayOperations.text.powerplayGuide')}
                     </a>
                   </div>
                 </div>
                 {progress ? (
                   <div className="pp-progression">
                     {progress.gate ? (
-                      <p>
-                        Rank 0 · initial assignments gate. Assignment completion is not established
-                        by these journal fields.
-                      </p>
+                      <p>{l10n('powerplayOperations.text.rankInitialAssignments')}</p>
                     ) : (
                       <>
                         <div>
-                          <span>Next rank reference threshold</span>
+                          <span>{l10n('powerplayOperations.text.nextRankReference')}</span>
                           <strong>
-                            {formatNumber(progress.next)} merits ·{' '}
-                            {formatNumber(progress.remaining)} remaining
+                            {l10n('powerplayOperations.message.merits', {
+                              value: formatNumber(progress.next),
+                              value2: ' ',
+                              value3: formatNumber(progress.remaining),
+                            })}
                           </strong>
                         </div>
                         <progress value={progress.percent} max={100} />
                         {progress.percent === 100 && (
                           <small>
-                            Reference threshold reached. The journal-reported rank remains
-                            authoritative; starter requirements or a later update may still be
-                            pending.
+                            {l10n('powerplayOperations.text.referenceThresholdReached')}
                           </small>
                         )}
                       </>
                     )}
                   </div>
                 ) : (
-                  <p className="pp-note">
-                    Rank progress needs a supported Powerplay 2.0 rank and merit balance. Legacy or
-                    missing observations are not converted to current ranks.
-                  </p>
+                  <p className="pp-note">{l10n('powerplayOperations.text.rankProgressNeeds')}</p>
                 )}
               </PPPanel>
               <div className="pp-summary-metrics">
                 <div>
-                  <span>Observed merit changes · current pledge</span>
+                  <span>{l10n('powerplayOperations.text.observedMeritChanges')}</span>
                   <strong>{formatNumber(p.merits == null ? undefined : p.observed_change)}</strong>
                 </div>
                 <div>
-                  <span>Observed session changes</span>
+                  <span>{l10n('powerplayOperations.text.observedSessionChanges')}</span>
                   <strong>{formatNumber(p.merits == null ? undefined : p.session_change)}</strong>
                 </div>
                 <div>
-                  <span>Local system coverage</span>
-                  <strong>{observations.length} systems</strong>
+                  <span>{l10n('powerplayOperations.text.localSystemCoverage')}</span>
+                  <strong>
+                    {l10n('powerplayOperations.message.systems', { length: observations.length })}
+                  </strong>
                 </div>
                 <div>
-                  <span>Next scheduled territorial tick · UTC</span>
+                  <span>{l10n('powerplayOperations.text.nextScheduledTerritorial')}</span>
                   <strong>
-                    {new Date(bounds.next).toLocaleString('en-IE', { timeZone: 'UTC' })}
+                    {format.date(bounds.next, 'UTC')} {format.time(bounds.next, 'UTC')}
                   </strong>
-                  <small title="Cycle identifier unavailable">Reference schedule</small>
+                  <small title={l10n('powerplayOperations.title.cycleIdentifierUnavailable')}>
+                    {l10n('powerplayOperations.text.referenceSchedule')}
+                  </small>
                 </div>
               </div>
               <div className="pp-my-grid">
                 <PPPanel
-                  title="Merit activity"
-                  action={<button onClick={() => setDialog('history')}>View all / filter</button>}
+                  title={l10n('powerplayOperations.title.meritActivity')}
+                  action={
+                    <button onClick={() => setDialog('history')}>
+                      {l10n('powerplayOperations.action.viewAllFilter')}
+                    </button>
+                  }
                 >
                   <PowerHistory c={c} />
                 </PPPanel>
                 <div className="pp-side-stack">
                   <PPPanel
-                    title="Current system"
+                    title={l10n('powerplayOperations.title.currentSystem')}
                     action={
                       current && (
                         <button
@@ -285,7 +399,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                             setDialog('system');
                           }}
                         >
-                          Full intelligence
+                          {l10n('powerplayOperations.action.fullIntelligence')}
                         </button>
                       )
                     }
@@ -301,11 +415,11 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                       />
                     ) : (
                       <div className="pp-empty">
-                        <h3>{c?.system?.StarSystem ?? 'Location unknown'}</h3>
-                        <p>
-                          No Powerplay system observation recorded. Connect your journal and visit a
-                          system.
-                        </p>
+                        <h3>
+                          {c?.system?.StarSystem ??
+                            l10n('powerplayOperations.heading.locationUnknown')}
+                        </h3>
+                        <p>{l10n('powerplayOperations.text.noPowerplaySystem')}</p>
                       </div>
                     )}
                   </PPPanel>
@@ -315,26 +429,29 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
             </>
           ) : (
             <>
-              <section className="pp-filter-bar" aria-label="Powerplay search filters">
+              <section
+                className="pp-filter-bar"
+                aria-label={l10n('powerplayOperations.accessible.powerplaySearchFilters')}
+              >
                 <label>
-                  Search systems
+                  {l10n('powerplayOperations.text.searchSystems')}
                   <input
-                    aria-label="Powerplay system name"
-                    placeholder="Search recorded systems…"
+                    aria-label={l10n('powerplayOperations.accessible.powerplaySystemName')}
+                    placeholder={l10n('powerplayOperations.placeholder.searchRecordedSystems')}
                     value={w.filters.query}
                     onChange={(e) => patch({ query: e.target.value })}
                   />
                 </label>
                 <label>
-                  Reference system
+                  {l10n('powerplayOperations.text.referenceSystem')}
                   <div className="pp-reference-input">
                     <input
-                      aria-label="Powerplay reference system"
+                      aria-label={l10n('powerplayOperations.accessible.powerplayReferenceSystem')}
                       value={w.filters.reference}
                       onChange={(e) => patch({ reference: e.target.value })}
                     />
                     <button
-                      aria-label="Use current system as reference"
+                      aria-label={l10n('powerplayOperations.accessible.useCurrentSystem')}
                       disabled={!c?.system?.StarSystem}
                       onClick={() => patch({ reference: c?.system?.StarSystem ?? '' })}
                     >
@@ -343,30 +460,36 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                   </div>
                 </label>
                 <label>
-                  Search radius
+                  {l10n('powerplayOperations.text.searchRadius')}
                   <select
                     disabled={w.view === 'Targets' && w.filters.target === 'Saved'}
-                    title="Saved targets are retained outside the search radius"
-                    aria-label="Powerplay search radius"
+                    title={l10n('powerplayOperations.title.savedTargetsRetained')}
+                    aria-label={l10n('powerplayOperations.accessible.powerplaySearchRadius')}
                     value={w.filters.radius}
                     onChange={(e) => patch({ radius: Number(e.target.value) })}
                   >
                     {[100, 250, 500, 1000, 5000].map((n) => (
                       <option key={n} value={n}>
-                        {n.toLocaleString()} LY
+                        {l10n('powerplayOperations.text.ly', {
+                          value: format.integer(n),
+                        })}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  {w.view === 'Targets' ? 'Selected power' : 'Controlling power'}
+                  {w.view === 'Targets'
+                    ? l10n('powerplayOperations.text.selectedPower')
+                    : l10n('powerplayOperations.text.controllingPower')}
                   <select
-                    aria-label="Powerplay power filter"
+                    aria-label={l10n('powerplayOperations.accessible.powerplayPowerFilter')}
                     value={w.filters.power}
                     onChange={(e) => patch({ power: e.target.value })}
                   >
                     <option value="">
-                      {w.view === 'Targets' ? 'Your pledge / any' : 'Any power'}
+                      {w.view === 'Targets'
+                        ? l10n('powerplayOperations.option.pledgeAny')
+                        : l10n('powerplayOperations.option.anyPower')}
                     </option>
                     {powers.map((p) => (
                       <option key={p.name}>{p.name}</option>
@@ -377,13 +500,13 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                   </select>
                 </label>
                 <label>
-                  State
+                  {l10n('powerplayOperations.text.state')}
                   <select
-                    aria-label="Powerplay state filter"
+                    aria-label={l10n('powerplayOperations.accessible.powerplayStateFilter')}
                     value={w.filters.state}
                     onChange={(e) => patch({ state: e.target.value })}
                   >
-                    <option value="">All recorded states</option>
+                    <option value="">{l10n('powerplayOperations.option.allRecordedStates')}</option>
                     {[
                       'Stronghold',
                       'Fortified',
@@ -392,89 +515,108 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                       'Unoccupied',
                       'Headquarters',
                     ].map((s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {text.state(s)}
+                      </option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  Evidence freshness
+                  {l10n('powerplayOperations.text.evidenceFreshness')}
                   <select
-                    aria-label="Powerplay evidence freshness"
+                    aria-label={l10n('powerplayOperations.accessible.powerplayEvidenceFreshness')}
                     value={w.filters.freshness}
-                    onChange={(e) =>
-                      patch({ freshness: e.target.value as PowerFilters['freshness'] })
-                    }
+                    onChange={(e) => {
+                      if (isOneOf(keysOf(freshnessLabels), e.target.value))
+                        patch({ freshness: e.target.value });
+                    }}
                   >
-                    <option value="all">Any recorded age</option>
-                    <option value="cycle">This cycle</option>
-                    <option value="day">Last 24 hours</option>
+                    {keysOf(freshnessLabels).map((key) => (
+                      <option key={key} value={key}>
+                        {l10n(freshnessLabels[key])}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 {w.view === 'Targets' && (
                   <label>
-                    Target type
+                    {l10n('powerplayOperations.text.targetType')}
                     <select
-                      aria-label="Powerplay target type"
+                      aria-label={l10n('powerplayOperations.accessible.powerplayTargetType')}
                       value={w.filters.target}
-                      onChange={(e) => patch({ target: e.target.value as PowerFilters['target'] })}
+                      onChange={(e) => {
+                        if (isOneOf(targetTypes, e.target.value)) patch({ target: e.target.value });
+                      }}
                     >
-                      {[
-                        'All',
-                        'Acquisition',
-                        'Reinforcement',
-                        'Undermining',
-                        'Defence',
-                        'Saved',
-                      ].map((t) => (
-                        <option key={t}>{t}</option>
+                      {targetTypes.map((t) => (
+                        <option key={t} value={t}>
+                          {l10n(targetLabels[t])}
+                        </option>
                       ))}
                     </select>
                   </label>
                 )}
                 <label>
-                  Sort
+                  {l10n('powerplayOperations.text.sort')}
                   <select
-                    aria-label="Powerplay sort"
+                    aria-label={l10n('powerplayOperations.accessible.powerplaySort')}
                     value={w.filters.sort}
-                    onChange={(e) => patch({ sort: e.target.value as PowerFilters['sort'] })}
+                    onChange={(e) => {
+                      if (isOneOf(keysOf(sortLabels), e.target.value))
+                        patch({ sort: e.target.value });
+                    }}
                   >
-                    <option value="distance">Nearest first</option>
-                    <option value="updated">Last observed</option>
-                    <option value="name">Name</option>
+                    {keysOf(sortLabels).map((key) => (
+                      <option key={key} value={key}>
+                        {l10n(sortLabels[key])}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <button className="pp-primary" onClick={apply}>
                   <Search size={16} />
-                  {w.view === 'Targets' ? 'Search targets' : 'Search systems'}
+                  {w.view === 'Targets'
+                    ? l10n('powerplayOperations.action.searchTargets')
+                    : l10n('powerplayOperations.action.searchSystems')}
                 </button>
               </section>
               {searchError && (
                 <p role="alert" className="pp-error">
-                  {searchError}
+                  {l10n('powerplayOperations.message.chooseReference')}
                 </p>
               )}
               <div className="pp-coverage">
-                <PPBadge>Local observations</PPBadge>
-                <span>{unavailableGalaxyProvider.unavailableReason}</span>
-                <button onClick={() => updatePowerWorkspace(scope, { view: 'Intelligence' })}>
-                  Open community Intelligence
+                <PPBadge>{l10n('powerplayOperations.text.localObservations')}</PPBadge>
+                {unavailableGalaxyProvider.unavailableReason && (
+                  <span>{l10n(unavailableGalaxyProvider.unavailableReason)}</span>
+                )}
+                <button onClick={() => void updatePowerWorkspace(scope, { view: 'Intelligence' })}>
+                  {l10n('powerplayOperations.action.openCommunityIntelligence')}
                 </button>
               </div>
               <div className="pp-results-layout">
                 {w.view !== 'Strategy' && (
                   <PPPanel
-                    title={w.view === 'Targets' ? 'Target systems' : 'Systems'}
-                    action={<span>{results.length} available</span>}
+                    title={
+                      w.view === 'Targets'
+                        ? l10n('powerplayOperations.title.targetSystems')
+                        : l10n('powerplayOperations.title.systems')
+                    }
+                    action={
+                      <span>
+                        {l10n('powerplayOperations.message.available', { length: results.length })}
+                      </span>
+                    }
                     className="pp-results-panel"
                   >
                     <div className="pp-table-scroll">
                       <table>
                         <thead>
                           <tr>
-                            <th>System</th>
-                            <th>Distance</th>
-                            <th>Power / state</th>
-                            <th>Observed</th>
+                            <th>{l10n('powerplayOperations.text.system')}</th>
+                            <th>{l10n('powerplayOperations.text.distance')}</th>
+                            <th>{l10n('powerplayOperations.text.powerState')}</th>
+                            <th>{l10n('powerplayOperations.text.observationColumn')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -484,7 +626,9 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                                 <button
                                   className="pp-row-select"
                                   onClick={() => select(r.id)}
-                                  aria-label={`Inspect ${r.name}`}
+                                  aria-label={l10n('powerplayOperations.accessible.inspect', {
+                                    name: r.name,
+                                  })}
                                 >
                                   <Flag size={15} />
                                   {r.name}
@@ -492,22 +636,22 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                                 {w.view === 'Targets' && (
                                   <small>
                                     {w.targets.some((t) => t.id === r.id)
-                                      ? 'User-saved target'
-                                      : targetReason(
-                                          r,
-                                          observations,
-                                          selectedPower,
-                                          w.applied.target,
-                                          now,
-                                        )}
+                                      ? l10n('powerplayOperations.text.userSavedTarget')
+                                      : reason(r)}
                                   </small>
                                 )}
                               </td>
                               <td>
-                                {r.distance != null ? `${formatNumber(r.distance)} LY` : 'Unknown'}
+                                {r.distance != null
+                                  ? l10n('powerplayOperations.text.ly', {
+                                      value: formatNumber(r.distance),
+                                    })
+                                  : l10n('common:status.unknown')}
                               </td>
                               <td>
-                                <span>{r.power ?? 'Unknown controller'}</span>
+                                <span>
+                                  {r.power ?? l10n('powerplayOperations.text.unknownController')}
+                                </span>
                                 <PPBadge
                                   tone={
                                     r.state === 'Stronghold'
@@ -517,12 +661,12 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                                         : 'amber'
                                   }
                                 >
-                                  {r.state ?? 'Unknown'}
+                                  {text.state(r.state) ?? l10n('common:status.unknown')}
                                 </PPBadge>
                               </td>
                               <td>
                                 <small>{formatTime(r.observed_at)}</small>
-                                <small>{freshness(r, now)}</small>
+                                <small>{l10n(freshnessKeys[freshness(r, now)])}</small>
                               </td>
                             </tr>
                           ))}
@@ -531,38 +675,45 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                       {!results.length && (
                         <div className="pp-empty">
                           <Search />
-                          <h3>No matching recorded systems</h3>
-                          <p>
-                            Search uses your available observations. Visit systems to add evidence,
-                            adjust the filters, or inspect saved targets.
-                          </p>
+                          <h3>{l10n('powerplayOperations.heading.noMatchingRecorded')}</h3>
+                          <p>{l10n('powerplayOperations.text.searchUsesAvailable')}</p>
                         </div>
                       )}
                     </div>
                     <div className="pp-pagination">
                       <span>
-                        {results.length} records · {w.targets.length} saved targets
+                        {l10n('powerplayOperations.message.records', {
+                          length: results.length,
+                          length2: w.targets.length,
+                        })}
                       </span>
                       <button disabled={!page} onClick={() => setPage((n) => n - 1)}>
-                        Previous
+                        {l10n('powerplayOperations.action.previous')}
                       </button>
                       <button
                         disabled={(page + 1) * 25 >= results.length}
                         onClick={() => setPage((n) => n + 1)}
                       >
-                        Next
+                        {l10n('common:actions.next')}
                       </button>
                     </div>
                     {unknownDistances > 0 && (
                       <small>
-                        {unknownDistances} records have unknown coordinates and cannot pass a radius
-                        filter.
+                        {l10n('powerplayOperations.message.recordsHaveUnknown', {
+                          unknownDistances,
+                        })}
                       </small>
                     )}
                   </PPPanel>
                 )}
                 {w.view !== 'Strategy' && (
-                  <PPPanel title={w.view === 'Targets' ? 'Target details' : 'System intelligence'}>
+                  <PPPanel
+                    title={
+                      w.view === 'Targets'
+                        ? l10n('powerplayOperations.title.targetDetails')
+                        : l10n('powerplayOperations.title.systemIntelligence')
+                    }
+                  >
                     {selected ? (
                       <>
                         <PowerSystemDetails
@@ -574,14 +725,8 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                           <>
                             <p className="pp-candidate-note">
                               {saved
-                                ? 'User-saved target. Priority and notes are your plan.'
-                                : targetReason(
-                                    selected,
-                                    observations,
-                                    selectedPower,
-                                    w.applied.target,
-                                    now,
-                                  )}
+                                ? l10n('powerplayOperations.text.userSavedTargetPriorityNotes')
+                                : reason(selected)}
                             </p>
                             {saved ? (
                               <TargetNotes
@@ -595,14 +740,16 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                                 onClick={() => savePowerTarget(scope, selected, w.applied.target)}
                               >
                                 <Star size={16} />
-                                Save as target
+                                {l10n('powerplayOperations.action.saveAsTarget')}
                               </button>
                             )}
                           </>
                         )}
                       </>
                     ) : (
-                      <p className="pp-empty">Select a recorded system to inspect its evidence.</p>
+                      <p className="pp-empty">
+                        {l10n('powerplayOperations.text.selectRecordedSystem')}
+                      </p>
                     )}
                   </PPPanel>
                 )}
@@ -610,20 +757,30 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
               {w.view === 'Strategy' && (
                 <>
                   <label className="pp-network-selection">
-                    Selected network system · {results.length} matching observations
+                    {l10n('powerplayOperations.message.selectedNetworkSystem', {
+                      count: results.length,
+                    })}
                     <select
-                      aria-label="Network system selection"
+                      aria-label={l10n('powerplayOperations.accessible.networkSystemSelection')}
                       value={selected?.id ?? ''}
                       onChange={(e) => select(e.target.value)}
                     >
                       {!results.some((r) => r.id === selected?.id) && selected && (
                         <option value={selected.id}>{selected.name}</option>
                       )}
-                      {!selected && <option value="">No recorded systems</option>}
+                      {!selected && (
+                        <option value="">
+                          {l10n('powerplayOperations.option.noRecordedSystems')}
+                        </option>
+                      )}
                       {results.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.name} · {r.state ?? 'Unknown'}
-                          {r.distance != null ? ` · ${formatNumber(r.distance)} LY` : ''}
+                          {r.name} · {text.state(r.state) ?? l10n('common:status.unknown')}
+                          {r.distance != null
+                            ? l10n('powerplayOperations.option.ly', {
+                                value: formatNumber(r.distance),
+                              })
+                            : ''}
                         </option>
                       ))}
                     </select>
@@ -635,12 +792,12 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                     onSelect={(id) => {
                       select(id);
                       if (!results.some((r) => r.id === id))
-                        updatePowerWorkspace(scope, {
+                        void updatePowerWorkspace(scope, {
                           applied: { ...w.applied, query: '', state: '', power: '' },
                         });
                     }}
                     change={w.scenario}
-                    onChange={(scenario) => updatePowerWorkspace(scope, { scenario })}
+                    onChange={(scenario) => void updatePowerWorkspace(scope, { scenario })}
                   />
                 </>
               )}
@@ -649,76 +806,75 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
           <footer className="pp-footer">
             <span>
               <Flag size={15} />
-              Personal journal facts, reference rules and hypothetical scenarios remain separate.
+              {l10n('powerplayOperations.text.personalJournalFacts')}
             </span>
-            <button onClick={() => setDialog('sources')}>Sources & coverage</button>
+            <button onClick={() => setDialog('sources')}>
+              {l10n('powerplayOperations.action.sourcesCoverage')}
+            </button>
             <button
               onClick={() => {
-                setNow(Date.now());
+                setRefreshedAt(Date.now());
                 void loadPowerWorkspace(scope);
               }}
             >
               <RefreshCw size={14} />
-              Refresh local view
+              {l10n('powerplayOperations.action.refreshLocalView')}
             </button>
           </footer>
         </>
       )}
       {dialog === 'history' && (
-        <StudioModal title="Powerplay merit history" onClose={() => setDialog(undefined)} wide>
-          <PowerHistory c={c} expanded />
-        </StudioModal>
-      )}
-      {dialog === 'system' && (w.view === 'My Power' ? current : selected) && (
         <StudioModal
-          title="Powerplay system intelligence"
+          title={l10n('powerplayOperations.title.powerplayMeritHistory')}
           onClose={() => setDialog(undefined)}
           wide
         >
-          <PowerSystemDetails
-            row={(w.view === 'My Power' ? current : selected)!}
-            scope={scope}
-            expanded
-          />
+          <PowerHistory c={c} expanded />
+        </StudioModal>
+      )}
+      {dialog === 'system' && dialogRow && (
+        <StudioModal
+          title={l10n('powerplayOperations.title.powerplaySystemIntelligence')}
+          onClose={() => setDialog(undefined)}
+          wide
+        >
+          <PowerSystemDetails row={dialogRow} scope={scope} expanded />
         </StudioModal>
       )}
       {dialog === 'power' && (
-        <StudioModal title="Power information" onClose={() => setDialog(undefined)}>
+        <StudioModal
+          title={l10n('powerplayOperations.title.powerInformation')}
+          onClose={() => setDialog(undefined)}
+        >
           <PPFacts
             rows={[
-              ['Recorded pledge', p.power ?? (p.pledge_known ? 'Not pledged' : 'Unknown')],
-              ['Affiliated superpower', meta?.allegiance],
-              ['Headquarters reference', meta?.hq],
-              ['Journal model', p.model],
-              ['Rank', formatNumber(p.rank)],
-              ['Merits', formatNumber(p.merits)],
+              [
+                l10n('powerplayOperations.label.recordedPledge'),
+                p.power ?? (p.pledge_known ? l10n('powerplayOperations.text.notPledged') : null),
+              ],
+              [
+                l10n('powerplayOperations.label.affiliatedSuperpower'),
+                meta?.allegiance &&
+                  gameLabel(locale, 'allegiance', meta.allegiance, meta.allegiance),
+              ],
+              [l10n('powerplayOperations.label.headquartersReference'), meta?.hq],
+              [l10n('powerplayOperations.label.journalModel'), text.model(p.model)],
+              [l10n('powerplayOperations.label.rank'), formatNumber(p.rank)],
+              [l10n('powerplayOperations.label.merits'), formatNumber(p.merits)],
             ]}
           />
-          <p>
-            Power management and reward claims take place in Elite Dangerous. FrameShift does not
-            pledge, defect or leave a power for you.
-          </p>
+          <p>{l10n('powerplayOperations.text.powerManagementReward')}</p>
           <PowerRewards c={c} />
         </StudioModal>
       )}
       {dialog === 'sources' && (
-        <StudioModal title="Powerplay sources and coverage" onClose={() => setDialog(undefined)}>
-          <p>
-            Local journal observations are available offline and are never uploaded by this module.
-            Older records show their original observation date. A weekly boundary flags territorial
-            evidence as stale without resetting personal merits.
-          </p>
-          <p>
-            EliteHub Vault read-only GraphQL is available through the Intelligence view with
-            separate consent. The older Systems, Targets and Strategy views continue to use your
-            local journal observations. EDPowerPlay is a public mechanics reference, not an
-            integrated data source. No undocumented endpoints, portraits, logos or galaxy datasets
-            are copied.
-          </p>
-          <p>
-            Rules: pp2-local-2026-10-23. Progression is a reference calculation; recorded rank stays
-            authoritative. The reward list covers signature modules only.
-          </p>
+        <StudioModal
+          title={l10n('powerplayOperations.title.powerplaySourcesCoverage')}
+          onClose={() => setDialog(undefined)}
+        >
+          <p>{l10n('powerplayOperations.text.localJournalObservations')}</p>
+          <p>{l10n('powerplayOperations.text.elitehubVaultRead')}</p>
+          <p>{l10n('powerplayOperations.text.rulesPp2Local')}</p>
           <ul>
             <li>
               <a
@@ -726,7 +882,7 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                 target="_blank"
                 rel="noreferrer"
               >
-                Frontier journal manual (legacy schema baseline)
+                {l10n('powerplayOperations.text.frontierJournalManual')}
               </a>
             </li>
             <li>
@@ -735,22 +891,22 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
                 target="_blank"
                 rel="noreferrer"
               >
-                EDCD Powerplay 2.0 event schema audit
+                {l10n('powerplayOperations.text.edcdPowerplayEvent')}
               </a>
             </li>
             <li>
               <a href="https://edpowerplay.com/guide" target="_blank" rel="noreferrer">
-                Public support-range mechanics
+                {l10n('powerplayOperations.text.publicSupportRange')}
               </a>
             </li>
             <li>
               <a href="https://inara.cz/elite/logbook/84502/" target="_blank" rel="noreferrer">
-                Player-observed rank progression reference
+                {l10n('powerplayOperations.text.playerObservedRank')}
               </a>
             </li>
             <li>
               <a href="https://newp.io/ppmodules" target="_blank" rel="noreferrer">
-                Limited reward reference
+                {l10n('powerplayOperations.text.limitedRewardReference')}
               </a>
             </li>
           </ul>
@@ -760,30 +916,34 @@ export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean 
   );
 }
 function TargetNotes({ target, scope }: { target: SavedPowerTarget; scope: string }) {
+  const { t: l10n } = useTranslation('powerplay');
   const [note, setNote] = useState(target.note),
     [priority, setPriority] = useState(target.priority),
     [saved, setSaved] = useState(false);
   return (
     <div className="pp-target-notes">
       <label>
-        My priority
+        {l10n('targetNotes.text.myPriority')}
         <select
-          aria-label="Saved target priority"
+          aria-label={l10n('targetNotes.accessible.savedTargetPriority')}
           value={priority}
           onChange={(e) => {
-            setPriority(e.target.value as typeof priority);
+            if (!isOneOf(targetPriorities, e.target.value)) return;
+            setPriority(e.target.value);
             setSaved(false);
           }}
         >
-          {['Normal', 'High', 'Low'].map((p) => (
-            <option key={p}>{p}</option>
+          {targetPriorities.map((p) => (
+            <option key={p} value={p}>
+              {l10n(priorityLabels[p])}
+            </option>
           ))}
         </select>
       </label>
       <label>
-        My target notes
+        {l10n('targetNotes.text.myTargetNotes')}
         <textarea
-          aria-label="Target notes"
+          aria-label={l10n('targetNotes.accessible.targetNotes')}
           maxLength={500}
           value={note}
           onChange={(e) => {
@@ -793,7 +953,10 @@ function TargetNotes({ target, scope }: { target: SavedPowerTarget; scope: strin
         />
       </label>
       <small>
-        {note.length} / 500 · saved {formatTime(target.savedAt)}
+        {l10n('targetNotes.message.saved', {
+          length: note.length,
+          value2: formatTime(target.savedAt),
+        })}
       </small>
       <div className="pp-actions">
         <button
@@ -802,11 +965,13 @@ function TargetNotes({ target, scope }: { target: SavedPowerTarget; scope: strin
             void editPowerTarget(scope, target.id, { note, priority })?.then((ok) => setSaved(ok));
           }}
         >
-          Save notes
+          {l10n('targetNotes.action.saveNotes')}
         </button>
-        <button onClick={() => removePowerTarget(scope, target.id)}>Remove target</button>
+        <button onClick={() => removePowerTarget(scope, target.id)}>
+          {l10n('targetNotes.action.removeTarget')}
+        </button>
       </div>
-      {saved && <p role="status">Notes saved locally.</p>}
+      {saved && <p role="status">{l10n('targetNotes.text.notesSavedLocally')}</p>}
     </div>
   );
 }

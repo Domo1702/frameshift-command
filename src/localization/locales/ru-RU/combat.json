@@ -1,0 +1,661 @@
+{
+  "combatPanelLayout": {
+    "action": {
+      "doneArranging": "Готово",
+      "arrangePanels": "Упорядочить панели",
+      "resetPanelOrder": "Сбросить порядок панелей",
+      "retrySavingArrangement": "Повторить сохранение порядка"
+    },
+    "text": {
+      "dragPanelHandle": "Перетащите панель за маркер или используйте её кнопки со стрелками. «Мой корабль» всегда остаётся вверху."
+    },
+    "accessible": {
+      "combatPanels": "Боевые панели",
+      "move": "Переместить {{title}}",
+      "moveEarlier": "Переместить {{title}} выше",
+      "moveLater": "Переместить {{title}} ниже"
+    },
+    "title": {
+      "dragUseArrow": "Перетащите или используйте клавиши со стрелками"
+    },
+    "message": {
+      "loadFailed": "Не удалось загрузить расположение панелей. Откройте «Боевые операции» заново, чтобы повторить попытку.",
+      "saveFailed": "Не удалось сохранить расположение панелей. Повторите попытку, чтобы сохранить текущий порядок.",
+      "panelMoved": "Панель «{{title}}» перемещена.",
+      "defaultOrderRestored": "Порядок панелей по умолчанию восстановлен."
+    }
+  },
+  "hullImage": {
+    "text": {
+      "hullIllustrationUnavailable": "Изображение корпуса недоступно"
+    }
+  },
+  "combatShipStatus": {
+    "text": {
+      "hull": "Корпус",
+      "unavailable": "Недоступно",
+      "lastReported": "Последние данные",
+      "shields": "Щиты",
+      "chargeUnavailable": "Заряд в % недоступен",
+      "lastReportedShield": "Последнее известное состояние щита",
+      "hardpoints": "Точки подвеса",
+      "deployed": "ВЫДВИНУТЫ",
+      "retracted": "УБРАНЫ",
+      "fireGroup": "Группа огня",
+      "fuel": "Топливо",
+      "cargo": "Груз",
+      "lowFuelWarning": "Предупреждение о малом запасе топлива",
+      "lastRecordedFit": "Последняя запись · оснащение изменилось",
+      "lastRecorded": "Последняя запись",
+      "weapon": "Оружие",
+      "baseDamage": "Базовый урон",
+      "clipReserve": "Магазин / запас",
+      "disabledRecordedFit": "Отключено в записанном оснащении",
+      "noAmmunition": "Без боеприпасов",
+      "noRecordedHardpoints": "Для этого корабля нет записанных точек подвеса.",
+      "ammoLastRecorded": "Боезапас — по последней записи, стрельба не отслеживается. Базовый урон не учитывает изменения от модификаций.",
+      "fuelFed": "Питание от топлива"
+    },
+    "accessible": {
+      "hullLastReported": "Корпус · последние данные",
+      "liveShields": "Щиты в реальном времени",
+      "powerAllocation": "Распределение энергии",
+      "pips": "{{name}}: {{value}} ед. энергии",
+      "fittedHardpointsAmmunition": "Установленное оружие и боезапас",
+      "recordedHardpointRows": "Записанные точки подвеса"
+    },
+    "heading": {
+      "powerAllocation": "Распределение энергии",
+      "fittedHardpointsAmmunition": "Установленное оружие и боезапас"
+    },
+    "label": {
+      "flightAssist": "Помощь в полёте",
+      "silentRunning": "Тихий ход",
+      "massLock": "Массовая блокировка",
+      "heatWarning": "Перегрев"
+    },
+    "damage": {
+      "thermal": "Термический",
+      "kinetic": "Кинетический",
+      "explosive": "Взрывной",
+      "absolute": "Абсолютный",
+      "antiXeno": "Антиксено",
+      "unknown": "Неизвестно"
+    },
+    "message": {
+      "ammunition": "{{clip}} / {{reserve}}",
+      "ammunitionEach": "{{clip}} / {{reserve}} каждое"
+    }
+  },
+  "state": {
+    "text": {
+      "unavailable": "Недоступно"
+    }
+  },
+  "meter": {
+    "text": {
+      "unavailable": "Недоступно"
+    }
+  },
+  "duration": {
+    "text": {
+      "inactive": "Неактивно"
+    }
+  },
+  "ownShip": {
+    "title": {
+      "myShipCombat": "Мой корабль — боевое состояние",
+      "shipStatus": "Состояние корабля"
+    },
+    "text": {
+      "recordedCapacity": "Записанная вместимость ",
+      "knownTank": "Известный бак ",
+      "firegroup": "Группа огня ",
+      "unavailable": "Недоступно",
+      "hardpoints": "Точки подвеса",
+      "deployed": "ВЫДВИНУТЫ",
+      "retracted": "УБРАНЫ",
+      "heatWarningState": "Состояние перегрева неизвестно",
+      "overheatingDetected": "Обнаружен перегрев",
+      "noActiveOverheat": "Нет активного предупреждения о перегреве",
+      "lowFuelWarning": "Предупреждение о малом запасе топлива"
+    },
+    "accessible": {
+      "powerDistribution": "Распределение энергии"
+    },
+    "label": {
+      "mainFuel": "Основной бак"
+    },
+    "meter": {
+      "cargoHold": "Грузовой отсек",
+      "cargoLastReported": "Грузовой отсек · последние данные"
+    }
+  },
+  "loadout": {
+    "title": {
+      "miningLoadoutConfigured": "Оснащение для добычи · настроено",
+      "weaponUtilityLoadout": "Оружие и вспомогательное оснащение"
+    },
+    "text": {
+      "configuredLoadout": "Настроенное оснащение",
+      "illustrativeHullSchematic": "Схема корпуса (иллюстрация)",
+      "enabled": "Включено",
+      "disabled": "Отключено",
+      "noRecorded": "Нет записанных ",
+      "miningToolsControllers": "инструментов добычи или контроллеров",
+      "weaponsUtilities": "оружия или вспомогательных модулей",
+      "loadoutChangedCached": "Оснащение изменилось · конфигурация из кэша",
+      "lastRecordedConfiguration": "Последняя записанная конфигурация",
+      "notFiringAmmunition": " · без телеметрии стрельбы и боезапаса"
+    }
+  },
+  "activityList": {
+    "text": {
+      "targetLockLost": "Захват цели потерян",
+      "unit": "1 единица",
+      "quantityUnreported": "Количество не указано",
+      "noRecordedActivity": "В этом режиме не зафиксировано активности."
+    },
+    "event": {
+      "prospectedAsteroid": "Астероид разведан",
+      "miningRefined": "Единица переработана",
+      "collectCargo": "Груз подобран",
+      "asteroidCracked": "Астероид расколот",
+      "shipTargeted": "Сканирование цели",
+      "underAttack": "Под атакой",
+      "shieldState": "Состояние щитов",
+      "hullDamage": "Повреждение корпуса",
+      "bounty": "Получена награда за голову",
+      "factionKillBond": "Получена боевая облигация",
+      "capShipBond": "Облигация за флагман",
+      "redeemVoucher": "Ваучер обналичен",
+      "pvpKill": "Записано PvP-уничтожение",
+      "died": "Потеря своего корабля",
+      "heatWarning": "Предупреждение о перегреве",
+      "heatDamage": "Тепловой урон",
+      "interdiction": "Перехват"
+    }
+  },
+  "preferences": {
+    "text": {
+      "cockpitPreferences": "Настройки кабины",
+      "recentHistory": "Недавняя история",
+      "totalCollectorCapacity": "Переопределить общую ёмкость дронов-сборщиков",
+      "collectorLifetimeOverride": "Переопределить время жизни дрона-сборщика (секунды)",
+      "show": "Показывать ",
+      "speechAlsoRequires": "Для озвучивания также должны быть включены голосовые оповещения и соответствующие параметры событий добычи и прочих событий. Существующие назначения голосов и устройств вывода сохраняются."
+    },
+    "option": {
+      "autoStart": "Автозапуск сессий",
+      "notifications": "Уведомления в реальном времени",
+      "speech": "Соответствующие голосовые оповещения",
+      "compact": "Компактный вид",
+      "animations": "Ненавязчивые анимации",
+      "estimates": "Показывать оценку стоимости"
+    }
+  },
+  "sessionSummary": {
+    "title": {
+      "miningSession": "Сеанс добычи",
+      "combatSession": "Боевой сеанс"
+    },
+    "label": {
+      "prospectedReports": "Отчёты изыскателей",
+      "reportedMotherlodes": "Найдено богатых жил",
+      "asteroidsCracked": "Расколото астероидов",
+      "refinedUnits": "Переработано единиц",
+      "cargoPickups": "Подобрано груза",
+      "estimatedRefinedValue": "Оценочная стоимость переработанного",
+      "estimatedRefinedValueH": "Оценочная стоимость переработанного / ч",
+      "bountiesAwarded": "Получено наград за голову",
+      "bondsAwarded": "Получено военных облигаций",
+      "bountiesRedeemed": "Погашено наград за голову",
+      "bondsRedeemed": "Погашено военных облигаций",
+      "confirmedPvpKills": "Подтверждённые PvP-победы",
+      "ownLosses": "Собственные потери"
+    },
+    "text": {
+      "sessionInactiveStart": "Сеанс неактивен. Запустите его вручную или включите автозапуск для следующей активности.",
+      "awardEventsNot": "События наград — это не общий счётчик убийств. Суммы непогашенных наград не вычисляются.",
+      "noMatchingRecorded": "Нет подходящих записанных рыночных цен. Стоимость недоступна.",
+      "someQuantitiesUnreported": "Часть количеств не сообщена",
+      "estimatesOff": "Оценки отключены",
+      "partialPricesMissing": "Частично · не хватает некоторых цен",
+      "firstMinute": "Первая минута…",
+      "estimateFrom": "{{source}} · оценка, а не заработанные кредиты",
+      "estimateFromPartial": "{{source}} · оценка, а не заработанные кредиты · Нет данных: {{missing}}"
+    },
+    "reference": {
+      "quote": "{{source}} · {{date}}",
+      "quoteHistorical": "Архив: {{source}} · {{date}}",
+      "sell": "цена продажи · {{source}} · {{date}}",
+      "sellHistorical": "Прошлая цена продажи · {{source}} · {{date}}",
+      "average": "средняя по галактике · {{source}} · {{date}}",
+      "averageHistorical": "Прошлая средняя по галактике · {{source}} · {{date}}",
+      "recordedMarket": "записанный рынок",
+      "manualEstimate": "Ручная оценка"
+    }
+  },
+  "combatChart": {
+    "accessible": {
+      "retainedCombatActivity": "Сохранённая боевая активность за последние двадцать минут"
+    },
+    "text": {
+      "min": "−20 мин",
+      "now": "Сейчас",
+      "bountyAwardsBond": "Награды за голову · военные облигации · PvP-события (сохранённые записи)"
+    }
+  },
+  "operationsCockpit": {
+    "action": {
+      "sessionRunning": "Сеанс идёт",
+      "startSession": "Начать сеанс",
+      "resetSession": "Сбросить сеанс",
+      "stop": "Остановить",
+      "cockpitSettings": "Настройки кабины"
+    },
+    "text": {
+      "systemUnavailable": "Система недоступна",
+      "status": "Статус {{value}}",
+      "noStatusTimestamp": "Нет времени статуса",
+      "simulatedReplayNot": "ВОСПРОИЗВЕДЕНИЕ СИМУЛЯЦИИ · не телеметрия живой игры",
+      "selectCommanderConnect": "Выберите командира или подключите папку журнала.",
+      "lastReported": "ПОСЛЕДНИЕ ДАННЫЕ",
+      "illustrativeArtworkNot": "Иллюстрация · не отсканированная модель",
+      "prospected": "Разведано ",
+      "olderSnapshot": " · более старый снимок",
+      "awaitingProspectorReport": "Ожидание отчёта дрона-изыскателя в этой системе и на этом корабле.",
+      "system": "Система ",
+      "bodyRing": "Тело / кольцо ",
+      "reserveLevel": "Уровень запасов ",
+      "noReportedComposition": "Состав не получен.",
+      "materialProportionsAs": "Доли материалов — как в отчёте, без расчётного остатка.",
+      "timedEstimateEarly": "Оценка по таймеру, ранние потери не учитываются. Ёмкость нескольких контроллеров общая.",
+      "noRecordedRefinery": "Записей о завершённой переработке нет.",
+      "cargoInventoryUnavailable": "Содержимое грузового отсека этого корабля недоступно.",
+      "refineryBinFill": "Заполнение ячеек устройства переработки / число фрагментов: недоступно",
+      "estimatedCargoValue": "Оценочная стоимость груза ",
+      "partialEstimate": " · частичная оценка",
+      "illustrativeHullArtwork": "Иллюстрация корпуса · не изображение с камеры",
+      "pilot": "Пилот",
+      "unscanned": "Не просканирован",
+      "combatRank": "Боевой ранг ",
+      "legalStatus": "Правовой статус ",
+      "faction": "Фракция ",
+      "bounty": "Награда за голову",
+      "unscannedUnavailable": "Не просканирован / недоступно",
+      "scanStage": "Этап сканирования ",
+      "staleSnapshot": " · устаревший снимок",
+      "noCurrentTarget": "Нет захваченной цели. Выберите и просканируйте корабль в игре.",
+      "noCompletedCombat": "Завершённых боевых сеансов нет.",
+      "liveMeansRecent": "«LIVE» означает свежий соответствующий отчёт о состоянии. Данные астероида, цели, корпуса, оснащения и инвентаря — последние полученные. Число дронов-сборщиков — оценка по таймеру. Текущая температура в %, ячейки устройства переработки и полный список ближайших контактов не передаются.",
+      "notReported": "Нет данных",
+      "coreNotReported": "Нет данных о ядре",
+      "nextExpiry": "Следующее истечение ~{{time}}",
+      "configuredCapacity": "Заданная ёмкость: {{capacity}}",
+      "estimatesSaveFailed": "Не удалось сохранить оценки цен для добычи."
+    },
+    "heading": {
+      "liveMining": "Добыча в реальном времени",
+      "combatOperations": "Боевые операции",
+      "sessionRefinedUnits": "Переработано за сеанс",
+      "lastReportedCargo": "Груз по последним данным"
+    },
+    "accessible": {
+      "combatViews": "Боевые разделы"
+    },
+    "title": {
+      "noCommanderSelected": "Командир не выбран",
+      "currentProspectedAsteroid": "Текущий разведанный астероид",
+      "prospectorReadout": "Данные дрона-изыскателя",
+      "limpets": "Дроны",
+      "basedObservedLaunches": "По наблюдаемым запускам и наименьшему известному времени жизни. Ранняя гибель дронов и сбор одной целью не учитываются.",
+      "recentMiningActivity": "Недавняя добыча",
+      "refinedUnitsCargo": "Переработанное и груз",
+      "currentScannedTarget": "Текущая просканированная цель",
+      "recentCombatEvents": "Недавние боевые события",
+      "recentScansNot": "Недавние сканирования · не текущие контакты",
+      "awardsRedemptions": "Награды и погашения",
+      "completedCombatSessions": "Завершённые боевые сеансы",
+      "recordedOperationsHistory": "История записанных операций"
+    },
+    "label": {
+      "contentClassification": "Классификация содержимого",
+      "remainingSnapshot": "Остаток · снимок",
+      "coreReport": "Отчёт о ядре",
+      "recordedCargo": "Записанный груз",
+      "estimatedActiveCollectors": "Активных дронов-сборщиков (оценка)",
+      "targetShieldsLast": "Щиты цели · последние данные",
+      "targetHullLast": "Корпус цели · последние данные"
+    },
+    "message": {
+      "bountiesAwarded": "Получено наград за голову: {{value}} · военных облигаций: {{value2}}",
+      "bountiesRedeemed": "Погашено наград за голову: {{value}} · военных облигаций: {{value2}}",
+      "sessionHistory": "История сеансов ({{length}})",
+      "refinedUnits": "{{system}} · {{value2}} —{{value3}}{{value4}} · переработано: {{value5}} ед.",
+      "refinedUnitCount_one": "{{count}} ед.",
+      "refinedUnitCount_few": "{{count}} ед.",
+      "refinedUnitCount_many": "{{count}} ед.",
+      "refinedUnitCount_other": "{{count}} ед."
+    },
+    "tab": {
+      "liveCombat": "Текущий бой",
+      "targets": "Цели",
+      "bounties": "Награды",
+      "history": "История"
+    },
+    "content": {
+      "high": "Высокое",
+      "medium": "Среднее",
+      "low": "Низкое"
+    }
+  },
+  "targetList": {
+    "text": {
+      "pilotUnscanned": "Пилот не просканирован",
+      "stage": " · этап",
+      "unscanned": "Не просканирован",
+      "noTargetScan": "Отчётов о сканировании целей нет."
+    }
+  },
+  "miningWorkspace": {
+    "accessible": {
+      "miningWorkspace": "Рабочая область добычи"
+    },
+    "action": {
+      "liveMining": "Добыча в реальном времени",
+      "locationsSearches": "Места и поиск"
+    },
+    "message": {
+      "viewLoadFailed": "Не удалось загрузить выбранный вид добычи.",
+      "viewSaveFailed": "Не удалось сохранить выбранный вид добычи."
+    }
+  },
+  "combatReplay": {
+    "accessible": {
+      "combatJournalReplay": "Воспроизведение боевого журнала"
+    },
+    "heading": {
+      "combatJournalReplay": "Воспроизведение боевого журнала"
+    },
+    "action": {
+      "loadDemoData": "Загрузить демо-данные",
+      "restartReplay": "Начать воспроизведение заново",
+      "nextJournalEvent": "Следующее событие журнала"
+    },
+    "text": {
+      "combatReplayCould": "Не удалось загрузить воспроизведение боя.",
+      "startOfReplay": "Начало воспроизведения",
+      "reported": "Есть данные"
+    },
+    "label": {
+      "demoData": "Демо-данные",
+      "event": "Событие",
+      "targetLock": "Захват цели",
+      "bountiesEarned": "Сумма наград за голову",
+      "bondsEarned": "Сумма военных облигаций",
+      "recordedBountiesRedeemed": "Записано погашенных наград за голову",
+      "estimatedMissionProgress": "Расчётный прогресс миссии"
+    },
+    "message": {
+      "eventCount": "События: {{cursor}} / {{total}}"
+    }
+  },
+  "missionDetails": {
+    "text": {
+      "deadlinePassed": "Срок истёк",
+      "countCheckedGame": "Счёт, проверенный в игре",
+      "wing": "Звено",
+      "soloOrUnreported": "Одиночная или нет данных"
+    },
+    "action": {
+      "recordCheckedCount": "Записать проверенный счёт"
+    },
+    "label": {
+      "issuer": "Заказчик",
+      "targetFaction": "Целевая фракция",
+      "destination": "Пункт назначения",
+      "deadline": "Срок",
+      "requiredCount": "Требуемое количество",
+      "estimatedProgress": "Расчётный прогресс",
+      "manuallyVerifiedCount": "Счёт, проверенный вручную",
+      "assignment": "Назначение"
+    },
+    "status": {
+      "active": "Активна",
+      "notInLatestSnapshot": "Нет в последнем списке активных миссий",
+      "completed": "Выполнена",
+      "failed": "Провалена",
+      "abandoned": "Отменена",
+      "unknown": "Неизвестно"
+    }
+  },
+  "profiles": {
+    "text": {
+      "combatProfile": "Боевой профиль",
+      "freshScanWindow": "Окно свежести сканирования (секунды)",
+      "showOlderScans": "Показывать старые сканирования с пометкой «устарело»",
+      "showMissionSession": "Показывать полосу миссий и сеанса",
+      "showPilotNames": "Показывать имена пилотов в истории целей",
+      "savedProfileName": "Имя сохранённого профиля",
+      "showTargetCondition": "Показывать снимки состояния цели",
+      "showReportedBounty": "Показывать награду за голову при сканировании",
+      "showPips": "Показывать распределение энергии",
+      "showWing": "Показывать данные звена",
+      "hullWarningPercent": "Порог предупреждения о корпусе (%)",
+      "missionExpiryMinutes": "Предупреждение о сроке миссии (минуты, 0 — отключить)",
+      "highValueAward": "Порог крупной награды за голову (Cr, 0 — отключить)"
+    },
+    "action": {
+      "saveCombatProfile": "Сохранить боевой профиль",
+      "saveUnderName": "Сохранить под этим именем",
+      "restoreDefaultSettings": "Восстановить настройки по умолчанию",
+      "load": "Загрузить"
+    },
+    "option": {
+      "balanced": "Сбалансированный",
+      "defensive": "Оборонительный полёт",
+      "bountyHunting": "Охота за головами",
+      "conflictZone": "Зона конфликта",
+      "mission": "Боевые миссии"
+    }
+  },
+  "combatIntelligence": {
+    "action": {
+      "adjustCombatHud": "Настроить макет боевого HUD",
+      "exportLedgerSessions": "Экспортировать журнал наград и сеансы",
+      "startCombatSession": "Начать боевой сеанс",
+      "endCombatSession": "Завершить боевой сеанс"
+    },
+    "accessible": {
+      "combatIntelligenceViews": "Разделы боевой аналитики"
+    },
+    "text": {
+      "simulatedReplaySeparate": "Воспроизведение симуляции · отдельные данные командира",
+      "combatJournalObservations": "Не удалось загрузить боевые наблюдения из журнала.",
+      "loadingCombatObservations": "Загрузка боевых наблюдений…",
+      "combatHistoryAppears": "История боёв появится после подключения журнала командира.",
+      "noTargetScans": "Сканирований целей не записано.",
+      "unreportedShip": "Корабль неизвестен",
+      "checkEstimatedProgress": "Сверяйте расчётный прогресс с панелью миссий в игре.",
+      "noMassacreAssassination": "Миссий на массовое уничтожение или убийство не записано.",
+      "manualCountAudit": "Ручная сверка счёта",
+      "filterTransactions": "Фильтр транзакций",
+      "systemUnreported": "Система неизвестна",
+      "recentCombatEvents": "Недавние боевые события",
+      "currentShipLoadout": "Данных о текущем оснащении корабля нет.",
+      "unreported": "Нет данных",
+      "unconfirmed": "Не подтверждено",
+      "unavailable": "Недоступно",
+      "online": "Активны",
+      "offline": "Отключены",
+      "on": "Вкл.",
+      "off": "Выкл.",
+      "deployed": "Выдвинуты",
+      "retracted": "Убраны",
+      "charging": "Заряжается",
+      "cooldown": "Охлаждение",
+      "active": "Активен",
+      "idle": "Неактивен",
+      "player": "Игрок",
+      "npc": "НИП",
+      "lastRecordedLoadout": "Последнее записанное оснащение",
+      "unavailableFromJournal": "Недоступно в журнале"
+    },
+    "heading": {
+      "defensiveStatus": "Состояние защиты",
+      "recordedTargetScans": "Записанные сканирования целей",
+      "combatMissions": "Боевые миссии",
+      "combatRewardLedger": "Журнал боевых наград",
+      "combatSessions": "Боевые сеансы",
+      "shipIntelligence": "Сведения о кораблях",
+      "combatEvidence": "Боевые данные"
+    },
+    "option": {
+      "allTransactions": "Все операции",
+      "bounties": "Награды за голову",
+      "combatBonds": "Военные облигации",
+      "unmatchedRedemptions": "Погашения без пары"
+    },
+    "message": {
+      "mission": "Миссия {{missionId}} · по отчёту: {{reportedProgress}}",
+      "saveFailed": "Боевой аналитике не удалось сохранить изменение.",
+      "brokerRate": "Ставка брокера {{percent}}%"
+    },
+    "tab": {
+      "overview": "Обзор",
+      "targetHistory": "История целей",
+      "missions": "Миссии",
+      "rewardLedger": "Журнал наград",
+      "sessions": "Сеансы",
+      "ship": "Корабль",
+      "profiles": "Профили",
+      "diagnostics": "Диагностика"
+    },
+    "label": {
+      "shieldState": "Состояние щитов",
+      "lastReportedHull": "Корпус · последние данные",
+      "hullObservation": "Наблюдение корпуса",
+      "pipAllocation": "Распределение SYS / ENG / WEP",
+      "controlledVehicle": "Управляемый транспорт",
+      "fireGroup": "Группа огня (индекс журнала)",
+      "flightAssist": "Помощь в полёте",
+      "hardpoints": "Точки подвеса",
+      "fsd": "РСД",
+      "wingmatesReported": "Участников звена по отчёту",
+      "fighterCondition": "Состояние истребителя по отчёту",
+      "scanStage": "Этап сканирования",
+      "legalStatusAtScan": "Правовой статус при сканировании",
+      "rank": "Боевой ранг",
+      "faction": "Фракция",
+      "bountyAtScan": "Награда за голову при сканировании",
+      "shieldsAtScan": "Щиты при сканировании",
+      "hullAtScan": "Корпус при сканировании",
+      "subsystemAtScan": "Подсистема при сканировании",
+      "subsystemHealthAtScan": "Состояние подсистемы при сканировании",
+      "powerAffiliation": "Принадлежность к державе",
+      "pilot": "Пилот",
+      "bountiesEarned": "Сумма наград за голову",
+      "bondsEarned": "Сумма военных облигаций",
+      "combatBondsEarned": "Сумма военных облигаций",
+      "bountiesRedeemedNet": "Погашено наград за голову (нетто)",
+      "combatBondsRedeemedNet": "Погашено военных облигаций (нетто)",
+      "pendingEstimate": "Ожидается по сопоставленным записям журнала (оценка)",
+      "valueAtRisk": "Стоимость под угрозой после потерь",
+      "combatMissionsPaid": "Оплачено боевых миссий",
+      "rebuysRecorded": "Записанные выкупы",
+      "sessionExpenses": "Расходы на ремонт, заправку и боеприпасы, записанные за сеансы",
+      "netCashFlow": "Записанный чистый денежный поток",
+      "unmatchedRedemptions": "Погашения без пары",
+      "session": "Сеанс",
+      "started": "Начат",
+      "bountyAwards": "Число наград за голову",
+      "bondAwards": "Число военных облигаций",
+      "pvpKills": "PvP-победы",
+      "attacksReported": "Атак по отчётам",
+      "ownLosses": "Собственные потери",
+      "ended": "Завершён",
+      "losses": "Потери",
+      "ship": "Корабль",
+      "loadoutEvidence": "Источник данных об оснащении",
+      "observation": "Наблюдение",
+      "rebuyQuote": "Стоимость выкупа по отчёту",
+      "hudLifecycle": "Жизненный цикл HUD",
+      "lastTargetObservation": "Последнее наблюдение цели",
+      "statusAge": "Возраст статуса",
+      "hudProcessing": "Обработка HUD",
+      "unjournaledReadings": "Дистанция до цели, заряд своих щитов, заряд конденсатора"
+    },
+    "vehicle": {
+      "cockpit": "Кабина",
+      "onFoot": "Пешком",
+      "srv": "Планетоход",
+      "fighter": "Истребитель",
+      "taxi": "Такси",
+      "multicrew": "Мультиэкипаж",
+      "mothership": "Корабль-носитель",
+      "unknown": "Неизвестно"
+    },
+    "lifecycle": {
+      "initialising": "Инициализация",
+      "replaying": "Воспроизведение",
+      "discovering": "Поиск",
+      "live": "В реальном времени",
+      "degraded": "Ограниченно"
+    },
+    "transaction": {
+      "award": "Награда записана",
+      "matchedRedemption": "Погашение с парой",
+      "unmatchedRedemption": "Погашение без пары",
+      "lossUncertain": "Возможная потеря ваучеров",
+      "cost": "Выкуп записан",
+      "sessionExpense": "Расход сеанса записан",
+      "missionPayout": "Миссия оплачена"
+    },
+    "outcome": {
+      "submitted": "Подчинился перехвату",
+      "forcedDrop": "Перехват выбил из суперкруиза",
+      "interdicted": "Сообщено о перехвате",
+      "interdictionSucceeded": "Перехват удался",
+      "interdictionFailed": "Попытка перехвата не удалась",
+      "interdictionAttempted": "Попытка перехвата",
+      "escaped": "Уход от перехвата",
+      "attackReported": "Сообщено об атаке",
+      "pvpKill": "Записано PvP-уничтожение",
+      "fighterDestroyed": "Истребитель уничтожен",
+      "commanderLoss": "Гибель командира"
+    }
+  },
+  "format": {
+    "timeUnavailable": "Время недоступно",
+    "valueUnavailable": "Значение недоступно"
+  },
+  "telemetry": {
+    "simulated": "Имитация воспроизведения",
+    "disconnected": "Отключено",
+    "unavailable": "Телеметрия недоступна",
+    "notOwnShip": "Не в своём корабле",
+    "stale": "Последние данные · устарели",
+    "live": "Текущее состояние"
+  },
+  "operationWarning": {
+    "title": {
+      "overheating": "ПЕРЕГРЕВ",
+      "underAttack": "ПОД АТАКОЙ",
+      "shieldsRestored": "ЩИТЫ ВОССТАНОВЛЕНЫ",
+      "shieldsDown": "ЩИТЫ ОТКЛЮЧЕНЫ",
+      "hullDamage": "ПОВРЕЖДЕНИЕ КОРПУСА",
+      "heatWarning": "ПРЕДУПРЕЖДЕНИЕ О ПЕРЕГРЕВЕ",
+      "heatDamage": "ТЕПЛОВОЙ УРОН",
+      "interdiction": "ПЕРЕХВАТ",
+      "shipLoss": "КОРАБЛЬ ПОТЕРЯН",
+      "combatEvent": "БОЕВОЕ СОБЫТИЕ",
+      "danger": "ФЛАГ ОПАСНОСТИ"
+    },
+    "detail": {
+      "overheating": "Активно предупреждение о перегреве",
+      "recordedEvent": "Записанное событие · {{time}}",
+      "danger": "Текущее состояние корабля сообщает об опасности"
+    }
+  }
+}

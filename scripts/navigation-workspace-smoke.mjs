@@ -128,7 +128,11 @@ async function until(fn, label) {
 const snapshot = () => invoke('get_snapshot');
 const commander = async () => (await snapshot()).state.commanders['NAV-QA:Live'];
 const control = (action, value = null) =>
-  invoke('navigation_action', { commanderId: 'NAV-QA:Live', demo: false, action, value });
+  invoke('navigation_action', {
+    commanderId: 'NAV-QA:Live',
+    demo: false,
+    request: { action, value },
+  });
 async function open() {
   session = (
     await request('POST', '/session', {

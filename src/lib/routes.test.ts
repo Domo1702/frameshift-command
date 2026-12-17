@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coordinates, orderMissionStops } from './routes';
+import { coordinates, orderMissionStops, type Stop } from './routes';
 import { proposalDraft, evaluate } from './builder';
 import { engineerReferences, engineerRankCheck, engineerKey } from './engineers';
 import type { Commander } from './types';
@@ -29,7 +29,9 @@ describe('Routes, access evidence and reviewed drafts', () => {
     expect(route.stops.map((s) => s.system)).toEqual(['Near', 'Far']);
     expect(route.distance).toBe(20);
     expect(stops).toEqual(before);
-    expect(() => orderMissionStops([0, 0, 0], Array(21).fill(stops[0]))).toThrow('20 stops');
+    expect(() => orderMissionStops([0, 0, 0], new Array<Stop>(21).fill(stops[0]))).toThrow(
+      '20 stops',
+    );
   });
   it('requires observed rank and does not equate it to engineer unlock', () => {
     const ref = engineerReferences.find((r) => r.name === 'Felicity Farseer')!;

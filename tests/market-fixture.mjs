@@ -1,4 +1,5 @@
 import { consoleSnapshot } from './console-fixture.mjs';
+/** A synthetic snapshot in the app's shape. @returns {import('../src/lib/types').Snapshot} */
 export function marketSnapshot() {
   const snapshot = consoleSnapshot(),
     c = snapshot.state.commanders[snapshot.state.active];

@@ -25,13 +25,12 @@ const scan: MiningSpotScan = {
     },
   ],
 };
+const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
 beforeEach(() => {
   useApp.setState({ searchRadii: { hge: 100, mining: 100 } });
   vi.mocked(scan.refresh).mockClear();
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: { writeText: vi.fn().mockResolvedValue(undefined) },
-  });
+  writeText.mockClear();
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
 });
 afterEach(cleanup);
 it('uses readable journal reserve labels and keeps missing reserves unknown', () => {
@@ -65,10 +64,11 @@ it('shows real hotspot details, pristine evidence, distance and a system-only co
   expect(screen.getByText('Reported')).toBeVisible();
   expect(screen.getByText('12.4 LY')).toBeVisible();
   expect(screen.getByText('Pristine', { selector: '.mining-reserve' })).toBeVisible();
-  await act(async () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Copy system Nearby System' })),
-  );
-  expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Nearby System');
+  await act(() => {
+    fireEvent.click(screen.getByRole('button', { name: 'Copy system Nearby System' }));
+    return Promise.resolve();
+  });
+  expect(writeText).toHaveBeenCalledWith('Nearby System');
   expect(screen.getByRole('button', { name: 'Copy system Nearby System' })).toHaveTextContent(
     'Copied',
   );

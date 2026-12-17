@@ -1,4 +1,4 @@
-import type { Commander, JournalRecord } from './types';
+import type { Commander } from './types';
 import { stationKind, stationTypeKey } from './station-location';
 
 export const systemBackgrounds = [
@@ -46,7 +46,10 @@ export function systemBackground(c?: Commander) {
     index(c.companion?.DashboardArtwork?.systemIndex) % systemBackgrounds.length
   ];
 }
-export function stationBackground(c: Commander | undefined, station: JournalRecord) {
+export function stationBackground(
+  c: Commander | undefined,
+  station: { StationType?: string | null },
+) {
   const kind = stationKind(station.StationType);
   const number = index(c?.companion?.DashboardArtwork?.stationIndex);
   if (kind === 'surface') return surfaceBackgrounds[number % surfaceBackgrounds.length];

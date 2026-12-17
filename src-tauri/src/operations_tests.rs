@@ -51,8 +51,10 @@ fn collector_launches_are_scoped_idempotent_persistent_and_cleared_on_departure(
     let raw = serde_json::to_value(&s).unwrap();
     let mut s: GalaxyState = serde_json::from_value(raw).unwrap();
     assert_eq!(
-        s.commanders["F1:Live"].operations.collector_launches[0]["ship"],
-        "1"
+        s.commanders["F1:Live"].operations.collector_launches[0]
+            .ship
+            .as_deref(),
+        Some("1")
     );
     send(&mut s, 4, "SupercruiseEntry", json!({}), false);
     assert!(s.commanders["F1:Live"]
@@ -85,9 +87,11 @@ fn collector_launches_are_scoped_idempotent_persistent_and_cleared_on_departure(
 }
 #[test]
 fn saved_price_and_collector_inputs_are_bounded() {
-    let mut p = operations::Preferences::default();
-    p.collector_capacity = Some(9999);
-    p.collector_lifetime = Some(99999);
+    let mut p = operations::Preferences {
+        collector_capacity: Some(9999),
+        collector_lifetime: Some(99999),
+        ..Default::default()
+    };
     p.price_quotes.insert(
         "tritium".into(),
         operations::PriceQuote {
@@ -146,7 +150,7 @@ fn mining_reports_replace_and_inventory_does_not_double_count() {
     assert_eq!(ops.mining.counts["prospected"], 2);
     assert_eq!(ops.mining.counts["motherlodes"], 1);
     assert_eq!(ops.mining.counts["unknown_pickup_quantity"], 1);
-    assert!(ops.prospector.as_ref().unwrap().get("Remaining").is_none());
+    assert!(ops.prospector.as_ref().unwrap().remaining.is_none());
     send(&mut s, 7, "SupercruiseEntry", json!({}), false);
     assert!(s.commanders["F1:Live"].operations.prospector.is_none());
 }
@@ -162,9 +166,9 @@ fn scan_stages_loss_switching_and_health_are_not_merged() {
             false,
         );
         let target = s.commanders["F1:Live"].operations.target.as_ref().unwrap();
-        assert_eq!(target.get("PilotName").is_some(), stage >= 1);
-        assert_eq!(target.get("HullHealth").is_some(), stage >= 2);
-        assert_eq!(target.get("Bounty").is_some(), stage >= 3);
+        assert_eq!(target.pilot_name.is_some(), stage >= 1);
+        assert_eq!(target.hull_health.is_some(), stage >= 2);
+        assert_eq!(target.bounty.is_some(), stage >= 3);
     }
     send(
         &mut s,
@@ -178,7 +182,7 @@ fn scan_stages_loss_switching_and_health_are_not_merged() {
         .target
         .as_ref()
         .unwrap()
-        .get("PilotName")
+        .pilot_name
         .is_none());
     send(
         &mut s,
@@ -188,7 +192,13 @@ fn scan_stages_loss_switching_and_health_are_not_merged() {
         false,
     );
     assert!(s.commanders["F1:Live"].operations.target.is_none());
-    send(&mut s, 8, "HullDamage", json!({"Health":0.8}), false);
+    send(
+        &mut s,
+        8,
+        "HullDamage",
+        json!({"Health":0.8,"PlayerPilot":true,"Fighter":false}),
+        false,
+    );
     send(
         &mut s,
         9,
@@ -197,14 +207,23 @@ fn scan_stages_loss_switching_and_health_are_not_merged() {
         false,
     );
     assert_eq!(
-        s.commanders["F1:Live"].operations.hull.as_ref().unwrap()["value"],
+        s.commanders["F1:Live"]
+            .operations
+            .hull
+            .as_ref()
+            .unwrap()
+            .value,
         0.8
     );
     send(&mut s, 10, "ShieldState", json!({"ShieldsUp":false}), false);
     send(&mut s, 11, "ShieldState", json!({"ShieldsUp":true}), false);
-    assert_eq!(
-        s.commanders["F1:Live"].operations.shields.as_ref().unwrap()["up"],
-        true
+    assert!(
+        s.commanders["F1:Live"]
+            .operations
+            .shields
+            .as_ref()
+            .unwrap()
+            .up
     );
 }
 #[test]
@@ -338,8 +357,8 @@ fn own_loss_closes_existing_session_and_manual_archives_survive_rebuild() {
     send(&mut s, 2, "Bounty", json!({"TotalReward":100}), false);
     send(&mut s, 3, "Died", json!({}), false);
     let o = &mut s.commanders.get_mut("F1:Live").unwrap().operations;
-    assert_eq!(o.sessions[0]["session"]["counts"]["own_losses"], 1);
-    assert_eq!(o.sessions[0]["session"]["counts"]["bounty_credits"], 100);
+    assert_eq!(o.sessions[0].session.counts["own_losses"], 1);
+    assert_eq!(o.sessions[0].session.counts["bounty_credits"], 100);
     operations::control(o, "combat", "reset", "2026-11-01T12:00:04Z");
     let mut next = GalaxyState::default();
     operations::seed_controls(&s, &mut next);
@@ -372,53 +391,164 @@ fn combat_outing_keeps_awards_across_travel_but_clears_local_contacts() {
     let mut s = state();
     send(&mut s, 2, "Bounty", json!({"TotalReward":100}), false);
     send(&mut s, 3, "MiningRefined", json!({"Type":"gold"}), false);
-    send(&mut s, 4, "ShipTargeted", json!({"TargetLocked":true,"Ship":"python","ScanStage":3}), false);
+    send(
+        &mut s,
+        4,
+        "ShipTargeted",
+        json!({"TargetLocked":true,"Ship":"python","ScanStage":3}),
+        false,
+    );
     let started = s.commanders["F1:Live"].operations.combat.started.clone();
-    for (i,event,extra) in [
-        (5,"StartJump",json!({"JumpType":"Supercruise"})),
-        (6,"SupercruiseEntry",json!({})),
-        (7,"SupercruiseExit",json!({"Body":"Sol 1"})),
-        (8,"Docked",json!({"StationName":"Test"})),
-        (9,"Undocked",json!({})),
-        (10,"StartJump",json!({"JumpType":"Hyperspace"})),
-        (11,"FSDJump",json!({"StarSystem":"Sirius"})),
-        (12,"CarrierJump",json!({"StarSystem":"Sol"})),
+    for (i, event, extra) in [
+        (5, "StartJump", json!({"JumpType":"Supercruise"})),
+        (6, "SupercruiseEntry", json!({})),
+        (7, "SupercruiseExit", json!({"Body":"Sol 1"})),
+        (8, "Docked", json!({"StationName":"Test"})),
+        (9, "Undocked", json!({})),
+        (10, "StartJump", json!({"JumpType":"Hyperspace"})),
+        (11, "FSDJump", json!({"StarSystem":"Sirius"})),
+        (12, "CarrierJump", json!({"StarSystem":"Sol"})),
     ] {
-        send(&mut s,i,event,extra,false);
-        let ops=&s.commanders["F1:Live"].operations;
-        assert_eq!(ops.combat.counts["bounty_credits"],100,"{event}");
-        assert_eq!(ops.combat.started,started,"{event}");
+        send(&mut s, i, event, extra, false);
+        let ops = &s.commanders["F1:Live"].operations;
+        assert_eq!(ops.combat.counts["bounty_credits"], 100, "{event}");
+        assert_eq!(ops.combat.started, started, "{event}");
         assert!(ops.target.is_none());
     }
     assert!(s.commanders["F1:Live"].operations.mining.started.is_none());
-    send(&mut s,13,"Bounty",json!({"TotalReward":200}),false);
-    send(&mut s,14,"RedeemVoucher",json!({"Type":"bounty","Amount":300}),false);
-    let ops=&s.commanders["F1:Live"].operations;
-    assert_eq!(ops.combat.counts["bounty_credits"],300);
-    assert_eq!(ops.combat.counts["bounty_redeemed"],300);
-    send(&mut s,15,"Shutdown",json!({}),false);
-    let ops=&s.commanders["F1:Live"].operations;
+    send(&mut s, 13, "Bounty", json!({"TotalReward":200}), false);
+    send(
+        &mut s,
+        14,
+        "RedeemVoucher",
+        json!({"Type":"bounty","Amount":300}),
+        false,
+    );
+    let ops = &s.commanders["F1:Live"].operations;
+    assert_eq!(ops.combat.counts["bounty_credits"], 300);
+    assert_eq!(ops.combat.counts["bounty_redeemed"], 300);
+    send(&mut s, 15, "Shutdown", json!({}), false);
+    let ops = &s.commanders["F1:Live"].operations;
     assert!(ops.combat.started.is_none());
-    assert_eq!(ops.sessions[0]["session"]["counts"]["bounty_credits"],300);
+    assert_eq!(ops.sessions[0].session.counts["bounty_credits"], 300);
 }
 
 #[test]
 fn starting_active_combat_is_idempotent_and_reset_still_excludes_old_awards() {
-    let mut s=state();
-    send(&mut s,2,"Bounty",json!({"TotalReward":100}),false);
-    let before=serde_json::to_value(&s.commanders["F1:Live"].operations).unwrap();
-    operations::control(&mut s.commanders.get_mut("F1:Live").unwrap().operations,"combat","start","2026-11-01T12:00:03Z");
-    assert_eq!(serde_json::to_value(&s.commanders["F1:Live"].operations).unwrap(),before);
-    operations::control(&mut s.commanders.get_mut("F1:Live").unwrap().operations,"combat","reset","2026-11-01T12:00:04Z");
-    let mut rebuilt=GalaxyState::default();
-    operations::seed_controls(&s,&mut rebuilt);
-    send(&mut rebuilt,0,"LoadGame",json!({"FID":"F1","Commander":"QA","ShipID":1}),true);
-    send(&mut rebuilt,1,"Location",json!({"StarSystem":"Sol"}),true);
-    send(&mut rebuilt,2,"Bounty",json!({"TotalReward":100}),true);
-    send(&mut rebuilt,5,"Bounty",json!({"TotalReward":200}),true);
-    send(&mut rebuilt,6,"SupercruiseEntry",json!({}),true);
-    assert_eq!(rebuilt.commanders["F1:Live"].operations.combat.counts["bounty_credits"],200);
-    send(&mut rebuilt,7,"ShipyardSwap",json!({"ShipID":2,"ShipType":"Mamba"}),false);
-    assert!(rebuilt.commanders["F1:Live"].operations.combat.started.is_none());
-    assert_eq!(rebuilt.commanders["F1:Live"].operations.sessions[0]["session"]["counts"]["bounty_credits"],200);
+    let mut s = state();
+    send(&mut s, 2, "Bounty", json!({"TotalReward":100}), false);
+    let before = serde_json::to_value(&s.commanders["F1:Live"].operations).unwrap();
+    operations::control(
+        &mut s.commanders.get_mut("F1:Live").unwrap().operations,
+        "combat",
+        "start",
+        "2026-11-01T12:00:03Z",
+    );
+    assert_eq!(
+        serde_json::to_value(&s.commanders["F1:Live"].operations).unwrap(),
+        before
+    );
+    operations::control(
+        &mut s.commanders.get_mut("F1:Live").unwrap().operations,
+        "combat",
+        "reset",
+        "2026-11-01T12:00:04Z",
+    );
+    let mut rebuilt = GalaxyState::default();
+    operations::seed_controls(&s, &mut rebuilt);
+    send(
+        &mut rebuilt,
+        0,
+        "LoadGame",
+        json!({"FID":"F1","Commander":"QA","ShipID":1}),
+        true,
+    );
+    send(
+        &mut rebuilt,
+        1,
+        "Location",
+        json!({"StarSystem":"Sol"}),
+        true,
+    );
+    send(&mut rebuilt, 2, "Bounty", json!({"TotalReward":100}), true);
+    send(&mut rebuilt, 5, "Bounty", json!({"TotalReward":200}), true);
+    send(&mut rebuilt, 6, "SupercruiseEntry", json!({}), true);
+    assert_eq!(
+        rebuilt.commanders["F1:Live"].operations.combat.counts["bounty_credits"],
+        200
+    );
+    send(
+        &mut rebuilt,
+        7,
+        "ShipyardSwap",
+        json!({"ShipID":2,"ShipType":"Mamba"}),
+        false,
+    );
+    assert!(rebuilt.commanders["F1:Live"]
+        .operations
+        .combat
+        .started
+        .is_none());
+    assert_eq!(
+        rebuilt.commanders["F1:Live"].operations.sessions[0]
+            .session
+            .counts["bounty_credits"],
+        200
+    );
+}
+
+#[test]
+fn live_events_raise_one_rust_decided_alert_per_kind_and_cooldown() {
+    let mut s = GalaxyState::default();
+    let at =
+        |offset_s: i64| (chrono::Utc::now() + chrono::Duration::seconds(offset_s)).to_rfc3339();
+    let mut send =
+        |seq: u64, v: Value, historical: bool| s.apply(&v, &format!("live:{seq}"), historical);
+    send(
+        0,
+        json!({"event":"LoadGame","FID":"F1","Commander":"QA","ShipID":1,"Ship":"python","timestamp":at(-5)}),
+        true,
+    );
+    send(
+        1,
+        json!({"event":"Location","StarSystem":"Sol","timestamp":at(-5)}),
+        true,
+    );
+    {
+        let ops = &mut s.commanders.get_mut("F1:Live").unwrap().operations;
+        ops.combat_settings.notifications = true;
+    }
+    let hull = |health: f64, when: String| json!({"event":"HullDamage","Health":health,"PlayerPilot":true,"Fighter":false,"timestamp":when});
+    let mut send =
+        |seq: u64, v: Value, historical: bool| s.apply(&v, &format!("live:{seq}"), historical);
+    send(2, hull(0.2, at(-4)), true);
+    send(3, hull(0.9, at(-3)), false);
+    send(4, hull(0.2, at(-2)), false);
+    send(5, hull(0.1, at(-1)), false);
+    let ops = &s.commanders["F1:Live"].operations;
+    assert_eq!(
+        ops.alerts.len(),
+        1,
+        "replayed, above-threshold and cooled-down events add nothing"
+    );
+    let alert = &ops.alerts[0];
+    assert_eq!(alert.id, "live:4:hull");
+    assert_eq!(alert.alert.severity, crate::alert_rules::Severity::Critical);
+    assert!(alert.popup && !alert.speech);
+    assert_eq!(alert.system, "Sol");
+}
+
+#[test]
+fn alerts_respect_the_commanders_channels() {
+    let mut s = state();
+    let now = chrono::Utc::now().to_rfc3339();
+    s.apply(
+        &json!({"event":"UnderAttack","timestamp":now}),
+        "live:9",
+        false,
+    );
+    assert!(
+        s.commanders["F1:Live"].operations.alerts.is_empty(),
+        "both channels off"
+    );
 }

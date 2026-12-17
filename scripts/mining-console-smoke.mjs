@@ -76,8 +76,6 @@ writeFileSync(
   }),
 );
 const digest = (b) => createHash('sha256').update(b).digest('hex');
-const original = readFileSync(journal),
-  originalMarket = readFileSync(marketPath);
 const driver = spawn(
   process.env.TAURI_DRIVER || 'F:\\AI Tools\\Creator\\.tools\\cargo\\bin\\tauri-driver.exe',
   [

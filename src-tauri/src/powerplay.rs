@@ -1,8 +1,9 @@
 //! Original, observation-only Powerplay projection. Schema audit: docs/powerplay-sources.md.
-use crate::state::{Commander, Evidence};
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use crate::state::{Commander, Evidence, GameMode};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::Value;
 use std::collections::BTreeMap;
+use ts_rs::TS;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -35,8 +36,38 @@ pub struct Activity {
     pub delta: Option<i64>,
     pub total: Option<u64>,
     pub reported_gain: Option<i64>,
-    pub detail: String,
+    /// What the record adds to its event; `None` when it says nothing more.
+    #[serde(deserialize_with = "stored_detail")]
+    pub detail: Option<ActivityDetail>,
     pub evidence: Evidence,
+}
+
+/// What a recorded activity adds to its event. The screens put it into words through
+/// `powerplay:powerplayTerms.detail.<code>`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "code", rename_all = "camelCase")]
+#[ts(export, rename = "PowerplayActivityDetail")]
+pub enum ActivityDetail {
+    /// `PowerplayMerits` moved the merit balance; the activity that earned the merits is not known.
+    Reconciled,
+    /// The event names a power other than the recorded pledge; the profile is unchanged.
+    OtherPower,
+    /// A collection or delivery: `kind` is the journal's name for what was moved. Merits are not inferred.
+    Quantity {
+        amount: u64,
+        kind: String,
+    },
+    QuantityUnknown,
+}
+
+/// Reads a stored activity's `detail`. Records saved before details were codes hold English text.
+fn stored_detail<'de, D: Deserializer<'de>>(stored: D) -> Result<Option<ActivityDetail>, D::Error> {
+    // WHY: the text is not read back into a code: the Powerplay projection upgrade (`db.rs`, version 2) rebuilds
+    // every record from the journal, so an English detail only lives until then.
+    match Value::deserialize(stored)? {
+        Value::String(_) => Ok(None),
+        value => Option::<ActivityDetail>::deserialize(value).map_err(serde::de::Error::custom),
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SystemObservation {
@@ -63,8 +94,8 @@ fn string(v: &Value, k: &str) -> Option<String> {
         .filter(|s| !s.is_empty() && s.len() <= 200)
         .map(str::to_string)
 }
-pub fn model(mode: &str, timestamp: &str) -> String {
-    if mode.contains("Legacy") || (!timestamp.is_empty() && timestamp < "2024-10-31") {
+pub fn model(mode: GameMode, timestamp: &str) -> String {
+    if mode == GameMode::Legacy || (!timestamp.is_empty() && timestamp < "2024-10-31") {
         "legacy"
     } else if timestamp.len() >= 10 {
         "powerplay-2"
@@ -95,12 +126,9 @@ fn switch(p: &mut Powerplay, power: Option<String>) {
     p.pledge_known = true;
     p.power = power;
 }
-fn observation(v: &Value, evidence: &Evidence, mode: &str) -> Option<SystemObservation> {
+fn observation(v: &Value, evidence: &Evidence, mode: GameMode) -> Option<SystemObservation> {
     let name = string(v, "StarSystem")?;
-    let id = v["SystemAddress"]
-        .as_u64()
-        .map(|n| n.to_string())
-        .unwrap_or_else(|| format!("name:{}", name.to_lowercase()));
+    let id = crate::system_address::system_key(crate::system_address::SystemAddress::of(v), &name);
     let coords = v["StarPos"]
         .as_array()
         .filter(|a| a.len() == 3)
@@ -149,7 +177,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         p.session_change = 0;
     }
     if matches!(event, "Location" | "FSDJump" | "CarrierJump") {
-        if let Some(row) = observation(v, evidence, &c.mode) {
+        if let Some(row) = observation(v, evidence, c.mode) {
             p.systems.insert(row.id.clone(), row);
             p.revision += 1;
         }
@@ -162,7 +190,7 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
         return;
     }
     let mut delta = None;
-    let mut detail = event.to_string();
+    let mut detail = None;
     let event_power = string(v, "Power");
     match event {
         "PowerplayJoin" => {
@@ -222,33 +250,39 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
                         p.merits = Some(total);
                         p.merits_at = Some(evidence.observed_at.clone());
                     }
-                    detail = "Merit balance reconciled; activity attribution unavailable".into();
+                    detail = Some(ActivityDetail::Reconciled);
                 } else if let Some(rank) = v["Rank"].as_u64().and_then(|n| u32::try_from(n).ok()) {
                     p.rank = Some(rank);
                     p.rank_at = Some(evidence.observed_at.clone());
                 }
             } else {
-                detail = "Power differs from the recorded pledge; profile unchanged".into();
+                detail = Some(ActivityDetail::OtherPower);
             }
         }
         "PowerplayCollect" | "PowerplayDeliver" => {
-            detail = match (
-                v["Count"].as_u64(),
-                string(v, "Type_Localised").or_else(|| string(v, "Type")),
-            ) {
-                (Some(n), Some(kind)) => format!("{event}: {n} × {kind}; merits not inferred"),
-                _ => format!("{event}; quantity or resource unknown; merits not inferred"),
-            };
+            detail = Some(
+                match (
+                    v["Count"].as_u64(),
+                    string(v, "Type_Localised").or_else(|| string(v, "Type")),
+                ) {
+                    (Some(amount), Some(kind)) => ActivityDetail::Quantity { amount, kind },
+                    _ => ActivityDetail::QuantityUnknown,
+                },
+            );
         }
         _ => {}
     }
-    p.model = model(&c.mode, &evidence.observed_at);
-    if ["PowerplayMerits", "PowerplayRank"].contains(&event) && !c.mode.contains("Legacy") {
+    p.model = model(c.mode, &evidence.observed_at);
+    if ["PowerplayMerits", "PowerplayRank"].contains(&event) && c.mode != GameMode::Legacy {
         p.model = "powerplay-2".into();
     }
     p.evidence = Some(evidence.clone());
     p.revision += 1;
-    let context = c.system["StarSystem"].as_str().map(str::to_string);
+    let context = c
+        .system
+        .as_ref()
+        .and_then(|s| s.star_system.as_deref())
+        .map(str::to_string);
     p.recent.push(Activity {
         id: evidence.source_id.clone(),
         timestamp: evidence.observed_at.clone(),
@@ -280,6 +314,21 @@ pub fn apply(c: &mut Commander, v: &Value, evidence: &Evidence) {
     }
     // Preserve existing Dashboard pledge/allegiance behavior with a merged snapshot.
     if p.pledge_known {
-        c.companion.insert("Powerplay".into(),json!({"event":if p.power.is_none(){"PowerplayLeave"}else{"Powerplay"},"Power":p.power,"Rank":p.rank,"Merits":p.merits,"timestamp":evidence.observed_at,"evidence":evidence}));
+        c.companion.powerplay = Some(crate::companion::PowerplayPledge {
+            event: Some(
+                if p.power.is_none() {
+                    "PowerplayLeave"
+                } else {
+                    "Powerplay"
+                }
+                .into(),
+            ),
+            timestamp: Some(evidence.observed_at.clone()),
+            power: p.power.clone(),
+            rank: p.rank.map(u64::from),
+            merits: p.merits,
+            evidence: Some(evidence.clone()),
+            other: Default::default(),
+        });
     }
 }

@@ -24,10 +24,7 @@ fn main() {
             c.materials.len(),
             c.ships.len(),
             c.engineers.len(),
-            c.missions
-                .values()
-                .filter(|m| m["status"] == "Active")
-                .count()
+            c.missions.values().filter(|m| m.is_active()).count()
         );
     }
 }

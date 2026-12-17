@@ -76,6 +76,8 @@ it('distinguishes energy, fuel-fed, zero, partial and unsupported observations',
   expect(rows.map((r) => r.ammo)).toEqual(['energy', 'fuel', 'recorded', 'recorded', 'unknown']);
   expect(rows[3].clip).toBeNull();
   expect(rows[4].baseDamage).toBe('Unavailable');
+  expect(rows[4].damage).toBeNull();
+  expect(rows.slice(0, 4).every((r) => r.damage?.length)).toBe(true);
   expect(combatHardpoints(ship([]))).toEqual([]);
   expect(combatHardpoints()).toEqual([]);
 });
