@@ -1,6 +1,6 @@
 {
   "name": "frameshift-command",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
     "test:ui": "playwright test",
     "tauri": "tauri",
     "desktop:dev": "npm run build:hud && tauri dev --features desktop",
-    "desktop:build": "tauri build --features desktop",
+    "desktop:build": "tauri build --features desktop --config src-tauri/tauri.production.conf.json",
     "check": "tsc -b && tsc --noEmit -p tests",
     "localization:audit": "node scripts/localization-audit.mjs",
     "i18n:validate": "node scripts/i18n.mjs validate",

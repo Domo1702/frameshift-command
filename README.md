@@ -2,20 +2,11 @@
 
 FrameShift Command is a local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
 
-The **FrameShift 2.0 Preview** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection opens pages and answers route, ship build, engineering, engineer, Powerplay target, HGE and Tactical HUD tools; while it is connected, Elite Intel voices FrameShift's announcements by default. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
+**FrameShift Command 2.0.0** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection opens pages and answers route, ship build, engineering, engineer, Powerplay target, HGE and Tactical HUD tools; while it is connected, Elite Intel voices FrameShift's announcements by default. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
 
-## FrameShift 2.0 Preview installers
+## Production release 2.0.0
 
-Private builds from branch `2.0.0`. The current installers report version `2.0.0-rc.1`. GitHub retains the workflow downloads for three days.
-
-| Platform | Package | Download and setup |
-| --- | --- | --- |
-| Windows x64 | NSIS setup | [Private Windows artifact](https://github.com/Domo1702/frameshift-command/actions/runs/48022623754/artifacts/16151613592) · [Windows setup](docs/INSTALL-WINDOWS.md) |
-| Linux x86-64 | DEB, RPM and AppImage | [Private Linux artifacts](https://github.com/Domo1702/frameshift-command/actions/runs/48068148994/artifacts/16173415941) · [Linux setup](docs/INSTALL-LINUX.md) |
-
-On the build PC, the verified copies are in `.tools/preview/delivery/Localization-L8/` as `FrameShift-2.0-Preview-windows-x64.exe` and `FrameShift-2.0-Preview-linux-x86_64.zip`. [SHA-256 and build receipts](docs/localization/LOCALIZATION_ARTIFACT_MANIFEST.md) · [Private build workflows](docs/PREVIEW.md#build-and-validation) · [Earlier Preview installers](docs/PREVIEW.md#historical-preview-downloads)
-
-**Stable v1.0.1** is available through the public release channel. [Stable Windows download](https://github.com/Domo1702/frameshift-command-releases/releases/tag/v1.0.1)
+The production source is prepared for the Windows x64 NSIS and Linux x86_64 DEB, RPM and AppImage builds. Public downloads remain on the existing stable release until the 2.0.0 installers have been verified and publication approved. [Public releases](https://github.com/Domo1702/frameshift-command-releases/releases) · [Production build procedure](docs/PRODUCTION-RELEASE.md)
 
 ## Languages
 
@@ -30,7 +21,7 @@ On the build PC, the verified copies are in `.tools/preview/delivery/Localizatio
 
 Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. The five translations are available in every build without native-speaker review; please report wording problems so they can be fixed. UK and Brazilian accent review is pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
 
-For the x64 Preview, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
+For x64 production, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
 
 ## Workspaces
 
@@ -53,7 +44,7 @@ Commander switching, separate Live/Legacy profiles, historical imports, isolated
 
 ## Install and connect
 
-Close FrameShift before installing the package for your platform. Launch **FrameShift Command Preview**, select your Commander, and connect your journal under **Settings → Journal Connection**. Use **Settings → Language & Voice** to choose languages and open **Voice library** for offline speech assets. The installed app runs without a separate server or developer tools. [Windows instructions](docs/INSTALL-WINDOWS.md) · [Linux instructions](docs/INSTALL-LINUX.md)
+Close FrameShift before installing the package for your platform. Launch **FrameShift Command**, select your Commander, and connect your journal under **Settings → Journal Connection**. Use **Settings → Language & Voice** to choose languages and open **Voice library** for offline speech assets. The installed app runs without a separate server or developer tools. [Windows instructions](docs/INSTALL-WINDOWS.md) · [Linux instructions](docs/INSTALL-LINUX.md)
 
 ## Evidence, notifications and privacy
 
