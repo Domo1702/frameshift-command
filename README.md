@@ -68,16 +68,16 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source, currently v1.0.1. |
+| `master` | Approved stable private source; 2.0.0 production candidate pending public release. |
 | `2.0.0` | Private development source branch. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
 
-New development goes to `2.0.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
+The `2.0.0` development branch is retained for release history; subsequent feature work uses a separate branch. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 ## Voice announcements
 
-Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. The Preview includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
+Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. FrameShift 2.0.0 includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
 
 Translators can work from a catalogue-only packet and provide screenshots or recordings made with synthetic data. [Translator guide](docs/localization/LOCALIZATION_TRANSLATOR_GUIDE.md) · [Localization documentation and attribution](docs/localization/LOCALIZATION_DOCUMENTATION_INDEX.md) · [Changelog](CHANGELOG.md)
 
@@ -127,4 +127,4 @@ Use **Export SQLite backup** before replacing data or downgrading. Backups conta
 - [Architecture](ARCHITECTURE.md) · [Privacy configuration](docs/API-CONFIGURATION.md) · [Updates](docs/UPDATES.md)
 - [Data provenance](docs/DATA-SOURCES.md) · [Ship catalogue notices](data/SHIP-CATALOG-NOTICES.md) · [Coriolis licence](data/CORIOLIS-LICENSE.md)
 
-Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. Use the Preview validation report for the current candidate.
+Elite Dangerous and associated game assets belong to Frontier Developments. FrameShift Command is an independent companion app. Bundled artwork is illustrative and does not establish a ship's live paint job or fitted weapons. See the production release procedure for final package verification.

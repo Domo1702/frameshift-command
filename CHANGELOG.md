@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-rc.1 Preview · Unreleased
+## 2.0.0 · Pending public release
 
 - Added an English master catalogue and translations into German, French, Spanish, Russian and Brazilian Portuguese. Language selection, locale-aware formatting and translated accessibility labels update at runtime.
 - The five translations are available in every build without native-speaker review. **Settings → Language & Voice** says the review is pending and asks commanders to report wording problems, which are fixed as they are reported.
