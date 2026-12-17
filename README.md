@@ -1,50 +1,80 @@
-# FrameShift Command
+# FrameShift Command 2.0
 
-FrameShift Command is a local-first Windows and Linux desktop companion for **Elite Dangerous: Odyssey**, built with Tauri, Rust, SQLite, React and TypeScript. Read-only journal updates drive the orange/cyan dashboard, fleet tools, engineering planners, exploration intelligence and Powerplay workspace.
+**Your local-first cockpit companion for Elite Dangerous: Odyssey.**
 
-**FrameShift Command 2.0.0** adds runtime language selection, localized game terminology and search, translated desktop overlays and notifications, and multilingual Supertonic 3 announcements. Mining, exploration, exobiology, combat, engineering, trade, navigation and Powerplay continue to use canonical game records. The optional Elite Intel connection opens pages and answers route, ship build, engineering, engineer, Powerplay target, HGE and Tactical HUD tools; while it is connected, Elite Intel voices FrameShift's announcements by default. [Preview setup](docs/PREVIEW.md) · [Elite Intel integration](docs/ELITE-INTEL.md)
+FrameShift Command turns your read-only game journals into a live command dashboard, with exploration, mining, combat, engineering, navigation, fleet and Powerplay tools. It runs locally on Windows and Linux, with optional community intelligence and Elite Intel voice integration.
 
-## Production release 2.0.0
+[![Release](https://img.shields.io/github/v/release/Domo1702/frameshift-command?label=Release)](https://github.com/Domo1702/frameshift-command/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Domo1702/frameshift-command/total?label=Downloads)](https://github.com/Domo1702/frameshift-command/releases)
 
-The production source is prepared for the Windows x64 NSIS and Linux x86_64 DEB, RPM and AppImage builds. Public downloads remain on the existing stable release until the 2.0.0 installers have been verified and publication approved. [Public releases](https://github.com/Domo1702/frameshift-command-releases/releases) · [Production build procedure](docs/PRODUCTION-RELEASE.md)
+## Download v2.0.0
+
+All packages below are for x64 / x86_64 PCs.
+
+| Platform | Package | Download |
+| --- | --- | --- |
+| Windows 10/11 | NSIS setup | [Windows x64 EXE](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_x64-setup.exe) |
+| Debian, Ubuntu and compatible distributions | DEB | [Linux DEB](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_amd64.deb) |
+| Fedora and compatible RPM distributions | RPM | [Linux RPM](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command-2.0.0-1.x86_64.rpm) |
+| Other compatible Linux distributions | AppImage | [Linux AppImage](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_amd64.AppImage) |
+
+[Release notes and all assets](https://github.com/Domo1702/frameshift-command/releases/tag/v2.0.0) · [Previous releases](https://github.com/Domo1702/frameshift-command/releases)
+
+## What's new in 2.0
+
+- **Multilingual cockpit:** switch interface language at runtime, with localized game terminology, search, notifications and overlay captions.
+- **Supertonic 3 voices:** local multilingual speech with separate interface and speech language choices. Install the verified voice runtime and model through Voice library; subsequent use can be offline.
+- **Tactical HUD:** dedicated native cockpit overlays and supported optional VR integration, with navigation, combat, mining and exobiology information. Availability and display behavior depend on the platform and runtime.
+- **Expanded Elite Intel integration:** open FrameShift pages, ask about routes, builds, engineering, engineers, Powerplay targets and HGE, and access Tactical HUD controls using a compatible Elite Intel version.
+- **Journal and workspace improvements:** improvements to journal processing, localized search and existing operational workspaces.
+
+## Your command centre
+
+| Workspace | What it provides |
+| --- | --- |
+| Dashboard | Commander, ship, current system and station data, contextual information and discovery alerts |
+| Navigation | Spansh route imports, saved routes, progress tracking and next-system copying |
+| Exploration & Exobiology | Scan findings, sample tracking, surface tools, EDSM coverage and conditional earnings estimates |
+| Mining & Commodities | Live prospector and refinement data, resource and market search, cargo-aware trade tools |
+| Combat | Recorded target, ship and shield status, bounties, sessions and history |
+| Materials & Engineering | Inventory, shortages, trade planning, engineer unlock and progression guidance |
+| Ships & Builds | Fleet and loadouts, engineering drafts, stored modules, saved builds and comparison |
+| System Search & HGE | System, station and outfitting search, faction-condition candidates and evidence labels |
+| Fleet Carrier | Recorded carrier status, services, tritium, capacity, jump history and countdown overlay |
+| Powerplay | Pledge, rank, merits, activity, targets and optional community intelligence |
+| Missions | Mission tracking, status and destination planning |
 
 ## Languages
 
-| Language | Native name | Interface | Overlays | Notifications | Supertonic |
-| --- | --- | --- | --- | --- | --- |
-| English | English | Master pack | Windows tested | Windows and browser tested | English, Windows playback tested |
-| German | Deutsch | Translated, review pending | Windows tested | Browser fixtures | German, Windows playback tested |
-| French | Français | Translated, review pending | Windows tested | Browser fixtures | French, Windows playback tested |
-| Spanish | Español | Translated, review pending | Windows tested | Browser fixtures | Spanish, Windows playback tested |
-| Russian | Русский | Translated, review pending | Windows tested | Browser fixtures | Russian, Windows playback tested |
-| Brazilian Portuguese | Português (Brasil) | Translated, review pending | Windows tested | Browser fixtures | Portuguese, Windows playback tested |
-
-Open **Settings → Language & Voice** to select a language or resolve the application language from the game journal or operating system. Speech can use a separate language or follow the application. Catalogue switching works offline. Provision the verified Supertonic runtime, model and voice styles once to use local speech offline. The model uses shared English and Portuguese language codes. The five translations are available in every build without native-speaker review; please report wording problems so they can be fixed. UK and Brazilian accent review is pending. [Language settings](docs/localization/LOCALIZATION_LANGUAGE_SETTINGS.md) · [Platform evidence](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md)
-
-For x64 production, use the NSIS setup on Windows with WebView2, or the DEB, RPM or AppImage package supplied for your Linux environment with WebKitGTK 4.1. Linux release acceptance, physical in-game overlays, and some installer lifecycle scenarios are still open. [Windows installation](docs/INSTALL-WINDOWS.md) · [Linux installation](docs/INSTALL-LINUX.md) · [Troubleshooting](docs/localization/LOCALIZATION_TROUBLESHOOTING.md)
-
-## Workspaces
-
-| Workspace | Features |
+| Language | Interface and speech |
 | --- | --- |
-| Dashboard | Commander/Ship, Current System and Station panels; contextual assistant; separate Mining/HGE/Exobiology panels; one current-system Exobiology possibility notice; mining notices grouped by body; live material storage feedback; compact sample collection cards with base/conditional bonus totals. |
-| Materials & Engineering | Compact 88-pixel Raw, Manufactured and Encoded cards with grades above icons and clear stock counts; separate Guardian/Thargoid rows; grade/search filters; watchlists, build shortages, trade planning, surface navigation, engineer progression and unlock planning. |
-| Missions | Consistent mission/status rows, compact filters, responsive cards, journal-record details and an optional destination planner. |
-| Ships & Builds | Recorded fleet/loadouts, stored module filters, fitting and engineering drafts, saved builds/comparison, FrameShift JSON/SLEF exchange, bundled artwork and optional local 3D models. Includes Anaconda Mk II support. |
-| System Search & HGE Finder | Journal and consented community intelligence, stations/services, a polished responsive Outfitting console, nearby faction-condition candidates, evidence labels, distances and system Copy controls. Predictions do not guarantee signals or drops. |
-| Navigation | Simple Spansh Neutron/Fleet Carrier JSON and English CSV import, saved-route library, journal-driven progress, copy-next, pause/resume and an optional independent HUD. Automatic route calculation remains unavailable. |
-| Live Mining, Mining & Commodities | Live prospector composition/content/core/remaining snapshots, recorded ship telemetry and loadout, refinement/pickup events, sessions/reset and optional dated-price estimates; existing reported hotspots and prospecting candidates, planetary resource searches, cargo-aware market handoffs, Buy/Sell searches with All / Rare / Standard filters and 142 rare goods, route planning and market alerts. Source age and coverage remain visible. |
-| Combat Operations | Live Combat, Targets, Bounties and History; stage-gated target snapshots, own shield state and last-reported hull, expiring warnings, configured weapons, bounded sessions, independent awards/redemptions and optional alerts. |
-| Explorer & Exobiology | Balanced overview with aligned Current System text, grouped collapsible Findings, route import/export and a visible Known / New / Unknown discovery column. Silver-grey and soft copper-red destination names show EDSM community coverage in Overview and Active Route. Planet targets and arrival-star journal evidence remain distinct; Copy and horizontal route numbers are preserved. Includes unsold estimates, sampling, surface trackers and history. |
-| Exobiology Intelligence | Audited conditions for 91 Odyssey species, with 89 yielding positive results in the bounded OD API comparison. Shared display/notification matching requires known audited conditions before automatic species naming. Includes DSS narrowing, species-inferred labels, regional/star/material conditions, observed genus evidence and optional Canonn reports. |
-| Fleet Carrier | Owned-carrier artwork/identity/location, recorded tritium and capacity, service status, jump history and an independent desktop countdown overlay with saved position, scale, opacity, lock and click-through recovery. |
-| Powerplay | Journal pledge, rank, merits and activity; local observations; targets/notes and bounded strategy; optional consented EliteHub Vault Intelligence with explicit evidence/coverage. |
+| English | English |
+| Deutsch | German |
+| Français | French |
+| Español | Spanish |
+| Русский | Russian |
+| Português (Brasil) | Brazilian Portuguese |
 
-Commander switching, separate Live/Legacy profiles, historical imports, isolated simulated replay, persistent preferences and signed automatic updates are retained. Responsive layouts support landscape windows and the primary **1080 × 960** half-screen portrait arrangement.
+Choose your language in **Settings → Language & Voice**. Translations are available in all builds; native-speaker review remains pending for the five translated languages. Please report wording issues.
 
-## Install and connect
+## Elite Intel integration
 
-Close FrameShift before installing the package for your platform. Launch **FrameShift Command**, select your Commander, and connect your journal under **Settings → Journal Connection**. Use **Settings → Language & Voice** to choose languages and open **Voice library** for offline speech assets. The installed app runs without a separate server or developer tools. [Windows instructions](docs/INSTALL-WINDOWS.md) · [Linux instructions](docs/INSTALL-LINUX.md)
+FrameShift can optionally connect to a compatible Elite Intel 2.0 build over a local connection.
+
+1. Start Elite Intel.
+2. In FrameShift, open **Settings → Integrations → Elite Intel**.
+3. Enable the connection and confirm the status is **Connected**.
+4. Use the supported voice tools for FrameShift pages, routes, engineering, builds, HGE, Powerplay and Tactical HUD.
+
+When the connection is ready, Elite Intel voices FrameShift announcements by default, avoiding overlapping speech. Otherwise, FrameShift can use its own Supertonic voice. The integration starts disabled and can be disconnected at any time.
+
+## Installation and updates
+
+**Windows:** Close FrameShift, back up your existing production profile, and run the NSIS installer. Microsoft Edge WebView2 is required; the installer can download it if necessary. Existing updater-enabled Windows installations can check **Settings → Data & Updates → Application Updates**. For backwards compatibility the updater still uses the [existing distribution repository](https://github.com/Domo1702/frameshift-command-releases/releases/latest). Windows updater artifacts are signed with the original application key; Windows Authenticode signing is not configured.
+
+**Linux:** Install the matching DEB or RPM using your distribution's package manager, or make the AppImage executable and launch it. WebKitGTK 4.1, GTK 3 and applicable graphics libraries are required. Linux updates are manual. Compatibility depends on your distribution, dependencies, display server and compositor.
+
+**First launch:** Select your Commander and connect your Elite Dangerous journal through **Settings → Journal Connection**. Windows normally uses `%USERPROFILE%\Saved Games\Frontier Developments\Elite Dangerous`. Linux can discover Steam/Proton journals; if necessary, select the journal folder manually in the Proton prefix. Node.js, Python and a separate server are not required.
 
 ## Evidence, notifications and privacy
 
@@ -68,10 +98,10 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Approved stable private source; 2.0.0 production candidate pending public release. |
-| `2.0.0` | Private development source branch. |
+| `master` | Stable production source for FrameShift Command 2.0.0. |
+| `2.0.0` | Development source branch retained for history. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
-| [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Stable installers, detached updater signatures and `latest.json`; no application source. |
+| [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Compatibility download and Windows updater channel; no application source. |
 
 The `2.0.0` development branch is retained for release history; subsequent feature work uses a separate branch. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
@@ -110,9 +140,9 @@ Build a signed stable installer with `scripts/build-desktop.ps1`. Publishing req
 
 Browser tests use Microsoft Edge on Windows and Playwright's bundled Chromium elsewhere, including CI (`npx playwright install chromium` once). Native smoke scripts use Tauri WebDriver and a matching Edge WebDriver, writing synthetic journals and isolated databases under ignored `.tools/` directories. Set `TAURI_DRIVER` and `EDGE_DRIVER` when needed. The update smoke checks/downloads signed artifacts without executing installation. Which smoke script to run when: [native smoke scripts](docs/SMOKE-TESTS.md).
 
-## Preview validation
+## Validation and platform limitations
 
-The Windows package passed extraction, the 36 language combinations and six-language playback checks. The Ubuntu runner verified package contents for DEB, RPM and AppImage and launched the installed DEB under Xvfb. Interactive installer lifecycle, Linux audio, in-game overlays and native-speaker review remain open. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
+The Windows Preview package passed extraction, the 36 language combinations and six-language playback checks. The production 2.0.0 Windows and Linux builds completed and passed packaged resource and native HUD checks. End-to-end production upgrade acceptance was not repeated. The Ubuntu runner verified package contents for DEB, RPM and AppImage and launched the installed DEB under Xvfb. Interactive installer lifecycle, Linux audio, in-game overlays and native-speaker review remain open. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
 
 ## Local data and recovery
 
