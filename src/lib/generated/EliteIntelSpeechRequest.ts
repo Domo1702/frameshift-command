@@ -3,4 +3,9 @@
 /**
  * What the main window sends to Elite Intel for the speech worker.
  */
-export type EliteIntelSpeechRequest = { "kind": "announce", id: string, text: string, lang: string, critical: boolean, } | { "kind": "cancel", id: string, };
+export type EliteIntelSpeechRequest = { "kind": "announce", id: string, text: string, lang: string, critical: boolean, 
+/**
+ * The line's category (`CATEGORIES` in `voice_core.rs`). Elite Intel skips the ones it narrates itself,
+ * exobiology, and reports them finished at once.
+ */
+category: string, } | { "kind": "cancel", id: string, };
