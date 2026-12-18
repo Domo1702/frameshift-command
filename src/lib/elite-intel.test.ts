@@ -122,7 +122,7 @@ async function ready<T extends Tools>(tools: T) {
 }
 
 const line = (id: string, critical = false) =>
-  ({ kind: 'announce', id, text: 'Shields down', lang: 'en', critical }) as const;
+  ({ kind: 'announce', id, text: 'Shields down', lang: 'en', critical, category: 'other' }) as const;
 async function speaking() {
   const f = fixture({ ...config, hudSpeech: true });
   await f.client.start();
@@ -171,6 +171,7 @@ it('reports each line finished once, when Elite Intel finishes or refuses it', a
     text: 'Shields down',
     lang: 'en',
     critical: true,
+    category: 'other',
   });
   socket.message({ version: 1, type: 'announce_result', id: 'sp-1', ok: true });
   socket.message({ version: 1, type: 'announce_finished', id: 'unrelated', ok: true });
@@ -208,6 +209,7 @@ it('accepts only well-formed speech requests from the speech worker', () => {
     text: 'Shields down',
     lang: 'en',
     critical: false,
+    category: 'exobiology',
   };
   expect(isEliteIntelSpeechRequest(announce)).toBe(true);
   expect(isEliteIntelSpeechRequest({ kind: 'cancel', id: 'sp-1' })).toBe(true);
@@ -220,6 +222,7 @@ it('accepts only well-formed speech requests from the speech worker', () => {
     { ...announce, text: undefined },
     { ...announce, lang: null },
     { ...announce, critical: 'no' },
+    { ...announce, category: undefined },
     { kind: 'cancel' },
   ])
     expect(isEliteIntelSpeechRequest(broken)).toBe(false);

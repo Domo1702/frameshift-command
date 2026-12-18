@@ -264,13 +264,14 @@ Without it FrameShift speaks locally and sends no announcements.
 
 ```json
 { "version": 1, "type": "announce", "id": "sp-41", "source": "frameshift-command",
-  "text": "Biological signals detected.", "lang": "en", "critical": false }
+  "text": "Biological signals detected.", "lang": "en", "critical": false, "category": "exobiology" }
 ```
 
 - `text` is spoken word for word. No language model sees it, and nothing rewords or translates it.
 - `lang` is the language `text` is written in: `en`, `ru`, `uk`, `de`, `fr`, `es`, `pt`, `pt-BR` or `it`. Elite Intel reads the line in that language whatever the commander's own language is. Without `lang` it reads it in the commander's language. Another value is refused with `unsupported_language`.
 - `critical: true` makes the line mission-critical. It cannot be interrupted by the commander's voice. It interrupts Elite Intel speech in progress and drops queued speech that could be interrupted (VEGA's answers among them), exactly as the commander's voice does, unless a mission-critical line is playing; then it waits for that line. Critical lines are exempt from the rate limit. Without `critical` the line is ordinary system speech, which the commander's voice can interrupt.
 - `id` is required for the lifecycle; a line without one gets no `announce_finished`.
+- `category` is the line's category in the scheduler: `hge`, `exobiology`, `mining` or `other` (`CATEGORIES` in `voice_core.rs`). Elite Intel narrates exobiology itself, its science officer calling out each sample, so it accepts an `exobiology` line, reports it finished at once with `ok: true` and does not speak it. Every other category is spoken. An Elite Intel older than this field ignores it and speaks every line.
 
 The existing rules still apply: control characters become spaces, at most 300 characters, and at most 5 accepted non-critical lines in any 10 seconds. Elite Intel answers at once with `announce_result`, which means accepted and queued, not heard:
 

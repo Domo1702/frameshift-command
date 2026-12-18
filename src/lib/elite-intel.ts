@@ -452,7 +452,8 @@ export function isEliteIntelSpeechRequest(value: unknown): value is EliteIntelSp
     value.kind === 'announce' &&
     typeof value.text === 'string' &&
     typeof value.lang === 'string' &&
-    typeof value.critical === 'boolean'
+    typeof value.critical === 'boolean' &&
+    typeof value.category === 'string'
   );
 }
 
@@ -796,6 +797,7 @@ export class EliteIntelClient {
         text: line.text,
         lang: line.lang,
         critical: line.critical,
+        category: line.category,
       });
     if (sent) this.unfinished.add(line.id);
     else this.deps.speechFinished?.(line.id, 'undelivered');
