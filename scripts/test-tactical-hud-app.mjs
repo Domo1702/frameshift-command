@@ -492,7 +492,7 @@ try {
       }, 'cargo companion reconciliation and low-limpet notification');
       await inspector.getByRole('button', { name: 'Trips', exact: true }).click();
       await inspector.getByRole('heading', { name: 'Production', exact: true }).waitFor();
-      await inspector.getByText('platinum · 2 t', { exact: true }).waitFor();
+      await inspector.getByText('Platinum · 2 t', { exact: true }).waitFor();
       await inspector.getByRole('button', { name: 'Profiles', exact: true }).click();
       await inspector.getByRole('button', { name: 'Duplicate profile', exact: true }).click();
       await until(
