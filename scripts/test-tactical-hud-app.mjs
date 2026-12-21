@@ -34,6 +34,39 @@ const powershell = (script) =>
     windowsHide: true,
     encoding: 'utf8',
   }).trim();
+// The probe and Preview host are test-owned windows. WScript.AppActivate can report success
+// without switching foreground input, so attach briefly to the foreground thread and verify the PID.
+function focusOwnedWindow(pid) {
+  const focused = powershell(`
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class HudFixtureFocus {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window,out uint pid);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint first,uint second,bool attach);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr window);
+}
+'@
+$target = (Get-Process -Id ${pid}).MainWindowHandle
+$owner = [uint32]0
+$foregroundThread = [HudFixtureFocus]::GetWindowThreadProcessId([HudFixtureFocus]::GetForegroundWindow(),[ref]$owner)
+$caller = [HudFixtureFocus]::GetCurrentThreadId()
+$attached = [HudFixtureFocus]::AttachThreadInput($caller,$foregroundThread,$true)
+try {
+  [void][HudFixtureFocus]::BringWindowToTop($target)
+  [void][HudFixtureFocus]::SetForegroundWindow($target)
+} finally {
+  if ($attached) { [void][HudFixtureFocus]::AttachThreadInput($caller,$foregroundThread,$false) }
+}
+Start-Sleep -Milliseconds 250
+[void][HudFixtureFocus]::GetWindowThreadProcessId([HudFixtureFocus]::GetForegroundWindow(),[ref]$owner)
+$owner
+`);
+  assert.equal(Number(focused), pid, 'synthetic desktop foreground window');
+}
 const hudPid = () =>
   Number(
     powershell(
@@ -330,12 +363,12 @@ try {
     );
     await until(async () => (await status()).visible, 'journal and window eligibility');
     await pin.uncheck();
-    powershell('(New-Object -ComObject WScript.Shell).AppActivate(' + fixture.pid + ')');
+    focusOwnedWindow(fixture.pid);
     await until(async () => {
       const value = await status();
       return value.focused && value.visible;
     }, 'focused game retains normal gameplay HUD');
-    powershell('(New-Object -ComObject WScript.Shell).AppActivate(' + app.pid + ')');
+    focusOwnedWindow(app.pid);
     await until(async () => {
       const value = await status();
       return !value.focused && !value.visible && value.reason === 'Game inactive';
