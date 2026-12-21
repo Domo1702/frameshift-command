@@ -368,6 +368,7 @@
       "resumeEligible": "Resume when eligible",
       "closeSupportReport": "Close support report",
       "reviewSupportReport": "Review support report",
+      "refreshDiagnostics": "Refresh diagnostics",
       "hideCapabilities": "Hide capabilities",
       "showCapabilities": "Show capabilities",
       "downloadSupportReport": "Download support report",
@@ -1041,6 +1042,8 @@
       "settingsUnreadable": "Saved HUD settings could not be read. Defaults are in use.",
       "telemetryUnavailable": "Production telemetry is unavailable.",
       "stateNotDelivered": "Tactical HUD state did not reach the desktop runtime.",
+      "artworkUnavailable": "Tactical HUD artwork could not be loaded. Restart the HUD to retry.",
+      "presentationRejected": "The Tactical HUD presentation could not be accepted. Review diagnostics.",
       "statusUnavailable": "Tactical HUD status unavailable."
     },
     "activity": {

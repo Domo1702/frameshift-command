@@ -205,6 +205,11 @@ try {
       const current = await status();
       return current.test && current.visible && !current.vr?.visible;
     }, 'automatic restores the desktop fixture during VR unavailability');
+    await target.selectOption('both');
+    await until(async () => {
+      const current = await status();
+      return current.test && current.visible && !current.vr?.visible;
+    }, 'combined target preserves the desktop fixture during VR unavailability');
     await target.selectOption('desktop');
     await until(async () => {
       const current = await status();
@@ -487,7 +492,7 @@ try {
       }, 'cargo companion reconciliation and low-limpet notification');
       await inspector.getByRole('button', { name: 'Trips', exact: true }).click();
       await inspector.getByRole('heading', { name: 'Production', exact: true }).waitFor();
-      await inspector.getByText('platinum · 2 t', { exact: true }).waitFor();
+      await inspector.getByText('Platinum · 2 t', { exact: true }).waitFor();
       await inspector.getByRole('button', { name: 'Profiles', exact: true }).click();
       await inspector.getByRole('button', { name: 'Duplicate profile', exact: true }).click();
       await until(
@@ -724,8 +729,8 @@ try {
       await reviewed.waitFor();
       const contents = await reviewed.inputValue();
       const report = JSON.parse(contents);
-      assert.equal(report.applicationVersion, '2.0.0-rc.1');
-      assert.equal(report.schemaVersion, 2);
+      assert.equal(report.applicationVersion, '2.0.1-rc.1');
+      assert.equal(report.schemaVersion, 3);
       assert.equal(report.platform.os, 'windows');
       assert.equal(report.renderer.backend, 'D3D11/DirectComposition');
       assert.ok(report.telemetry.events.some((event) => event.kind === 'Bounty'));
@@ -753,7 +758,7 @@ try {
         name: 'Speak through Elite Intel',
       });
       await until(() => speech.isEnabled(), 'speech consent available');
-      await speech.press('Space');
+      await speech.check();
       await until(() => speech.isChecked(), 'persisted speech consent');
       await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
       await panel.getByText('Elite Intel accepted the test line for speech.').waitFor();

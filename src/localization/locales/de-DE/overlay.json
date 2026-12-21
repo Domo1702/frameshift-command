@@ -368,6 +368,7 @@
       "resumeEligible": "Fortsetzen, sobald möglich",
       "closeSupportReport": "Supportbericht schließen",
       "reviewSupportReport": "Supportbericht prüfen",
+      "refreshDiagnostics": "Diagnose aktualisieren",
       "hideCapabilities": "Fähigkeiten ausblenden",
       "showCapabilities": "Fähigkeiten anzeigen",
       "downloadSupportReport": "Supportbericht herunterladen",
@@ -1041,6 +1042,8 @@
       "settingsUnreadable": "Gespeicherte HUD-Einstellungen konnten nicht gelesen werden. Standardwerte werden verwendet.",
       "telemetryUnavailable": "Produktionstelemetrie ist nicht verfügbar.",
       "stateNotDelivered": "Der Zustand des Taktischen HUD hat die Desktop-Laufzeit nicht erreicht.",
+      "artworkUnavailable": "Die Grafiken des Taktischen HUD konnten nicht geladen werden. Starte das HUD erneut.",
+      "presentationRejected": "Die Darstellung des Taktischen HUD konnte nicht angenommen werden. Prüfe die Diagnose.",
       "statusUnavailable": "Status des Taktischen HUD nicht verfügbar."
     },
     "activity": {
