@@ -929,6 +929,11 @@ try {
         async () => !(await status()).configuration && !(await status()).visible,
         'Elite Intel hide releases the configuration preview',
       );
+      await enterConfiguration.click();
+      await until(
+        async () => (await status()).configuration && (await status()).visible,
+        'configuration active with gameplay HUD disabled',
+      );
       integration.send({
         version: 1,
         type: 'tool_call',
@@ -944,6 +949,7 @@ try {
           ),
         'Elite Intel show restores gameplay HUD',
       );
+      await cancelConfiguration.click();
       await until(
         async () => (await status()).visible && !(await status()).configuration,
         'gameplay HUD visible after Elite Intel show',

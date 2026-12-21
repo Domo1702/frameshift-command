@@ -141,7 +141,8 @@ impl Inner {
     }
 
     fn eligible_for_notices(&self) -> bool {
-        self.desired.is_some_and(|mode| !mode.test())
+        !self.configuration_started_renderer
+            && self.desired.is_some_and(|mode| !mode.test())
             && self.frame.as_ref().is_some_and(|f| {
                 let desktop = decision(
                     f.enabled,
@@ -954,7 +955,11 @@ pub fn tactical_hud_sync(
                 inner.desired = Some(Run::Game);
                 inner.retries = 0;
             }
-        } else if !frame.configuration && frame.enabled && !was_enabled {
+        }
+        if frame.enabled && !was_enabled {
+            // WHY: Elite Intel can enable gameplay while a configuration-only renderer is running.
+            // That renderer now belongs to gameplay and must survive the end of the draft.
+            inner.configuration_started_renderer = false;
             inner.desired = Some(Run::Game);
         }
         if !frame.configuration
@@ -1152,7 +1157,8 @@ pub fn tactical_hud_mining_control(
     db.save_state(next)?;
     let runtime = app.state::<HudRuntime>();
     let (view, speech) = runtime.with(|state| {
-        let eligible = state.desired.is_some_and(|mode| !mode.test())
+        let eligible = !state.configuration_started_renderer
+            && state.desired.is_some_and(|mode| !mode.test())
             && state.frame.as_ref().is_some_and(|f| {
                 decision(
                     f.enabled,
@@ -1242,7 +1248,8 @@ pub fn tactical_hud_exobiology_control(
     db.save_state(next)?;
     let runtime = app.state::<HudRuntime>();
     let (view, speech) = runtime.with(|state| {
-        let eligible = state.desired.is_some_and(|mode| !mode.test())
+        let eligible = !state.configuration_started_renderer
+            && state.desired.is_some_and(|mode| !mode.test())
             && state.frame.as_ref().is_some_and(|f| {
                 decision(
                     f.enabled,
