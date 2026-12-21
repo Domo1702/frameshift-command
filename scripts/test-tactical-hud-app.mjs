@@ -856,7 +856,7 @@ try {
         name: 'Speak through Elite Intel',
       });
       await until(() => speech.isEnabled(), 'speech consent available');
-      await speech.press('Space');
+      await speech.check();
       await until(() => speech.isChecked(), 'persisted speech consent');
       await panel.getByRole('button', { name: 'Test Elite Intel speech' }).click();
       await panel.getByText('Elite Intel accepted the test line for speech.').waitFor();
@@ -900,6 +900,53 @@ try {
             (m) => m.id === 'phase6-settings' && m.ok && m.data?.tab === 'tactical-hud',
           ),
         'packaged Tactical HUD page control',
+      );
+      await enterConfiguration.click();
+      await until(
+        async () => (await status()).configuration && (await status()).visible,
+        'configuration active during Elite Intel controls',
+      );
+      integration.send({
+        version: 1,
+        type: 'tool_call',
+        id: 'hud-settings-hide',
+        target: 'frameshift-command',
+        tool: 'frameshift_tactical_hud',
+        arguments: { action: 'hide' },
+      });
+      await until(
+        () =>
+          integration.messages.some(
+            (m) =>
+              m.id === 'hud-settings-hide' &&
+              m.ok &&
+              m.data?.enabled === false &&
+              m.data?.visible === false,
+          ),
+        'Elite Intel hide succeeds during configuration',
+      );
+      await until(
+        async () => !(await status()).configuration && !(await status()).visible,
+        'Elite Intel hide releases the configuration preview',
+      );
+      integration.send({
+        version: 1,
+        type: 'tool_call',
+        id: 'hud-settings-show',
+        target: 'frameshift-command',
+        tool: 'frameshift_tactical_hud',
+        arguments: { action: 'show' },
+      });
+      await until(
+        () =>
+          integration.messages.some(
+            (m) => m.id === 'hud-settings-show' && m.ok && m.data?.enabled === true,
+          ),
+        'Elite Intel show restores gameplay HUD',
+      );
+      await until(
+        async () => (await status()).visible && !(await status()).configuration,
+        'gameplay HUD visible after Elite Intel show',
       );
       console.log(JSON.stringify({ eliteIntelFixturePassed: true }));
     }
