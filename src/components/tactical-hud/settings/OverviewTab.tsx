@@ -33,16 +33,6 @@ export function OverviewTab() {
         </select>
       </Field>
       <RuntimeReadout />
-      <Field label={l10n('tacticalHudSettings.label.desktopTestMonitor')}>
-        <input
-          type="number"
-          min="-1"
-          max="31"
-          value={config.monitor}
-          onChange={(e) => set('monitor', e.target.valueAsNumber)}
-        />
-      </Field>
-      <small className="tactical-hud-note">{l10n('tacticalHudSettings.text.useForPrimary')}</small>
       <RuntimeActions />
       <p className="tactical-hud-note">
         {desktop
@@ -120,8 +110,9 @@ function RuntimeActions() {
   const ready = useHud((state) => state.ready);
   const busy = useHud((state) => state.busy);
   const enabled = useHud((state) => state.config.enabled);
+  const configuring = useHud((state) => state.configuration !== null);
   const action = useHud((state) => state.action);
-  const idle = desktop && !busy && enabled;
+  const idle = desktop && !busy && enabled && !configuring;
   return (
     <div className="tactical-hud-actions">
       <Button

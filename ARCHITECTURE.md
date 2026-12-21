@@ -117,6 +117,10 @@ can never touch real data. Commands that must not act on replay data return the 
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`. The experimental SteamVR adapter consumes the same revisioned HUD
   scene: the native helper handles compositor discovery, tracking and spatial overlays, and the Rust supervisor
   supplies the shared visibility gate ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
+  HUD Configuration Mode holds a temporary draft in the main window's HUD store. The supervisor displays its
+  demonstration scene on the selected desktop monitor using the existing native test-frame transport, while
+  live telemetry and notification decisions continue with saved preferences. A frontend heartbeat expires the
+  temporary override if the editor disappears ([HUD settings guide](docs/tactical-hud/HUD-SETTINGS.md)).
 - **Voice** (`voice_core.rs` scripts and scheduling, `speech_messages.rs` announcement copy rendered when a line is
   dispatched, `voice.rs` delivery, `speech_elite_intel.rs` speaking through Elite Intel, `speech_local.rs` Supertonic
   inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the

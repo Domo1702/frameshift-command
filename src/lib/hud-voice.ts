@@ -66,7 +66,13 @@ const drawWaitMs = 3000;
 /** How often a layout choice that turned the HUD on reads the renderer status while it waits, as the store polls. */
 const statusPollMs = 350;
 
-export const hudVoice: HudVoice = (action) => switchHud(action, useHud, saveHudSettings, desktop);
+export const hudVoice: HudVoice = async (action) => {
+  // A voice request to hide the HUD also releases an open desktop configuration preview.
+  if (desktop && action === 'hide') await useHud.getState().finishConfiguration(false);
+  const result = await switchHud(action, useHud, saveHudSettings, desktop);
+  if (desktop && action === 'hide') await useHud.getState().finishConfiguration(false);
+  return result;
+};
 
 const layoutRequests = serialQueue();
 const layoutControls: LayoutControls = {

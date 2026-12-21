@@ -716,7 +716,8 @@ export async function rendererArtwork(live: Card[], fixture: Card[]) {
       text: light + 'ff',
       background: '#00000000',
       expiresAt: card.expiresAt,
-      title: card.title,
+      // WHY: the native provider marker is stable across locales; its artwork still uses translated text.
+      title: card.id === 'demo' ? 'DEMO DATA' : card.title,
       lines: [],
       packed,
     };

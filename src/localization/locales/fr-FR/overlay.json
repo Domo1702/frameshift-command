@@ -1,4 +1,18 @@
 {
+  "hudConfiguration": {
+    "heading": "Paramètres du HUD",
+    "active": "Mode configuration actif",
+    "editing": "Les données de démonstration restent visibles sur le bureau. Déplacez les panneaux dans l’aperçu du cockpit et ajustez leur taille ou leur apparence. Appuyez sur Échap pour annuler.",
+    "description": "Configurez le HUD de bureau avec ou sans le jeu en cours. Les modifications sont enregistrées lorsque vous choisissez d’enregistrer et de quitter.",
+    "save": "Enregistrer et quitter la configuration",
+    "cancel": "Annuler les modifications",
+    "enter": "Ouvrir le mode configuration",
+    "resetPosition": "Réinitialiser la position du HUD",
+    "resetDefaults": "Rétablir les paramètres du HUD",
+    "pin": "Garder le HUD visible lorsque le jeu perd le focus",
+    "shortcut": "Raccourci de configuration (dans les paramètres du HUD)",
+    "monitor": "Écran d’aperçu (-1 = principal)"
+  },
   "surface": {
     "title": "Suivi de surface"
   },

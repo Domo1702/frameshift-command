@@ -79,11 +79,31 @@ try {
   const ui = page.locator('.tactical-hud');
   const optIn = ui.getByRole('checkbox', { name: 'Enable Tactical HUD' });
   assert.equal(await optIn.isChecked(), false);
-  await optIn.check();
   const status = () =>
     page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_status'));
   const production = () =>
     page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_production'));
+  const enterConfiguration = ui.getByRole('button', { name: 'Enter Configuration Mode' });
+  const cancelConfiguration = ui.getByRole('button', { name: 'Cancel Changes' });
+  const pin = ui.getByRole('checkbox', { name: 'Keep HUD visible when game loses focus' });
+  await enterConfiguration.click();
+  await until(async () => {
+    const value = await status();
+    if (value.error) throw Error(value.error);
+    return value.configuration && value.test && value.visible;
+  }, 'configuration draws with the HUD disabled and the game closed');
+  await ui.getByLabel('Preview monitor (-1 = primary)').fill('31');
+  await until(async () => (await status()).visible, 'disconnected monitor falls back to primary');
+  await pin.check();
+  await cancelConfiguration.click();
+  await until(async () => {
+    const value = await status();
+    return !value.configuration && !value.visible && value.process === 'Stopped';
+  }, 'configuration cancel restores disabled HUD');
+  assert.equal(await pin.isChecked(), false);
+  assert.equal(await optIn.isChecked(), false);
+  await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+  await optIn.check();
   await ui.getByRole('button', { name: 'Launch prototype test mode' }).click();
   const running = await until(async () => {
     const value = await status();
@@ -282,6 +302,23 @@ try {
       directory,
     );
     await until(async () => (await status()).visible, 'journal and window eligibility');
+    await pin.uncheck();
+    await until(async () => {
+      const value = await status();
+      return !value.focused && !value.visible && value.reason === 'Game inactive';
+    }, 'unpinned gameplay hides when the game loses focus');
+    await enterConfiguration.click();
+    await until(async () => {
+      const value = await status();
+      return value.configuration && value.visible && !value.focused;
+    }, 'configuration remains visible while game is unfocused');
+    await cancelConfiguration.click();
+    await until(async () => {
+      const value = await status();
+      return !value.configuration && !value.visible && value.reason === 'Game inactive';
+    }, 'cancel restores gameplay focus suppression');
+    await pin.check();
+    await until(async () => (await status()).visible, 'pin restores unfocused gameplay visibility');
     const initial = await production();
     assert.equal(initial.lifecycle, 'Live');
     assert.equal(initial.facts['nav.system'].value, 'Sol');
@@ -724,7 +761,7 @@ try {
       await reviewed.waitFor();
       const contents = await reviewed.inputValue();
       const report = JSON.parse(contents);
-      assert.equal(report.applicationVersion, '2.0.0-rc.1');
+      assert.equal(report.applicationVersion, '2.0.1-rc.1');
       assert.equal(report.schemaVersion, 2);
       assert.equal(report.platform.os, 'windows');
       assert.equal(report.renderer.backend, 'D3D11/DirectComposition');

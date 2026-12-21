@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useCallback, useState } from 'react';
 import { Crosshair } from 'lucide-react';
-import { defaults, type Activity } from '../../lib/tactical-hud/model';
+import type { Activity } from '../../lib/tactical-hud/model';
 import type { AlertId } from '../../lib/tactical-hud/simulation';
 import { useHud } from '../../lib/tactical-hud/store';
 import { hudErrorText } from '../../lib/tactical-hud/copy';
-import { Button } from '../ui/button';
 import { Toggle } from './HudControls';
 import { MiningIntelligence } from './MiningIntelligence';
 import { ExobiologyIntelligence } from './ExobiologyIntelligence';
@@ -21,6 +20,7 @@ import { VisibilityTab } from './settings/VisibilityTab';
 import { useLayoutProfiles } from './settings/use-layout-profiles';
 import { usePanelEditor } from './settings/use-panel-editor';
 import { useSupportReport } from './settings/use-support-report';
+import { ConfigurationControls } from './settings/ConfigurationControls';
 import './tactical-hud.css';
 
 const tabs = [
@@ -53,15 +53,15 @@ const tabKeys = {
 // WHY: default export because it is loaded with React.lazy, which needs one.
 export default function TacticalHudSettings() {
   const { t: l10n } = useTranslation('overlay');
-  const ready = useHud((state) => state.ready);
   const previewMode = useHud((state) => state.previewMode);
-  const update = useHud((state) => state.update);
   const [tab, setTab] = useState<Tab>('Overview');
+  const openEditor = useCallback(() => setTab('Layout editor'), []);
   const retained = useRetainedTabState(previewMode, setTab);
   const { select, change } = retained.editor;
   return (
     <section className="tactical-hud">
       <SettingsHeader />
+      <ConfigurationControls openEditor={openEditor} />
       <SettingsTabs tab={tab} choose={setTab} />
       <HudErrorMessage />
       <div
@@ -88,9 +88,6 @@ export default function TacticalHudSettings() {
       </div>
       <footer className="tactical-hud-footer">
         <span>{l10n('tacticalHudSettings.text.demoTelemetryStays')}</span>
-        <Button variant="outline" size="sm" disabled={!ready} onClick={() => update(defaults)}>
-          {l10n('tacticalHudSettings.action.restoreHudDefaults')}
-        </Button>
       </footer>
     </section>
   );

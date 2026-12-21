@@ -1,5 +1,12 @@
 # Changelog
 
+## FrameShift Command 2.0.1 — HUD Settings
+
+- Added dedicated Tactical HUD Configuration Mode with uninterrupted desktop visibility, even when Elite Dangerous is unfocused or closed.
+- The cockpit layout editor updates a labelled native demonstration preview as panel position, scale, opacity, colour and visibility change. Save & Exit commits the settings, while Cancel Changes restores the saved configuration.
+- Added optional persistent HUD pinning, a configuration shortcut, and position and settings resets. Panel positions remain within the supported visible desktop area and missing preview monitors fall back to the primary display.
+- Gameplay retains its focus, session, menu and emergency visibility rules, with optional focus-loss pinning. [HUD configuration guide](docs/tactical-hud/HUD-SETTINGS.md)
+
 ## 2.0.0 · Pending public release
 
 - Added an English master catalogue and translations into German, French, Spanish, Russian and Brazilian Portuguese. Language selection, locale-aware formatting and translated accessibility labels update at runtime.

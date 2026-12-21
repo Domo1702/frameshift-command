@@ -44,6 +44,7 @@ pub struct HudStatus {
     emergency: bool,
     hotkey_ready: bool,
     test: bool,
+    configuration: bool,
     production_revision: u64,
     vr: VrStatus,
 }
@@ -69,6 +70,7 @@ impl Default for HudStatus {
             emergency: false,
             hotkey_ready: false,
             test: false,
+            configuration: false,
             production_revision: 0,
             vr: VrStatus::default(),
         }
@@ -89,6 +91,8 @@ impl Run {
 #[derive(Default)]
 struct Inner {
     desired: Option<Run>,
+    configuration_started_renderer: bool,
+    configuration_deadline: Option<Instant>,
     epoch: u64,
     frame: Option<Presentation>,
     frame_revision: u64,
@@ -100,9 +104,33 @@ struct Inner {
     minimum_notice_revision: u64,
 }
 impl Inner {
+    fn expire_configuration(&mut self) {
+        if !self
+            .configuration_deadline
+            .is_some_and(|at| Instant::now() >= at)
+        {
+            return;
+        }
+        self.configuration_deadline = None;
+        if let Some(frame) = &mut self.frame {
+            frame.configuration = false;
+            if self.configuration_started_renderer {
+                self.desired = None;
+                self.status = HudStatus {
+                    emergency: self.status.emergency,
+                    ..HudStatus::default()
+                };
+            }
+        }
+        self.configuration_started_renderer = false;
+        self.frame_revision = self.frame_revision.wrapping_add(1);
+    }
+
     fn status(&self) -> HudStatus {
         HudStatus {
             production_revision: self.production.revision(),
+            test: self.status.test || self.frame.as_ref().is_some_and(|f| f.configuration),
+            configuration: self.frame.as_ref().is_some_and(|f| f.configuration),
             ..self.status.clone()
         }
     }
@@ -615,12 +643,16 @@ impl Running {
             state.telemetry,
             state.game,
         );
-        // Test mode shows the settings preview's own decision, which arrives as text from the front end.
-        let stale_frame = !mode.test()
+        // Configuration uses a desktop demonstration scene while the live journal and announcement
+        // pipeline keep running with the saved preferences.
+        let test = mode.test() || frame.configuration;
+        let stale_frame = !test
             && (frame.production_session_ms != state.telemetry.session_ms
                 || frame.adaptive_revision != state.production.adaptive.view.presentation_revision
                 || frame.mode != state.production.adaptive.view.layout.wire());
-        let (visible, reason) = if live == Decision::Eligible && stale_frame {
+        let (visible, reason) = if frame.configuration && !emergency {
+            (true, Decision::Eligible.to_string())
+        } else if live == Decision::Eligible && stale_frame {
             (false, Decision::WaitingForProductionFrame.to_string())
         } else if !mode.test() || !frame.enabled || state.status.emergency {
             (live == Decision::Eligible, live.to_string())
@@ -631,16 +663,18 @@ impl Running {
         } else {
             (false, frame.fixture_reason.clone())
         };
-        let vr_visible = matches!(
-            frame.target(),
-            Target::Headset | Target::Automatic | Target::Both
-        ) && if mode.test() {
-            visible
-        } else {
-            !stale_frame && state.vr_decision(frame) == Decision::Eligible
-        };
+        let vr_visible = !frame.configuration
+            && matches!(
+                frame.target(),
+                Target::Headset | Target::Automatic | Target::Both
+            )
+            && if mode.test() {
+                visible
+            } else {
+                !stale_frame && state.vr_decision(frame) == Decision::Eligible
+            };
         state.status.reason = reason;
-        let started = if mode.test() {
+        let started = if test {
             0
         } else {
             state.game.started_ms.max(0)
@@ -655,14 +689,14 @@ impl Running {
             let line = if changed {
                 frame.encode_target(
                     id,
-                    mode.test(),
+                    test,
                     visible,
                     started,
                     frame.production_revision >= state.minimum_notice_revision
                         && frame.production_session_ms == state.telemetry.session_ms,
                     vr_visible,
                 )?
-            } else if frame.target() != Target::Desktop {
+            } else if !frame.configuration && frame.target() != Target::Desktop {
                 format!(
                     "HUD\t{PROTOCOL}\t{}\tVrGate\t{}\t{}\t{started}\n",
                     id,
@@ -705,6 +739,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
         if shared.closing.load(std::sync::atomic::Ordering::Acquire) {
             break;
         }
+        state.expire_configuration();
         if state.desired.is_none() || active_epoch != state.epoch {
             active_epoch = state.epoch;
             if let Some(old) = process.take() {
@@ -908,21 +943,38 @@ pub fn tactical_hud_sync(
 ) -> crate::error::CommandResult<HudStatus> {
     frame.validate()?;
     (runtime.with(|inner| {
-        if frame.enabled
-            && !inner
-                .frame
-                .as_ref()
-                .is_some_and(|previous| previous.enabled)
-        {
+        let was_enabled = inner.frame.as_ref().is_some_and(|f| f.enabled);
+        let was_configuring = inner.frame.as_ref().is_some_and(|f| f.configuration);
+        inner.configuration_deadline = frame
+            .configuration
+            .then(|| Instant::now() + Duration::from_secs(5));
+        if frame.configuration && !was_configuring {
+            inner.configuration_started_renderer = inner.desired.is_none();
+            if inner.configuration_started_renderer {
+                inner.desired = Some(Run::Game);
+                inner.retries = 0;
+            }
+        } else if !frame.configuration && frame.enabled && !was_enabled {
             inner.desired = Some(Run::Game);
         }
-        if !frame.enabled {
+        if !frame.configuration
+            && (!frame.enabled
+                || (was_configuring && was_enabled && inner.configuration_started_renderer))
+        {
             inner.desired = None;
             inner.status = HudStatus {
-                reason: "Feature disabled".into(),
+                reason: if frame.enabled {
+                    "Runtime stopped"
+                } else {
+                    "Feature disabled"
+                }
+                .into(),
                 emergency: inner.status.emergency,
                 ..HudStatus::default()
             };
+        }
+        if !frame.configuration {
+            inner.configuration_started_renderer = false;
         }
         inner.frame = Some(frame);
         inner.frame_revision = inner.frame_revision.wrapping_add(1);
@@ -1292,6 +1344,16 @@ pub fn tactical_hud_action(
     runtime: State<'_, HudRuntime>,
     action: String,
 ) -> crate::error::CommandResult<HudStatus> {
+    if action == "configuration-heartbeat" {
+        return runtime
+            .with(|inner| {
+                if inner.configuration_deadline.is_some() {
+                    inner.configuration_deadline = Some(Instant::now() + Duration::from_secs(5));
+                }
+                inner.status()
+            })
+            .map_err(AppError::from);
+    }
     if matches!(action.as_str(), "hide" | "stop" | "test" | "restart") {
         crate::voice::cancel_hud(&app, None);
     }

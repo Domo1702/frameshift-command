@@ -1,4 +1,18 @@
 {
+  "hudConfiguration": {
+    "heading": "Configurações do HUD",
+    "active": "Modo de configuração ativo",
+    "editing": "Os dados de demonstração ficam visíveis na área de trabalho. Arraste os painéis na prévia do cockpit e ajuste a escala ou aparência. Pressione Esc para cancelar.",
+    "description": "Configure o HUD da área de trabalho com ou sem o jogo em execução. As alterações são salvas ao escolher Salvar e sair.",
+    "save": "Salvar e sair da configuração",
+    "cancel": "Cancelar alterações",
+    "enter": "Entrar no modo de configuração",
+    "resetPosition": "Redefinir posição do HUD",
+    "resetDefaults": "Restaurar configurações do HUD",
+    "pin": "Manter o HUD visível quando o jogo perde o foco",
+    "shortcut": "Atalho de configuração (nas configurações do HUD)",
+    "monitor": "Monitor de prévia (-1 = principal)"
+  },
   "surface": {
     "title": "Rastreador de superfície"
   },
