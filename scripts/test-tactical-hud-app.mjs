@@ -102,6 +102,33 @@ try {
   }, 'configuration cancel restores disabled HUD');
   assert.equal(await pin.isChecked(), false);
   assert.equal(await optIn.isChecked(), false);
+  const savedSettings = () =>
+    page.evaluate(() =>
+      window.__TAURI_INTERNALS__.invoke('get_preference', { key: 'tactical_hud_v1' }),
+    );
+  await enterConfiguration.click();
+  await pin.check();
+  await ui.getByRole('slider', { name: /^HUD opacity/ }).fill('67');
+  await ui.getByRole('button', { name: 'Save & Exit Configuration' }).click();
+  await until(async () => {
+    const value = await savedSettings();
+    return value?.opacity === 0.67 && !value.visibility.inactive && !(await status()).configuration;
+  }, 'configuration save persists the draft and exits');
+  await enterConfiguration.click();
+  await ui.getByRole('slider', { name: /^HUD opacity/ }).fill('30');
+  await page.reload();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Tactical HUD — Experimental' }).click();
+  await enterConfiguration.waitFor();
+  await until(
+    async () => !(await status()).configuration && !(await status()).visible,
+    'reload clears the temporary configuration mode',
+  );
+  assert.equal((await savedSettings()).opacity, 0.67);
+  await pin.uncheck();
   await ui.getByRole('button', { name: 'Overview', exact: true }).click();
   await optIn.check();
   await ui.getByRole('button', { name: 'Launch prototype test mode' }).click();
@@ -303,6 +330,12 @@ try {
     );
     await until(async () => (await status()).visible, 'journal and window eligibility');
     await pin.uncheck();
+    powershell('(New-Object -ComObject WScript.Shell).AppActivate(' + fixture.pid + ')');
+    await until(async () => {
+      const value = await status();
+      return value.focused && value.visible;
+    }, 'focused game retains normal gameplay HUD');
+    powershell('(New-Object -ComObject WScript.Shell).AppActivate(' + app.pid + ')');
     await until(async () => {
       const value = await status();
       return !value.focused && !value.visible && value.reason === 'Game inactive';
