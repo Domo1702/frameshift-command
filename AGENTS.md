@@ -3,11 +3,13 @@
 The user requires stable and development source branches and one public distribution repository:
 
 - `master`: approved stable private source.
-- `2.0.0`: the sole development branch for all new features, upgrades, improvements and fixes, including Tactical HUD and integrations.
+- `2.0.0`: retained development history for the published 2.0.0 release.
+- `2.0.1`: the active development branch for the next patch release, including outstanding fixes, branding and integration improvements.
+- `2.1.0`: planned branch for the next major feature update, to be created when that work begins.
 - `preview`: the existing shared Preview channel.
 - `Domo1702/frameshift-command-releases`: public stable downloads/updater feed, not a third source branch.
 
-Commit and push all updates directly to `2.0.0` in reviewable commits. Run tests and builds on `2.0.0` or from a detached checkout of the exact commit being tested or packaged. The one exception is the Preview builder container (`npm run desktop:preview:container`, `docs/PREVIEW-BUILDER.md`): the user's own tool for intermediate installers of the working tree, uncommitted changes included, to try a change as a user would and hand it to a particular tester before committing or pushing. Agents do not run it, and its installers are never releases or updater builds. Creating a branch for a feature, update or build requires an explicit user request. Use the combined Preview application and data identity. Preserve existing Preview features when adding another feature.
+Commit and push patch updates directly to `2.0.1` in reviewable commits. Run tests and builds on `2.0.1` or from a detached checkout of the exact commit being tested or packaged. The one exception is the Preview builder container (`npm run desktop:preview:container`, `docs/PREVIEW-BUILDER.md`): the user's own tool for intermediate installers of the working tree, uncommitted changes included, to try a change as a user would and hand it to a particular tester before committing or pushing. Agents do not run it, and its installers are never releases or updater builds. Creating a branch for a feature, update or build requires an explicit user request. Use the combined Preview application and data identity. Preserve existing Preview features when adding another feature.
 
 Build the combined Preview through `scripts/build-preview.ps1` / `npm run desktop:preview`, using `src-tauri/tauri.preview.conf.json` and identity `com.frameshift.command.preview`. Legacy feature build scripts forward to this builder. Preview remains isolated from production data and production update installation.
 

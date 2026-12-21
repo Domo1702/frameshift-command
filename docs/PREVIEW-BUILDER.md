@@ -12,7 +12,7 @@ Actions builds pushed commits.
 | Route | Linux packages | Windows installer | Runs on |
 | --- | --- | --- | --- |
 | Preview builder container | native build | **cross-compiled (experimental)** | Linux with Docker or Podman, Windows with Docker Desktop |
-| GitHub Actions on `2.0.0` | `Linux build` → `combined-preview` | `Windows Preview installer` | GitHub runners; artifacts kept 3 days |
+| GitHub Actions on `2.0.1` | `Linux build` → `combined-preview` | `Windows Preview installer` | GitHub runners; artifacts kept 3 days |
 
 ## Preview builder container
 
@@ -52,12 +52,12 @@ speak. If it fails on Windows, use the GitHub Windows job instead.
 
 ## GitHub Actions
 
-Both jobs can be started by hand on `2.0.0`, from the Actions tab or with the commands below. The Windows job also
-runs by itself on a push to `2.0.0` that changes the lockfiles, the Preview config or the workflow.
+Both jobs can be started by hand on `2.0.1`, from the Actions tab or with the commands below. The Windows job also
+runs when a push to `2.0.1` includes the explicit `[build preview]` commit marker.
 
 ```sh
-gh workflow run linux-build.yml --ref 2.0.0         # deb, rpm, AppImage, built on Ubuntu 22.04
-gh workflow run windows-preview.yml --ref 2.0.0     # NSIS setup.exe, built natively on Windows
+gh workflow run linux-build.yml --ref 2.0.1         # deb, rpm, AppImage, built on Ubuntu 22.04
+gh workflow run windows-preview.yml --ref 2.0.1     # NSIS setup.exe, built natively on Windows
 ```
 
 Download the artifacts from the run page (`gh run download <run-id>`). Only repository members can see them, and

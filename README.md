@@ -100,10 +100,11 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 | --- | --- |
 | `master` | Stable production source for FrameShift Command 2.0.0. |
 | `2.0.0` | Development source branch retained for history. |
+| `2.0.1` | Active patch development, including outstanding fixes and improvements. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
 | [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Compatibility download and Windows updater channel; no application source. |
 
-The `2.0.0` development branch is retained for release history; subsequent feature work uses a separate branch. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
+Develop the next patch on `2.0.1`. The next major feature update is planned for `2.1.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 ## Voice announcements
 
