@@ -160,7 +160,7 @@ small {
   letter-spacing: -0.5px;
 }
 .brand b {
-  color: var(--orange);
+  color: #ff7114;
   font-weight: 600;
 }
 .brand small {
@@ -170,10 +170,23 @@ small {
   letter-spacing: 1px;
 }
 .brand-mark {
-  color: var(--orange);
-  height: 34px;
-  width: 31px;
-  filter: drop-shadow(0 0 7px #ff79241a);
+  width: 28px;
+  height: 28px;
+}
+.brand-lockup {
+  display: none;
+  width: 280px;
+  height: 48px;
+  object-fit: cover;
+}
+@media (min-width: 1000px) {
+  .brand-lockup {
+    display: block;
+  }
+  .brand-mark,
+  .brand-name {
+    display: none;
+  }
 }
 .top-telemetry {
   display: flex;

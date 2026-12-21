@@ -40,7 +40,7 @@
       "nsis"
     ],
     "icon": [
-      "icons/icon.ico"
+      "icons/frameshift-command.ico"
     ],
     "windows": {
       "webviewInstallMode": {
