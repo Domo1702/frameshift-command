@@ -54,8 +54,12 @@ int main(int argc, char** argv) {
         return 1;
     }
     auto target = backend.demo(-1).bounds;
-    const Card panel{.02, .22, .18, .12, .016, .001, .25, 0xffab56ff, 0xffe7caff,
-        0x18130cc0, 0, "DEMO DATA", {"DirectComposition", "Transparent probe"}};
+    const Card panel{
+        .x = .02, .y = .22, .width = .18, .height = .12,
+        .font = .016, .border = .001, .glow = .25,
+        .accent = 0xffab56ff, .text = 0xffe7caff, .background = 0x18130cc0,
+        .title = "DEMO DATA", .lines = {"DirectComposition", "Transparent probe"}
+    };
 #ifdef _WIN32
     auto fixture_color = RGB(26, 94, 138);
     const auto brush = CreateSolidBrush(fixture_color);

@@ -22,11 +22,17 @@ function artwork() {
       image.src = root + 'sprites.png';
       return image.decode().then(() => image);
     })(),
-  ]).then(([upright, italic, atlas]) => {
-    document.fonts.add(upright);
-    document.fonts.add(italic);
-    return atlas;
-  }));
+  ])
+    .then(([upright, italic, atlas]) => {
+      document.fonts.add(upright);
+      document.fonts.add(italic);
+      return atlas;
+    })
+    .catch((error: unknown) => {
+      // WHY: callers share in-flight loading, but a failed load must permit a later retry.
+      assets = undefined;
+      throw error;
+    }));
 }
 
 type Context = CanvasRenderingContext2D;
@@ -534,16 +540,7 @@ class Painter {
       return;
     }
     this.bevel(2, 3, this.w - 5, this.h - 6, { cut: 5, color: '#bb701b', soft: true });
-    this.text(
-      tHud('demoData'),
-      this.w / 2,
-      this.h / 2,
-      11,
-      tones.amber,
-      this.w - 14,
-      'center',
-      600,
-    );
+    this.text(this.card.title, this.w / 2, this.h / 2, 11, tones.amber, this.w - 14, 'center', 600);
   }
   alert(graphic: Extract<Graphic, { kind: 'notice' }>) {
     const color = this.color(graphic.tone);

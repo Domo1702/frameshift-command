@@ -114,12 +114,39 @@ function SettingsTabs({ tab, choose }: { tab: Tab; choose: (tab: Tab) => void })
 
 function HudErrorMessage() {
   const error = useHud((state) => state.error);
+  const failure = useHud((state) =>
+    state.synchronisation.phase === 'failed' ? state.synchronisation.lastError : null,
+  );
   const statusError = useHud((state) => state.status.error);
-  if (!error && !statusError) return null;
+  const syncMessage =
+    failure &&
+    hudErrorText({
+      key:
+        failure.subsystem === 'artwork'
+          ? 'artworkUnavailable'
+          : failure.subsystem === 'transport'
+            ? 'stateNotDelivered'
+            : 'presentationRejected',
+    });
+  if (!error && !syncMessage && !statusError) return null;
   return (
-    <p className="tactical-hud-error" role="alert">
-      {error ? hudErrorText(error) : statusError}
-    </p>
+    <>
+      {error && (
+        <p className="tactical-hud-error" role="alert">
+          {hudErrorText(error)}
+        </p>
+      )}
+      {syncMessage && (
+        <p className="tactical-hud-error" role="alert">
+          {syncMessage}
+        </p>
+      )}
+      {statusError && (
+        <p className="tactical-hud-error" role="alert">
+          {statusError}
+        </p>
+      )}
+    </>
   );
 }
 

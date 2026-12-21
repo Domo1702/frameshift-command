@@ -370,6 +370,7 @@
       "resumeEligible": "Возобновить, когда возможно",
       "closeSupportReport": "Закрыть отчёт для поддержки",
       "reviewSupportReport": "Просмотреть отчёт для поддержки",
+      "refreshDiagnostics": "Обновить диагностику",
       "hideCapabilities": "Скрыть возможности",
       "showCapabilities": "Показать возможности",
       "downloadSupportReport": "Скачать отчёт для поддержки",
@@ -1043,6 +1044,8 @@
       "settingsUnreadable": "Не удалось прочитать сохранённые настройки HUD. Используются значения по умолчанию.",
       "telemetryUnavailable": "Телеметрия рабочего режима недоступна.",
       "stateNotDelivered": "Состояние тактического HUD не дошло до настольной среды.",
+      "artworkUnavailable": "Не удалось загрузить графику тактического HUD. Перезапустите HUD для повторной попытки.",
+      "presentationRejected": "Не удалось принять представление тактического HUD. Проверьте диагностику.",
       "statusUnavailable": "Статус тактического HUD недоступен."
     },
     "activity": {
