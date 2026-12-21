@@ -40,8 +40,8 @@ Select **Review support report** to see the JSON before saving it. The report in
 
 In 2.0.1, **Refresh diagnostics** updates the schema-3 report, including saved and requested settings,
 accepted presentation, validation, synchronization times, application language and sanitized errors
-from preferences, artwork, presentation and renderer startup/IPC. The timestamps concern HUD delivery
-and failures rather than personal journal events.
+from preferences, artwork, presentation and renderer startup/IPC. The added timestamps describe HUD
+delivery and failure events.
 
 ## Install, upgrade and recover
 

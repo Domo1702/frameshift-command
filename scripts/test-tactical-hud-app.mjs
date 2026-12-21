@@ -205,6 +205,11 @@ try {
       const current = await status();
       return current.test && current.visible && !current.vr?.visible;
     }, 'automatic restores the desktop fixture during VR unavailability');
+    await target.selectOption('both');
+    await until(async () => {
+      const current = await status();
+      return current.test && current.visible && !current.vr?.visible;
+    }, 'combined target preserves the desktop fixture during VR unavailability');
     await target.selectOption('desktop');
     await until(async () => {
       const current = await status();

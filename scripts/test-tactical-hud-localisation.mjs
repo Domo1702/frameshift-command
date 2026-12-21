@@ -118,7 +118,10 @@ const visibleDemo = (invoke) =>
 
 async function checkLocalisedArtwork(ui, invoke, label) {
   const marker = ui.locator('.tactical-hud-preview > .tactical-hud-stage [data-hud-panel=demo]');
-  await until(() => marker.getAttribute('aria-label').then((text) => text === label), label);
+  await until(
+    async () => (await marker.count()) > 0 && (await marker.getAttribute('aria-label')) === label,
+    label,
+  );
   await visibleDemo(invoke);
   const texture = await marker.locator('image').getAttribute('href');
   assert.ok(texture?.startsWith('data:image/'), 'localized demo artwork loaded');
@@ -262,6 +265,29 @@ await withApp(executable, 'data', async (page, invoke) => {
     const current = await report(invoke);
     assert.equal(current.applicationLanguage, locale);
     assert.equal(current.synchronisation.validation, 'accepted');
+    const tabs = ui.locator('.tactical-hud-tabs button');
+    await tabs.last().click();
+    const target = ui.locator('select:has(option[value="both"])');
+    for (const display of ['both', 'automatic', 'desktop']) {
+      const prior = await state(invoke);
+      await target.selectOption(display);
+      await until(
+        async () => {
+          const diagnostics = await report(invoke);
+          const native = await state(invoke);
+          return (
+            diagnostics.configured?.target === display &&
+            diagnostics.synchronisation.validation === 'accepted' &&
+            native.ack !== prior.ack &&
+            !native.error &&
+            native.test &&
+            native.visible
+          );
+        },
+        locale + ' ' + display + ' target',
+      );
+    }
+    await tabs.first().click();
   }
   assert.equal(textures.size, labels.length, 'all six marker textures differ');
   console.log(

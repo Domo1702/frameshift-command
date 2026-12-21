@@ -1462,3 +1462,22 @@ pub fn tactical_hud_action(
     emit(&app, view);
     Ok(status)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn initial_diagnostics_distinguish_an_unconfigured_runtime_from_a_failure() {
+        let inner = Inner::default();
+        assert!(inner.frame.is_none());
+        assert!(inner.desired.is_none());
+        assert_eq!(inner.status.process, "Stopped");
+        let report = serde_json::to_value(inner.synchronisation).unwrap();
+        assert_eq!(report["validation"], "notAttempted");
+        assert!(report["requested"].is_null());
+        assert!(report["lastAttemptAt"].is_null());
+        assert!(report["lastSuccessAt"].is_null());
+        assert!(report["lastError"].is_null());
+    }
+}

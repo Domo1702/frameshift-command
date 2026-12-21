@@ -27,7 +27,7 @@ describe('HUD presentation delivery', () => {
     const sync = createHudSynchronisation(
       () => ({ key: 'enabled' }),
       deliver,
-      async () => {},
+      () => Promise.resolve(),
     );
     await sync.request();
     expect(deliver).toHaveBeenCalledTimes(2);
@@ -88,5 +88,27 @@ describe('HUD presentation delivery', () => {
     finishEnable(true);
     await Promise.all([enabling, disabling, latest]);
     expect(deliver.mock.calls.map(([value]) => value.key)).toEqual(['enabled', 'newest-enabled']);
+  });
+
+  it('refreshes the last accepted presentation when an abandoned edit returns to it', async () => {
+    let request = { key: 'saved' };
+    let finishEdit: (value: boolean) => void = () => {};
+    const deliver = vi.fn(({ key }: { key: string }) =>
+      key === 'edit'
+        ? new Promise<boolean>((resolve) => {
+            finishEdit = resolve;
+          })
+        : Promise.resolve(true),
+    );
+    const sync = createHudSynchronisation(() => request, deliver);
+    await sync.request();
+    request = { key: 'edit' };
+    const editing = sync.request();
+    await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(2));
+    request = { key: 'saved' };
+    const reverting = sync.request();
+    finishEdit(false);
+    await Promise.all([editing, reverting]);
+    expect(deliver.mock.calls.map(([value]) => value.key)).toEqual(['saved', 'edit', 'saved']);
   });
 });

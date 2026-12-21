@@ -22,14 +22,14 @@ export function createHudSynchronisation<T extends Request>(
   delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
 ) {
   let accepted: string | undefined;
-  let failed: { key: string; error: unknown } | undefined;
+  let failed: { key: string; error: Error } | undefined;
   let pending: Promise<void> | undefined;
   let dirty = false;
   let stopped = false;
 
   async function drain() {
     try {
-      let failure: unknown;
+      let failure: Error | undefined;
       while (dirty && !stopped) {
         dirty = false;
         const request = read();
@@ -49,6 +49,9 @@ export function createHudSynchronisation<T extends Request>(
           }
           try {
             if (!(await deliver(request, superseded))) {
+              // WHY: diagnostics for the abandoned attempt must be refreshed even if the
+              // newest settings return to the previously accepted presentation.
+              accepted = undefined;
               dirty = !stopped;
               break;
             }
@@ -57,7 +60,9 @@ export function createHudSynchronisation<T extends Request>(
             failure = undefined;
             break;
           } catch (error) {
-            failure = error;
+            failure =
+              error instanceof Error ? error : new Error('HUD presentation delivery failed');
+            accepted = undefined;
             if (superseded()) {
               dirty = !stopped;
               break;
@@ -66,7 +71,7 @@ export function createHudSynchronisation<T extends Request>(
               attempt === 2 ||
               (error instanceof HudSyncFailure && error.subsystem === 'presentationValidation')
             ) {
-              failed = { key: request.key, error };
+              failed = { key: request.key, error: failure };
               break;
             }
             await delay(250 * (attempt + 1));
@@ -82,7 +87,7 @@ export function createHudSynchronisation<T extends Request>(
   }
 
   return {
-    request(retry = false) {
+    request: (retry = false) => {
       if (stopped) return Promise.resolve();
       if (retry) failed = undefined;
       dirty = true;

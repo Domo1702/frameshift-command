@@ -122,7 +122,14 @@ async function ready<T extends Tools>(tools: T) {
 }
 
 const line = (id: string, critical = false) =>
-  ({ kind: 'announce', id, text: 'Shields down', lang: 'en', critical, category: 'other' }) as const;
+  ({
+    kind: 'announce',
+    id,
+    text: 'Shields down',
+    lang: 'en',
+    critical,
+    category: 'other',
+  }) as const;
 async function speaking() {
   const f = fixture({ ...config, hudSpeech: true });
   await f.client.start();

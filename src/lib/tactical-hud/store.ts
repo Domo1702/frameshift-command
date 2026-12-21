@@ -388,11 +388,13 @@ async function deliverPresentation(
     return true;
   } catch (error) {
     const failure =
-      subsystem === 'artwork'
-        ? new HudSyncFailure('artwork', 'artworkUnavailable')
-        : error instanceof CommandError && error.code === 'invalid_input'
-          ? new HudSyncFailure('presentationValidation', 'invalidPresentation')
-          : new HudSyncFailure('transport', 'deliveryFailed');
+      error instanceof HudSyncFailure
+        ? error
+        : subsystem === 'artwork'
+          ? new HudSyncFailure('artwork', 'artworkUnavailable')
+          : error instanceof CommandError && error.code === 'invalid_input'
+            ? new HudSyncFailure('presentationValidation', 'invalidPresentation')
+            : new HudSyncFailure('transport', 'deliveryFailed');
     useHud.setState((state) => ({
       synchronisation: {
         ...state.synchronisation,
