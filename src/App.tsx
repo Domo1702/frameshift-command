@@ -473,8 +473,13 @@ export function App() {
           {rail ? <PanelLeftOpen size={22} /> : <PanelLeftClose size={22} />}
         </button>
         <div className="brand">
-          <BrandMark />
-          <span>
+          <img
+            className="brand-lockup"
+            src="/branding/frameshift-command.svg"
+            alt="FrameShift Command"
+          />
+          <img className="brand-mark" src="/branding/frameshift-emblem.svg" alt="" />
+          <span className="brand-name">
             FrameShift <b>{l10n('app.text.command')}</b>
           </span>
           <small>{applicationVersion}</small>
@@ -721,12 +726,5 @@ export function App() {
         </div>
       )}
     </div>
-  );
-}
-function BrandMark() {
-  return (
-    <svg className="brand-mark" viewBox="0 0 40 44" fill="currentColor" aria-hidden="true">
-      <path d="m3 4 14 12v9L7 18Zm34 0L23 16v9l10-7ZM17 27l-8-6 2 9 6 7Zm6 0 8-6-2 9-6 7ZM18 18h4v24l-2-2-2 2ZM16 10l4-5 4 5-4 5Z" />
-    </svg>
   );
 }
