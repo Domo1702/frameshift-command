@@ -129,8 +129,16 @@ async function checkLocalisedArtwork(ui, invoke, label) {
 }
 
 await withApp(executable, 'data', async (page, invoke) => {
-  const sprites = '**/art/tactical-hud/skin/sprites.png';
-  await page.route(sprites, (route) => route.abort());
+  // Fail decoding even if WebView2 has already cached the packaged image.
+  await page.evaluate(() => {
+    window.hudFixtureDecode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      if (this.src.endsWith('/art/tactical-hud/skin/sprites.png')) {
+        return Promise.reject(new Error('Fixture artwork decode failure'));
+      }
+      return window.hudFixtureDecode.call(this);
+    };
+  });
   const ui = await openHud(page, invoke);
   const enabled = ui.locator('.tactical-hud-header input[type=checkbox]');
   assert.equal(await enabled.isChecked(), false);
@@ -212,7 +220,10 @@ await withApp(executable, 'data', async (page, invoke) => {
   assert.equal(failed.frontend.synchronisation.lastError.subsystem, 'artwork');
   assert.equal(failed.savedConfiguration.enabled, true);
   assert.equal(failed.configured.enabled, false);
-  await page.unroute(sprites);
+  await page.evaluate(() => {
+    HTMLImageElement.prototype.decode = window.hudFixtureDecode;
+    delete window.hudFixtureDecode;
+  });
   await ui.getByRole('button', { name: 'Overview', exact: true }).click();
   await ui.getByRole('button', { name: 'Start', exact: true }).click();
   await connected(invoke);

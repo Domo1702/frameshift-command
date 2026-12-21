@@ -36,10 +36,9 @@ describe('HUD presentation delivery', () => {
   it('does not retry a refused payload and continues with the newest settings', async () => {
     let request = { key: 'invalid' };
     const failure = new HudSyncFailure('presentationValidation', 'invalidPresentation');
-    const deliver = vi.fn(async ({ key }: { key: string }) => {
-      if (key === 'invalid') throw failure;
-      return true;
-    });
+    const deliver = vi.fn(({ key }: { key: string }) =>
+      key === 'invalid' ? Promise.reject(failure) : Promise.resolve(true),
+    );
     const sync = createHudSynchronisation(() => request, deliver);
     await expect(sync.request()).rejects.toBe(failure);
     await expect(sync.request()).rejects.toBe(failure);
