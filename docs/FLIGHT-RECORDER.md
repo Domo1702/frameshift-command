@@ -314,7 +314,3 @@ retains the private key outside this project.
 - [ ] No real provider, Elite Intel server, key, headset, live game, Linux build or shared
   cross-application chronology was tested. Public source and separate private tools have
   independent commit histories.
-
-Phase 7 awaits approval. Proposed scope is a jointly agreed cross-application correlation
-design with explicit clock and privacy controls. No correlation field or protocol change
-was made in this phase.
