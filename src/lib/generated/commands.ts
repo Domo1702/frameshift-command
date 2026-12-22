@@ -16,6 +16,7 @@ export const commandNames = [
   'explorer_history',
   'explorer_history_page',
   'export_backup',
+  'flight_recorder',
   'get_build_info',
   'get_carrier_state',
   'get_journal_settings',

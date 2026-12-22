@@ -1,4 +1,15 @@
 {
+  "recorder": {
+    "title": "Flight Recorder",
+    "detail": "Records app startup, shutdown and recorder health locally. No uploads. Keeps up to 100 MiB for seven days.",
+    "active": "Recording",
+    "off": "Off",
+    "failed": "Recorder unavailable. Check local storage and verify the setting.",
+    "usage": "{{bytes}} bytes · {{dropped}} dropped",
+    "clear": "Clear recording history",
+    "confirm": "Stop recording and delete history",
+    "cancel": "Cancel"
+  },
   "sections": "Settings sections",
   "language": {
     "title": "Language & Voice",

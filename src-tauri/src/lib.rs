@@ -36,6 +36,8 @@ mod explorer_overlay;
 mod explorer_records;
 #[cfg(test)]
 mod explorer_tests;
+#[cfg(feature = "desktop")]
+mod flight_recorder;
 #[cfg(any(feature = "desktop", test))]
 mod game_clock;
 mod http;

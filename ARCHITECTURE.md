@@ -155,6 +155,15 @@ can never touch real data. Commands that must not act on replay data return the 
   `MiningCaveat` (mining advice), `PowerplayReportNote`. The front end words each code through a catalogue key named
   in the type's doc comment (`overlay:hudTerms.activityReason.<code>`).
 
+### Flight Recorder
+
+The optional lifecycle recorder in `flight_recorder.rs` starts with desktop storage. Its worker owns
+channel-specific consent, the writer lock and rotating segments. Rust producers submit fixed-size
+observations with a nonblocking send. The writer assigns durable sequence numbers and emits gap counts.
+No snapshot, journal record, tracing message or WebView-supplied payload is accepted. The main window
+uses `flight_recorder` for status, opt-in, disable and confirmed deletion via `src/lib/database.ts`.
+See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage.
+
 ## Front end (`src`)
 
 React 19, TypeScript in strict mode, Vite, Tailwind, Zustand, TanStack Query. ESLint (typescript-eslint, react-hooks)

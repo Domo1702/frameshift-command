@@ -1762,6 +1762,7 @@ fn initialize(app: &tauri::AppHandle) -> Result<()> {
             .map_err(|error| error.to_string())?,
     );
     std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    app.manage(crate::flight_recorder::Recorder::start(&dir));
     let database_path = dir.join("frameshift.sqlite");
     let fresh_database = !database_path.exists();
     let connection = Database::prepare_file(&database_path)?;
@@ -1816,6 +1817,7 @@ fn initialize(app: &tauri::AppHandle) -> Result<()> {
         elapsed_ms = started.elapsed().as_millis(),
         "Local runtime ready"
     );
+    app.state::<crate::flight_recorder::Recorder>().ready();
     Startup::update(app, StartupPhase::Ready);
     Ok(())
 }
@@ -1899,6 +1901,7 @@ pub fn run() {
             crate::localization_desktop::set_localization,
             set_explorer_workspace,
             diagnostics,
+            crate::flight_recorder::flight_recorder,
             export_backup,
             start_demo,
             advance_demo,
@@ -1994,6 +1997,9 @@ pub fn run() {
                 commands.join(deadline);
                 crate::tactical_hud_desktop::join(app, deadline);
                 crate::voice::join(app, deadline);
+                if let Some(recorder) = app.try_state::<crate::flight_recorder::Recorder>() {
+                    recorder.shutdown(deadline);
+                }
             }
         });
 }

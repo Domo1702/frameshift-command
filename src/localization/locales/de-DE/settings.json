@@ -1,4 +1,15 @@
 {
+  "recorder": {
+    "title": "Flugschreiber",
+    "detail": "Speichert Start, Ende und Recorderstatus lokal. Kein Upload. Bis zu 100 MiB für sieben Tage.",
+    "active": "Aufnahme läuft",
+    "off": "Aus",
+    "failed": "Flugschreiber nicht verfügbar. Lokalen Speicher und Einstellung prüfen.",
+    "usage": "{{bytes}} Byte · {{dropped}} verworfen",
+    "clear": "Aufzeichnungen löschen",
+    "confirm": "Aufnahme stoppen und Verlauf löschen",
+    "cancel": "Abbrechen"
+  },
   "sections": "Einstellungsbereiche",
   "language": {
     "title": "Sprache & Stimme",

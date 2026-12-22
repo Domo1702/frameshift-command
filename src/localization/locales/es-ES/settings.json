@@ -1,4 +1,15 @@
 {
+  "recorder": {
+    "title": "Registrador de vuelo",
+    "detail": "Registra localmente el inicio, el cierre y el estado del registrador. Sin envíos. Hasta 100 MiB durante siete días.",
+    "active": "Grabando",
+    "off": "Desactivado",
+    "failed": "Registrador no disponible. Revisa el almacenamiento local y el ajuste.",
+    "usage": "{{bytes}} bytes · {{dropped}} perdidos",
+    "clear": "Borrar historial",
+    "confirm": "Detener la grabación y borrar el historial",
+    "cancel": "Cancelar"
+  },
   "sections": "Secciones de ajustes",
   "language": {
     "title": "Idioma y voz",

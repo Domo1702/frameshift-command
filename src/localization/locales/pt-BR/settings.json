@@ -1,4 +1,15 @@
 {
+  "recorder": {
+    "title": "Gravador de voo",
+    "detail": "Registra localmente a inicialização, o encerramento e o estado do gravador. Sem envios. Até 100 MiB por sete dias.",
+    "active": "Gravando",
+    "off": "Desativado",
+    "failed": "Gravador indisponível. Verifique o armazenamento local e a configuração.",
+    "usage": "{{bytes}} bytes · {{dropped}} descartados",
+    "clear": "Limpar histórico",
+    "confirm": "Parar gravação e excluir histórico",
+    "cancel": "Cancelar"
+  },
   "sections": "Seções de configurações",
   "language": {
     "title": "Idioma e voz",
