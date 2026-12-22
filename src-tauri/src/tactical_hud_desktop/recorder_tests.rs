@@ -79,6 +79,9 @@ pub(crate) fn exercise(dir: &std::path::Path) {
                 .send("READY\t2\tD3D11/DirectComposition".into())
                 .unwrap();
             responses
+                .send("VRSTATUS\t2\tsubmission-failed\t1\t1\t0\t1\t0\t1\t1.2\t4".into())
+                .unwrap();
+            responses
                 .send(format!(
                     "STATUS\t2\t1\t1\t0\t0\t1\t{at}\t1.5\t60\t32\tok\t1"
                 ))

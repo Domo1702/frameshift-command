@@ -46,6 +46,28 @@ it('requires a new review after selection changes and after a cancelled native s
   await screen.findByText('Save cancelled.');
   expect(screen.queryByText('Save encrypted file')).toBeNull();
 });
+it('reviews the optional additional activity counts', async () => {
+  vi.mocked(reviewBundle).mockResolvedValue({
+    ...data,
+    summary: {
+      ...data.summary,
+      extra: {
+        navigation: 1,
+        providers: 2,
+        mining: 3,
+        exobiology: 4,
+        combat: 5,
+        playback: 6,
+        vr: 7,
+        recovery: 8,
+      },
+    },
+  });
+  render(<SupportBundle enabled available />);
+  fireEvent.click(screen.getByText('Review bundle'));
+  const label = await screen.findByText('VR runtime');
+  expect(label.nextElementSibling).toHaveTextContent('7');
+});
 it('shows missing coverage and refuses export without a configured recipient', async () => {
   vi.mocked(reviewBundle).mockResolvedValue({ ...data, token: null, key_missing: true });
   render(<SupportBundle enabled={false} available />);

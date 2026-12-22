@@ -131,11 +131,16 @@ impl Store {
     }
 
     pub fn enabled(&self) -> io::Result<bool> {
-        checked(&self.root.join("enabled-v2"), false)
+        checked(&self.root.join("enabled-v3"), false)
     }
 
     pub fn consent(&self, enabled: bool) -> io::Result<()> {
-        let path = self.root.join("enabled-v2");
+        // Explicit control also retires the previous, narrower consent on downgrade.
+        let previous = self.root.join("enabled-v2");
+        if checked(&previous, false)? {
+            fs::remove_file(previous)?;
+        }
+        let path = self.root.join("enabled-v3");
         if self.enabled()? != enabled {
             if enabled {
                 create(&path)?.sync_all()?;

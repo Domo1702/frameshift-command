@@ -547,6 +547,16 @@ these observations. A late HGE completion is checked against its own pending sea
 reused request ID after a reconnect cannot complete the new search.
 
 The v1 WebSocket messages are unchanged. No recorder metadata is sent to Elite Intel.
+Tool and announcement IDs occupy separate local namespaces within each connection epoch.
+Missing announcement matches produce SpeechUnmatched without a request reference. Unknown
+protocol versions cannot complete speech. Rust records arrival UTC and monotonic elapsed
+time. Client durations use the local monotonic clock, so a UTC correction cannot reverse
+a request interval. An application release is not a protocol version.
+
+There is no combined chronology. Local numeric references are unsuitable as cross-app join
+keys. Combining evidence requires both maintainers' consent, independently authorized
+decoded summaries, compatible versions and explicit treatment of clock skew and unmatched
+events. No shared key, automatic exchange or new correlation field is implemented.
 The synthetic server checks for accidental diagnostic fields. See
 [Flight Recorder](FLIGHT-RECORDER.md) for capture limits and test commands.
 

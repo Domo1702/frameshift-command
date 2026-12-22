@@ -1,6 +1,6 @@
 //! Pure replay of the captured policy inputs. Never reconstruct redacted game data.
 use super::{
-    trace::{Boundary, Fact, Helper},
+    trace::{Boundary, Fact, Helper, Operation, Outcome},
     Event, Payload,
 };
 use crate::tactical_hud::{decision, Decision, Game, Telemetry};
@@ -22,6 +22,7 @@ struct Session {
     last: u64,
     full_prefix: bool,
     drops: u64,
+    operations: BTreeMap<u64, (Operation, u64)>,
     admissions: BTreeMap<u64, u64>,
     pending: BTreeMap<u64, VecDeque<u64>>,
 }
@@ -103,6 +104,7 @@ impl Replay {
             session.full_prefix = false;
             session.pending.clear();
             session.admissions.clear();
+            session.operations.clear();
             c.gaps += 1;
         }
         session.last = event.sequence;
@@ -118,6 +120,7 @@ impl Replay {
                 session.drops = session.drops.checked_add(count).ok_or_else(invalid)?;
                 session.pending.clear();
                 session.admissions.clear();
+                session.operations.clear();
                 "gap"
             }
             Payload::Recovered { interrupted, .. } => {
@@ -240,6 +243,58 @@ impl Replay {
                     }
                     detail = json!({"ok":ok,"matched":expected.is_some()&&expected==received});
                     "ack"
+                }
+                Fact::Operation {
+                    kind,
+                    outcome,
+                    elapsed_us,
+                } => {
+                    let started = if outcome == Outcome::Started {
+                        if let Some(token) = context.token {
+                            if session
+                                .operations
+                                .insert(token, (kind, id.sequence))
+                                .is_some()
+                            {
+                                return Err(invalid());
+                            }
+                        }
+                        None
+                    } else {
+                        let prior = context
+                            .cause
+                            .and_then(|token| session.operations.remove(&token));
+                        match prior {
+                            Some((original, sequence)) if original == kind => Some(sequence),
+                            _ => {
+                                c.missing_links += 1;
+                                None
+                            }
+                        }
+                    };
+                    detail = json!({"operation":kind,"outcome":outcome,"elapsed_us":elapsed_us,"started_sequence":started});
+                    "operation"
+                }
+                Fact::Projection {
+                    kind,
+                    present,
+                    notifications,
+                } => {
+                    detail = json!({"domain":kind,"present":present,"notifications":notifications});
+                    "projection"
+                }
+                Fact::Vr {
+                    state,
+                    visible,
+                    tracking,
+                    ..
+                } => {
+                    detail = json!({"state":state,"visible":visible,"tracking":tracking});
+                    "vr_observed"
+                }
+                Fact::Playback { stage, test } => {
+                    detail = json!({"stage":stage,"test":test});
+                    "playback"
                 }
                 Fact::Status {
                     focused,

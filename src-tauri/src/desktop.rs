@@ -1207,6 +1207,7 @@ fn exobiology_access(
 }
 #[tauri::command]
 async fn query_exobiology(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     scope: String,
     system: String,
@@ -1269,7 +1270,12 @@ async fn query_exobiology(
         }
         db.set_pref("exobiology_canonn_retry_after", &json!(now + 5))?;
     }
-    let response = crate::exobiology_provider::fetch(&system, &address).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::Canonn,
+        crate::exobiology_provider::fetch(&system, &address),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     exobiology_access(&runtime, &db, &scope, &system, &address)?;
     match response {
@@ -1311,6 +1317,7 @@ fn clear_exobiology_cache(runtime: State<Runtime>) -> crate::error::CommandResul
 }
 #[tauri::command]
 async fn query_route_systems(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     systems: Vec<String>,
     cache_only: bool,
@@ -1366,7 +1373,12 @@ async fn query_route_systems(
         }
         cached
     };
-    let response = crate::route_knowledge::fetch(&systems).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::RouteSystems,
+        crate::route_knowledge::fetch(&systems),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db)?;
     match response {
@@ -1390,6 +1402,7 @@ async fn query_route_systems(
 }
 #[tauri::command]
 async fn query_galaxy(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     kind: String,
     system: String,
@@ -1443,7 +1456,12 @@ async fn query_galaxy(
         }
         cached
     };
-    let response = providers::edsm(&kind, &system, radius).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::Edsm,
+        providers::edsm(&kind, &system, radius),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
         crate::error::AppError::localized(
@@ -1469,6 +1487,7 @@ async fn query_galaxy(
 }
 #[tauri::command]
 async fn query_markets(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     search: crate::markets::MarketSearch,
     refresh: bool,
@@ -1554,7 +1573,13 @@ async fn query_markets(
                 ));
             }
         }
-        match crate::markets::fetch(&search, &provider).await {
+        match trace::fetch(
+            &app,
+            trace::Operation::Markets,
+            crate::markets::fetch(&search, &provider),
+        )
+        .await
+        {
             Ok(mut result) => {
                 if !errors.is_empty() {
                     result.warning = Some(format!(
@@ -1597,6 +1622,7 @@ async fn query_markets(
 }
 #[tauri::command]
 async fn query_spansh(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     search: providers::NearbySearch,
     refresh: bool,
@@ -1635,7 +1661,7 @@ async fn query_spansh(
         }
     }
     // Pacing and back-off are shared with every other Spansh request in spansh_gate.
-    let response = providers::spansh(&search).await;
+    let response = trace::fetch(&app, trace::Operation::Spansh, providers::spansh(&search)).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
         crate::error::AppError::localized(

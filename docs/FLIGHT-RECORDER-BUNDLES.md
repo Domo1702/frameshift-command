@@ -89,6 +89,12 @@ compact UTF-8 JSON events, at most 65,536 records of 4,096 bytes apiece. The eve
 is capped at 20 MiB minus 5,120 bytes. No compression, filesystem names, symlinks, archive
 members or nested containers are supported. The expanded size stays below 20 MiB.
 
+Phase 6 adds optional evidence.summary.extra counts for navigation, providers, mining,
+exobiology, combat, playback, VR and recovery. Counts describe observations, so a start
+and finish count separately. The section is omitted when empty, preserving older canonical
+packages. The updated reader accepts earlier v1 captures. Older readers reject new variants
+or counts. Use the matching reader and never remove unknown records to force acceptance.
+
 The schema 1 manifest records the exporting app version, Git revision, channel, OS,
 architecture, helper hash and IPC version, range and UTC cutoff, optional session and
 symptom, evidence counters, last lifecycle checkpoint digest, last selected helper status

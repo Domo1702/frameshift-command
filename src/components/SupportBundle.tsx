@@ -16,6 +16,16 @@ const symptoms = [
   'Connection',
   'Startup',
 ] as const satisfies readonly Symptom[];
+const additional = [
+  'navigation',
+  'providers',
+  'mining',
+  'exobiology',
+  'combat',
+  'playback',
+  'vr',
+  'recovery',
+] as const;
 const categories = ['journal', 'hud', 'helper', 'snapshot', 'intel', 'checkpoints'] as const;
 
 export function SupportBundle({ enabled, available }: { enabled: boolean; available: boolean }) {
@@ -115,6 +125,13 @@ export function SupportBundle({ enabled, available }: { enabled: boolean; availa
                   <dd>{review.summary[k] || t('bundle.missing')}</dd>
                 </div>
               ))}
+              {review.summary.extra &&
+                additional.map((k) => (
+                  <div key={k}>
+                    <dt>{t(`bundle.${k}`)}</dt>
+                    <dd>{review.summary.extra?.[k] || t('bundle.missing')}</dd>
+                  </div>
+                ))}
             </dl>
             {!review.summary.helper_identified && <p>{t('bundle.identity')}</p>}
             {!review.token && <p>{t('bundle.unavailable')}</p>}

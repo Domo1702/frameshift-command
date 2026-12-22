@@ -1,5 +1,13 @@
 {
   "bundle": {
+    "navigation": "Navigation and routes",
+    "providers": "Provider requests",
+    "mining": "Mining",
+    "exobiology": "Exobiology",
+    "combat": "Combat",
+    "playback": "Speech jobs",
+    "vr": "VR runtime",
+    "recovery": "Renderer recovery",
     "title": "Encrypted support bundle",
     "detail": "Review recorded activity, app and platform details and helper identity. History may be incomplete. Save locally and share privately. Nothing is sent automatically.",
     "range": "Time range",
@@ -31,6 +39,7 @@
     "save": "Save encrypted file"
   },
   "recorder": {
+    "additional": "Also records route actions, provider outcomes, mining, exobiology and combat updates, voice playback, VR status and renderer recovery. No system names or route contents.",
     "title": "Flight Recorder",
     "detail": "Records local journal processing, HUD activity and visibility, renderer performance, snapshot delivery and Elite Intel request and speech status. No chat, speech text or uploads. Up to 100 MiB for seven days.",
     "active": "Recording",

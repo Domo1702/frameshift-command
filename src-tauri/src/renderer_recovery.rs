@@ -40,6 +40,9 @@ pub fn install(window: &tauri::WebviewWindow) -> crate::db::Result<()> {
                     if kind != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED {
                         return Ok(());
                     }
+                    use crate::flight_recorder::trace::{Operation, Outcome, Span};
+                    let mut span =
+                        Span::start(recovery_window.app_handle(), Operation::WebViewReload);
                     let recover = budget
                         .lock()
                         .map(|mut b| b.allow(Instant::now()))
@@ -74,6 +77,11 @@ pub fn install(window: &tauri::WebviewWindow) -> crate::db::Result<()> {
                         std::thread::spawn(move || {
                             std::thread::sleep(Duration::from_millis(300));
                             let result = window.reload();
+                            span.finish(if result.is_ok() {
+                                Outcome::Succeeded
+                            } else {
+                                Outcome::Failed
+                            });
                             if let Some(path) = log {
                                 if let Ok(mut file) = std::fs::OpenOptions::new()
                                     .create(true)
@@ -89,6 +97,7 @@ pub fn install(window: &tauri::WebviewWindow) -> crate::db::Result<()> {
                             }
                         });
                     } else {
+                        span.finish(Outcome::Suppressed);
                         let _ = recovery_window.set_title(
                             "FrameShift Command — renderer stopped; close and reopen the app",
                         );

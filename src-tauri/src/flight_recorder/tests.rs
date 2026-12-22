@@ -165,8 +165,10 @@ fn channel_isolation_and_path_canary_survive_restart() {
     } else {
         ("flight-recorder-v1", "flight-recorder-preview-v1")
     };
+    fs::create_dir(dir.join(active)).unwrap();
+    fs::write(dir.join(active).join("enabled-v2"), b"").unwrap();
     fs::create_dir(dir.join(other)).unwrap();
-    fs::write(dir.join(other).join("enabled-v2"), b"").unwrap();
+    fs::write(dir.join(other).join("enabled-v3"), b"").unwrap();
     let recorder = Recorder::start(&dir);
     assert!(!recorder.control(Status).enabled);
     assert!(recorder.control(Enable).recording);
@@ -180,10 +182,46 @@ fn channel_isolation_and_path_canary_survive_restart() {
     assert!(next.control(Status).recording);
     assert!(!next.control(Clear).enabled);
     stop(&next);
-    assert!(dir.join(other).join("enabled-v2").exists());
+    assert!(dir.join(other).join("enabled-v3").exists());
     let last = Recorder::start(&dir);
     assert!(!last.control(Status).recording);
     stop(&last);
+}
+
+#[test]
+fn operation_outcomes_are_linked_once_and_do_not_cross_consent() {
+    use trace::{Fact, Operation, Outcome, Span};
+    let temp = tempdir().unwrap();
+    let recorder = Recorder::start(temp.path());
+    let mut disabled = Span::begin(Some(&recorder), Operation::Canonn);
+    recorder.control(Enable);
+    disabled.finish(Outcome::Succeeded);
+    let mut lookup = Span::begin(Some(&recorder), Operation::RouteLookup);
+    lookup.finish(Outcome::Failed);
+    lookup.finish(Outcome::Succeeded);
+    drop(Span::begin(Some(&recorder), Operation::Markets));
+    let mut old = Span::begin(Some(&recorder), Operation::WebViewReload);
+    recorder.control(Disable);
+    recorder.control(Enable);
+    old.finish(Outcome::Succeeded);
+    stop(&recorder);
+    let log = events(&directory(temp.path()));
+    let ops: Vec<_> = log
+        .iter()
+        .filter_map(|row| match row.observation.payload {
+            Payload::Trace {
+                fact: Fact::Operation { kind, outcome, .. },
+            } => Some((kind, outcome, row.observation.context)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(ops.len(), 5);
+    assert_eq!(ops[0].0, Operation::RouteLookup);
+    assert_eq!(ops[1].1, Outcome::Failed);
+    assert!(ops[0].2.token.is_some());
+    assert_eq!(ops[1].2.cause, ops[0].2.token);
+    assert_eq!(ops[3].1, Outcome::Abandoned);
+    assert_eq!(ops[4].1, Outcome::Started);
 }
 
 #[test]
@@ -316,6 +354,26 @@ fn journal_to_gate_and_ack_is_linked_and_redacted() {
         })
         .collect();
     let has = |probe: fn(Fact) -> bool| traces.iter().any(|(fact, _)| probe(*fact));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Vr {
+            state: trace::VrState::SubmissionFailed,
+            visible: false,
+            ..
+        }
+    )));
+    for expected in [
+        trace::Projection::Combat,
+        trace::Projection::Mining,
+        trace::Projection::Exobiology,
+    ] {
+        assert!(
+            traces
+                .iter()
+                .any(|(fact, _)| matches!(fact,Fact::Projection{kind,..} if *kind==expected)),
+            "missing {expected:?}"
+        );
+    }
     assert!(has(|f| matches!(f, Fact::Batch { invalid: 1, .. })));
     assert!(has(|f| matches!(
         f,

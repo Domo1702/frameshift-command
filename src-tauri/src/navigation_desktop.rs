@@ -1,3 +1,4 @@
+use crate::flight_recorder::trace::{Operation, Outcome, Span};
 use crate::{desktop::Runtime, localization::LocalizedMessage as Message, navigation};
 use serde_json::{json, Value};
 use std::{
@@ -9,6 +10,32 @@ use tauri::Manager;
 pub struct Lookups(pub Mutex<BTreeMap<String, tokio::task::AbortHandle>>);
 #[tauri::command]
 pub fn navigation_action(
+    app: tauri::AppHandle,
+    commander_id: String,
+    demo: bool,
+    request: navigation::NavigationAction,
+) -> crate::error::CommandResult<()> {
+    use navigation::NavigationAction as A;
+    let kind = match &request {
+        A::Settings(_) => Operation::RouteSettings,
+        A::Save(_) => Operation::RouteSave,
+        A::Activate(_) | A::Track(_) | A::Pause | A::Cancel => Operation::RouteTrack,
+        A::Confirm | A::Previous | A::SetNext(_) | A::DismissWarning => Operation::RouteProgress,
+        A::Rename { .. } | A::Delete(_) | A::Duplicate { .. } | A::Reverse { .. } => {
+            Operation::RouteEdit
+        }
+    };
+    let mut span = Span::start(&app, kind);
+    let result = apply_route(app, commander_id, demo, request);
+    span.finish(if result.is_ok() {
+        Outcome::Succeeded
+    } else {
+        Outcome::Failed
+    });
+    result
+}
+
+fn apply_route(
     app: tauri::AppHandle,
     commander_id: String,
     demo: bool,
@@ -160,6 +187,7 @@ pub async fn navigation_lookup(
         if let Some(raw) = cached {
             // WHY: an unreadable cache entry is treated as a miss; the fresh lookup below overwrites it.
             if let Ok(mut v) = serde_json::from_str::<Value>(&raw) {
+                Span::start(&app, Operation::RouteLookup).finish(Outcome::Cached);
                 v["cached"] = json!(true);
                 return Ok(v);
             }
@@ -168,12 +196,14 @@ pub async fn navigation_lookup(
     let key = format!("{commander_id}:{request_id}");
     let lookup_key = key.clone();
     let registry = app.state::<Lookups>();
+    let mut span = Span::start(&app, Operation::RouteLookup);
     let job = {
         let mut pending = registry
             .0
             .lock()
             .map_err(|_| "Lookup registry unavailable")?;
         if pending.len() >= 4 || pending.contains_key(&key) {
+            span.finish(Outcome::Suppressed);
             return Err(crate::error::AppError::localized(
                 crate::error::ErrorCode::Refused,
                 Message::NavigationLookupBusy,
@@ -198,6 +228,11 @@ pub async fn navigation_lookup(
         job
     };
     let result = job.await;
+    span.finish(match &result {
+        Ok(Ok(_)) => Outcome::Succeeded,
+        Ok(Err(_)) => Outcome::Failed,
+        Err(_) => Outcome::Cancelled,
+    });
     registry
         .0
         .lock()

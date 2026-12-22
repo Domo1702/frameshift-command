@@ -38,7 +38,9 @@ export function RecorderSettings() {
           onChange={(event) => control.mutate(event.target.checked ? 'Enable' : 'Disable')}
         />
       </label>
-      <p className="muted">{t('recorder.detail')}</p>
+      <p className="muted">
+        {t('recorder.detail')} {t('recorder.additional')}
+      </p>
       <p role="status">
         {status.isError || control.isError || data?.failed
           ? t('recorder.failed')

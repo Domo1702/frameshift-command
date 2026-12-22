@@ -24,6 +24,19 @@ impl Fact {
             | Self::Job(_)
             | Self::Scheduler { .. } => Component::Journal,
             Self::Applied { .. } => Component::State,
+            Self::Projection { .. } => Component::Hud,
+            Self::Playback { .. } => Component::Voice,
+            Self::Vr { .. } => Component::Helper,
+            Self::Operation { kind, .. } => match kind {
+                Operation::WebViewReload => Component::WebView,
+                Operation::RouteSave
+                | Operation::RouteTrack
+                | Operation::RouteProgress
+                | Operation::RouteEdit
+                | Operation::RouteSettings
+                | Operation::RouteLookup => Component::Navigation,
+                _ => Component::Provider,
+            },
             Self::Snapshot { .. } => Component::Snapshot,
             Self::Production { .. }
             | Self::Adaptive { .. }
@@ -115,7 +128,7 @@ struct ThreadContext {
 }
 thread_local! { static LOCAL:RefCell<ThreadContext>=RefCell::new(ThreadContext::default()); }
 
-// Only the dedicated journal and supervisor threads install this. Projection tests and
+// Only dedicated journal, voice and supervisor threads install this. Projection tests and
 // replay callers do not acquire a desktop handle, initialize a recorder or touch disk.
 pub(crate) fn attach(producer: Producer) {
     LOCAL.with_borrow_mut(|local| {
@@ -152,6 +165,13 @@ pub(crate) fn micros(elapsed: Duration) -> u64 {
     elapsed.as_micros().try_into().unwrap_or(u64::MAX)
 }
 
+pub(crate) fn projection(kind: Projection, present: bool, notifications: Option<bool>) {
+    record(Fact::Projection {
+        kind,
+        present,
+        notifications,
+    });
+}
 pub(crate) fn record(fact: Fact) -> Option<Link> {
     event(fact, Context::default())
 }
@@ -174,6 +194,77 @@ pub(crate) fn event(fact: Fact, mut context: Context) -> Option<Link> {
             context,
         )
     })
+}
+
+/// A command may move between async workers. Retain its own generation and
+/// producer rather than installing thread-local state on an executor thread.
+pub(crate) struct Span {
+    active: Option<(Producer, Link, Instant)>,
+    kind: Operation,
+}
+impl Span {
+    pub(crate) fn start(app: &tauri::AppHandle, kind: Operation) -> Self {
+        Self::begin(app.try_state::<Recorder>().as_deref(), kind)
+    }
+    pub(super) fn begin(recorder: Option<&Recorder>, kind: Operation) -> Self {
+        let active = recorder.and_then(|r| {
+            let generation = r.health.generation.load(Ordering::Acquire);
+            let fact = Fact::Operation {
+                kind,
+                outcome: Outcome::Started,
+                elapsed_us: 0,
+            };
+            let link = r.observe(
+                generation,
+                fact.component(),
+                Payload::Trace { fact },
+                Context::default(),
+            )?;
+            Some((r.producer(), link, Instant::now()))
+        });
+        Self { active, kind }
+    }
+    pub(crate) fn finish(&mut self, outcome: Outcome) {
+        if let Some((p, link, started)) = self.active.take() {
+            let fact = Fact::Operation {
+                kind: self.kind,
+                outcome,
+                elapsed_us: micros(started.elapsed()),
+            };
+            submit(
+                p.start,
+                &p.sender,
+                &p.health,
+                link.generation,
+                fact.component(),
+                Payload::Trace { fact },
+                Context {
+                    cause: Some(link.token),
+                    ..Default::default()
+                },
+            );
+        }
+    }
+}
+impl Drop for Span {
+    fn drop(&mut self) {
+        self.finish(Outcome::Abandoned)
+    }
+}
+
+pub(crate) async fn fetch<T, E>(
+    app: &tauri::AppHandle,
+    kind: Operation,
+    work: impl std::future::Future<Output = Result<T, E>>,
+) -> Result<T, E> {
+    let mut span = Span::start(app, kind);
+    let response = work.await;
+    span.finish(if response.is_ok() {
+        Outcome::Succeeded
+    } else {
+        Outcome::Failed
+    });
+    response
 }
 
 pub(crate) fn direct(app: &tauri::AppHandle, fact: Fact, revision: Option<u64>) {

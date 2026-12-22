@@ -5,7 +5,7 @@ use super::{Inventory, PathBuf};
 #[cfg(feature = "desktop")]
 use crate::flight_recorder::storage;
 use crate::flight_recorder::{
-    trace::{Boundary, Fact},
+    trace::{Boundary, Fact, Operation, Projection},
     Component, Event, Payload,
 };
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,23 @@ pub(crate) struct Summary {
     pub(super) gaps: u32,
     recovered: u32,
     helper_identified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    extra: Option<ActivityCounts>,
+}
+
+#[derive(Default, Serialize, Deserialize, ts_rs::TS, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub(crate) struct ActivityCounts {
+    navigation: u32,
+    providers: u32,
+    mining: u32,
+    exobiology: u32,
+    combat: u32,
+    playback: u32,
+    vr: u32,
+    recovery: u32,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -109,6 +126,28 @@ impl Evidence {
             }
             Payload::Trace { fact } => {
                 match fact {
+                    Fact::Operation { kind, .. } => {
+                        let counts = s.extra.get_or_insert_default();
+                        match kind {
+                            Operation::WebViewReload => counts.recovery += 1,
+                            Operation::Canonn
+                            | Operation::RouteSystems
+                            | Operation::Edsm
+                            | Operation::Markets
+                            | Operation::Spansh => counts.providers += 1,
+                            _ => counts.navigation += 1,
+                        }
+                    }
+                    Fact::Projection { kind, .. } => {
+                        let counts = s.extra.get_or_insert_default();
+                        match kind {
+                            Projection::Mining => counts.mining += 1,
+                            Projection::Combat => counts.combat += 1,
+                            Projection::Exobiology => counts.exobiology += 1,
+                        }
+                    }
+                    Fact::Vr { .. } => s.extra.get_or_insert_default().vr += 1,
+                    Fact::Playback { .. } => s.extra.get_or_insert_default().playback += 1,
                     Fact::Boundary(Boundary::Intel { .. }) | Fact::LocalFallback => s.intel += 1,
                     Fact::Boundary(Boundary::Snapshot { .. }) => s.snapshot += 1,
                     Fact::Boundary(Boundary::Loss { count }) => {

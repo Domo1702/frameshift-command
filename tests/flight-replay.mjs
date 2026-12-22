@@ -20,7 +20,7 @@ const hash = (data) => createHash('sha256').update(data).digest();
 const json = (value) => Buffer.from(JSON.stringify(value));
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
-function recording(source, description = null) {
+function recording(source, description = null, expanded = false) {
   const scope = { version: 1, coverage: 'RecorderLifecycle', drops: 0, preview: false };
   const digest = [...hash(json(scope))];
   const context = {
@@ -33,7 +33,27 @@ function recording(source, description = null) {
     revision: null,
   };
   const events = Buffer.from(
-    [{ kind: 'Enabled' }, { kind: 'Checkpoint', scope, digest }]
+    [
+      { kind: 'Enabled' },
+      { kind: 'Checkpoint', scope, digest },
+      ...(expanded
+        ? [
+            {
+              kind: 'Trace',
+              fact: {
+                Vr: {
+                  state: 'SubmissionFailed',
+                  headset: true,
+                  tracking: true,
+                  game_scene: true,
+                  visible: false,
+                  calibrated: true,
+                },
+              },
+            },
+          ]
+        : []),
+    ]
       .map(
         (payload, i) =>
           JSON.stringify({
@@ -41,7 +61,7 @@ function recording(source, description = null) {
             session: Array(16).fill(5),
             sequence: i + 1,
             observation: {
-              component: 'Recorder',
+              component: i === 2 ? 'Helper' : 'Recorder',
               arrival_utc_ms: 10,
               elapsed_us: i,
               context,
@@ -52,7 +72,7 @@ function recording(source, description = null) {
       .join(''),
   );
   const environment = {
-    release: '2.0.0',
+    release: expanded ? '2.0.0-rc.1' : '2.0.0',
     revision: source,
     preview: false,
     os: 'windows',
@@ -61,7 +81,7 @@ function recording(source, description = null) {
     helper_sha256: null,
   };
   const summary = {
-    events: 2,
+    events: expanded ? 3 : 2,
     journal: 0,
     hud: 0,
     helper: 0,
@@ -71,6 +91,20 @@ function recording(source, description = null) {
     gaps: 0,
     recovered: 0,
     helper_identified: false,
+    ...(expanded
+      ? {
+          extra: {
+            navigation: 0,
+            providers: 0,
+            mining: 0,
+            exobiology: 0,
+            combat: 0,
+            playback: 0,
+            vr: 1,
+            recovery: 0,
+          },
+        }
+      : {}),
   };
   const evidence = { summary, last_checkpoint: digest, hud_report: null };
   const header = json({
@@ -131,7 +165,11 @@ test('operator-selected encrypted input, ephemeral key on stdin, sanitized outpu
     assert.equal(first.status, 0, first.stderr);
     assert.equal(first.stdout, run().stdout);
     assert.equal(JSON.parse(first.stdout).counts.checkpoints, 1);
-    put(recording('0'.repeat(40)));
+    put(recording(revision, null, true));
+    const observed = JSON.parse(run().stdout).timeline[2];
+    assert.equal(observed.kind, 'vr_observed');
+    assert.equal(observed.checked, false);
+    put(recording('0'.repeat(40), null, true));
     assert.equal(JSON.parse(run().stdout).revision_match, false);
     put(recording(revision, 'file:///denied/SECRET_CANARY'));
     for (const result of [run(), run('Journal.log'), run('https://example.invalid/test.fslk')]) {

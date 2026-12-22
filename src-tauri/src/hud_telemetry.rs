@@ -1201,6 +1201,12 @@ impl Production {
             .filter(|_| self.session_ms > 0)
             .map(|c| crate::combat_intel::summary(c, self.game_now(now)));
         if self.combat != next {
+            #[cfg(feature = "desktop")]
+            crate::flight_recorder::trace::projection(
+                crate::flight_recorder::trace::Projection::Combat,
+                next.is_some(),
+                None,
+            );
             self.combat = next;
             self.changed();
         }
@@ -1249,6 +1255,12 @@ impl Production {
         if self.exobiology == next {
             return;
         }
+        #[cfg(feature = "desktop")]
+        crate::flight_recorder::trace::projection(
+            crate::flight_recorder::trace::Projection::Exobiology,
+            next.is_some(),
+            Some(notify && eligible && next.as_ref().is_some_and(|v| v.notices)),
+        );
         let previous = std::mem::replace(&mut self.exobiology, next);
         self.changed();
         let Some(current) = self
@@ -1398,6 +1410,12 @@ impl Production {
         if self.mining == next {
             return;
         }
+        #[cfg(feature = "desktop")]
+        crate::flight_recorder::trace::projection(
+            crate::flight_recorder::trace::Projection::Mining,
+            next.is_some(),
+            Some(notify && eligible && next.as_ref().is_some_and(|v| v.notices)),
+        );
         let previous = std::mem::replace(&mut self.mining, next);
         self.changed();
         let Some(current) = self.mining.clone().filter(|view| notify && view.notices) else {

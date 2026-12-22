@@ -14,6 +14,8 @@ pub(super) enum Component {
     Helper,
     Voice,
     WebView,
+    Navigation,
+    Provider,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]

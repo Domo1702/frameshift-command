@@ -563,6 +563,9 @@ impl<C> Running<C> {
                 ["VRSTATUS", _, rest @ ..] if self.ready => {
                     let mut status = VrStatus::parse(rest).ok_or("Invalid VR renderer status")?;
                     status.visible &= !state.status.emergency;
+                    if trace::enabled() && status.observation() != state.status.vr.observation() {
+                        trace::record(status.observation());
+                    }
                     state.status.vr = status;
                 }
                 ["ACK", _, id, response] if self.ready => {

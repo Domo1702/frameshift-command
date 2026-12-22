@@ -160,7 +160,9 @@ can never touch real data. Commands that must not act on replay data return the 
 The optional diagnostic recorder in `flight_recorder.rs` starts with desktop storage. Its worker owns
 channel-specific consent, the writer lock and rotating segments. Rust producers submit fixed-size
 observations with a nonblocking send. The writer assigns durable sequence numbers and emits gap counts.
-Dedicated journal and HUD supervisor threads bind a producer from `flight_recorder/trace.rs`.
+Dedicated journal, HUD supervisor and voice threads bind a producer from `flight_recorder/trace.rs`.
+Route commands, provider calls and WebView recovery use a generation-bound span across task switches.
+Domain projections, playback and VR observations use closed wire types. They are timeline evidence only.
 The main window uses `flight_recorder` for consent, status and deletion. The rate-limited
 `recorder_boundary` command accepts only Rust-generated snapshot and Elite Intel observation
 types from `src/lib/flight-recorder.ts`. Raw snapshots, journal data and free text are excluded.

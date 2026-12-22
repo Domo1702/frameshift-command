@@ -64,6 +64,66 @@ fn sample(root: &Path, range: BundleRange) -> Vec<u8> {
 }
 
 #[test]
+fn expanded_review_counts_are_typed_and_omit_empty_extensions() {
+    use crate::flight_recorder::trace::{Fact, Operation, Outcome, Playback, Projection};
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(dir.path(), true).unwrap().unwrap();
+    let mut segment = Segment::open(&mut store, [8; 16], 1).unwrap();
+    for (i, fact) in [
+        Fact::Playback {
+            stage: Playback::Failed,
+            test: false,
+        },
+        Fact::Projection {
+            kind: Projection::Mining,
+            present: true,
+            notifications: Some(false),
+        },
+        Fact::Operation {
+            kind: Operation::Edsm,
+            outcome: Outcome::Succeeded,
+            elapsed_us: 11,
+        },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let observation = Observation::new(Instant::now(), Component::Hud, Payload::Trace { fact });
+        segment
+            .write(
+                &mut store,
+                &Event {
+                    schema: 1,
+                    session: [8; 16],
+                    sequence: i as u64 + 1,
+                    observation,
+                },
+            )
+            .unwrap();
+    }
+    let (body, summary) = package::build(
+        Inventory {
+            files: store.files().unwrap(),
+            session: Some([8; 16]),
+            at: chrono::Utc::now().timestamp_millis(),
+        },
+        BundleRange::Session,
+        None,
+        package::Environment::new("2.0.0".into(), Some(&"b".repeat(40)), None),
+    )
+    .unwrap();
+    package::validate(&body).unwrap();
+    let counts = serde_json::to_value(summary).unwrap();
+    for key in ["playback", "mining", "providers"] {
+        assert_eq!(counts["extra"][key], 1);
+    }
+    assert!(serde_json::to_value(package::Summary::default())
+        .unwrap()
+        .get("extra")
+        .is_none());
+}
+
+#[test]
 fn ranges_and_strict_manifest() {
     for range in [
         BundleRange::Quarter,

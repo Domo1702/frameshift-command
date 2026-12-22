@@ -32,6 +32,10 @@ export async function eliteIntelServer({
         'helper_epoch',
         'cause_id',
         'duration_ms',
+        'arrival_utc_ms',
+        'elapsed_us',
+        'recorder_generation',
+        'correlation_id',
       ]) {
         if (Object.hasOwn(message, key))
           throw new Error('Unexpected diagnostic field on the v1 socket');

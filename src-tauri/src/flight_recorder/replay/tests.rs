@@ -167,6 +167,31 @@ fn application_links_require_observed_admission() {
 }
 
 #[test]
+fn operation_links_are_observed_even_across_clock_skew() {
+    let make = |sequence, outcome| {
+        event(
+            sequence,
+            Payload::Trace {
+                fact: Fact::Operation {
+                    kind: Operation::Spansh,
+                    outcome,
+                    elapsed_us: sequence,
+                },
+            },
+        )
+    };
+    let mut start = make(1, Outcome::Started);
+    start.observation.context.token = Some(19);
+    let mut end = make(2, Outcome::Failed);
+    end.observation.context.cause = Some(19);
+    end.observation.arrival_utc_ms = -900000;
+    let report = run(vec![start, end], "current");
+    assert_eq!(report["timeline"][1]["detail"]["started_sequence"], 1);
+    assert_eq!(report["timeline"][1]["checked"], false);
+    assert_eq!(report["counts"]["missing_links"], 0);
+}
+
+#[test]
 fn replay_core_has_no_io_adapters() {
     for source in [
         include_str!("../replay.rs"),

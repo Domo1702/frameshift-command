@@ -790,6 +790,30 @@ it('ignores a late HGE rejection when the next connection reuses its ID', async 
   }
 });
 
+it('keeps unmatched v1 announcements unlinked and ignores incompatible replies', async () => {
+  const events: Boundary[] = [];
+  recording(6, (_g, event) => {
+    events.push(event);
+    return Promise.resolve(true);
+  });
+  try {
+    const { socket, speechFinished } = await speaking();
+    for (const version of [2, 1]) {
+      socket.message({ version, type: 'announce_finished', id: 'unmatched-canary', ok: true });
+    }
+    await vi.advanceTimersByTimeAsync(1);
+    const unmatched = events.flatMap((e) =>
+      'Intel' in e && e.Intel.stage === 'SpeechUnmatched' ? [e.Intel] : [],
+    );
+    expect(unmatched).toHaveLength(1);
+    expect(unmatched[0].request).toBeNull();
+    expect(speechFinished).not.toHaveBeenCalled();
+    expect(JSON.stringify(events)).not.toContain('canary');
+  } finally {
+    recording(0, () => Promise.resolve(false));
+  }
+});
+
 it('correlates speech without retaining text or the peer identifier', async () => {
   const events: Boundary[] = [];
   recording(2, (_generation, boundary) => {

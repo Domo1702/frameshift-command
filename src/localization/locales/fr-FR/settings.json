@@ -1,5 +1,13 @@
 {
   "bundle": {
+    "navigation": "Navigation et itinéraires",
+    "providers": "Requêtes aux fournisseurs",
+    "mining": "Minage",
+    "exobiology": "Exobiologie",
+    "combat": "Activité de combat",
+    "playback": "Synthèse vocale",
+    "vr": "État de la RV",
+    "recovery": "Récupération du moteur de rendu",
     "title": "Dossier d’assistance chiffré",
     "detail": "Vérifiez l’activité enregistrée, l’application, la plateforme et le moteur de rendu. L’historique peut être incomplet. Enregistrez en local et partagez en privé. Aucun envoi automatique.",
     "range": "Période",
@@ -31,6 +39,7 @@
     "save": "Enregistrer le fichier chiffré"
   },
   "recorder": {
+    "additional": "Enregistre aussi les actions sur les itinéraires, les résultats des requêtes, le minage, l’exobiologie, le combat, la lecture vocale, la RV et la récupération du moteur de rendu. Aucun nom de système ni contenu d’itinéraire.",
     "title": "Enregistreur de vol",
     "detail": "Enregistre localement le traitement du journal, l’activité et la visibilité du HUD, les performances du rendu, la livraison des instantanés et l’état des requêtes et de la synthèse vocale Elite Intel. Aucun texte de discussion ou de synthèse vocale. Aucun envoi. Jusqu’à 100 Mio pendant sept jours.",
     "active": "Enregistrement en cours",

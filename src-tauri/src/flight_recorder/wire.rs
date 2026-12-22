@@ -43,6 +43,7 @@ pub(crate) enum IntelStage {
     SpeechCancelled,
     Undelivered,
     SpeechDisconnected,
+    SpeechUnmatched,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, ts_rs::TS, Serialize)]
@@ -140,8 +141,83 @@ pub(crate) enum JournalKind {
     Other,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum Operation {
+    RouteSave,
+    RouteTrack,
+    RouteProgress,
+    RouteEdit,
+    RouteSettings,
+    RouteLookup,
+    Canonn,
+    RouteSystems,
+    Edsm,
+    Markets,
+    Spansh,
+    WebViewReload,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum Outcome {
+    Started,
+    Succeeded,
+    Failed,
+    Cancelled,
+    Cached,
+    Abandoned,
+    Suppressed,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum Projection {
+    Mining,
+    Exobiology,
+    Combat,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum Playback {
+    Started,
+    Completed,
+    Cancelled,
+    Failed,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) enum VrState {
+    Disabled,
+    RuntimeUnavailable,
+    HeadsetUnavailable,
+    TrackingUnavailable,
+    Dashboard,
+    UnverifiedScene,
+    Suppressed,
+    Calibration,
+    SubmissionFailed,
+    Obstructed,
+    Visible,
+    Empty,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) enum Fact {
+    Operation {
+        kind: Operation,
+        outcome: Outcome,
+        elapsed_us: u64,
+    },
+    Projection {
+        kind: Projection,
+        present: bool,
+        notifications: Option<bool>,
+    },
+    Playback {
+        stage: Playback,
+        test: bool,
+    },
+    Vr {
+        state: VrState,
+        headset: bool,
+        tracking: bool,
+        game_scene: bool,
+        visible: bool,
+        calibrated: bool,
+    },
     Job(Job),
     WatchSample {
         queue: usize,

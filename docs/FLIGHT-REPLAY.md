@@ -40,6 +40,7 @@ A successful command can still report incomplete evidence or divergence.
 | Desktop HUD | Non-test gates use the actual visibility decision, recorded policy, normalized Status and focus flags and clamped session offset. Desktop permission includes the recorded stale-frame veto. VR permissions and physical presentation are outside scope. |
 | Helper | Reconstruct the observed outgoing FIFO per session and helper epoch. Check expected command order. A recorded negative ACK is a symptom and can be consistent with the queue. Missing commands, unfinished requests and gaps limit coverage. |
 | Checkpoint | Validate the recorded hash and recompute lifecycle digests from observed recorder drops on contiguous prefixes. No guessed initial counter for a partial prefix. This checkpoint does not represent galaxy state. |
+| Expanded activity | Operation starts and outcomes are linked per session. Route, provider, projection, speech, renderer recovery and VR evidence stays observational. No replay invokes a provider, speaks or simulates compositor output. |
 | Journal and clients | Link observed admission tokens to applied kinds in writer sequence. Status, UI actions, snapshots and Elite Intel responses are observations. Redacted event bodies and provider responses cannot be recovered. The TypeScript client separately replays a fixed fake-socket script with fake time. |
 
 The JSON uses session ordinals and writer sequence numbers. No total order is claimed across

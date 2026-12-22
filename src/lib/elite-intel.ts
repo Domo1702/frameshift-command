@@ -916,6 +916,9 @@ export class EliteIntelClient {
         this.epoch,
         value.id,
       );
+    } else {
+      // No matching in-flight announcement. Never attach a stale completion to a reused ID.
+      intelEvent('SpeechUnmatched', this.epoch);
     }
     // An accepted line stays unfinished until announce_finished; a refused one is over now.
     if (value.type === 'announce_result' && value.ok) return;

@@ -1,5 +1,13 @@
 {
   "bundle": {
+    "navigation": "Navegación y rutas",
+    "providers": "Consultas a proveedores",
+    "mining": "Minería",
+    "exobiology": "Exobiología",
+    "combat": "Actividad de combate",
+    "playback": "Tareas de voz",
+    "vr": "Entorno de RV",
+    "recovery": "Recuperación del renderizador",
     "title": "Paquete de soporte cifrado",
     "detail": "Revisa la actividad registrada, la aplicación, la plataforma y el renderizador. El historial puede estar incompleto. Guarda el archivo localmente y compártelo en privado. No se envía nada automáticamente.",
     "range": "Intervalo",
@@ -31,6 +39,7 @@
     "save": "Guardar archivo cifrado"
   },
   "recorder": {
+    "additional": "También registra acciones de ruta, resultados de consultas, minería, exobiología, combate, reproducción de voz, estado de RV y recuperación del renderizador. Sin nombres de sistemas ni contenido de rutas.",
     "title": "Registrador de vuelo",
     "detail": "Registra localmente el procesamiento del diario, la actividad y visibilidad del HUD, el rendimiento gráfico, la entrega de instantáneas y el estado de solicitudes y voz de Elite Intel. Sin texto del chat ni de voz. Sin envíos. Hasta 100 MiB durante siete días.",
     "active": "Grabando",
