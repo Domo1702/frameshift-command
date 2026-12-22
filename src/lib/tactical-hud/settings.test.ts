@@ -1,14 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { defaults } from './model';
+import { defaults, readConfig } from './model';
 import type { Notice } from './production';
 import {
   canSaveLayoutProfile,
   importedSettings,
   matchingNotices,
+  resetHudPosition,
   withPanelChange,
 } from './settings';
 
 describe('HUD settings edits', () => {
+  it('resets positions and monitor while preserving panel appearance and pinning', () => {
+    const config = defaults();
+    const moved = withPanelChange(config, 'mining', 'left', { y: 0.6, scale: 0.8, opacity: 0.4 });
+    const reset = resetHudPosition({
+      ...moved,
+      monitor: 31,
+      visibility: { ...moved.visibility, inactive: false },
+      profiles: { Mining: moved.layouts },
+    });
+    expect(reset.monitor).toBe(-1);
+    expect(reset.visibility.inactive).toBe(false);
+    expect(reset.layouts.mining.left).toEqual({
+      ...config.layouts.mining.left,
+      scale: 0.8,
+      opacity: 0.4,
+    });
+    expect(reset.profiles.Mining?.mining.left).toEqual(reset.layouts.mining.left);
+    expect(moved.layouts.mining.left.y).toBe(0.6);
+  });
+  it('loads older settings, preserves their pin preference and avoids shortcut conflicts', () => {
+    expect(readConfig({ version: 1 }).configurationHotkey).toBe('Ctrl+Shift+F12');
+    expect(readConfig({ version: 1, visibility: { inactive: false } }).visibility.inactive).toBe(
+      false,
+    );
+    expect(readConfig({ version: 1, hotkey: 'Ctrl+Shift+F12' }).configurationHotkey).toBe('');
+  });
   it('changes one panel of one activity and leaves a panel the layout lacks alone', () => {
     const config = defaults();
     const moved = withPanelChange(config, 'combat', 'left', { x: 0.2, enabled: false });

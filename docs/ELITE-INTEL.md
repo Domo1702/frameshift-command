@@ -337,6 +337,10 @@ Errors: `invalid_arguments`, `not_ready` (the browser preview, or settings still
 
 The tool is wired in `src/lib/hud-voice.ts`.
 
+While HUD Configuration Mode is open, the editor's visual changes are a temporary draft.
+Elite Intel's saved HUD commands continue to write their own settings and the live telemetry and speech
+paths remain connected. A command to turn the HUD off also cancels the configuration preview.
+
 ### Select a Tactical HUD layout by voice
 
 FrameShift also declares `{ "name": "frameshift_set_hud_mode" }`. Expose the layout commands when the registered FrameShift client advertises this tool. Use the existing version 1 tool call and result exchange, with a unique request ID and the existing five-second timeout.

@@ -53,6 +53,29 @@
   padding-bottom: 8px;
   border-bottom: 1px solid #3c2c2c;
 }
+.tactical-hud-configuration {
+  display: grid;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid #3e3035;
+  border-radius: 8px;
+  background: #161318;
+}
+.tactical-hud-configuration-heading,
+.tactical-hud-configuration-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.tactical-hud-configuration-heading [role='status'] {
+  color: #ffad58;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tactical-hud-configuration-options input[type='number'] {
+  width: 70px;
+}
 .tactical-hud-tabs button,
 .tactical-hud-mode-row button {
   border: 1px solid #413132;

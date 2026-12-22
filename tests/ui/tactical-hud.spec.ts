@@ -8,6 +8,51 @@ async function openHud(page: Page) {
     timeout: 12000,
   });
 }
+test('configures an inactive HUD, cancels drafts, and persists only saved changes', async ({
+  page,
+}) => {
+  await openHud(page);
+  const settings = page.getByRole('region', { name: 'HUD Settings', exact: true });
+  const enter = settings.getByRole('button', { name: 'Enter Configuration Mode' });
+  const pin = settings.getByRole('checkbox', { name: 'Keep HUD visible when game loses focus' });
+  const enabled = page.getByRole('checkbox', { name: 'Enable Tactical HUD' });
+  await expect(enabled).not.toBeChecked();
+  await expect(pin).not.toBeChecked();
+  await enter.click();
+  await expect(settings.getByRole('status')).toHaveText('Configuration Mode active');
+  const opacity = page.getByRole('slider', { name: /^HUD opacity/ });
+  await opacity.fill('52');
+  await pin.check();
+  await page.getByLabel('Simulated game menu').selectOption('6');
+  await expect(page.locator('.tactical-hud-preview [data-hud-panel=demo] image')).toBeVisible();
+  await settings.getByRole('button', { name: 'Cancel Changes' }).click();
+  await expect(opacity).toHaveValue('94');
+  await expect(pin).not.toBeChecked();
+  await page.getByLabel('Simulated game menu').selectOption('0');
+  await enter.click();
+  await opacity.fill('67');
+  await pin.check();
+  await settings
+    .getByRole('combobox', { name: 'Configuration shortcut (in HUD Settings)' })
+    .selectOption('Ctrl+Shift+F9');
+  await settings.getByRole('button', { name: 'Save & Exit Configuration' }).click();
+  await expect(enter).toBeVisible();
+  await openHud(page);
+  await expect(pin).toBeChecked();
+  await expect(enter).toBeVisible();
+  await page.keyboard.press('Control+Shift+F9');
+  await expect(opacity).toHaveValue('67');
+  await opacity.fill('30');
+  await page.keyboard.press('Escape');
+  await expect(enter).toBeVisible();
+  await expect(opacity).toHaveValue('67');
+  if (process.env.FRAMESHIFT_HUD_SCREENSHOTS) {
+    await enter.click();
+    await page.locator('.tactical-hud').screenshot({
+      path: process.env.FRAMESHIFT_HUD_SCREENSHOTS + '/hud-settings.png',
+    });
+  }
+});
 test('keeps the Exobiology catalogue readable at desktop and minimum widths', async ({ page }) => {
   await page.setViewportSize({ width: 1064, height: 921 });
   await openHud(page);

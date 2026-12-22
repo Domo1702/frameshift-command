@@ -73,7 +73,7 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 | Historical Preview | Same private repository, branch `preview` | Earlier shared Preview builds |
 | Public source and releases | `Domo1702/frameshift-command` | Source, approved stable installers and production updater feed |
 
-Keep patch work on `2.0.1` in reviewable commits. The next major feature update is planned for `2.1.0`. Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
+Keep patch work on `2.0.1` in reviewable commits. Local feature development on `2.1.0` includes [Tactical HUD Configuration Mode](tactical-hud/HUD-SETTINGS.md). Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
 
 ## Install
 

@@ -14,6 +14,12 @@ The Rust parent gates gameplay using the existing live journal watcher. It reuse
 
 A manual activity remains selected across suppression and recovery. Native notice expiry continues while hidden.
 
+HUD Settings offers two independent controls. **Keep HUD visible when game loses focus** uses the existing
+focus-loss visibility preference and still requires a valid game window and session. **Configuration Mode**
+temporarily displays the desktop demonstration scene independently of the gameplay gates, including when
+the game is closed or the HUD is disabled. Emergency hide takes precedence. Saving, cancelling, leaving
+HUD Settings or losing the editor heartbeat releases the override. See [HUD Settings](HUD-SETTINGS.md).
+
 | GuiFocus | Reported interface |
 | --- | --- |
 | 0 | No reported GUI focus |

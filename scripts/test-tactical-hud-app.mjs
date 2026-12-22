@@ -34,6 +34,39 @@ const powershell = (script) =>
     windowsHide: true,
     encoding: 'utf8',
   }).trim();
+// The probe and Preview host are test-owned windows. WScript.AppActivate can report success
+// without switching foreground input, so attach briefly to the foreground thread and verify the PID.
+function focusOwnedWindow(pid) {
+  const focused = powershell(`
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class HudFixtureFocus {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window,out uint pid);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint first,uint second,bool attach);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr window);
+}
+'@
+$target = (Get-Process -Id ${pid}).MainWindowHandle
+$owner = [uint32]0
+$foregroundThread = [HudFixtureFocus]::GetWindowThreadProcessId([HudFixtureFocus]::GetForegroundWindow(),[ref]$owner)
+$caller = [HudFixtureFocus]::GetCurrentThreadId()
+$attached = [HudFixtureFocus]::AttachThreadInput($caller,$foregroundThread,$true)
+try {
+  [void][HudFixtureFocus]::BringWindowToTop($target)
+  [void][HudFixtureFocus]::SetForegroundWindow($target)
+} finally {
+  if ($attached) { [void][HudFixtureFocus]::AttachThreadInput($caller,$foregroundThread,$false) }
+}
+Start-Sleep -Milliseconds 250
+[void][HudFixtureFocus]::GetWindowThreadProcessId([HudFixtureFocus]::GetForegroundWindow(),[ref]$owner)
+$owner
+`);
+  assert.equal(Number(focused), pid, 'synthetic desktop foreground window');
+}
 const hudPid = () =>
   Number(
     powershell(
@@ -79,11 +112,58 @@ try {
   const ui = page.locator('.tactical-hud');
   const optIn = ui.getByRole('checkbox', { name: 'Enable Tactical HUD' });
   assert.equal(await optIn.isChecked(), false);
-  await optIn.check();
   const status = () =>
     page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_status'));
   const production = () =>
     page.evaluate(() => window.__TAURI_INTERNALS__.invoke('tactical_hud_production'));
+  const enterConfiguration = ui.getByRole('button', { name: 'Enter Configuration Mode' });
+  const cancelConfiguration = ui.getByRole('button', { name: 'Cancel Changes' });
+  const pin = ui.getByRole('checkbox', { name: 'Keep HUD visible when game loses focus' });
+  await enterConfiguration.click();
+  await until(async () => {
+    const value = await status();
+    if (value.error) throw Error(value.error);
+    return value.configuration && value.test && value.visible;
+  }, 'configuration draws with the HUD disabled and the game closed');
+  await ui.getByLabel('Preview monitor (-1 = primary)').fill('31');
+  await until(async () => (await status()).visible, 'disconnected monitor falls back to primary');
+  await pin.check();
+  await cancelConfiguration.click();
+  await until(async () => {
+    const value = await status();
+    return !value.configuration && !value.visible && value.process === 'Stopped';
+  }, 'configuration cancel restores disabled HUD');
+  assert.equal(await pin.isChecked(), false);
+  assert.equal(await optIn.isChecked(), false);
+  const savedSettings = () =>
+    page.evaluate(() =>
+      window.__TAURI_INTERNALS__.invoke('get_preference', { key: 'tactical_hud_v1' }),
+    );
+  await enterConfiguration.click();
+  await pin.check();
+  await ui.getByRole('slider', { name: /^HUD opacity/ }).fill('67');
+  await ui.getByRole('button', { name: 'Save & Exit Configuration' }).click();
+  await until(async () => {
+    const value = await savedSettings();
+    return value?.opacity === 0.67 && !value.visibility.inactive && !(await status()).configuration;
+  }, 'configuration save persists the draft and exits');
+  await enterConfiguration.click();
+  await ui.getByRole('slider', { name: /^HUD opacity/ }).fill('30');
+  await page.reload();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Tactical HUD — Experimental' }).click();
+  await enterConfiguration.waitFor();
+  await until(
+    async () => !(await status()).configuration && !(await status()).visible,
+    'reload clears the temporary configuration mode',
+  );
+  assert.equal((await savedSettings()).opacity, 0.67);
+  await pin.uncheck();
+  await ui.getByRole('button', { name: 'Overview', exact: true }).click();
+  await optIn.check();
   await ui.getByRole('button', { name: 'Launch prototype test mode' }).click();
   const running = await until(async () => {
     const value = await status();
@@ -287,6 +367,29 @@ try {
       directory,
     );
     await until(async () => (await status()).visible, 'journal and window eligibility');
+    await pin.uncheck();
+    focusOwnedWindow(fixture.pid);
+    await until(async () => {
+      const value = await status();
+      return value.focused && value.visible;
+    }, 'focused game retains normal gameplay HUD');
+    focusOwnedWindow(app.pid);
+    await until(async () => {
+      const value = await status();
+      return !value.focused && !value.visible && value.reason === 'Game inactive';
+    }, 'unpinned gameplay hides when the game loses focus');
+    await enterConfiguration.click();
+    await until(async () => {
+      const value = await status();
+      return value.configuration && value.visible && !value.focused;
+    }, 'configuration remains visible while game is unfocused');
+    await cancelConfiguration.click();
+    await until(async () => {
+      const value = await status();
+      return !value.configuration && !value.visible && value.reason === 'Game inactive';
+    }, 'cancel restores gameplay focus suppression');
+    await pin.check();
+    await until(async () => (await status()).visible, 'pin restores unfocused gameplay visibility');
     const initial = await production();
     assert.equal(initial.lifecycle, 'Live');
     assert.equal(initial.facts['nav.system'].value, 'Sol');
@@ -799,6 +902,59 @@ try {
             (m) => m.id === 'phase6-settings' && m.ok && m.data?.tab === 'tactical-hud',
           ),
         'packaged Tactical HUD page control',
+      );
+      await enterConfiguration.click();
+      await until(
+        async () => (await status()).configuration && (await status()).visible,
+        'configuration active during Elite Intel controls',
+      );
+      integration.send({
+        version: 1,
+        type: 'tool_call',
+        id: 'hud-settings-hide',
+        target: 'frameshift-command',
+        tool: 'frameshift_tactical_hud',
+        arguments: { action: 'hide' },
+      });
+      await until(
+        () =>
+          integration.messages.some(
+            (m) =>
+              m.id === 'hud-settings-hide' &&
+              m.ok &&
+              m.data?.enabled === false &&
+              m.data?.visible === false,
+          ),
+        'Elite Intel hide succeeds during configuration',
+      );
+      await until(
+        async () => !(await status()).configuration && !(await status()).visible,
+        'Elite Intel hide releases the configuration preview',
+      );
+      await enterConfiguration.click();
+      await until(
+        async () => (await status()).configuration && (await status()).visible,
+        'configuration active with gameplay HUD disabled',
+      );
+      integration.send({
+        version: 1,
+        type: 'tool_call',
+        id: 'hud-settings-show',
+        target: 'frameshift-command',
+        tool: 'frameshift_tactical_hud',
+        arguments: { action: 'show' },
+      });
+      await until(
+        () =>
+          integration.messages.some(
+            (m) => m.id === 'hud-settings-show' && m.ok && m.data?.enabled === true,
+          ),
+        'Elite Intel show restores gameplay HUD',
+      );
+      await cancelConfiguration.click();
+      await until(
+        async () => (await status()).visible && !(await status()).configuration,
+        'gameplay HUD visible after Elite Intel show',
       );
       console.log(JSON.stringify({ eliteIntelFixturePassed: true }));
     }

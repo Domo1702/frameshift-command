@@ -1,4 +1,18 @@
 {
+  "hudConfiguration": {
+    "heading": "HUD Settings",
+    "active": "Configuration Mode active",
+    "editing": "Demonstration data stays visible on your desktop. Drag panels in the cockpit preview and adjust their scale or appearance. Press Escape to cancel.",
+    "description": "Configure the desktop HUD with or without the game running. Changes are saved only when you choose Save & Exit.",
+    "save": "Save & Exit Configuration",
+    "cancel": "Cancel Changes",
+    "enter": "Enter Configuration Mode",
+    "resetPosition": "Reset HUD Position",
+    "resetDefaults": "Reset HUD Settings to Defaults",
+    "pin": "Keep HUD visible when game loses focus",
+    "shortcut": "Configuration shortcut (in HUD Settings)",
+    "monitor": "Preview monitor (-1 = primary)"
+  },
   "surface": {
     "title": "Surface Tracker"
   },

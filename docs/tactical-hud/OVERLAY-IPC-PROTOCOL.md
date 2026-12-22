@@ -49,6 +49,12 @@ requested configuration, validation state, attempt/success times and a sanitized
 section records the last startup or IPC failure using fixed diagnostic messages. The application's
 reviewed report also includes safe frontend preference and delivery status, including failures before IPC.
 
+Configuration Mode adds transient parent-side presentation metadata for the selected preview monitor and
+configuration state. Its frame uses the existing desktop test provider with a zero process start, including
+when the saved presentation target is VR. The supervisor keeps the saved gameplay scene and settings available
+for restoration. The existing action command accepts a configuration heartbeat while the editor is open.
+After five seconds without that heartbeat or another configuration frame, the supervisor releases the override.
+
 Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
 
 Changed scenes transmit their artwork once. The parent uses a small Gate record for subsequent visibility changes and for heartbeats about every 350 ms. The helper hides and exits after roughly 1.6 seconds without a heartbeat or when its input closes. The supervisor checks handshake, status and acknowledgement deadlines. On shutdown it sends Stop and terminates the child if the bounded grace period expires.

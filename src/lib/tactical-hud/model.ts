@@ -72,6 +72,7 @@ export type Config = {
   priorities: Record<Priority, boolean>;
   visibility: VisibilityOptions;
   hotkey: string;
+  configurationHotkey: string;
   monitor: number;
   mineThreshold: number;
   profiles: Record<string, Record<Activity, Layout>>;
@@ -182,6 +183,7 @@ export function defaults(): Config {
       srv: true,
     },
     hotkey: '',
+    configurationHotkey: 'Ctrl+Shift+F12',
     monitor: -1,
     mineThreshold: 30,
     profiles: {},
@@ -221,6 +223,12 @@ export function readConfig(value: unknown): Config {
   result.vr = readVr(input.vr);
   result.monitor = Math.round(numeric(input.monitor, -1, -1, 31));
   result.hotkey = member(input.hotkey, hotkeys, '');
+  result.configurationHotkey = member(
+    input.configurationHotkey,
+    hotkeys,
+    result.configurationHotkey,
+  );
+  if (result.configurationHotkey === result.hotkey) result.configurationHotkey = '';
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
   for (const key of priorities)
     result.priorities[key] = toggle(record(input.priorities)[key], true);

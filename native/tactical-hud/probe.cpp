@@ -18,7 +18,7 @@ int target_fixture() {
     };
     cls.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     RegisterClassW(&cls);
-    const auto window = CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName,
+    const auto window = CreateWindowExW(0, cls.lpszClassName,
         L"FrameShift HUD test target", WS_OVERLAPPEDWINDOW, 120, 100, 960, 540,
         nullptr, nullptr, cls.hInstance, nullptr);
     if (!window) return 5;

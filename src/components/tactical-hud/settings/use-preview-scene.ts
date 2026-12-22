@@ -12,7 +12,11 @@ export function usePreviewScene() {
   const previewMode = useHud((state) => state.previewMode);
   const now = useHud((state) => state.now);
   const emergency = useHud((state) => state.status.emergency);
-  const decision = decide(config, simulation.game, emergency, true);
+  const configuring = useHud((state) => state.configuration !== null);
+  const decision =
+    configuring && !emergency
+      ? 'Eligible to render'
+      : decide(config, simulation.game, emergency, true);
   const locale = i18n.language;
   const scene = useMemo(
     () => buildScene(previewMode, config, simulation, now, true, locale),

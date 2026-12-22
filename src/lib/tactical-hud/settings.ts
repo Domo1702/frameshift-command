@@ -1,4 +1,7 @@
 import {
+  activities,
+  defaultLayout,
+  layoutPanels,
   readConfig,
   validProfileName,
   type Activity,
@@ -7,6 +10,30 @@ import {
   type Position,
 } from './model';
 import type { Notice } from './production';
+
+/** Reset the desktop monitor and panel coordinates, preserving appearance and visibility. */
+export function resetHudPosition(config: Config): Config {
+  const reset = (layouts: Config['layouts']) => {
+    let next = { ...config, layouts };
+    for (const activity of activities) {
+      const defaults = defaultLayout(activity);
+      for (const panel of layoutPanels(activity)) {
+        const position = defaults[panel];
+        if (position)
+          next = withPanelChange(next, activity, panel, { x: position.x, y: position.y });
+      }
+    }
+    return next.layouts;
+  };
+  return {
+    ...config,
+    monitor: -1,
+    layouts: reset(config.layouts),
+    profiles: Object.fromEntries(
+      Object.entries(config.profiles).map(([name, layouts]) => [name, reset(layouts)]),
+    ),
+  };
+}
 
 /** The configuration with one panel of an activity's layout changed; a panel the layout lacks changes nothing. */
 export function withPanelChange(

@@ -223,6 +223,10 @@ pub fn decision(
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Presentation {
     pub enabled: bool,
+    #[serde(default)]
+    pub configuration: bool,
+    #[serde(default)]
+    pub configuration_monitor: Option<i32>,
     pub mode: String,
     pub visibility: Visibility,
     pub monitor: i32,
@@ -293,6 +297,9 @@ impl Presentation {
         ]
         .contains(&self.mode.as_str())
             || !(-1..=31).contains(&self.monitor)
+            || self
+                .configuration_monitor
+                .is_some_and(|monitor| !(-1..=31).contains(&monitor))
             || !plain(&self.fixture_reason)
             || self.vr.as_ref().is_some_and(|vr| !vr.validates())
         {
@@ -318,7 +325,7 @@ impl Presentation {
             if cards.len() > 18
                 || (!test && markers != 0)
                 || (test && !cards.is_empty() && (markers != 1 || !valid_marker))
-                || (test && self.enabled && cards.is_empty())
+                || (test && (self.enabled || self.configuration) && cards.is_empty())
                 || (!test && !cards.is_empty() && self.production_session_ms <= 0)
             {
                 return Err("Invalid Tactical HUD provider or scene size".into());
@@ -396,10 +403,9 @@ impl Presentation {
             .iter()
             .filter(|card| test || transients || card.expires_at == 0)
             .collect();
-        let spatial = self
-            .vr
-            .as_ref()
-            .filter(|vr| vr.target != crate::tactical_hud_vr::Target::Desktop);
+        let spatial = self.vr.as_ref().filter(|vr| {
+            !self.configuration && vr.target != crate::tactical_hud_vr::Target::Desktop
+        });
         let mut parts = vec![
             "HUD".into(),
             PROTOCOL.into(),
@@ -418,7 +424,10 @@ impl Presentation {
             u8::from(visible).to_string(),
             u8::from(!self.visibility.inactive).to_string(),
             game_started_ms.max(0).to_string(),
-            self.monitor.to_string(),
+            self.configuration_monitor
+                .filter(|_| self.configuration)
+                .unwrap_or(self.monitor)
+                .to_string(),
             self.hotkey.clone(),
             cards.len().to_string(),
         ]);
@@ -530,6 +539,8 @@ mod tests {
     fn presentation(title: &str) -> Presentation {
         Presentation {
             enabled: true,
+            configuration: false,
+            configuration_monitor: None,
             mode: "notifications".into(),
             visibility: visibility(),
             monitor: -1,
@@ -596,6 +607,10 @@ mod tests {
         invalid = frame;
         invalid.enabled = false;
         invalid.fixture_cards.clear();
+        assert!(invalid.validate().is_ok());
+        invalid.configuration = true;
+        assert!(invalid.validate().is_err());
+        invalid.fixture_cards.push(marker("Vorschau"));
         assert!(invalid.validate().is_ok());
     }
     #[test]
@@ -685,6 +700,41 @@ mod tests {
                 }
             ),
             "Game inactive"
+        );
+    }
+    #[test]
+    fn pinned_hud_only_overrides_focus_loss() {
+        let mut pinned = visibility();
+        pinned.inactive = false;
+        let inactive = Game {
+            focused: false,
+            ..game()
+        };
+        assert_eq!(
+            decision(true, false, false, pinned, telemetry(0), inactive),
+            Decision::Eligible
+        );
+        assert_eq!(
+            decision(true, false, false, pinned, telemetry(6), inactive),
+            Decision::GalaxyMap
+        );
+        assert_eq!(
+            decision(
+                true,
+                false,
+                false,
+                pinned,
+                telemetry(0),
+                Game {
+                    minimized: true,
+                    ..inactive
+                }
+            ),
+            Decision::GameMinimized
+        );
+        assert_eq!(
+            decision(true, true, false, pinned, telemetry(0), inactive),
+            Decision::EmergencyHide
         );
     }
     #[test]

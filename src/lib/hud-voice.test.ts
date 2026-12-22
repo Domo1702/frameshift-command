@@ -305,3 +305,52 @@ it('preserves the latest settings when an older preference write fails', async (
     useHud.setState(original);
   }
 });
+
+it('keeps unsaved HUD editor adjustments separate from external saved HUD commands', async () => {
+  const original = useHud.getState();
+  useHud.setState({ ready: true, config: defaults(), configuration: null, busy: false });
+  try {
+    useHud.getState().beginConfiguration();
+    useHud.getState().update((config) => ({ ...config, opacity: 0.4 }));
+    await saveHudSettings((config) => ({ ...config, enabled: true, mode: 'combat' }));
+    expect(useHud.getState().config.opacity).toBe(0.4);
+    expect(useHud.getState().preference).toMatchObject({
+      phase: 'saved',
+      saved: { enabled: true },
+    });
+    expect(useHud.getState().configuration?.opacity).toBe(defaults().opacity);
+    await useHud.getState().finishConfiguration(false);
+    expect(useHud.getState().config).toMatchObject({
+      enabled: true,
+      mode: 'combat',
+      opacity: defaults().opacity,
+    });
+    expect(useHud.getState().configuration).toBeNull();
+  } finally {
+    useHud.setState(original);
+  }
+});
+
+it('keeps a failed configuration draft open and records a successful retry', async () => {
+  const original = useHud.getState();
+  const config = defaults();
+  useHud.setState({ ready: true, config, configuration: null, busy: false });
+  try {
+    useHud.getState().beginConfiguration();
+    useHud.getState().update((draft) => ({ ...draft, enabled: true }));
+    vi.mocked(command)
+      .mockRejectedValueOnce(new Error('Disk full'))
+      .mockResolvedValueOnce(undefined);
+    await useHud.getState().finishConfiguration(true);
+    expect(useHud.getState().configuration).toBe(config);
+    expect(useHud.getState().preference.phase).toBe('failed');
+    await useHud.getState().finishConfiguration(true);
+    expect(useHud.getState().configuration).toBeNull();
+    expect(useHud.getState().preference).toMatchObject({
+      phase: 'saved',
+      saved: { enabled: true },
+    });
+  } finally {
+    useHud.setState(original);
+  }
+});

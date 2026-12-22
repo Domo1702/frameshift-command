@@ -43,6 +43,7 @@ export type NativeStatus = {
   emergency: boolean;
   hotkeyReady: boolean;
   test: boolean;
+  configuration?: boolean;
   productionRevision: number;
   vr?: VrStatus;
 };
@@ -68,6 +69,7 @@ const browserStatus: NativeStatus = {
   emergency: false,
   hotkeyReady: false,
   test: false,
+  configuration: false,
   productionRevision: 0,
 };
 
@@ -97,6 +99,10 @@ const configurationSummary = (config: Config): ConfigurationSummary => ({
 
 type State = {
   config: Config;
+  /** Saved settings captured while the editor holds an unsaved draft in config. */
+  configuration: Config | null;
+  beginConfiguration: () => void;
+  finishConfiguration: (save: boolean) => Promise<void>;
   ready: boolean;
   simulation: Simulation;
   previewMode: Activity;
@@ -124,6 +130,7 @@ let boot: Promise<void> | undefined;
 let sceneSync: ((retry?: boolean) => Promise<void>) | undefined;
 export const useHud = create<State>((set, get) => ({
   config: defaults(),
+  configuration: null,
   ready: false,
   simulation: newSimulation(),
   now: Date.now(),
@@ -149,8 +156,34 @@ export const useHud = create<State>((set, get) => ({
     lastSuccessAt: null,
     lastError: null,
   },
+  beginConfiguration() {
+    const { ready, config, configuration, busy, status } = get();
+    if (!ready || configuration || busy || status.emergency) return;
+    set({ configuration: config, error: null });
+  },
+  async finishConfiguration(save) {
+    const { configuration, busy } = get();
+    if (!configuration || busy) return;
+    if (!save) {
+      set({ config: configuration, configuration: null });
+      return;
+    }
+    set({ busy: true });
+    try {
+      await persistHudSettings(get().config, true);
+    } catch {
+      // The preference diagnostic records the failure. Keep the draft open for another attempt.
+    } finally {
+      set({ busy: false });
+    }
+  },
   update(change) {
-    if (!get().ready) return;
+    const { ready, configuration, config, busy } = get();
+    if (!ready) return;
+    if (configuration) {
+      if (!busy) set({ config: readConfig(change(config)), error: null });
+      return;
+    }
     void saveHudSettings(change).catch(() => undefined);
   },
   setPreview(previewMode) {
@@ -170,6 +203,8 @@ export const useHud = create<State>((set, get) => ({
   },
   async action(action) {
     if (get().busy && action !== 'hide') return false;
+    if (action === 'hide') await get().finishConfiguration(false);
+    if (get().configuration && action !== 'hide' && action !== 'resume') return false;
     // WHY: Hide at once, before the renderer answers; the browser preview has no renderer to resume.
     if (action === 'hide') set((state) => ({ status: { ...state.status, emergency: true } }));
     if (action === 'resume' && !desktop)
@@ -197,39 +232,74 @@ export const useHud = create<State>((set, get) => ({
 export async function saveHudSettings(
   change: (config: Config) => Config,
   { rollbackOnError = false } = {},
-) {
-  const { config, ready } = useHud.getState();
+): Promise<void> {
+  const { config, ready, configuration, busy } = useHud.getState();
   if (!ready) throw Error('Tactical HUD preferences are still loading.');
-  const next = readConfig(change(config));
+  // External HUD commands still save their own changes while the editor is open.
+  if (configuration && busy) {
+    await writes.run('config', () => Promise.resolve());
+    return saveHudSettings(change, { rollbackOnError });
+  }
+  const next = readConfig(change(configuration ?? config));
+  const draft = configuration ? readConfig(change(config)) : next;
+  return persistHudSettings(
+    next,
+    false,
+    draft,
+    rollbackOnError ? { config, configuration } : undefined,
+  );
+}
+
+async function persistHudSettings(
+  next: Config,
+  finishDraft: boolean,
+  draft = next,
+  rollback?: Pick<State, 'config' | 'configuration'>,
+) {
   useHud.setState((state) => ({
-    config: next,
+    config: draft,
+    configuration: finishDraft || !state.configuration ? state.configuration : next,
     error: null,
     preference: { ...state.preference, phase: 'saving', lastAttemptAt: Date.now() },
   }));
+  const current = (state: State) =>
+    (finishDraft ? state.config : (state.configuration ?? state.config)) === next;
   try {
     await writes.run('config', () =>
       command('set_preference', { key: preferenceKey, value: next }),
     );
     useHud.setState((state) => ({
+      configuration: finishDraft ? null : state.configuration,
       preference: {
         ...state.preference,
         saved: configurationSummary(next),
         lastSuccessAt: Date.now(),
-        phase: state.config === next ? 'saved' : state.preference.phase,
+        phase: current(state) ? 'saved' : state.preference.phase,
       },
     }));
   } catch {
-    // WHY: a failed older write must not replace a newer pending edit. Session-only changes
-    // retain the established behaviour unless the caller asked to roll back.
-    useHud.setState((state) => ({
-      config: rollbackOnError && state.config === next ? config : state.config,
-      error: state.config === next ? { key: 'preferenceNotSaved' } : state.error,
-      preference: {
-        ...state.preference,
-        phase: state.config === next ? 'failed' : state.preference.phase,
-        lastError: { subsystem: 'preferences', code: 'saveFailed', at: Date.now() },
-      },
-    }));
+    // A failed older write must not replace a newer pending edit or reopen a cancelled draft.
+    useHud.setState((state) => {
+      let { config, configuration } = state;
+      if (rollback && current(state)) {
+        const saved = rollback.configuration ?? rollback.config;
+        if (!configuration) config = saved;
+        else {
+          configuration = saved;
+          if (config === draft) config = rollback.config;
+        }
+      }
+      return {
+        config,
+        configuration,
+        error: current(state) ? { key: 'preferenceNotSaved' } : state.error,
+        preference: {
+          ...state.preference,
+          phase: current(state) ? 'failed' : state.preference.phase,
+          lastError: { subsystem: 'preferences', code: 'saveFailed', at: Date.now() },
+        },
+      };
+    });
     throw Error('The Tactical HUD preference could not be saved.');
   }
 }
@@ -268,8 +338,11 @@ function loadPreferences() {
   ));
 }
 function payload(state: State) {
-  const { config, simulation, previewMode, production, now } = state;
-  const testConfig = { ...config, mode: previewMode };
+  const { simulation, previewMode, production, now } = state;
+  const configuration = state.configuration !== null;
+  const config = state.configuration ?? state.config;
+  const draft = state.config;
+  const testConfig = { ...draft, mode: previewMode };
   const adaptive = production?.adaptive;
   const mode =
     adaptive && adaptive.layout !== 'automatic'
@@ -280,12 +353,15 @@ function payload(state: State) {
     name && Object.hasOwn(config.profiles, name)
       ? { ...config, layouts: config.profiles[name] }
       : config;
-  const fixture = config.enabled ? buildScene(previewMode, config, simulation, now, true) : [];
+  const fixture =
+    config.enabled || configuration ? buildScene(previewMode, draft, simulation, now, true) : [];
   return {
     enabled: config.enabled,
+    configuration,
     mode,
     visibility: config.visibility,
     monitor: config.monitor,
+    configurationMonitor: configuration ? draft.monitor : null,
     hotkey: config.hotkey,
     fixtureEligible: decide(testConfig, simulation.game, false, true) === 'Eligible to render',
     fixtureReason: decide(testConfig, simulation.game, false, true),
@@ -302,7 +378,7 @@ function payload(state: State) {
     },
     cards: config.enabled ? productionScene(mode, layoutConfig, production, now) : [],
     fixtureCards:
-      config.vr.target === 'desktop'
+      configuration || config.vr.target === 'desktop'
         ? fixture
         : fixture.map((card) =>
             card.id === 'demo'
@@ -370,9 +446,10 @@ async function deliverPresentation(
   let subsystem: HudSyncFailure['subsystem'] = 'artwork';
   try {
     const { cards, fixtureCards, ...settings } = frame;
-    const textures = frame.enabled
-      ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
-      : { cards: [], fixtureCards: [] };
+    const textures =
+      frame.enabled || frame.configuration
+        ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
+        : { cards: [], fixtureCards: [] };
     if (superseded()) return false;
     subsystem = 'transport';
     useHud.setState((state) => ({
@@ -479,6 +556,7 @@ export function useTacticalHudRuntime() {
       if (
         next.config !== prev.config ||
         next.preference.phase !== prev.preference.phase ||
+        next.configuration !== prev.configuration ||
         next.vrCalibration !== prev.vrCalibration ||
         next.ready !== prev.ready ||
         next.simulation !== prev.simulation ||
@@ -493,11 +571,19 @@ export function useTacticalHudRuntime() {
     void sync().catch(() => undefined);
     let polling = false;
     const tick = async () => {
-      if (polling || !useHud.getState().config.enabled) return;
+      const state = useHud.getState();
+      if (polling || (!state.config.enabled && !state.configuration)) return;
       polling = true;
       try {
-        const status = await command<NativeStatus>('tactical_hud_status');
-        if (mounted) useHud.setState({ status });
+        if (state.configuration) await sceneSync?.();
+        const status = await (state.configuration
+          ? command<NativeStatus>('tactical_hud_action', { action: 'configuration-heartbeat' })
+          : command<NativeStatus>('tactical_hud_status'));
+        if (mounted) {
+          useHud.setState({ status });
+          if (status.emergency || (state.configuration && !status.configuration))
+            await useHud.getState().finishConfiguration(false);
+        }
         if (status.productionRevision > (useHud.getState().production?.revision ?? -1))
           await refresh();
       } catch {

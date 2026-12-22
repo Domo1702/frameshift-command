@@ -1,4 +1,18 @@
 {
+  "hudConfiguration": {
+    "heading": "HUD-Einstellungen",
+    "active": "Konfigurationsmodus aktiv",
+    "editing": "Demodaten bleiben auf dem Desktop sichtbar. Ziehe die Anzeigen in der Cockpit-Vorschau und passe Größe und Aussehen an. Drücke Esc zum Abbrechen.",
+    "description": "Konfiguriere das Desktop-HUD mit oder ohne laufendes Spiel. Änderungen werden erst beim Speichern und Beenden gespeichert.",
+    "save": "Speichern und Konfiguration beenden",
+    "cancel": "Änderungen verwerfen",
+    "enter": "Konfigurationsmodus starten",
+    "resetPosition": "HUD-Position zurücksetzen",
+    "resetDefaults": "HUD-Einstellungen zurücksetzen",
+    "pin": "HUD bei Fokusverlust des Spiels sichtbar lassen",
+    "shortcut": "Konfigurationskürzel (in HUD-Einstellungen)",
+    "monitor": "Vorschaumonitor (-1 = primär)"
+  },
   "surface": {
     "title": "Oberflächen-Tracker"
   },

@@ -1,4 +1,18 @@
 {
+  "hudConfiguration": {
+    "heading": "Ajustes del HUD",
+    "active": "Modo de configuración activo",
+    "editing": "Los datos de demostración permanecen visibles en el escritorio. Arrastra los paneles en la vista previa y ajusta su escala o aspecto. Pulsa Esc para cancelar.",
+    "description": "Configura el HUD de escritorio con o sin el juego en ejecución. Los cambios se guardan al elegir Guardar y salir.",
+    "save": "Guardar y salir de la configuración",
+    "cancel": "Cancelar cambios",
+    "enter": "Entrar en modo de configuración",
+    "resetPosition": "Restablecer posición del HUD",
+    "resetDefaults": "Restablecer ajustes del HUD",
+    "pin": "Mantener el HUD visible cuando el juego pierde el foco",
+    "shortcut": "Atajo de configuración (en Ajustes del HUD)",
+    "monitor": "Monitor de vista previa (-1 = principal)"
+  },
   "surface": {
     "title": "Seguimiento de superficie"
   },

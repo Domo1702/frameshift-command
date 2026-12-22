@@ -77,6 +77,17 @@ describe('Tactical HUD controller', () => {
     config.visibility.services = false;
     expect(decide(config, { ...demoGame(), guiFocus: 5 }, false)).toBe('Eligible to render');
   });
+  it('pinning overrides focus loss but keeps the other gameplay safety gates', () => {
+    const config = defaults();
+    config.enabled = true;
+    config.visibility.inactive = false;
+    const inactive = { ...demoGame(), focused: false };
+    expect(decide(config, inactive, false)).toBe('Eligible to render');
+    expect(decide(config, { ...inactive, minimized: true }, false)).toBe('Game minimized');
+    expect(decide(config, { ...inactive, running: false }, false)).toBe('Game window unavailable');
+    expect(decide(config, { ...inactive, guiFocus: 6 }, false)).toBe('Galaxy map suppression');
+    expect(decide(config, inactive, true)).toBe('Emergency hide is active');
+  });
 });
 
 describe('production HUD presentation', () => {
