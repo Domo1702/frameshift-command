@@ -3,6 +3,31 @@ use std::{fs, io::Write};
 use tempfile::tempdir;
 use RecorderAction::*;
 
+impl Recorder {
+    pub(crate) fn synthetic_comparison(work: impl Fn()) {
+        for enabled in [false, true] {
+            let temp = tempdir().unwrap();
+            let recorder = Self::start(temp.path());
+            trace::attach(recorder.producer());
+            assert_eq!(
+                recorder
+                    .control(if enabled { Enable } else { Status })
+                    .recording,
+                enabled
+            );
+            work();
+            let status = recorder.control(Status);
+            stop(&recorder);
+            assert!(!status.failed);
+            println!(
+                "recorder={enabled} drops={} bytes={}",
+                status.dropped, status.bytes
+            );
+            assert_eq!(status.dropped, 0);
+        }
+    }
+}
+
 fn stop(recorder: &Recorder) {
     recorder.shutdown(Instant::now() + Duration::from_secs(5));
     assert!(recorder.worker.lock().unwrap().is_none());
@@ -141,7 +166,7 @@ fn channel_isolation_and_path_canary_survive_restart() {
         ("flight-recorder-v1", "flight-recorder-preview-v1")
     };
     fs::create_dir(dir.join(other)).unwrap();
-    fs::write(dir.join(other).join("enabled"), b"").unwrap();
+    fs::write(dir.join(other).join("enabled-v2"), b"").unwrap();
     let recorder = Recorder::start(&dir);
     assert!(!recorder.control(Status).enabled);
     assert!(recorder.control(Enable).recording);
@@ -155,7 +180,7 @@ fn channel_isolation_and_path_canary_survive_restart() {
     assert!(next.control(Status).recording);
     assert!(!next.control(Clear).enabled);
     stop(&next);
-    assert!(dir.join(other).join("enabled").exists());
+    assert!(dir.join(other).join("enabled-v2").exists());
     let last = Recorder::start(&dir);
     assert!(!last.control(Status).recording);
     stop(&last);
@@ -268,4 +293,138 @@ fn measure_emission() {
         );
     }
     stop(&recorder);
+}
+
+#[test]
+fn journal_to_gate_and_ack_is_linked_and_redacted() {
+    use crate::tactical_hud::Decision;
+    use trace::{Fact, Helper};
+    let temp = tempdir().unwrap();
+    let input = tempdir().unwrap();
+    let recorder = Recorder::start(temp.path());
+    assert!(recorder.control(Enable).recording);
+    trace::attach(recorder.producer());
+    crate::tactical_hud_desktop::recorder_tests::exercise(input.path());
+    stop(&recorder);
+    let log = events(&directory(temp.path()));
+    assert!(!serde_json::to_string(&log).unwrap().contains("CANARY"));
+    let traces: Vec<_> = log
+        .iter()
+        .filter_map(|row| match row.observation.payload {
+            Payload::Trace { fact } => Some((fact, row.observation.context)),
+            _ => None,
+        })
+        .collect();
+    let has = |probe: fn(Fact) -> bool| traces.iter().any(|(fact, _)| probe(*fact));
+    assert!(has(|f| matches!(f, Fact::Batch { invalid: 1, .. })));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Admission {
+            fresh: false,
+            silent: true,
+            ..
+        }
+    )));
+    assert!(has(|f| matches!(f, Fact::Applied { .. })));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Production {
+            status_before_session: true,
+            valid: false,
+            ..
+        }
+    )));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Ack {
+            expected: Some(9),
+            received: Some(92),
+            ok: false,
+            ..
+        }
+    )));
+    assert!(has(|f| matches!(f, Fact::Helper(Helper::Watchdog))));
+    assert!(traces
+        .iter()
+        .any(|(f, c)| matches!(f, Fact::Helper(Helper::Hide))
+            && c.helper_epoch == Some(2)
+            && c.request == Some(1)));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Gate {
+            stale: true,
+            visible: false,
+            ..
+        }
+    )));
+    let gates: Vec<_> = traces
+        .iter()
+        .filter_map(|(f, _)| {
+            if let Fact::Gate { decision, .. } = f {
+                Some(*decision)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(
+        gates,
+        [
+            Decision::Hyperspace,
+            Decision::Eligible,
+            Decision::Hyperspace,
+            Decision::Eligible,
+            Decision::GameInactive,
+            Decision::GameMinimized,
+            Decision::WaitingForSession,
+            Decision::Eligible
+        ]
+    );
+    for (_, context) in traces
+        .iter()
+        .filter(|(f, _)| matches!(f, Fact::Ack { ok: true, .. }))
+    {
+        let parent = |c: Context| {
+            traces
+                .iter()
+                .find(|(_, p)| p.token == c.cause && p.token.is_some())
+                .copied()
+                .unwrap()
+        };
+        let (sent, command) = parent(*context);
+        assert!(matches!(sent, Fact::Helper(Helper::Frame)));
+        let (decision, gate) = parent(command);
+        assert!(matches!(decision, Fact::Gate { .. }));
+        assert!(matches!(parent(gate).0, Fact::Production { .. }));
+    }
+}
+
+#[test]
+fn boundary_is_closed_bounded_and_session_specific() {
+    use trace::{Boundary, SnapshotStage};
+    let temp = tempdir().unwrap();
+    let recorder = Recorder::start(temp.path());
+    let frame = Boundary::Snapshot {
+        stage: SnapshotStage::Accepted,
+        revision: Some(32),
+        base: Some(31),
+    };
+    assert!(!recorder.boundary(0, frame));
+    let first = recorder.control(Enable).generation;
+    assert!(recorder.boundary(first, frame));
+    assert!(!recorder.control(Clear).enabled);
+    let second = recorder.control(Enable).generation;
+    assert!(!recorder.boundary(first, frame));
+    for _ in 0..400 {
+        assert!(recorder.boundary(second, frame));
+    }
+    assert!(recorder.control(Status).dropped > 0);
+    stop(&recorder);
+    for input in [
+        r#"{"Intel":{"stage":"ToolCall","epoch":1,"id":"CANARY"}}"#,
+        r#"{"Snapshot":{"stage":"Accepted","revision":-2}}"#,
+        r#"{"Snapshot":{"stage":"Unknown"}}"#,
+    ] {
+        assert!(serde_json::from_str::<Boundary>(input).is_err());
+    }
 }

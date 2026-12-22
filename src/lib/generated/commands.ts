@@ -47,6 +47,7 @@ export const commandNames = [
   'query_powerplay_intelligence',
   'query_route_systems',
   'query_spansh',
+  'recorder_boundary',
   'save_build',
   'select_commander',
   'set_api_key',

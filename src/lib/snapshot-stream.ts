@@ -1,4 +1,5 @@
 import { record } from './source-row';
+import { snapshotEvent } from './flight-recorder';
 import type { Snapshot } from './types';
 
 export type SnapshotChange =
@@ -44,33 +45,47 @@ export class SnapshotReceiver {
       current &&
       snapshot.stream_revision != null &&
       snapshot.stream_revision < (current.stream_revision ?? 0)
-    )
+    ) {
+      snapshotEvent('Stale', snapshot.stream_revision, current.stream_revision);
       return current;
+    }
+    snapshotEvent('Accepted', snapshot.stream_revision, current?.stream_revision);
     this.current = snapshot;
     return snapshot;
   }
   async refresh(): Promise<Snapshot> {
     if (!this.pending) {
       this.pending = (async () => {
+        snapshotEvent('Refresh', this.wanted, this.current?.stream_revision);
         let latest: Snapshot;
         do {
           latest = this.accept(await this.fetch());
         } while ((latest.stream_revision ?? Infinity) < this.wanted);
         return latest;
-      })().finally(() => {
-        this.pending = undefined;
-      });
+      })()
+        .catch((error: unknown) => {
+          snapshotEvent('RefreshFailed', this.wanted, this.current?.stream_revision);
+          throw error;
+        })
+        .finally(() => {
+          this.pending = undefined;
+        });
     }
     return this.pending;
   }
   async receive(frame: SnapshotFrame | Snapshot) {
     // Browser fixtures and earlier desktop event contracts remain compatible.
     if ('state' in frame) {
+      snapshotEvent('Received', frame.stream_revision);
       this.changed(this.accept(frame));
       return;
     }
+    snapshotEvent('Received', frame.revision, frame.base_revision);
     this.wanted = Math.max(this.wanted, frame.revision);
-    if (frame.revision <= (this.current?.stream_revision ?? 0)) return;
+    if (frame.revision <= (this.current?.stream_revision ?? 0)) {
+      snapshotEvent('Stale', frame.revision, this.current?.stream_revision);
+      return;
+    }
     if (frame.snapshot) {
       this.changed(this.accept({ ...frame.snapshot, stream_revision: frame.revision }));
     } else if (
@@ -81,6 +96,9 @@ export class SnapshotReceiver {
       // WHY: the backend computed the patch between two snapshots, so applying it to this one gives a snapshot.
       const next = applySnapshotChange(this.current, frame.patch) as Snapshot;
       this.changed(this.accept({ ...next, stream_revision: frame.revision }));
-    } else this.changed(await this.refresh());
+    } else {
+      if (frame.patch) snapshotEvent('BaseMismatch', frame.revision, frame.base_revision);
+      this.changed(await this.refresh());
+    }
   }
 }

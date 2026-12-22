@@ -1,4 +1,8 @@
 use crate::error::{AppError, ErrorCode};
+use crate::flight_recorder::{
+    trace::{self, Fact, Helper, Link},
+    Context, Recorder,
+};
 use crate::{
     db::{Database, Result},
     hud_notifications::{Announcement, Preferences},
@@ -98,6 +102,7 @@ struct Inner {
     retries: u8,
     production: Production,
     minimum_notice_revision: u64,
+    observation: Option<Link>,
 }
 impl Inner {
     fn status(&self) -> HudStatus {
@@ -229,7 +234,8 @@ impl HudRuntime {
             state.status.telemetry_status = telemetry_label(parsed);
             let eligible = state.eligible_for_notices();
             let before = state.production.revision();
-            if state.production.advance(poll, eligible, now_ms()).is_err() {
+            let failed = state.production.advance(poll, eligible, now_ms()).is_err();
+            if failed {
                 state
                     .production
                     .lifecycle(crate::hud_telemetry::Lifecycle::Degraded);
@@ -238,6 +244,29 @@ impl HudRuntime {
                 state.status.telemetry_status = "Status unavailable";
                 state.clear_notices();
             }
+            let stamp = poll
+                .status
+                .filter(|_| trace::enabled())
+                .and_then(|v| v["timestamp"].as_str())
+                .and_then(crate::journal_fields::timestamp_ms);
+            state.observation = trace::event(
+                Fact::Production {
+                    historical: poll.historical,
+                    status_present: poll.status.is_some(),
+                    status_before_session: stamp.is_some_and(|s| s < poll.session_ms),
+                    valid: parsed.gui_focus.is_some(),
+                    eligible,
+                    failed,
+                    changed: before != state.production.revision(),
+                    activity: state.production.adaptive.view.activity,
+                    reason: state.production.adaptive.view.reason,
+                },
+                Context {
+                    revision: Some(state.production.revision()),
+                    source_utc_ms: stamp,
+                    ..Default::default()
+                },
+            );
             persist_activity_history(poll.db, &mut state.production);
             if before == state.production.revision() {
                 return None;
@@ -346,8 +375,9 @@ pub fn update_preferences(app: &tauri::AppHandle, db: &Database, raw: &Value) {
     }
 }
 
-struct Running {
-    child: Child,
+// The protocol loop is also exercised with in-memory channels and no child process.
+struct Running<C = Child> {
+    child: C,
     tx: SyncSender<String>,
     rx: Receiver<String>,
     created: Instant,
@@ -355,7 +385,9 @@ struct Running {
     last_sent: Instant,
     last_scene: Option<u64>,
     last_gate: (bool, bool, i64),
-    pending: VecDeque<(u64, Instant)>,
+    pending: VecDeque<(u64, Instant, Option<Link>)>,
+    last_sample: Option<Instant>,
+    reported: Option<Fact>,
     emergency_sent: bool,
     id: u64,
     ready: bool,
@@ -399,6 +431,9 @@ fn channel(program: &mut Command) -> std::io::Result<HudChannel> {
         ))
     }
 }
+
+#[cfg(test)]
+pub(crate) mod recorder_tests;
 
 impl Running {
     fn open(path: &Path) -> Result<Self> {
@@ -449,6 +484,8 @@ impl Running {
             last_scene: None,
             last_gate: (false, false, 0),
             pending: VecDeque::new(),
+            last_sample: None,
+            reported: None,
             emergency_sent: false,
             id: 0,
             ready: false,
@@ -469,6 +506,20 @@ impl Running {
         let _ = self.child.wait();
     }
     fn read(&mut self, state: &mut Inner) -> Result<()> {
+        self.read_messages(state)?;
+        if self
+            .child
+            .try_wait()
+            .map_err(|_| "Could not monitor Tactical HUD renderer")?
+            .is_some()
+        {
+            return Err("Renderer exited unexpectedly".into());
+        }
+        Ok(())
+    }
+}
+impl<C> Running<C> {
+    fn read_messages(&mut self, state: &mut Inner) -> Result<()> {
         loop {
             let line = match self.rx.try_recv() {
                 Ok(line) => line,
@@ -487,6 +538,7 @@ impl Running {
                     if ["D3D11/DirectComposition", "OpenGL/GLX/X11"].contains(backend)
                         && !self.ready =>
                 {
+                    trace::record(Fact::Helper(Helper::Ready));
                     self.ready = true;
                     state.status.process = "Running";
                     state.status.connection = "Connected";
@@ -495,10 +547,12 @@ impl Running {
                 ["ERROR", _, message]
                     if message.len() <= 160 && !message.chars().any(char::is_control) =>
                 {
-                    return Err((*message).into())
+                    trace::record(Fact::Helper(Helper::Error));
+                    return Err((*message).into());
                 }
                 ["EMERGENCY", _] if self.ready => {
                     // WHY: Reassert the latch if the helper reported its hotkey while a resume was in flight.
+                    trace::record(Fact::Helper(Helper::Emergency));
                     self.emergency_sent = false;
                     state.clear_notices();
                     state.status.emergency = true;
@@ -513,7 +567,23 @@ impl Running {
                 }
                 ["ACK", _, id, response] if self.ready => {
                     let parsed = id.parse::<u64>().ok();
-                    let Some((expected, sent)) = self.pending.pop_front() else {
+                    let pending = self.pending.pop_front();
+                    let expected = pending.map(|p| p.0);
+                    trace::parent(pending.and_then(|p| p.2));
+                    trace::event(
+                        Fact::Ack {
+                            expected,
+                            received: parsed,
+                            ok: expected.is_some() && expected == parsed && *response == "ok",
+                            elapsed_us: pending.map(|p| trace::micros(p.1.elapsed())),
+                        },
+                        Context {
+                            request: expected,
+                            ..Default::default()
+                        },
+                    );
+                    trace::parent(None);
+                    let Some((expected, sent, _)) = pending else {
                         return Err("Unexpected IPC acknowledgement".into());
                     };
                     if parsed != Some(expected) || *response != "ok" {
@@ -555,6 +625,29 @@ impl Running {
                     state.status.memory_mib =
                         memory.parse().map_err(|_| "Invalid renderer memory")?;
                     state.status.hotkey_ready = flag(key)?;
+                    let status = Fact::Status {
+                        detected: state.game.detected,
+                        focused: state.game.focused,
+                        minimized: state.game.minimized,
+                        visible: state.status.visible,
+                        empty: *reason == "empty-scene",
+                        hotkey: state.status.hotkey_ready,
+                    };
+                    let sample = self
+                        .last_sample
+                        .is_none_or(|t| t.elapsed() >= Duration::from_secs(5));
+                    if sample || self.reported != Some(status) {
+                        trace::record(status);
+                        self.reported = Some(status);
+                    }
+                    if sample {
+                        self.last_sample = Some(Instant::now());
+                        trace::record(Fact::Performance {
+                            frame_us: (state.status.frame_ms * 1000.0) as u32,
+                            fps: state.status.fps,
+                            memory_mib: state.status.memory_mib,
+                        });
+                    }
                     if *reason == "empty-scene" && state.status.reason == Decision::Eligible.text()
                     {
                         state.status.reason = "No visible cards".into();
@@ -568,17 +661,16 @@ impl Running {
             || self
                 .pending
                 .front()
-                .is_some_and(|(_, at)| at.elapsed() > Duration::from_millis(900))
+                .is_some_and(|(_, at, _)| at.elapsed() > Duration::from_millis(900))
         {
+            trace::event(
+                Fact::Helper(Helper::Watchdog),
+                Context {
+                    request: self.pending.front().map(|p| p.0),
+                    ..Default::default()
+                },
+            );
             return Err("Renderer heartbeat or frame acknowledgement timed out".into());
-        }
-        if self
-            .child
-            .try_wait()
-            .map_err(|_| "Could not monitor Tactical HUD renderer")?
-            .is_some()
-        {
-            return Err("Renderer exited unexpectedly".into());
         }
         Ok(())
     }
@@ -592,11 +684,19 @@ impl Running {
         if emergency != self.emergency_sent
             && (self.pending.is_empty() || (emergency && self.pending.len() == 1))
         {
-            self.enqueue(format!(
-                "HUD\t{PROTOCOL}\t{}\tEmergency\t{}\n",
-                self.id + 1,
-                u8::from(emergency)
-            ))?;
+            self.enqueue(
+                format!(
+                    "HUD\t{PROTOCOL}\t{}\tEmergency\t{}\n",
+                    self.id + 1,
+                    u8::from(emergency)
+                ),
+                if emergency {
+                    Helper::Hide
+                } else {
+                    Helper::Resume
+                },
+                None,
+            )?;
             self.emergency_sent = emergency;
             self.last_gate = (false, false, 0);
             return Ok(());
@@ -676,20 +776,72 @@ impl Running {
                     u8::from(visible)
                 )
             };
-            self.enqueue(line)?;
+            trace::parent(state.observation);
+            let gate_link = trace::event(
+                Fact::Gate {
+                    enabled: frame.enabled,
+                    emergency,
+                    disabled: frame.mode == "disabled" || frame.target() == Target::Disabled,
+                    policy: frame.visibility,
+                    gui: state.telemetry.gui_focus,
+                    supported: state.telemetry.player_supported,
+                    surface: state.telemetry.surface,
+                    srv: state.telemetry.srv,
+                    hyperspace: state.telemetry.hyperspace,
+                    detected: state.game.detected,
+                    focused: state.game.focused,
+                    minimized: state.game.minimized,
+                    process_known: state.game.started_ms > 0,
+                    session_delta_ms: state
+                        .telemetry
+                        .session_ms
+                        .saturating_sub(state.game.started_ms)
+                        .clamp(-1001, 0),
+                    stale: stale_frame,
+                    test: mode.test(),
+                    decision: live,
+                    visible,
+                    vr_permitted: vr_visible,
+                    production_revision: frame.production_revision,
+                    frame_revision: state.frame_revision,
+                },
+                Context {
+                    revision: Some(state.production.revision()),
+                    request: Some(id),
+                    ..Default::default()
+                },
+            );
+            trace::parent(None);
+            self.enqueue(
+                line,
+                if changed { Helper::Frame } else { Helper::Gate },
+                gate_link,
+            )?;
             self.last_scene = Some(state.frame_revision);
             self.last_gate = gate;
         }
         Ok(())
     }
 
-    fn enqueue(&mut self, line: String) -> Result<()> {
-        self.tx
-            .try_send(line)
-            .map_err(|_| "Renderer IPC is blocked")?;
+    fn enqueue(&mut self, line: String, kind: Helper, cause: Option<Link>) -> Result<()> {
+        let queued = self.tx.try_send(line);
+        trace::parent(cause);
+        let link = trace::event(
+            Fact::Helper(if queued.is_ok() {
+                kind
+            } else {
+                Helper::Blocked
+            }),
+            Context {
+                request: Some(self.id + 1),
+                ..Default::default()
+            },
+        );
+        trace::parent(None);
+        queued.map_err(|_| "Renderer IPC is blocked")?;
         self.id += 1;
         self.last_sent = Instant::now();
-        self.pending.push_back((self.id, self.last_sent));
+        self.pending.push_back((self.id, self.last_sent, link));
         Ok(())
     }
 }
@@ -697,6 +849,7 @@ impl Running {
 fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
     let mut process: Option<Running> = None;
     let mut active_epoch = 0;
+    let mut launch = 0;
     let mut retry_at = Instant::now();
     loop {
         let Ok(mut state) = shared.state.lock() else {
@@ -710,11 +863,14 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
             if let Some(old) = process.take() {
                 drop(state);
                 old.stop();
+                trace::record(Fact::Helper(Helper::Stopped));
                 continue;
             }
         }
         if let Some(mode) = state.desired {
             if process.is_none() && Instant::now() >= retry_at {
+                launch += 1;
+                trace::helper_epoch(launch);
                 let opened = executable
                     .as_deref()
                     .ok_or_else(|| {
@@ -724,6 +880,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                     .and_then(Running::open);
                 match opened {
                     Ok(runtime) => {
+                        trace::record(Fact::Helper(Helper::Open));
                         state.game = Game::default();
                         state.status = HudStatus {
                             process: "Starting",
@@ -739,6 +896,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                     }
                     Err(error) => {
                         state.desired = None;
+                        trace::record(Fact::Helper(Helper::Failed));
                         state.status.process = "Unavailable";
                         state.status.connection = "Disconnected";
                         state.status.error = Some(error);
@@ -761,6 +919,11 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                         state.status.vr = VrStatus::default();
                         state.clear_notices();
                         let retry = running.ready && state.retries < 2;
+                        trace::record(Fact::Helper(if retry {
+                            Helper::Restart
+                        } else {
+                            Helper::Failed
+                        }));
                         if retry {
                             state.retries += 1;
                             state.status.process = "Recovering";
@@ -790,6 +953,7 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
     }
     if let Some(old) = process {
         old.stop();
+        trace::record(Fact::Helper(Helper::Stopped));
     }
 }
 
@@ -875,9 +1039,13 @@ pub fn initialize(app: &tauri::AppHandle) {
             inner.status.process = "Runtime not bundled";
         }
     }
+    let recorder = app.state::<Recorder>().producer();
     let worker = thread::Builder::new()
         .name("tactical-hud-supervisor".into())
-        .spawn(move || supervisor(work, path))
+        .spawn(move || {
+            trace::attach(recorder);
+            supervisor(work, path)
+        })
         .ok();
     app.manage(HudRuntime {
         shared,
@@ -1299,12 +1467,16 @@ pub fn tactical_hud_action(
         match action.as_str() {
             "hide" => {
                 inner.status.emergency = true;
+                trace::direct(&app, Fact::Action { emergency: true }, None);
                 inner.status.visible = false;
                 inner.status.vr.visible = false;
                 inner.status.reason = "Emergency hide is active".into();
                 inner.clear_notices();
             }
-            "resume" => inner.status.emergency = false,
+            "resume" => {
+                inner.status.emergency = false;
+                trace::direct(&app, Fact::Action { emergency: false }, None);
+            }
             "stop" => {
                 inner.desired = None;
                 inner.clear_notices();

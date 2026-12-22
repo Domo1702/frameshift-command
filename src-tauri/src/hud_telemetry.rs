@@ -1149,6 +1149,23 @@ impl Production {
         ) {
             self.changed();
             let next = self.adaptive.view.activity;
+            #[cfg(feature = "desktop")]
+            {
+                use crate::flight_recorder::{
+                    trace::{self, Fact},
+                    Context,
+                };
+                trace::event(
+                    Fact::Adaptive {
+                        activity: next,
+                        reason: self.adaptive.view.reason,
+                    },
+                    Context {
+                        revision: Some(self.revision),
+                        ..Default::default()
+                    },
+                );
+            }
             if record && eligible && self.adaptive.transition_notices() && previous != next {
                 let activity = match next {
                     HudActivity::Mining => Some("Mining"),
@@ -1774,6 +1791,17 @@ impl Production {
                     |r| r.get(0),
                 )
                 .map_err(|e| e.to_string())?;
+        }
+        #[cfg(feature = "desktop")]
+        {
+            use crate::flight_recorder::trace::{self, Fact};
+            let d = &self.diagnostics;
+            trace::record(Fact::Ingest {
+                invalid: d.invalid,
+                out_of_order: d.out_of_order,
+                replayed: d.replayed,
+                received: d.received,
+            });
         }
         self.changed();
         Ok(())

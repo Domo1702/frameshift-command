@@ -1,9 +1,9 @@
-# Flight Recorder, Phase 1
+# Flight Recorder
 
 ## Using it
 
 In the desktop app, open **Settings → Data & Updates → Database & Diagnostics**.
-Flight Recorder starts off. Enable it to record local application and recorder lifecycle events.
+Flight Recorder starts off. Enable it to record local lifecycle, journal processing, HUD, snapshot and integration diagnostics.
 It remembers the choice for that channel. Disabling closes the session and keeps existing history.
 **Clear recording history** asks for confirmation, stops recording, turns off future recording
 and deletes recorder segments. It leaves technical logs, the application database, unrelated files
@@ -21,13 +21,13 @@ There is no upload, bundle generation or offline session replay in this phase.
 ## Ownership and privacy
 
 Rust owns the schema, command contract, capture and storage. The existing technical log stays
-independent. The only frontend inputs are the four actions in the generated RecorderAction type.
+independent. Generated RecorderAction controls recording. Generated Boundary accepts only typed observations.
 The recorder has no transport, game automation, native helper, provider or journal access.
 
 The desktop startup path resolves its existing channel data root, including its existing test
 override. Recorder storage uses `flight-recorder-v1` or `flight-recorder-preview-v1` beneath that
 root. Even identical override directories keep recorder settings and data separate. Consent is
-the presence of the recorder-owned `enabled` file. No database migration or backfill is required.
+the presence of the recorder-owned `enabled-v2` file. No database migration or backfill is required.
 
 Local files are **unencrypted**. On Windows the directory uses a protected inheritable owner
 and SYSTEM DACL. On Unix it uses mode 0700 with 0600 files. The worker checks for links and
@@ -54,7 +54,7 @@ optional numeric fields. This phase leaves unobserved values empty.
 Checkpoint input is the fixed-field integer and boolean scope struct serialized as compact JSON
 in declaration order. Changing that encoding requires a new checkpoint version. Checkpoints run
 at session start and approximately every minute. They provide no gameplay state or replay guarantee.
-No raw JSON input, exception strings, usernames, FIDs, paths, voice, chat or snapshots are collected.
+No raw JSON input, exception strings, usernames, FIDs, paths, voice content, chat or snapshots are collected.
 Startup completion is best effort. A crash may lose queued observations and unflushed gap counts.
 An interrupted file is evidence of an unfinished write session, not a diagnosis of the cause.
 
@@ -96,6 +96,83 @@ The J5 multi-year probe uses 55,296 synthetic archive records. It measures the s
 isolation and does not start the desktop recorder. Compare repeated runs after warm-up.
 Neither probe measures GPU frame time or native overlay latency. Those remain manual gates.
 
+## Phase 2 observations
+
+Capture is still off by default. If you enabled Phase 1, review the new categories in Settings
+and opt in again. There is no automatic conversion of consent. The policy marker is now
+`enabled-v2`. Old segments expire under the same retention rules and can be cleared.
+Local data remains unencrypted. Timing, HUD activity and tool categories can reveal patterns of
+play. There are no system names, coordinates, commander identifiers, free text or audio in these
+events. No report is sent to Elite Intel, FrameShift maintainers or an online service.
+
+### Reading a trace
+
+The `Trace` payload in the v1 envelope has a closed Rust `Fact` variant, defined in
+`src-tauri/src/flight_recorder/trace.rs`. Older lifecycle-only readers cannot interpret this
+variant. An old partial file with an unsupported event stops recording instead of guessing
+at its contents. Coverage of the checkpoint remains RecorderLifecycle only.
+
+| Boundary | Recorded evidence | Interpretation |
+| --- | --- | --- |
+| Journal worker | Job, Archive, WatchSample and Scheduler | Worker start, cancellation, retry, archive jobs, publication failure, live readiness, queue overflow and timing. Watcher samples use the existing 30-second metrics interval. |
+| Journal reader | Batch, Unchanged, Admission, Rejected, Commit | Byte positions without source paths, parse counts, freshness, history demotion, staged imports, cursor conflicts and commit outcome. No game IDs or line data. |
+| State | Applied | A nonhistorical call returned from the existing state reducer. A later transaction failure can still roll it back. Bulk history has summary coverage only. |
+| Publication | Snapshot | Stream revision, patch base, fetch requirement and send outcome. The WebView must independently report acceptance. |
+| HUD | Ingest, Production, Adaptive and Notice | Ingestion counters, historical flag, Status presence and session freshness, activity/reason codes, notice policy, cooldown, aggregation and capacity. |
+| Gate | Gate and Action | Typed visibility policy, session offset clamped to −1001…0 ms, process known flag, normalized context, emergency state, live decision, stale presentation, test mode and final permission for desktop and VR. |
+| Helper | Helper, Ack, Status and Performance | Launch epoch, queued command ID and class, readiness, expected/observed ACK, latency, watchdog, disconnect/retry, focus, minimization, reported visibility, frame time, presentation rate and memory. Performance is sampled every five seconds. |
+| Snapshot client | Boundary.Snapshot | Listener setup, frame arrival, stale rejection, accepted revision, base mismatch and refresh outcome. |
+| Elite Intel | Boundary.Intel and LocalFallback | Local registration, connection epoch, tool category, request reference, duplicate, abort, timeout, late result, speech lifecycle and fallback selection. |
+| Loss | Gap and Boundary.Loss | Recorder submission loss and separate WebView queue overflow. An interrupted or unavailable bridge can also lose observations before the loss report reaches Rust. |
+
+A batch is the parent of its admissions and commit outcome. Live state application points
+to the admission. The worker links downstream production to the most recent batch result in
+the slice where one exists. A native gate references the observed production input. Its queued
+command references that gate and an ACK references its pending command. The first event in a
+new helper process starts a new epoch even when command IDs restart at one. Use the stream
+revision to match a snapshot with WebView observations. Match an Elite Intel operation by
+connection epoch and opaque request reference within the same WebView lifetime. Correlation
+does not survive a WebView reload or eviction of the bounded reference map.
+
+Use the actual desktop and VR permission bits for the outcome. A live Eligible result can still
+be withheld while the presentation is stale. An ACK reports command processing only. A STATUS
+message reports helper state and cannot prove that the user saw a frame. Browser observations
+are untrusted and cannot enable the recorder, clear the emergency latch or change a decision.
+Thread scheduling can put a transport receipt before the sender records its return. Never
+infer causation solely from adjacency, or infer missing input from a gap.
+
+### Boundary limits
+
+Only the main window can submit the generated `Boundary` variants. The frontend holds at most
+64 waiting observations plus one in flight, with up to 128 volatile request mappings. Unknown
+tool names become Unsupported. Raw protocol IDs are used only for in-memory matching.
+Rust checks the active consent generation, rejects unsupported fields and limits WebView
+admissions to 128 per second. Old callbacks cannot write into another recorder generation.
+The initial stream can start before recorder status is known. Such early observations are not
+buffered. Command and observation times use the Rust arrival clock. Elite Intel durations use
+the client monotonic clock and represent time since the first matching request.
+
+The Rust helper protocol remains v2 and the Elite Intel socket protocol remains v1. The
+recorder does not change application state, command ordering or rendering permissions.
+No game automation, new network service, encrypted export or deterministic session replay is
+part of this phase.
+
+### Regression probes
+
+`journal_to_gate_and_ack_is_linked_and_redacted` uses temporary synthetic input, a memory
+database, real Production, the visibility decision, renderer encoder and reply parser with
+in-memory channels. It exercises an invalid line, stale Status, repeated hyperspace transitions,
+focus loss, minimization, process replacement, stale presentation, emergency hide, wrong ACK,
+helper restart and watchdog. It verifies links and searches the persisted events for canaries.
+
+```powershell
+cargo test --locked --manifest-path src-tauri/Cargo.toml --all-features --lib measure_recorder_scheduler -- --ignored --nocapture
+npm test -- src/lib/flight-recorder.test.ts src/lib/elite-intel.test.ts src/lib/snapshot-stream.test.ts
+```
+
+The scheduler comparison executes the same synthetic J5 workload with the recorder disabled
+and enabled in one executable. It does not initialize the desktop, UI or renderer.
+
 ## Phase 1 measurement record
 
 Windows x64, Rust 1.99.0 MSVC, debug test profile, all features. Baseline source was
@@ -118,3 +195,65 @@ with recording off and on in the same executable. All five paced emission probes
 zero drops. A final emission run after recovery changes gave enabled p50 0.3 µs, p95 0.4 µs,
 p99 9.1 µs and maximum 55.8 µs with zero drops. The measured interval ends at queue
 submission. It excludes persistence and cannot establish a frame-time budget.
+
+## Phase 2 verification record
+
+### Changed files
+
+Paths below are relative to the indicated directory.
+
+- Root and docs — `ARCHITECTURE.md`, `docs/ELITE-INTEL.md`, `docs/FLIGHT-RECORDER.md`.
+- `src-tauri/src` — `db.rs`, `db/journal_write.rs`, `desktop.rs`, `flight_recorder.rs`,
+  `flight_recorder/{schema,storage,tests,trace}.rs`, `hud_notifications.rs`, `hud_telemetry.rs`,
+  `journal.rs`, `journal_scheduler.rs`, `journal_scheduler/benchmark.rs`, `tactical_hud.rs`,
+  `tactical_hud_desktop.rs`, `tactical_hud_desktop/recorder_tests.rs`, `voice.rs`.
+- `src/lib` — `bridge.ts`, `database.ts`, `elite-intel.ts`, `elite-intel.test.ts`,
+  `flight-recorder.ts`, `flight-recorder.test.ts`, `snapshot-stream.ts`,
+  `generated/{Boundary,IntelStage,IntelTool,RecorderStatus,SnapshotStage,commands}.ts`.
+- Settings and fixtures — `src/components/RecorderSettings.test.tsx`,
+  `src/localization/locales/{de-DE,en-GB,es-ES,fr-FR,pt-BR,ru-RU}/settings.json`,
+  `tests/elite-intel-server.mjs`.
+
+### Acceptance checklist
+
+- [x] All-feature Rust suite passed 534 tests with 19 ignored. The stable recorder subset
+  passed 18 tests with one ignored. The emission and paired scheduler probes ran separately.
+- [x] Frontend tests passed 4,744 cases. Playwright passed 284. Type checking, ESLint,
+  localization checks, production web build and all-feature Clippy passed independently.
+- [x] Synthetic records cover the journal-to-helper chain, redaction canaries, stale revisions
+  and reconnection. A delayed HGE lookup now checks the pending controller before completing
+  a request, so it cannot complete a newer request that reused the ID.
+- [x] Windows native D3D11/DirectComposition smoke test passed. ACK took 46.31 ms, the hide
+  report 123.66 ms and emergency ACK 31.64 ms. The synthetic frame took 5.67 ms and the
+  helper used 43 MiB. This separate smoke test does not measure recorder overhead.
+- [ ] Full verification stopped at Prettier on 818 files. Checking the tree with
+  `--end-of-line auto` passed. The dependency audit still flags Vite (critical,
+  GHSA-p4f5-76q4-ffq7) and parse5 (high, GHSA-wp8c-jm64-5g84).
+- [ ] The proposed frame-time regression limit of 2% remains unverified. Live game,
+  VR, Linux, extended soak and installer checks remain open.
+
+### Paired scheduler measurements
+
+Windows x64, MSVC Rust 1.99.0, debug profile, all features. The paced queue submission
+probe measured p95 of 0.1 µs disabled and 0.4 µs enabled, with zero drops. Enabled p99
+was 8 µs. This meets the proposed 1 ms p95 target for that probe only.
+
+Each row uses the same J5 workload with recording off first and on second. Times are
+milliseconds. Live p95 measures the scheduler after import.
+
+| Pair | Import off | Import on | Live p95 off | Live p95 on |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 15311.26 | 14275.67 | 377.32 | 413.35 |
+| 2 | 13335.86 | 14511.92 | 347.81 | 364.77 |
+| 3 | 14198.82 | 14175.41 | 368.53 | 374.17 |
+
+Median import increased by 0.54%. Median live p95 increased by 1.53%. Live p95 was
+higher in all three pairs. No run reported a drop. Enabled runs wrote 280,602 to
+281,223 bytes each. Three fixed-order pairs cannot separate recorder cost from cache
+effects or normal variation. Repeat with alternating order before drawing conclusions
+about live latency.
+
+Phase 3 awaits approval. The proposed scope is a support panel with range and category
+review, bounded encrypted local export and validation with disposable test keys. A
+maintainer must supply the FrameShift recipient public key for real exports and retain
+the private key outside this project. No automatic upload is planned.

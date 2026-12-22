@@ -1,7 +1,7 @@
 {
   "recorder": {
     "title": "Enregistreur de vol",
-    "detail": "Enregistre localement le démarrage, l’arrêt et l’état de l’enregistreur. Aucun envoi. Jusqu’à 100 Mio pendant sept jours.",
+    "detail": "Enregistre localement le traitement du journal, l’activité et la visibilité du HUD, les performances du rendu, la livraison des instantanés et l’état des requêtes et de la synthèse vocale Elite Intel. Aucun texte de discussion ou de synthèse vocale. Aucun envoi. Jusqu’à 100 Mio pendant sept jours.",
     "active": "Enregistrement en cours",
     "off": "Désactivé",
     "failed": "Enregistreur indisponible. Vérifiez le stockage local et le réglage.",

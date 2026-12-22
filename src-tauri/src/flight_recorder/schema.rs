@@ -7,6 +7,13 @@ use std::time::Instant;
 pub(super) enum Component {
     Application,
     Recorder,
+    Journal,
+    State,
+    Snapshot,
+    Hud,
+    Helper,
+    Voice,
+    WebView,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
@@ -26,6 +33,7 @@ pub(super) struct Scope {
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(tag = "kind", deny_unknown_fields)]
 pub(super) enum Payload {
+    Trace { fact: super::trace::Fact },
     Started,
     Enabled,
     RuntimeReady,
@@ -53,7 +61,7 @@ impl Payload {
 
 #[derive(Clone, Copy, Default, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Context {
+pub(crate) struct Context {
     pub token: Option<u64>,
     pub cause: Option<u64>,
     pub source_utc_ms: Option<i64>,

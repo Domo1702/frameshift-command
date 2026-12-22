@@ -537,6 +537,19 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 - The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting. A tool answer that is ready only after the connection dropped is not sent, not even on the new connection.
 - Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
 
+## Local Flight Recorder observations
+
+When the user opts in, FrameShift records registration, connection epochs, tool categories,
+request outcomes and speech lifecycle events locally. Protocol IDs are mapped in memory to
+numeric references scoped to the current recorder and connection. Journal content, FIDs,
+tool arguments and returned data, addresses, labels, error text and speech text never enter
+these observations. A late HGE completion is checked against its own pending search so a
+reused request ID after a reconnect cannot complete the new search.
+
+The v1 WebSocket messages are unchanged. No recorder metadata is sent to Elite Intel.
+The synthetic server checks for accidental diagnostic fields. See
+[Flight Recorder](FLIGHT-RECORDER.md) for capture limits and test commands.
+
 ## Checks
 
 The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and Tactical HUD controls; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD tools are declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.

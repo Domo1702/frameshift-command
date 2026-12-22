@@ -68,7 +68,7 @@ impl Telemetry {
     }
 }
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Visibility {
     galaxy: bool,
@@ -98,7 +98,7 @@ pub struct Game {
 }
 
 /// Whether the HUD may draw now, and if not, why. `text()` is the wording shown on screen.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 pub enum Decision {
     EmergencyHide,
     FeatureDisabled,

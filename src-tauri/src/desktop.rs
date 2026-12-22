@@ -90,10 +90,13 @@ impl Runtime {
         Ok((state, connection))
     }
 }
+use crate::flight_recorder::trace::{self, Fact, Job};
+
 fn publish_main(app: &tauri::AppHandle) {
     let runtime = app.state::<Runtime>();
     // Serialize comparison. The receiver can recover if two sends race after the lock is released.
     let Ok(mut stream) = runtime.publication.lock() else {
+        trace::direct(app, Fact::Job(Job::PublishFailed), None);
         tracing::error!("Snapshot publication lock is poisoned; the main window will not update");
         return;
     };
@@ -102,6 +105,7 @@ fn publish_main(app: &tauri::AppHandle) {
     let (state, connection) = match runtime.published_parts() {
         Ok(parts) => parts,
         Err(error) => {
+            trace::direct(app, Fact::Job(Job::PublishFailed), None);
             tracing::error!(%error, "Could not build the commander snapshot");
             return;
         }
@@ -118,7 +122,21 @@ fn publish_main(app: &tauri::AppHandle) {
             } else {
                 json!({ "revision": revision })
             };
-        if let Err(error) = app.emit_to("main", "commander-state", frame) {
+        let patch = frame.get("patch").is_some();
+        let base = frame.get("base_revision").and_then(Value::as_u64);
+        let fetch_required = !patch && frame.get("snapshot").is_none();
+        let sent = app.emit_to("main", "commander-state", frame);
+        trace::direct(
+            app,
+            Fact::Snapshot {
+                published: sent.is_ok(),
+                patch,
+                base,
+                fetch_required,
+            },
+            Some(revision),
+        );
+        if let Err(error) = sent {
             tracing::warn!(%error, "Could not send the commander snapshot to the main window");
         }
     }
@@ -223,17 +241,26 @@ fn journal_connection(app: &tauri::AppHandle, value: Connection, cancelled: &Ato
     publish(app);
 }
 fn run_journal(app: &tauri::AppHandle, directory: PathBuf, flag: &AtomicBool) {
+    trace::attach(app.state::<crate::flight_recorder::Recorder>().producer());
+    trace::record(Fact::Job(Job::Started));
     let mut backoff = Duration::from_secs(1);
     while !flag.load(Ordering::Acquire) {
         match watch_journal(app, &directory, flag) {
             Ok(()) => break,
             Err(error) => {
                 journal_connection(app, Connection::error(error).in_directory(&directory), flag);
+                trace::record(Fact::Job(Job::Retry));
                 wait_for_journal_retry(flag, backoff);
                 backoff = (backoff * 2).min(Duration::from_secs(30));
             }
         }
     }
+    trace::parent(None);
+    trace::record(Fact::Job(if flag.load(Ordering::Acquire) {
+        Job::Cancelled
+    } else {
+        Job::Stopped
+    }));
 }
 
 fn wait_for_journal_retry(flag: &AtomicBool, delay: Duration) {
@@ -459,7 +486,11 @@ fn watch_journal(
         };
         let first = receiver.recv_timeout(delay).ok();
         let notified = first.is_some();
+        trace::parent(None);
         let mut repair = overflow.swap(false, Ordering::AcqRel);
+        if repair {
+            trace::record(Fact::Job(Job::WatchOverflow));
+        }
         if let Some(first) = first {
             for event in std::iter::once(first).chain(receiver.try_iter().take(127)) {
                 depth.fetch_sub(1, Ordering::Relaxed);
@@ -495,6 +526,22 @@ fn watch_journal(
                     retry_delay = Duration::from_millis(250);
                     pending = batch.pending;
                     let ready = scheduler.live_ready();
+                    if !was_ready && ready {
+                        trace::record(Fact::Job(Job::Watching));
+                    }
+                    if batch.parsed_lines > 0
+                        || batch.pending
+                        || batch.reconciled
+                        || was_ready != ready
+                    {
+                        trace::record(Fact::Scheduler {
+                            pending: batch.pending,
+                            ready,
+                            backlog: batch.checkpoint_backlog,
+                            wait_us: trace::micros(batch.writer_wait),
+                            transaction_us: trace::micros(batch.transaction),
+                        });
+                    }
                     let next = if ready {
                         ConnectionStatus::Watching
                     } else {
@@ -528,6 +575,7 @@ fn watch_journal(
                                 status.live_idle = Some(idle);
                             }
                             Err(error) => {
+                                trace::record(Fact::Job(Job::PublishFailed));
                                 tracing::warn!(%error, "Could not publish the current journal observation");
                             }
                         }
@@ -543,6 +591,7 @@ fn watch_journal(
                     status.message = Some(error);
                     dirty = true;
                     pending = false;
+                    trace::record(Fact::Job(Job::LiveFailed));
                     retry_tail = now + retry_delay;
                     next_tail = retry_tail;
                     retry_delay = (retry_delay * 2).min(Duration::from_secs(30));
@@ -555,6 +604,7 @@ fn watch_journal(
             journal_connection(app, status.clone(), flag);
             dirty = false;
         }
+        trace::parent(None);
         if now >= next_adaptive && status.status == ConnectionStatus::Watching {
             next_adaptive = now + Duration::from_secs(1);
             let update = live.lock().ok().filter(|_| !cancelled()).and_then(|db| {
@@ -576,6 +626,7 @@ fn watch_journal(
             Ok(published) => published,
             Err(error) => {
                 tracing::warn!(%error, "Journal archive will retry");
+                trace::record(Fact::Job(Job::ArchiveFailed));
                 scheduler.lower_failed(error);
                 false
             }
@@ -587,12 +638,18 @@ fn watch_journal(
             archive_publish.update(Instant::now(), &mut status, || scheduler.archive());
         if now >= next_diagnostics {
             next_diagnostics = now + Duration::from_secs(30);
-            scheduler.log_metrics(
-                depth.load(Ordering::Relaxed).min(128),
-                dropped.swap(0, Ordering::Relaxed),
-            );
+            let queue = depth.load(Ordering::Relaxed).min(128);
+            let dropped = dropped.swap(0, Ordering::Relaxed);
+            trace::record(Fact::WatchSample {
+                queue,
+                dropped,
+                ready: scheduler.live_ready(),
+                pending,
+            });
+            scheduler.log_metrics(queue, dropped);
         }
         if cutover {
+            trace::record(Fact::Job(Job::Cutover));
             journal_connection(app, status.clone(), flag);
         } else if archive_changed {
             let Ok(mut published) = runtime.status.lock() else {
@@ -1902,6 +1959,7 @@ pub fn run() {
             set_explorer_workspace,
             diagnostics,
             crate::flight_recorder::flight_recorder,
+            crate::flight_recorder::trace::recorder_boundary,
             export_backup,
             start_demo,
             advance_demo,

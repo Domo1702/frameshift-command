@@ -1,7 +1,7 @@
 {
   "recorder": {
     "title": "Gravador de voo",
-    "detail": "Registra localmente a inicialização, o encerramento e o estado do gravador. Sem envios. Até 100 MiB por sete dias.",
+    "detail": "Registra localmente o processamento do diário, a atividade e a visibilidade do HUD, o desempenho gráfico, a entrega de instantâneos e o estado das solicitações e da fala do Elite Intel. Sem mensagens de chat, texto de fala ou envios. Até 100 MiB por sete dias.",
     "active": "Gravando",
     "off": "Desativado",
     "failed": "Gravador indisponível. Verifique o armazenamento local e a configuração.",

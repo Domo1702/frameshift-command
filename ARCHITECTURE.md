@@ -157,11 +157,13 @@ can never touch real data. Commands that must not act on replay data return the 
 
 ### Flight Recorder
 
-The optional lifecycle recorder in `flight_recorder.rs` starts with desktop storage. Its worker owns
+The optional diagnostic recorder in `flight_recorder.rs` starts with desktop storage. Its worker owns
 channel-specific consent, the writer lock and rotating segments. Rust producers submit fixed-size
 observations with a nonblocking send. The writer assigns durable sequence numbers and emits gap counts.
-No snapshot, journal record, tracing message or WebView-supplied payload is accepted. The main window
-uses `flight_recorder` for status, opt-in, disable and confirmed deletion via `src/lib/database.ts`.
+Dedicated journal and HUD supervisor threads bind a producer from `flight_recorder/trace.rs`.
+The main window uses `flight_recorder` for consent, status and deletion. The rate-limited
+`recorder_boundary` command accepts only Rust-generated snapshot and Elite Intel observation
+types from `src/lib/flight-recorder.ts`. Raw snapshots, journal data and free text are excluded.
 See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage.
 
 ## Front end (`src`)

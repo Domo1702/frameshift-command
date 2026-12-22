@@ -131,11 +131,11 @@ impl Store {
     }
 
     pub fn enabled(&self) -> io::Result<bool> {
-        checked(&self.root.join("enabled"), false)
+        checked(&self.root.join("enabled-v2"), false)
     }
 
     pub fn consent(&self, enabled: bool) -> io::Result<()> {
-        let path = self.root.join("enabled");
+        let path = self.root.join("enabled-v2");
         if self.enabled()? != enabled {
             if enabled {
                 create(&path)?.sync_all()?;

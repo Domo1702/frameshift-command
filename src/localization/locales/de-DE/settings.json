@@ -1,7 +1,7 @@
 {
   "recorder": {
     "title": "Flugschreiber",
-    "detail": "Speichert Start, Ende und Recorderstatus lokal. Kein Upload. Bis zu 100 MiB für sieben Tage.",
+    "detail": "Speichert lokal Journalverarbeitung, HUD-Aktivität und Sichtbarkeit, Renderleistung, Übermittlung des Anwendungszustands sowie Anfragen- und Sprachstatus von Elite Intel. Keine Chat- oder Sprachtexte, keine Uploads. Bis zu 100 MiB für sieben Tage.",
     "active": "Aufnahme läuft",
     "off": "Aus",
     "failed": "Flugschreiber nicht verfügbar. Lokalen Speicher und Einstellung prüfen.",

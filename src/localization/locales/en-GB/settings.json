@@ -1,7 +1,7 @@
 {
   "recorder": {
     "title": "Flight Recorder",
-    "detail": "Records app startup, shutdown and recorder health locally. No uploads. Keeps up to 100 MiB for seven days.",
+    "detail": "Records local journal processing, HUD activity and visibility, renderer performance, snapshot delivery and Elite Intel request and speech status. No chat, speech text or uploads. Up to 100 MiB for seven days.",
     "active": "Recording",
     "off": "Off",
     "failed": "Recorder unavailable. Check local storage and verify the setting.",

@@ -20,7 +20,14 @@ it('requires opt-in and separate confirmation before clearing recorder history',
       enabled = false;
       bytes = 0;
     }
-    return Promise.resolve({ enabled, recording: enabled, failed: false, bytes, dropped: 0 });
+    return Promise.resolve({
+      enabled,
+      recording: enabled,
+      generation: enabled ? 1 : 0,
+      failed: false,
+      bytes,
+      dropped: 0,
+    });
   });
   const client = new QueryClient();
   render(

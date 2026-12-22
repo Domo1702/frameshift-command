@@ -1,5 +1,7 @@
-//! Opt-in lifecycle recording. Only the worker touches storage. Producers never wait for it.
+//! Opt-in diagnostic recording. Only the worker touches storage. Producers never wait for it.
 mod schema;
+pub(crate) mod trace;
+pub(crate) use schema::Context;
 mod storage;
 #[cfg(test)]
 mod tests;
@@ -37,6 +39,7 @@ pub(crate) struct RecorderStatus {
     failed: bool,
     bytes: u32,
     dropped: u32,
+    generation: u32,
 }
 
 impl RecorderStatus {
@@ -59,6 +62,7 @@ struct Health {
     generation: AtomicU64,
     lost: AtomicU64,
     next_token: AtomicU64,
+    web_budget: AtomicU64,
     stopping: AtomicBool,
 }
 
@@ -110,19 +114,12 @@ impl Recorder {
 
     fn emit(&self, payload: Payload) {
         let generation = self.health.generation.load(Ordering::Acquire);
-        if generation == 0 {
-            return;
-        }
-        let mut observation = Observation::new(self.start, Component::Application, payload);
-        observation.context.token =
-            Some(self.health.next_token.fetch_add(1, Ordering::Relaxed) + 1);
-        if self
-            .sender
-            .try_send(Message::Data(generation, observation))
-            .is_err()
-        {
-            self.health.lost.fetch_add(1, Ordering::Relaxed);
-        }
+        self.observe(
+            generation,
+            Component::Application,
+            payload,
+            Context::default(),
+        );
     }
 
     pub(crate) fn ready(&self) {
@@ -317,6 +314,12 @@ impl Worker {
                 .transpose()?
                 .unwrap_or(false),
             recording: self.session.is_some(),
+            generation: self
+                .health
+                .generation
+                .load(Ordering::Acquire)
+                .try_into()
+                .unwrap_or(0),
             failed: self.failed,
             bytes: self.store.as_ref().map_or(0, |s| s.bytes as u32),
             dropped: self

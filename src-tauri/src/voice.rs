@@ -332,7 +332,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
                                 Ended::Failed(error) => {
                                     record(&mut s, &playing.job, "failed", Some(error))
                                 }
-                                Ended::SpeakLocally => undelivered = Some(playing.job),
+                                Ended::SpeakLocally => {
+                                    use crate::flight_recorder::trace::{self,Fact};
+                                    trace::direct(&app_handle,Fact::LocalFallback,None);
+                                    undelivered = Some(playing.job);
+                                },
                             }
                         }
                         s.active = None;
