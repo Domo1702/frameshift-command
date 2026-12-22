@@ -117,6 +117,10 @@ can never touch real data. Commands that must not act on replay data return the 
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`. The experimental SteamVR adapter consumes the same revisioned HUD
   scene: the native helper handles compositor discovery, tracking and spatial overlays, and the Rust supervisor
   supplies the shared visibility gate ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
+  The main window serializes preference writes and coalesces the latest presentation. A successful write and an
+  accepted presentation are independent outcomes. The parent validates the reserved demonstration card ID,
+  independent of display language, and records the last validation attempt. Diagnostic exports separate saved,
+  requested and accepted settings from renderer status. See [the HUD hotfix report](docs/tactical-hud/V2.0.1-HOTFIX-COMPLETION-REPORT.md).
 - **Voice** (`voice_core.rs` scripts and scheduling, `speech_messages.rs` announcement copy rendered when a line is
   dispatched, `voice.rs` delivery, `speech_elite_intel.rs` speaking through Elite Intel, `speech_local.rs` Supertonic
   inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the

@@ -8,7 +8,9 @@ An offline check reports an error in Settings without blocking local features. A
 
 ## Distribution and privacy
 
-Source: the private `Domo1702/frameshift-command` repository. Downloads: the public [frameshift-command-releases repository](https://github.com/Domo1702/frameshift-command-releases), containing only installer artifacts, signatures and update metadata. No GitHub login or account token is embedded in the app. The updater requests the public [latest.json feed](https://github.com/Domo1702/frameshift-command-releases/releases/latest/download/latest.json) and installer bytes over HTTPS. These requests reveal the normal network address and software request headers, without sending commander, location, inventory, journal data or AI credentials. These software checks are separate from the EDSM, Spansh and AI settings, and also apply in simulated replay.
+Source and public stable releases are hosted in [`Domo1702/frameshift-command`](https://github.com/Domo1702/frameshift-command). The updater requests the public [latest.json feed](https://github.com/Domo1702/frameshift-command/releases/latest/download/latest.json) and installer bytes over HTTPS. No GitHub login or account token is embedded in the app. These requests reveal the normal network address and software request headers, without sending commander, location, inventory, journal data or AI credentials. These software checks are separate from the EDSM, Spansh and AI settings, and also apply in simulated replay.
+
+Existing 2.0.0 installations still use the legacy `frameshift-command-releases` feed compiled into that version. Keep that repository available until a signed 2.0.1 `latest.json` and installer are published there as a one-time bridge, or users install 2.0.1 manually. The bridge manifest must point to a signed 2.0.1 installer in the legacy repository. After 2.0.1 is published, newer releases can use the single-repository feed above. Do not remove the legacy repository before the bridge and download links are verified.
 
 The public verification key is embedded in `tauri.conf.json`. Signatures are mandatory and the native version comparator rejects equal/older versions. Renderer code cannot configure arbitrary endpoints or signing keys. Update signature signing is separate from Windows Authenticode signing; this build still has no Windows publisher certificate.
 
@@ -27,7 +29,7 @@ node scripts/publish-update.mjs --notes=docs/release-notes-VERSION.txt
 node scripts/publish-update.mjs --notes=docs/release-notes-VERSION.txt --publish
 ```
 
-The publisher obtains existing GitHub credentials only in memory on the publishing machine. It verifies account identity, public repository administration and private source status; allows only the installer, its signature and latest.json; verifies uploaded sizes/digests; and publishes the draft only after the assets are complete. It refuses to replace a newer public release and refuses mismatched existing artifacts. Source is committed/pushed separately to the private repository. Signature files and metadata are public and contain no signing secret.
+The publisher obtains existing GitHub credentials only in memory on the publishing machine. It verifies account identity and administration access to the source repository; allows only the installer, its signature, latest.json and the optional Linux packages; verifies uploaded sizes/digests; and publishes the draft only after the assets are complete. It refuses to replace a newer release and refuses mismatched existing artifacts. Signature files and metadata are public and contain no signing secret.
 
 ## Verification
 

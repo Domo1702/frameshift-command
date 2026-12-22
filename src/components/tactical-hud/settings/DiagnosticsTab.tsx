@@ -55,10 +55,23 @@ function SupportReportControls({ report }: { report: SupportReport }) {
   return (
     <>
       <div className="tactical-hud-actions">
-        <Button size="sm" variant="outline" disabled={!desktop} onClick={toggleReport}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!desktop || report.refreshing}
+          onClick={toggleReport}
+        >
           {report.report
             ? l10n('tacticalHudSettings.action.closeSupportReport')
             : l10n('tacticalHudSettings.action.reviewSupportReport')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!desktop || report.refreshing}
+          onClick={() => void report.refresh()}
+        >
+          {l10n('tacticalHudSettings.action.refreshDiagnostics')}
         </Button>
         <Button size="sm" variant="outline" disabled={!desktop} onClick={toggleCapabilities}>
           {capabilities.length

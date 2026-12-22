@@ -19,6 +19,9 @@ import { serialQueue } from '../serial-queue';
 import { vrSlots, type VrStatus } from './vr';
 import { localization } from '../../localization/session';
 import { tCopy, type HudError } from './copy';
+import { CommandError } from '../command-error';
+import { createHudSynchronisation, HudSyncFailure } from './synchronisation';
+import type { VrTarget } from './vr';
 
 export type NativeStatus = {
   process: string;
@@ -68,6 +71,30 @@ const browserStatus: NativeStatus = {
   productionRevision: 0,
 };
 
+type ConfigurationSummary = { enabled: boolean; target: VrTarget };
+type PreferenceDiagnostic = {
+  phase: 'loading' | 'loaded' | 'saving' | 'saved' | 'readFailed' | 'failed';
+  saved: ConfigurationSummary | null;
+  lastAttemptAt: number | null;
+  lastSuccessAt: number | null;
+  lastError: { subsystem: 'preferences'; code: 'readFailed' | 'saveFailed'; at: number } | null;
+};
+type SynchronisationDiagnostic = {
+  phase: 'notAttempted' | 'preparing' | 'sending' | 'accepted' | 'failed';
+  requested: (ConfigurationSummary & { applicationLanguage: string }) | null;
+  lastAttemptAt: number | null;
+  lastSuccessAt: number | null;
+  lastError: {
+    subsystem: HudSyncFailure['subsystem'];
+    code: HudSyncFailure['code'];
+    at: number;
+  } | null;
+};
+const configurationSummary = (config: Config): ConfigurationSummary => ({
+  enabled: config.enabled,
+  target: config.vr.target,
+});
+
 type State = {
   config: Config;
   ready: boolean;
@@ -80,6 +107,8 @@ type State = {
   error: HudError | null;
   busy: boolean;
   vrCalibration: number;
+  preference: PreferenceDiagnostic;
+  synchronisation: SynchronisationDiagnostic;
   update: (change: (config: Config) => Config) => void;
   setPreview: (mode: Activity) => void;
   simulate: (input: unknown) => void;
@@ -92,7 +121,7 @@ type State = {
 };
 const writes = serialQueue();
 let boot: Promise<void> | undefined;
-let sceneSync: (() => Promise<void>) | undefined;
+let sceneSync: ((retry?: boolean) => Promise<void>) | undefined;
 export const useHud = create<State>((set, get) => ({
   config: defaults(),
   ready: false,
@@ -106,6 +135,20 @@ export const useHud = create<State>((set, get) => ({
   error: null,
   busy: false,
   vrCalibration: 0,
+  preference: {
+    phase: 'loading',
+    saved: null,
+    lastAttemptAt: null,
+    lastSuccessAt: null,
+    lastError: null,
+  },
+  synchronisation: {
+    phase: 'notAttempted',
+    requested: null,
+    lastAttemptAt: null,
+    lastSuccessAt: null,
+    lastError: null,
+  },
   update(change) {
     if (!get().ready) return;
     void saveHudSettings(change).catch(() => undefined);
@@ -138,7 +181,7 @@ export const useHud = create<State>((set, get) => ({
         // Start from the settings just chosen: wait for any queued settings save first. A failed save has
         // already shown its own error and does not block starting the HUD.
         await writes.run('config', () => Promise.resolve());
-        await sceneSync?.();
+        await sceneSync?.(true);
       }
       set({ status: await command<NativeStatus>('tactical_hud_action', { action }) });
       return true;
@@ -158,15 +201,35 @@ export async function saveHudSettings(
   const { config, ready } = useHud.getState();
   if (!ready) throw Error('Tactical HUD preferences are still loading.');
   const next = readConfig(change(config));
-  useHud.setState({ config: next, error: null });
+  useHud.setState((state) => ({
+    config: next,
+    error: null,
+    preference: { ...state.preference, phase: 'saving', lastAttemptAt: Date.now() },
+  }));
   try {
     await writes.run('config', () =>
       command('set_preference', { key: preferenceKey, value: next }),
     );
+    useHud.setState((state) => ({
+      preference: {
+        ...state.preference,
+        saved: configurationSummary(next),
+        lastSuccessAt: Date.now(),
+        phase: state.config === next ? 'saved' : state.preference.phase,
+      },
+    }));
   } catch {
-    // A newer change may already be queued. Only undo this write while its settings are still current.
-    if (rollbackOnError && useHud.getState().config === next) useHud.setState({ config });
-    useHud.setState({ error: { key: 'preferenceNotSaved' } });
+    // WHY: a failed older write must not replace a newer pending edit. Session-only changes
+    // retain the established behaviour unless the caller asked to roll back.
+    useHud.setState((state) => ({
+      config: rollbackOnError && state.config === next ? config : state.config,
+      error: state.config === next ? { key: 'preferenceNotSaved' } : state.error,
+      preference: {
+        ...state.preference,
+        phase: state.config === next ? 'failed' : state.preference.phase,
+        lastError: { subsystem: 'preferences', code: 'saveFailed', at: Date.now() },
+      },
+    }));
     throw Error('The Tactical HUD preference could not be saved.');
   }
 }
@@ -184,12 +247,24 @@ export function applyProduction(view: Production) {
 
 function loadPreferences() {
   return (boot ??= command<unknown>('get_preference', { key: preferenceKey }).then(
-    (value) => useHud.setState({ ready: true, config: readConfig(value) }),
+    (value) => {
+      const config = readConfig(value);
+      useHud.setState((state) => ({
+        ready: true,
+        config,
+        preference: { ...state.preference, phase: 'loaded', saved: configurationSummary(config) },
+      }));
+    },
     () =>
-      useHud.setState({
+      useHud.setState((state) => ({
         ready: true,
         error: { key: 'settingsUnreadable' },
-      }),
+        preference: {
+          ...state.preference,
+          phase: 'readFailed',
+          lastError: { subsystem: 'preferences', code: 'readFailed', at: Date.now() },
+        },
+      })),
   ));
 }
 function payload(state: State) {
@@ -205,7 +280,7 @@ function payload(state: State) {
     name && Object.hasOwn(config.profiles, name)
       ? { ...config, layouts: config.profiles[name] }
       : config;
-  const fixture = buildScene(previewMode, config, simulation, now, true);
+  const fixture = config.enabled ? buildScene(previewMode, config, simulation, now, true) : [];
   return {
     enabled: config.enabled,
     mode,
@@ -225,7 +300,7 @@ function payload(state: State) {
       exclusionPitch: config.vr.layout.exclusionPitch,
       panels: vrSlots.map((slot) => config.vr.layout.panels[slot]),
     },
-    cards: productionScene(mode, layoutConfig, production, now),
+    cards: config.enabled ? productionScene(mode, layoutConfig, production, now) : [],
     fixtureCards:
       config.vr.target === 'desktop'
         ? fixture
@@ -235,6 +310,100 @@ function payload(state: State) {
               : { ...card, title: tCopy('demoHud.text.demoPrefix', { value: card.title }) },
           ),
   };
+}
+
+/** Only explicitly selected, non-personal diagnostic fields cross into a support export. */
+export function frontendHudDiagnostics() {
+  const { config, preference, synchronisation } = useHud.getState();
+  return {
+    requestedSettings: configurationSummary(config),
+    preference,
+    synchronisation,
+    applicationLanguage: localization.get().applicationLocale,
+  };
+}
+
+function requestedPresentation() {
+  const state = useHud.getState();
+  // WHY: settings are optimistic in the editor, but the runtime follows the outcome of the latest
+  // serialized preference write (including a deliberate session-only change if persistence failed).
+  if (!state.ready || state.preference.phase === 'saving') return null;
+  const locale = localization.get().applicationLocale;
+  let frame: ReturnType<typeof payload>;
+  try {
+    frame = payload(state);
+  } catch {
+    const failure = new HudSyncFailure('presentationGeneration', 'invalidPresentation');
+    useHud.setState((current) => ({
+      synchronisation: {
+        ...current.synchronisation,
+        phase: 'failed',
+        requested: { ...configurationSummary(state.config), applicationLanguage: locale },
+        lastAttemptAt: Date.now(),
+        lastError: { subsystem: failure.subsystem, code: failure.code, at: Date.now() },
+      },
+    }));
+    throw failure;
+  }
+  const key = JSON.stringify({
+    ...frame,
+    locale,
+    productionRevision: undefined,
+    ...(frame.enabled ? {} : { productionSessionMs: undefined, adaptiveRevision: undefined }),
+  });
+  return { key, locale, frame };
+}
+
+async function deliverPresentation(
+  request: NonNullable<ReturnType<typeof requestedPresentation>>,
+  superseded: () => boolean,
+) {
+  const { frame, locale } = request;
+  useHud.setState((state) => ({
+    synchronisation: {
+      ...state.synchronisation,
+      phase: 'preparing',
+      requested: { enabled: frame.enabled, target: frame.vr.target, applicationLanguage: locale },
+      lastAttemptAt: Date.now(),
+    },
+  }));
+  let subsystem: HudSyncFailure['subsystem'] = 'artwork';
+  try {
+    const { cards, fixtureCards, ...settings } = frame;
+    const textures = frame.enabled
+      ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
+      : { cards: [], fixtureCards: [] };
+    if (superseded()) return false;
+    subsystem = 'transport';
+    useHud.setState((state) => ({
+      synchronisation: { ...state.synchronisation, phase: 'sending' },
+    }));
+    const status = await command<NativeStatus>('tactical_hud_sync', {
+      frame: { ...settings, ...textures },
+    });
+    useHud.setState((state) => ({
+      status,
+      synchronisation: { ...state.synchronisation, phase: 'accepted', lastSuccessAt: Date.now() },
+    }));
+    return true;
+  } catch (error) {
+    const failure =
+      error instanceof HudSyncFailure
+        ? error
+        : subsystem === 'artwork'
+          ? new HudSyncFailure('artwork', 'artworkUnavailable')
+          : error instanceof CommandError && error.code === 'invalid_input'
+            ? new HudSyncFailure('presentationValidation', 'invalidPresentation')
+            : new HudSyncFailure('transport', 'deliveryFailed');
+    useHud.setState((state) => ({
+      synchronisation: {
+        ...state.synchronisation,
+        phase: 'failed',
+        lastError: { subsystem: failure.subsystem, code: failure.code, at: Date.now() },
+      },
+    }));
+    throw failure;
+  }
 }
 export function useTacticalHudRuntime() {
   useEffect(() => {
@@ -277,10 +446,6 @@ export function useTacticalHudRuntime() {
       }
     }, 500);
     if (!desktop) return () => window.clearInterval(clock);
-    let accepted = '';
-    let queued: Promise<void> | undefined;
-    let dirty = false;
-    let condition = false;
     let unlisten: (() => void) | undefined;
     const refresh = () =>
       command<Production>('tactical_hud_production').then((view) => {
@@ -300,41 +465,8 @@ export function useTacticalHudRuntime() {
       .catch(() => {
         if (mounted) useHud.setState({ error: { key: 'telemetryUnavailable' } });
       });
-    function sync() {
-      const state = useHud.getState();
-      if (!state.ready || (!state.config.enabled && !condition)) return Promise.resolve();
-      condition = state.config.enabled;
-      dirty = true;
-      queued ??= Promise.resolve()
-        .then(async () => {
-          while (mounted && dirty) {
-            dirty = false;
-            const locale = localization.get().applicationLocale;
-            const next = payload(useHud.getState());
-            // History, diagnostics and status timestamps do not change a native scene.
-            const key = JSON.stringify({ ...next, locale, productionRevision: undefined });
-            if (key === accepted) continue;
-            const { cards, fixtureCards, ...settings } = next;
-            const textures = next.enabled
-              ? await (await import('./paint')).rendererArtwork(cards, fixtureCards)
-              : { cards: [], fixtureCards: [] };
-            if (!mounted) return;
-            if (locale !== localization.get().applicationLocale) {
-              dirty = true;
-              continue;
-            }
-            const response = await command<NativeStatus>('tactical_hud_sync', {
-              frame: { ...settings, ...textures },
-            });
-            accepted = key;
-            if (mounted) useHud.setState({ status: response });
-          }
-        })
-        .finally(() => {
-          queued = undefined;
-        });
-      return queued;
-    }
+    const delivery = createHudSynchronisation(requestedPresentation, deliverPresentation);
+    const sync = delivery.request;
     sceneSync = sync;
     let locale = localization.get().applicationLocale;
     const stopLocale = localization.subscribe(() => {
@@ -346,6 +478,7 @@ export function useTacticalHudRuntime() {
     const forget = useHud.subscribe((next, prev) => {
       if (
         next.config !== prev.config ||
+        next.preference.phase !== prev.preference.phase ||
         next.vrCalibration !== prev.vrCalibration ||
         next.ready !== prev.ready ||
         next.simulation !== prev.simulation ||
@@ -353,7 +486,8 @@ export function useTacticalHudRuntime() {
         next.now !== prev.now ||
         next.production !== prev.production
       ) {
-        void sync().catch(() => useHud.setState({ error: { key: 'stateNotDelivered' } }));
+        // WHY: the delivery records the failure with its originating subsystem.
+        void sync().catch(() => undefined);
       }
     });
     void sync().catch(() => undefined);
@@ -375,6 +509,7 @@ export function useTacticalHudRuntime() {
     const poll = window.setInterval(() => void tick(), 350);
     return () => {
       mounted = false;
+      delivery.stop();
       sceneSync = undefined;
       forget();
       stopLocale();

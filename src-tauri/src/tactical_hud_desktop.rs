@@ -90,6 +90,48 @@ impl Run {
     }
 }
 
+#[derive(Clone, Copy, Debug, Serialize)]
+struct ConfigurationSummary {
+    enabled: bool,
+    target: Target,
+}
+
+impl From<&Presentation> for ConfigurationSummary {
+    fn from(frame: &Presentation) -> Self {
+        Self {
+            enabled: frame.enabled,
+            target: frame.target(),
+        }
+    }
+}
+
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Synchronisation {
+    requested: Option<ConfigurationSummary>,
+    last_attempt_at: Option<i64>,
+    last_success_at: Option<i64>,
+    last_error: Option<DiagnosticFailure>,
+    validation: ValidationStatus,
+}
+
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum ValidationStatus {
+    #[default]
+    NotAttempted,
+    Accepted,
+    Rejected,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DiagnosticFailure {
+    subsystem: &'static str,
+    message: String,
+    at: i64,
+}
+
 #[derive(Default)]
 struct Inner {
     desired: Option<Run>,
@@ -103,6 +145,8 @@ struct Inner {
     production: Production,
     minimum_notice_revision: u64,
     observation: Option<Link>,
+    synchronisation: Synchronisation,
+    last_renderer_error: Option<DiagnosticFailure>,
 }
 impl Inner {
     fn status(&self) -> HudStatus {
@@ -898,9 +942,21 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                         process = Some(runtime);
                     }
                     Err(error) => {
-                        state.desired = None;
                         trace::record(Fact::Helper(Helper::Failed));
-                        state.status.process = "Unavailable";
+                        state.last_renderer_error = Some(DiagnosticFailure {
+                            subsystem: "rendererStartup",
+                            message: "Renderer could not start".into(),
+                            at: now_ms(),
+                        });
+                        if state.retries < 2 {
+                            state.retries += 1;
+                            state.status.process = "Recovering";
+                            retry_at = Instant::now()
+                                + Duration::from_millis(400 * u64::from(state.retries));
+                        } else {
+                            state.desired = None;
+                            state.status.process = "Unavailable";
+                        }
                         state.status.connection = "Disconnected";
                         state.status.error = Some(error);
                         state.status.reason = "Renderer unavailable".into();
@@ -916,6 +972,20 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                 {
                     Ok(()) => {}
                     Err(error) => {
+                        state.last_renderer_error = Some(DiagnosticFailure {
+                            subsystem: if running.ready {
+                                "rendererIpc"
+                            } else {
+                                "rendererStartup"
+                            },
+                            message: if running.ready {
+                                "Renderer connection or frame failed"
+                            } else {
+                                "Renderer handshake failed"
+                            }
+                            .into(),
+                            at: now_ms(),
+                        });
                         state.status.error = Some(error);
                         state.status.connection = "Disconnected";
                         state.status.visible = false;
@@ -1077,8 +1147,23 @@ pub fn tactical_hud_sync(
     runtime: State<'_, HudRuntime>,
     frame: Presentation,
 ) -> crate::error::CommandResult<HudStatus> {
-    frame.validate()?;
-    (runtime.with(|inner| {
+    let attempted_at = now_ms();
+    let validation = frame.validate();
+    runtime.with(|inner| -> crate::error::CommandResult<HudStatus> {
+        inner.synchronisation.requested = Some(ConfigurationSummary::from(&frame));
+        inner.synchronisation.last_attempt_at = Some(attempted_at);
+        if let Err(message) = validation {
+            // WHY: validator failures use fixed messages and never include card contents.
+            inner.synchronisation.validation = ValidationStatus::Rejected;
+            inner.synchronisation.last_error = Some(DiagnosticFailure {
+                subsystem: "presentationValidation",
+                message: message.clone(),
+                at: now_ms(),
+            });
+            return Err(AppError::new(ErrorCode::InvalidInput, message));
+        }
+        inner.synchronisation.validation = ValidationStatus::Accepted;
+        inner.synchronisation.last_success_at = Some(now_ms());
         if frame.enabled
             && !inner
                 .frame
@@ -1086,6 +1171,7 @@ pub fn tactical_hud_sync(
                 .is_some_and(|previous| previous.enabled)
         {
             inner.desired = Some(Run::Game);
+            inner.retries = 0;
         }
         if !frame.enabled {
             inner.desired = None;
@@ -1097,9 +1183,8 @@ pub fn tactical_hud_sync(
         }
         inner.frame = Some(frame);
         inner.frame_revision = inner.frame_revision.wrapping_add(1);
-        inner.status()
-    }))
-    .map_err(AppError::from)
+        Ok(inner.status())
+    })?
 }
 #[tauri::command]
 pub fn tactical_hud_status(
@@ -1398,6 +1483,13 @@ pub fn tactical_hud_export(
     app: tauri::AppHandle,
     runtime: State<'_, HudRuntime>,
 ) -> crate::error::CommandResult<Value> {
+    let saved = saved_configuration(&app);
+    // WHY: the report remains useful even if the localization state itself is unavailable.
+    let application_language = crate::localization_desktop::get_localization(
+        app.state::<crate::localization_desktop::LocalizationRuntime>(),
+    )
+    .ok()
+    .map(|locale| locale.application_locale);
     let display = match std::env::consts::OS {
         "windows" => "windows",
         "linux" if std::env::var_os("WAYLAND_DISPLAY").is_some() => "wayland",
@@ -1407,27 +1499,48 @@ pub fn tactical_hud_export(
     runtime
         .with(|inner| {
             let status = &inner.status;
-            let configured = inner.frame.as_ref().map(|frame| {
-                serde_json::json!({"enabled":frame.enabled,"target":frame.target()})
-            });
+            let configured = inner.frame.as_ref().map(ConfigurationSummary::from);
             serde_json::json!({
-                "schemaVersion": 2,
+                "schemaVersion": 3,
                 "applicationVersion": app.package_info().version.to_string(),
+                "applicationLanguage":application_language,
                 "platform": {"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"display":display},
                 "protocol":PROTOCOL,
                 "configured":configured,
+                "savedConfiguration":saved,
+                "synchronisation":inner.synchronisation,
                 "renderer":{
                     "process":status.process,"backend":status.backend,"connection":status.connection,
                     "gameDetected":status.game_detected,"focused":status.focused,"minimized":status.minimized,
                     "visible":status.visible,"telemetry":status.telemetry_status,
                     "guiFocus":status.gui_focus,"emergency":status.emergency,"hotkeyReady":status.hotkey_ready,
                     "frameMs":status.frame_ms,"presentsPerSecond":status.fps,"workingSetMiB":status.memory_mib,
-                    "ackMs":status.ack_ms,"errorPresent":status.error.is_some(),"demo":status.test,"vr":status.vr
+                    "ackMs":status.ack_ms,"errorPresent":status.error.is_some(),"demo":status.test,"vr":status.vr,
+                    "lastError":inner.last_renderer_error
                 },
                 "telemetry":inner.production.diagnostics_export()
             })
         })
         .map_err(AppError::from)
+}
+
+fn saved_configuration(app: &tauri::AppHandle) -> Value {
+    let runtime = app.state::<crate::desktop::Runtime>();
+    let saved = runtime
+        .disk
+        .lock()
+        .map_err(|_| "Database unavailable".to_string())
+        .and_then(|db| db.get_pref("tactical_hud_v1"));
+    match saved {
+        Ok(Some(raw)) => serde_json::json!({
+            "state":"stored",
+            "enabled":raw["enabled"].as_bool().unwrap_or(false),
+            // WHY: legacy settings without a valid VR target use the desktop default.
+            "target":serde_json::from_value::<Target>(raw["vr"]["target"].clone()).unwrap_or_default()
+        }),
+        Ok(None) => serde_json::json!({"state":"default","enabled":false,"target":Target::Desktop}),
+        Err(_) => serde_json::json!({"state":"unavailable"}),
+    }
 }
 #[tauri::command]
 pub fn tactical_hud_replay(
@@ -1523,4 +1636,23 @@ pub fn tactical_hud_action(
     })??;
     emit(&app, view);
     Ok(status)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn initial_diagnostics_distinguish_an_unconfigured_runtime_from_a_failure() {
+        let inner = Inner::default();
+        assert!(inner.frame.is_none());
+        assert!(inner.desired.is_none());
+        assert_eq!(inner.status.process, "Stopped");
+        let report = serde_json::to_value(inner.synchronisation).unwrap();
+        assert_eq!(report["validation"], "notAttempted");
+        assert!(report["requested"].is_null());
+        assert!(report["lastAttemptAt"].is_null());
+        assert!(report["lastSuccessAt"].is_null());
+        assert!(report["lastError"].is_null());
+    }
 }

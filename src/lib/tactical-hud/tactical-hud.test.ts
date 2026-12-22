@@ -12,9 +12,34 @@ import { panelProjection } from './perspective';
 import { activeNotices, applyFixture, event, newSimulation, runScenario } from './simulation';
 import { buildScene } from './skin';
 import { productionScene } from './live-scene';
+import { translator } from '../../localization/i18n';
 import { applyPreset, defaultNotifications, type Production } from './production';
 
 describe('Tactical HUD controller', () => {
+  it('uses the same semantic demo marker and a translated label in all six languages', async () => {
+    try {
+      for (const [locale, title] of [
+        ['en-GB', 'DEMO DATA'],
+        ['ru-RU', 'ДЕМО-ДАННЫЕ'],
+        ['de-DE', 'DEMODATEN'],
+        ['fr-FR', 'DONNÉES DE DÉMONSTRATION'],
+        ['es-ES', 'DATOS DE DEMOSTRACIÓN'],
+        ['pt-BR', 'DADOS DE DEMONSTRAÇÃO'],
+      ] as const) {
+        await translator.change(locale);
+        const cards = buildScene('mining', defaults(), newSimulation(), 0, true, locale);
+        const markers = cards.filter((card) => card.id === 'demo');
+        expect(markers).toHaveLength(1);
+        expect(markers[0]).toMatchObject({
+          title,
+          expiresAt: 0,
+          graphic: { kind: 'chrome', role: 'demo' },
+        });
+      }
+    } finally {
+      await translator.change('en-GB');
+    }
+  });
   it('defaults off, keeps manual selection on simulation activity and restores after menus', () => {
     const config = { ...defaults(), mode: 'mining' as const };
     expect(decide(config, demoGame(), false)).toBe('Feature disabled');

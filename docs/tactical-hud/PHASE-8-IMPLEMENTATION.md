@@ -38,6 +38,11 @@ Use **Tactical HUD → Diagnostics** for telemetry freshness, renderer status, v
 
 Select **Review support report** to view the JSON locally. The report includes application and IPC versions, platform and display classification, renderer and VR state, telemetry counters, recent event types, activity classifications, and sampled transport metrics. It excludes paths, credentials, command arguments, identities, exact event times, payloads, chat and audio. The live Settings view can show private journal locations. The report is view-only. Use Settings → Data & Updates → Support & Diagnostics for an encrypted Flight Recorder export with a limited HUD summary.
 
+In 2.0.1, **Refresh diagnostics** updates the schema-3 report, including saved and requested settings,
+accepted presentation, validation, synchronization times, application language and sanitized errors
+from preferences, artwork, presentation and renderer startup/IPC. The added timestamps describe HUD
+delivery and failure events.
+
 ## Install, upgrade and recover
 
 - Verify the SHA-256 from the private candidate record. Run the x64 NSIS EXE on Windows. Use native package tools for the x86-64 DEB and RPM, or make the AppImage executable and launch it. Linux display and system dependencies vary by distribution. Follow the [platform test guide](TESTING-GUIDE.md).

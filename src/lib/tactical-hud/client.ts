@@ -7,6 +7,8 @@ import type { CombatPreferences } from '../generated/CombatPreferences';
 import type { CombatChange } from '../generated/CombatChange';
 import type { AdaptiveHudSettings } from '../generated/AdaptiveHudSettings';
 import type { HudMode } from '../generated/HudMode';
+import { frontendHudDiagnostics } from './store';
+import { record } from '../source-row';
 
 /** The Tactical HUD's backend commands. Scopes and actions are the backend's (`tactical_hud.rs` and its modules). */
 
@@ -25,7 +27,11 @@ export type Replayed<T> = T & { eventCount: number };
 
 export const hudCapabilities = () => command<Capability[]>('tactical_hud_capabilities');
 /** The HUD's state as a support export (JSON the commander can save). */
-export const hudExport = () => command<unknown>('tactical_hud_export');
+export async function hudExport() {
+  const backend = record(await command<unknown>('tactical_hud_export'));
+  if (!backend || backend.schemaVersion !== 3) throw Error('Invalid HUD diagnostics response');
+  return { ...backend, frontend: frontendHudDiagnostics() };
+}
 /** Acts on a HUD notice (for example dismiss) and returns the updated view. */
 export const hudNotice = (action: string, id = '') =>
   command<Production>('tactical_hud_notice', { action, id });
