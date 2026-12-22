@@ -38,10 +38,13 @@ mod explorer_records;
 mod explorer_tests;
 #[cfg(feature = "desktop")]
 mod flight_recorder;
+#[cfg(all(feature = "offline-replay", not(feature = "desktop")))]
+#[path = "flight_recorder/offline.rs"]
+pub mod flight_recorder;
 #[cfg(any(feature = "desktop", test))]
 mod game_clock;
 mod http;
-#[cfg(any(test, feature = "desktop"))]
+#[cfg(any(test, feature = "desktop", feature = "offline-replay"))]
 mod hud_adaptive;
 mod hud_exobiology;
 mod inventory;
@@ -94,7 +97,7 @@ mod route_knowledge;
 mod shared;
 mod ships;
 mod signals;
-#[cfg(feature = "desktop")]
+#[cfg(any(test, feature = "desktop"))]
 mod snapshot_stream;
 mod spansh_gate;
 #[cfg(any(feature = "desktop", test))]
@@ -126,11 +129,11 @@ mod voice_tests;
 #[cfg(feature = "desktop")]
 pub use desktop::run;
 
-#[cfg(any(test, feature = "desktop"))]
+#[cfg(any(test, feature = "desktop", feature = "offline-replay"))]
 mod hud_notifications;
-#[cfg(any(test, feature = "desktop"))]
+#[cfg(any(test, feature = "desktop", feature = "offline-replay"))]
 mod hud_telemetry;
-#[cfg(any(test, feature = "desktop"))]
+#[cfg(any(test, feature = "desktop", feature = "offline-replay"))]
 mod tactical_hud;
 #[cfg(feature = "desktop")]
 mod tactical_hud_desktop;

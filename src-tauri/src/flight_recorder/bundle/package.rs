@@ -1,12 +1,16 @@
 //! Fixed, uncompressed inner container. No filenames or extraction.
-use super::{envelope, invalid, io, BundleRange, Inventory, PathBuf, Symptom};
+use super::{envelope, invalid, io, BundleRange, Symptom};
+#[cfg(feature = "desktop")]
+use super::{Inventory, PathBuf};
+#[cfg(feature = "desktop")]
+use crate::flight_recorder::storage;
 use crate::flight_recorder::{
-    storage,
     trace::{Boundary, Fact},
     Component, Event, Payload,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+#[cfg(feature = "desktop")]
 use std::io::Read;
 
 const MANIFEST_LIMIT: usize = 4096;
@@ -40,6 +44,7 @@ pub(super) struct Environment {
     protocol: String,
     helper_sha256: Option<[u8; 32]>,
 }
+#[cfg(feature = "desktop")]
 impl Environment {
     pub fn new(release: String, revision: Option<&str>, helper: Option<PathBuf>) -> Self {
         Self {
@@ -166,6 +171,7 @@ fn selected(event: &Event, range: BundleRange, session: Option<[u8; 16]>, at: i6
         }
 }
 
+#[cfg(feature = "desktop")]
 pub(super) fn build(
     inventory: Inventory,
     range: BundleRange,
@@ -202,12 +208,33 @@ pub(super) fn build(
     if events.is_empty() {
         return Err(invalid());
     }
+    encode(
+        environment,
+        range,
+        session,
+        inventory.at,
+        description,
+        evidence,
+        events,
+    )
+}
+
+#[cfg(any(feature = "desktop", test))]
+fn encode(
+    environment: Environment,
+    range: BundleRange,
+    session: Option<[u8; 16]>,
+    through_ms: i64,
+    description: Option<Symptom>,
+    evidence: Evidence,
+    events: Vec<u8>,
+) -> io::Result<(Vec<u8>, Summary)> {
     let manifest = Manifest {
         schema: 1,
         environment,
         range,
         session,
-        through_ms: inventory.at,
+        through_ms,
         description,
         evidence,
         events_sha256: Sha256::digest(&events).into(),
@@ -225,8 +252,46 @@ pub(super) fn build(
     Ok((body, manifest.evidence.summary))
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "desktop")))]
+pub(super) fn sample(events: Vec<Event>) -> Vec<u8> {
+    let mut evidence = Evidence::default();
+    let mut lines = Vec::new();
+    for event in events {
+        evidence.add(&event).unwrap();
+        serde_json::to_writer(&mut lines, &event).unwrap();
+        lines.push(b'\n');
+    }
+    let environment = Environment {
+        release: "1.0.1".into(),
+        revision: Some(env!("FSC_REVISION").into()),
+        os: "windows".into(),
+        arch: "x86_64".into(),
+        protocol: "2".into(),
+        preview: false,
+        helper_sha256: None,
+    };
+    encode(
+        environment,
+        BundleRange::Hour,
+        None,
+        1000,
+        None,
+        evidence,
+        lines,
+    )
+    .unwrap()
+    .0
+}
+
+#[cfg(all(feature = "desktop", test))]
 pub(super) fn validate(data: &[u8]) -> io::Result<()> {
+    visit(data, |_, _| Ok(()))
+}
+#[cfg(any(test, not(feature = "desktop")))]
+pub(super) fn visit(
+    data: &[u8],
+    mut consume: impl FnMut(&str, Event) -> io::Result<()>,
+) -> io::Result<()> {
     if !(5..=envelope::MAX).contains(&data.len()) {
         return Err(invalid());
     }
@@ -278,6 +343,7 @@ pub(super) fn validate(data: &[u8]) -> io::Result<()> {
             return Err(invalid());
         }
         evidence.add(&event)?;
+        consume(env.revision.as_deref().ok_or_else(invalid)?, event)?;
     }
     if evidence != manifest.evidence {
         return Err(invalid());

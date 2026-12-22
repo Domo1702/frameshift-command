@@ -4,7 +4,7 @@ use serde_json::Value;
 use std::fmt::Write;
 
 /// The native HUD helper's wire protocol (desktop only, like the helper).
-#[cfg(feature = "desktop")]
+#[cfg(any(feature = "offline-replay", feature = "desktop"))]
 pub const PROTOCOL: &str = "2";
 #[cfg(feature = "desktop")]
 pub const MAX_MESSAGE_BYTES: usize = 4 * 1024 * 1024;

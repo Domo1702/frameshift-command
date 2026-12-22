@@ -1,11 +1,7 @@
 //! FSLK v1. The entire clear header, including the fixed handling note, is AAD.
 use super::{invalid, io};
 use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM};
-use rsa::{
-    pkcs8::{DecodePublicKey, EncodePublicKey},
-    traits::PublicKeyParts,
-    Oaep, RsaPublicKey,
-};
+use rsa::{pkcs8::EncodePublicKey, traits::PublicKeyParts, Oaep, RsaPublicKey};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
@@ -21,7 +17,9 @@ pub(super) struct Recipient {
     id: [u8; 16],
 }
 impl Recipient {
+    #[cfg(feature = "desktop")]
     pub fn configured() -> io::Result<Option<Self>> {
+        use rsa::pkcs8::DecodePublicKey;
         let der = include_bytes!(concat!(env!("OUT_DIR"), "/recipient.der")).as_slice();
         if der.is_empty() {
             return Ok(None);
@@ -84,7 +82,7 @@ fn key(secret: &[u8]) -> io::Result<LessSafeKey> {
 
 // The desktop has no private-key or decryption interface. Test fixtures use a
 // disposable recipient and verify the wire format independently of the writer.
-#[cfg(test)]
+#[cfg(any(test, all(feature = "offline-replay", not(feature = "desktop"))))]
 pub(super) fn open<'a>(data: &'a mut [u8], private: &rsa::RsaPrivateKey) -> io::Result<&'a [u8]> {
     let recipient = Recipient::new(private.to_public_key())?;
     if !(FIXED + private.size() + TAG..=MAX).contains(&data.len())

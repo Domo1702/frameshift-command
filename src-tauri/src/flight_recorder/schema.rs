@@ -24,10 +24,10 @@ pub(super) enum Coverage {
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Scope {
-    version: u8,
+    pub(super) version: u8,
     coverage: Coverage,
     drops: u64,
-    preview: bool,
+    pub(super) preview: bool,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
@@ -47,11 +47,14 @@ pub(super) enum Payload {
 
 impl Payload {
     pub(super) fn checkpoint(drops: u64) -> std::io::Result<Self> {
+        Self::checkpoint_for(drops, cfg!(feature = "preview"))
+    }
+    pub(super) fn checkpoint_for(drops: u64, preview: bool) -> std::io::Result<Self> {
         let scope = Scope {
             version: 1,
             coverage: Coverage::RecorderLifecycle,
             drops,
-            preview: cfg!(feature = "preview"),
+            preview,
         };
         // Struct field order and integer-only encoding are part of checkpoint version 1.
         let digest = Sha256::digest(serde_json::to_vec(&scope)?).into();

@@ -96,11 +96,10 @@ symptom, evidence counters, last lifecycle checkpoint digest, last selected help
 retain their original scoped state. Historical events may predate the exporting app.
 Completeness is always unverified. Session sequences have no global ordering across sessions.
 
-The test reader rejects unknown schema, key ID, unsupported sizes, trailing bytes, bad tags,
+The shared reader rejects unknown schema, key ID, unsupported sizes, trailing bytes, bad tags,
 noncanonical encodings, extra or duplicate fields, malformed records and inconsistent
 summaries. Fixed Rust structs bound nesting and the JSON parser retains its recursion guard.
-The desktop has no private-key interface. Phase 4 will need an isolated maintainer reader
-with its own input limits, version checks and tests before using evidence for replay.
+The desktop has no private-key interface. See [the offline reader](FLIGHT-REPLAY.md) for its limits and coverage.
 
 ## Implementation and gate record
 
@@ -150,6 +149,4 @@ produced 20,970,922 bytes in 12.51 ms. These are individual timings for wrapping
 encryption only. They exclude helper hashing, scanning, serialization, dialog and disk I/O.
 No end-to-end latency or frame-time claim follows.
 
-Phase 4 awaits owner approval. Its proposed scope is a bounded offline reader and isolated
-replay with explicit distinctions between deterministic coverage, timeline evidence and
-missing inputs.
+Phase 4 adds [offline scoped replay](FLIGHT-REPLAY.md) for maintainers.

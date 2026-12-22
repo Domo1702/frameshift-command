@@ -18,7 +18,7 @@ request Status, Enable, Disable or Clear. Browser fixtures have no recording con
 
 Use **Review bundle** to inspect the selected range and missing sources before saving an
 encrypted file. A build without a recipient or source revision allows review only.
-See [encrypted support bundles](FLIGHT-RECORDER-BUNDLES.md). No upload or offline replay is provided.
+See [encrypted support bundles](FLIGHT-RECORDER-BUNDLES.md). The desktop has no upload or bundle import. See [offline maintainer replay](FLIGHT-REPLAY.md).
 
 ## Ownership and privacy
 
@@ -110,7 +110,7 @@ events. No report is sent to Elite Intel, FrameShift maintainers or an online se
 ### Reading a trace
 
 The `Trace` payload in the v1 envelope has a closed Rust `Fact` variant, defined in
-`src-tauri/src/flight_recorder/trace.rs`. Older lifecycle-only readers cannot interpret this
+`src-tauri/src/flight_recorder/wire.rs`. Older lifecycle-only readers cannot interpret this
 variant. An old partial file with an unsupported event stops recording instead of guessing
 at its contents. Coverage of the checkpoint remains RecorderLifecycle only.
 

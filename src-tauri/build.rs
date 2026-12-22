@@ -23,6 +23,9 @@ fn main() {
         }
         let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
         std::fs::write(out.join("recipient.der"), public).expect("Cannot write public recipient");
+    }
+    #[cfg(any(feature = "desktop", feature = "offline-replay"))]
+    {
         // Track the checked-out ref as well as detached builds. Source archives
         // without a verifiable revision cannot produce support exports.
         let git = |args: &[&str]| {

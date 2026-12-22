@@ -490,6 +490,32 @@ it('deduplicates pending and completed requests and rejects conflicting IDs and 
   expect(navigate).toHaveBeenCalledTimes(1);
 });
 
+it('replays a fixed offline tool timeline twice with no live socket or page navigation', async () => {
+  const script = [
+    { at: 0, action: 'call' },
+    { at: 20, action: 'call' },
+    { at: 40, action: 'commit' },
+    { at: 80, action: 'call' },
+  ] as const;
+  const replay = async () => {
+    const { client, socket, navigate } = await ready({});
+    let now = 0;
+    for (const step of script) {
+      await vi.advanceTimersByTimeAsync(step.at - now);
+      now = step.at;
+      if (step.action === 'commit') client.pageCommitted('Materials');
+      else socket.message(request());
+    }
+    const result = socket.sent.slice(1).map((item) => field(item, 'ok'));
+    expect(navigate).toHaveBeenCalledTimes(1);
+    client.stop();
+    return result;
+  };
+  const expected = await replay();
+  expect(expected).toEqual([true, true]);
+  expect(await replay()).toEqual(expected);
+});
+
 it('times out uncommitted navigation without a fabricated late success', async () => {
   const { client, socket } = await ready({});
   socket.message(request());

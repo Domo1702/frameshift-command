@@ -2,6 +2,7 @@
 pub(crate) mod bundle;
 mod schema;
 pub(crate) mod trace;
+mod wire;
 pub(crate) use schema::Context;
 mod storage;
 #[cfg(test)]

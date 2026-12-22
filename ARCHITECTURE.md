@@ -172,6 +172,13 @@ a native save dialog. The HUD JSON report is view-only. The client has no privat
 See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage and
 [the bundle format](docs/FLIGHT-RECORDER-BUNDLES.md) for key provisioning and validation.
 
+The maintainer-only [offline replay example](docs/FLIGHT-REPLAY.md) uses the separate
+`offline-replay` feature without `desktop`. Its library entry in `flight_recorder/offline.rs`
+shares the schema, wire enums, FSLK decoder and typed package reader. It excludes recorder
+storage and desktop services. Only the CLI reads an operator-selected file and key stream.
+`replay.rs` checks supported decisions with the existing HUD policy and runs a separate
+embedded fixture against the memory database. No replay command is registered in Tauri.
+
 ## Front end (`src`)
 
 React 19, TypeScript in strict mode, Vite, Tailwind, Zustand, TanStack Query. ESLint (typescript-eslint, react-hooks)

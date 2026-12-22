@@ -6,7 +6,7 @@ mod package;
 mod tests;
 
 use super::{Message, Recorder};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{
     io::{self, Write},
     path::{Path, PathBuf},
@@ -23,22 +23,8 @@ fn invalid() -> io::Error {
     io::ErrorKind::InvalidData.into()
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export)]
-pub(crate) enum BundleRange {
-    Quarter,
-    Hour,
-    Session,
-}
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, ts_rs::TS)]
-#[ts(export)]
-pub(crate) enum Symptom {
-    MissingHud,
-    Delayed,
-    Connection,
-    Startup,
-}
-
+mod options;
+use options::{BundleRange, Symptom};
 #[derive(Serialize, ts_rs::TS)]
 #[ts(export)]
 pub(crate) struct BundleReview {
