@@ -395,7 +395,7 @@ fn journal_to_gate_and_ack_is_linked_and_redacted() {
     assert!(has(|f| matches!(
         f,
         Fact::Ack {
-            expected: Some(9),
+            expected: Some(10),
             received: Some(92),
             ok: false,
             ..
@@ -412,6 +412,15 @@ fn journal_to_gate_and_ack_is_linked_and_redacted() {
         Fact::Gate {
             stale: true,
             visible: false,
+            ..
+        }
+    )));
+    assert!(has(|f| matches!(
+        f,
+        Fact::Gate {
+            decision: Decision::FeatureDisabled,
+            test: true,
+            visible: true,
             ..
         }
     )));
@@ -435,7 +444,8 @@ fn journal_to_gate_and_ack_is_linked_and_redacted() {
             Decision::GameInactive,
             Decision::GameMinimized,
             Decision::WaitingForSession,
-            Decision::Eligible
+            Decision::Eligible,
+            Decision::FeatureDisabled
         ]
     );
     for (_, context) in traces

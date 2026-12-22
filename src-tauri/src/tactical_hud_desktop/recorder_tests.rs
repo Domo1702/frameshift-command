@@ -64,7 +64,7 @@ pub(crate) fn exercise(dir: &std::path::Path) {
             continue;
         }
         let adaptive = &state.production.adaptive.view;
-        state.frame=Some(Presentation{enabled:true,mode:adaptive.layout.wire().to_owned(),visibility:serde_json::from_value(serde_json::json!({
+        state.frame=Some(Presentation{enabled:true,configuration:false,configuration_monitor:None,mode:adaptive.layout.wire().to_owned(),visibility:serde_json::from_value(serde_json::json!({
             "galaxy":true,"system":true,"services":true,"panels":true,"communications":true,"scanners":true,
             "other":true,"inactive":true,"hyperspace":true,"surface":false
         })).unwrap(),monitor:0,hotkey:String::new(),fixture_eligible:false,fixture_reason:"CANARY".into(),
@@ -120,6 +120,19 @@ pub(crate) fn exercise(dir: &std::path::Path) {
         responses.send(format!("ACK\t2\t{id}\tok")).unwrap();
         running.read_messages(&mut state).unwrap();
     }
+    // A configuration preview can be visible even when the gameplay gate is closed.
+    let frame = state.frame.as_mut().unwrap();
+    frame.enabled = false;
+    frame.configuration = true;
+    frame.configuration_monitor = Some(2);
+    state.frame_revision += 1;
+    running.send(&mut state, Run::Game).unwrap();
+    let preview = commands.try_recv().unwrap();
+    let fields: Vec<_> = preview.split('\t').collect();
+    assert_eq!(&fields[4..6], &["1", "1"]);
+    assert_eq!(&fields[7..9], &["0", "2"]);
+    responses.send("ACK\t2\t9\tok".into()).unwrap();
+    running.read_messages(&mut state).unwrap();
     responses.send("EMERGENCY\t2".into()).unwrap();
     running.read_messages(&mut state).unwrap();
     running.send(&mut state, Run::Game).unwrap();

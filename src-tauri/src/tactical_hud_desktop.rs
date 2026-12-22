@@ -880,7 +880,7 @@ impl<C> Running<C> {
                         .saturating_sub(state.game.started_ms)
                         .clamp(-1001, 0),
                     stale: stale_frame,
-                    test: mode.test(),
+                    test,
                     decision: live,
                     visible,
                     vr_permitted: vr_visible,
