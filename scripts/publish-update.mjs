@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, basename } from 'node:path';
 
-// Publishes only explicitly allowlisted installer artifacts. Source stays private.
+// Publishes only explicitly allowlisted installer artifacts to the source repository release.
 const owner = 'Domo1702',
-  repository = 'frameshift-command-releases';
+  repository = 'frameshift-command';
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 if (!/^\d+\.\d+\.\d+$/.test(version))
   throw new Error('A stable three-part release version is required');
@@ -57,6 +57,7 @@ function artifact(path, name = basename(path)) {
   };
 }
 const installer = artifact(installerPath);
+const executablePath = 'src-tauri/target/release/frameshift-command.exe';
 const metadata = {
   version,
   builtAt: statSync(installerPath).mtime.toISOString(),
@@ -65,10 +66,14 @@ const metadata = {
     bytes: installer.bytes,
     file: filename,
   },
-  executable: (() => {
-    const result = artifact('src-tauri/target/release/frameshift-command.exe');
-    return { sha256: result.sha256, bytes: result.bytes, file: 'frameshift-command.exe' };
-  })(),
+  ...(existsSync(executablePath)
+    ? {
+        executable: (() => {
+          const result = artifact(executablePath);
+          return { sha256: result.sha256, bytes: result.bytes, file: 'frameshift-command.exe' };
+        })(),
+      }
+    : {}),
   signed: false,
   updaterSigned: true,
   release: releaseUrl,
@@ -120,10 +125,7 @@ const repoResponse = await api(`/repos/${owner}/${repository}`);
 if (!repoResponse.ok) throw new Error('Download repository unavailable');
 const repo = await repoResponse.json();
 if (repo.owner.login !== owner || repo.private !== false || !repo.permissions?.admin)
-  throw new Error('Download repository identity/control mismatch');
-const sourceResponse = await api(`/repos/${owner}/frameshift-command`);
-if (!sourceResponse.ok || (await sourceResponse.json()).private !== true)
-  throw new Error('Source repository privacy could not be verified');
+  throw new Error('Public source repository identity/control mismatch');
 const latest = await api(`/repos/${owner}/${repository}/releases/latest`);
 if (latest.ok) {
   const latestTag = (await latest.json()).tag_name.replace(/^v/, '');
@@ -233,7 +235,7 @@ const result = {
   version,
   release: release.html_url,
   updateFeed: metadata.updateFeed,
-  sourcePrivate: true,
+  sourceRepository: `${owner}/${repository}`,
   anonymousFeed: true,
   artifacts: uploaded.map((item) => ({ ...item, url: `${baseUrl}/${item.name}` })),
 };

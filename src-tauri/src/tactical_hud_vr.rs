@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Target {
     #[default]
@@ -108,6 +108,31 @@ impl Default for Status {
     }
 }
 impl Status {
+    pub(super) fn observation(&self) -> crate::flight_recorder::trace::Fact {
+        use crate::flight_recorder::trace::{Fact, VrState as V};
+        let state = match self.reason.as_str() {
+            "disabled" => V::Disabled,
+            "headset-unavailable" => V::HeadsetUnavailable,
+            "tracking-unavailable" => V::TrackingUnavailable,
+            "dashboard" => V::Dashboard,
+            "unverified-scene" => V::UnverifiedScene,
+            "parent-suppressed" => V::Suppressed,
+            "calibration-required" => V::Calibration,
+            "submission-failed" => V::SubmissionFailed,
+            "layout-obstructed" => V::Obstructed,
+            "visible" => V::Visible,
+            "empty-scene" => V::Empty,
+            _ => V::RuntimeUnavailable,
+        };
+        Fact::Vr {
+            state,
+            headset: self.headset,
+            tracking: self.tracking,
+            game_scene: self.game_scene,
+            visible: self.visible,
+            calibrated: self.calibrated,
+        }
+    }
     pub fn parse(fields: &[&str]) -> Option<Self> {
         let [reason, headset, tracking, dashboard, scene, visible, calibrated, time, uploads] =
             fields

@@ -36,7 +36,12 @@ Use **Tactical HUD → Diagnostics** for telemetry freshness, renderer status, v
 | Elite Intel is unregistered | Check that the compatible adapter is running, the address is loopback, and the registration response arrived. Normal HUD use works with the integration disabled. |
 | Overlay appears in an unreported menu | Use the configured emergency shortcut. Include the menu, window mode and renderer in the issue. [Visibility rules](VISIBILITY-RULES.md) |
 
-Select **Review support report** to see the JSON before saving it. The report includes application and IPC versions, platform and display classification, renderer and VR state, telemetry counters, recent event types, activity classifications, and sampled transport metrics. It excludes paths, credentials, command arguments, identities, exact event times, payloads, chat and audio. The live Settings view can show private journal locations. Share the downloaded report after reviewing it.
+Select **Review support report** to view the JSON locally. The report includes application and IPC versions, platform and display classification, renderer and VR state, telemetry counters, recent event types, activity classifications, and sampled transport metrics. It excludes paths, credentials, command arguments, identities, exact event times, payloads, chat and audio. The live Settings view can show private journal locations. The report is view-only. Use Settings → Data & Updates → Support & Diagnostics for an encrypted Flight Recorder export with a limited HUD summary.
+
+In 2.0.1, **Refresh diagnostics** updates the schema-3 report, including saved and requested settings,
+accepted presentation, validation, synchronization times, application language and sanitized errors
+from preferences, artwork, presentation and renderer startup/IPC. The added timestamps describe HUD
+delivery and failure events.
 
 ## Install, upgrade and recover
 

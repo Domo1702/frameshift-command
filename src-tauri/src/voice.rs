@@ -127,6 +127,20 @@ fn wake(r: &VoiceRuntime) {
     let _ = r.wake.try_send(());
 }
 fn record(s: &mut Shared, job: &Job, status: &str, error: Option<String>) {
+    use crate::flight_recorder::trace::{self, Fact, Playback};
+    let stage = match status {
+        "started" => Some(Playback::Started),
+        "completed" => Some(Playback::Completed),
+        "cancelled" => Some(Playback::Cancelled),
+        "failed" => Some(Playback::Failed),
+        _ => None,
+    };
+    if let Some(stage) = stage {
+        trace::record(Fact::Playback {
+            stage,
+            test: job.test,
+        });
+    }
     s.results.push_back(json!({"id":job.id,"kind":job.script.kind,"status":status,"at":now(),"test":job.test,"error":error}));
     while s.results.len() > 30 {
         s.results.pop_front();
@@ -228,6 +242,9 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     let worker = std::thread::Builder::new()
         .name("frameshift-offline-speech".into())
         .spawn(move || {
+            if let Some(recorder) = app_handle.try_state::<crate::flight_recorder::Recorder>() {
+                crate::flight_recorder::trace::attach(recorder.producer());
+            }
             let mut provider = crate::speech_local::LocalSpeech::new(worker_library.clone())
                 .map(|p| Box::new(p) as Box<dyn SpeechProvider>);
             let mut current: Option<Playing> = None;
@@ -332,7 +349,11 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
                                 Ended::Failed(error) => {
                                     record(&mut s, &playing.job, "failed", Some(error))
                                 }
-                                Ended::SpeakLocally => undelivered = Some(playing.job),
+                                Ended::SpeakLocally => {
+                                    use crate::flight_recorder::trace::{self,Fact};
+                                    trace::direct(&app_handle,Fact::LocalFallback,None);
+                                    undelivered = Some(playing.job);
+                                },
                             }
                         }
                         s.active = None;

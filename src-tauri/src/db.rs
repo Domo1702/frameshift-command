@@ -638,6 +638,33 @@ fn apply_journal_event(
         }
     }
     state.apply_at(event, key, historical, at);
+    // Historical rebuilds are summarized at the batch boundary to avoid flooding live capture.
+    #[cfg(feature = "desktop")]
+    if !historical && crate::flight_recorder::trace::enabled() {
+        use crate::flight_recorder::{
+            trace::{self, Fact, JournalKind},
+            Context,
+        };
+        let kind = match event["event"].as_str() {
+            Some("LoadGame") => JournalKind::Session,
+            Some("Shutdown") => JournalKind::Shutdown,
+            Some("StartJump") => JournalKind::JumpStart,
+            Some("FSDJump" | "CarrierJump") => JournalKind::JumpEnd,
+            _ => JournalKind::Other,
+        };
+        trace::event(
+            Fact::Applied {
+                historical,
+                event: kind,
+            },
+            Context {
+                source_utc_ms: event["timestamp"]
+                    .as_str()
+                    .and_then(crate::journal_fields::timestamp_ms),
+                ..Default::default()
+            },
+        );
+    }
 }
 
 /// No per-event work during a replay.

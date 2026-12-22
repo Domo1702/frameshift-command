@@ -1,13 +1,13 @@
 # Shared Preview channel
 
-The combined private development build uses branch **`2.0.0`** and the **FrameShift Command Preview** identity. It includes Navigation, Explorer, Exobiology, Powerplay, Live Mining, Combat Operations, offline voice announcements and the opt-in Tactical HUD. Earlier Preview sections record feature acceptance for their specific versions. [Phase 8 internal candidate guide](tactical-hud/PHASE-8-IMPLEMENTATION.md)
+The combined patch development build uses branch **`2.0.1`** and the **FrameShift Command Preview** identity. It includes Navigation, Explorer, Exobiology, Powerplay, Live Mining, Combat Operations, offline voice announcements and the opt-in Tactical HUD. Earlier Preview sections record feature acceptance for their specific versions. [Phase 8 internal candidate guide](tactical-hud/PHASE-8-IMPLEMENTATION.md)
 
 ## Development handoff
 
 - Routine development uses local verification; GitHub Preview installers are manually requested. See [local-first CI/CD](LOCAL-FIRST-CI.md) for VS Code tasks, validation and dispatch instructions.
 
-- Start on private branch `2.0.0`. Run `git status -sb` and `git log -1 --oneline` before making changes.
-- The download label is **FrameShift 2.0 Preview**. Windows and Linux workflow downloads use `FrameShift-2.0-Preview-*` filenames. The installed version is `2.0.0-rc.1` and the Preview identity is `com.frameshift.command.preview`.
+- Start on branch `2.0.1`. Run `git status -sb` and `git log -1 --oneline` before making changes.
+- The download label is **FrameShift 2.0 Preview**. Windows and Linux workflow downloads use `FrameShift-2.0-Preview-*` filenames. The 2.0.1 HUD hotfix candidate uses `2.0.1-rc.1` and the Preview identity is `com.frameshift.command.preview`.
 - Use the current verified installers and receipts in `.tools/preview/delivery/Localization-L8/` on the build PC. The artifact manifest records the build revisions and SHA-256 values. [Artifact manifest](localization/LOCALIZATION_ARTIFACT_MANIFEST.md)
 - Phase L8 delivered localization tooling and passed the Windows and Ubuntu reference checks. The five translations are available without native-speaker review (user decision, 2026-12-09); wording problems are fixed as testers report them. Interactive installer lifecycle, Linux desktop and audio, and physical game overlays remain open. Public distribution requires explicit approval. [Phase L8 report](localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](localization/LOCALIZATION_RELEASE_READINESS.md)
 
@@ -68,11 +68,12 @@ Live Mining and Combat Operations now join the combined Preview. Existing Mining
 | Channel | Location | Purpose |
 | --- | --- | --- |
 | Master | Private `Domo1702/frameshift-command`, branch `master` | Approved stable source |
-| Development | Same private repository, branch `2.0.0` | All feature and fix development, combined in one Preview application |
+| Patch development | Same repository, branch `2.0.1` | Outstanding fixes and improvements, combined in one Preview application |
+| Release history | Same repository, branch `2.0.0` | Historical development of the 2.0.0 release |
 | Historical Preview | Same private repository, branch `preview` | Earlier shared Preview builds |
-| Public | `Domo1702/frameshift-command-releases` | Approved stable installers and production updater feed; not a third source branch |
+| Public source and releases | `Domo1702/frameshift-command` | Source, approved stable installers and production updater feed |
 
-Keep feature work on `2.0.0` in reviewable commits. Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
+Keep patch work on `2.0.1` in reviewable commits. The next major feature update is planned for `2.1.0`. Use the existing Preview identity for internal builds. The owner approves any promotion to Master and public distribution separately. [Historical Preview consolidation](preview-branch-consolidation.json)
 
 ## Install
 

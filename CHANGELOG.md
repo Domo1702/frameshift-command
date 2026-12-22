@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.0.0 · Pending public release
+## 2.0.1 — Flight Recorder and Tactical HUD fixes
+
+- Added an opt-in local Flight Recorder with bounded technical history, redacted diagnostics and encrypted support bundle export.
+- Updated FrameShift Command app icon and header branding.
+- Fixed a language-dependent demonstration marker that could prevent the Tactical HUD from starting in non-English locales.
+- Improved settings delivery, bounded retry and artwork recovery while retaining the existing native HUD protocol and gameplay safety gates.
+- Added refreshable redacted diagnostics for preference persistence, presentation validation and synchronization, renderer startup and application language.
+
+## 2.0.0
 
 - Added an English master catalogue and translations into German, French, Spanish, Russian and Brazilian Portuguese. Language selection, locale-aware formatting and translated accessibility labels update at runtime.
 - The five translations are available in every build without native-speaker review. **Settings → Language & Voice** says the review is pending and asks commanders to report wording problems, which are fixed as they are reported.

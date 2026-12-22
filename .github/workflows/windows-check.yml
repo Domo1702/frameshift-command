@@ -4,9 +4,9 @@ name: Windows check
 on:
   workflow_dispatch:
   push:
-    branches: [2.0.0]
+    branches: [2.0.1]
   pull_request:
-    branches: [master, preview, 2.0.0]
+    branches: [master, preview, 2.0.1]
     paths:
       - 'src-tauri/**'
       - 'native/**'

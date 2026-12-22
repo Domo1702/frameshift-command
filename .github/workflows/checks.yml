@@ -3,21 +3,21 @@ name: Checks
 on:
   workflow_dispatch:
   push:
-    branches: [master, preview, 2.0.0]
+    branches: [master, preview, 2.0.1]
   pull_request:
-    branches: [master, preview, 2.0.0]
+    branches: [master, preview, 2.0.1]
 
 permissions:
   contents: read
   pull-requests: read
 
 concurrency:
-  group: checks-${{ github.ref }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/2.0.0' && !contains(github.event.head_commit.message, '[ci full]') && github.sha || 'validation' }}
+  group: checks-${{ github.ref }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/2.0.1' && !contains(github.event.head_commit.message, '[ci full]') && github.sha || 'validation' }}
   cancel-in-progress: true
 
 jobs:
   scope:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/2.0.0' || contains(github.event.head_commit.message, '[ci full]')
+    if: github.event_name != 'push' || github.ref != 'refs/heads/2.0.1' || contains(github.event.head_commit.message, '[ci full]')
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     outputs:

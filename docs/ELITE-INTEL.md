@@ -264,13 +264,14 @@ Without it FrameShift speaks locally and sends no announcements.
 
 ```json
 { "version": 1, "type": "announce", "id": "sp-41", "source": "frameshift-command",
-  "text": "Biological signals detected.", "lang": "en", "critical": false }
+  "text": "Biological signals detected.", "lang": "en", "critical": false, "category": "exobiology" }
 ```
 
 - `text` is spoken word for word. No language model sees it, and nothing rewords or translates it.
 - `lang` is the language `text` is written in: `en`, `ru`, `uk`, `de`, `fr`, `es`, `pt`, `pt-BR` or `it`. Elite Intel reads the line in that language whatever the commander's own language is. Without `lang` it reads it in the commander's language. Another value is refused with `unsupported_language`.
 - `critical: true` makes the line mission-critical. It cannot be interrupted by the commander's voice. It interrupts Elite Intel speech in progress and drops queued speech that could be interrupted (VEGA's answers among them), exactly as the commander's voice does, unless a mission-critical line is playing; then it waits for that line. Critical lines are exempt from the rate limit. Without `critical` the line is ordinary system speech, which the commander's voice can interrupt.
 - `id` is required for the lifecycle; a line without one gets no `announce_finished`.
+- `category` is the line's category in the scheduler: `hge`, `exobiology`, `mining` or `other` (`CATEGORIES` in `voice_core.rs`). Elite Intel narrates exobiology itself, its science officer calling out each sample, so it accepts an `exobiology` line, reports it finished at once with `ok: true` and does not speak it. Every other category is spoken. An Elite Intel older than this field ignores it and speaks every line.
 
 The existing rules still apply: control characters become spaces, at most 300 characters, and at most 5 accepted non-critical lines in any 10 seconds. Elite Intel answers at once with `announce_result`, which means accepted and queued, not heard:
 
@@ -536,6 +537,29 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
 - The last 128 accepted IDs are remembered only for the current connection. Repeating an ID/page while pending does not execute again; after completion it returns the saved result. Reusing an ID for another page is rejected. Disconnecting discards pending work and the cache; no command is replayed after reconnecting. A tool answer that is ready only after the connection dropped is not sent, not even on the new connection.
 - Navigation retains the selected Commander and live/replay mode. It does not import journals, change opt-ins, launch Elite Intel, switch game focus or send page contents. Pages without data retain their normal empty state. Only the main application window owns a socket; overlays do not connect.
+
+## Local Flight Recorder observations
+
+When the user opts in, FrameShift records registration, connection epochs, tool categories,
+request outcomes and speech lifecycle events locally. Protocol IDs are mapped in memory to
+numeric references scoped to the current recorder and connection. Journal content, FIDs,
+tool arguments and returned data, addresses, labels, error text and speech text never enter
+these observations. A late HGE completion is checked against its own pending search so a
+reused request ID after a reconnect cannot complete the new search.
+
+The v1 WebSocket messages are unchanged. No recorder metadata is sent to Elite Intel.
+Tool and announcement IDs occupy separate local namespaces within each connection epoch.
+Missing announcement matches produce SpeechUnmatched without a request reference. Unknown
+protocol versions cannot complete speech. Rust records arrival UTC and monotonic elapsed
+time. Client durations use the local monotonic clock, so a UTC correction cannot reverse
+a request interval. An application release is not a protocol version.
+
+There is no combined chronology. Local numeric references are unsuitable as cross-app join
+keys. Combining evidence requires both maintainers' consent, independently authorized
+decoded summaries, compatible versions and explicit treatment of clock skew and unmatched
+events. No shared key, automatic exchange or new correlation field is implemented.
+The synthetic server checks for accidental diagnostic fields. See
+[Flight Recorder](FLIGHT-RECORDER.md) for capture limits and test commands.
 
 ## Checks
 

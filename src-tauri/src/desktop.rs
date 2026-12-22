@@ -90,10 +90,13 @@ impl Runtime {
         Ok((state, connection))
     }
 }
+use crate::flight_recorder::trace::{self, Fact, Job};
+
 fn publish_main(app: &tauri::AppHandle) {
     let runtime = app.state::<Runtime>();
     // Serialize comparison. The receiver can recover if two sends race after the lock is released.
     let Ok(mut stream) = runtime.publication.lock() else {
+        trace::direct(app, Fact::Job(Job::PublishFailed), None);
         tracing::error!("Snapshot publication lock is poisoned; the main window will not update");
         return;
     };
@@ -102,6 +105,7 @@ fn publish_main(app: &tauri::AppHandle) {
     let (state, connection) = match runtime.published_parts() {
         Ok(parts) => parts,
         Err(error) => {
+            trace::direct(app, Fact::Job(Job::PublishFailed), None);
             tracing::error!(%error, "Could not build the commander snapshot");
             return;
         }
@@ -118,7 +122,21 @@ fn publish_main(app: &tauri::AppHandle) {
             } else {
                 json!({ "revision": revision })
             };
-        if let Err(error) = app.emit_to("main", "commander-state", frame) {
+        let patch = frame.get("patch").is_some();
+        let base = frame.get("base_revision").and_then(Value::as_u64);
+        let fetch_required = !patch && frame.get("snapshot").is_none();
+        let sent = app.emit_to("main", "commander-state", frame);
+        trace::direct(
+            app,
+            Fact::Snapshot {
+                published: sent.is_ok(),
+                patch,
+                base,
+                fetch_required,
+            },
+            Some(revision),
+        );
+        if let Err(error) = sent {
             tracing::warn!(%error, "Could not send the commander snapshot to the main window");
         }
     }
@@ -223,17 +241,26 @@ fn journal_connection(app: &tauri::AppHandle, value: Connection, cancelled: &Ato
     publish(app);
 }
 fn run_journal(app: &tauri::AppHandle, directory: PathBuf, flag: &AtomicBool) {
+    trace::attach(app.state::<crate::flight_recorder::Recorder>().producer());
+    trace::record(Fact::Job(Job::Started));
     let mut backoff = Duration::from_secs(1);
     while !flag.load(Ordering::Acquire) {
         match watch_journal(app, &directory, flag) {
             Ok(()) => break,
             Err(error) => {
                 journal_connection(app, Connection::error(error).in_directory(&directory), flag);
+                trace::record(Fact::Job(Job::Retry));
                 wait_for_journal_retry(flag, backoff);
                 backoff = (backoff * 2).min(Duration::from_secs(30));
             }
         }
     }
+    trace::parent(None);
+    trace::record(Fact::Job(if flag.load(Ordering::Acquire) {
+        Job::Cancelled
+    } else {
+        Job::Stopped
+    }));
 }
 
 fn wait_for_journal_retry(flag: &AtomicBool, delay: Duration) {
@@ -459,7 +486,11 @@ fn watch_journal(
         };
         let first = receiver.recv_timeout(delay).ok();
         let notified = first.is_some();
+        trace::parent(None);
         let mut repair = overflow.swap(false, Ordering::AcqRel);
+        if repair {
+            trace::record(Fact::Job(Job::WatchOverflow));
+        }
         if let Some(first) = first {
             for event in std::iter::once(first).chain(receiver.try_iter().take(127)) {
                 depth.fetch_sub(1, Ordering::Relaxed);
@@ -495,6 +526,22 @@ fn watch_journal(
                     retry_delay = Duration::from_millis(250);
                     pending = batch.pending;
                     let ready = scheduler.live_ready();
+                    if !was_ready && ready {
+                        trace::record(Fact::Job(Job::Watching));
+                    }
+                    if batch.parsed_lines > 0
+                        || batch.pending
+                        || batch.reconciled
+                        || was_ready != ready
+                    {
+                        trace::record(Fact::Scheduler {
+                            pending: batch.pending,
+                            ready,
+                            backlog: batch.checkpoint_backlog,
+                            wait_us: trace::micros(batch.writer_wait),
+                            transaction_us: trace::micros(batch.transaction),
+                        });
+                    }
                     let next = if ready {
                         ConnectionStatus::Watching
                     } else {
@@ -528,6 +575,7 @@ fn watch_journal(
                                 status.live_idle = Some(idle);
                             }
                             Err(error) => {
+                                trace::record(Fact::Job(Job::PublishFailed));
                                 tracing::warn!(%error, "Could not publish the current journal observation");
                             }
                         }
@@ -543,6 +591,7 @@ fn watch_journal(
                     status.message = Some(error);
                     dirty = true;
                     pending = false;
+                    trace::record(Fact::Job(Job::LiveFailed));
                     retry_tail = now + retry_delay;
                     next_tail = retry_tail;
                     retry_delay = (retry_delay * 2).min(Duration::from_secs(30));
@@ -555,6 +604,7 @@ fn watch_journal(
             journal_connection(app, status.clone(), flag);
             dirty = false;
         }
+        trace::parent(None);
         if now >= next_adaptive && status.status == ConnectionStatus::Watching {
             next_adaptive = now + Duration::from_secs(1);
             let update = live.lock().ok().filter(|_| !cancelled()).and_then(|db| {
@@ -576,6 +626,7 @@ fn watch_journal(
             Ok(published) => published,
             Err(error) => {
                 tracing::warn!(%error, "Journal archive will retry");
+                trace::record(Fact::Job(Job::ArchiveFailed));
                 scheduler.lower_failed(error);
                 false
             }
@@ -587,12 +638,18 @@ fn watch_journal(
             archive_publish.update(Instant::now(), &mut status, || scheduler.archive());
         if now >= next_diagnostics {
             next_diagnostics = now + Duration::from_secs(30);
-            scheduler.log_metrics(
-                depth.load(Ordering::Relaxed).min(128),
-                dropped.swap(0, Ordering::Relaxed),
-            );
+            let queue = depth.load(Ordering::Relaxed).min(128);
+            let dropped = dropped.swap(0, Ordering::Relaxed);
+            trace::record(Fact::WatchSample {
+                queue,
+                dropped,
+                ready: scheduler.live_ready(),
+                pending,
+            });
+            scheduler.log_metrics(queue, dropped);
         }
         if cutover {
+            trace::record(Fact::Job(Job::Cutover));
             journal_connection(app, status.clone(), flag);
         } else if archive_changed {
             let Ok(mut published) = runtime.status.lock() else {
@@ -1150,6 +1207,7 @@ fn exobiology_access(
 }
 #[tauri::command]
 async fn query_exobiology(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     scope: String,
     system: String,
@@ -1212,7 +1270,12 @@ async fn query_exobiology(
         }
         db.set_pref("exobiology_canonn_retry_after", &json!(now + 5))?;
     }
-    let response = crate::exobiology_provider::fetch(&system, &address).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::Canonn,
+        crate::exobiology_provider::fetch(&system, &address),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     exobiology_access(&runtime, &db, &scope, &system, &address)?;
     match response {
@@ -1254,6 +1317,7 @@ fn clear_exobiology_cache(runtime: State<Runtime>) -> crate::error::CommandResul
 }
 #[tauri::command]
 async fn query_route_systems(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     systems: Vec<String>,
     cache_only: bool,
@@ -1309,7 +1373,12 @@ async fn query_route_systems(
         }
         cached
     };
-    let response = crate::route_knowledge::fetch(&systems).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::RouteSystems,
+        crate::route_knowledge::fetch(&systems),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db)?;
     match response {
@@ -1333,6 +1402,7 @@ async fn query_route_systems(
 }
 #[tauri::command]
 async fn query_galaxy(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     kind: String,
     system: String,
@@ -1386,7 +1456,12 @@ async fn query_galaxy(
         }
         cached
     };
-    let response = providers::edsm(&kind, &system, radius).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::Edsm,
+        providers::edsm(&kind, &system, radius),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
         crate::error::AppError::localized(
@@ -1412,6 +1487,7 @@ async fn query_galaxy(
 }
 #[tauri::command]
 async fn query_markets(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     search: crate::markets::MarketSearch,
     refresh: bool,
@@ -1497,7 +1573,13 @@ async fn query_markets(
                 ));
             }
         }
-        match crate::markets::fetch(&search, &provider).await {
+        match trace::fetch(
+            &app,
+            trace::Operation::Markets,
+            crate::markets::fetch(&search, &provider),
+        )
+        .await
+        {
             Ok(mut result) => {
                 if !errors.is_empty() {
                     result.warning = Some(format!(
@@ -1540,6 +1622,7 @@ async fn query_markets(
 }
 #[tauri::command]
 async fn query_spansh(
+    app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
     search: providers::NearbySearch,
     refresh: bool,
@@ -1578,7 +1661,7 @@ async fn query_spansh(
         }
     }
     // Pacing and back-off are shared with every other Spansh request in spansh_gate.
-    let response = providers::spansh(&search).await;
+    let response = trace::fetch(&app, trace::Operation::Spansh, providers::spansh(&search)).await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
         crate::error::AppError::localized(
@@ -1762,6 +1845,7 @@ fn initialize(app: &tauri::AppHandle) -> Result<()> {
             .map_err(|error| error.to_string())?,
     );
     std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    app.manage(crate::flight_recorder::Recorder::start(&dir));
     let database_path = dir.join("frameshift.sqlite");
     let fresh_database = !database_path.exists();
     let connection = Database::prepare_file(&database_path)?;
@@ -1816,6 +1900,7 @@ fn initialize(app: &tauri::AppHandle) -> Result<()> {
         elapsed_ms = started.elapsed().as_millis(),
         "Local runtime ready"
     );
+    app.state::<crate::flight_recorder::Recorder>().ready();
     Startup::update(app, StartupPhase::Ready);
     Ok(())
 }
@@ -1899,6 +1984,10 @@ pub fn run() {
             crate::localization_desktop::set_localization,
             set_explorer_workspace,
             diagnostics,
+            crate::flight_recorder::flight_recorder,
+            crate::flight_recorder::bundle::review_bundle,
+            crate::flight_recorder::bundle::save_bundle,
+            crate::flight_recorder::trace::recorder_boundary,
             export_backup,
             start_demo,
             advance_demo,
@@ -1994,6 +2083,9 @@ pub fn run() {
                 commands.join(deadline);
                 crate::tactical_hud_desktop::join(app, deadline);
                 crate::voice::join(app, deadline);
+                if let Some(recorder) = app.try_state::<crate::flight_recorder::Recorder>() {
+                    recorder.shutdown(deadline);
+                }
             }
         });
 }

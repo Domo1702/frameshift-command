@@ -12,12 +12,17 @@ export function useSupportReport() {
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [message, setMessage] = useState('');
   const [report, setReport] = useState<{ data: unknown } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   async function review() {
+    if (refreshing) return;
+    setRefreshing(true);
     setMessage('');
     try {
       setReport({ data: await hudExport() });
     } catch {
       setMessage(l10n('tacticalHudSettings.message.diagnosticsFailed'));
+    } finally {
+      setRefreshing(false);
     }
   }
   function toggleReport() {
@@ -33,7 +38,15 @@ export function useSupportReport() {
       setMessage(l10n('tacticalHudSettings.message.capabilitiesFailed')),
     );
   }
-  return { capabilities, message, report, toggleReport, toggleCapabilities };
+  return {
+    capabilities,
+    message,
+    report,
+    toggleReport,
+    toggleCapabilities,
+    refresh: review,
+    refreshing,
+  };
 }
 
 export type SupportReport = ReturnType<typeof useSupportReport>;

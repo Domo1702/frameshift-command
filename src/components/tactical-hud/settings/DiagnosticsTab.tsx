@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { desktop } from '../../../lib/bridge';
 import { capabilityClassText, capabilityFieldText } from '../../../lib/tactical-hud/copy';
 import type { AlertId } from '../../../lib/tactical-hud/simulation';
-import { download } from '../../../lib/utils';
 import { Button } from '../../ui/button';
 import { ProductionReadout, RendererReadout } from './DiagnosticsReadouts';
 import { JournalReplay } from './JournalReplay';
@@ -56,10 +55,23 @@ function SupportReportControls({ report }: { report: SupportReport }) {
   return (
     <>
       <div className="tactical-hud-actions">
-        <Button size="sm" variant="outline" disabled={!desktop} onClick={toggleReport}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!desktop || report.refreshing}
+          onClick={toggleReport}
+        >
           {report.report
             ? l10n('tacticalHudSettings.action.closeSupportReport')
             : l10n('tacticalHudSettings.action.reviewSupportReport')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!desktop || report.refreshing}
+          onClick={() => void report.refresh()}
+        >
+          {l10n('tacticalHudSettings.action.refreshDiagnostics')}
         </Button>
         <Button size="sm" variant="outline" disabled={!desktop} onClick={toggleCapabilities}>
           {capabilities.length
@@ -103,13 +115,6 @@ function ReportJson({ data }: { data: unknown }) {
         readOnly
         value={JSON.stringify(data, null, 2)}
       />
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => download('tactical-hud-diagnostics.json', data)}
-      >
-        {l10n('tacticalHudSettings.action.downloadSupportReport')}
-      </Button>
     </div>
   );
 }

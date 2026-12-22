@@ -117,6 +117,10 @@ can never touch real data. Commands that must not act on replay data return the 
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`. The experimental SteamVR adapter consumes the same revisioned HUD
   scene: the native helper handles compositor discovery, tracking and spatial overlays, and the Rust supervisor
   supplies the shared visibility gate ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
+  The main window serializes preference writes and coalesces the latest presentation. A successful write and an
+  accepted presentation are independent outcomes. The parent validates the reserved demonstration card ID,
+  independent of display language, and records the last validation attempt. Diagnostic exports separate saved,
+  requested and accepted settings from renderer status. See [the HUD hotfix report](docs/tactical-hud/V2.0.1-HOTFIX-COMPLETION-REPORT.md).
 - **Voice** (`voice_core.rs` scripts and scheduling, `speech_messages.rs` announcement copy rendered when a line is
   dispatched, `voice.rs` delivery, `speech_elite_intel.rs` speaking through Elite Intel, `speech_local.rs` Supertonic
   inference, `speech_windows.rs` Windows WAV playback, `speech_player.rs` Linux playback, `voice_library*.rs` the
@@ -154,6 +158,32 @@ can never touch real data. Commands that must not act on replay data return the 
   English text: for example `HudActivityReason` (why the adaptive HUD chose its layout), `MiningReason` and
   `MiningCaveat` (mining advice), `PowerplayReportNote`. The front end words each code through a catalogue key named
   in the type's doc comment (`overlay:hudTerms.activityReason.<code>`).
+
+### Flight Recorder
+
+The optional diagnostic recorder in `flight_recorder.rs` starts with desktop storage. Its worker owns
+channel-specific consent, the writer lock and rotating segments. Rust producers submit fixed-size
+observations with a nonblocking send. The writer assigns durable sequence numbers and emits gap counts.
+Dedicated journal, HUD supervisor and voice threads bind a producer from `flight_recorder/trace.rs`.
+Route commands, provider calls and WebView recovery use a generation-bound span across task switches.
+Domain projections, playback and VR observations use closed wire types. They are timeline evidence only.
+The main window uses `flight_recorder` for consent, status and deletion. The rate-limited
+`recorder_boundary` command accepts only Rust-generated snapshot and Elite Intel observation
+types from `src/lib/flight-recorder.ts`. Raw snapshots, journal data and free text are excluded.
+The main window's Support & Diagnostics group uses `src/lib/support.ts` to call
+`review_bundle` and `save_bundle` in `flight_recorder/bundle.rs`. The worker snapshots file
+lengths. A separate blocking task reads verified records, rebuilds a fixed package and seals
+it using an embedded public recipient. A one-use token selects the reviewed ciphertext for
+a native save dialog. The HUD JSON report is view-only. The client has no private-key interface.
+See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage and
+[the bundle format](docs/FLIGHT-RECORDER-BUNDLES.md) for key provisioning and validation.
+
+The maintainer-only [offline replay example](docs/FLIGHT-REPLAY.md) uses the separate
+`offline-replay` feature without `desktop`. Its library entry in `flight_recorder/offline.rs`
+shares the schema, wire enums, FSLK decoder and typed package reader. It excludes recorder
+storage and desktop services. Only the CLI reads an operator-selected file and key stream.
+`replay.rs` checks supported decisions with the existing HUD policy and runs a separate
+embedded fixture against the memory database. No replay command is registered in Tauri.
 
 ## Front end (`src`)
 

@@ -278,6 +278,29 @@ it('restores the HUD settings after a failed layout save', async () => {
       }),
     ).rejects.toThrow('could not be saved');
     expect(useHud.getState().config).toBe(config);
+    expect(useHud.getState().preference.phase).toBe('failed');
+    expect(useHud.getState().preference.lastError?.subsystem).toBe('preferences');
+  } finally {
+    useHud.setState(original);
+  }
+});
+
+it('preserves the latest settings when an older preference write fails', async () => {
+  const original = useHud.getState();
+  useHud.setState({ ready: true, config: defaults() });
+  vi.mocked(command).mockRejectedValueOnce(new Error('Disk full')).mockResolvedValueOnce(undefined);
+  try {
+    const first = saveHudSettings((config) => ({ ...config, enabled: true }), {
+      rollbackOnError: true,
+    });
+    const second = saveHudSettings((config) => ({ ...config, enabled: false }));
+    await expect(first).rejects.toThrow('could not be saved');
+    await second;
+    expect(useHud.getState().config.enabled).toBe(false);
+    expect(useHud.getState().preference).toMatchObject({
+      phase: 'saved',
+      saved: { enabled: false },
+    });
   } finally {
     useHud.setState(original);
   }

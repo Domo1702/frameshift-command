@@ -6,6 +6,13 @@ Use the internal x64 Preview package and the supported edition of Windows with W
 
 CMake builds the default executable and the optional frameshift-tactical-hud-probe target. On Windows the probe verifies a known backing pixel, an alpha-blended pixel and an untouched pixel, and checks WindowFromPoint and foreground focus against its fixture. The managed smoke exercises IPC version checks, command rejection, message size, rendering, hide and heartbeat timeout. The WebView2 application smoke uses a fresh temporary profile and covers the actual desktop control path. Use **node scripts/test-tactical-hud-app.mjs** from the checkout after an internal build. Add **--journal-fixture** after building the optional probe to exercise real watcher signals with a separate synthetic target and throwaway journal files.
 
+For the 2.0.1 hotfix run `node scripts/test-tactical-hud-localisation.mjs` after the combined
+Windows Preview build. It uses isolated profiles and checks all six application languages,
+activation, switching language while running, restart with saved non-English settings, localized
+marker artwork, production marker rejection, artwork retry, diagnostic refresh and renderer startup
+failure/recovery. Run the existing native smoke with `--journal-fixture --readiness-fixture`
+and the intelligence/VR fixtures when available.
+
 ## Linux X11
 
 Use a desktop X11 session running an active compositor, OpenGL with a direct GLX RGBA visual, the XShape input extension and installed X11 fixed fonts. XRandR monitor information supplies the test monitor geometry. The native helper follows the Wine/Proton client geometry, checks the window class and can corroborate title with Steam app ID or local process information. A process start check binds the window to the journal session. Steam and Flatpak Proton journal candidates are resolved through FrameShift's existing Journal Connection workflow. Use its directory picker for custom prefixes and library paths.

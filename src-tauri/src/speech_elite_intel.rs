@@ -16,6 +16,9 @@ pub enum EliteIntelSpeechRequest {
         text: String,
         lang: String,
         critical: bool,
+        /// The line's category (`CATEGORIES` in `voice_core.rs`). Elite Intel skips the ones it narrates itself,
+        /// exobiology, and reports them finished at once.
+        category: String,
     },
     Cancel {
         id: String,
@@ -94,6 +97,7 @@ impl EliteIntelSpeech {
             text,
             lang: elite_intel_language(locale).into(),
             critical,
+            category: job.script.category.clone(),
         }
     }
 
@@ -163,6 +167,7 @@ mod tests {
                 text: "Shields down".into(),
                 lang: "en".into(),
                 critical: false,
+                category: "other".into(),
             }
         );
         let EliteIntelSpeechRequest::Announce { id, critical, .. } =

@@ -21,6 +21,8 @@ use std::{
 };
 
 mod settings;
+#[cfg(feature = "desktop")]
+use crate::flight_recorder::trace::{self, Fact, Job};
 use settings::ArchiveScope;
 pub(crate) use settings::{ArchiveControl, JournalSettings, JournalSettingsChange, PREF};
 
@@ -232,6 +234,8 @@ impl Scheduler {
     }
 
     pub(crate) fn apply_control(&mut self, control: ArchiveControl) -> Result<()> {
+        #[cfg(feature = "desktop")]
+        let previous_pause = self.paused();
         let old = self.control;
         self.control = control;
         if control.resumes != old.resumes {
@@ -246,6 +250,14 @@ impl Scheduler {
         if control.retries != old.retries && !self.paused() && !self.retrying {
             self.retry()?;
         }
+        #[cfg(feature = "desktop")]
+        if self.paused() != previous_pause {
+            self.record_job(if self.paused() {
+                Job::ArchivePaused
+            } else {
+                Job::ArchiveResumed
+            });
+        }
         let now = Instant::now();
         if self.paused() {
             self.paused_since.get_or_insert(now);
@@ -256,6 +268,15 @@ impl Scheduler {
             self.job_started += now.saturating_duration_since(since);
         }
         Ok(())
+    }
+
+    #[cfg(feature = "desktop")]
+    fn record_job(&self, stage: Job) {
+        trace::record(Fact::Archive {
+            stage,
+            job: self.progress.job,
+            failed_files: self.progress.failed_files,
+        });
     }
 
     fn begin_job(&mut self, targeted: bool) {
@@ -274,6 +295,8 @@ impl Scheduler {
         };
         self.job_started = Instant::now();
         self.paused_since = self.paused().then_some(self.job_started);
+        #[cfg(feature = "desktop")]
+        self.record_job(Job::ArchiveStarted);
         self.failures.clear();
         self.retrying = false;
     }
@@ -602,6 +625,12 @@ impl Scheduler {
                 && receipt.from_utc == self.progress.from_utc
                 && self.progress.committed_bytes == 0
                 && self.progress.failed_files == 0
+        });
+        #[cfg(feature = "desktop")]
+        self.record_job(if unchanged {
+            Job::ArchiveUnchanged
+        } else {
+            Job::ArchiveFinished
         });
         if unchanged {
             self.progress = self.receipt.take().expect("unchanged receipt");

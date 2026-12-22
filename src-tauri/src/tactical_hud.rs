@@ -4,7 +4,7 @@ use serde_json::Value;
 use std::fmt::Write;
 
 /// The native HUD helper's wire protocol (desktop only, like the helper).
-#[cfg(feature = "desktop")]
+#[cfg(any(feature = "offline-replay", feature = "desktop"))]
 pub const PROTOCOL: &str = "2";
 #[cfg(feature = "desktop")]
 pub const MAX_MESSAGE_BYTES: usize = 4 * 1024 * 1024;
@@ -68,7 +68,7 @@ impl Telemetry {
     }
 }
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Visibility {
     galaxy: bool,
@@ -98,7 +98,7 @@ pub struct Game {
 }
 
 /// Whether the HUD may draw now, and if not, why. `text()` is the wording shown on screen.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
 pub enum Decision {
     EmergencyHide,
     FeatureDisabled,
@@ -308,11 +308,17 @@ impl Presentation {
             return Err("Invalid Tactical HUD shortcut".into());
         }
         for (test, cards) in [(false, &self.cards), (true, &self.fixture_cards)] {
-            let demo = cards
+            // WHY: "demo" is the reserved semantic provider marker. Its title and artwork
+            // are localized display content, and the two scene vectors remain isolated.
+            let markers = cards
                 .iter()
-                .any(|c| c.id == "demo" && c.title == "DEMO DATA" && c.expires_at == 0);
+                .filter(|c| c.id.eq_ignore_ascii_case("demo"))
+                .count();
+            let valid_marker = cards.iter().any(|c| c.id == "demo" && c.expires_at == 0);
             if cards.len() > 18
-                || (!cards.is_empty() && test != demo)
+                || (!test && markers != 0)
+                || (test && !cards.is_empty() && (markers != 1 || !valid_marker))
+                || (test && self.enabled && cards.is_empty())
                 || (!test && !cards.is_empty() && self.production_session_ms <= 0)
             {
                 return Err("Invalid Tactical HUD provider or scene size".into());
@@ -497,6 +503,100 @@ mod tests {
             player_supported: true,
             ..Telemetry::default()
         }
+    }
+
+    #[cfg(feature = "desktop")]
+    fn marker(title: &str) -> Card {
+        Card {
+            id: "demo".into(),
+            x: 0.8,
+            y: 0.06,
+            width: 0.1,
+            height: 0.03,
+            font: 0.014,
+            border: 0.001,
+            glow: 0.25,
+            accent: "#ffad58ff".into(),
+            text: "#fff1dcff".into(),
+            background: "#00000000".into(),
+            title: title.into(),
+            lines: vec![],
+            expires_at: 0,
+            packed: "AQABAAAAAP//".into(),
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    fn presentation(title: &str) -> Presentation {
+        Presentation {
+            enabled: true,
+            mode: "notifications".into(),
+            visibility: visibility(),
+            monitor: -1,
+            hotkey: String::new(),
+            fixture_eligible: true,
+            fixture_reason: "Eligible to render".into(),
+            production_session_ms: 10000,
+            production_revision: 1,
+            adaptive_revision: 1,
+            vr: None,
+            cards: vec![],
+            fixture_cards: vec![marker(title)],
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    #[test]
+    fn localized_demo_marker_is_accepted_and_never_encoded_in_production() {
+        for catalogue in [
+            include_str!("../../src/localization/locales/en-GB/overlay.json"),
+            include_str!("../../src/localization/locales/ru-RU/overlay.json"),
+            include_str!("../../src/localization/locales/de-DE/overlay.json"),
+            include_str!("../../src/localization/locales/fr-FR/overlay.json"),
+            include_str!("../../src/localization/locales/es-ES/overlay.json"),
+            include_str!("../../src/localization/locales/pt-BR/overlay.json"),
+        ] {
+            let catalogue: Value = serde_json::from_str(catalogue).unwrap();
+            let title = catalogue["liveHud"]["demoData"].as_str().unwrap();
+            let frame = presentation(title);
+            assert!(frame.validate().is_ok(), "{title}");
+            assert!(frame.encode(1, true, true, 0).unwrap().contains(title));
+            assert!(!frame
+                .encode(2, false, true, 10_000)
+                .unwrap()
+                .contains(title));
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    #[test]
+    fn rejects_missing_duplicate_expiring_and_live_demo_markers() {
+        let frame = presentation("DEMODATEN");
+        let mut invalid = frame.clone();
+        invalid.fixture_cards.clear();
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.fixture_cards.push(marker("DEMOSTRACIÓN"));
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.fixture_cards[0].expires_at = 100;
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.fixture_cards[0].id = "Demo".into();
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.cards.push(marker("Localized text"));
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.fixture_cards[0].width = 0.9;
+        assert!(invalid.validate().is_err());
+        invalid = frame.clone();
+        invalid.fixture_cards[0].packed = "invalid!".into();
+        assert!(invalid.validate().is_err());
+        invalid = frame;
+        invalid.enabled = false;
+        invalid.fixture_cards.clear();
+        assert!(invalid.validate().is_ok());
     }
     #[test]
     fn defaults_hide_every_documented_interface_and_restore_on_return() {

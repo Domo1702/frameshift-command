@@ -6,7 +6,18 @@ import { SnapshotReceiver, type SnapshotFrame } from './snapshot-stream';
 import { commandError } from './command-error';
 import type { CommandName } from './generated/commands';
 import { awaitStartup } from './startup';
+import { recording, snapshotEvent } from './flight-recorder';
+import type { RecorderStatus } from './generated/RecorderStatus';
+import type { RecorderAction } from './generated/RecorderAction';
 export const desktop = isTauri();
+
+export async function recorderControl(action: RecorderAction) {
+  const status = await command<RecorderStatus>('flight_recorder', { action });
+  recording(status.generation, (generation, boundary) =>
+    command<boolean>('recorder_boundary', { generation, boundary }),
+  );
+  return status;
+}
 const listeners = new Set<(s: Snapshot) => void>();
 
 type SnapshotChunk = { revision: number; offset: number; data: string; next: number | null };
@@ -64,17 +75,32 @@ export async function command<T>(
 export async function subscribe(fn: (s: Snapshot) => void): Promise<() => void> {
   if (desktop) {
     listeners.add(fn);
+    let listener: 'Listening' | 'ListenFailed' | undefined;
+    let initialized = false;
+    void recorderControl('Status')
+      .then(() => {
+        initialized = true;
+        snapshotEvent('BridgeStarted');
+        if (listener) snapshotEvent(listener);
+      })
+      .catch(() => {
+        /* The stream works independently of diagnostics. */
+      });
     try {
       const off = await listen<SnapshotFrame | Snapshot>('commander-state', (e) => {
         void snapshotReceiver.receive(e.payload).catch((error) => {
           console.error('Live snapshot recovery failed', error);
         });
       });
+      listener = 'Listening';
+      if (initialized) snapshotEvent(listener);
       return () => {
         listeners.delete(fn);
         off();
       };
     } catch (error) {
+      listener = 'ListenFailed';
+      if (initialized) snapshotEvent(listener);
       listeners.delete(fn);
       throw error;
     }

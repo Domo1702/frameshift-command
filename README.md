@@ -70,7 +70,7 @@ When the connection is ready, Elite Intel voices FrameShift announcements by def
 
 ## Installation and updates
 
-**Windows:** Close FrameShift, back up your existing production profile, and run the NSIS installer. Microsoft Edge WebView2 is required; the installer can download it if necessary. Existing updater-enabled Windows installations can check **Settings → Data & Updates → Application Updates**. For backwards compatibility the updater still uses the [existing distribution repository](https://github.com/Domo1702/frameshift-command-releases/releases/latest). Windows updater artifacts are signed with the original application key; Windows Authenticode signing is not configured.
+**Windows:** Close FrameShift, back up your existing production profile, and run the NSIS installer. Microsoft Edge WebView2 is required; the installer can download it if necessary. Existing updater-enabled Windows installations can check **Settings → Data & Updates → Application Updates**. Version 2.0.1 and later use the [FrameShift Command releases](https://github.com/Domo1702/frameshift-command/releases/latest); version 2.0.0 installations still need the one-time legacy-feed bridge or a manual install. Windows updater artifacts are signed with the original application key; Windows Authenticode signing is not configured.
 
 **Linux:** Install the matching DEB or RPM using your distribution's package manager, or make the AppImage executable and launch it. WebKitGTK 4.1, GTK 3 and applicable graphics libraries are required. Linux updates are manual. Compatibility depends on your distribution, dependencies, display server and compositor.
 
@@ -100,10 +100,11 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 | --- | --- |
 | `master` | Stable production source for FrameShift Command 2.0.0. |
 | `2.0.0` | Development source branch retained for history. |
+| `2.0.1` | Active patch development, including outstanding fixes and improvements. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
-| [Public releases repository](https://github.com/Domo1702/frameshift-command-releases) | Compatibility download and Windows updater channel; no application source. |
+| [FrameShift Command](https://github.com/Domo1702/frameshift-command) | Source, stable releases and production updater channel. |
 
-The `2.0.0` development branch is retained for release history; subsequent feature work uses a separate branch. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
+Develop the next patch on `2.0.1`. The next major feature update is planned for `2.1.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 ## Voice announcements
 

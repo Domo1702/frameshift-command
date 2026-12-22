@@ -1,0 +1,10 @@
+FrameShift Command 2.0.1
+
+- Added an opt-in local Flight Recorder with bounded technical history, redacted diagnostics and encrypted support bundle export.
+- Updated FrameShift Command app icon and header branding.
+- Fixed Tactical HUD initialisation in German, French, Spanish, Russian and Brazilian Portuguese while preserving translated labels.
+- Improved HUD settings synchronization and recovery from transient artwork or renderer failures.
+- Added refreshable redacted HUD diagnostics that distinguish saved settings, presentation acceptance and renderer startup.
+- Existing HUD layouts, VR targets, notifications, Elite Intel integration and saved commander data remain compatible.
+
+Windows x64: NSIS installer and signed in-app updater. Linux x86_64: DEB, RPM and AppImage; manual updates. Linux dependencies and overlay support vary by distribution and display server. Preview data is separate from stable.

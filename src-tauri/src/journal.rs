@@ -183,6 +183,9 @@ pub(crate) struct JournalBatch {
     pub(crate) pending: bool,
 }
 
+#[cfg(feature = "desktop")]
+use crate::flight_recorder::trace::{self, Fact};
+
 impl JournalBatch {
     fn merge(&mut self, current: Self) {
         self.added += current.added;
@@ -409,6 +412,10 @@ fn read_file(
         }
         if cursor.settled && cursor.stamp == stamp {
             if archival {
+                #[cfg(feature = "desktop")]
+                trace::record(Fact::Unchanged {
+                    cursor: cursor.position,
+                });
                 batch.incomplete =
                     cursor.position < stamp.size || has_rejected_lines(db, cursor.id)?;
             }
@@ -554,8 +561,18 @@ fn read_file(
         let evidence =
             journal_index::fingerprint(file, offset).map_err(|error| error.to_string())?;
         batch.fingerprint_bytes += evidence.bytes;
+        #[cfg(feature = "desktop")]
+        trace::parent(None);
+        #[cfg(feature = "desktop")]
+        trace::parent(trace::record(Fact::Batch {
+            origin: origin.code(),
+            cursor: batch_start,
+            parsed: lines.len(),
+            invalid: errors.len(),
+            staged: cursor.staged,
+        }));
         let requested = std::time::Instant::now();
-        let (commit, writer_wait, transaction) = db.access(|db| {
+        let outcome = db.access(|db| {
             let started = std::time::Instant::now();
             let commit = db.commit_journal_batch(
                 &FileBatch {
@@ -575,7 +592,24 @@ fn read_file(
                 cancelled,
             )?;
             Ok((commit, started - requested, started.elapsed()))
-        })?;
+        });
+        #[cfg(feature = "desktop")]
+        {
+            let fact = match &outcome {
+                Ok((Some(commit), _, elapsed)) => Fact::Commit {
+                    end: offset,
+                    added: commit.added,
+                    live: commit.live_added,
+                    reconciled: commit.reconciled,
+                    elapsed_us: trace::micros(*elapsed),
+                },
+                _ => Fact::Rejected {
+                    failed: outcome.is_err(),
+                },
+            };
+            trace::parent(trace::record(fact));
+        }
+        let (commit, writer_wait, transaction) = outcome?;
         batch.writer_wait += writer_wait;
         batch.transaction += transaction;
         let Some(commit) = commit else {

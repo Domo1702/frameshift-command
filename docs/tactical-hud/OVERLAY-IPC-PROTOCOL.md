@@ -37,6 +37,18 @@ Each card carries x, y, width, height, font, border and glow, then accent, text 
 
 In Phase 1 the Tauri frame also identifies its production session and scene revision. These are parent-side metadata. The parent rejects stale session artwork for visible delivery and strips transients from superseded revisions after reconnect. Production frames exclude the demo label. Prototype test frames require it. Transient textures fade at the helper, without a protocol change or rendering-rate data messages.
 
+The 2.0.1 parent validator treats the reserved card ID `demo` as the demonstration marker.
+An enabled fixture scene contains exactly one persistent marker. Production scenes reject that ID,
+including invalid case variants. Display titles and marker artwork use the application language.
+The parent maintains separate fixture and production vectors and sends only the selected provider.
+The native protocol remains version 2 with its existing artwork, text, geometry and message limits.
+
+The redacted support report advances to schema 3. It retains `configured` as the accepted runtime
+configuration, adds `savedConfiguration`, `applicationLanguage`, and `synchronisation` with
+requested configuration, validation state, attempt/success times and a sanitized failure. The renderer
+section records the last startup or IPC failure using fixed diagnostic messages. The application's
+reviewed report also includes safe frontend preference and delivery status, including failures before IPC.
+
 Artwork starts with width and height as 16-bit little-endian integers and contains premultiplied BGRA pixels. A packet header stores count minus one in the low seven bits. A set high bit repeats one pixel for count pixels. A clear high bit copies count literal pixels. The scene and tile size limits apply before compositing.
 
 Changed scenes transmit their artwork once. The parent uses a small Gate record for subsequent visibility changes and for heartbeats about every 350 ms. The helper hides and exits after roughly 1.6 seconds without a heartbeat or when its input closes. The supervisor checks handshake, status and acknowledgement deadlines. On shutdown it sends Stop and terminates the child if the bounded grace period expires.

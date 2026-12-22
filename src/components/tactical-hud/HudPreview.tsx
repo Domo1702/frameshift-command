@@ -5,6 +5,7 @@ import { layoutPanels, type Activity, type Panel } from '../../lib/tactical-hud/
 import { previewArtwork } from '../../lib/tactical-hud/paint';
 import { describeCard, type Card } from '../../lib/tactical-hud/skin';
 import { reasonText } from '../../lib/tactical-hud/copy';
+import { useHud } from '../../lib/tactical-hud/store';
 
 const art: Record<Activity, string> = {
   mining: 'mining.webp',
@@ -97,23 +98,39 @@ export function HudPreview({
     entries: { card: Card; url: string }[];
   }>();
   const [error, setError] = useState(false);
+  const recoveredArtwork = useHud((state) => {
+    const { lastError, lastSuccessAt } = state.synchronisation;
+    return lastError?.subsystem === 'artwork' &&
+      lastSuccessAt !== null &&
+      lastSuccessAt >= lastError.at
+      ? lastError.at
+      : null;
+  });
   useEffect(() => {
     if (!shown) return;
     let active = true;
-    void previewArtwork(cards).then(
-      (urls) => {
-        if (!active) return;
-        setError(false);
-        setRendered({ mode, entries: cards.map((card, index) => ({ card, url: urls[index] })) });
-      },
-      () => {
-        if (active) setError(true);
-      },
-    );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    function load() {
+      void previewArtwork(cards).then(
+        (urls) => {
+          if (!active) return;
+          setError(false);
+          setRendered({ mode, entries: cards.map((card, index) => ({ card, url: urls[index] })) });
+        },
+        () => {
+          if (!active) return;
+          if (++attempts < 3) timer = setTimeout(load, 250 * attempts);
+          else setError(true);
+        },
+      );
+    }
+    load();
     return () => {
       active = false;
+      if (timer !== undefined) clearTimeout(timer);
     };
-  }, [cards, mode, shown]);
+  }, [cards, mode, shown, recoveredArtwork]);
   function start(event: PointerEvent<SVGGElement>, card: Card) {
     if (event.button !== 0 || !isOneOf(panels, card.id)) return;
     event.currentTarget.setPointerCapture(event.pointerId);

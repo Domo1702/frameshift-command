@@ -25,6 +25,21 @@ export async function eliteIntelServer({
     connections++;
     socket.on('message', (data) => {
       const message = JSON.parse(data.toString());
+      // Recorder correlation belongs only to the local observer. The v1 peer never receives it.
+      for (const key of [
+        'recorder',
+        'connection_epoch',
+        'helper_epoch',
+        'cause_id',
+        'duration_ms',
+        'arrival_utc_ms',
+        'elapsed_us',
+        'recorder_generation',
+        'correlation_id',
+      ]) {
+        if (Object.hasOwn(message, key))
+          throw new Error('Unexpected diagnostic field on the v1 socket');
+      }
       messages.push(message);
       if (acknowledge && message.type === 'integration.register') {
         socket.send(
