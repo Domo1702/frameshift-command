@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { recording } from './flight-recorder';
+import type { Boundary } from './generated/Boundary';
 import {
   EliteIntelClient,
   eliteIntelDefaultAddress,
@@ -491,6 +493,32 @@ it('deduplicates pending and completed requests and rejects conflicting IDs and 
   expect(navigate).toHaveBeenCalledTimes(1);
 });
 
+it('replays a fixed offline tool timeline twice with no live socket or page navigation', async () => {
+  const script = [
+    { at: 0, action: 'call' },
+    { at: 20, action: 'call' },
+    { at: 40, action: 'commit' },
+    { at: 80, action: 'call' },
+  ] as const;
+  const replay = async () => {
+    const { client, socket, navigate } = await ready({});
+    let now = 0;
+    for (const step of script) {
+      await vi.advanceTimersByTimeAsync(step.at - now);
+      now = step.at;
+      if (step.action === 'commit') client.pageCommitted('Materials');
+      else socket.message(request());
+    }
+    const result = socket.sent.slice(1).map((item) => field(item, 'ok'));
+    expect(navigate).toHaveBeenCalledTimes(1);
+    client.stop();
+    return result;
+  };
+  const expected = await replay();
+  expect(expected).toEqual([true, true]);
+  expect(await replay()).toEqual(expected);
+});
+
 it('times out uncommitted navigation without a fabricated late success', async () => {
   const { client, socket } = await ready({});
   socket.message(request());
@@ -711,6 +739,106 @@ it('passes the page refusal on, and answers a search that never finishes before 
   vi.advanceTimersByTime(eliteIntelHgeTimeoutMs);
   expect(field(stuck.socket.sent.at(-1), 'error', 'code')).toBe('search_timeout');
   expect(signal?.aborted).toBe(true);
+});
+
+it('ignores a late HGE rejection when the next connection reuses its ID', async () => {
+  const captured: Boundary[] = [];
+  recording(1, (_generation, boundary) => {
+    captured.push(boundary);
+    return Promise.resolve(true);
+  });
+  try {
+    let failOld: (e: Error) => void = () => {};
+    const first = new Promise<never>((_, reject) => {
+      failOld = reject;
+    });
+    const find = vi
+      .fn()
+      .mockReturnValueOnce(first)
+      .mockReturnValueOnce(new Promise<never>(() => {}));
+    const { socket, sockets } = await hgeReady(find);
+    const call = hgeRequest({ material: 'Military Grade Alloys' }, 'private-id-canary');
+    socket.message(call);
+    socket.message(call);
+    socket.close();
+    await vi.advanceTimersByTimeAsync(1000);
+    const next = sockets[1];
+    next.open();
+    next.acknowledge();
+    next.message(call);
+    failOld(new Error('private-error-canary'));
+    await vi.advanceTimersByTimeAsync(1);
+    expect(next.sent.filter((m) => field(m, 'type') === 'tool_result')).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(eliteIntelHgeTimeoutMs);
+    expect(field(next.sent.at(-1), 'error', 'code')).toBe('search_timeout');
+    const events = captured.flatMap((e) => ('Intel' in e ? [e.Intel] : []));
+    const stages = events.map((e) => e.stage);
+    expect(stages).toEqual(
+      expect.arrayContaining([
+        'Duplicate',
+        'Disconnect',
+        'Aborted',
+        'Late',
+        'Timeout',
+        'ToolError',
+      ]),
+    );
+    const late = events.find((e) => e.stage === 'Late');
+    const timeout = events.find((e) => e.stage === 'Timeout');
+    expect(late?.epoch).not.toBe(timeout?.epoch);
+    expect(late?.request).not.toBe(timeout?.request);
+    expect(JSON.stringify(events)).not.toMatch(/canary|Military Grade Alloys/);
+  } finally {
+    recording(0, () => Promise.resolve(false));
+  }
+});
+
+it('keeps unmatched v1 announcements unlinked and ignores incompatible replies', async () => {
+  const events: Boundary[] = [];
+  recording(6, (_g, event) => {
+    events.push(event);
+    return Promise.resolve(true);
+  });
+  try {
+    const { socket, speechFinished } = await speaking();
+    for (const version of [2, 1]) {
+      socket.message({ version, type: 'announce_finished', id: 'unmatched-canary', ok: true });
+    }
+    await vi.advanceTimersByTimeAsync(1);
+    const unmatched = events.flatMap((e) =>
+      'Intel' in e && e.Intel.stage === 'SpeechUnmatched' ? [e.Intel] : [],
+    );
+    expect(unmatched).toHaveLength(1);
+    expect(unmatched[0].request).toBeNull();
+    expect(speechFinished).not.toHaveBeenCalled();
+    expect(JSON.stringify(events)).not.toContain('canary');
+  } finally {
+    recording(0, () => Promise.resolve(false));
+  }
+});
+
+it('correlates speech without retaining text or the peer identifier', async () => {
+  const events: Boundary[] = [];
+  recording(2, (_generation, boundary) => {
+    events.push(boundary);
+    return Promise.resolve(true);
+  });
+  try {
+    const { client, socket } = await speaking();
+    const id = 'id-canary';
+    client.announce(line(id));
+    socket.message({ version: 1, type: 'announce_result', id, ok: true });
+    socket.message({ version: 1, type: 'announce_finished', id, ok: true });
+    await vi.advanceTimersByTimeAsync(1);
+    const speech = events.flatMap((e) =>
+      'Intel' in e && e.Intel.stage.startsWith('Speech') ? [e.Intel] : [],
+    );
+    expect(speech.map((e) => e.stage)).toEqual(['SpeechSent', 'SpeechAccepted', 'SpeechFinished']);
+    expect(new Set(speech.map((e) => e.request)).size).toBe(1);
+    expect(JSON.stringify(events)).not.toMatch(/Shields down|canary/);
+  } finally {
+    recording(0, () => Promise.resolve(false));
+  }
 });
 
 const buildRequest = (tool: string, args: unknown, id = 'b1') =>

@@ -356,15 +356,23 @@ impl Engine {
             system,
             body,
         } = origin;
+        #[cfg(feature = "desktop")]
+        use crate::flight_recorder::trace::{self, Fact, Route};
         if !prefs.enabled {
+            #[cfg(feature = "desktop")]
+            trace::record(Fact::Notice(Route::Disabled));
             return;
         }
         if item.valid_until.is_some_and(|expiry| expiry <= now) {
+            #[cfg(feature = "desktop")]
+            trace::record(Fact::Notice(Route::Expired));
             return;
         }
         self.counts.evaluated += 1;
         let category = prefs.category(item.category);
         if !category.enabled || item.priority < category.minimum {
+            #[cfg(feature = "desktop")]
+            trace::record(Fact::Notice(Route::Filtered));
             return;
         }
         self.maintain(prefs, now);
@@ -395,6 +403,8 @@ impl Engine {
                         *saved = active.clone();
                     }
                     self.counts.aggregated += 1;
+                    #[cfg(feature = "desktop")]
+                    trace::record(Fact::Notice(Route::Aggregated));
                     return;
                 }
             }
@@ -418,6 +428,8 @@ impl Engine {
             .is_some_and(|at| now - at < cooldown)
         {
             self.counts.deduplicated += 1;
+            #[cfg(feature = "desktop")]
+            trace::record(Fact::Notice(Route::Duplicate));
             return;
         }
         if self.cooldowns.len() >= 256 {
@@ -425,12 +437,24 @@ impl Engine {
         }
         self.cooldowns.insert(cooldown_key, now);
         let capacity = prefs.max_visible.clamp(1, 3);
+        #[cfg(feature = "desktop")]
+        let allowed = show;
         let show = show
             && (self.active.len() < capacity
                 || self
                     .active
                     .last()
                     .is_some_and(|n| n.priority <= item.priority));
+        #[cfg(feature = "desktop")]
+        trace::record(Fact::Notice(if show {
+            Route::Visible
+        } else if !visual_eligible {
+            Route::Hidden
+        } else if !allowed {
+            Route::Policy
+        } else {
+            Route::Capacity
+        }));
         let id = format!("{source_id}-{}", item.category);
         let notice = Notice {
             id,

@@ -42,6 +42,7 @@ import { localizedErrorText } from '../lib/localized-text';
 import { navigationLayouts, textSizes, useApp } from '../lib/store';
 import type { Diagnostics } from '../lib/generated/Diagnostics';
 import { Button } from './ui/button';
+import { RecorderSettings } from './RecorderSettings';
 import { UpdateSettings } from './AppUpdates';
 import { JournalPerformanceSettings } from './JournalPerformanceSettings';
 import { NotificationSettingsPanel } from './Notifications';
@@ -590,6 +591,16 @@ export function Settings({
       },
     ],
     'Data & Updates': [
+      ...(desktop
+        ? [
+            {
+              id: 'support' as const,
+              icon: ShieldCheck,
+              summary: l10n('bundle.title'),
+              content: <RecorderSettings />,
+            },
+          ]
+        : []),
       {
         id: 'databaseAndDiagnostics',
         icon: Database,
@@ -625,6 +636,7 @@ export function Settings({
                 {l10n('settings.action.readDiagnostics')}
               </Button>
             </div>
+
             {diagnostics && (
               <div className="diagnostics">
                 <p>

@@ -1,4 +1,6 @@
 import type { Page } from './types';
+import { intelEvent } from './flight-recorder';
+import type { IntelTool } from './generated/IntelTool';
 import {
   isClientLanguage,
   voiceGameNames,
@@ -251,6 +253,20 @@ export const eliteIntelTrackRouteTool = 'frameshift_track_route';
 /** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
 export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
 export const eliteIntelHudModeTool = 'frameshift_set_hud_mode';
+const diagnosticTools = new Map<string, IntelTool>([
+  ['frameshift_open_page', 'Page'],
+  [eliteIntelHgeTool, 'Hge'],
+  [eliteIntelListBuildsTool, 'ListBuilds'],
+  [eliteIntelBuildPartsTool, 'BuildParts'],
+  [eliteIntelBuildEngineeringTool, 'BuildEngineering'],
+  [eliteIntelFindEngineerTool, 'FindEngineer'],
+  [eliteIntelPowerTargetsTool, 'PowerTargets'],
+  [eliteIntelListRoutesTool, 'ListRoutes'],
+  [eliteIntelRouteWaypointsTool, 'RouteWaypoints'],
+  [eliteIntelTrackRouteTool, 'TrackRoute'],
+  [eliteIntelTacticalHudTool, 'TacticalHud'],
+  [eliteIntelHudModeTool, 'HudMode'],
+]);
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
@@ -581,6 +597,10 @@ export class EliteIntelClient {
     this.teardown();
   }
   private teardown() {
+    if (this.pending) intelEvent('Aborted', this.epoch, this.pending.id);
+    if (this.hgePending) intelEvent('Aborted', this.epoch, this.hgePending.id);
+    for (const id of this.unfinished) intelEvent('SpeechDisconnected', this.epoch, id);
+    if (this.socket) intelEvent('Disconnect', this.epoch);
     this.epoch++;
     clearTimeout(this.retry);
     this.retry = undefined;
@@ -661,6 +681,7 @@ export class EliteIntelClient {
     this.teardown();
     if (!this.running || this.paused || !this.state.config.enabled) return;
     const epoch = this.epoch;
+    intelEvent('Connecting', epoch);
     this.update({
       phase: 'connecting',
       detail: 'Connecting to Elite Intel…',
@@ -684,6 +705,7 @@ export class EliteIntelClient {
       this.state.config.enabled &&
       !this.paused;
     this.watchdog = setTimeout(() => {
+      if (current()) intelEvent('ConnectionTimeout', epoch);
       if (current()) this.failed('Elite Intel did not accept the connection.');
     }, 5000);
     socket.onopen = () => {
@@ -694,8 +716,10 @@ export class EliteIntelClient {
         detail: 'Connected to the socket. Waiting for Elite Intel registration…',
       });
       if (!this.send(this.registration())) return;
+      intelEvent('Registering', epoch);
       this.watchdog = setTimeout(() => {
         if (!current()) return;
+        intelEvent('RegistrationTimeout', epoch);
         this.paused = true;
         this.teardown();
         this.update({
@@ -716,6 +740,7 @@ export class EliteIntelClient {
     };
   }
   private failed(message: string) {
+    intelEvent('SocketError', this.epoch);
     this.teardown();
     if (!this.running || this.paused || !this.state.config.enabled) return;
     if (!this.state.config.autoReconnect) {
@@ -776,8 +801,18 @@ export class EliteIntelClient {
       return false;
     try {
       this.socket.send(JSON.stringify(value));
+      if (object(value) && value.type === 'tool_result' && typeof value.id === 'string') {
+        intelEvent(value.ok === true ? 'ToolOk' : 'ToolError', this.epoch, value.id);
+      }
       return true;
     } catch {
+      intelEvent(
+        'SendFailed',
+        this.epoch,
+        object(value) && value.type === 'tool_result' && typeof value.id === 'string'
+          ? value.id
+          : undefined,
+      );
       this.failed('Could not send to Elite Intel.');
       return false;
     }
@@ -787,6 +822,7 @@ export class EliteIntelClient {
    * Elite Intel, so the speech worker speaks it locally instead of losing it.
    */
   announce(line: EliteIntelAnnouncement) {
+    const epoch = this.epoch;
     const sent =
       eliteIntelSpeechReady(this.state) &&
       this.send({
@@ -799,6 +835,7 @@ export class EliteIntelClient {
         critical: line.critical,
         category: line.category,
       });
+    intelEvent(sent ? 'SpeechSent' : 'Undelivered', epoch, line.id);
     if (sent) this.unfinished.add(line.id);
     else this.deps.speechFinished?.(line.id, 'undelivered');
   }
@@ -819,8 +856,11 @@ export class EliteIntelClient {
   }
   /** Withdraws a line that went stale. Elite Intel still reports it finished. */
   cancelAnnouncement(id: string) {
-    if (this.unfinished.has(id))
-      this.send({ version: 1, type: 'announce_cancel', id, source: 'frameshift-command' });
+    if (
+      this.unfinished.has(id) &&
+      this.send({ version: 1, type: 'announce_cancel', id, source: 'frameshift-command' })
+    )
+      intelEvent('SpeechCancelled', this.epoch, id);
   }
   /**
    * Asks Elite Intel to speak a fixed line now, so the commander can hear that speech works. `line.lang` is the
@@ -868,6 +908,20 @@ export class EliteIntelClient {
       this.update({ speechTestStatus: value.ok ? 'accepted' : 'refused' });
       return;
     }
+    if (this.unfinished.has(value.id)) {
+      intelEvent(
+        !value.ok
+          ? 'SpeechFailed'
+          : value.type === 'announce_result'
+            ? 'SpeechAccepted'
+            : 'SpeechFinished',
+        this.epoch,
+        value.id,
+      );
+    } else {
+      // No matching in-flight announcement. Never attach a stale completion to a reused ID.
+      intelEvent('SpeechUnmatched', this.epoch);
+    }
     // An accepted line stays unfinished until announce_finished; a refused one is over now.
     if (value.type === 'announce_result' && value.ok) return;
     if (!this.unfinished.delete(value.id)) return;
@@ -912,6 +966,14 @@ export class EliteIntelClient {
   private call(value: Record<string, unknown>) {
     const id = value.id;
     if (typeof id !== 'string' || !id.length || id.length > 128 || /[\x00-\x1f]/.test(id)) return;
+    intelEvent(
+      'ToolCall',
+      this.epoch,
+      id,
+      typeof value.tool === 'string'
+        ? (diagnosticTools.get(value.tool) ?? 'Unsupported')
+        : 'Unsupported',
+    );
     const fail: Fail = (code, message) => this.send(this.result(id, code, message));
     if (this.state.phase !== 'connected') {
       fail('not_ready', 'FrameShift registration is not complete.');
@@ -936,6 +998,7 @@ export class EliteIntelClient {
   /** Elite Intel answered the registration: connected, or stopped for good when it refused it. */
   private registered(value: Record<string, unknown>) {
     if (value.version !== 1 || value.ok !== true) {
+      intelEvent('Refused', this.epoch);
       this.paused = true;
       this.teardown();
       this.update({
@@ -948,6 +1011,7 @@ export class EliteIntelClient {
     clearTimeout(this.watchdog);
     this.watchdog = undefined;
     this.attempts = 0;
+    intelEvent('Registered', this.epoch);
     this.update({
       phase: 'connected',
       detail: 'Connected. Elite Intel can open the advertised FrameShift pages.',
@@ -970,6 +1034,7 @@ export class EliteIntelClient {
     const fingerprint = tab ? `${destination.id}/${tab.id}` : destination.id;
     const cached = this.cache.get(id);
     if (cached) {
+      intelEvent('Duplicate', this.epoch, id);
       if (cached.fingerprint !== fingerprint)
         fail('duplicate_request_id', 'This request ID was already used for a different page.');
       else if (cached.result) this.send(cached.result);
@@ -989,6 +1054,7 @@ export class EliteIntelClient {
     }
     const timer = setTimeout(() => {
       if (this.pending?.id !== id) return;
+      intelEvent('Timeout', this.epoch, id);
       this.pending = undefined;
       const result = this.result(
         id,
@@ -1039,23 +1105,32 @@ export class EliteIntelClient {
       fail('unsupported_material', 'The requested material has no HGE rule.');
       return;
     }
-    if (this.hgePending?.id === id) return;
+    if (this.hgePending?.id === id) {
+      intelEvent('Duplicate', this.epoch, id);
+      return;
+    }
     if (this.hgePending) {
       fail('busy', 'Another HGE search is still running. Please retry.');
       return;
     }
+    const epoch = this.epoch;
     const abort = new AbortController();
     const timer = setTimeout(() => {
       if (this.hgePending?.id !== id) return;
       this.hgePending = undefined;
       abort.abort();
+      intelEvent('Timeout', epoch, id);
       fail('search_timeout', 'The HGE search did not finish in time.');
     }, eliteIntelHgeTimeoutMs);
     this.hgePending = { id, timer, abort };
     const radius = typeof args.radius === 'number' ? coveringRadius(args.radius) : undefined;
     const naming = voiceGameNames(isClientLanguage(args.language) ? args.language : undefined);
     const settle = (outcome: HgeVoiceOutcome, names?: VoiceGameNames) => {
-      if (this.hgePending?.id !== id) return;
+      // IDs can repeat after reconnect. Only this invocation owns its timer and response.
+      if (this.hgePending?.abort !== abort) {
+        intelEvent('Late', epoch, id);
+        return;
+      }
       clearTimeout(timer);
       this.hgePending = undefined;
       if (!outcome.ok) {
@@ -1170,6 +1245,7 @@ export class EliteIntelClient {
     }
     const reply = (result: Result) => {
       if (epoch === this.epoch) this.send(result);
+      else intelEvent('Late', epoch, id);
     };
     outcome.then(
       (answered) => {

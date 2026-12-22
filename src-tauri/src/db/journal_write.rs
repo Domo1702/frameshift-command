@@ -49,6 +49,11 @@ impl Database {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|error| error.to_string())?;
         if !advance(&tx, batch)? {
+            #[cfg(feature = "desktop")]
+            {
+                use crate::flight_recorder::trace::{self, Fact, Job};
+                trace::record(Fact::Job(Job::CursorConflict));
+            }
             return Ok(None);
         }
         let cursor = batch.cursor;
@@ -273,6 +278,29 @@ fn insert_records(
                 admitted.code()
             ])
             .map_err(|error| error.to_string())?;
+        #[cfg(feature = "desktop")]
+        if origin == Origin::Live && crate::flight_recorder::trace::enabled() {
+            use crate::flight_recorder::{
+                trace::{self, Fact},
+                Context,
+            };
+            let admitted_link = trace::event(
+                Fact::Admission {
+                    origin: admitted.code(),
+                    fresh,
+                    silent,
+                    position: *position,
+                },
+                Context {
+                    source_utc_ms: stamp.and_then(crate::journal_fields::timestamp_ms),
+                    ..Default::default()
+                },
+            );
+            trace::during(admitted_link, || reduce(*position, event, silent))?;
+        } else {
+            reduce(*position, event, silent)?;
+        }
+        #[cfg(not(feature = "desktop"))]
         reduce(*position, event, silent)?;
         commit.added += 1;
         commit.live_added += usize::from(admitted == Origin::Live);

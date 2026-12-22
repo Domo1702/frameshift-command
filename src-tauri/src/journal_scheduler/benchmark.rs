@@ -60,6 +60,13 @@ fn synthetic(directory: &Path, files: usize, records: usize) -> u64 {
 }
 
 #[test]
+#[cfg(feature = "desktop")]
+#[ignore = "matched synthetic scheduler with recorder disabled and enabled"]
+fn measure_recorder_scheduler() {
+    crate::flight_recorder::Recorder::synthetic_comparison(measure_scheduler_and_history);
+}
+
+#[test]
 #[ignore = "matched local J5 profile"]
 fn measure_scheduler_and_history() {
     let case = std::env::var("FRAMESHIFT_J5_CASE").unwrap_or_else(|_| "multi-year".into());

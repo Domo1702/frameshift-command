@@ -1149,6 +1149,23 @@ impl Production {
         ) {
             self.changed();
             let next = self.adaptive.view.activity;
+            #[cfg(feature = "desktop")]
+            {
+                use crate::flight_recorder::{
+                    trace::{self, Fact},
+                    Context,
+                };
+                trace::event(
+                    Fact::Adaptive {
+                        activity: next,
+                        reason: self.adaptive.view.reason,
+                    },
+                    Context {
+                        revision: Some(self.revision),
+                        ..Default::default()
+                    },
+                );
+            }
             if record && eligible && self.adaptive.transition_notices() && previous != next {
                 let activity = match next {
                     HudActivity::Mining => Some("Mining"),
@@ -1184,6 +1201,12 @@ impl Production {
             .filter(|_| self.session_ms > 0)
             .map(|c| crate::combat_intel::summary(c, self.game_now(now)));
         if self.combat != next {
+            #[cfg(feature = "desktop")]
+            crate::flight_recorder::trace::projection(
+                crate::flight_recorder::trace::Projection::Combat,
+                next.is_some(),
+                None,
+            );
             self.combat = next;
             self.changed();
         }
@@ -1232,6 +1255,12 @@ impl Production {
         if self.exobiology == next {
             return;
         }
+        #[cfg(feature = "desktop")]
+        crate::flight_recorder::trace::projection(
+            crate::flight_recorder::trace::Projection::Exobiology,
+            next.is_some(),
+            Some(notify && eligible && next.as_ref().is_some_and(|v| v.notices)),
+        );
         let previous = std::mem::replace(&mut self.exobiology, next);
         self.changed();
         let Some(current) = self
@@ -1381,6 +1410,12 @@ impl Production {
         if self.mining == next {
             return;
         }
+        #[cfg(feature = "desktop")]
+        crate::flight_recorder::trace::projection(
+            crate::flight_recorder::trace::Projection::Mining,
+            next.is_some(),
+            Some(notify && eligible && next.as_ref().is_some_and(|v| v.notices)),
+        );
         let previous = std::mem::replace(&mut self.mining, next);
         self.changed();
         let Some(current) = self.mining.clone().filter(|view| notify && view.notices) else {
@@ -1774,6 +1809,17 @@ impl Production {
                     |r| r.get(0),
                 )
                 .map_err(|e| e.to_string())?;
+        }
+        #[cfg(feature = "desktop")]
+        {
+            use crate::flight_recorder::trace::{self, Fact};
+            let d = &self.diagnostics;
+            trace::record(Fact::Ingest {
+                invalid: d.invalid,
+                out_of_order: d.out_of_order,
+                replayed: d.replayed,
+                received: d.received,
+            });
         }
         self.changed();
         Ok(())
