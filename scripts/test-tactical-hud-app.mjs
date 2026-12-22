@@ -730,10 +730,7 @@ try {
       assert.equal(report.renderer.backend, 'D3D11/DirectComposition');
       assert.ok(report.telemetry.events.some((event) => event.kind === 'Bounty'));
       assert.doesNotMatch(contents, /QA Raiders|QA Authority|Journal\.|VictimFaction|rawPayload/);
-      assert.equal(
-        await ui.getByRole('button', { name: 'Download support report' }).isEnabled(),
-        true,
-      );
+      assert.equal(await ui.getByRole('button', { name: 'Download support report' }).count(), 0);
       console.log(JSON.stringify({ supportReportFixturePassed: true }));
     }
     if (args.includes('--elite-intel-fixture')) {

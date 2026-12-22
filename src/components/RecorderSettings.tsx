@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { recorderControl } from '../lib/database';
+import { SupportBundle } from './SupportBundle';
 import { Button } from './ui/button';
 
 const key = ['flight-recorder'] as const;
@@ -64,6 +65,13 @@ export function RecorderSettings() {
           </Button>
         )}
       </div>
+      {!confirm && (
+        <SupportBundle
+          key={data?.generation}
+          enabled={!!data?.recording}
+          available={!busy && !!data?.bytes}
+        />
+      )}
     </section>
   );
 }

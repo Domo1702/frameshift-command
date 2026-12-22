@@ -965,7 +965,7 @@ fn telemetry_label(telemetry: Telemetry) -> &'static str {
     }
 }
 
-fn executable(app: &tauri::AppHandle) -> Option<PathBuf> {
+pub(crate) fn executable(app: &tauri::AppHandle) -> Option<PathBuf> {
     let name = if cfg!(windows) {
         "frameshift-tactical-hud.exe"
     } else {

@@ -1,4 +1,35 @@
 {
+  "bundle": {
+    "title": "Paquete de soporte cifrado",
+    "detail": "Revisa la actividad registrada, la aplicación, la plataforma y el renderizador. El historial puede estar incompleto. Guarda el archivo localmente y compártelo en privado. No se envía nada automáticamente.",
+    "range": "Intervalo",
+    "Quarter": "Últimos 15 minutos",
+    "Hour": "Última hora",
+    "Session": "Grabación actual",
+    "description": "Síntoma (opcional)",
+    "none": "Ninguno",
+    "MissingHud": "HUD ausente",
+    "Delayed": "Actualizaciones tardías",
+    "Connection": "Problema de conexión",
+    "Startup": "Problema de inicio",
+    "review": "Revisar paquete",
+    "busy": "Preparando…",
+    "Empty": "Sin datos útiles o selección demasiado grande. Comprueba la grabación y reduce el intervalo.",
+    "Failed": "Vuelve a revisar y elige un archivo .fslk nuevo fuera de las carpetas del diario.",
+    "Saved": "Archivo cifrado guardado.",
+    "Cancelled": "Guardado cancelado.",
+    "size": "{{events}} eventos · {{bytes}} bytes · {{gaps}} descartados · {{recovered}} sesiones interrumpidas",
+    "journal": "Diario y estado",
+    "hud": "HUD",
+    "helper": "Renderizador",
+    "snapshot": "Instantáneas",
+    "intel": "Elite Intel y voz",
+    "checkpoints": "Puntos de control",
+    "missing": "Sin registros",
+    "identity": "Renderizador sin identificar.",
+    "unavailable": "Solo revisión. Falta la clave del destinatario o la revisión. Tamaño sin cifrado.",
+    "save": "Guardar archivo cifrado"
+  },
   "recorder": {
     "title": "Registrador de vuelo",
     "detail": "Registra localmente el procesamiento del diario, la actividad y visibilidad del HUD, el rendimiento gráfico, la entrega de instantáneas y el estado de solicitudes y voz de Elite Intel. Sin texto del chat ni de voz. Sin envíos. Hasta 100 MiB durante siete días.",
@@ -460,6 +491,7 @@
     }
   },
   "groups": {
+    "support": "Soporte y diagnóstico",
     "journalPerformance": "Diario y rendimiento",
     "journalFolder": "Carpeta del diario",
     "interface": "Interfaz",

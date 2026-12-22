@@ -1,4 +1,5 @@
-//! Opt-in diagnostic recording. Only the worker touches storage. Producers never wait for it.
+//! Opt-in diagnostics. The worker owns storage mutations. Export reads a bounded inventory separately.
+pub(crate) mod bundle;
 mod schema;
 pub(crate) mod trace;
 pub(crate) use schema::Context;
@@ -52,6 +53,7 @@ impl RecorderStatus {
 }
 
 enum Message {
+    Inventory(SyncSender<Option<bundle::Inventory>>),
     Control(RecorderAction, SyncSender<RecorderStatus>),
     Data(u64, Observation),
     Wake,
@@ -64,6 +66,7 @@ struct Health {
     next_token: AtomicU64,
     web_budget: AtomicU64,
     stopping: AtomicBool,
+    bundles: bundle::Cache,
 }
 
 pub(crate) struct Recorder {
@@ -234,6 +237,7 @@ impl Worker {
     }
 
     fn maintain(&mut self) -> io::Result<()> {
+        self.health.bundles.expire();
         let Some(session) = self.session.as_mut() else {
             if self.last_rotation.elapsed() >= Duration::from_secs(3600) {
                 if let Some(store) = self.store.as_mut() {
@@ -359,7 +363,23 @@ impl Worker {
                 last_service = Instant::now();
             }
             let result = match receiver.recv_timeout(Duration::from_secs(1)) {
+                Ok(Message::Inventory(reply)) => {
+                    let inventory = self
+                        .store
+                        .as_ref()
+                        .and_then(|store| store.files().ok())
+                        .map(|files| bundle::Inventory {
+                            files,
+                            session: self.session.as_ref().map(|s| s.id),
+                            at: chrono::Utc::now().timestamp_millis(),
+                        });
+                    let _ = reply.try_send(inventory);
+                    Ok(())
+                }
                 Ok(Message::Control(action, reply)) => {
+                    if matches!(action, RecorderAction::Clear) {
+                        self.health.bundles.invalidate();
+                    }
                     if self.act(action).is_err() {
                         self.fail();
                     }

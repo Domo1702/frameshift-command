@@ -164,7 +164,13 @@ Dedicated journal and HUD supervisor threads bind a producer from `flight_record
 The main window uses `flight_recorder` for consent, status and deletion. The rate-limited
 `recorder_boundary` command accepts only Rust-generated snapshot and Elite Intel observation
 types from `src/lib/flight-recorder.ts`. Raw snapshots, journal data and free text are excluded.
-See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage.
+The main window's Support & Diagnostics group uses `src/lib/support.ts` to call
+`review_bundle` and `save_bundle` in `flight_recorder/bundle.rs`. The worker snapshots file
+lengths. A separate blocking task reads verified records, rebuilds a fixed package and seals
+it using an embedded public recipient. A one-use token selects the reviewed ciphertext for
+a native save dialog. The HUD JSON report is view-only. The client has no private-key interface.
+See [Flight Recorder](docs/FLIGHT-RECORDER.md) for retention, privacy and coverage and
+[the bundle format](docs/FLIGHT-RECORDER-BUNDLES.md) for key provisioning and validation.
 
 ## Front end (`src`)
 

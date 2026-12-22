@@ -146,7 +146,7 @@ impl Store {
         Ok(())
     }
 
-    fn files(&self) -> io::Result<Vec<(SystemTime, PathBuf, u64)>> {
+    pub(super) fn files(&self) -> io::Result<Vec<(SystemTime, PathBuf, u64)>> {
         let mut files = Vec::new();
         for entry in fs::read_dir(&self.root)? {
             let path = entry?.path();
@@ -241,6 +241,17 @@ fn finalize(path: &Path) -> io::Result<()> {
 }
 
 fn valid_prefix(path: &Path, len: u64) -> io::Result<u64> {
+    visit(path, len, |_| Ok(()))
+}
+
+pub(super) fn visit(
+    path: &Path,
+    len: u64,
+    mut accept: impl FnMut(Event) -> io::Result<()>,
+) -> io::Result<u64> {
+    if !checked(path, false)? {
+        return Err(invalid());
+    }
     if len > SEGMENT {
         return Err(invalid());
     }
@@ -253,7 +264,7 @@ fn valid_prefix(path: &Path, len: u64) -> io::Result<u64> {
         .map_err(|_| invalid())?
         .to_be_bytes();
     let mut sequence = u64::from_str_radix(first, 16).map_err(|_| invalid())?;
-    let mut file = File::open(path)?;
+    let mut file = io::BufReader::new(File::open(path)?.take(len));
     let mut pos = 0;
     while len - pos >= 36 {
         let mut size = [0; 4];
@@ -274,6 +285,7 @@ fn valid_prefix(path: &Path, len: u64) -> io::Result<u64> {
             return Err(invalid());
         }
         sequence = sequence.checked_add(1).ok_or_else(invalid)?;
+        accept(event)?;
         pos += 36 + size as u64;
     }
     Ok(pos)

@@ -11,9 +11,11 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [features]
 preview = ["desktop"]
 default = []
-desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:notify", "dep:tracing-subscriber", "dep:tracing-appender", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-updater", "dep:keyring", "dep:tauri-build", "dep:webview2-com", "dep:windows", "dep:rsa", "dep:ring", "dep:rand", "dep:base64", "dep:zeroize"]
 
 [build-dependencies]
+rsa = { version = "0.9", default-features = false, features = ["std"], optional = true }
+base64 = { version = "0.22", optional = true }
 tauri-build = { version = "2", features = [], optional = true }
 
 [dependencies]
@@ -22,6 +24,11 @@ serde_json = "1"
 rusqlite = { version = "0.41.1", features = ["bundled", "backup", "fallible_uint"] }
 chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
+rsa = { version = "0.9", default-features = false, features = ["std"], optional = true }
+ring = { version = "0.17", optional = true }
+rand = { version = "0.8", optional = true }
+zeroize = { version = "1", optional = true }
+tempfile = "3"
 getrandom = "0.3"
 notify = { version = "8", optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
@@ -37,8 +44,7 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 tracing-appender = { version = "0.2", optional = true }
 ts-rs = { version = "12", features = ["serde-json-impl", "chrono-impl", "no-serde-warnings"] }
 
-[dev-dependencies]
-tempfile = "3"
+
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Persist credentials in the desktop Secret Service (GNOME Keyring / KWallet)
@@ -54,4 +60,3 @@ windows-sys = { version = "0.61.2", features = ["Win32_Security_Authorization", 
 name = "frameshift-command"
 path = "src/main.rs"
 required-features = ["desktop"]
-

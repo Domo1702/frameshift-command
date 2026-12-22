@@ -1959,6 +1959,8 @@ pub fn run() {
             set_explorer_workspace,
             diagnostics,
             crate::flight_recorder::flight_recorder,
+            crate::flight_recorder::bundle::review_bundle,
+            crate::flight_recorder::bundle::save_bundle,
             crate::flight_recorder::trace::recorder_boundary,
             export_backup,
             start_demo,

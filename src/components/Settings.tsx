@@ -591,6 +591,16 @@ export function Settings({
       },
     ],
     'Data & Updates': [
+      ...(desktop
+        ? [
+            {
+              id: 'support' as const,
+              icon: ShieldCheck,
+              summary: l10n('bundle.title'),
+              content: <RecorderSettings />,
+            },
+          ]
+        : []),
       {
         id: 'databaseAndDiagnostics',
         icon: Database,
@@ -626,7 +636,7 @@ export function Settings({
                 {l10n('settings.action.readDiagnostics')}
               </Button>
             </div>
-            {desktop && <RecorderSettings />}
+
             {diagnostics && (
               <div className="diagnostics">
                 <p>

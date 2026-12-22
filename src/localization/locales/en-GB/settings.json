@@ -1,4 +1,35 @@
 {
+  "bundle": {
+    "title": "Encrypted support bundle",
+    "detail": "Review recorded activity, app and platform details and helper identity. History may be incomplete. Save locally and share privately. Nothing is sent automatically.",
+    "range": "Time range",
+    "Quarter": "Last 15 minutes",
+    "Hour": "Last hour",
+    "Session": "Current recording session",
+    "description": "Symptom (optional)",
+    "none": "None",
+    "MissingHud": "HUD missing",
+    "Delayed": "Delayed updates",
+    "Connection": "Connection issue",
+    "Startup": "Startup issue",
+    "review": "Review bundle",
+    "busy": "Preparing…",
+    "Empty": "No usable records or selection too large. Check recording and try a shorter range.",
+    "Failed": "Review again and choose a new .fslk file outside journal folders.",
+    "Saved": "Encrypted file saved.",
+    "Cancelled": "Save cancelled.",
+    "size": "{{events}} events · {{bytes}} bytes · {{gaps}} dropped · {{recovered}} interrupted sessions",
+    "journal": "Journal and state",
+    "hud": "HUD",
+    "helper": "Renderer",
+    "snapshot": "Snapshots",
+    "intel": "Elite Intel and voice",
+    "checkpoints": "Checkpoints",
+    "missing": "No records",
+    "identity": "Helper identity unavailable.",
+    "unavailable": "Review only. This build lacks a recipient key or revision. Size excludes encryption.",
+    "save": "Save encrypted file"
+  },
   "recorder": {
     "title": "Flight Recorder",
     "detail": "Records local journal processing, HUD activity and visibility, renderer performance, snapshot delivery and Elite Intel request and speech status. No chat, speech text or uploads. Up to 100 MiB for seven days.",
@@ -457,6 +488,7 @@
     }
   },
   "groups": {
+    "support": "Support & Diagnostics",
     "journalPerformance": "Journal & Performance",
     "journalFolder": "Journal folder",
     "interface": "Interface",

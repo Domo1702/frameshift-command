@@ -2,7 +2,7 @@
 
 ## Using it
 
-In the desktop app, open **Settings → Data & Updates → Database & Diagnostics**.
+In the desktop app, open **Settings → Data & Updates → Support & Diagnostics**.
 Flight Recorder starts off. Enable it to record local lifecycle, journal processing, HUD, snapshot and integration diagnostics.
 It remembers the choice for that channel. Disabling closes the session and keeps existing history.
 **Clear recording history** asks for confirmation, stops recording, turns off future recording
@@ -16,7 +16,9 @@ If storage fails, recording stops. Check the setting after correcting storage ac
 A saved opt-in may still be active on the next launch. Only the main desktop window can
 request Status, Enable, Disable or Clear. Browser fixtures have no recording controls.
 
-There is no upload, bundle generation or offline session replay in this phase.
+Use **Review bundle** to inspect the selected range and missing sources before saving an
+encrypted file. A build without a recipient or source revision allows review only.
+See [encrypted support bundles](FLIGHT-RECORDER-BUNDLES.md). No upload or offline replay is provided.
 
 ## Ownership and privacy
 
@@ -253,7 +255,5 @@ higher in all three pairs. No run reported a drop. Enabled runs wrote 280,602 to
 effects or normal variation. Repeat with alternating order before drawing conclusions
 about live latency.
 
-Phase 3 awaits approval. The proposed scope is a support panel with range and category
-review, bounded encrypted local export and validation with disposable test keys. A
-maintainer must supply the FrameShift recipient public key for real exports and retain
-the private key outside this project. No automatic upload is planned.
+Phase 3 adds [encrypted support bundles](FLIGHT-RECORDER-BUNDLES.md). The maintainer
+retains the private key outside this project.

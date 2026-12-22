@@ -1,4 +1,35 @@
 {
+  "bundle": {
+    "title": "Dossier d’assistance chiffré",
+    "detail": "Vérifiez l’activité enregistrée, l’application, la plateforme et le moteur de rendu. L’historique peut être incomplet. Enregistrez en local et partagez en privé. Aucun envoi automatique.",
+    "range": "Période",
+    "Quarter": "15 dernières minutes",
+    "Hour": "Dernière heure",
+    "Session": "Enregistrement actuel",
+    "description": "Symptôme (facultatif)",
+    "none": "Aucun",
+    "MissingHud": "HUD absent",
+    "Delayed": "Mises à jour tardives",
+    "Connection": "Problème de connexion",
+    "Startup": "Problème au démarrage",
+    "review": "Vérifier le dossier",
+    "busy": "Préparation…",
+    "Empty": "Données absentes ou sélection trop grande. Vérifiez l’enregistrement et réduisez la période.",
+    "Failed": "Vérifiez à nouveau et choisissez un nouveau fichier .fslk hors des dossiers du journal.",
+    "Saved": "Fichier chiffré enregistré.",
+    "Cancelled": "Enregistrement annulé.",
+    "size": "{{events}} événements · {{bytes}} octets · {{gaps}} ignorés · {{recovered}} sessions interrompues",
+    "journal": "Journal et état",
+    "hud": "HUD",
+    "helper": "Moteur de rendu",
+    "snapshot": "Instantanés",
+    "intel": "Elite Intel et voix",
+    "checkpoints": "Points de contrôle",
+    "missing": "Aucune donnée",
+    "identity": "Moteur non identifié.",
+    "unavailable": "Consultation uniquement. Clé du destinataire ou révision manquante. Taille avant chiffrement.",
+    "save": "Enregistrer le fichier chiffré"
+  },
   "recorder": {
     "title": "Enregistreur de vol",
     "detail": "Enregistre localement le traitement du journal, l’activité et la visibilité du HUD, les performances du rendu, la livraison des instantanés et l’état des requêtes et de la synthèse vocale Elite Intel. Aucun texte de discussion ou de synthèse vocale. Aucun envoi. Jusqu’à 100 Mio pendant sept jours.",
@@ -460,6 +491,7 @@
     }
   },
   "groups": {
+    "support": "Assistance et diagnostic",
     "journalPerformance": "Journaux et performances",
     "journalFolder": "Dossier du journal",
     "interface": "Interface",
