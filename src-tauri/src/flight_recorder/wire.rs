@@ -84,6 +84,7 @@ pub(crate) enum IntelTool {
     HudMode,
     Mirror,
     SeatPosition,
+    Scroll,
     Unsupported,
 }
 

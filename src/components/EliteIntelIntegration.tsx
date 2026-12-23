@@ -13,6 +13,7 @@ import { routeVoice } from '../lib/route-voice';
 import { powerplayVoice } from '../lib/powerplay-voice';
 import { hudModeVoice, hudVoice } from '../lib/hud-voice';
 import { mirrorVoice, mirrorVoiceAvailable, onAvailability } from '../lib/mirror-voice';
+import { scrollVoice } from '../lib/scroll-voice';
 import { seatVoice, seatVoiceAvailable } from '../lib/seat-voice';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
@@ -62,6 +63,7 @@ export const eliteIntel = new EliteIntelClient({
     available: seatVoiceAvailable,
     onChange: (listener) => onAvailability(seatVoiceAvailable, listener),
   },
+  scroll: scrollVoice,
   labels: {
     translate: (key) => {
       const [namespace, path] = key.split(':');

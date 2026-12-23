@@ -15,6 +15,7 @@ import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 import type { HudModeVoice, HudVoice, HudVoiceAction } from './hud-voice';
 import type { MirrorVoice, MirrorVoiceAction } from './mirror-voice';
+import type { ScrollVoice, ScrollVoiceDirection } from './scroll-voice';
 import type { SeatVoice } from './seat-voice';
 import { modes as hudModes } from './tactical-hud/model';
 import type { EngineeringVoice } from './engineering-voice';
@@ -259,6 +260,8 @@ export const eliteIntelHudModeTool = 'frameshift_set_hud_mode';
 export const eliteIntelMirrorTool = 'frameshift_mirror';
 /** Captures the seated reference; declared only while the Tactical HUD is set to show in a headset. */
 export const eliteIntelSeatTool = 'frameshift_capture_seat_position';
+/** Scrolls the page FrameShift has open; declared at registration. */
+export const eliteIntelScrollTool = 'frameshift_scroll';
 const diagnosticTools = new Map<string, IntelTool>([
   ['frameshift_open_page', 'Page'],
   [eliteIntelHgeTool, 'Hge'],
@@ -274,6 +277,7 @@ const diagnosticTools = new Map<string, IntelTool>([
   [eliteIntelHudModeTool, 'HudMode'],
   [eliteIntelMirrorTool, 'Mirror'],
   [eliteIntelSeatTool, 'SeatPosition'],
+  [eliteIntelScrollTool, 'Scroll'],
 ]);
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
 const mirrorActions = [
@@ -282,6 +286,12 @@ const mirrorActions = [
   'toggle',
   'status',
 ] as const satisfies readonly MirrorVoiceAction[];
+const scrollDirections = [
+  'up',
+  'down',
+  'top',
+  'bottom',
+] as const satisfies readonly ScrollVoiceDirection[];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = {
@@ -561,6 +571,8 @@ export class EliteIntelClient {
         available: () => boolean;
         onChange: (listener: () => void) => () => void;
       };
+      /** Scrolls the open page. Without it, the tool is not declared to Elite Intel. */
+      scroll?: ScrollVoice;
       /**
        * Page names in FrameShift's display language, and word of a change to it, so Elite Intel names a page as
        * the commander sees it. `translate` answers nothing for a key it cannot translate. Without it, the English
@@ -1212,8 +1224,18 @@ export class EliteIntelClient {
    * FrameShift was given what answers it.
    */
   private toolHandlers(): ReadonlyMap<string, ToolHandler> {
-    const { findHge, shipBuilds, engineering, routes, powerplay, hud, hudMode, mirror, seat } =
-      this.deps;
+    const {
+      findHge,
+      shipBuilds,
+      engineering,
+      routes,
+      powerplay,
+      hud,
+      hudMode,
+      mirror,
+      seat,
+      scroll,
+    } = this.deps;
     const handlers = new Map<string, ToolHandler>();
     if (findHge)
       handlers.set(eliteIntelHgeTool, (id, args, fail) => this.findHge(id, args, fail, findHge));
@@ -1263,6 +1285,10 @@ export class EliteIntelClient {
     if (seat?.available())
       handlers.set(eliteIntelSeatTool, (id, args, fail) =>
         this.captureSeat(id, args, fail, seat.capture),
+      );
+    if (scroll)
+      handlers.set(eliteIntelScrollTool, (id, args, fail) =>
+        this.scrollPage(id, args, fail, scroll),
       );
     return handlers;
   }
@@ -1369,6 +1395,21 @@ export class EliteIntelClient {
     this.answer(id, voice(), {
       code: 'capture_failed',
       message: 'FrameShift could not capture the seat position.',
+    });
+  }
+  /** Scrolls the page that is open, saying whether anything moved. No page opens. */
+  private scrollPage(id: string, args: unknown, fail: Fail, voice: ScrollVoice) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'direction') ||
+      !isOneOf(scrollDirections, args.direction)
+    ) {
+      fail('invalid_arguments', 'Supply a direction of up, down, top or bottom.');
+      return;
+    }
+    this.answer(id, voice(args.direction), {
+      code: 'scroll_failed',
+      message: 'FrameShift could not scroll its page.',
     });
   }
   /** Lists the saved routes, showing the Route Planner meanwhile. Elite Intel never sends a route here. */

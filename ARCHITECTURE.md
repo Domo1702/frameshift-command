@@ -273,6 +273,7 @@ wired to an adapter in `src/lib` that `EliteIntelIntegration.tsx` supplies:
 | `frameshift_set_hud_mode` (select a saved or temporary HUD layout) | `hud-voice.ts`, through the existing HUD settings and adaptive resolver |
 | `frameshift_mirror` (show, hide or report the VR cockpit mirror; declared only while it is enabled) | `mirror-voice.ts` |
 | `frameshift_capture_seat_position` (capture the VR seated reference; declared while the HUD shows in a headset) | `seat-voice.ts` |
+| `frameshift_scroll` (scroll the page that is open) | `scroll-voice.ts` |
 
 Game names in tool answers come from `voice-game-names.ts`. Besides answering tools, FrameShift sends two things of
 its own: the speech requests described under Voice above, and, when a market alert points at another system, an

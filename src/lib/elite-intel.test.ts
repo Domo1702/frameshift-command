@@ -92,6 +92,7 @@ type Tools = Pick<
   | 'hudMode'
   | 'mirror'
   | 'seat'
+  | 'scroll'
 >;
 function fixture(saved: unknown = config, tools: Tools = {}) {
   const sockets: FakeSocket[] = [],
@@ -1300,6 +1301,29 @@ it('captures the seat position while it is declared, passing what kept it from h
   const sent = socket.sent.length;
   changed();
   expect(socket.sent).toHaveLength(sent);
+});
+
+it('scrolls the open page without opening one, and refuses bad arguments', async () => {
+  const tool = 'frameshift_scroll';
+  const { socket, navigate, scroll } = await ready({
+    scroll: vi.fn().mockResolvedValue({ ok: true, moved: false }),
+  });
+  expect(toolNames(socket.sent[0])).toEqual([tool]);
+  for (const direction of ['up', 'down', 'top', 'bottom']) {
+    socket.message(buildRequest(tool, { direction }, direction));
+    expect(scroll).toHaveBeenLastCalledWith(direction);
+    await vi.waitFor(() =>
+      expect(socket.sent.at(-1)).toMatchObject({ id: direction, ok: true, data: { moved: false } }),
+    );
+  }
+  expect(navigate).not.toHaveBeenCalled();
+
+  scroll.mockClear();
+  for (const [index, args] of [{}, { direction: 'left' }, { direction: 'up', x: 1 }].entries()) {
+    socket.message(buildRequest(tool, args, `bad-${index}`));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(scroll).not.toHaveBeenCalled();
 });
 
 it('declares the Tactical HUD tool only when it can answer it', async () => {

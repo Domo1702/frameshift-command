@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { eliteIntelServer, openPage, selectHudMode } from '../elite-intel-server.mjs';
+import { eliteIntelServer, openPage, scrollPage, selectHudMode } from '../elite-intel-server.mjs';
 
 async function settings(page: Page) {
   await page
@@ -95,6 +95,47 @@ test('a real socket opens every advertised page, returns correlated results and 
       });
     }
     expect(errors).toEqual([]);
+  } finally {
+    await server.close();
+  }
+});
+
+test('scrolls the open page by a step and to its ends, saying when it is there already', async ({
+  page,
+}) => {
+  const server = await eliteIntelServer();
+  try {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Load replay', exact: true }).click();
+    await expect(page.getByLabel('Commander profile')).not.toHaveValue('');
+    await connect(page, server.address);
+    server.send(openPage('materials', 'materials'));
+    await expect
+      .poll(() => server.messages.find((m) => m.id === 'materials'))
+      .toMatchObject({ ok: true });
+    const { position, visible, end } = await page.evaluate(() => {
+      const root = document.documentElement;
+      return {
+        position: root.scrollTop,
+        visible: root.clientHeight,
+        end: root.scrollHeight - root.clientHeight,
+      };
+    });
+    expect(end).toBeGreaterThan(visible * 0.8);
+    expect(position).toBe(0);
+    for (const [direction, id, moved, top] of [
+      ['up', 'already-top', false, 0],
+      ['down', 'one-step', true, visible * 0.8],
+      ['bottom', 'to-bottom', true, end],
+      ['top', 'to-top', true, 0],
+    ] as const) {
+      server.send(scrollPage(direction, id));
+      await expect
+        .poll(() => server.messages.find((m) => m.id === id))
+        .toMatchObject({ ok: true, data: { moved } });
+      const now = await page.evaluate(() => document.documentElement.scrollTop);
+      expect(Math.abs(now - top)).toBeLessThanOrEqual(1);
+    }
   } finally {
     await server.close();
   }
