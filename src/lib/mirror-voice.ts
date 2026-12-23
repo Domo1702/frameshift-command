@@ -1,9 +1,10 @@
 // Elite Intel shows and hides the VR cockpit mirror through the same renderer actions as the Tactical HUD page.
 
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { desktop } from './bridge';
 import type { Config } from './tactical-hud/model';
-import { hudPresentation, useHud, type NativeStatus } from './tactical-hud/store';
+import { includesHeadset } from './tactical-hud/vr';
+import { hudPresentation, onAvailability, useHud, type NativeStatus } from './tactical-hud/store';
 
 export type MirrorVoiceAction = 'show' | 'hide' | 'toggle' | 'status';
 /** Why the mirror is, or is not, on screen: the protocol's own words, not the renderer's (`docs/ELITE-INTEL.md`). */
@@ -53,29 +54,29 @@ const settleWaitMs = 3000;
 const statusPollMs = 350;
 
 /** What each renderer state means: whether the mirror is switched on in it, and what to tell the commander. */
-const rendererStates: Record<string, [requested: boolean, reason: MirrorVoiceReason]> = {
-  visible: [true, 'visible'],
-  'mirror-hidden': [false, 'hidden'],
-  'mirror-starting': [true, 'starting'],
-  'mirror-resizing': [true, 'starting'],
-  'parent-suppressed': [true, 'suppressed'],
-  dashboard: [true, 'suppressed'],
-  'tracking-unavailable': [true, 'headset_unavailable'],
-  'mirror-source': [true, 'window_unavailable'],
-  'mirror-stalled': [true, 'failed'],
-  'mirror-failed': [true, 'failed'],
-  'submission-failed': [false, 'failed'],
-  'calibration-required': [false, 'calibration_required'],
-  'mirror-ineligible': [false, 'not_in_cockpit'],
-  'unverified-scene': [false, 'not_in_cockpit'],
-  'headset-unavailable': [false, 'headset_unavailable'],
-  'runtime-unavailable': [false, 'headset_unavailable'],
-  'runtime-inactive': [false, 'headset_unavailable'],
-  'runtime-not-installed': [false, 'headset_unavailable'],
-  'loader-unavailable': [false, 'headset_unavailable'],
-  'incompatible-runtime': [false, 'headset_unavailable'],
-  'initialization-failed': [false, 'headset_unavailable'],
-};
+const rendererStates = new Map<string, readonly [requested: boolean, reason: MirrorVoiceReason]>([
+  ['visible', [true, 'visible']],
+  ['mirror-hidden', [false, 'hidden']],
+  ['mirror-starting', [true, 'starting']],
+  ['mirror-resizing', [true, 'starting']],
+  ['parent-suppressed', [true, 'suppressed']],
+  ['dashboard', [true, 'suppressed']],
+  ['tracking-unavailable', [true, 'headset_unavailable']],
+  ['mirror-source', [true, 'window_unavailable']],
+  ['mirror-stalled', [true, 'failed']],
+  ['mirror-failed', [true, 'failed']],
+  ['submission-failed', [false, 'failed']],
+  ['calibration-required', [false, 'calibration_required']],
+  ['mirror-ineligible', [false, 'not_in_cockpit']],
+  ['unverified-scene', [false, 'not_in_cockpit']],
+  ['headset-unavailable', [false, 'headset_unavailable']],
+  ['runtime-unavailable', [false, 'headset_unavailable']],
+  ['runtime-inactive', [false, 'headset_unavailable']],
+  ['runtime-not-installed', [false, 'headset_unavailable']],
+  ['loader-unavailable', [false, 'headset_unavailable']],
+  ['incompatible-runtime', [false, 'headset_unavailable']],
+  ['initialization-failed', [false, 'headset_unavailable']],
+]);
 /** Switched off, the renderer takes a request to show the mirror only from these; from the rest it drops it. */
 const showable: readonly MirrorVoiceReason[] = ['hidden', 'failed', 'shortcut_busy'];
 
@@ -85,10 +86,18 @@ const controls: MirrorControls = {
   read: () => hudPresentation(),
 };
 
-export const mirrorVoice: MirrorVoice = (action) => controlMirror(action, controls);
+/**
+ * The mirror tool as the Elite Intel client takes it: offered while `available`, with word of a change to that so
+ * FrameShift registers again.
+ */
+export const mirrorTool = {
+  control: (action: MirrorVoiceAction) => controlMirror(action, controls),
+  available: mirrorVoiceAvailable,
+  onChange: (listener: () => void) => onAvailability(mirrorVoiceAvailable, listener),
+};
 
 /** Whether the commander enabled the cockpit mirror, which only the Windows application has. */
-export function mirrorVoiceAvailable() {
+function mirrorVoiceAvailable() {
   const { ready, configuration, config } = useHud.getState();
   return (
     desktop &&
@@ -96,17 +105,6 @@ export function mirrorVoiceAvailable() {
     ready &&
     (configuration ?? config).vr.mirror
   );
-}
-
-/** Calls `listener` whenever what `available` reads from the HUD's settings changes. */
-export function onAvailability(available: () => boolean, listener: () => void) {
-  let known = available();
-  return useHud.subscribe(() => {
-    const now = available();
-    if (now === known) return;
-    known = now;
-    listener();
-  });
 }
 
 export async function controlMirror(
@@ -156,7 +154,7 @@ export function headsetOff(config: {
   vr: Pick<Config['vr'], 'target'>;
 }): 'hud_off' | 'vr_off' | undefined {
   if (!config.enabled || config.mode === 'disabled') return 'hud_off';
-  return config.vr.target === 'desktop' || config.vr.target === 'disabled' ? 'vr_off' : undefined;
+  return includesHeadset(config.vr.target) ? undefined : 'vr_off';
 }
 
 export function mirrorState({ emergency, test, vr }: MirrorStatus): MirrorVoiceState {
@@ -164,15 +162,12 @@ export function mirrorState({ emergency, test, vr }: MirrorStatus): MirrorVoiceS
   if (vr.mirrorReason === 'mirror-key-busy')
     return { ok: true, requested: null, visible: null, reason: 'shortcut_busy' };
   // A test preview, a renderer that is not running yet and any state this code does not know.
-  if (test || !Object.hasOwn(rendererStates, vr.mirrorReason)) return notShown('unavailable');
-  const [requested, reason] = rendererStates[vr.mirrorReason];
+  const known = rendererStates.get(vr.mirrorReason);
+  if (test || !known) return notShown('unavailable');
+  const [requested, reason] = known;
   return { ok: true, requested, visible: reason === 'visible', reason };
 }
 
 function notShown(reason: MirrorVoiceReason): MirrorVoiceState {
   return { ok: true, requested: false, visible: false, reason };
-}
-
-function refusal(code: string, message: string): Refusal {
-  return { ok: false, code, message };
 }

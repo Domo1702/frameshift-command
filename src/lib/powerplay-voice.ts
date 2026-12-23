@@ -1,4 +1,5 @@
-import { commanderFid, type Refusal } from './build-parts';
+import { commanderFid } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { isOneOf, keysOf } from './closed-sets';
 import { profile, type PowerSystem } from './powerplay';
 import {
@@ -110,11 +111,7 @@ export const powerplayVoice: PowerplayVoice = {
     await loadPowerWorkspace(scope);
     const state = usePowerWorkspace.getState();
     if (!state.loaded[scope])
-      return {
-        ok: false,
-        code: 'lookup_failed',
-        message: 'FrameShift could not read its targets.',
-      };
+      return refusal('lookup_failed', 'FrameShift could not read its targets.');
     const here = coordinates(commander.system?.StarPos);
     return {
       ok: true,

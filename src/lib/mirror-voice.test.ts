@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  controlMirror,
-  mirrorVoiceAvailable,
-  onAvailability,
-  type MirrorVoiceAction,
-} from './mirror-voice';
+import { controlMirror, mirrorTool, type MirrorVoiceAction } from './mirror-voice';
 import { defaults, type Config } from './tactical-hud/model';
 import { useHud } from './tactical-hud/store';
 
@@ -181,15 +176,15 @@ it('is available only on Windows with the mirror enabled, and says when that cha
   try {
     useHud.setState({ ready: true, configuration: null, config: defaults() });
     const changed = vi.fn();
-    const stop = onAvailability(mirrorVoiceAvailable, changed);
-    expect(mirrorVoiceAvailable()).toBe(false);
+    const stop = mirrorTool.onChange(changed);
+    expect(mirrorTool.available()).toBe(false);
     useHud.setState({ config: flying() });
-    expect(mirrorVoiceAvailable()).toBe(true);
+    expect(mirrorTool.available()).toBe(true);
     useHud.setState({ now: 1 });
     expect(changed).toHaveBeenCalledOnce();
     stop();
     userAgent.mockReturnValue('X11; Linux x86_64');
-    expect(mirrorVoiceAvailable()).toBe(false);
+    expect(mirrorTool.available()).toBe(false);
   } finally {
     useHud.setState(original);
     userAgent.mockRestore();

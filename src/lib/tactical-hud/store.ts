@@ -353,6 +353,28 @@ function mergeFailedPreference(current: Config, submitted: Config, previous: Con
   return readConfig(restored);
 }
 
+/**
+ * A fresh request to capture the seated reference, for `vrCalibration`. The renderer captures whenever the value
+ * changes. It reads it as an unsigned 32-bit number, where 0 means forget the position, so this stays in 1…2³²−1.
+ */
+export function newCalibrationRequest() {
+  return (Date.now() % 4294967295) + 1;
+}
+
+/**
+ * Calls `listener` whenever what `available` reads from the HUD's state changes, such as whether a tool that
+ * depends on a HUD setting can be offered.
+ */
+export function onAvailability(available: () => boolean, listener: () => void) {
+  let known = available();
+  return useHud.subscribe(() => {
+    const now = available();
+    if (now === known) return;
+    known = now;
+    listener();
+  });
+}
+
 export async function hudPresentation(refreshScene = false) {
   if (refreshScene) await sceneSync?.();
   return command<NativeStatus>('tactical_hud_status');

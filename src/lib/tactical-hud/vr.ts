@@ -5,6 +5,8 @@ export const vrTargets = ['desktop', 'headset', 'automatic', 'both', 'disabled']
 export const vrSlots = ['left', 'right', 'notice', 'strip'] as const;
 export type VrTarget = (typeof vrTargets)[number];
 export type VrSlot = (typeof vrSlots)[number];
+/** Whether the HUD shows in a headset with this presentation target, alone or alongside the desktop. */
+export const includesHeadset = (target: VrTarget) => target !== 'desktop' && target !== 'disabled';
 export type VrPanel = {
   enabled: boolean;
   yaw: number;

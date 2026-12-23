@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { onAvailability } from './mirror-voice';
-import { captureSeat, seatVoiceAvailable } from './seat-voice';
+import type { HudVehicle } from './generated/HudVehicle';
+import { captureSeat, seatTool } from './seat-voice';
 import { defaults, type Config } from './tactical-hud/model';
 import { useHud } from './tactical-hud/store';
 
@@ -22,18 +22,23 @@ const flight = {
 
 /**
  * A renderer that acts on a capture request one poll after it was sent, as the real one does, and refuses it when
- * `accepts` is false.
+ * `accepts` is false. With `forgets` false it keeps its old position when asked to forget it.
  */
 function renderer(
   vr: Partial<typeof flight> = {},
   {
     accepts = true,
+    forgets = true,
     config = flying(),
     status = {},
+    vehicle,
     ...state
   }: {
     accepts?: boolean;
+    forgets?: boolean;
     config?: Config;
+    /** Where the adaptive HUD places the commander; without it, it has no view yet. */
+    vehicle?: HudVehicle;
     status?: { emergency?: boolean; test?: boolean };
     ready?: boolean;
     busy?: boolean;
@@ -43,11 +48,13 @@ function renderer(
   const current = { ...flight, ...vr };
   const requests: number[] = [];
   let pending: number | undefined;
-  const showMirror = vi.fn().mockResolvedValue(true);
+  const held: boolean[] = [];
+  const hold = vi.fn((busy: boolean) => held.push(busy));
+  const showMirror = vi.fn(() => Promise.resolve(held.at(-1) === false));
   const read = vi.fn(() => {
     const report = { emergency: false, test: false, ...status, vr: { ...current } };
     if (pending !== undefined) {
-      current.calibrated = pending !== 0 && accepts;
+      current.calibrated = pending === 0 ? !forgets && current.calibrated : accepts;
       if (current.mirrorReason !== 'disabled') current.mirrorReason = 'mirror-hidden';
       pending = undefined;
     }
@@ -57,13 +64,22 @@ function renderer(
     requests.push(request);
     pending = request;
   };
-  const getState = () => ({ ready: true, busy: false, configuration: null, config, ...state });
+  const production = vehicle ? { adaptive: { context: { vehicle } } } : null;
+  const getState = () => ({
+    ready: true,
+    busy: false,
+    configuration: null,
+    config,
+    production,
+    ...state,
+  });
   const capture = async () => {
-    const answer = captureSeat({ getState, calibrate, showMirror, read });
-    await vi.runAllTimersAsync();
+    const answer = captureSeat({ getState, hold, calibrate, showMirror, read });
+    // Settled together, so an answer that rejects while the timers run is handled.
+    await Promise.allSettled([answer, vi.runAllTimersAsync()]);
     return answer;
   };
-  return { requests, showMirror, capture };
+  return { requests, held, read, showMirror, capture };
 }
 const refused = (reason: string) => ({ ok: true, captured: false, reason });
 
@@ -87,15 +103,20 @@ it('forgets an old position first, so its status cannot pass for the new one', a
   await expect(rejected.capture()).resolves.toEqual(refused('failed'));
 });
 
+it('fails without asking for a new position when the old one is not forgotten', async () => {
+  const { requests, capture } = renderer(
+    { calibrated: true, reason: 'visible' },
+    { forgets: false },
+  );
+  await expect(capture()).resolves.toEqual(refused('failed'));
+  expect(requests).toEqual([0]);
+});
+
 it('brings back a mirror that was on, and only then', async () => {
-  const config = flying({ mirror: true });
-  const on = renderer({ calibrated: true, reason: 'visible', mirrorReason: 'visible' }, { config });
+  const on = renderer({ calibrated: true, reason: 'visible', mirrorReason: 'visible' });
   await expect(on.capture()).resolves.toMatchObject({ captured: true });
   expect(on.showMirror).toHaveBeenCalledOnce();
-  const off = renderer(
-    { calibrated: true, reason: 'visible', mirrorReason: 'mirror-hidden' },
-    { config },
-  );
+  const off = renderer({ calibrated: true, reason: 'visible', mirrorReason: 'mirror-hidden' });
   await expect(off.capture()).resolves.toMatchObject({ captured: true });
   expect(off.showMirror).not.toHaveBeenCalled();
 });
@@ -113,13 +134,82 @@ it.each([
   expect(requests).toEqual([]);
 });
 
-it('captures with the cards replaced by the mirror, whose suppression then means nothing', async () => {
-  const config = flying({ mirror: true, mirrorAlongside: false });
+it('captures with parent-suppressed cards while the mirror reports a state its open gate allows', async () => {
+  for (const mirrorReason of ['mirror-hidden', 'calibration-required']) {
+    const { requests, capture } = renderer({ reason: 'parent-suppressed', mirrorReason });
+    await expect(capture()).resolves.toMatchObject({ captured: true });
+    expect(requests).toHaveLength(1);
+  }
   const vr = { reason: 'parent-suppressed', mirrorReason: 'calibration-required' };
-  await expect(renderer(vr, { config }).capture()).resolves.toMatchObject({ captured: true });
-  await expect(renderer(vr, { config, accepts: false }).capture()).resolves.toEqual(
-    refused('suppressed'),
-  );
+  await expect(renderer(vr, { accepts: false }).capture()).resolves.toEqual(refused('suppressed'));
+});
+
+it.each([
+  ['parent-suppressed', 'suppressed'],
+  ['mirror-ineligible', 'not_in_cockpit'],
+])(
+  'keeps the old position when the mirror reports %s, whose gate is shut too, naming it %s as the mirror tool does',
+  async (mirrorReason, reason) => {
+    const { requests, capture } = renderer({
+      calibrated: true,
+      reason: 'parent-suppressed',
+      mirrorReason,
+    });
+    await expect(capture()).resolves.toEqual(refused(reason));
+    expect(requests).toEqual([]);
+  },
+);
+
+it.each([
+  ['srv', 'not_in_cockpit'],
+  ['planetaryFoot', 'not_in_cockpit'],
+  ['stationFoot', 'not_in_cockpit'],
+  ['unsupported', 'not_in_cockpit'],
+  ['mainShip', 'suppressed'],
+  ['fighter', 'suppressed'],
+  ['unknown', 'suppressed'],
+] as const)(
+  'names suppressed cards in a %s as %s, as the mirror tool names the same place',
+  async (vehicle, reason) => {
+    const { requests, capture } = renderer(
+      { calibrated: true, reason: 'parent-suppressed' },
+      { vehicle },
+    );
+    await expect(capture()).resolves.toEqual(refused(reason));
+    expect(requests).toEqual([]);
+  },
+);
+
+it('names a capture the renderer refuses outside a ship as not_in_cockpit', async () => {
+  const vr = { reason: 'parent-suppressed', mirrorReason: 'calibration-required' };
+  await expect(
+    renderer(vr, { accepts: false, vehicle: 'planetaryFoot' }).capture(),
+  ).resolves.toEqual(refused('not_in_cockpit'));
+});
+
+it('holds the HUD busy while it captures, and lets go before asking the mirror back', async () => {
+  const { held, showMirror, capture } = renderer({
+    calibrated: true,
+    reason: 'visible',
+    mirrorReason: 'visible',
+  });
+  await expect(capture()).resolves.toMatchObject({ captured: true });
+  expect(held).toEqual([true, false]);
+  await expect(showMirror.mock.results[0]?.value).resolves.toBe(true);
+});
+
+it('lets go of the HUD when reading the renderer fails', async () => {
+  const { held, read, capture } = renderer();
+  read.mockRejectedValueOnce(new Error('IPC unavailable'));
+  await expect(capture()).rejects.toThrow('IPC unavailable');
+  expect(held).toEqual([true, false]);
+});
+
+it('answers from the settings alone when they keep the panels out of the headset', async () => {
+  const { held, read, capture } = renderer({}, { config: flying({ target: 'disabled' }) });
+  await expect(capture()).resolves.toEqual(refused('vr_off'));
+  expect(read).not.toHaveBeenCalled();
+  expect(held).toEqual([]);
 });
 
 it('names the setting, Emergency hide or test preview that keeps the panels away', async () => {
@@ -149,14 +239,14 @@ it('is available while the HUD is set to show in a headset, with the mirror off'
   try {
     useHud.setState({ ready: true, configuration: null, config: flying({ target: 'desktop' }) });
     const changed = vi.fn();
-    const stop = onAvailability(seatVoiceAvailable, changed);
-    expect(seatVoiceAvailable()).toBe(false);
+    const stop = seatTool.onChange(changed);
+    expect(seatTool.available()).toBe(false);
     useHud.setState({ config: flying({ target: 'automatic', mirror: false }) });
-    expect(seatVoiceAvailable()).toBe(true);
+    expect(seatTool.available()).toBe(true);
     expect(changed).toHaveBeenCalledOnce();
     stop();
     useHud.setState({ ready: false });
-    expect(seatVoiceAvailable()).toBe(false);
+    expect(seatTool.available()).toBe(false);
   } finally {
     useHud.setState(original);
   }

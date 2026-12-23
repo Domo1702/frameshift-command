@@ -16,15 +16,14 @@ function sized(element: Element, visible: number, content: number, { width = 100
       },
     },
   });
-  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
-    top,
-    bottom: top + visible,
-  } as DOMRect);
+  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, width, visible));
   return element;
 }
 function add(html: string, parent: Element = document.body) {
   parent.insertAdjacentHTML('beforeend', html);
-  return parent.lastElementChild!;
+  const element = parent.lastElementChild;
+  if (!element) throw Error(`Nothing was added for ${html}.`);
+  return element;
 }
 const list = '<div style="overflow-y: auto"></div>';
 
@@ -75,6 +74,18 @@ it('leaves an element that hides its overflow alone', async () => {
   const clipped = sized(add('<div style="overflow-y: hidden"></div>', main), 500, 900);
   await expect(scrollVoice('down')).resolves.toMatchObject({ moved: false });
   expect(clipped.scrollTop).toBe(0);
+});
+
+it('rejects rather than throws when the page cannot be scrolled', async () => {
+  sized(page, 1000, 3000);
+  Object.defineProperty(page, 'scrollTo', {
+    configurable: true,
+    value: () => {
+      throw new Error('scrollTo is not a function');
+    },
+  });
+  const answer = scrollVoice('down');
+  await expect(answer).rejects.toThrow('scrollTo');
 });
 
 it('scrolls an open dialog, never the page under it', async () => {

@@ -10,9 +10,14 @@ export type ScrollVoice = (direction: ScrollVoiceDirection) => Promise<ScrollVoi
 const stepShare = 0.8;
 const modal = 'dialog[open], [role="dialog"][aria-modal="true"]';
 
+// WHY a promise executor: a DOM error then rejects, so the client answers `scroll_failed` instead of leaving
+// Elite Intel to time out. An `async` function would too, but the lint rule `require-await` refuses one without an
+// `await`.
 export const scrollVoice: ScrollVoice = (direction) =>
-  // `some` stops at the first area that moves.
-  Promise.resolve({ ok: true, moved: areas().some((area) => scroll(area, direction)) });
+  new Promise((resolve) =>
+    // `some` stops at the first area that moves.
+    resolve({ ok: true, moved: areas().some((area) => scroll(area, direction)) }),
+  );
 
 /**
  * What a scroll may move, in the order it is tried. An open dialog covers the page, so only it scrolls. Otherwise

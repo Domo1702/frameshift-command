@@ -22,7 +22,7 @@ import type { EngineeringVoice } from './engineering-voice';
 import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
 import type { AlertDestination } from './alert-destination';
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -465,23 +465,15 @@ function pageRequest(
     ('tab' in args && typeof args.tab !== 'string') ||
     Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
   )
-    return {
-      ok: false,
-      code: 'invalid_arguments',
-      message:
-        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
-    };
+    return refusal(
+      'invalid_arguments',
+      'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
+    );
   const destination = eliteIntelPages.find((p) => p.id === args.page);
-  if (!destination)
-    return { ok: false, code: 'unsupported_page', message: 'The requested page is unavailable.' };
+  if (!destination) return refusal('unsupported_page', 'The requested page is unavailable.');
   if (typeof args.tab !== 'string') return { destination, tab: undefined };
   const tab = destination.tabs?.find((t) => t.id === args.tab);
-  if (!tab)
-    return {
-      ok: false,
-      code: 'unsupported_tab',
-      message: 'The requested tab is unavailable on that page.',
-    };
+  if (!tab) return refusal('unsupported_tab', 'The requested tab is unavailable on that page.');
   return { destination, tab };
 }
 /** Checks a speech request from the speech worker (the `elite-intel-speech` event) before it is trusted. */
@@ -1203,14 +1195,10 @@ export class EliteIntelClient {
       this.deps.navigate('HGE Finder');
       search(material, radius, abort.signal).then(
         (outcome) => naming.then((names) => settle(outcome, names)),
-        () => settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
+        () => settle(refusal('search_failed', 'The HGE search failed.')),
       );
     } catch {
-      settle({
-        ok: false,
-        code: 'navigation_failed',
-        message: 'FrameShift could not open the HGE Finder.',
-      });
+      settle(refusal('navigation_failed', 'FrameShift could not open the HGE Finder.'));
     }
   }
   /** The tools beyond page opening that this FrameShift can run, as declared at registration. */

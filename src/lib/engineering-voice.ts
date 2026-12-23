@@ -1,6 +1,7 @@
 import { record } from './source-row';
 import { listBuilds } from './saved-builds';
-import { commanderFid, type Refusal } from './build-parts';
+import { commanderFid } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import {
   buildEngineering,
   findEngineers,
@@ -38,7 +39,7 @@ export const engineeringVoice: EngineeringVoice = {
     const commander = activeCommander();
     if (refused(commander)) return commander;
     const build = (await listBuilds(commander.id)).find((b) => record(b)?.id === buildId);
-    if (!build) return { ok: false, code: 'unknown_build', message: 'No saved build has that id.' };
+    if (!build) return refusal('unknown_build', 'No saved build has that id.');
     const gameNames = await voiceGameNames(language);
     const names: EngineeringNames = {
       module: (symbol, english) => gameNames('module', symbol, english),

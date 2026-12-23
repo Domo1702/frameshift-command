@@ -6,7 +6,9 @@
 - The cockpit layout editor updates a labelled native demonstration preview as panel position, scale, opacity, colour and visibility change. Save & Exit commits the settings, while Cancel Changes restores the saved configuration.
 - Added optional persistent HUD pinning, a configuration shortcut, and position and settings resets. Panel positions remain within the supported visible desktop area and missing preview monitors fall back to the primary display.
 - Gameplay retains its focus, session, menu and emergency visibility rules, with optional focus-loss pinning. [HUD configuration guide](docs/tactical-hud/HUD-SETTINGS.md)
-- With Elite Intel connected and the VR cockpit mirror enabled, "show the mirror", "hide the mirror" and "is the mirror on" work by voice. "Capture my seat position" captures the seated reference from inside the headset. "Scroll down", "scroll up" and "scroll to the top" move the open page. [Integration guide](docs/ELITE-INTEL.md#vr-cockpit-mirror)
+- With Elite Intel connected, "show the mirror", "hide the mirror" and "is the mirror on" control the VR cockpit mirror by voice on Windows while the mirror is enabled. [Cockpit mirror by voice](docs/ELITE-INTEL.md#vr-cockpit-mirror)
+- With Elite Intel connected and the Tactical HUD showing in a headset, "capture my seat position" captures the seated reference from inside the headset, with the mirror on or off. [Seat position by voice](docs/ELITE-INTEL.md#seat-position)
+- With Elite Intel connected, "scroll down", "scroll up" and "scroll to the top" move the open FrameShift page. [Scrolling by voice](docs/ELITE-INTEL.md#scrolling)
 
 ## 2.0.1 — Flight Recorder and Tactical HUD fixes
 

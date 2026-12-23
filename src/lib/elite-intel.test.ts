@@ -127,9 +127,16 @@ const request = (page = 'materials', id: unknown = '123', extra = {}) => ({
 async function ready<T extends Tools>(tools: T) {
   const f = fixture(config, tools);
   await f.client.start();
-  f.sockets[0].open();
-  f.sockets[0].acknowledge();
-  return { ...f, ...tools, socket: f.sockets[0] };
+  const socket = firstSocket(f.sockets);
+  socket.open();
+  socket.acknowledge();
+  return { ...f, ...tools, socket };
+}
+/** The client's first socket; a test without one fails here rather than on a later `undefined`. */
+function firstSocket(sockets: readonly FakeSocket[]) {
+  const [socket] = sockets;
+  if (!socket) throw Error('The client opened no socket.');
+  return socket;
 }
 
 const line = (id: string, critical = false) =>
@@ -1324,6 +1331,11 @@ it('scrolls the open page without opening one, and refuses bad arguments', async
     expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
   }
   expect(scroll).not.toHaveBeenCalled();
+
+  scroll.mockRejectedValueOnce(new Error('scrollTo is not a function'));
+  socket.message(buildRequest(tool, { direction: 'down' }, 'broken'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('scroll_failed'));
+  expect(field(socket.sent.at(-1), 'error', 'message')).not.toContain('scrollTo');
 });
 
 it('declares the Tactical HUD tool only when it can answer it', async () => {

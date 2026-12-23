@@ -12,9 +12,9 @@ import { engineeringVoice } from '../lib/engineering-voice';
 import { routeVoice } from '../lib/route-voice';
 import { powerplayVoice } from '../lib/powerplay-voice';
 import { hudModeVoice, hudVoice } from '../lib/hud-voice';
-import { mirrorVoice, mirrorVoiceAvailable, onAvailability } from '../lib/mirror-voice';
+import { mirrorTool } from '../lib/mirror-voice';
 import { scrollVoice } from '../lib/scroll-voice';
-import { seatVoice, seatVoiceAvailable } from '../lib/seat-voice';
+import { seatTool } from '../lib/seat-voice';
 import type { Page } from '../lib/types';
 import { command, desktop } from '../lib/bridge';
 import { applicationVersion } from '../lib/build-info';
@@ -53,16 +53,8 @@ export const eliteIntel = new EliteIntelClient({
   },
   hud: hudVoice,
   hudMode: hudModeVoice,
-  mirror: {
-    control: mirrorVoice,
-    available: mirrorVoiceAvailable,
-    onChange: (listener) => onAvailability(mirrorVoiceAvailable, listener),
-  },
-  seat: {
-    capture: seatVoice,
-    available: seatVoiceAvailable,
-    onChange: (listener) => onAvailability(seatVoiceAvailable, listener),
-  },
+  mirror: mirrorTool,
+  seat: seatTool,
   scroll: scrollVoice,
   labels: {
     translate: (key) => {

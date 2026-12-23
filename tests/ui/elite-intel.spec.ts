@@ -214,6 +214,12 @@ test('opens Tactical HUD, refuses unregistered HUD tools, declares the HUD switc
     expect(
       server.messages.find((m) => m.type === 'integration.register')?.tools?.map((t) => t.name),
     ).toContain('frameshift_build_engineering');
+    // The VR tools need the desktop application, so the browser preview never declares them.
+    const declared = server.messages
+      .filter((m) => m.type === 'integration.register')
+      .flatMap((m) => m.tools?.map((t) => t.name) ?? []);
+    expect(declared).not.toContain('frameshift_mirror');
+    expect(declared).not.toContain('frameshift_capture_seat_position');
     server.send({
       ...openPage('engineering', 'build-engineering'),
       tool: 'frameshift_build_engineering',

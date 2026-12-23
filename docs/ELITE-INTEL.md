@@ -387,7 +387,7 @@ Errors include `invalid_arguments` for an unsupported layout or field, `not_read
 
 ## VR cockpit mirror
 
-While the [cockpit mirror](tactical-hud/COCKPIT-MIRROR.md) is enabled (Tactical HUD page, Virtual reality), FrameShift on Windows also declares `{ "name": "frameshift_mirror" }`. When the commander enables or disables it, FrameShift registers again on the same connection, with or without the tool. A commander without the mirror is so never offered its commands.
+While the [cockpit mirror](tactical-hud/COCKPIT-MIRROR.md) is enabled (Tactical HUD page, Virtual reality), FrameShift on Windows also declares `{ "name": "frameshift_mirror" }`. When the commander enables or disables it, FrameShift registers again on the same connection, with or without the tool, so a commander without the mirror is never offered its commands.
 
 ```json
 { "tool": "frameshift_mirror", "arguments": { "action": "show" } }
@@ -418,7 +418,7 @@ While the [cockpit mirror](tactical-hud/COCKPIT-MIRROR.md) is enabled (Tactical 
 | `unavailable` | The renderer is not running yet, or shows the test preview. |
 | `failed` | Windows could not capture the window, or SteamVR refused the picture. |
 
-A mirror that cannot be shown for one of these reasons is an answer, not an error, and nothing is requested: the renderer would drop the request, so it would not appear later either. Errors: `invalid_arguments`, `not_ready` (the HUD's settings are loading, another HUD action runs, or HUD Configuration Mode is open) and `mirror_failed` (the renderer did not take the request, or the mirror never appeared).
+A mirror that cannot be shown for one of these reasons is an answer, not an error, and nothing is requested: the renderer would drop the request, so it would not appear later either. Errors: `invalid_arguments`, `not_ready` (the HUD's settings are loading, another HUD action or a seat capture runs, or HUD Configuration Mode is open) and `mirror_failed` (the renderer did not take the request, or the mirror never appeared).
 
 The adapter is in `src/lib/mirror-voice.ts`.
 
@@ -436,16 +436,20 @@ It captures the head's position at that moment, as the button does, and answers 
 { "captured": true, "reason": "captured" }
 ```
 
-A capture drops the mirror with the old position. One that was switched on is switched on again in its new place.
+A capture drops the mirror with the old position. If it was switched on, FrameShift asks for it again in its new place, without waiting for it to appear: `captured` is true even if it does not come back, and the commander can ask for the mirror.
 
 | `reason`, with `captured` false | Meaning |
 | --- | --- |
-| `suppressed` | A cockpit panel, a map or the SteamVR dashboard is open, or the commander is not in a ship or fighter. |
+| `suppressed` | A cockpit panel, a map or the SteamVR dashboard is open, or the game is minimised. Without the mirror, also wherever the HUD's visibility settings hide the cards, such as hyperspace. |
+| `not_in_cockpit` | No live game in the headset, or the commander is not flying a ship or fighter. |
 | `emergency_hidden`, `hud_off`, `vr_off`, `headset_unavailable`, `unavailable` | As for the mirror. |
-| `not_in_cockpit` | The headset does not show the live game. |
-| `failed` | The renderer did not take it. |
+| `failed` | The renderer did not take it, or did not act in time. |
 
-When one of these is known beforehand, nothing is asked of the renderer and the old position stays. A capture the renderer refuses all the same loses it. Errors: `invalid_arguments`, `not_ready` (as for the mirror) and `capture_failed`.
+The codes mean what they mean for the mirror. Without the mirror enabled, the renderer reports only that the cards are suppressed, so FrameShift tells a commander out of a ship or fighter by the vehicle the Tactical HUD last saw in the journal. Until it has seen one, and while the game is still starting, the answer is `suppressed` where the mirror tool would say `not_in_cockpit`.
+
+When one of these is known beforehand, nothing is asked of the renderer and the old position stays. A capture the renderer refuses all the same loses it, and so may a `failed` one: FrameShift asks the renderer to forget the old position before it captures the new one, and a renderer that acts on that too late still forgets it.
+
+While a capture runs, the Tactical HUD counts as busy: the mirror tool answers `not_ready`, and the Tactical HUD page's buttons are unavailable until it is done. Emergency hide still works. Errors: `invalid_arguments`, `not_ready` (as for the mirror, which includes a capture already running) and `capture_failed`.
 
 The adapter is in `src/lib/seat-voice.ts`.
 
@@ -649,7 +653,7 @@ The synthetic server checks for accidental diagnostic fields. See
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes, Tactical HUD controls, the cockpit mirror, the seat position and scrolling; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `mirror-voice`, `seat-voice`, `scroll-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, scroll an open page, check that the Tactical HUD tools are declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes, Tactical HUD controls, the cockpit mirror, the seat position and scrolling; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `mirror-voice`, `seat-voice`, `scroll-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, scroll an open page, check that the Tactical HUD tools are declared and refused in the browser preview and that the mirror and seat position tools are not declared there, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check
