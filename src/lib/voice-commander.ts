@@ -1,4 +1,4 @@
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { useApp } from './store';
 import type { Commander } from './types';
 
@@ -8,19 +8,11 @@ import type { Commander } from './types';
  */
 export function activeCommander(): Commander | Refusal {
   const snapshot = useApp.getState().snapshot;
-  if (!snapshot)
-    return { ok: false, code: 'not_ready', message: 'FrameShift has not loaded the journal yet.' };
-  if (snapshot.demo)
-    return { ok: false, code: 'simulated', message: 'FrameShift is showing simulated data.' };
+  if (!snapshot) return refusal('not_ready', 'FrameShift has not loaded the journal yet.');
+  if (snapshot.demo) return refusal('simulated', 'FrameShift is showing simulated data.');
   const id = snapshot.state.active;
   const commander = id ? snapshot.state.commanders[id] : undefined;
-  return (
-    commander ?? {
-      ok: false,
-      code: 'no_commander',
-      message: 'No commander is loaded in FrameShift.',
-    }
-  );
+  return commander ?? refusal('no_commander', 'No commander is loaded in FrameShift.');
 }
 
 export const refused = (v: Commander | Refusal): v is Refusal => 'ok' in v && v.ok === false;

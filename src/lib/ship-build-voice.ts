@@ -5,10 +5,10 @@ import {
   commanderFid,
   voiceBuilds,
   type BuildParts,
-  type Refusal,
   type VoiceBuild,
 } from './build-parts';
 import type { Commander } from './types';
+import { refusal, type Refusal } from './voice-refusal';
 import { activeCommander, refused } from './voice-commander';
 import { voiceGameNames, type ClientLanguage } from './voice-game-names';
 
@@ -47,7 +47,7 @@ export const shipBuildVoice: ShipBuildVoice = {
     const commander = activeCommander();
     if (refused(commander)) return commander;
     const build = (await savedBuilds(commander)).find((b) => record(b)?.id === buildId);
-    if (!build) return { ok: false, code: 'unknown_build', message: 'No saved build has that id.' };
+    if (!build) return refusal('unknown_build', 'No saved build has that id.');
     const parts = buildParts(build, commander, shipId);
     if ('ok' in parts) return parts;
     const names = await voiceGameNames(language);

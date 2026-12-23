@@ -83,7 +83,16 @@ const config = {
 /** What answers the tools beyond page opening; a tool is declared only when its answerer is given. */
 type Tools = Pick<
   ConstructorParameters<typeof EliteIntelClient>[0],
-  'findHge' | 'shipBuilds' | 'engineering' | 'routes' | 'powerplay' | 'hud' | 'hudMode'
+  | 'findHge'
+  | 'shipBuilds'
+  | 'engineering'
+  | 'routes'
+  | 'powerplay'
+  | 'hud'
+  | 'hudMode'
+  | 'mirror'
+  | 'seat'
+  | 'scroll'
 >;
 function fixture(saved: unknown = config, tools: Tools = {}) {
   const sockets: FakeSocket[] = [],
@@ -118,9 +127,16 @@ const request = (page = 'materials', id: unknown = '123', extra = {}) => ({
 async function ready<T extends Tools>(tools: T) {
   const f = fixture(config, tools);
   await f.client.start();
-  f.sockets[0].open();
-  f.sockets[0].acknowledge();
-  return { ...f, ...tools, socket: f.sockets[0] };
+  const socket = firstSocket(f.sockets);
+  socket.open();
+  socket.acknowledge();
+  return { ...f, ...tools, socket };
+}
+/** The client's first socket; a test without one fails here rather than on a later `undefined`. */
+function firstSocket(sockets: readonly FakeSocket[]) {
+  const [socket] = sockets;
+  if (!socket) throw Error('The client opened no socket.');
+  return socket;
 }
 
 const line = (id: string, critical = false) =>
@@ -1185,6 +1201,141 @@ it('refuses invalid voice layout selections without calling the HUD', async () =
     });
   }
   expect(hudMode).not.toHaveBeenCalled();
+});
+
+/** A mirror tool whose availability a test switches, as enabling the cockpit mirror does. */
+function mirrorTool(available: boolean) {
+  const unsubscribe = vi.fn();
+  let changed = () => {};
+  return {
+    unsubscribe,
+    control: vi
+      .fn()
+      .mockResolvedValue({ ok: true, requested: true, visible: true, reason: 'visible' }),
+    available: () => available,
+    onChange: (listener: () => void) => {
+      changed = listener;
+      return unsubscribe;
+    },
+    enable(value: boolean) {
+      available = value;
+      changed();
+    },
+  };
+}
+
+it('declares the mirror tool only while the mirror is enabled, registering again when that changes', async () => {
+  const tool = 'frameshift_mirror';
+  const { client, socket, mirror } = await ready({ mirror: mirrorTool(false) });
+  expect(toolNames(socket.sent[0])).not.toContain(tool);
+  socket.message(buildRequest(tool, { action: 'show' }, 'early'));
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('unknown_tool');
+  expect(mirror.control).not.toHaveBeenCalled();
+
+  mirror.enable(true);
+  expect(field(socket.sent.at(-1), 'type')).toBe('integration.register');
+  expect(toolNames(socket.sent.at(-1))).toContain(tool);
+  mirror.enable(false);
+  expect(toolNames(socket.sent.at(-1))).not.toContain(tool);
+  client.stop();
+  expect(mirror.unsubscribe).toHaveBeenCalledOnce();
+});
+
+it('controls the mirror without opening a page, and refuses bad arguments', async () => {
+  const tool = 'frameshift_mirror';
+  const { socket, navigate, mirror } = await ready({ mirror: mirrorTool(true) });
+  for (const action of ['show', 'hide', 'toggle', 'status']) {
+    socket.message(buildRequest(tool, { action }, action));
+    expect(mirror.control).toHaveBeenLastCalledWith(action);
+    await vi.waitFor(() =>
+      expect(socket.sent.at(-1)).toMatchObject({
+        id: action,
+        ok: true,
+        data: { requested: true, visible: true, reason: 'visible' },
+      }),
+    );
+  }
+  expect(navigate).not.toHaveBeenCalled();
+
+  mirror.control.mockClear();
+  for (const [index, args] of [{}, { action: 'larger' }, { action: 'show', x: 1 }].entries()) {
+    socket.message(buildRequest(tool, args, `bad-${index}`));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(mirror.control).not.toHaveBeenCalled();
+
+  mirror.control.mockRejectedValueOnce(new Error('IPC unavailable'));
+  socket.message(buildRequest(tool, { action: 'show' }, 'broken'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('mirror_failed'));
+  expect(field(socket.sent.at(-1), 'error', 'message')).not.toContain('IPC');
+});
+
+it('captures the seat position while it is declared, passing what kept it from happening back', async () => {
+  const tool = 'frameshift_capture_seat_position';
+  let changed = () => {};
+  let available = false;
+  const { client, socket, navigate, seat } = await ready({
+    seat: {
+      capture: vi.fn().mockResolvedValue({ ok: true, captured: false, reason: 'suppressed' }),
+      available: () => available,
+      onChange: (listener: () => void) => {
+        changed = listener;
+        return () => {
+          changed = () => {};
+        };
+      },
+    },
+  });
+  expect(toolNames(socket.sent[0])).not.toContain(tool);
+  available = true;
+  changed();
+  expect(toolNames(socket.sent.at(-1))).toEqual([tool]);
+
+  socket.message(buildRequest(tool, {}, 's1'));
+  await vi.waitFor(() =>
+    expect(socket.sent.at(-1)).toMatchObject({
+      id: 's1',
+      ok: true,
+      data: { captured: false, reason: 'suppressed' },
+    }),
+  );
+  socket.message(buildRequest(tool, { force: true }, 's2'));
+  expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  expect(seat.capture).toHaveBeenCalledOnce();
+  expect(navigate).not.toHaveBeenCalled();
+
+  client.stop();
+  const sent = socket.sent.length;
+  changed();
+  expect(socket.sent).toHaveLength(sent);
+});
+
+it('scrolls the open page without opening one, and refuses bad arguments', async () => {
+  const tool = 'frameshift_scroll';
+  const { socket, navigate, scroll } = await ready({
+    scroll: vi.fn().mockResolvedValue({ ok: true, moved: false }),
+  });
+  expect(toolNames(socket.sent[0])).toEqual([tool]);
+  for (const direction of ['up', 'down', 'top', 'bottom']) {
+    socket.message(buildRequest(tool, { direction }, direction));
+    expect(scroll).toHaveBeenLastCalledWith(direction);
+    await vi.waitFor(() =>
+      expect(socket.sent.at(-1)).toMatchObject({ id: direction, ok: true, data: { moved: false } }),
+    );
+  }
+  expect(navigate).not.toHaveBeenCalled();
+
+  scroll.mockClear();
+  for (const [index, args] of [{}, { direction: 'left' }, { direction: 'up', x: 1 }].entries()) {
+    socket.message(buildRequest(tool, args, `bad-${index}`));
+    expect(field(socket.sent.at(-1), 'error', 'code')).toBe('invalid_arguments');
+  }
+  expect(scroll).not.toHaveBeenCalled();
+
+  scroll.mockRejectedValueOnce(new Error('scrollTo is not a function'));
+  socket.message(buildRequest(tool, { direction: 'down' }, 'broken'));
+  await vi.waitFor(() => expect(field(socket.sent.at(-1), 'error', 'code')).toBe('scroll_failed'));
+  expect(field(socket.sent.at(-1), 'error', 'message')).not.toContain('scrollTo');
 });
 
 it('declares the Tactical HUD tool only when it can answer it', async () => {

@@ -3,6 +3,7 @@ import { catalog, moduleById, shipCatalogKey, shipJournalSymbol } from './catalo
 import { importBuild, type Build } from './builder';
 import { recordedDraft, storedBase } from './ships-studio';
 import type { Commander } from './types';
+import { refusal, type Refusal } from './voice-refusal';
 
 /**
  * What Elite Intel asks about ship builds by voice: which saved builds there are, and what one of them still needs
@@ -44,8 +45,6 @@ export type BuildParts = {
   /** Fitted modules that are the right base but not yet engineered as the build asks. */
   engineeringOnly: number;
 };
-
-export type Refusal = { ok: false; code: string; message: string };
 
 /** At most this many builds are listed, so the overlay card and the reply stay small. */
 export const maxVoiceBuilds = 40;
@@ -119,31 +118,18 @@ export function buildParts(
   try {
     build = importBuild(raw);
   } catch {
-    return {
-      ok: false,
-      code: 'build_needs_review',
-      message: 'The build no longer matches the catalog.',
-    };
+    return refusal('build_needs_review', 'The build no longer matches the catalog.');
   }
   let fitted: Build | null = null;
   if (shipId !== undefined) {
     const ship = commander.ships[String(shipId)];
-    if (!ship)
-      return { ok: false, code: 'unknown_ship', message: 'That ship is not in the fleet.' };
+    if (!ship) return refusal('unknown_ship', 'That ship is not in the fleet.');
     if (shipCatalogKey(ship.Ship) !== build.ship)
-      return {
-        ok: false,
-        code: 'hull_mismatch',
-        message: 'That ship is a different hull from the build.',
-      };
+      return refusal('hull_mismatch', 'That ship is a different hull from the build.');
     try {
       fitted = recordedDraft(ship);
     } catch {
-      return {
-        ok: false,
-        code: 'loadout_unknown',
-        message: 'No recorded loadout is available for that ship.',
-      };
+      return refusal('loadout_unknown', 'No recorded loadout is available for that ship.');
     }
   }
   const hullOwned = Object.values(commander.ships).some(

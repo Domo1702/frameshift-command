@@ -1,4 +1,5 @@
-import { commanderFid, type Refusal } from './build-parts';
+import { commanderFid } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { navigationAction } from './navigation-action';
 import type { NavigationState, RoutePlan, Waypoint } from './navigation-plan';
 import { activeCommander, refused } from './voice-commander';
@@ -54,11 +55,10 @@ export type RouteVoice = {
 const flown = (r: RoutePlan): r is RoutePlan & { kind: VoiceRoute['kind'] } =>
   r.kind === 'carrier' || r.kind === 'neutron';
 
-const unknownRoute: Refusal = {
-  ok: false,
-  code: 'unknown_route',
-  message: 'No saved carrier or neutron route has that id.',
-};
+const unknownRoute: Refusal = refusal(
+  'unknown_route',
+  'No saved carrier or neutron route has that id.',
+);
 
 /** The saved carrier or neutron route with this id, or the refusal Elite Intel hears. */
 function flownRoute(
@@ -148,7 +148,7 @@ export const routeVoice: RouteVoice = {
       // lookup_failed. Elite Intel's protocol code for a refusal stays `track_refused`, and its text stays the
       // backend's English (`message`, never the display language): Elite Intel speaks it in its own voice.
       if (!(e instanceof CommandError) || e.code !== 'refused') throw e;
-      return { ok: false, code: 'track_refused', message: e.message };
+      return refusal('track_refused', e.message);
     }
     return { ok: true, fid: commanderFid(commander), id };
   },

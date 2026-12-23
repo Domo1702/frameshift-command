@@ -5,14 +5,16 @@ Windows x64 Preview uses SteamVR and the Windows SDK capture path. Physical head
 1. Start SteamVR and Elite Dangerous. Leave FrameShift open. In Settings → Tactical HUD, enable the HUD
    and select VR only, Automatic or Desktop and VR under Virtual reality.
 2. Enter the ship or fighter and return to gameplay HUD. Look forward in your normal seat and capture
-   the seated reference. The HUD cards and mirror use this fixed origin. Older head-relative layouts
+   the seated reference, with the button or by saying "capture my seat position" to
+   [Elite Intel](../ELITE-INTEL.md#seat-position). The HUD cards and mirror use this fixed origin. Older head-relative layouts
    load with their panel positions preserved and seated anchoring enabled.
 3. Enable the cockpit mirror. Leave **Show alongside Tactical HUD panels** checked to keep the cards.
    Open **Mirror placement** and choose a preset, then adjust the eight sliders or numeric fields.
    Positive coordinates move right, up and forward in metres. Facing, tilt and roll are independent.
    The right console preset restores the initial pose. Check for instrument overlap before flying.
    Changes save automatically. Named VR profiles and exported layouts include the pose.
-4. Choose **Show mirror** or assign a global toggle shortcut. Open a side panel, then close it.
+4. Choose **Show mirror**, assign a global toggle shortcut, or say "show the mirror" with
+   [Elite Intel](../ELITE-INTEL.md#vr-cockpit-mirror) connected. Open a side panel, then close it.
    With cockpit panel suppression enabled the mirror hides and returns. Hide during suppression cancels
    the return. The mirror ignores hyperspace suppression. Emergency hide requires resume and a fresh Show.
 5. After a reference reset, headset disconnect, helper restart or new flight, check calibration and Show again.

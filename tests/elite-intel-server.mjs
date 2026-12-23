@@ -96,6 +96,15 @@ export const openPage = (page, id) => ({
   arguments: { page },
 });
 
+export const scrollPage = (direction, id) => ({
+  version: 1,
+  type: 'tool_call',
+  id,
+  target: 'frameshift-command',
+  tool: 'frameshift_scroll',
+  arguments: { direction },
+});
+
 export const selectHudMode = (mode, id, temporary = false) => ({
   version: 1,
   type: 'tool_call',

@@ -1,6 +1,6 @@
 // Elite Intel controls HUD visibility and layout through the same settings and override as the Tactical HUD page.
 
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { command, desktop } from './bridge';
 import { serialQueue } from './serial-queue';
 import { adaptiveOverride } from './tactical-hud/client';
@@ -227,8 +227,4 @@ function drawn(store: HudStore, waitMs: number): Promise<boolean> {
 
 function drawing(status: HudSnapshot['status']) {
   return !status.emergency && (status.visible || status.vr?.visible === true);
-}
-
-function refusal(code: string, message: string): Refusal {
-  return { ok: false, code, message };
 }

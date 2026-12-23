@@ -1,6 +1,6 @@
 # Elite Intel page integration
 
-Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and Tactical HUD controls. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
+Elite Intel can open FrameShift pages, including Tactical HUD settings, and use FrameShift's tools: the HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes, Tactical HUD controls, the VR cockpit mirror, capturing the seat position it is placed from, and scrolling the open page. FrameShift also tells it where a market alert points, so the commander can say "take me there" ([Take me there](#take-me-there)). The local Tactical HUD action console is available independently. FrameShift's announcements are voiced by Elite Intel while it is connected, so the two apps never speak over each other ([Speech](#speech)); otherwise FrameShift speaks with its own Supertonic voice. **Speak through Elite Intel** is on by default. [Phase 6 implementation](tactical-hud/PHASE-6-IMPLEMENTATION.md)
 
 Page navigation was introduced in v0.12.3. Named tabs are available in **v0.12.4** and **0.12.4-preview.1**.
 
@@ -385,6 +385,92 @@ FrameShift also declares `{ "name": "frameshift_set_hud_mode" }`. Expose the lay
 
 Errors include `invalid_arguments` for an unsupported layout or field, `not_ready` for unavailable desktop settings, resolver, or live session, `hud_disabled` when a temporary switch needs the HUD enabled and a display mode selected, and `hud_failed` if FrameShift could not complete the request. The FrameShift adapter is in `src/lib/hud-voice.ts`.
 
+## VR cockpit mirror
+
+While the [cockpit mirror](tactical-hud/COCKPIT-MIRROR.md) is enabled (Tactical HUD page, Virtual reality), FrameShift on Windows also declares `{ "name": "frameshift_mirror" }`. When the commander enables or disables it, FrameShift registers again on the same connection, with or without the tool, so a commander without the mirror is never offered its commands.
+
+```json
+{ "tool": "frameshift_mirror", "arguments": { "action": "show" } }
+```
+
+`action` is `show`, `hide`, `toggle` or `status`. The first three do what **Show mirror**, **Hide mirror** and the mirror shortcut do; `status` changes nothing. No page opens: the mirror shows whichever page is open. No key is pressed, and the Tactical HUD keeps its own tools. The answer is:
+
+```json
+{ "requested": true, "visible": false, "reason": "suppressed" }
+```
+
+`requested` is whether the mirror is switched on, `visible` whether it draws right now, and `reason` says why. After a request FrameShift waits up to 3 seconds for the renderer to act on it before it answers.
+
+| `reason` | Meaning |
+| --- | --- |
+| `visible` | It draws. |
+| `hidden` | It is switched off. |
+| `starting` | It is switched on and waits for its first picture. |
+| `suppressed` | It is switched on and returns by itself: a cockpit panel, a map or the SteamVR dashboard is open, or the game is minimised. |
+| `calibration_required` | The seated reference has not been captured since the flight, the headset or the renderer started. |
+| `emergency_hidden` | Emergency hide is on. |
+| `hud_off` | The Tactical HUD is off, or its layout is Disabled. |
+| `vr_off` | The presentation target is the desktop only, or Disabled. |
+| `headset_unavailable` | SteamVR, the headset or its tracking is not ready. |
+| `not_in_cockpit` | No live game in the headset, or the commander is not flying a ship or fighter. |
+| `window_unavailable` | FrameShift's window is minimised, hidden or not responding. |
+| `shortcut_busy` | Another program holds the mirror shortcut. The renderer reports only that, so `requested` and `visible` are `null`, and `toggle` changes nothing. `show` and `hide` are still carried out. |
+| `unavailable` | The renderer is not running yet, or shows the test preview. |
+| `failed` | Windows could not capture the window, or SteamVR refused the picture. |
+
+A mirror that cannot be shown for one of these reasons is an answer, not an error, and nothing is requested: the renderer would drop the request, so it would not appear later either. Errors: `invalid_arguments`, `not_ready` (the HUD's settings are loading, another HUD action or a seat capture runs, or HUD Configuration Mode is open) and `mirror_failed` (the renderer did not take the request, or the mirror never appeared).
+
+The adapter is in `src/lib/mirror-voice.ts`.
+
+## Seat position
+
+The mirror and the VR HUD cards are placed from the seated reference, which **Capture looking straight ahead** captures and every new flight, headset reset or renderer start forgets. While the presentation target includes a headset (Automatic, VR only, or Desktop and VR), FrameShift also declares `{ "name": "frameshift_capture_seat_position" }`, with the mirror on or off, and registers again when that changes. So the commander can capture it from inside the headset.
+
+```json
+{ "tool": "frameshift_capture_seat_position", "arguments": {} }
+```
+
+It captures the head's position at that moment, as the button does, and answers within about 3 seconds:
+
+```json
+{ "captured": true, "reason": "captured" }
+```
+
+A capture drops the mirror with the old position. If it was switched on, FrameShift asks for it again in its new place, without waiting for it to appear: `captured` is true even if it does not come back, and the commander can ask for the mirror.
+
+| `reason`, with `captured` false | Meaning |
+| --- | --- |
+| `suppressed` | A cockpit panel, a map or the SteamVR dashboard is open, or the game is minimised. Without the mirror, also wherever the HUD's visibility settings hide the cards, such as hyperspace. |
+| `not_in_cockpit` | No live game in the headset, or the commander is not flying a ship or fighter. |
+| `emergency_hidden`, `hud_off`, `vr_off`, `headset_unavailable`, `unavailable` | As for the mirror. |
+| `failed` | The renderer did not take it, or did not act in time. |
+
+The codes mean what they mean for the mirror. Without the mirror enabled, the renderer reports only that the cards are suppressed, so FrameShift tells a commander out of a ship or fighter by the vehicle the Tactical HUD last saw in the journal. Until it has seen one, and while the game is still starting, the answer is `suppressed` where the mirror tool would say `not_in_cockpit`.
+
+When one of these is known beforehand, nothing is asked of the renderer and the old position stays. A capture the renderer refuses all the same loses it, and so may a `failed` one: FrameShift asks the renderer to forget the old position before it captures the new one, and a renderer that acts on that too late still forgets it.
+
+While a capture runs, the Tactical HUD counts as busy: the mirror tool answers `not_ready`, and the Tactical HUD page's buttons are unavailable until it is done. Emergency hide still works. Errors: `invalid_arguments`, `not_ready` (as for the mirror, which includes a capture already running) and `capture_failed`.
+
+The adapter is in `src/lib/seat-voice.ts`.
+
+## Scrolling
+
+Registration also declares `{ "name": "frameshift_scroll" }`, with no further fields. It moves the page FrameShift has open, for a commander who cannot reach the mouse: in the cockpit mirror, or with both hands on the stick. No page opens.
+
+```json
+{ "tool": "frameshift_scroll", "arguments": { "direction": "down" } }
+```
+
+`direction` is `up`, `down`, `top` or `bottom`. `up` and `down` move by most of a screen. The answer says whether anything moved; `false` means the page is already at that end, or fits on the screen:
+
+```json
+{ "moved": true }
+```
+
+An open dialog scrolls instead of the page under it. A list with its own scroll bar moves once the page is at its end; with several on screen, the largest one does. Errors: `invalid_arguments` and `scroll_failed`.
+
+The adapter is in `src/lib/scroll-voice.ts`. Elite Intel decides whether "scroll down" means this page or its own list.
+
 ## Build engineering
 
 Registration also declares `{ "name": "frameshift_build_engineering" }`. Elite Intel offers its engineering commands only when it is declared with the two ship-build tools, since the build is picked from their list. It is the step after the build's parts: what engineering is still to do, and who can do it. Elite Intel plots the route, sets the reminder and keeps the plan on its overlay.
@@ -535,7 +621,7 @@ A tab ID is its on-screen name through `tabId` (`My Cargo` → `my-cargo`); a te
 
 ## Validation and execution limits
 
-- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route`, `frameshift_tactical_hud` or `frameshift_set_hud_mode` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tools turn the HUD on or off and select its layout. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
+- Only `tool_call` addressed to `frameshift-command` with protocol version 1 and tool `frameshift_open_page`, `frameshift_find_hge`, `frameshift_list_builds`, `frameshift_build_parts`, `frameshift_build_engineering`, `frameshift_find_engineer`, `frameshift_list_power_targets`, `frameshift_list_routes`, `frameshift_route_waypoints`, `frameshift_track_route`, `frameshift_tactical_hud`, `frameshift_set_hud_mode`, `frameshift_mirror`, `frameshift_capture_seat_position` or `frameshift_scroll` can act. The HGE search opens the HGE Finder and searches; the ship-build tools open Saved Builds and read the saved builds; the build-engineering tool opens the Engineering Planner and reads a saved build; the find-engineer tool opens Engineering's Overview and reads the engineers; the Powerplay targets tool opens the Powerplay page and reads the saved targets; the route tools open the Route Planner, read the saved routes and track one; the Tactical HUD tools turn the HUD on or off and select its layout; the mirror tool shows, hides and reports the VR cockpit mirror; the seat position tool captures the seated reference; the scroll tool scrolls the open page. Page-opening arguments must contain one advertised `page` string and, optionally, one `tab` string advertised for that page. Speech messages (`announce_result`, `announce_finished`) only settle lines FrameShift sent; they never start speech or any other action. FrameShift sends these messages unasked: `integration.register` when it connects, and again on the same connection when its display language changes, the cockpit mirror is enabled or disabled, or the Tactical HUD starts or stops showing in a headset (page and tab IDs and labels, and the tools it offers); `announce` and `announce_cancel` for its spoken lines (the line's id, text and language, and whether it is critical); and `alert_destination`, which carries the commander's game account (`fid`), a system name and its address, and nothing else. No journal files, credentials, conversation content, shell commands or arbitrary UI actions are exposed.
 - IDs must be nonempty strings of at most 128 characters, without control characters. Invalid JSON, binary frames, oversized text (over 65,536 characters), chatter, missing/invalid IDs and messages for other targets are ignored.
 - A call before acknowledgement gets `not_ready`. Other errors are `unsupported_version`, `unknown_tool`, `invalid_arguments`, `unsupported_page`, `unsupported_tab`, `duplicate_request_id`, `busy`, `navigation_timeout` and `navigation_failed`.
 - Only one opening can be pending. Another gets `busy`; no work is queued. A local page commit exceeding two seconds gets `navigation_timeout`, leaving time for Elite Intel's five-second timeout. An acknowledgement confirms navigation, not completion of background lookups or data loading.
@@ -567,7 +653,7 @@ The synthetic server checks for accidental diagnostic fields. See
 
 ## Checks
 
-The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes and Tactical HUD controls; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, check that the Tactical HUD tools are declared and refused in the browser preview, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
+The client/Settings tests cover disabled defaults, protocol validation, commit-gated results, all advertised pages, duplicate IDs, preference failures, retry cancellation, registration timeouts and late callbacks. They also cover each tool's declaration, argument checks, answers and refusals: HGE search, ship builds, build engineering, finding an engineer, Powerplay targets, saved routes, Tactical HUD controls, the cockpit mirror, the seat position and scrolling; that an answer ready after a reconnection is dropped; and that an alert destination is sent only once registered. The adapters behind the tools have their own tests (`ship-build-voice`, `build-engineering`, `engineering-voice`, `powerplay-voice`, `route-voice`, `hud-voice`, `mirror-voice`, `seat-voice`, `scroll-voice`, `voice-game-names`, `alert-destination`), `MarketAlerts.test.ts` checks when a market alert sends its destination, and the market search's Rust tests check the system address it keeps. Browser tests use a real local synthetic WebSocket server, navigate all advertised pages, check retained replay/Commander context, exercise persistence/reconnection, scroll an open page, check that the Tactical HUD tools are declared and refused in the browser preview and that the mirror and seat position tools are not declared there, check the refusal and the page shown for build engineering, finding an engineer and Powerplay targets, and check 1440/1080/560-pixel layouts.
 
 ```powershell
 npm run check

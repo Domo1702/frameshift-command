@@ -14,12 +14,15 @@ import type { RouteVoice } from './route-voice';
 import type { EliteIntelLineOutcome } from './generated/EliteIntelLineOutcome';
 import type { EliteIntelSpeechRequest } from './generated/EliteIntelSpeechRequest';
 import type { HudModeVoice, HudVoice, HudVoiceAction } from './hud-voice';
+import type { MirrorVoice, MirrorVoiceAction } from './mirror-voice';
+import type { ScrollVoice, ScrollVoiceDirection } from './scroll-voice';
+import type { SeatVoice } from './seat-voice';
 import { modes as hudModes } from './tactical-hud/model';
 import type { EngineeringVoice } from './engineering-voice';
 import type { PowerplayVoice } from './powerplay-voice';
 import { isOneOf } from './closed-sets';
 import type { AlertDestination } from './alert-destination';
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 
 /** Runs a search on the HGE Finder page as the commander would; `radius` is one the page offers. */
 type HgeSearch = (
@@ -253,6 +256,12 @@ export const eliteIntelTrackRouteTool = 'frameshift_track_route';
 /** Turns the whole Tactical HUD on or off through its Enable Tactical HUD setting; declared at registration. */
 export const eliteIntelTacticalHudTool = 'frameshift_tactical_hud';
 export const eliteIntelHudModeTool = 'frameshift_set_hud_mode';
+/** Shows and hides the VR cockpit mirror; declared only while the commander has it enabled. */
+export const eliteIntelMirrorTool = 'frameshift_mirror';
+/** Captures the seated reference; declared only while the Tactical HUD is set to show in a headset. */
+export const eliteIntelSeatTool = 'frameshift_capture_seat_position';
+/** Scrolls the page FrameShift has open; declared at registration. */
+export const eliteIntelScrollTool = 'frameshift_scroll';
 const diagnosticTools = new Map<string, IntelTool>([
   ['frameshift_open_page', 'Page'],
   [eliteIntelHgeTool, 'Hge'],
@@ -266,8 +275,23 @@ const diagnosticTools = new Map<string, IntelTool>([
   [eliteIntelTrackRouteTool, 'TrackRoute'],
   [eliteIntelTacticalHudTool, 'TacticalHud'],
   [eliteIntelHudModeTool, 'HudMode'],
+  [eliteIntelMirrorTool, 'Mirror'],
+  [eliteIntelSeatTool, 'SeatPosition'],
+  [eliteIntelScrollTool, 'Scroll'],
 ]);
 const hudActions = ['hide', 'show'] as const satisfies readonly HudVoiceAction[];
+const mirrorActions = [
+  'show',
+  'hide',
+  'toggle',
+  'status',
+] as const satisfies readonly MirrorVoiceAction[];
+const scrollDirections = [
+  'up',
+  'down',
+  'top',
+  'bottom',
+] as const satisfies readonly ScrollVoiceDirection[];
 /** One Spansh page of results, which is all the HGE Finder shows. */
 const maxHgeSystems = 50;
 export type EliteIntelConfig = {
@@ -441,23 +465,15 @@ function pageRequest(
     ('tab' in args && typeof args.tab !== 'string') ||
     Object.keys(args).some((k) => k !== 'page' && k !== 'tab')
   )
-    return {
-      ok: false,
-      code: 'invalid_arguments',
-      message:
-        'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
-    };
+    return refusal(
+      'invalid_arguments',
+      'Supply only a page ID, and optionally a tab ID of that page, from the registration list.',
+    );
   const destination = eliteIntelPages.find((p) => p.id === args.page);
-  if (!destination)
-    return { ok: false, code: 'unsupported_page', message: 'The requested page is unavailable.' };
+  if (!destination) return refusal('unsupported_page', 'The requested page is unavailable.');
   if (typeof args.tab !== 'string') return { destination, tab: undefined };
   const tab = destination.tabs?.find((t) => t.id === args.tab);
-  if (!tab)
-    return {
-      ok: false,
-      code: 'unsupported_tab',
-      message: 'The requested tab is unavailable on that page.',
-    };
+  if (!tab) return refusal('unsupported_tab', 'The requested tab is unavailable on that page.');
   return { destination, tab };
 }
 /** Checks a speech request from the speech worker (the `elite-intel-speech` event) before it is trusted. */
@@ -487,6 +503,8 @@ export class EliteIntelClient {
   private running = false;
   /** Stops listening for a change of FrameShift's display language. */
   private unlabel?: () => void;
+  /** Stops watching the tools that come and go with a setting. */
+  private unwatch: (() => void)[] = [];
   private lifecycle = 0;
   private epoch = 0;
   private socket: Socket | null = null;
@@ -531,6 +549,23 @@ export class EliteIntelClient {
       /** Selects a Tactical HUD layout through the desktop settings and resolver. */
       hudMode?: HudModeVoice;
       /**
+       * Shows and hides the VR cockpit mirror. The tool is declared only while `available`, and FrameShift registers
+       * again when that changes.
+       */
+      mirror?: {
+        control: MirrorVoice;
+        available: () => boolean;
+        onChange: (listener: () => void) => () => void;
+      };
+      /** Captures the seated reference of the VR panels, declared as the mirror is. */
+      seat?: {
+        capture: SeatVoice;
+        available: () => boolean;
+        onChange: (listener: () => void) => () => void;
+      };
+      /** Scrolls the open page. Without it, the tool is not declared to Elite Intel. */
+      scroll?: ScrollVoice;
+      /**
        * Page names in FrameShift's display language, and word of a change to it, so Elite Intel names a page as
        * the commander sees it. `translate` answers nothing for a key it cannot translate. Without it, the English
        * labels are registered.
@@ -556,7 +591,9 @@ export class EliteIntelClient {
   async start() {
     if (this.running) return;
     this.running = true;
-    this.unlabel = this.deps.labels?.onChange(() => this.relabel());
+    this.unlabel = this.deps.labels?.onChange(() => this.registerAgain());
+    for (const tool of [this.deps.mirror, this.deps.seat])
+      if (tool) this.unwatch.push(tool.onChange(() => this.registerAgain()));
     const lifecycle = ++this.lifecycle;
     this.update({ phase: 'loading', loaded: false, detail: 'Loading connection settings…' });
     try {
@@ -592,6 +629,8 @@ export class EliteIntelClient {
   stop() {
     this.unlabel?.();
     this.unlabel = undefined;
+    this.unwatch.forEach((stop) => stop());
+    this.unwatch = [];
     this.running = false;
     this.lifecycle++;
     this.teardown();
@@ -783,10 +822,10 @@ export class EliteIntelClient {
     return translated || page.label;
   }
   /**
-   * FrameShift's display language changed: registers again on the same connection, so Elite Intel names the pages
-   * in it. Elite Intel takes a registration again as a quiet replacement (docs/ELITE-INTEL.md).
+   * FrameShift's display language or the tools it offers changed: registers again on the same connection. Elite Intel
+   * takes a registration again as a quiet replacement (docs/ELITE-INTEL.md).
    */
-  private relabel() {
+  private registerAgain() {
     if (this.state.phase === 'connected' || this.state.phase === 'registering')
       this.send(this.registration());
   }
@@ -1156,14 +1195,10 @@ export class EliteIntelClient {
       this.deps.navigate('HGE Finder');
       search(material, radius, abort.signal).then(
         (outcome) => naming.then((names) => settle(outcome, names)),
-        () => settle({ ok: false, code: 'search_failed', message: 'The HGE search failed.' }),
+        () => settle(refusal('search_failed', 'The HGE search failed.')),
       );
     } catch {
-      settle({
-        ok: false,
-        code: 'navigation_failed',
-        message: 'FrameShift could not open the HGE Finder.',
-      });
+      settle(refusal('navigation_failed', 'FrameShift could not open the HGE Finder.'));
     }
   }
   /** The tools beyond page opening that this FrameShift can run, as declared at registration. */
@@ -1177,7 +1212,18 @@ export class EliteIntelClient {
    * FrameShift was given what answers it.
    */
   private toolHandlers(): ReadonlyMap<string, ToolHandler> {
-    const { findHge, shipBuilds, engineering, routes, powerplay, hud, hudMode } = this.deps;
+    const {
+      findHge,
+      shipBuilds,
+      engineering,
+      routes,
+      powerplay,
+      hud,
+      hudMode,
+      mirror,
+      seat,
+      scroll,
+    } = this.deps;
     const handlers = new Map<string, ToolHandler>();
     if (findHge)
       handlers.set(eliteIntelHgeTool, (id, args, fail) => this.findHge(id, args, fail, findHge));
@@ -1219,6 +1265,18 @@ export class EliteIntelClient {
     if (hudMode)
       handlers.set(eliteIntelHudModeTool, (id, args, fail) =>
         this.setHudMode(id, args, fail, hudMode),
+      );
+    if (mirror?.available())
+      handlers.set(eliteIntelMirrorTool, (id, args, fail) =>
+        this.controlMirror(id, args, fail, mirror.control),
+      );
+    if (seat?.available())
+      handlers.set(eliteIntelSeatTool, (id, args, fail) =>
+        this.captureSeat(id, args, fail, seat.capture),
+      );
+    if (scroll)
+      handlers.set(eliteIntelScrollTool, (id, args, fail) =>
+        this.scrollPage(id, args, fail, scroll),
       );
     return handlers;
   }
@@ -1299,6 +1357,47 @@ export class EliteIntelClient {
     this.answer(id, outcome, {
       code: 'hud_failed',
       message: 'FrameShift could not select the Tactical HUD layout.',
+    });
+  }
+  /** Shows, hides or reports the VR cockpit mirror. No page opens: the mirror shows whichever one is open. */
+  private controlMirror(id: string, args: unknown, fail: Fail, voice: MirrorVoice) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'action') ||
+      !isOneOf(mirrorActions, args.action)
+    ) {
+      fail('invalid_arguments', 'Supply an action of show, hide, toggle or status.');
+      return;
+    }
+    this.answer(id, voice(args.action), {
+      code: 'mirror_failed',
+      message: 'FrameShift could not control the cockpit mirror.',
+    });
+  }
+  /** Captures the commander's seat position, which the VR panels are placed from. No page opens. */
+  private captureSeat(id: string, args: unknown, fail: Fail, voice: SeatVoice) {
+    if (!noArguments(args)) {
+      fail('invalid_arguments', 'Supply no arguments.');
+      return;
+    }
+    this.answer(id, voice(), {
+      code: 'capture_failed',
+      message: 'FrameShift could not capture the seat position.',
+    });
+  }
+  /** Scrolls the page that is open, saying whether anything moved. No page opens. */
+  private scrollPage(id: string, args: unknown, fail: Fail, voice: ScrollVoice) {
+    if (
+      !object(args) ||
+      Object.keys(args).some((k) => k !== 'direction') ||
+      !isOneOf(scrollDirections, args.direction)
+    ) {
+      fail('invalid_arguments', 'Supply a direction of up, down, top or bottom.');
+      return;
+    }
+    this.answer(id, voice(args.direction), {
+      code: 'scroll_failed',
+      message: 'FrameShift could not scroll its page.',
     });
   }
   /** Lists the saved routes, showing the Route Planner meanwhile. Elite Intel never sends a route here. */

@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { hasKey, isOneOf } from '../../lib/closed-sets';
 import { record } from '../../lib/source-row';
 import { hotkeys } from '../../lib/tactical-hud/model';
-import { useHud } from '../../lib/tactical-hud/store';
+import { newCalibrationRequest, useHud } from '../../lib/tactical-hud/store';
 import {
   defaultVrLayout,
   mirrorFields,
   mirrorPresets,
   type MirrorPose,
   estimatedPanelRadius,
+  includesHeadset,
   readVrLayout,
   validVrName,
   vrFields,
@@ -321,7 +322,7 @@ export function VrSettings() {
   const { layout, target, profiles } = config.vr;
   const panel = layout.panels[slot];
   const replace = (next: VrLayout) => update((p) => ({ ...p, vr: { ...p.vr, layout: next } }));
-  const test = config.enabled && target !== 'desktop' && target !== 'disabled' && !status.emergency;
+  const test = config.enabled && includesHeadset(target) && !status.emergency;
   const detail = status.vr;
   return (
     <section
@@ -360,7 +361,7 @@ export function VrSettings() {
             detail.dashboard ||
             (!status.test && !detail.gameScene)
           }
-          onClick={() => useHud.setState({ vrCalibration: (Date.now() % 4294967295) + 1 })}
+          onClick={() => useHud.setState({ vrCalibration: newCalibrationRequest() })}
         >
           {l10n('vrSettings.action.captureLookingStraight')}
         </Button>

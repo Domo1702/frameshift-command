@@ -10,7 +10,7 @@ import {
   type Material,
 } from './catalog';
 import { engineeringRequirements, importBuild, type Assignment, type Build } from './builder';
-import type { Refusal } from './build-parts';
+import { refusal, type Refusal } from './voice-refusal';
 import { engineerServices, moduleNames } from './engineer-services';
 import { engineerDistance } from './engineer-distances';
 import { engineerReference } from './engineers';
@@ -334,31 +334,18 @@ export function buildEngineering(
   try {
     build = importBuild(raw);
   } catch {
-    return {
-      ok: false,
-      code: 'build_needs_review',
-      message: 'The build no longer matches the catalog.',
-    };
+    return refusal('build_needs_review', 'The build no longer matches the catalog.');
   }
   let fitted: Build | null = null;
   if (shipId !== undefined) {
     const ship = commander.ships[String(shipId)];
-    if (!ship)
-      return { ok: false, code: 'unknown_ship', message: 'That ship is not in the fleet.' };
+    if (!ship) return refusal('unknown_ship', 'That ship is not in the fleet.');
     if (shipCatalogKey(ship.Ship) !== build.ship)
-      return {
-        ok: false,
-        code: 'hull_mismatch',
-        message: 'That ship is a different hull from the build.',
-      };
+      return refusal('hull_mismatch', 'That ship is a different hull from the build.');
     try {
       fitted = recordedDraft(ship);
     } catch {
-      return {
-        ok: false,
-        code: 'loadout_unknown',
-        message: 'No recorded loadout is available for that ship.',
-      };
+      return refusal('loadout_unknown', 'No recorded loadout is available for that ship.');
     }
   }
   const journalSlotOf = new Map(
@@ -384,11 +371,10 @@ export function buildEngineering(
     try {
       cost = engineeringRequirements(left.effective);
     } catch {
-      return {
-        ok: false,
-        code: 'build_needs_review',
-        message: 'The build asks for engineering the catalog no longer has.',
-      };
+      return refusal(
+        'build_needs_review',
+        'The build asks for engineering the catalog no longer has.',
+      );
     }
     // WHY: materials count the listed modules only, so the shortfall is what the modules Elite Intel is sent need.
     if (modules.length === maxEngineeringModules) continue;
@@ -483,9 +469,9 @@ export function findEngineers(
   const key = symbol.toLowerCase();
   const module =
     moduleBySymbol.get(key) ?? catalog.modules.find((m) => m.symbol.toLowerCase() === key);
-  if (!module) return { ok: false, code: 'unknown_module', message: 'No module has that symbol.' };
+  if (!module) return refusal('unknown_module', 'No module has that symbol.');
   if (!engineersOffering(c, module, 1).length)
-    return { ok: false, code: 'not_engineerable', message: 'No engineer works on that module.' };
+    return refusal('not_engineerable', 'No engineer works on that module.');
   const engineers = engineersOffering(c, module, grade ?? 1)
     .slice(0, maxFoundEngineers)
     .map((e) => engineeringEngineer(c, e, module, grade ?? 1));
