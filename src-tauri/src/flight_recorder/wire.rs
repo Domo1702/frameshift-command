@@ -82,6 +82,8 @@ pub(crate) enum IntelTool {
     TrackRoute,
     TacticalHud,
     HudMode,
+    Mirror,
+    SeatPosition,
     Unsupported,
 }
 
