@@ -1,0 +1,8 @@
+FrameShift Command 2.0.2
+
+- Fixed local saving of encrypted .fslk diagnostic files from the opt-in Flight Recorder.
+- Review what the file includes and excludes before saving in all six supported languages.
+- Exports use relative timings and fresh session identifiers. Activity patterns can still be recognisable.
+- Files stay on your computer until you choose to share them privately with support.
+
+Windows x64 supports signed in-app updates. Linux x86_64 packages require manual installation.
