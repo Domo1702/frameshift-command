@@ -225,11 +225,27 @@ pub(super) fn build(
     } else {
         None
     };
+    // Each export has its own session names and time origin. Select using local
+    // values first so overlapping windows preserve their original membership.
+    let mut sessions = std::collections::BTreeMap::new();
     let mut remaining = 100 * 1024 * 1024u64;
     for (_, path, len) in inventory.files {
         remaining = remaining.checked_sub(len).ok_or_else(invalid)?;
-        let read = storage::visit(&path, len, |event| {
+        let read = storage::visit(&path, len, |mut event| {
             if selected(&event, range, session, inventory.at) {
+                let alias = sessions.entry(event.session);
+                event.session = match alias {
+                    std::collections::btree_map::Entry::Occupied(id) => *id.get(),
+                    std::collections::btree_map::Entry::Vacant(slot) => {
+                        let mut id = [0; 16];
+                        getrandom::fill(&mut id).map_err(|_| invalid())?;
+                        *slot.insert(id)
+                    }
+                };
+                let observation = &mut event.observation;
+                observation.arrival_utc_ms =
+                    observation.arrival_utc_ms.saturating_sub(inventory.at);
+                observation.context.source_utc_ms = None;
                 evidence.add(&event)?;
                 let body = serde_json::to_vec(&event)?;
                 if body.len() > 4096 || events.len() + body.len() + 1 > LIMIT {
@@ -250,8 +266,8 @@ pub(super) fn build(
     encode(
         environment,
         range,
-        session,
-        inventory.at,
+        session.and_then(|id| sessions.get(&id).copied()),
+        0,
         description,
         evidence,
         events,

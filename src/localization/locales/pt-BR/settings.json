@@ -1,5 +1,8 @@
 {
   "bundle": {
+    "contents": "Conteúdo do arquivo",
+    "included": "Versão, plataforma, identificação do renderizador se disponível, sintoma escolhido, atividade, estado, erros, contagens e tempos relativos. Os padrões de atividade podem ser reconhecidos.",
+    "excluded": "Sem nomes, IDs de conta, caminhos, credenciais, diários brutos, conversas, transcrições, áudio ou capturas de tela. Só a chave privada do suporte permite a leitura. Salvar não envia o arquivo.",
     "navigation": "Navegação e rotas",
     "providers": "Consultas a provedores",
     "mining": "Mineração",

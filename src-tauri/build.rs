@@ -6,8 +6,10 @@ fn main() {
         tauri_build::build();
         // Only re-encoded public SubjectPublicKeyInfo can enter the client.
         println!("cargo:rerun-if-env-changed=FSC_SUPPORT_PUBLIC_SPKI");
-        let mut public = Vec::new();
-        if let Some(value) = std::env::var_os("FSC_SUPPORT_PUBLIC_SPKI") {
+        println!("cargo:rerun-if-changed=support-public.spki");
+        let value = std::env::var_os("FSC_SUPPORT_PUBLIC_SPKI")
+            .unwrap_or_else(|| include_str!("support-public.spki").trim().into());
+        let public = {
             let value = value
                 .to_str()
                 .filter(|v| v.len() <= 1024)
@@ -15,12 +17,11 @@ fn main() {
             let der = STANDARD.decode(value).expect("Invalid recipient encoding");
             let key = rsa::RsaPublicKey::from_public_key_der(&der)
                 .expect("Expected recipient public key");
-            public = key
-                .to_public_key_der()
+            key.to_public_key_der()
                 .expect("Invalid recipient key")
                 .as_bytes()
-                .to_vec();
-        }
+                .to_vec()
+        };
         let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
         std::fs::write(out.join("recipient.der"), public).expect("Cannot write public recipient");
     }

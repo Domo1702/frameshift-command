@@ -1,5 +1,8 @@
 {
   "bundle": {
+    "contents": "Contenido del archivo",
+    "included": "Versión, plataforma, huella del renderizador si está disponible, síntoma elegido, actividad, estado, errores, recuentos y tiempos relativos. Los patrones de actividad pueden reconocerse.",
+    "excluded": "Sin nombres, identificadores de cuenta, rutas de archivos, credenciales, diarios originales, chats, transcripciones, audio ni capturas. Solo se descifra con la clave privada de soporte. Guardar no sube el archivo.",
     "navigation": "Navegación y rutas",
     "providers": "Consultas a proveedores",
     "mining": "Minería",

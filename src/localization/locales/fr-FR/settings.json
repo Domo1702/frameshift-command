@@ -1,5 +1,8 @@
 {
   "bundle": {
+    "contents": "Contenu du fichier",
+    "included": "Version, plateforme, empreinte du moteur de rendu si disponible, symptôme choisi, activité, état, erreurs, compteurs et temps relatifs. Des habitudes peuvent rester reconnaissables.",
+    "excluded": "Aucun nom, identifiant de compte, chemin, secret, journal brut, chat, transcription, son ou capture d’écran. Seule la clé privée du support permet le déchiffrement. Aucun envoi à l’enregistrement.",
     "navigation": "Navigation et itinéraires",
     "providers": "Requêtes aux fournisseurs",
     "mining": "Minage",
