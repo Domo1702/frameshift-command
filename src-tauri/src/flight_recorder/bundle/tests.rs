@@ -18,6 +18,7 @@ fn sample(root: &Path, range: BundleRange) -> Vec<u8> {
     .enumerate()
     {
         let mut observation = Observation::new(Instant::now(), Component::Recorder, payload);
+        observation.context.source_utc_ms = Some(1734567890123);
         observation.arrival_utc_ms = at - [3_700_000, 920_000, 0][i];
         segment
             .write(
@@ -60,6 +61,18 @@ fn sample(root: &Path, range: BundleRange) -> Vec<u8> {
         }
     );
     package::validate(&data).unwrap();
+    let size = u32::from_be_bytes(data[..4].try_into().unwrap()) as usize;
+    let header: serde_json::Value = serde_json::from_slice(&data[4..4 + size]).unwrap();
+    assert_eq!(header["through_ms"], 0);
+    for line in data[4 + size..]
+        .split(|b| *b == b'\n')
+        .filter(|l| !l.is_empty())
+    {
+        let event: Event = serde_json::from_slice(line).unwrap();
+        assert_ne!(event.session, [7; 16]);
+        assert!(event.observation.arrival_utc_ms <= 0);
+        assert!(event.observation.context.source_utc_ms.is_none());
+    }
     data
 }
 

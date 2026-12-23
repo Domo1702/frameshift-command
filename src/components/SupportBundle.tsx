@@ -110,6 +110,9 @@ export function SupportBundle({ enabled, available }: { enabled: boolean; availa
         {result && t(`bundle.${result}`)}
         {review && (
           <>
+            <h5>{t('bundle.contents')}</h5>
+            <p>{t('bundle.included')}</p>
+            <p>{t('bundle.excluded')}</p>
             <p>
               {t('bundle.size', {
                 events: review.summary.events,

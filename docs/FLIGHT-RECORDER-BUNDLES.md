@@ -8,7 +8,13 @@ and drop counters, and select the last 15 minutes, the last hour or the active r
 session. The time windows can include earlier sessions. A short window reduces disclosure.
 The optional description uses preset symptoms to keep identifying text out of the package.
 
-**Review bundle** shows counts by source, missing categories, checkpoint count, known
+**Review bundle** explains the included and excluded fields before saving. The export uses
+fresh random session aliases. After range selection the cutoff becomes zero and arrival
+values are signed millisecond offsets from that cutoff. Source timestamps are removed.
+Local records stay unchanged. Counts, durations, sequence numbers and activity patterns
+can still link related incidents. This is diagnostic minimisation, not guaranteed anonymity.
+
+The review shows counts by source, missing categories, checkpoint count, known
 loss and interrupted segments reported by recovery. A zero count cannot distinguish an
 unused feature from missing observations. Totals include lifecycle events. The helper
 identifier is the hash of the executable found at review time. It can be absent, and it
@@ -46,11 +52,12 @@ the intended maintainer. Clearing history cannot remove previously saved exports
 
 ## Provisioning and rotation
 
-A maintainer generates a dedicated FrameShift RSA recipient offline. Supply only the standard
-base64 encoding of its DER SubjectPublicKeyInfo as `FSC_SUPPORT_PUBLIC_SPKI` at build time.
+Desktop builds use the public recipient in `src-tauri/support-public.spki` (base64 DER
+SubjectPublicKeyInfo). Its SHA-256 over DER is
+`0c2c84f87818414f14ac05544576c5fdc32daff38597c95a19d729299869a69f`.
+`FSC_SUPPORT_PUBLIC_SPKI` overrides this at build time for a separate recipient.
 Use exponent 65537 and 2048, 3072 or 4096 bits. The build re-encodes the public key into
-Cargo's output directory. With no configured recipient the artifact contains an empty
-recipient. Invalid encoding stops the build. Unsupported parameters prevent export. Git HEAD
+Cargo's output directory. Invalid encoding stops the build. Unsupported parameters prevent export. Git HEAD
 provides the source revision. Missing revision disables saving. HEAD identifies the base
 commit on dirty builds, so use a verified clean checkout for release evidence.
 
@@ -96,7 +103,7 @@ packages. The updated reader accepts earlier v1 captures. Older readers reject n
 or counts. Use the matching reader and never remove unknown records to force acceptance.
 
 The schema 1 manifest records the exporting app version, Git revision, channel, OS,
-architecture, helper hash and IPC version, range and UTC cutoff, optional session and
+architecture, helper hash and IPC version, range and cutoff (UTC in older exports), optional session and
 symptom, evidence counters, last lifecycle checkpoint digest, last selected helper status
 (six booleans), and SHA-256 over the event section including final LF. Checkpoint events
 retain their original scoped state. Historical events may predate the exporting app.
