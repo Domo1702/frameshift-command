@@ -22,7 +22,7 @@ export function SavedBuildsView({
   importFile,
 }: {
   builds: Build[];
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   load: (b: Build) => void;
   duplicate: (b: Build) => void;

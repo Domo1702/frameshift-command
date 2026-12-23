@@ -8,6 +8,19 @@ namespace {
 constexpr float rad = std::numbers::pi_v<float> / 180.f;
 bool bounded(float v, float lo, float hi) { return std::isfinite(v) && v >= lo && v <= hi; }
 }
+static Transform orientation(float yaw, float pitch, float rotation) {
+    const auto x = yaw * rad, y = pitch * rad, roll = rotation * rad;
+    const auto cx = std::cos(x), sx = std::sin(x), cy = std::cos(y), sy = std::sin(y);
+    const auto cr = std::cos(roll), sr = std::sin(roll);
+    const float right[]{cx, 0, sx}, up[]{-sx * sy, cy, cx * sy}, normal[]{-sx * cy, -sy, cx * cy};
+    Transform result{};
+    for (int i = 0; i < 3; ++i) {
+        result.m[i][0] = right[i] * cr + up[i] * sr;
+        result.m[i][1] = -right[i] * sr + up[i] * cr;
+        result.m[i][2] = normal[i];
+    }
+    return result;
+}
 std::optional<Placement> place(const Panel& p, float aspect, float exclude_yaw, float exclude_pitch) {
     if (!p.enabled || !bounded(p.yaw, -65, 65) || !bounded(p.pitch, -48, 48)
         || !bounded(p.distance, 1.2f, 3.5f) || !bounded(p.angle, 6, 22)
@@ -20,17 +33,9 @@ std::optional<Placement> place(const Panel& p, float aspect, float exclude_yaw, 
     const float yaw_radius = std::asin(std::min(1.f, std::sin(angular_radius) / std::cos(p.pitch * rad))) / rad;
     if (std::abs(p.yaw) < exclude_yaw + yaw_radius && std::abs(p.pitch) < exclude_pitch + radius)
         return std::nullopt;
-    const auto x = p.yaw * rad, y = p.pitch * rad, roll = p.roll * rad;
-    const auto cx = std::cos(x), sx = std::sin(x), cy = std::cos(y), sy = std::sin(y);
-    const auto cr = std::cos(roll), sr = std::sin(roll);
-    const float right[]{cx, 0, sx}, up[]{-sx * sy, cy, cx * sy}, normal[]{-sx * cy, -sy, cx * cy};
     Placement result{};
-    for (int i = 0; i < 3; ++i) {
-        result.transform.m[i][0] = right[i] * cr + up[i] * sr;
-        result.transform.m[i][1] = -right[i] * sr + up[i] * cr;
-        result.transform.m[i][2] = normal[i];
-        result.transform.m[i][3] = -normal[i] * p.distance;
-    }
+    result.transform = orientation(p.yaw, p.pitch, p.roll);
+    for (auto& row : result.transform.m) row[3] = -row[2] * p.distance;
     result.width = 2 * p.distance * half;
     result.radius = radius;
     return result;
@@ -62,7 +67,16 @@ bool desktop_allowed(Target target, bool game_scene, bool preview) {
 }
 Renderer::Renderer(std::unique_ptr<Runtime> runtime) : runtime_(std::move(runtime)) {}
 Renderer::~Renderer() { clear(); }
+void Renderer::switch_runtime(std::unique_ptr<Runtime> runtime) {
+    // Drop the previous compositor's handles and seated pose before polling the next.
+    clear();
+    runtime_ = std::move(runtime);
+}
 void Renderer::hide() {
+    runtime_->release_mirror();
+    hide_cards();
+}
+void Renderer::hide_cards() {
     for (std::size_t i = 0; i < slots; ++i) {
         if (visible_[i] && !runtime_->hide(static_cast<Slot>(i))) {
             clear();
@@ -73,7 +87,11 @@ void Renderer::hide() {
     status_.visible = false;
 }
 void Renderer::clear() {
-    if (active_) runtime_->shutdown();
+    if (active_) {
+        runtime_->release_mirror();
+        runtime_->shutdown();
+    }
+    requested_ = mirroring_ = toggle_ = false;
     active_ = false;
     artwork_ = {};
     panels_ = {};
@@ -87,7 +105,24 @@ Status Renderer::tick(const Settings& settings, const std::vector<Content>& cont
         if (active_) clear();
         return {};
     }
-    if (!active_) calibration_ = settings.calibration;
+    const auto& mirror = settings.mirror;
+    const bool enabled = mirror.window && !preview;
+    const bool changed = !active_ || enabled != mirroring_ || mirror.session != session_;
+    if (changed) {
+        cancel_mirror();
+        if (!active_ || (enabled && mirroring_ && session_ != mirror.session)) {
+            calibrated_ = false;
+            panels_ = {};
+        }
+        command_ = mirror.command;
+        calibration_ = settings.calibration;
+        session_ = mirror.session;
+        mirroring_ = enabled;
+    }
+    const bool command = command_ != mirror.command;
+    command_ = mirror.command;
+    const bool toggle = toggle_;
+    toggle_ = false;
     active_ = true;
     const auto vr = runtime_->poll();
     status_.headset = vr.headset;
@@ -105,7 +140,9 @@ Status Renderer::tick(const Settings& settings, const std::vector<Content>& cont
     }
     if (calibration_ != settings.calibration) {
         calibration_ = settings.calibration;
-        calibrated_ = calibration_ && permitted && vr.tracking && !vr.dashboard
+        if (enabled) cancel_mirror();
+        calibrated_ = calibration_ && !vr.reset_origin && (permitted || (enabled && mirror.gate == 2))
+            && vr.tracking && !vr.dashboard
             && (status_.game_scene || (preview && !vr.scene_pid));
         if (calibrated_) origin_ = vr.seated_pose;
         panels_ = {};
@@ -115,13 +152,42 @@ Status Renderer::tick(const Settings& settings, const std::vector<Content>& cont
         panels_ = {};
     }
     status_.calibrated = calibrated_;
+    status_.mirror_reason = "disabled";
+    if (enabled) {
+        const bool valid = vr.connected && vr.headset && !vr.reset_origin && status_.game_scene
+            && calibrated_ && mirror.gate && mirror.session > 0;
+        if (!valid) requested_ = false;
+        else if (command) requested_ = mirror.show;
+        else if (toggle) requested_ = !requested_;
+        if (!valid || !requested_ || mirror.gate != 2 || !vr.tracking || vr.dashboard) {
+            runtime_->release_mirror();
+            status_.mirror_reason = !vr.connected || !vr.headset ? vr.reason
+                : !status_.game_scene ? "unverified-scene"
+                : !mirror.gate ? "mirror-ineligible"
+                : !calibrated_ ? "calibration-required"
+                : !requested_ ? "mirror-hidden"
+                : vr.dashboard ? "dashboard" : !vr.tracking ? vr.reason : "parent-suppressed";
+        } else {
+            const auto& p = mirror.placement;
+            auto local = orientation(p.yaw, p.pitch, p.roll);
+            local.m[0][3] = p.x;
+            local.m[1][3] = p.y;
+            local.m[2][3] = -p.z;
+            status_.mirror_reason = runtime_->mirror(mirror, compose(origin_, local));
+            if (status_.mirror_reason == "submission-failed" || status_.mirror_reason == "runtime-unavailable")
+                cancel_mirror();
+        }
+    }
+    const bool mirrored = status_.mirror_reason == "visible";
     const auto fallback = !vr.connected || !vr.headset || !vr.tracking ? vr.reason
         : vr.dashboard ? "dashboard"
         : !status_.game_scene && !(preview && !vr.scene_pid) ? "unverified-scene"
-        : !permitted ? "parent-suppressed"
+        : !permitted || (enabled && !mirror.alongside) ? "parent-suppressed"
         : settings.seated && !calibrated_ ? "calibration-required" : std::string_view{};
     if (!fallback.empty()) {
-        hide();
+        hide_cards();
+        if (!active_) return status_;
+        status_.visible = mirrored;
         status_.reason = fallback;
         return status_;
     }
@@ -185,6 +251,7 @@ Status Renderer::tick(const Settings& settings, const std::vector<Content>& cont
     }
     status_.visible = std::any_of(visible_.begin(), visible_.end(), [](bool v) { return v; });
     status_.reason = invalid ? "layout-obstructed" : status_.visible ? "visible" : "empty-scene";
+    status_.visible |= mirrored;
     return status_;
 }
 }

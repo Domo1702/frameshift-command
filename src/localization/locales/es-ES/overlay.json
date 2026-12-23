@@ -9,6 +9,8 @@
     "enter": "Entrar en modo de configuración",
     "resetPosition": "Restablecer posición del HUD",
     "resetDefaults": "Restablecer ajustes del HUD",
+    "retryRead": "Reintentar lectura",
+    "useDefaults": "Usar valores predeterminados del HUD",
     "pin": "Mantener el HUD visible cuando el juego pierde el foco",
     "shortcut": "Atajo de configuración (en Ajustes del HUD)",
     "monitor": "Monitor de vista previa (-1 = principal)"
@@ -678,6 +680,30 @@
     }
   },
   "vrSettings": {
+    "mirror": {
+      "title": "Espejo de cabina · SteamVR",
+      "enable": "Activar espejo de cabina",
+      "alongside": "Mostrar junto a los paneles del HUD táctico",
+      "placement": "Colocación del espejo",
+      "help": "Mira al frente y calibra el HUD y el espejo juntos. El espejo empieza oculto y sigue las reglas de ocultación salvo en el hiperespacio.",
+      "shortcut": "Atajo para alternar",
+      "calibrate": "Calibrar asiento",
+      "show": "Mostrar espejo",
+      "hide": "Ocultar espejo",
+      "warning": "Comprueba si hay solapamientos antes de volar. Los cambios se guardan automáticamente.",
+      "left": "Consola izquierda",
+      "right": "Consola derecha",
+      "below": "Bajo el tablero",
+      "undo": "Deshacer",
+      "x": "Izquierda / derecha",
+      "y": "Abajo / arriba",
+      "z": "Atrás / adelante",
+      "yaw": "Orientación",
+      "pitch": "Inclinación",
+      "roll": "Alabeo",
+      "width": "Ancho",
+      "opacity": "Opacidad"
+    },
     "accessible": {
       "virtualRealitySettings": "Ajustes de realidad virtual"
     },
@@ -733,6 +759,13 @@
       "strip": "Franja de información"
     },
     "reason": {
+      "mirrorHidden": "Espejo oculto",
+      "mirrorIneligible": "Esperando la cabina de una nave o caza en juego",
+      "mirrorBusy": "Atajo no disponible",
+      "mirrorFailed": "Error al capturar la ventana",
+      "mirrorSource": "Restaura la ventana de FrameShift",
+      "mirrorStalled": "Esperando imágenes nuevas",
+      "mirrorStarting": "Iniciando captura",
       "disabled": "La RV está desactivada",
       "runtimeUnavailable": "Esperando a SteamVR",
       "loaderUnavailable": "Cargador de OpenVR no disponible",

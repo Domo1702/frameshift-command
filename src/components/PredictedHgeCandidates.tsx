@@ -19,7 +19,7 @@ export function PredictedHgeCandidates({
   scan?: HgeCandidateScan;
   demo: boolean;
   enabled: boolean;
-  c?: Commander;
+  c?: Commander | undefined;
 }) {
   const { t: l10n } = useTranslation('exploration');
   const now = useNow();

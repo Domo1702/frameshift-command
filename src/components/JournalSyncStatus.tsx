@@ -23,7 +23,7 @@ export function JournalSyncStatus({
   hasCommander,
   followingLive,
 }: {
-  connection?: Snapshot['connection'];
+  connection?: Snapshot['connection'] | undefined;
   starting: boolean;
   failed: boolean;
   hasCommander: boolean;

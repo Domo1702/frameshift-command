@@ -37,7 +37,7 @@ export function ModuleConfiguration({
   build: Build;
   slot: Slot;
   assignment?: Assignment;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   change: (a?: Assignment) => void;
   apply: () => void;

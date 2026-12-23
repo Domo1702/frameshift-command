@@ -37,6 +37,7 @@
       "frameshiftCommand": "FRAMESHIFT COMMAND",
       "powerDemandExceeds": "Power demand exceeds fitted plant output.",
       "reviewEquipmentEngineer": "Review equipment, engineer access and stock before purchase. Applying opens an editable draft; inventory and saved builds change only through their own explicit actions.",
+      "partialCachedReports": "Some cached provider reports could not be read. This answer uses partial cached results.",
       "consultingRecordedEvidence": "Consulting recorded evidence…"
     },
     "heading": {

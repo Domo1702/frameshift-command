@@ -55,7 +55,7 @@ export function BuildPlannerView({
   selectedSlot,
 }: {
   build: Build;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   edit: (b: Build) => void;
   replace: (b: Build) => void;

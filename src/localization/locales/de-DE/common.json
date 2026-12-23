@@ -37,6 +37,7 @@
       "frameshiftCommand": "FRAMESHIFT COMMAND",
       "powerDemandExceeds": "Der Energiebedarf übersteigt die Leistung des eingebauten Kraftwerks.",
       "reviewEquipmentEngineer": "Prüfen Sie vor dem Kauf Ausrüstung, Ingenieurszugang und Lagerbestand. Übernehmen öffnet einen bearbeitbaren Entwurf; Inventar und gespeicherte Builds ändern sich nur durch ihre eigenen ausdrücklichen Aktionen.",
+      "partialCachedReports": "Einige zwischengespeicherte Anbieterberichte konnten nicht gelesen werden. Diese Antwort basiert auf unvollständigen Cache-Daten.",
       "consultingRecordedEvidence": "Erfasste Belege werden ausgewertet…"
     },
     "heading": {

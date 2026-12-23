@@ -63,7 +63,8 @@ class WindowsBackend final : public Platform {
     Clock::time_point last_search_{};
     Bounds bounds_{};
     bool shown_{};
-    bool registered_{};
+    bool registered_{}, mirror_registered_{}, mirror_pressed_{};
+    unsigned mirror_binding_{};
     DWORD game_pid_{};
     std::uint64_t game_started_{};
     ComPtr<ID3D11Device> d3d_;
@@ -163,6 +164,7 @@ class WindowsBackend final : public Platform {
     }
 public:
     ~WindowsBackend() override {
+        if (mirror_registered_) UnregisterHotKey(window_, 2);
         if (registered_) UnregisterHotKey(window_, 1);
         if (window_) DestroyWindow(window_);
     }
@@ -272,11 +274,25 @@ public:
             VK_F1 + function - 1) != 0;
         return registered_;
     }
+    bool mirror_key_ready() const override { return !mirror_binding_ || mirror_registered_; }
+    bool mirror_key(unsigned key) override {
+        if (key != mirror_binding_) {
+            if (mirror_registered_) UnregisterHotKey(window_, 2);
+            mirror_binding_ = key;
+            mirror_pressed_ = false;
+            mirror_registered_ = key && RegisterHotKey(window_, 2,
+                MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F1 + key - 1);
+        }
+        const bool pressed = mirror_pressed_;
+        mirror_pressed_ = false;
+        return pressed;
+    }
     bool pump(bool& emergency) override {
         MSG msg;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) return false;
             if (msg.message == WM_HOTKEY && msg.wParam == 1) emergency = true;
+            if (msg.message == WM_HOTKEY && msg.wParam == 2) mirror_pressed_ = true;
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }

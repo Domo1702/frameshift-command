@@ -36,7 +36,7 @@ pub(crate) fn exercise(dir: &std::path::Path) {
         last_message: now,
         last_sent: now,
         last_scene: None,
-        last_gate: (false, false, 0),
+        last_gate: (false, false, 0, 0, 0, 0),
         pending: VecDeque::new(),
         last_sample: None,
         reported: None,

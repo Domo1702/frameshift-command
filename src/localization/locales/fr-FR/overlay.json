@@ -9,6 +9,8 @@
     "enter": "Ouvrir le mode configuration",
     "resetPosition": "Réinitialiser la position du HUD",
     "resetDefaults": "Rétablir les paramètres du HUD",
+    "retryRead": "Réessayer la lecture",
+    "useDefaults": "Utiliser les valeurs par défaut du HUD",
     "pin": "Garder le HUD visible lorsque le jeu perd le focus",
     "shortcut": "Raccourci de configuration (dans les paramètres du HUD)",
     "monitor": "Écran d’aperçu (-1 = principal)"
@@ -678,6 +680,30 @@
     }
   },
   "vrSettings": {
+    "mirror": {
+      "title": "Miroir du cockpit · SteamVR",
+      "enable": "Activer le miroir",
+      "alongside": "Afficher avec les panneaux Tactical HUD",
+      "placement": "Position du miroir",
+      "help": "Regardez devant vous et calibrez le HUD et le miroir ensemble. Le miroir démarre masqué et suit les règles de masquage sauf en hyperespace.",
+      "shortcut": "Raccourci de bascule",
+      "calibrate": "Calibrer le siège",
+      "show": "Afficher le miroir",
+      "hide": "Masquer le miroir",
+      "warning": "Vérifiez les chevauchements avant le vol. Enregistrement automatique.",
+      "left": "Console gauche",
+      "right": "Console droite",
+      "below": "Sous le tableau de bord",
+      "undo": "Annuler",
+      "x": "Gauche / droite",
+      "y": "Bas / haut",
+      "z": "Arrière / avant",
+      "yaw": "Orientation",
+      "pitch": "Inclinaison",
+      "roll": "Roulis",
+      "width": "Largeur",
+      "opacity": "Opacité"
+    },
     "accessible": {
       "virtualRealitySettings": "Paramètres de réalité virtuelle"
     },
@@ -733,6 +759,13 @@
       "strip": "Bandeau d'informations"
     },
     "reason": {
+      "mirrorHidden": "Miroir masqué",
+      "mirrorIneligible": "En attente du cockpit en jeu (vaisseau ou chasseur)",
+      "mirrorBusy": "Raccourci indisponible",
+      "mirrorFailed": "Échec de la capture",
+      "mirrorSource": "Restaurez la fenêtre FrameShift",
+      "mirrorStalled": "En attente de nouvelles images",
+      "mirrorStarting": "Démarrage de la capture",
       "disabled": "La VR est désactivée",
       "runtimeUnavailable": "En attente de SteamVR",
       "loaderUnavailable": "Chargeur OpenVR indisponible",

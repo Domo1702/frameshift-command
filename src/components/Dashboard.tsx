@@ -25,7 +25,7 @@ export function Dashboard({
   externalEnabled = false,
   aiAvailable = false,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   ask: (q: string) => void;
   externalEnabled?: boolean;

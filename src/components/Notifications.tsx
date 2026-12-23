@@ -429,7 +429,7 @@ export function NotificationsHost({
   demo,
   watching,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   watching: boolean;
 }) {
@@ -777,7 +777,7 @@ function DiscoveryEntry({
   );
 }
 
-export function RecentDiscoveries({ c, demo }: { c?: Commander; demo: boolean }) {
+export function RecentDiscoveries({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n } = useTranslation(['notifications', 'navigation']);
   useNotifications((s) => s.revision);
   const scope = systemScope(c, demo),

@@ -37,6 +37,7 @@
       "frameshiftCommand": "FRAMESHIFT COMMAND",
       "powerDemandExceeds": "La demanda de energía supera la producción del núcleo de energía instalado.",
       "reviewEquipmentEngineer": "Revise el equipamiento, el acceso a ingenieros y las existencias antes de comprar. Al aplicar se abre un borrador editable; el inventario y las configuraciones guardadas solo cambian con sus propias acciones explícitas.",
+      "partialCachedReports": "No se pudieron leer algunos informes de proveedores guardados en caché. Esta respuesta usa datos parciales.",
       "consultingRecordedEvidence": "Consultando los datos registrados…"
     },
     "heading": {

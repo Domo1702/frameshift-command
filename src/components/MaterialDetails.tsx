@@ -61,7 +61,7 @@ export function MaterialDetails({
   close,
 }: {
   material: InventoryMaterial;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   builds: Build[];
   goals: EngineeringGoal[];
@@ -691,7 +691,7 @@ function MaterialTraderLocations({
   material: InventoryMaterial;
   /** The material's category in words. */
   category: string;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   copy: (value: string, kind: 'System' | 'Coordinates') => Promise<void>;
 }) {

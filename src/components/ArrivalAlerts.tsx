@@ -17,7 +17,7 @@ export function ArrivalAlerts({
   spanshEnabled,
   miningSpots,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   watching: boolean;
   enabled?: boolean;

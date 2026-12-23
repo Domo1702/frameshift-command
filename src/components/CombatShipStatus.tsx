@@ -32,7 +32,7 @@ export function CombatShipStatus({
   telemetry,
   ops,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   telemetry: ReturnType<typeof statusTelemetry>;
   ops: ReturnType<typeof emptyOperations>;
 }) {

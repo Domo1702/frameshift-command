@@ -44,7 +44,7 @@ export function ExplorerOperations({
   demo,
   external = false,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   external?: boolean;
 }) {

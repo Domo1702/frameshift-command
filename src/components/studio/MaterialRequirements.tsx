@@ -10,7 +10,7 @@ export function MaterialRequirements({
   demo,
 }: {
   requirements: Record<string, number>;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);

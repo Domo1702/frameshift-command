@@ -9,6 +9,8 @@
     "enter": "Entrar no modo de configuração",
     "resetPosition": "Redefinir posição do HUD",
     "resetDefaults": "Restaurar configurações do HUD",
+    "retryRead": "Tentar ler novamente",
+    "useDefaults": "Usar padrões do HUD",
     "pin": "Manter o HUD visível quando o jogo perde o foco",
     "shortcut": "Atalho de configuração (nas configurações do HUD)",
     "monitor": "Monitor de prévia (-1 = principal)"
@@ -679,6 +681,30 @@
     }
   },
   "vrSettings": {
+    "mirror": {
+      "title": "Espelho da cabine · SteamVR",
+      "enable": "Ativar espelho da cabine",
+      "alongside": "Exibir junto com os painéis do HUD tático",
+      "placement": "Posição do espelho",
+      "help": "Olhe para frente e calibre o HUD e o espelho juntos. O espelho começa oculto e segue as regras de ocultação exceto no hiperespaço.",
+      "shortcut": "Atalho para alternar",
+      "calibrate": "Calibrar assento",
+      "show": "Mostrar espelho",
+      "hide": "Ocultar espelho",
+      "warning": "Verifique sobreposições antes de voar. Alterações salvas automaticamente.",
+      "left": "Console esquerdo",
+      "right": "Console direito",
+      "below": "Abaixo do painel",
+      "undo": "Desfazer",
+      "x": "Esquerda / direita",
+      "y": "Baixo / cima",
+      "z": "Trás / frente",
+      "yaw": "Orientação",
+      "pitch": "Inclinação",
+      "roll": "Rolagem",
+      "width": "Largura",
+      "opacity": "Opacidade"
+    },
     "accessible": {
       "virtualRealitySettings": "Configurações de realidade virtual"
     },
@@ -734,6 +760,13 @@
       "strip": "Faixa de informações"
     },
     "reason": {
+      "mirrorHidden": "Espelho oculto",
+      "mirrorIneligible": "Aguardando a cabine de uma nave ou caça no jogo",
+      "mirrorBusy": "Atalho indisponível",
+      "mirrorFailed": "Falha ao capturar janela",
+      "mirrorSource": "Restaure a janela do FrameShift",
+      "mirrorStalled": "Aguardando novas imagens",
+      "mirrorStarting": "Iniciando captura",
       "disabled": "O VR está desligado",
       "runtimeUnavailable": "Aguardando o SteamVR",
       "loaderUnavailable": "Carregador do OpenVR indisponível",

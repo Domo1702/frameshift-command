@@ -35,7 +35,8 @@ export type HudModeVoice = (selection: ModeSelection) => Promise<HudModeVoiceSta
 /** The part of the HUD store this adapter reads and drives. */
 type HudSnapshot = {
   ready: boolean;
-  config: Pick<Config, 'enabled'>;
+  config: Pick<Config, 'enabled' | 'mode'>;
+  configuration?: Pick<Config, 'enabled' | 'mode'> | null;
   status: Pick<NativeStatus, 'emergency' | 'visible'> & { vr?: { visible: boolean } };
   action: (action: 'resume') => Promise<boolean>;
 };
@@ -50,13 +51,24 @@ type LayoutView = Pick<Production, 'lifecycle' | 'sessionMs'> & {
 };
 type LayoutStatus = HudSnapshot['status'] & Pick<NativeStatus, 'test'>;
 type LayoutControls = {
-  getState: () => { ready: boolean; config: Pick<Config, 'enabled' | 'mode'> };
+  getState: () => {
+    ready: boolean;
+    config: Pick<Config, 'enabled' | 'mode'>;
+    configuration?: Pick<Config, 'enabled' | 'mode'> | null;
+  };
   save: SaveSettings;
   read: () => Promise<LayoutView>;
   override: (mode: Exclude<VoiceMode, 'automatic'> | null) => Promise<LayoutView>;
   present: () => Promise<LayoutStatus>;
   desktop: boolean;
 };
+
+function gameplaySettings(state: {
+  config: Pick<Config, 'enabled' | 'mode'>;
+  configuration?: Pick<Config, 'enabled' | 'mode'> | null;
+}) {
+  return state.configuration ?? state.config;
+}
 
 /**
  * How long turning the HUD on waits for the renderer to report that it draws: it may have to start first, and its
@@ -97,7 +109,9 @@ export async function selectHudMode(
   controls: LayoutControls,
   waitMs = drawWaitMs,
 ) {
-  const { config, ready } = controls.getState();
+  const state = controls.getState();
+  const config = gameplaySettings(state);
+  const { ready } = state;
   const wasShown = config.enabled && config.mode !== 'disabled';
   if (!controls.desktop || !ready)
     return refusal('not_ready', 'Tactical HUD layout control requires ready desktop settings.');
@@ -124,7 +138,7 @@ export async function selectHudMode(
   // can report drawing.
   // Answering at once would tell Elite Intel the layout is hidden when it is about to appear.
   const status = await presented(controls, wasShown ? 0 : waitMs);
-  const { enabled } = controls.getState().config;
+  const { enabled } = gameplaySettings(controls.getState());
   return {
     ok: true,
     enabled,

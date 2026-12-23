@@ -45,6 +45,8 @@ const RETRIES: u32 = 2;
 pub enum GateError {
     /// Spansh asked us to back off for longer than a caller should wait.
     Paused(Duration),
+    /// Consent or runtime state changed while this request waited for a slot.
+    Cancelled,
     Network(reqwest::Error),
 }
 
@@ -55,6 +57,10 @@ impl fmt::Display for GateError {
                 f,
                 "Spansh asked FrameShift Command to slow down; requests resume in about {}s",
                 d.as_secs().max(1)
+            ),
+            GateError::Cancelled => write!(
+                f,
+                "Spansh request cancelled because permission or runtime state changed"
             ),
             GateError::Network(e) => write!(f, "{e}"),
         }
@@ -115,10 +121,6 @@ impl Gate {
 
 static GATE: Mutex<Gate> = Mutex::new(Gate::new());
 
-fn gate() -> std::sync::MutexGuard<'static, Gate> {
-    GATE.lock().unwrap_or_else(|e| e.into_inner())
-}
-
 fn jitter() -> Duration {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -144,9 +146,12 @@ fn retry_after(response: &reqwest::Response) -> Option<Duration> {
 }
 
 /// Waits for a free slot. Fails fast when a cool-down is longer than `MAX_WAIT`.
-async fn acquire() -> Result<(), GateError> {
+async fn acquire(state: &Mutex<Gate>) -> Result<(), GateError> {
     loop {
-        let wait = gate().claim(Instant::now(), jitter());
+        let wait = state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .claim(Instant::now(), jitter());
         match wait {
             None => return Ok(()),
             Some(d) if d > MAX_WAIT => return Err(GateError::Paused(d)),
@@ -162,18 +167,46 @@ pub async fn send<F>(mut build: F) -> Result<reqwest::Response, GateError>
 where
     F: FnMut() -> reqwest::RequestBuilder,
 {
+    send_if(&mut build, || true).await
+}
+
+/// Sends only while `allowed` still holds, checking after every slot wait and before each attempt.
+pub async fn send_if<F, G>(mut build: F, allowed: G) -> Result<reqwest::Response, GateError>
+where
+    F: FnMut() -> reqwest::RequestBuilder,
+    G: FnMut() -> bool,
+{
+    send_on(&GATE, &mut build, allowed).await
+}
+
+async fn send_on<F, G>(
+    state: &Mutex<Gate>,
+    build: &mut F,
+    mut allowed: G,
+) -> Result<reqwest::Response, GateError>
+where
+    F: FnMut() -> reqwest::RequestBuilder,
+    G: FnMut() -> bool,
+{
     let mut attempt = 0;
     loop {
-        acquire().await?;
+        acquire(state).await?;
+        if !allowed() {
+            return Err(GateError::Cancelled);
+        }
         let response = build().send().await.map_err(GateError::Network)?;
         let status = response.status().as_u16();
         if !is_throttle(status) {
             if response.status().is_success() {
-                gate().succeeded();
+                state.lock().unwrap_or_else(|e| e.into_inner()).succeeded();
             }
             return Ok(response);
         }
-        let delay = gate().throttled(Instant::now(), retry_after(&response), jitter());
+        let delay = state.lock().unwrap_or_else(|e| e.into_inner()).throttled(
+            Instant::now(),
+            retry_after(&response),
+            jitter(),
+        );
         tracing::warn!(
             %status,
             pause_ms = delay.as_millis() as u64,
@@ -189,6 +222,15 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn block_on<T>(future: impl std::future::Future<Output = T>) -> T {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_io()
+            .enable_time()
+            .build()
+            .unwrap()
+            .block_on(future)
+    }
 
     #[test]
     fn spaces_request_starts() {
@@ -243,5 +285,66 @@ mod tests {
     fn throttle_statuses() {
         assert!(is_throttle(429) && is_throttle(503));
         assert!(!is_throttle(200) && !is_throttle(400) && !is_throttle(404));
+    }
+
+    #[test]
+    fn queued_request_is_rejected_after_its_slot_wait() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let state = Mutex::new(Gate::new());
+        state.lock().unwrap().next_start = Some(Instant::now() + Duration::from_millis(10));
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let address = listener.local_addr().unwrap();
+        let builds = AtomicUsize::new(0);
+        let client = reqwest::Client::new();
+        let mut build = || {
+            builds.fetch_add(1, Ordering::SeqCst);
+            client.get(format!("http://{address}/spansh"))
+        };
+
+        let result = block_on(send_on(&state, &mut build, || false));
+        assert!(matches!(result, Err(GateError::Cancelled)));
+        assert_eq!(builds.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+
+    #[test]
+    fn revoked_consent_stops_a_throttled_retry() {
+        use std::io::{Read, Write};
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let consented = std::sync::Arc::new(AtomicBool::new(true));
+        let requests = std::sync::Arc::new(AtomicUsize::new(0));
+        let server_consent = consented.clone();
+        let server_requests = requests.clone();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 2048];
+            let _ = stream.read(&mut request);
+            server_requests.fetch_add(1, Ordering::SeqCst);
+            server_consent.store(false, Ordering::SeqCst);
+            stream
+                .write_all(
+                    b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                )
+                .unwrap();
+        });
+        let state = Mutex::new(Gate::new());
+        let client = reqwest::Client::new();
+        let url = format!("http://{address}/spansh");
+        let mut build = || client.get(&url);
+
+        let result = block_on(send_on(&state, &mut build, || {
+            consented.load(Ordering::SeqCst)
+        }));
+        server.join().unwrap();
+        assert!(matches!(result, Err(GateError::Cancelled)));
+        assert_eq!(requests.load(Ordering::SeqCst), 1);
     }
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { command } from './bridge';
 import { selectHudMode, switchHud } from './hud-voice';
 import { defaults, type Config, type Mode } from './tactical-hud/model';
-import { saveHudSettings, useHud } from './tactical-hud/store';
+import { isConfigurationStatus, saveHudSettings, useHud } from './tactical-hud/store';
 
 vi.mock('./bridge', () => ({ desktop: true, command: vi.fn() }));
 
@@ -10,6 +10,7 @@ type Status = { emergency: boolean; visible: boolean; vr?: { visible: boolean } 
 type Snapshot = {
   ready: boolean;
   config: Config;
+  configuration?: Config | null;
   status: Status;
   action: (action: 'resume') => Promise<boolean>;
 };
@@ -51,6 +52,40 @@ function store(start: Partial<Snapshot> = {}) {
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
+
+it('accepts explicit configuration status and rejects missing or malformed status', () => {
+  expect(isConfigurationStatus({ configuration: true })).toBe(true);
+  expect(isConfigurationStatus({ configuration: false })).toBe(true);
+  expect(isConfigurationStatus({})).toBe(false);
+  expect(isConfigurationStatus({ configuration: 'false' })).toBe(false);
+  expect(isConfigurationStatus(null)).toBe(false);
+});
+
+it('keeps preferences unreadable until retry succeeds and preserves saved profiles', async () => {
+  const original = useHud.getState();
+  const saved = { ...defaults(), profiles: { Named: defaults().layouts } };
+  useHud.setState({ ready: true, config: defaults(), configuration: null });
+  vi.mocked(command)
+    .mockRejectedValueOnce(new Error('Temporary read failure'))
+    .mockResolvedValueOnce(saved);
+  try {
+    await useHud.getState().retryPreferences();
+    expect(useHud.getState().preference.phase).toBe('readFailed');
+    useHud.getState().beginConfiguration();
+    useHud.getState().update((config) => ({ ...config, opacity: 0.51 }));
+    await expect(saveHudSettings((config) => ({ ...config, opacity: 0.51 }))).rejects.toThrow(
+      'could not be read',
+    );
+    expect(useHud.getState().configuration).toBeNull();
+
+    await useHud.getState().retryPreferences();
+    expect(useHud.getState().preference.phase).toBe('loaded');
+    expect(useHud.getState().config.profiles.Named).toEqual(saved.profiles.Named);
+    expect(command).toHaveBeenCalledTimes(2);
+  } finally {
+    useHud.setState(original);
+  }
+});
 
 it('turns the HUD off through the Enable Tactical HUD setting', async () => {
   const hud = store({ config: { ...defaults(), enabled: true } });
@@ -157,7 +192,8 @@ it('reports the switch when only writing the setting failed', async () => {
 function layoutControls(config: Config, temporaryMode: Mode | null = null) {
   const hud = store({ config });
   const read = vi.fn(() => {
-    const { mode } = hud.getState().config;
+    const state = hud.getState();
+    const { mode } = state.configuration ?? state.config;
     return Promise.resolve({
       sessionMs: 1,
       lifecycle: 'Live' as const,
@@ -213,6 +249,33 @@ it('refuses temporary overrides when the HUD is disabled or there is no live ses
   hud.read.mockResolvedValueOnce({ ...(await hud.read()), sessionMs: 0 });
   await expect(selectHudMode(selection, hud)).resolves.toMatchObject({ code: 'not_ready' });
   expect(hud.save).not.toHaveBeenCalled();
+  expect(hud.override).not.toHaveBeenCalled();
+});
+
+it('uses saved gameplay settings when an editor draft disables the HUD', async () => {
+  const saved = { ...defaults(), enabled: true, mode: 'combat' as const };
+  const hud = layoutControls(saved);
+  hud.set({ config: { ...saved, enabled: false }, configuration: saved });
+
+  await expect(selectHudMode({ mode: 'mining', temporary: true }, hud)).resolves.toMatchObject({
+    ok: true,
+    enabled: true,
+    requestedMode: 'combat',
+    effectiveMode: 'mining',
+  });
+  expect(hud.read).toHaveBeenCalledTimes(2);
+  expect(hud.override).toHaveBeenCalledWith('mining');
+});
+
+it('does not allow a draft to enable temporary gameplay while saved settings are off', async () => {
+  const saved = { ...defaults(), enabled: false, mode: 'combat' as const };
+  const hud = layoutControls(saved);
+  hud.set({ config: { ...saved, enabled: true }, configuration: saved });
+
+  await expect(selectHudMode({ mode: 'mining', temporary: true }, hud)).resolves.toMatchObject({
+    code: 'hud_disabled',
+  });
+  expect(hud.read).not.toHaveBeenCalled();
   expect(hud.override).not.toHaveBeenCalled();
 });
 
@@ -306,6 +369,58 @@ it('preserves the latest settings when an older preference write fails', async (
   }
 });
 
+it('rolls back failed voice fields without replacing newer draft edits', async () => {
+  const original = useHud.getState();
+  const saved = { ...defaults(), enabled: true, mode: 'combat' as const };
+  useHud.setState({ ready: true, config: saved, configuration: null, busy: false });
+  let rejectWrite!: (error: Error) => void;
+  vi.mocked(command).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      rejectWrite = reject;
+    }),
+  );
+  try {
+    useHud.getState().beginConfiguration();
+    const pending = saveHudSettings((config) => ({ ...config, mode: 'exobiology' }), {
+      rollbackOnError: true,
+    });
+    useHud.getState().update((config) => ({ ...config, opacity: 0.51 }));
+    rejectWrite(new Error('Disk full'));
+    await expect(pending).rejects.toThrow('could not be saved');
+
+    expect(useHud.getState().configuration?.mode).toBe('combat');
+    expect(useHud.getState().config).toMatchObject({ mode: 'combat', opacity: 0.51 });
+  } finally {
+    useHud.setState(original);
+  }
+});
+
+it('keeps a newer deliberate draft layout when an older voice save fails', async () => {
+  const original = useHud.getState();
+  const saved = { ...defaults(), enabled: true, mode: 'combat' as const };
+  useHud.setState({ ready: true, config: saved, configuration: null, busy: false });
+  let rejectWrite!: (error: Error) => void;
+  vi.mocked(command).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      rejectWrite = reject;
+    }),
+  );
+  try {
+    useHud.getState().beginConfiguration();
+    const pending = saveHudSettings((config) => ({ ...config, mode: 'exobiology' }), {
+      rollbackOnError: true,
+    });
+    useHud.getState().update((config) => ({ ...config, mode: 'mining' }));
+    rejectWrite(new Error('Disk full'));
+    await expect(pending).rejects.toThrow('could not be saved');
+
+    expect(useHud.getState().configuration?.mode).toBe('combat');
+    expect(useHud.getState().config.mode).toBe('mining');
+  } finally {
+    useHud.setState(original);
+  }
+});
+
 it('keeps unsaved HUD editor adjustments separate from external saved HUD commands', async () => {
   const original = useHud.getState();
   useHud.setState({ ready: true, config: defaults(), configuration: null, busy: false });
@@ -350,6 +465,43 @@ it('keeps a failed configuration draft open and records a successful retry', asy
       phase: 'saved',
       saved: { enabled: true },
     });
+  } finally {
+    useHud.setState(original);
+  }
+});
+
+it('cancels a configuration draft when its editor closes during a failed save', async () => {
+  const original = useHud.getState();
+  const config = { ...defaults(), mode: 'combat' as const };
+  useHud.setState({
+    ready: true,
+    config,
+    configuration: null,
+    configurationEditorMounted: true,
+    cancelConfigurationWhenIdle: false,
+    busy: false,
+  });
+  let rejectWrite!: (error: Error) => void;
+  vi.mocked(command).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      rejectWrite = reject;
+    }),
+  );
+  try {
+    useHud.getState().beginConfiguration();
+    useHud.getState().update((draft) => ({ ...draft, mode: 'mining' }));
+    const saving = useHud.getState().finishConfiguration(true);
+    useHud.getState().setConfigurationEditorMounted(false);
+    await useHud.getState().finishConfiguration(false);
+    expect(useHud.getState().cancelConfigurationWhenIdle).toBe(true);
+
+    rejectWrite(new Error('Disk full'));
+    await saving;
+
+    expect(useHud.getState().configuration).toBeNull();
+    expect(useHud.getState().config.mode).toBe('combat');
+    expect(useHud.getState().cancelConfigurationWhenIdle).toBe(false);
+    expect(useHud.getState().busy).toBe(false);
   } finally {
     useHud.setState(original);
   }

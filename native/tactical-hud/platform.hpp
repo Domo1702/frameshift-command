@@ -47,6 +47,8 @@ public:
     virtual bool draw(const Bounds& bounds, const std::vector<Card>& cards) = 0;
     virtual void hide() = 0;
     virtual bool hotkey(const std::string& binding) = 0;
+    virtual bool mirror_key(unsigned) { return false; }
+    virtual bool mirror_key_ready() const { return true; }
     virtual bool pump(bool& emergency) = 0;
     virtual unsigned long memory_mib() const = 0;
 };

@@ -11,6 +11,19 @@ export type SnapshotFrame = {
   snapshot?: Snapshot;
 };
 
+const MAX_RECOVERY_ATTEMPTS_WITHOUT_PROGRESS = 3;
+
+/** A stale snapshot source can be retried later, but must not keep one refresh alive indefinitely. */
+export class SnapshotSyncError extends Error {
+  readonly recoverable = true;
+  constructor() {
+    super(
+      'Snapshot recovery could not reach the latest stream revision. Retry synchronization later.',
+    );
+    this.name = 'SnapshotSyncError';
+  }
+}
+
 /** Copy only changed branches: large history indexes retain their object identity. */
 export function applySnapshotChange(before: unknown, patch: SnapshotChange): unknown {
   if ('value' in patch) return patch.value;
@@ -58,10 +71,18 @@ export class SnapshotReceiver {
       this.pending = (async () => {
         snapshotEvent('Refresh', this.wanted, this.current?.stream_revision);
         let latest: Snapshot;
-        do {
+        let noProgress = 0;
+        while (true) {
+          const previousRevision = this.current?.stream_revision ?? 0;
           latest = this.accept(await this.fetch());
-        } while ((latest.stream_revision ?? Infinity) < this.wanted);
-        return latest;
+          const revision = latest.stream_revision ?? Infinity;
+          if (revision >= this.wanted) return latest;
+          if (revision > previousRevision) noProgress = 0;
+          else noProgress++;
+          if (noProgress >= MAX_RECOVERY_ATTEMPTS_WITHOUT_PROGRESS) {
+            throw new SnapshotSyncError();
+          }
+        }
       })()
         .catch((error: unknown) => {
           snapshotEvent('RefreshFailed', this.wanted, this.current?.stream_revision);

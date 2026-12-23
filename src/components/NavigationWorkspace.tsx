@@ -57,7 +57,7 @@ export function NavigationWorkspace({
   demo,
   settingsRequest = 0,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   settingsRequest?: number;
 }) {

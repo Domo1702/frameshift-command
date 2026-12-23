@@ -18,7 +18,13 @@ import { Button } from './ui/button';
 import './material-collection.css';
 
 type RecentPickup = MaterialPickup & { expires: number };
-export function MaterialCollectionNotice({ c, demo }: { c?: Commander; demo: boolean }) {
+export function MaterialCollectionNotice({
+  c,
+  demo,
+}: {
+  c?: Commander | undefined;
+  demo: boolean;
+}) {
   const { t: l10n, i18n } = useTranslation('engineering');
   const termLocale = useGameTermLocale();
   const watching = useApp((s) => s.snapshot?.connection.status === 'Watching');

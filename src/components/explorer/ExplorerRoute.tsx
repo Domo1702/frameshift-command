@@ -43,7 +43,7 @@ export function ExplorerRoute({
   onSystem,
   onError,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   route: Waypoint[];
   session: ExplorerSession;
   index: ExplorerIndex;

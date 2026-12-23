@@ -119,14 +119,66 @@ try {
   const enterConfiguration = ui.getByRole('button', { name: 'Enter Configuration Mode' });
   const cancelConfiguration = ui.getByRole('button', { name: 'Cancel Changes' });
   const pin = ui.getByRole('checkbox', { name: 'Keep HUD visible when game loses focus' });
+  const hudBounds = () =>
+    JSON.parse(
+      powershell(`
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class HudFixtureBounds {
+  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window,out Rect rect);
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr context);
+}
+'@
+[void][HudFixtureBounds]::SetProcessDpiAwarenessContext([IntPtr](-4))
+$window = [HudFixtureBounds]::FindWindow('FrameShiftTacticalHud','FrameShift Tactical HUD')
+if ($window -eq [IntPtr]::Zero) { throw 'Tactical HUD window was not found' }
+$rect = [HudFixtureBounds+Rect]::new()
+if (-not [HudFixtureBounds]::GetWindowRect($window,[ref]$rect)) { throw 'Could not read Tactical HUD bounds' }
+$primary = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+[pscustomobject]@{x=$rect.Left;y=$rect.Top;width=$rect.Right-$rect.Left;height=$rect.Bottom-$rect.Top;primaryX=$primary.X;primaryY=$primary.Y;primaryWidth=$primary.Width;primaryHeight=$primary.Height} | ConvertTo-Json -Compress
+`),
+    );
   await enterConfiguration.click();
   await until(async () => {
     const value = await status();
     if (value.error) throw Error(value.error);
     return value.configuration && value.test && value.visible;
   }, 'configuration draws with the HUD disabled and the game closed');
+  const previousAck = (await status()).ack;
   await ui.getByLabel('Preview monitor (-1 = primary)').fill('31');
-  await until(async () => (await status()).visible, 'disconnected monitor falls back to primary');
+  await until(async () => {
+    const value = await status();
+    return (
+      value.configuration && value.visible && value.ack !== previousAck && value.ackMs !== null
+    );
+  }, 'disconnected monitor frame is acknowledged');
+  const bounds = await until(() => {
+    try {
+      const current = hudBounds();
+      return current.x === current.primaryX &&
+        current.y === current.primaryY &&
+        current.width === current.primaryWidth &&
+        current.height === current.primaryHeight
+        ? current
+        : null;
+    } catch {
+      return null;
+    }
+  }, 'HUD window bounds after monitor fallback');
+  assert.deepEqual(
+    { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+    {
+      x: bounds.primaryX,
+      y: bounds.primaryY,
+      width: bounds.primaryWidth,
+      height: bounds.primaryHeight,
+    },
+    'invalid monitor index falls back to the primary work area',
+  );
   await pin.check();
   await cancelConfiguration.click();
   await until(async () => {
@@ -832,7 +884,7 @@ try {
       await reviewed.waitFor();
       const contents = await reviewed.inputValue();
       const report = JSON.parse(contents);
-      assert.equal(report.applicationVersion, '2.0.1-rc.1');
+      assert.equal(report.applicationVersion, '2.1.0-rc.1');
       assert.equal(report.schemaVersion, 3);
       assert.equal(report.platform.os, 'windows');
       assert.equal(report.renderer.backend, 'D3D11/DirectComposition');

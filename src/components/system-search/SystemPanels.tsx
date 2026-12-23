@@ -766,7 +766,7 @@ export function ItineraryDialog({
   onChange,
 }: {
   destinations: Destination[];
-  c?: Commander;
+  c?: Commander | undefined;
   onClose: () => void;
   onChange: (d: Destination[]) => void;
 }) {

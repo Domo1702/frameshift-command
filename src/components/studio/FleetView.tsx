@@ -32,7 +32,7 @@ export function FleetView({
   onStored,
   onError,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   selected?: string;
   onSelect: (id: string) => void;
   onDraft: (b: Build) => void;

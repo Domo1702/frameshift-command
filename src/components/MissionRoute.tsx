@@ -30,7 +30,7 @@ export function MissionRoute({
   demo,
   enabled,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
 }) {

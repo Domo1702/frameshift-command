@@ -206,11 +206,11 @@ export function SystemSearch({
   spanshEnabled,
   legacyMode,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
   spanshEnabled: boolean;
-  legacyMode?: SearchMode;
+  legacyMode?: SearchMode | undefined;
 }) {
   const { t: l10n, i18n } = useTranslation(['exploration', 'common', 'navigation']);
   const { term, service, provider, factionState } = useSystemText();

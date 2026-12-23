@@ -698,13 +698,13 @@ fn station_search_match(q: &NearbySearch, row: &Value) -> bool {
         }
 }
 
-pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
+pub async fn spansh(q: &NearbySearch, allowed: impl FnMut() -> bool) -> Result<ProviderResult> {
     let (kind, payload) = spansh_payload(q)?;
     let url = format!("https://spansh.co.uk/api/{kind}/search");
     let client = crate::http::client("galaxy lookup", std::time::Duration::from_secs(25))
         .build()
         .map_err(|e| e.to_string())?;
-    let mut response = crate::spansh_gate::send(|| client.post(&url).json(&payload))
+    let mut response = crate::spansh_gate::send_if(|| client.post(&url).json(&payload), allowed)
         .await
         .map_err(|e| match e {
             crate::spansh_gate::GateError::Network(_) => {
@@ -716,6 +716,9 @@ pub async fn spansh(q: &NearbySearch) -> Result<ProviderResult> {
                     seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
                 },
             ),
+            crate::spansh_gate::GateError::Cancelled => {
+                AppError::localized(ErrorCode::StateChanged, Message::SearchStateChanged)
+            }
         })?
         .error_for_status()
         .map_err(|e| {

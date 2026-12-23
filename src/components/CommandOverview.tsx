@@ -29,7 +29,7 @@ import { Button } from './ui/button';
 /** The trader tabs, in the order the panel shows them. */
 const traderCategories: readonly MaterialCategory[] = ['Encoded', 'Manufactured', 'Raw'];
 
-export function CommandSystem({ c, demo }: { c?: Commander; demo: boolean }) {
+export function CommandSystem({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n, i18n } = useTranslation(['dashboard', 'common']);
   const termLocale = useGameTermLocale();
   const display = useDisplayFormat();
@@ -278,7 +278,7 @@ export function CommandTraders({
   demo,
   enabled,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
 }) {

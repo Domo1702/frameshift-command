@@ -37,6 +37,7 @@
       "frameshiftCommand": "FRAMESHIFT COMMAND",
       "powerDemandExceeds": "La consommation d'énergie dépasse la production du générateur installé.",
       "reviewEquipmentEngineer": "Vérifiez l'équipement, l'accès aux ingénieurs et les stocks avant l'achat. Appliquer ouvre un brouillon modifiable ; l'inventaire et les configurations enregistrées ne changent que par leurs propres actions explicites.",
+      "partialCachedReports": "Certains rapports de fournisseurs en cache n’ont pas pu être lus. Cette réponse s’appuie sur des données partielles.",
       "consultingRecordedEvidence": "Consultation des données enregistrées…"
     },
     "heading": {

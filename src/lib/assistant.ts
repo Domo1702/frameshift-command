@@ -2,7 +2,7 @@ import { command } from './bridge';
 import type { AiModel } from './generated/AiModel';
 
 /** The AI assistant: its answer, and any build or plan proposals it attached (checked before use). */
-export type AssistantAnswer = { text: string; proposals?: unknown[] };
+export type AssistantAnswer = { text: string; proposals?: unknown[]; partialReports?: boolean };
 
 /** Asks the assistant about the commander's data; the backend supplies the tools and the stored API key. */
 export const askAssistant = (question: string, model: AiModel, commanderId?: string) =>

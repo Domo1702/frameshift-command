@@ -29,7 +29,7 @@ export function Hge({
   demo,
   spanshEnabled,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
   spanshEnabled: boolean;
@@ -41,7 +41,7 @@ export function Mining({
   demo,
   spanshEnabled,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   spanshEnabled: boolean;
 }) {

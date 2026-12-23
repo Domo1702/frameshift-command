@@ -109,7 +109,7 @@ export function Commodities({
   aiReady,
   model,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   spanshEnabled: boolean;
   aiReady: boolean;

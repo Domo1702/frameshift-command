@@ -84,7 +84,7 @@ export async function checkMarketAlert(
     running.delete(scope);
   }
 }
-export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }) {
+export function MarketAlertMonitor({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n, i18n } = useTranslation('trade');
   const { scope, ready } = useMarketWorkspace(c, demo),
     enabled = useApp((s) => s.arrivalAlerts),
@@ -133,7 +133,7 @@ export function MarketAlertMonitor({ c, demo }: { c?: Commander; demo: boolean }
     </div>
   ) : null;
 }
-export function MarketAlerts({ c, demo }: { c?: Commander; demo: boolean }) {
+export function MarketAlerts({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
   const format = useDisplayFormat();
   const lastMatch = (a: MarketAlert) =>

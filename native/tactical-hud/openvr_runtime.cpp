@@ -1,5 +1,8 @@
 #include "vr.hpp"
 #include "openvr.h"
+#ifdef _MSC_VER
+#include "mirror_capture.hpp"
+#endif
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -193,7 +196,15 @@ public:
     }
     bool show(Slot slot) override { return ok(overlay_->ShowOverlay(handle(slot))); }
     bool hide(Slot slot) override { return ok(overlay_->HideOverlay(handle(slot))); }
+#ifdef _MSC_VER
+    CaptureMirror capture_;
+    std::string_view mirror(const Mirror& source, const Transform& world) override {
+        return capture_.present(source, world, *system_, *overlay_);
+    }
+    void release_mirror() override { capture_.stop(); }
+#endif
     void shutdown() override {
+        release_mirror();
         if (!started_) return;
         if (overlay_) for (auto current : handles_) {
             if (current) {

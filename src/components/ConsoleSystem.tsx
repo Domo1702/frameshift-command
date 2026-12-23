@@ -51,7 +51,7 @@ export function ConsoleSystemCounts({ c }: { c?: Commander }) {
     </span>
   );
 }
-export function ConsoleSystem({ c, demo }: { c?: Commander; demo: boolean }) {
+export function ConsoleSystem({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n } = useTranslation(['dashboard', 'common']);
   const locale = useGameTermLocale();
   const system = c?.system;

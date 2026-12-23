@@ -37,6 +37,7 @@
       "frameshiftCommand": "FRAMESHIFT COMMAND",
       "powerDemandExceeds": "A demanda de energia excede a produção do gerador de energia instalado.",
       "reviewEquipmentEngineer": "Revise equipamentos, acesso a engenheiros e estoque antes de comprar. Aplicar abre um rascunho editável; o inventário e as montagens salvas só mudam por ações explícitas próprias.",
+      "partialCachedReports": "Não foi possível ler alguns relatórios de provedores em cache. Esta resposta usa dados parciais.",
       "consultingRecordedEvidence": "Consultando evidências registradas…"
     },
     "heading": {

@@ -21,7 +21,7 @@ export function StoredModulesView({
   onReuse,
   onError,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   draft: Build;
   onReuse: (record: StoredModule, slot: string) => void;

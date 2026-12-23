@@ -67,4 +67,16 @@ Phase 7 retains the version-2 desktop frame unchanged. With another presentation
     HUD  2  id  VrGate  desktopPermitted  vrPermitted  expectedProcessStartMs
     VRSTATUS  2  reason  headset  tracking  dashboard  gameScene  shown  calibrated  uploadMs  uploads
 
+The Windows cockpit mirror uses an optional prefix between the request id and the existing VrFrame or VrGate body.
+The matched parent and helper use the same v2 envelope. An unprefixed frame or gate clears mirror settings.
+
+    Mirror  mainHwnd  parentPid  sessionMs  permission  commandCounter  show  shortcutIndex  alongside  x  y  z  yaw  pitch  roll  width  opacity
+
+Rust obtains the HWND from the main Tauri window. The helper checks the owner before capture. Permission 0
+cancels the request, 1 temporarily suppresses capture and 2 permits a verified cockpit. A changed counter
+applies a local Show or Hide exactly once. Initial connection and session changes consume the current counter
+without showing. Shortcut index zero disables the toggle, 1 through 12 select Ctrl+Shift+F1 through F12.
+Position is in metres, positive right/up/forward. Rotation uses degrees, width is in metres and opacity is
+a fraction. VRSTATUS appends an independent mirror reason after uploads. Shown covers either output. No image data crosses the channel.
+
 Targets 1–4 mean VR only, Automatic, Desktop and VR, and Disabled. Four spatial panel settings precede the base frame, in left, right, notification, strip order. Each carries enabled, yaw, pitch, distance, angular width, roll and opacity. Each base-frame card in a VrFrame has one leading slot ID in the range -1 to 3. Minus one identifies ordinary artwork with no VR mapping. Calibration is a session command counter. A reconnect does not capture a stale reference. The helper independently verifies the current scene process and tracking before showing a panel.

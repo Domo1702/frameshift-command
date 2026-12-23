@@ -26,15 +26,46 @@ pub struct Panel {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Spatial {
     pub target: Target,
+    #[serde(default)]
+    pub mirror: bool,
+    #[serde(default)]
+    pub mirror_key: u8,
+    #[serde(default)]
+    pub mirror_alongside: bool,
+    #[serde(default = "default_mirror_panel")]
+    mirror_layout: [f32; 8],
+    #[serde(default = "seated_default")]
     seated: bool,
     calibration: u32,
     exclusion_yaw: f32,
     exclusion_pitch: f32,
     panels: [Panel; 4],
 }
+fn seated_default() -> bool {
+    true
+}
+fn default_mirror_panel() -> [f32; 8] {
+    [0.86, -0.1, 1.23, 35., -4., 0., 1., 1.]
+}
 impl Spatial {
+    pub fn mirror_fields(&self) -> String {
+        self.mirror_layout
+            .iter()
+            .map(f32::to_string)
+            .collect::<Vec<_>>()
+            .join("\t")
+    }
     pub fn validates(&self) -> bool {
-        (12.0..=24.0).contains(&self.exclusion_yaw)
+        self.mirror_key <= 12
+            && self.mirror_layout[..3]
+                .iter()
+                .all(|v| (-5.0..=5.0).contains(v))
+            && self.mirror_layout[3..6]
+                .iter()
+                .all(|v| (-180.0..=180.0).contains(v))
+            && (0.1..=5.0).contains(&self.mirror_layout[6])
+            && (0.05..=1.0).contains(&self.mirror_layout[7])
+            && (12.0..=24.0).contains(&self.exclusion_yaw)
             && (9.0..=20.0).contains(&self.exclusion_pitch)
             && self.panels.iter().all(|p| {
                 (-65.0..=65.0).contains(&p.yaw)
@@ -79,10 +110,13 @@ impl Spatial {
     }
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export)]
+#[ts(rename = "HudVrStatus")]
 pub struct Status {
     pub reason: String,
+    pub mirror_reason: String,
     pub headset: bool,
     pub tracking: bool,
     pub dashboard: bool,
@@ -96,6 +130,7 @@ impl Default for Status {
     fn default() -> Self {
         Self {
             reason: "disabled".into(),
+            mirror_reason: "disabled".into(),
             headset: false,
             tracking: false,
             dashboard: false,
@@ -134,6 +169,12 @@ impl Status {
         }
     }
     pub fn parse(fields: &[&str]) -> Option<Self> {
+        let (fields, extra) = fields.split_at_checked(9)?;
+        let mirror = match extra {
+            [] => "disabled",
+            [reason] => *reason,
+            _ => return None,
+        };
         let [reason, headset, tracking, dashboard, scene, visible, calibrated, time, uploads] =
             fields
         else {
@@ -144,7 +185,7 @@ impl Status {
             "1" => Some(true),
             _ => None,
         };
-        if ![
+        let reasons = [
             "disabled",
             "runtime-unavailable",
             "loader-unavailable",
@@ -162,9 +203,16 @@ impl Status {
             "layout-obstructed",
             "visible",
             "empty-scene",
-        ]
-        .contains(reason)
-        {
+            "mirror-ineligible",
+            "mirror-hidden",
+            "mirror-key-busy",
+            "mirror-stalled",
+            "mirror-resizing",
+            "mirror-starting",
+            "mirror-source",
+            "mirror-failed",
+        ];
+        if !reasons.contains(reason) || !reasons.contains(&mirror) {
             return None;
         }
         let upload_ms: f64 = time.parse().ok()?;
@@ -173,6 +221,7 @@ impl Status {
         }
         Some(Self {
             reason: reason.to_string(),
+            mirror_reason: mirror.to_string(),
             headset: flag(headset)?,
             tracking: flag(tracking)?,
             dashboard: flag(dashboard)?,

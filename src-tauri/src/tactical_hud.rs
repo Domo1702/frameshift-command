@@ -164,6 +164,27 @@ impl std::fmt::Display for Decision {
         f.write_str(self.text())
     }
 }
+#[cfg(feature = "desktop")]
+pub fn mirror_gate(mut visibility: Visibility, telemetry: Telemetry, mut game: Game) -> u8 {
+    // Match VR focus handling, but keep the desktop live throughout a jump.
+    visibility.hyperspace = false;
+    visibility.srv = false;
+    visibility.surface = false;
+    game.focused = true;
+    match decision(true, false, false, visibility, telemetry, game) {
+        Decision::Eligible => 2,
+        Decision::CockpitPanels
+        | Decision::Communications
+        | Decision::StationServices
+        | Decision::GalaxyMap
+        | Decision::SystemMap
+        | Decision::OrreryOrCodex
+        | Decision::Scanners
+        | Decision::GameMinimized => 1,
+        _ => 0,
+    }
+}
+
 pub fn decision(
     enabled: bool,
     emergency: bool,
@@ -512,6 +533,28 @@ mod tests {
             player_supported: true,
             ..Telemetry::default()
         }
+    }
+
+    #[cfg(feature = "desktop")]
+    #[test]
+    fn mirror_preserves_suppression_except_hyperspace() {
+        let mut pilot = telemetry(0);
+        pilot.hyperspace = true;
+        assert_eq!(
+            decision(true, false, false, visibility(), pilot, game()),
+            Decision::Hyperspace
+        );
+        assert_eq!(mirror_gate(visibility(), pilot, game()), 2);
+        for focus in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] {
+            pilot.gui_focus = Some(focus);
+            assert_eq!(mirror_gate(visibility(), pilot, game()), 1);
+            pilot.gui_focus = Some(0);
+            assert_eq!(mirror_gate(visibility(), pilot, game()), 2);
+        }
+        pilot.gui_focus = Some(6);
+        assert_eq!(mirror_gate(visibility(), pilot, game()), 1);
+        pilot.srv = true;
+        assert_eq!(mirror_gate(visibility(), pilot, game()), 0);
     }
 
     #[cfg(feature = "desktop")]

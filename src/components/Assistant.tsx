@@ -13,7 +13,12 @@ import { evaluate, proposalDraft, type Build } from '../lib/builder';
 import { formatNumber } from '../lib/utils';
 import { shipName } from '../lib/catalog';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
-type Message = { role: 'user' | 'assistant'; content: string; drafts?: Build[] };
+type Message = {
+  role: 'user' | 'assistant';
+  content: string;
+  drafts?: Build[];
+  partialReports?: boolean;
+};
 export function Assistant({
   c,
   initialQuestion,
@@ -23,7 +28,7 @@ export function Assistant({
   demo,
   applyDraft,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   initialQuestion: string;
   enabled: boolean;
   keyConfigured: boolean;
@@ -69,7 +74,10 @@ export function Assistant({
       const answer = await askAssistant(q, model, c.id);
       if (version !== requestVersion.current) return;
       const drafts = (answer.proposals ?? []).slice(0, 3).map(proposalDraft);
-      setMessages((m) => [...m, { role: 'assistant', content: answer.text, drafts }]);
+      setMessages((m) => [
+        ...m,
+        { role: 'assistant', content: answer.text, drafts, partialReports: answer.partialReports },
+      ]);
     } catch (e) {
       if (version === requestVersion.current) setError(localizedErrorText(i18n, e));
     } finally {
@@ -128,6 +136,9 @@ export function Assistant({
                 {m.role === 'user' ? 'YOU' : l10n('assistant.text.frameshiftCommand')}
               </span>
               <div>{m.content}</div>
+              {m.partialReports && (
+                <p className="orange">{l10n('assistant.text.partialCachedReports')}</p>
+              )}
               {m.drafts?.map((b) => {
                 const stats = evaluate(b);
                 return (

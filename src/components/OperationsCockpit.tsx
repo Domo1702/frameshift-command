@@ -20,7 +20,7 @@ const combatTabLabels = {
   History: 'operationsCockpit.tab.history',
 } as const satisfies Record<CombatTab, ParseKeys<'combat'>>;
 
-type CockpitProps = { c?: Commander; demo: boolean; kind: OperationKind };
+type CockpitProps = { c?: Commander | undefined; demo: boolean; kind: OperationKind };
 type Telemetry = OperationsCockpitState['telemetry'];
 
 /**

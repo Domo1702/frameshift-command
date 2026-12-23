@@ -121,7 +121,15 @@ function MaterialTile({
     </article>
   );
 }
-export function Materials({ c, demo, builds }: { c?: Commander; demo: boolean; builds: Build[] }) {
+export function Materials({
+  c,
+  demo,
+  builds,
+}: {
+  c?: Commander | undefined;
+  demo: boolean;
+  builds: Build[];
+}) {
   const { t: l10n, i18n } = useTranslation('engineering');
   const termLocale = useGameTermLocale();
   const plans = useEngineeringPlanner(plannerPreference(c?.id, demo));

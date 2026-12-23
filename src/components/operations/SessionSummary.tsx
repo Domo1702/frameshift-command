@@ -39,7 +39,7 @@ const referenceKeys = {
 type SummaryProps = {
   kind: OperationKind;
   session: OperationSession;
-  c?: Commander;
+  c?: Commander | undefined;
   now: number;
   prefs: CockpitPreferences;
   children?: ReactNode;

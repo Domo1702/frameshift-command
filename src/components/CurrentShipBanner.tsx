@@ -24,7 +24,7 @@ export function CurrentShipBanner({
   c,
   reference = false,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   reference?: boolean;
 }) {
   const ship = c?.current_ship != null ? c.ships?.[c.current_ship] : undefined;
@@ -48,7 +48,7 @@ function CommanderBanner({
 }: {
   symbol: string;
   customName?: string;
-  c?: Commander;
+  c?: Commander | undefined;
   reference: boolean;
 }) {
   const { t: l10n } = useTranslation(['commander', 'common']);

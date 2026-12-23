@@ -93,7 +93,7 @@ const priorityLabels: Record<(typeof targetPriorities)[number], PowerplayKey> = 
   Low: 'targetNotes.option.low',
 };
 
-export function PowerplayOperations({ c, demo }: { c?: Commander; demo: boolean }) {
+export function PowerplayOperations({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n } = useTranslation(['powerplay', 'common']);
   const text = usePowerplayText();
   const locale = useGameTermLocale();

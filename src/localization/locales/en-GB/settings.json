@@ -1,5 +1,8 @@
 {
   "bundle": {
+    "contents": "What’s in this file",
+    "included": "App build, platform, renderer fingerprint if available, selected symptom, activity, status, errors, counts and relative timings. Activity patterns may still be recognisable.",
+    "excluded": "Excludes names, account IDs, paths, credentials, raw journals, chat, transcripts, audio and screenshots. Only the support key holder can decrypt it. Saving doesn’t upload anything.",
     "navigation": "Navigation and routes",
     "providers": "Provider requests",
     "mining": "Mining",

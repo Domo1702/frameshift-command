@@ -21,7 +21,7 @@ export function OwnShip({
   ops,
   combat = false,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   telemetry: Telemetry;
   ops: ReturnType<typeof emptyOperations>;
   combat?: boolean;
@@ -54,7 +54,7 @@ export function OwnShip({
   );
 }
 /** The cargo hold and main fuel tank, against their recorded capacities. */
-function ShipHold({ c, telemetry }: { c?: Commander; telemetry: Telemetry }) {
+function ShipHold({ c, telemetry }: { c?: Commander | undefined; telemetry: Telemetry }) {
   const { t: l10n } = useTranslation(['combat', 'common']);
   const info = shipOperational(c),
     cargo = operationCargo(c);

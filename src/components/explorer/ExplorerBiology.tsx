@@ -52,7 +52,7 @@ export function ExplorerBiology({
   body?: IndexedBody;
   bodies: IndexedBody[];
   index: ExplorerIndex;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   activeId?: string | null;
   connected: boolean;

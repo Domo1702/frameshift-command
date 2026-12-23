@@ -9,6 +9,8 @@
     "enter": "Enter Configuration Mode",
     "resetPosition": "Reset HUD Position",
     "resetDefaults": "Reset HUD Settings to Defaults",
+    "retryRead": "Retry reading settings",
+    "useDefaults": "Use HUD defaults",
     "pin": "Keep HUD visible when game loses focus",
     "shortcut": "Configuration shortcut (in HUD Settings)",
     "monitor": "Preview monitor (-1 = primary)"
@@ -677,6 +679,30 @@
     }
   },
   "vrSettings": {
+    "mirror": {
+      "title": "Cockpit mirror · SteamVR",
+      "enable": "Enable cockpit mirror",
+      "alongside": "Show alongside Tactical HUD panels",
+      "placement": "Mirror placement",
+      "help": "Look forward and calibrate once for both the HUD and mirror. The mirror starts hidden and follows panel hide settings, except during hyperspace.",
+      "shortcut": "Toggle shortcut",
+      "calibrate": "Calibrate seat",
+      "show": "Show mirror",
+      "hide": "Hide mirror",
+      "warning": "Check for overlap with instruments or cards before flying. Changes save automatically.",
+      "left": "Left console",
+      "right": "Right console",
+      "below": "Below dashboard",
+      "undo": "Undo",
+      "x": "Left / right",
+      "y": "Down / up",
+      "z": "Back / forward",
+      "yaw": "Facing",
+      "pitch": "Tilt",
+      "roll": "Roll",
+      "width": "Width",
+      "opacity": "Opacity"
+    },
     "accessible": {
       "virtualRealitySettings": "Virtual reality settings"
     },
@@ -732,6 +758,13 @@
       "strip": "Information strip"
     },
     "reason": {
+      "mirrorHidden": "Mirror hidden",
+      "mirrorIneligible": "Waiting for a live ship or fighter cockpit",
+      "mirrorBusy": "Shortcut unavailable",
+      "mirrorFailed": "Window capture failed",
+      "mirrorSource": "Restore the FrameShift window",
+      "mirrorStalled": "Waiting for fresh frames",
+      "mirrorStarting": "Starting capture",
       "disabled": "VR is off",
       "runtimeUnavailable": "Waiting for SteamVR",
       "loaderUnavailable": "OpenVR loader unavailable",

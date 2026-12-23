@@ -73,7 +73,7 @@ const goalStates = {
   active: 'goalCard.state.active',
   paused: 'goalCard.state.paused',
 } as const;
-function Status({ c, name }: { c?: Commander; name: string }) {
+function Status({ c, name }: { c?: Commander | undefined; name: string }) {
   const { t: l10n } = useTranslation('engineering');
   const copy = useEngineeringCopy();
   const status = accessStatus(c, name);
@@ -100,7 +100,7 @@ export function EngineeringWorkbench({
   openBuild,
   overview,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   records: EngineerPins;
   builds: Build[];
@@ -526,7 +526,7 @@ function UnlockGraph({
   selected,
   select,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   rows: EngineerReference[];
   direct: Set<string>;
   selected: string;
@@ -623,7 +623,7 @@ function RequirementCard({
   row: Requirement;
   planner: EngineeringPlannerRecords;
   select: (name: string) => void;
-  c?: Commander;
+  c?: Commander | undefined;
 }) {
   const { t: l10n } = useTranslation(['engineering', 'common']);
   const copy = useEngineeringCopy();
@@ -783,7 +783,7 @@ function UpgradePlanner({
   cancel,
   openBuild,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   name: string;
   builds: Build[];
   records: EngineerPins;
@@ -1299,7 +1299,7 @@ function GoalList({
   openBuild,
   edit,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   planner: EngineeringPlannerRecords;
   builds: Build[];
   openBuild?: (build: Build) => void;
@@ -1383,7 +1383,7 @@ function GoalCard({
   openBuild,
   edit,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   goal: EngineeringGoal;
   planner: EngineeringPlannerRecords;
   build?: Build;

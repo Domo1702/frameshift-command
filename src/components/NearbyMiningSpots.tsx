@@ -25,7 +25,7 @@ export function NearbyMiningSpots({
   enabled,
 }: {
   scan?: MiningSpotScan;
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
 }) {

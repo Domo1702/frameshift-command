@@ -19,7 +19,7 @@ export function SamplingCompass({
   compact = false,
 }: {
   record?: Organic;
-  c?: Commander;
+  c?: Commander | undefined;
   activeId?: string | null;
   connected: boolean;
   compact?: boolean;

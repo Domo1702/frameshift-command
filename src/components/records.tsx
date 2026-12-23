@@ -80,7 +80,7 @@ export function Provenance({
     </span>
   );
 }
-export function CurrentSystem({ c, demo }: { c?: Commander; demo: boolean }) {
+export function CurrentSystem({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n } = useTranslation('common');
   const termLocale = useGameTermLocale();
   const system = c?.system;
@@ -385,7 +385,7 @@ export function SignalRows({
   demo,
   includeExpired = false,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   includeExpired?: boolean;
 }) {

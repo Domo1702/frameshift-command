@@ -31,7 +31,11 @@ it('requires a new review after selection changes and after a cancelled native s
   vi.mocked(saveBundle).mockResolvedValue('Cancelled');
   render(<SupportBundle enabled available />);
   const review = screen.getByRole('button', { name: 'Review bundle' });
+  expect(screen.queryByText(/relative timings/)).toBeNull();
   fireEvent.click(review);
+  expect(await screen.findByText(/relative timings/)).toBeVisible();
+  expect(screen.getByText(/Excludes names/)).toBeVisible();
+  expect(saveBundle).not.toHaveBeenCalled();
   expect(await screen.findByText('Save encrypted file')).toBeEnabled();
   expect(reviewBundle).toHaveBeenCalledWith('Quarter', null);
   fireEvent.change(screen.getByLabelText('Time range'), { target: { value: 'Hour' } });

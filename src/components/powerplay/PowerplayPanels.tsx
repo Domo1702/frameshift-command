@@ -289,7 +289,13 @@ type HistoryFilter = {
   to: string;
   page: number;
 };
-export function PowerHistory({ c, expanded = false }: { c?: Commander; expanded?: boolean }) {
+export function PowerHistory({
+  c,
+  expanded = false,
+}: {
+  c?: Commander | undefined;
+  expanded?: boolean;
+}) {
   const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
   const text = usePowerplayText();
   const p = profile(c);

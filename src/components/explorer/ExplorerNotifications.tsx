@@ -23,7 +23,7 @@ export function ExplorerNotifications({
   demo,
   watching,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   watching: boolean;
 }) {

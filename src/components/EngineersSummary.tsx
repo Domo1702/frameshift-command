@@ -7,7 +7,13 @@ import { EngineerRequirements } from './EngineerRequirements';
 import { engineerSpecialtyCodes } from '../lib/engineers';
 import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { Empty } from './records';
-export function EngineersSummary({ c, compact = false }: { c?: Commander; compact?: boolean }) {
+export function EngineersSummary({
+  c,
+  compact = false,
+}: {
+  c?: Commander | undefined;
+  compact?: boolean;
+}) {
   const { t: l10n } = useTranslation('engineering');
   const engineers = Object.values(c?.engineers ?? {});
   if (!engineers.length) return <Empty text="No engineer progress recorded" />;

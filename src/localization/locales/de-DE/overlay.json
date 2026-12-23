@@ -9,6 +9,8 @@
     "enter": "Konfigurationsmodus starten",
     "resetPosition": "HUD-Position zurücksetzen",
     "resetDefaults": "HUD-Einstellungen zurücksetzen",
+    "retryRead": "Einstellungen erneut lesen",
+    "useDefaults": "HUD-Standardwerte verwenden",
     "pin": "HUD bei Fokusverlust des Spiels sichtbar lassen",
     "shortcut": "Konfigurationskürzel (in HUD-Einstellungen)",
     "monitor": "Vorschaumonitor (-1 = primär)"
@@ -677,6 +679,30 @@
     }
   },
   "vrSettings": {
+    "mirror": {
+      "title": "Cockpit-Spiegel · SteamVR",
+      "enable": "Cockpit-Spiegel aktivieren",
+      "alongside": "Neben HUD-Panels anzeigen",
+      "placement": "Spiegelplatzierung",
+      "help": "Nach vorn schauen und HUD und Spiegel gemeinsam kalibrieren. Der Spiegel startet ausgeblendet und folgt den Ausblendregeln außer im Hyperraum.",
+      "shortcut": "Tastenkürzel",
+      "calibrate": "Sitz kalibrieren",
+      "show": "Spiegel anzeigen",
+      "hide": "Spiegel ausblenden",
+      "warning": "Vor dem Flug auf Überschneidungen achten. Änderungen werden automatisch gespeichert.",
+      "left": "Linke Konsole",
+      "right": "Rechte Konsole",
+      "below": "Unter den Anzeigen",
+      "undo": "Rückgängig",
+      "x": "Links / rechts",
+      "y": "Unten / oben",
+      "z": "Zurück / vor",
+      "yaw": "Ausrichtung",
+      "pitch": "Neigung",
+      "roll": "Rollen",
+      "width": "Breite",
+      "opacity": "Deckkraft"
+    },
     "accessible": {
       "virtualRealitySettings": "Einstellungen für virtuelle Realität"
     },
@@ -732,6 +758,13 @@
       "strip": "Informationsleiste"
     },
     "reason": {
+      "mirrorHidden": "Spiegel ausgeblendet",
+      "mirrorIneligible": "Warten auf Schiff oder Jäger im Spiel",
+      "mirrorBusy": "Tastenkürzel nicht verfügbar",
+      "mirrorFailed": "Fensteraufnahme fehlgeschlagen",
+      "mirrorSource": "FrameShift-Fenster wiederherstellen",
+      "mirrorStalled": "Warten auf neue Bilder",
+      "mirrorStarting": "Aufnahme startet",
       "disabled": "VR ist aus",
       "runtimeUnavailable": "Warten auf SteamVR",
       "loaderUnavailable": "OpenVR-Loader nicht verfügbar",

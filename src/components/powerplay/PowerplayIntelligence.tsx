@@ -24,7 +24,7 @@ import { usePowerplayText } from '../../lib/use-powerplay-text';
 import { CopyText } from '../explorer/ExplorerShared';
 import { useNow } from '../../lib/use-now';
 import './powerplay-intelligence.css';
-export function PowerplayIntelligence({ c, demo }: { c?: Commander; demo: boolean }) {
+export function PowerplayIntelligence({ c, demo }: { c?: Commander | undefined; demo: boolean }) {
   const { t: l10n, i18n } = useTranslation(['powerplay', 'common']);
   const format = useDisplayFormat();
   const { state } = usePowerplayText();

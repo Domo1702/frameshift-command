@@ -229,6 +229,8 @@ export function readConfig(value: unknown): Config {
     result.configurationHotkey,
   );
   if (result.configurationHotkey === result.hotkey) result.configurationHotkey = '';
+  if ([result.hotkey, result.configurationHotkey].includes('Ctrl+Shift+F' + result.vr.mirrorKey))
+    result.vr.mirrorKey = 0;
   result.mineThreshold = numeric(input.mineThreshold, 30, 0, 100);
   for (const key of priorities)
     result.priorities[key] = toggle(record(input.priorities)[key], true);

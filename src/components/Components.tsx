@@ -61,7 +61,7 @@ export function Components({
   initialModuleId,
   onStation,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   enabled: boolean;
   integrated?: boolean;

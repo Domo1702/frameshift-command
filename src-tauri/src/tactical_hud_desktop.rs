@@ -26,31 +26,33 @@ use std::{
 };
 use tauri::{Emitter, Manager, State};
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct HudStatus {
-    process: &'static str,
-    backend: String,
-    connection: &'static str,
-    game_detected: bool,
-    focused: bool,
-    minimized: bool,
-    visible: bool,
-    reason: String,
-    gui_focus: Option<u8>,
-    telemetry_status: &'static str,
-    frame_ms: f64,
-    fps: u32,
-    memory_mib: u32,
-    ack: String,
-    ack_ms: Option<f64>,
-    error: Option<String>,
-    emergency: bool,
-    hotkey_ready: bool,
-    test: bool,
-    configuration: bool,
-    production_revision: u64,
-    vr: VrStatus,
+    pub process: &'static str,
+    pub backend: String,
+    pub connection: &'static str,
+    pub game_detected: bool,
+    pub focused: bool,
+    pub minimized: bool,
+    pub visible: bool,
+    pub reason: String,
+    pub gui_focus: Option<u8>,
+    pub telemetry_status: &'static str,
+    pub frame_ms: f64,
+    pub fps: u32,
+    pub memory_mib: u32,
+    pub ack: String,
+    pub ack_ms: Option<f64>,
+    pub error: Option<String>,
+    pub emergency: bool,
+    pub hotkey_ready: bool,
+    pub test: bool,
+    pub configuration: bool,
+    #[ts(type = "number")]
+    pub production_revision: u64,
+    pub vr: VrStatus,
 }
 impl Default for HudStatus {
     fn default() -> Self {
@@ -136,6 +138,10 @@ struct DiagnosticFailure {
 
 #[derive(Default)]
 struct Inner {
+    mirror_window: usize,
+    mirror_command: u32,
+    mirror_show: bool,
+    mirror_replay: bool,
     desired: Option<Run>,
     configuration_started_renderer: bool,
     configuration_deadline: Option<Instant>,
@@ -302,6 +308,7 @@ impl HudRuntime {
             let parsed = poll.status.map_or_else(Telemetry::default, |v| {
                 Telemetry::from_status(v, poll.session_ms)
             });
+            state.mirror_replay = poll.historical;
             state.telemetry = parsed;
             state.status.gui_focus = parsed.gui_focus;
             state.status.telemetry_status = telemetry_label(parsed);
@@ -457,7 +464,7 @@ struct Running<C = Child> {
     last_message: Instant,
     last_sent: Instant,
     last_scene: Option<u64>,
-    last_gate: (bool, bool, i64),
+    last_gate: (bool, bool, i64, u8, u32, i64),
     pending: VecDeque<(u64, Instant, Option<Link>)>,
     last_sample: Option<Instant>,
     reported: Option<Fact>,
@@ -555,7 +562,7 @@ impl Running {
             last_message: now,
             last_sent: now,
             last_scene: None,
-            last_gate: (false, false, 0),
+            last_gate: (false, false, 0, 0, 0, 0),
             pending: VecDeque::new(),
             last_sample: None,
             reported: None,
@@ -774,7 +781,7 @@ impl<C> Running<C> {
                 None,
             )?;
             self.emergency_sent = emergency;
-            self.last_gate = (false, false, 0);
+            self.last_gate = (false, false, 0, 0, 0, 0);
             return Ok(());
         }
         if !self.pending.is_empty() {
@@ -827,7 +834,35 @@ impl<C> Running<C> {
         } else {
             state.game.started_ms.max(0)
         };
-        let gate = (visible, vr_visible, started);
+        let mirror = frame.vr.as_ref().filter(|vr| {
+            vr.mirror
+                && !test
+                && frame.enabled
+                && state.mirror_window != 0
+                && matches!(
+                    vr.target,
+                    Target::Automatic | Target::Both | Target::Headset
+                )
+        });
+        let permission = if mirror.is_some()
+            && !emergency
+            && !state.mirror_replay
+            && frame.mode != "disabled"
+            && frame.production_session_ms == state.telemetry.session_ms
+        {
+            crate::tactical_hud::mirror_gate(frame.visibility, state.telemetry, state.game)
+        } else {
+            0
+        };
+        let session = state.telemetry.session_ms;
+        let gate = (
+            visible,
+            vr_visible,
+            started,
+            permission,
+            state.mirror_command,
+            session,
+        );
         let changed = self.last_scene != Some(state.frame_revision);
         if changed
             || gate != self.last_gate
@@ -857,6 +892,27 @@ impl<C> Running<C> {
                     id,
                     u8::from(visible)
                 )
+            };
+            // Only the native parent can supply the capture target.
+            let line = if let Some(vr) = mirror {
+                let key = if frame.hotkey == format!("Ctrl+Shift+F{}", vr.mirror_key) {
+                    0
+                } else {
+                    vr.mirror_key
+                };
+                let prefix = format!("HUD\t{PROTOCOL}\t{id}\t");
+                let payload = line.strip_prefix(&prefix).ok_or("Invalid VR envelope")?;
+                format!(
+                    "{prefix}Mirror\t{}\t{}\t{session}\t{permission}\t{}\t{}\t{key}\t{}\t{}\t{payload}",
+                    state.mirror_window,
+                    std::process::id(),
+                    state.mirror_command,
+                    u8::from(state.mirror_show),
+                    u8::from(vr.mirror_alongside),
+                    vr.mirror_fields()
+                )
+            } else {
+                line
             };
             trace::parent(state.observation);
             let gate_link = trace::event(
@@ -928,7 +984,7 @@ impl<C> Running<C> {
     }
 }
 
-fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
+fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>, app: tauri::AppHandle) {
     let mut process: Option<Running> = None;
     let mut active_epoch = 0;
     let mut launch = 0;
@@ -1002,6 +1058,19 @@ fn supervisor(shared: Arc<Shared>, executable: Option<PathBuf>) {
                 }
             }
             if let Some(running) = process.as_mut() {
+                #[cfg(windows)]
+                if state
+                    .frame
+                    .as_ref()
+                    .is_some_and(|f| f.vr.as_ref().is_some_and(|vr| vr.mirror))
+                {
+                    state.mirror_replay |= app
+                        .state::<crate::desktop::Runtime>()
+                        .simulated
+                        .load(std::sync::atomic::Ordering::SeqCst);
+                }
+                #[cfg(not(windows))]
+                let _ = &app;
                 match running
                     .read(&mut state)
                     .and_then(|()| running.send(&mut state, mode))
@@ -1149,11 +1218,12 @@ pub fn initialize(app: &tauri::AppHandle) {
         }
     }
     let recorder = app.state::<Recorder>().producer();
+    let handle = app.clone();
     let worker = thread::Builder::new()
         .name("tactical-hud-supervisor".into())
         .spawn(move || {
             trace::attach(recorder);
-            supervisor(work, path)
+            supervisor(work, path, handle)
         })
         .ok();
     app.manage(HudRuntime {
@@ -1180,11 +1250,20 @@ pub fn join(app: &tauri::AppHandle, deadline: Instant) {
 
 #[tauri::command]
 pub fn tactical_hud_sync(
+    #[allow(unused_variables)] app: tauri::AppHandle,
     runtime: State<'_, HudRuntime>,
     frame: Presentation,
 ) -> crate::error::CommandResult<HudStatus> {
     let attempted_at = now_ms();
     let validation = frame.validate();
+    #[cfg(windows)]
+    let mirror_window = if frame.vr.as_ref().is_some_and(|v| v.mirror) {
+        app.get_webview_window("main")
+            .and_then(|w| w.hwnd().ok())
+            .map_or(0, |h| h.0 as usize)
+    } else {
+        0
+    };
     runtime.with(|inner| -> crate::error::CommandResult<HudStatus> {
         inner.synchronisation.requested = Some(ConfigurationSummary::from(&frame));
         inner.synchronisation.last_attempt_at = Some(attempted_at);
@@ -1197,6 +1276,10 @@ pub fn tactical_hud_sync(
                 at: now_ms(),
             });
             return Err(AppError::new(ErrorCode::InvalidInput, message));
+        }
+        #[cfg(windows)]
+        {
+            inner.mirror_window = mirror_window;
         }
         inner.synchronisation.validation = ValidationStatus::Accepted;
         inner.synchronisation.last_success_at = Some(now_ms());
@@ -1650,6 +1733,10 @@ pub fn tactical_hud_action(
     }
     let (status, view) = runtime.with(|inner| -> crate::error::CommandResult<_> {
         match action.as_str() {
+            "mirror-show" | "mirror-hide" => {
+                inner.mirror_show = action == "mirror-show" && !inner.status.emergency;
+                inner.mirror_command = inner.mirror_command.wrapping_add(1);
+            }
             "hide" => {
                 inner.status.emergency = true;
                 trace::direct(&app, Fact::Action { emergency: true }, None);

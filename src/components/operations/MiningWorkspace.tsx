@@ -4,7 +4,7 @@ import { useMiningView } from '../../lib/use-mining-view';
 import { MiningOperations } from '../MiningOperations';
 import { OperationsCockpit } from '../OperationsCockpit';
 
-type WorkspaceProps = { c?: Commander; demo: boolean; enabled: boolean };
+type WorkspaceProps = { c?: Commander | undefined; demo: boolean; enabled: boolean };
 
 /** The Mining page: the live mining cockpit, or mining locations and searches, as the commander last chose. */
 export function MiningWorkspace({ c, demo, enabled }: WorkspaceProps) {

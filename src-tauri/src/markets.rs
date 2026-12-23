@@ -199,7 +199,11 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
         json!({"results":output,"reportedCount":raw["count"],"page":q.page,"hasMore":provider=="Spansh"&&rows.len()==100,"reference":raw["reference"],"coverage":"Bounded community reports, not a complete current market census"}),
     )
 }
-pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
+pub async fn fetch(
+    q: &MarketSearch,
+    provider: &str,
+    mut allowed: impl FnMut() -> bool,
+) -> Result<ProviderResult> {
     revalidate(q)?;
     let client = crate::http::client("commodity search", std::time::Duration::from_secs(25))
         .build()
@@ -207,7 +211,7 @@ pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
     let (url, response) = if provider == "Spansh" {
         let url = "https://spansh.co.uk/api/stations/search".to_string();
         let body = payload(q)?;
-        let r = crate::spansh_gate::send(|| client.post(&url).json(&body))
+        let r = crate::spansh_gate::send_if(|| client.post(&url).json(&body), &mut allowed)
             .await
             .map_err(|e| match e {
                 crate::spansh_gate::GateError::Network(_) => None,

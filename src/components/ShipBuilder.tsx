@@ -31,7 +31,7 @@ import { Button } from './ui/button';
 import '../ships-studio.css';
 
 export function ShipBuilder(props: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   builds: Build[];
   refreshBuilds: () => Promise<void>;
@@ -48,7 +48,7 @@ function ShipStudio({
   initialDraft,
   consumeDraft,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   builds: Build[];
   refreshBuilds: () => Promise<void>;

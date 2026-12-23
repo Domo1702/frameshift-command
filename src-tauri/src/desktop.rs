@@ -1576,7 +1576,16 @@ async fn query_markets(
         match trace::fetch(
             &app,
             trace::Operation::Markets,
-            crate::markets::fetch(&search, &provider),
+            crate::markets::fetch(&search, &provider, || {
+                !runtime.simulated.load(Ordering::SeqCst)
+                    && runtime
+                        .disk
+                        .lock()
+                        .ok()
+                        .and_then(|db| db.get_pref(consent(&provider)).ok())
+                        .flatten()
+                        == Some(json!(true))
+            }),
         )
         .await
         {
@@ -1661,7 +1670,21 @@ async fn query_spansh(
         }
     }
     // Pacing and back-off are shared with every other Spansh request in spansh_gate.
-    let response = trace::fetch(&app, trace::Operation::Spansh, providers::spansh(&search)).await;
+    let response = trace::fetch(
+        &app,
+        trace::Operation::Spansh,
+        providers::spansh(&search, || {
+            !runtime.simulated.load(Ordering::SeqCst)
+                && runtime
+                    .disk
+                    .lock()
+                    .ok()
+                    .and_then(|db| db.get_pref("spansh_opt_in").ok())
+                    .flatten()
+                    == Some(json!(true))
+        }),
+    )
+    .await;
     let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
     allowed(&db).map_err(|_| {
         crate::error::AppError::localized(
@@ -1769,50 +1792,128 @@ async fn ask_ai(
                 )
             })?
     };
-    let (builds, reports) = {
+    let builds = {
         let active = runtime.state_db();
         let db = active.lock().map_err(|_| "Database lock failed")?;
-        let mut statement=db.connection.prepare("SELECT data FROM saved_builds WHERE commander=? OR commander='local' ORDER BY updated DESC LIMIT 10").map_err(|e|e.to_string())?;
-        let rows = statement
-            .query_map([&commander_id], |r| r.get::<_, String>(0))
-            .map_err(|e| e.to_string())?;
-        let builds: Vec<Value> = rows
-            .filter_map(|r| r.ok().and_then(|s| serde_json::from_str(&s).ok()))
-            .collect();
-        drop(statement);
-        drop(db);
-        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let edsm = db.get_pref("external_opt_in")? == Some(json!(true));
-        let spansh = db.get_pref("spansh_opt_in")? == Some(json!(true));
-        let eddata = db.get_pref("eddata_opt_in")? == Some(json!(true));
-        let mut statement = db
-            .connection
-            .prepare("SELECT provider,data FROM external_cache ORDER BY retrieved DESC LIMIT 30")
-            .map_err(|e| e.to_string())?;
-        let rows = statement
-            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
-            .map_err(|e| e.to_string())?;
-        let reports: Vec<Value> = rows
-            .filter_map(|r| r.ok())
-            .filter(|(p, _)| {
-                !runtime.simulated.load(Ordering::SeqCst)
-                    && ((p == "EDSM" && edsm)
-                        || (p == "Spansh" && spansh)
-                        || (p == "EDData" && eddata))
-            })
-            .filter_map(|(_, s)| serde_json::from_str::<ProviderResult>(&s).ok())
-            .take(6)
-            .map(|mut r| {
-                r.classification = crate::state::Classification::Cached;
-                if let Some(rows) = r.data["results"].as_array_mut() {
-                    rows.truncate(10);
-                }
-                json!(r)
-            })
-            .collect();
-        (builds, reports)
+        ai_saved_builds(&db, &commander_id)?
     };
-    ai::ask(question, model, commander, builds, reports).await
+    let (reports, reports_partial) = {
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+        ai_cached_reports(&db, runtime.simulated.load(Ordering::SeqCst))?
+    };
+    ai::ask(
+        question,
+        model,
+        commander,
+        builds,
+        reports,
+        reports_partial,
+        || {
+            let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+            Ok(db.get_pref("ai_opt_in")? == Some(json!(true)))
+        },
+    )
+    .await
+}
+
+#[cfg(test)]
+mod ai_context_tests {
+    use super::*;
+
+    #[test]
+    fn saved_build_decode_errors_are_not_silently_dropped() {
+        let db = Database::memory().unwrap();
+        db.connection
+            .execute(
+                "INSERT INTO saved_builds(id,commander,data,updated) VALUES('good','local','{}','2'),('bad','local','not-json','1')",
+                [],
+            )
+            .unwrap();
+
+        assert!(ai_saved_builds(&db, "local").is_err());
+    }
+
+    #[test]
+    fn corrupt_cached_report_is_omitted_and_marks_good_results_partial() {
+        let db = Database::memory().unwrap();
+        db.set_pref("external_opt_in", &json!(true)).unwrap();
+        let valid = ProviderResult {
+            provider: "EDSM".into(),
+            retrieved_at: "2026-01-01T00:00:00Z".into(),
+            expires_at: "2027-01-01T00:00:00Z".into(),
+            classification: crate::state::Classification::CommunityReported,
+            source_id: "synthetic-test".into(),
+            data: json!({"results":[{"name":"Synthetic"}]}),
+            warning: None,
+        };
+        db.connection
+            .execute(
+                "INSERT INTO external_cache(key,provider,retrieved,expires,data) VALUES('good','EDSM','2','2027-01-01',?1),('bad','EDSM','1','2027-01-01','not-json')",
+                [serde_json::to_string(&valid).unwrap()],
+            )
+            .unwrap();
+
+        let (reports, partial) = ai_cached_reports(&db, false).unwrap();
+        assert!(partial);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0]["data"]["results"][0]["name"], "Synthetic");
+    }
+}
+
+fn ai_saved_builds(db: &Database, commander_id: &str) -> Result<Vec<Value>> {
+    let mut statement = db
+        .connection
+        .prepare("SELECT data FROM saved_builds WHERE commander=? OR commander='local' ORDER BY updated DESC LIMIT 10")
+        .map_err(|e| e.to_string())?;
+    let rows = statement
+        .query_map([commander_id], |row| row.get::<_, String>(0))
+        .map_err(|e| e.to_string())?;
+    rows.map(|row| {
+        let data = row.map_err(|e| e.to_string())?;
+        serde_json::from_str(&data).map_err(|_| "Saved build data is invalid".to_string())
+    })
+    .collect()
+}
+
+/// WHY: corrupt optional cache entries may be omitted, but the model and UI must be told the collection is partial.
+fn ai_cached_reports(db: &Database, simulated: bool) -> Result<(Vec<Value>, bool)> {
+    let edsm = db.get_pref("external_opt_in")? == Some(json!(true));
+    let spansh = db.get_pref("spansh_opt_in")? == Some(json!(true));
+    let eddata = db.get_pref("eddata_opt_in")? == Some(json!(true));
+    let mut statement = db
+        .connection
+        .prepare("SELECT provider,data FROM external_cache ORDER BY retrieved DESC LIMIT 30")
+        .map_err(|e| e.to_string())?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
+        .map_err(|e| e.to_string())?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    let mut reports = Vec::new();
+    let mut partial = false;
+    for (provider, data) in rows {
+        let consented = !simulated
+            && ((provider == "EDSM" && edsm)
+                || (provider == "Spansh" && spansh)
+                || (provider == "EDData" && eddata));
+        if !consented {
+            continue;
+        }
+        let Ok(mut report) = serde_json::from_str::<ProviderResult>(&data) else {
+            partial = true;
+            continue;
+        };
+        report.classification = crate::state::Classification::Cached;
+        if let Some(rows) = report.data["results"].as_array_mut() {
+            rows.truncate(10);
+        }
+        if reports.len() < 6 {
+            reports.push(json!(report));
+        }
+    }
+    Ok((reports, partial))
 }
 #[tauri::command]
 fn get_build_info(app: tauri::AppHandle) -> Value {

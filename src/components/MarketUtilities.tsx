@@ -3,7 +3,7 @@ import type { Commander } from '../lib/types';
 import { formatNumber as n } from '../lib/utils';
 import { CopyButton } from './MarketResults';
 import { openCommodities } from '../lib/market-workspace';
-export function MarketUtilities({ c }: { page: 'Galaxy Map'; c?: Commander }) {
+export function MarketUtilities({ c }: { page: 'Galaxy Map'; c?: Commander | undefined }) {
   const { t: l10n } = useTranslation('trade');
   const systems = Object.values(c?.known_systems ?? {});
   return (

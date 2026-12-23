@@ -19,7 +19,13 @@ import { useEngineeringCopy } from '../lib/use-engineering-copy';
 import { conditionCopy, referenceCopy } from '../lib/engineer-planner';
 import type { EngineerPins } from '../lib/use-engineer-pins';
 import { engineerServices } from '../lib/engineer-services';
-export function EngineerPlans({ c, records }: { c?: Commander; records: EngineerPins }) {
+export function EngineerPlans({
+  c,
+  records,
+}: {
+  c?: Commander | undefined;
+  records: EngineerPins;
+}) {
   const { t: l10n } = useTranslation('engineering');
   const copy = useEngineeringCopy();
   const [query, setQuery] = useState('');

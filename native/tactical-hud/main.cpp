@@ -151,7 +151,7 @@ std::uint64_t wall_ms() {
 void vr_status(const spatial::Status& state) {
     std::cout << "VRSTATUS\t2\t" << state.reason << '\t' << state.headset << '\t' << state.tracking
         << '\t' << state.dashboard << '\t' << state.game_scene << '\t' << state.visible << '\t'
-        << state.calibrated << '\t' << state.upload_ms << '\t' << state.uploads << std::endl;
+        << state.calibrated << '\t' << state.upload_ms << '\t' << state.uploads << '\t' << state.mirror_reason << std::endl;
 }
 int self_test() {
     Frame frame;
@@ -205,6 +205,7 @@ int main(int argc, char** argv) {
         vr_visible = false;
         if (hide) {
             backend.hide();
+            spatial_renderer.cancel_mirror();
             spatial_renderer.hide();
             shown = false;
         }
@@ -236,6 +237,26 @@ int main(int argc, char** argv) {
                 continue;
             }
             auto type = fields.take();
+            spatial::Mirror mirror{};
+            if (type == "Mirror") {
+                auto& p = mirror.placement;
+                if (!fields.read(mirror.window) || !fields.read(mirror.owner)
+                    || !fields.read(mirror.session) || !fields.read(mirror.gate) || mirror.gate > 2
+                    || !fields.read(mirror.command) || !fields.flag(mirror.show)
+                    || !fields.read(mirror.key) || mirror.key > 12 || !fields.flag(mirror.alongside)
+                    || !fields.read(p.x) || !range(p.x, -5, 5)
+                    || !fields.read(p.y) || !range(p.y, -5, 5)
+                    || !fields.read(p.z) || !range(p.z, -5, 5)
+                    || !fields.read(p.yaw) || !range(p.yaw, -180, 180)
+                    || !fields.read(p.pitch) || !range(p.pitch, -180, 180)
+                    || !fields.read(p.roll) || !range(p.roll, -180, 180)
+                    || !fields.read(p.width) || !range(p.width, .1, 5)
+                    || !fields.read(p.opacity) || !range(p.opacity, .05, 1)) {
+                    ack(id, "invalid mirror");
+                    continue;
+                }
+                type = fields.take();
+            }
             if (type == "Stop" && fields.complete()) {
                 backend.hide();
                 spatial_renderer.hide();
@@ -263,6 +284,7 @@ int main(int argc, char** argv) {
                     ack(id, "invalid visibility gate");
                     continue;
                 }
+                headset.mirror = mirror;
                 active.visible = visible;
                 vr_visible = headset_visible;
                 active.expected_start = expected;
@@ -292,6 +314,7 @@ int main(int argc, char** argv) {
             }
             active = std::move(next);
             headset = next_headset;
+            headset.mirror = mirror;
             vr_visible = next_vr_visible;
             frame_ready = true;
             if (active.hotkey != hotkey) {
@@ -322,8 +345,14 @@ int main(int argc, char** argv) {
         }
         const bool vr_session = game.detected && !game.minimized && active.expected_start
             && active.expected_start == game.started_ms;
-        const auto vr = spatial_renderer.tick(headset, vr_cards,
+        auto settings = headset;
+        if (emergency_latched || active.test || !game.detected || !active.expected_start
+            || active.expected_start != game.started_ms) settings.mirror.gate = 0;
+        else if (game.minimized && settings.mirror.gate) settings.mirror.gate = 1;
+        if (backend.mirror_key(settings.mirror.key)) spatial_renderer.toggle_mirror();
+        auto vr = spatial_renderer.tick(settings, vr_cards,
             vr_visible && !emergency_latched && (active.test || vr_session), active.test, game.pid);
+        if (settings.mirror.key && !backend.mirror_key_ready()) vr.mirror_reason = "mirror-key-busy";
         if (vr != previous_vr) {
             vr_status(vr);
             previous_vr = vr;
@@ -372,7 +401,7 @@ int main(int argc, char** argv) {
             status(backend, game, shown, frame_ms, draws.size(), reason, key_ok);
             last_report = now;
         }
-        std::this_thread::sleep_for(shown ? 16ms : 40ms);
+        std::this_thread::sleep_for(headset.mirror.window && vr.visible ? 8ms : shown ? 16ms : 40ms);
     }
     backend.hide();
     spatial_renderer.hide();

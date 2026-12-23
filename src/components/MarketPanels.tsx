@@ -51,7 +51,7 @@ export function DockedMarket({
   demo,
   navigate,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   navigate: Navigate;
 }) {
@@ -518,7 +518,7 @@ export function MarketAssistant({
   model,
   inspect,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   query: MarketQuery;
   run: (q: MarketQuery) => Promise<MarketRow[]>;
@@ -670,7 +670,7 @@ export function CargoView({
   navigate,
   rows,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   navigate: Navigate;
   rows: MarketRow[];
 }) {

@@ -14,13 +14,33 @@ export type VrPanel = {
   roll: number;
   opacity: number;
 };
+export const mirrorFields = [
+  ['x', -5, 5, 0.01, 'm'],
+  ['y', -5, 5, 0.01, 'm'],
+  ['z', -5, 5, 0.01, 'm'],
+  ['yaw', -180, 180, 1, '°'],
+  ['pitch', -180, 180, 1, '°'],
+  ['roll', -180, 180, 1, '°'],
+  ['width', 0.1, 5, 0.01, 'm'],
+  ['opacity', 0.05, 1, 0.05, ''],
+] as const;
+export type MirrorPose = Record<(typeof mirrorFields)[number][0], number>;
+export const mirrorPresets = {
+  right: { x: 0.86, y: -0.1, z: 1.23, yaw: 35, pitch: -4, roll: 0, width: 1, opacity: 1 },
+  left: { x: -0.86, y: -0.1, z: 1.23, yaw: -35, pitch: -4, roll: 0, width: 1, opacity: 1 },
+  below: { x: 0, y: -0.72, z: 1.15, yaw: 0, pitch: -32, roll: 0, width: 1, opacity: 1 },
+} satisfies Record<string, MirrorPose>;
 export type VrLayout = {
+  mirrorPose: MirrorPose;
   seated: boolean;
   exclusionYaw: number;
   exclusionPitch: number;
   panels: Record<VrSlot, VrPanel>;
 };
 export type VrConfig = {
+  mirrorAlongside: boolean;
+  mirror: boolean;
+  mirrorKey: number;
   target: VrTarget;
   layout: VrLayout;
   profiles: Record<string, VrLayout>;
@@ -52,7 +72,8 @@ const positions = {
 } as const;
 export function defaultVrLayout(): VrLayout {
   return {
-    seated: false,
+    mirrorPose: { ...mirrorPresets.right },
+    seated: true,
     exclusionYaw: 14,
     exclusionPitch: 11,
     panels: fromKeys(vrSlots, (slot) => {
@@ -68,7 +89,9 @@ const bounded = (value: unknown, fallback: number, lo: number, hi: number) =>
 export function readVrLayout(value: unknown): VrLayout {
   const raw = record(value);
   const layout = defaultVrLayout();
-  layout.seated = raw?.seated === true;
+  const pose = record(raw?.mirrorPose);
+  for (const [key, min, max] of mirrorFields)
+    layout.mirrorPose[key] = bounded(pose?.[key], layout.mirrorPose[key], min, max);
   layout.exclusionYaw = bounded(raw?.exclusionYaw, layout.exclusionYaw, 12, 24);
   layout.exclusionPitch = bounded(raw?.exclusionPitch, layout.exclusionPitch, 9, 20);
   const panels = record(raw?.panels);
@@ -90,6 +113,15 @@ export function readVr(value: unknown): VrConfig {
     if (validVrName(name) && record(profile)) profiles[name] = readVrLayout(profile);
   }
   return {
+    mirror: raw?.mirror === true,
+    mirrorAlongside: raw?.mirrorAlongside !== false,
+    mirrorKey:
+      typeof raw?.mirrorKey === 'number' &&
+      Number.isInteger(raw.mirrorKey) &&
+      raw.mirrorKey >= 1 &&
+      raw.mirrorKey <= 12
+        ? raw.mirrorKey
+        : 0,
     target: isOneOf(vrTargets, raw?.target) ? raw.target : 'desktop',
     layout: readVrLayout(raw?.layout),
     profiles,

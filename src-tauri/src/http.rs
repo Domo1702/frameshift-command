@@ -91,6 +91,31 @@ fn user_agent(purpose: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::{read_capped, BodyError};
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+
+    fn runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+    }
+
+    fn server(response: String) -> (String, std::thread::JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let thread = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 1024];
+            let _ = stream.read(&mut request);
+            let _ = stream.write_all(response.as_bytes());
+        });
+        (url, thread)
+    }
+
     #[test]
     fn user_agent_names_the_current_version_and_purpose() {
         assert_eq!(
@@ -100,5 +125,21 @@ mod tests {
                 env!("CARGO_PKG_VERSION")
             )
         );
+    }
+
+    #[test]
+    fn capped_reader_rejects_declared_and_streamed_oversize_bodies() {
+        runtime().block_on(async {
+            let cases = [
+                "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\n12345".to_string(),
+                "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\n12345\r\n0\r\n\r\n".to_string(),
+            ];
+            for response_text in cases {
+                let (url, thread) = server(response_text);
+                let mut response = reqwest::Client::new().get(url).send().await.unwrap();
+                assert_eq!(read_capped(&mut response, 4).await, Err(BodyError::TooLarge));
+                thread.join().unwrap();
+            }
+        });
     }
 }

@@ -11,7 +11,7 @@ import { ExplorerSimpleOverview } from './ExplorerSimpleOverview';
 import type { useRouteKnowledge } from '../../lib/use-route-knowledge';
 
 export type ExplorerOverviewProps = {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   index: ExplorerIndex;
   bodies: IndexedBody[];

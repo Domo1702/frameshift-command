@@ -116,7 +116,10 @@ can never touch real data. Commands that must not act on replay data return the 
   Windows, OpenGL/GLX/XShape on Linux, XWayland on Wayland). Details: `docs/tactical-hud/ARCHITECTURE.md` and
   `docs/tactical-hud/OVERLAY-IPC-PROTOCOL.md`. The experimental SteamVR adapter consumes the same revisioned HUD
   scene: the native helper handles compositor discovery, tracking and spatial overlays, and the Rust supervisor
-  supplies the shared visibility gate ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
+  supplies the shared visibility gate. The opt-in Windows cockpit mirror shares the calibrated seated origin with VR cards and independently
+  gates a passive capture of the verified main window. The helper owns the session-only show request,
+  seated pose and GPU textures. Pixels never enter IPC or the Flight Recorder. See [the mirror proof](docs/tactical-hud/COCKPIT-MIRROR.md)
+  and the existing VR path ([Tactical HUD VR architecture](docs/tactical-hud/PHASE-7-IMPLEMENTATION.md)).
   The main window serializes preference writes and coalesces the latest presentation. A successful write and an
   accepted presentation are independent outcomes. The parent validates the reserved demonstration card ID,
   independent of display language, and records the last validation attempt. Diagnostic exports separate saved,

@@ -14,7 +14,7 @@ export function OperationsRuntime({
   watching,
   active,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   watching: boolean;
   active: boolean;

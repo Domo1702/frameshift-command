@@ -35,7 +35,7 @@ export function Engineers({
   builds = [],
   openBuild,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   builds?: Build[];
   openBuild?: (build: Build) => void;
@@ -56,7 +56,7 @@ function EngineersContent({
   builds,
   openBuild,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   builds: Build[];
   openBuild?: (build: Build) => void;
@@ -78,7 +78,7 @@ function EngineersOverview({
   demo,
   records,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   records: ReturnType<typeof useEngineerPins>;
 }) {
@@ -220,7 +220,15 @@ function EngineersOverview({
     </>
   );
 }
-export function Missions({ c, demo, enabled }: { c?: Commander; demo: boolean; enabled: boolean }) {
+export function Missions({
+  c,
+  demo,
+  enabled,
+}: {
+  c?: Commander | undefined;
+  demo: boolean;
+  enabled: boolean;
+}) {
   const { t: l10n, i18n } = useTranslation(['engineering', 'common']);
   const termLocale = useGameTermLocale();
   const [query, setQuery] = useState(''),

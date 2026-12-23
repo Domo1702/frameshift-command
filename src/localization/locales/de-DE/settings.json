@@ -1,5 +1,8 @@
 {
   "bundle": {
+    "contents": "Inhalt der Datei",
+    "included": "App-Version, Plattform, ggf. Renderer-Prüfsumme, gewähltes Symptom, Aktivitäten, Status, Fehler, Zähler und relative Zeiten. Aktivitätsmuster können erkennbar sein.",
+    "excluded": "Keine Namen, Konto-IDs, Pfade, Zugangsdaten, Rohjournale, Chats, Transkripte, Audioaufnahmen oder Screenshots. Nur mit dem privaten Supportschlüssel lesbar. Kein Upload beim Speichern.",
     "navigation": "Navigation und Routen",
     "providers": "Dienstanfragen",
     "mining": "Bergbau",

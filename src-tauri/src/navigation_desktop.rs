@@ -282,6 +282,10 @@ async fn fetch_system(
                     seconds: u32::try_from(delay.as_secs().max(1)).unwrap_or(u32::MAX),
                 },
             ),
+            crate::spansh_gate::GateError::Cancelled => crate::error::AppError::new(
+                crate::error::ErrorCode::StateChanged,
+                "System lookup permission or runtime state changed",
+            ),
         })?;
     let status = response.status().as_u16();
     if !response.status().is_success() {

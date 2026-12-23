@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applySnapshotChange, SnapshotReceiver, type SnapshotChange } from './snapshot-stream';
+import {
+  applySnapshotChange,
+  SnapshotReceiver,
+  SnapshotSyncError,
+  type SnapshotChange,
+} from './snapshot-stream';
 import type { Snapshot } from './types';
 const snapshot = (revision = 1, demo = false): Snapshot => ({
   stream_revision: revision,
@@ -81,6 +86,27 @@ describe('incremental desktop snapshots', () => {
     await Promise.all([first, second]);
     expect(calls).toBe(2);
     expect(receiver.current?.stream_revision).toBe(5);
+  });
+  it('bounds repeated stale recovery replies and allows a later retry', async () => {
+    let calls = 0;
+    let available = 2;
+    const receiver = new SnapshotReceiver(
+      () => {
+        calls++;
+        return Promise.resolve(snapshot(available));
+      },
+      () => {},
+    );
+
+    await expect(receiver.receive({ revision: 3, base_revision: 2 })).rejects.toBeInstanceOf(
+      SnapshotSyncError,
+    );
+    expect(calls).toBe(4);
+    expect(receiver.current?.stream_revision).toBe(2);
+
+    available = 3;
+    await expect(receiver.refresh()).resolves.toMatchObject({ stream_revision: 3 });
+    expect(receiver.current?.stream_revision).toBe(3);
   });
   it('does not mutate prototypes for journal-owned object keys', () => {
     // Parsed from JSON, as a frame arrives: an object literal would set the prototype instead of a key.

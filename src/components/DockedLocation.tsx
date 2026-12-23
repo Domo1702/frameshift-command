@@ -138,7 +138,7 @@ export function DockedLocation({
   demo,
   externalEnabled,
 }: {
-  c?: Commander;
+  c?: Commander | undefined;
   demo: boolean;
   externalEnabled: boolean;
 }) {

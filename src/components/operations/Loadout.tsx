@@ -12,7 +12,7 @@ import { Card } from './CockpitParts';
 type LoadoutModule = ReturnType<typeof shipOperational>['modules'][number];
 
 /** The current ship's configured mining tools, or its weapons and utilities. */
-export function Loadout({ c, mining = false }: { c?: Commander; mining?: boolean }) {
+export function Loadout({ c, mining = false }: { c?: Commander | undefined; mining?: boolean }) {
   const { t: l10n } = useTranslation('combat');
   const names = useModuleNames();
   const info = shipOperational(c, names.label),
