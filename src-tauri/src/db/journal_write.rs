@@ -462,6 +462,13 @@ fn promote(tx: &Connection, batch: &FileBatch<'_>, origin: Origin) -> Result<(Co
             params![cursor.source, cursor.id, last, origin.code()],
         ).map_err(|error| error.to_string())?;
     }
+    // WHY: warnings about the replaced reading would otherwise stay listed for a file that now reads cleanly.
+    tx.execute(
+        "DELETE FROM diagnostics WHERE file_generation IN
+           (SELECT id FROM journal_files WHERE source=?1 AND phase=0)",
+        [&cursor.source],
+    )
+    .map_err(|error| error.to_string())?;
     tx.execute(
         "UPDATE journal_files SET phase=2,revision=revision+1 WHERE source=?1 AND phase=0",
         [&cursor.source],

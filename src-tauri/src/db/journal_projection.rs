@@ -486,12 +486,13 @@ impl Transfer {
 fn retain_current_session(live: &GalaxyState, ordered: &mut GalaxyState, replaced: &[String]) {
     keep_companion_snapshots(live, ordered);
     keep_dashboard_artwork(live, ordered);
-    // WHY: a live session still at the main menu has no commander of its own; keep the last one from history.
-    if live.active.is_some() || !live.awaiting_login {
+    // WHY: a live state with no commander (a session at the main menu, or one saved by v2.0.2, which cleared the
+    // commander at every new journal) keeps the last commander from history.
+    if live.active.is_some() {
         ordered.active.clone_from(&live.active);
+        ordered.mode = live.mode;
+        ordered.awaiting_login = live.awaiting_login;
     }
-    ordered.awaiting_login = live.awaiting_login;
-    ordered.mode = live.mode;
     ordered.last_source.clone_from(&live.last_source);
     let Some(id) = live.active.as_ref() else {
         return;
@@ -532,6 +533,32 @@ fn retain_current_session(live: &GalaxyState, ordered: &mut GalaxyState, replace
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_live_state_without_a_commander_keeps_the_commander_from_history() {
+        let mut ordered = GalaxyState::default();
+        ordered.apply(
+            &serde_json::json!({"event":"LoadGame","FID":"F1","Commander":"One"}),
+            "history",
+            true,
+        );
+        // A live state saved by v2.0.2 after a journal with no login: no commander, no flag.
+        ordered.apply(&serde_json::json!({"event":"Fileheader"}), "menu", true);
+        retain_current_session(&GalaxyState::default(), &mut ordered, &[]);
+        assert_eq!(ordered.active.as_deref(), Some("F1:Live"));
+        // History knows the last journal has not logged in yet.
+        assert!(ordered.awaiting_login);
+
+        let mut live = GalaxyState::default();
+        live.apply(
+            &serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Two"}),
+            "live",
+            true,
+        );
+        retain_current_session(&live, &mut ordered, &[]);
+        assert_eq!(ordered.active.as_deref(), Some("F2:Live"));
+        assert!(!ordered.awaiting_login);
+    }
 
     #[test]
     fn replay_pages_release_wal_and_keep_the_original_watermark() {

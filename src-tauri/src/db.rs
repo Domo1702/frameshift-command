@@ -91,8 +91,12 @@ fn persist_projection_in(
     state: &GalaxyState,
     prefix: &str,
 ) -> Result<Saved> {
-    let meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
+    let mut meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
         "events_processed":state.events_processed,"last_source":state.last_source});
+    // WHY: a restart at the main menu must still hold back events from the last commander.
+    if state.awaiting_login {
+        meta["awaiting_login"] = serde_json::json!(true);
+    }
     tx.execute(&format!("INSERT INTO {prefix}projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data"),[meta.to_string()]).map_err(|e|e.to_string())?;
     let upsert = format!("INSERT INTO {prefix}projection_parts(commander,part,key,data) VALUES(?,?,?,?) ON CONFLICT(commander,part,key) DO UPDATE SET data=excluded.data");
     let delete =
@@ -2088,6 +2092,26 @@ mod tests {
         assert_eq!(serde_json::to_value(&db.state).unwrap(), expected);
         assert_eq!(db.state.commanders["F1:Live"].credits, Some(2000));
     }
+    #[test]
+    fn a_restart_at_the_main_menu_still_waits_for_the_login() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("state.sqlite");
+        let mut db = Database::open(&path).unwrap();
+        let mut state = db.state.clone();
+        state.apply(
+            &json!({"event":"LoadGame","FID":"F1","Commander":"One"}),
+            "fixture",
+            true,
+        );
+        state.apply(&json!({"event":"Fileheader"}), "menu", true);
+        assert!(state.awaiting_login);
+        db.save_state(state).unwrap();
+        drop(db);
+        let reopened = Database::open(&path).unwrap();
+        assert!(reopened.state.awaiting_login);
+        assert_eq!(reopened.state.active.as_deref(), Some("F1:Live"));
+    }
+
     #[test]
     fn projection_round_trips_and_a_failed_save_rolls_back() {
         let mut db = Database::memory().unwrap();

@@ -594,6 +594,8 @@ fn retry_reads_lines_an_older_version_rejected() {
     assert_eq!(scheduler.archive().failed_files, 0);
     assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 4);
     assert_eq!(system(&db), Some("Current system"));
+    // The warning about the replaced reading is gone with it.
+    assert!(db.diagnostics().unwrap().is_empty());
 }
 
 #[test]
