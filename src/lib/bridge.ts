@@ -2,7 +2,12 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import type { Snapshot } from './types';
 import { previewCommand, subscribePreview } from './preview-backend';
-import { SnapshotReceiver, type SnapshotFrame } from './snapshot-stream';
+import {
+  readSnapshotChunks,
+  SnapshotReceiver,
+  type SnapshotChunk,
+  type SnapshotFrame,
+} from './snapshot-stream';
 import { commandError } from './command-error';
 import type { CommandName } from './generated/commands';
 import { awaitStartup } from './startup';
@@ -20,28 +25,15 @@ export async function recorderControl(action: RecorderAction) {
 }
 const listeners = new Set<(s: Snapshot) => void>();
 
-type SnapshotChunk = { revision: number; offset: number; data: string; next: number | null };
-
 async function readSnapshot(): Promise<Snapshot> {
   await awaitStartup(false);
-  const first = await invoke<Snapshot | SnapshotChunk>('get_snapshot', { chunked: true });
-  if ('state' in first) return first;
-  const { revision } = first;
-  const parts = [first.data];
-  let chunk = first;
-  while (chunk.next !== null) {
-    const offset = chunk.next;
-    chunk = await invoke<SnapshotChunk>('get_snapshot', { chunked: true, offset, revision });
-    if (
-      chunk.revision !== revision ||
-      chunk.offset !== offset ||
-      (chunk.next !== null && chunk.next <= offset)
-    ) {
-      throw new Error('Snapshot changed during transfer');
-    }
-    parts.push(chunk.data);
-  }
-  return JSON.parse(parts.join('')) as Snapshot;
+  return readSnapshotChunks((offset, revision) =>
+    invoke<Snapshot | SnapshotChunk>('get_snapshot', { chunked: true, offset, revision }).catch(
+      (error: unknown) => {
+        throw commandError(error);
+      },
+    ),
+  );
 }
 
 const snapshotReceiver = new SnapshotReceiver(readSnapshot, (s) =>

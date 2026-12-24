@@ -3,7 +3,6 @@ use crate::{
     journal_fields::{text, timestamp_ms},
     journal_index::{self, FileBatch, Source, Stamp},
 };
-#[cfg(any(feature = "desktop", test))]
 use chrono::NaiveDateTime;
 use serde_json::Value;
 use std::{
@@ -97,7 +96,8 @@ pub fn journal_files(dir: &Path) -> crate::error::CommandResult<Vec<PathBuf>> {
             files.push(entry.path());
         }
     }
-    files.sort();
+    // WHY: journal time, not text. Old journal names sort after new ones as text.
+    files.sort_by_cached_key(|path| (journal_name_order(path), path.clone()));
     Ok(files)
 }
 
@@ -111,7 +111,9 @@ pub(crate) fn source_range(directory: &Path) -> (String, String) {
     (lo, hi)
 }
 
-#[cfg(any(feature = "desktop", test))]
+/// The time and part in a journal file name. Elite used `Journal.YYMMDDhhmmss.NN.log` until 2022 and
+/// `Journal.YYYY-MM-DDThhmmss.NN.log` since. SQL orders stored sources the same way by `source_order`
+/// (migration 010).
 pub(crate) fn journal_name_order(path: &Path) -> Option<(NaiveDateTime, u32)> {
     let name = path.file_name()?.to_str()?;
     let (stamp, part) = name
@@ -129,7 +131,6 @@ pub(crate) fn journal_name_order(path: &Path) -> Option<(NaiveDateTime, u32)> {
 #[cfg(test)]
 pub(crate) fn active_journals(dir: &Path) -> crate::error::CommandResult<Vec<PathBuf>> {
     let mut files = journal_files(dir)?;
-    files.sort_by_cached_key(|path| journal_name_order(path));
     // WHY: the previous writer can still flush its closing events after the new journal exists.
     Ok(files.split_off(files.len().saturating_sub(2)))
 }
@@ -410,7 +411,10 @@ fn read_file(
         {
             return Ok(batch);
         }
-        if cursor.settled && cursor.stamp == stamp {
+        // WHY: an archive file whose last record has no line ending stopped short of its end.
+        // Read that record again, so a version that accepts it can finish the file.
+        let unfinished_archive = archival && cursor.position < stamp.size;
+        if cursor.settled && cursor.stamp == stamp && !unfinished_archive {
             if archival {
                 #[cfg(feature = "desktop")]
                 trace::record(Fact::Unchanged {
@@ -509,29 +513,37 @@ fn read_file(
                 Err(e) if !origin.historical() && sharing_violation(&e) => return Ok(batch),
                 Err(e) => return Err(e.to_string()),
             };
-            if !complete {
+            let line = bytes.as_deref().map(journal_record);
+            // WHY: Elite can close a journal without a final line ending. Archive reads only reach
+            // files the game has finished with, so a whole record at the end of one is accepted.
+            let finished_tail = archival
+                && offset + n == stamp.size
+                && matches!(line, Some(JournalLine::Record(_) | JournalLine::Padding));
+            if !complete && !finished_tail {
                 break true;
             }
             let position = offset;
             offset += n;
-            complete_lines += 1;
             batch.parsed_lines += 1;
             // Complete malformed lines are quarantined; JSON-fragment tails wait for newline.
-            match bytes.as_deref().map(serde_json::from_slice::<Value>) {
-                Some(Ok(v))
-                    if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() =>
-                {
+            match line {
+                Some(JournalLine::Record(v)) => {
+                    complete_lines += 1;
                     if is_append && complete_lines <= 2 {
                         newest_stamp_ms =
                             newest_stamp_ms.max(v["timestamp"].as_str().and_then(timestamp_ms));
                     }
                     lines.push((position, v))
                 }
-                Some(Ok(_)) => errors.push((position, "Missing journal event or timestamp".into())),
-                Some(Err(e)) => {
-                    errors.push((position, format!("Malformed complete JSON line: {e}")))
+                Some(JournalLine::Padding) => {}
+                Some(JournalLine::Invalid(error)) => {
+                    complete_lines += 1;
+                    errors.push((position, error));
                 }
-                None => errors.push((position, "Journal line exceeds 8 MiB".into())),
+                None => {
+                    complete_lines += 1;
+                    errors.push((position, "Journal line exceeds 8 MiB".into()));
+                }
             }
             let yield_slice = sliced
                 && (offset - batch_start >= budget.bytes
@@ -684,6 +696,40 @@ fn relocated_file(scope: &Path, old_path: &Path, identity: &str) -> Result<Optio
             candidate.file_name() != old_path.file_name() && path_has_identity(candidate, identity)
         }))
 }
+#[derive(Debug, PartialEq)]
+enum JournalLine {
+    Record(Value),
+    /// Blank or zero-filled. A crash can leave NUL bytes where the game had not yet written.
+    Padding,
+    Invalid(String),
+}
+
+fn journal_record(line: &[u8]) -> JournalLine {
+    if line
+        .iter()
+        .all(|&byte| byte == 0 || byte.is_ascii_whitespace())
+    {
+        return JournalLine::Padding;
+    }
+    let parsed = match serde_json::from_slice::<Value>(line) {
+        Err(_) if line.first() == Some(&0) => {
+            // WHY: crash damage seen in real 2021 journals leaves a single NUL where the opening
+            // brace was. The record is kept only if it is a whole journal record with the brace back.
+            let mut repaired = line.to_vec();
+            repaired[0] = b'{';
+            serde_json::from_slice::<Value>(&repaired)
+        }
+        parsed => parsed,
+    };
+    match parsed {
+        Ok(v) if v.is_object() && v["event"].is_string() && v["timestamp"].is_string() => {
+            JournalLine::Record(v)
+        }
+        Ok(_) => JournalLine::Invalid("Missing journal event or timestamp".into()),
+        Err(e) => JournalLine::Invalid(format!("Malformed complete JSON line: {e}")),
+    }
+}
+
 fn journal_line(
     reader: &mut impl BufRead,
     cancelled: &impl Fn() -> bool,
@@ -694,7 +740,7 @@ fn journal_line(
     while !cancelled() {
         let chunk = reader.fill_buf()?;
         if chunk.is_empty() {
-            return Ok((length, false, None));
+            return Ok((length, false, bytes));
         }
         let newline = chunk.iter().position(|&b| b == b'\n');
         let count = newline.map_or(chunk.len(), |n| n + 1);
@@ -1133,6 +1179,90 @@ pub fn reconcile_companions(db: &mut Database, dir: &Path) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn journal_records_tolerate_padding_and_a_nul_in_place_of_the_opening_brace() {
+        use super::*;
+
+        let record = r#"{ "timestamp":"2021-06-27T20:09:07Z", "event":"Cargo" }"#;
+        assert!(matches!(
+            journal_record(format!("{record}\r\n").as_bytes()),
+            JournalLine::Record(_)
+        ));
+        let damaged = format!("\0{}\r\n", &record[1..]);
+        assert!(matches!(
+            journal_record(damaged.as_bytes()),
+            JournalLine::Record(v) if v["event"] == "Cargo"
+        ));
+        assert_eq!(journal_record(b"\r\n"), JournalLine::Padding);
+        assert_eq!(journal_record(b"\0\0\0\0"), JournalLine::Padding);
+        assert!(matches!(
+            journal_record(format!("\0\0{}", &record[1..]).as_bytes()),
+            JournalLine::Invalid(_)
+        ));
+        assert!(matches!(
+            journal_record(br#"{ "event":"Cargo" }"#),
+            JournalLine::Invalid(_)
+        ));
+    }
+
+    #[test]
+    fn stored_source_order_matches_journal_file_name_order() {
+        use super::*;
+
+        let names = [
+            "Journal.220522151929.01.log",
+            "Journal.2026-12-24T101010.01.log",
+            "Journal.2022-05-22T151930.01.log",
+            "Journal.170107155203.02.log",
+            "Journal.170107155203.01.log",
+            "Journal.2014-12-16T120000.01.log",
+        ];
+        let directory = Path::new("/journals");
+        let mut by_name: Vec<_> = names.iter().map(|name| directory.join(name)).collect();
+        by_name.sort_by_cached_key(|path| journal_name_order(path));
+        let db = Database::memory().unwrap();
+        for path in &by_name {
+            db.connection
+                .execute_batch(&format!(
+                    "INSERT INTO checkpoints(source,position,prefix) VALUES('{0}',0,'');
+                     INSERT INTO journal_events(source,position,digest,timestamp,event,data)
+                       VALUES('{0}',0,'','','','{{}}');
+                     INSERT INTO journal_files(scope,path,source,identity,phase,parser_revision)
+                       VALUES('/journals','{0}','{0}','',0,1);",
+                    path.display()
+                ))
+                .unwrap();
+        }
+        let differing: i64 = db
+            .connection
+            .query_row(
+                "SELECT count(*) FROM checkpoints AS c JOIN journal_events AS e USING(source)
+                 JOIN journal_files AS f ON f.source=c.source
+                 WHERE c.source_order<>e.source_order OR c.source_order<>f.source_order",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(differing, 0);
+        let by_sql: Vec<PathBuf> = db
+            .connection
+            .prepare("SELECT source FROM checkpoints ORDER BY source_order")
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .map(|source| PathBuf::from(source.unwrap()))
+            .collect();
+        assert_eq!(by_sql, by_name);
+        assert_eq!(
+            by_name.first().unwrap().file_name().unwrap(),
+            "Journal.2014-12-16T120000.01.log"
+        );
+        assert_eq!(
+            by_name.last().unwrap().file_name().unwrap(),
+            "Journal.2026-12-24T101010.01.log"
+        );
+    }
+
+    #[test]
     fn empty_many_and_missing_directories_keep_an_explicit_scan_result() {
         use super::*;
 
@@ -1299,7 +1429,7 @@ mod tests {
         );
         assert_eq!(
             journal_line(&mut reader, &|| false).unwrap(),
-            (1, false, None)
+            (1, false, Some(b"{".to_vec()))
         );
     }
 

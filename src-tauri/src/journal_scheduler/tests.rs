@@ -187,8 +187,8 @@ fn changing_scope_keeps_existing_history_and_applies_to_new_archive_sources() {
     assert_eq!(system(&db), Some("Live"));
 }
 
-#[test]
-fn unfinished_archive_record_is_partial_until_targeted_retry_commits_it() {
+/// Three journals; the oldest ends in `unfinished` with no line ending.
+fn archive_ending_in(unfinished: &str) -> (tempfile::TempDir, Scheduler, Database, PathBuf) {
     let temp = tempfile::tempdir().unwrap();
     let directory = temp.path().canonicalize().unwrap();
     let database = directory.join("engine.sqlite");
@@ -199,25 +199,47 @@ fn unfinished_archive_record_is_partial_until_targeted_retry_commits_it() {
     load(&source, now - 40_000, "OLD", 1, "Old");
     load(&other, now - 20_000, "OTHER", 2, "Other");
     load(&tail, now, "LIVE", 3, "Live");
-    let unfinished = material(now - 39_000);
     OpenOptions::new()
         .append(true)
         .open(&source)
         .unwrap()
         .write_all(unfinished.as_bytes())
         .unwrap();
-    let mut db = Database::open(&database).unwrap();
-    let mut scheduler = Scheduler::open(directory, database).unwrap();
-    finish(&mut scheduler, &mut db);
-    assert_eq!(scheduler.archive().phase, ArchivePhase::Degraded);
-    assert!(scheduler.archive().projected);
-    assert_eq!(scheduler.archive().failed_files, 1);
-    assert_eq!(scheduler.archive().examined, 2);
-    assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 6);
-    assert!(scheduler.archive().last_success.is_none());
+    let db = Database::open(&database).unwrap();
+    let scheduler = Scheduler::open(directory, database).unwrap();
+    (temp, scheduler, db, source)
+}
 
-    append(&source, "");
-    append(&other, &material(now - 19_000));
+#[test]
+fn a_whole_archive_record_without_a_final_line_ending_is_accepted() {
+    let now = Utc::now().timestamp_millis();
+    let (_temp, mut scheduler, mut db, _) = archive_ending_in(&material(now - 39_000));
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Ready);
+    assert_eq!(scheduler.archive().failed_files, 0);
+    assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 7);
+}
+
+#[test]
+fn an_unfinished_archive_fragment_stays_partial_through_routine_sweeps() {
+    let start = r#"{ "timestamp":"2026-01-01T12:00"#;
+    let (_temp, mut scheduler, mut db, source) = archive_ending_in(start);
+    finish(&mut scheduler, &mut db);
+    let partial = scheduler.archive();
+    assert_eq!(partial.phase, ArchivePhase::Degraded);
+    assert!(partial.projected);
+    assert_eq!(partial.failed_files, 1);
+    assert_eq!(partial.examined, 2);
+    assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 6);
+    scheduler.recover();
+    scheduler.lower_slice(&mut db, &|| false).unwrap();
+    assert!(scheduler.busy());
+    assert_eq!(scheduler.archive(), partial);
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive(), partial);
+
+    let end = r#":01Z", "event":"Music", "MusicTrack":"Exploration" }"#;
+    append(&source, end);
     let mut control = ArchiveControl::default();
     control.apply(JournalSettingsChange::Retry);
     scheduler.apply_control(control).unwrap();
@@ -229,7 +251,10 @@ fn unfinished_archive_record_is_partial_until_targeted_retry_commits_it() {
     assert!(retried.targeted);
     assert_eq!(retried.discovered, 1);
     assert_eq!(retried.examined, 1);
-    assert_eq!(retried.committed_bytes, (unfinished.len() + 1) as u64);
+    assert_eq!(
+        retried.committed_bytes,
+        (start.len() + end.len() + 1) as u64
+    );
     assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 7);
     assert!(retried.error.is_none());
 }
@@ -331,10 +356,14 @@ fn system(db: &Database) -> Option<&str> {
 
 fn finish(scheduler: &mut Scheduler, db: &mut Database) {
     let limit = Instant::now() + Duration::from_secs(8);
-    while !matches!(
-        scheduler.archive().phase,
-        ArchivePhase::Ready | ArchivePhase::Degraded
-    ) {
+    // A routine sweep shows the previous settled result until it settles its own.
+    while scheduler.busy()
+        || scheduler.receipt.is_some()
+        || !matches!(
+            scheduler.archive().phase,
+            ArchivePhase::Ready | ArchivePhase::Degraded
+        )
+    {
         scheduler.live_slice(db, 0, &|| false).unwrap();
         scheduler.lower_slice(db, &|| false).unwrap();
         assert!(
@@ -502,6 +531,112 @@ fn rotation_polling_and_restart_recover_lost_hints_and_shadow_work() {
         2
     );
     assert_eq!(system(&db), Some("After rotation"));
+    assert_eq!(db.state.active.as_deref(), Some("F2:Live"));
+}
+
+#[test]
+fn live_lines_after_old_style_journal_names_leave_history_published() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path().canonicalize().unwrap();
+    let database = directory.join("engine.sqlite");
+    // As text, the 2022 name sorts after the 2026 one.
+    let old = directory.join("Journal.220522151929.01.log");
+    let tail = directory.join("Journal.2026-01-03T120000.01.log");
+    let now = Utc::now().timestamp_millis();
+    load(&old, now - 60_000, "F1", 1, "Old system");
+    load(&tail, now - 2_000, "F1", 2, "Current system");
+    let mut db = Database::open(&database).unwrap();
+    let mut scheduler = Scheduler::open(directory, database).unwrap();
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Ready);
+    assert_eq!(system(&db), Some("Current system"));
+    let published = journal_projection::work(&db).unwrap();
+    assert_eq!(published.revision, published.published);
+
+    append(&tail, &material(now));
+    let live = scheduler.live_slice(&mut db, 0, &|| false).unwrap();
+    assert_eq!(live.live_added, 1);
+    assert_eq!(journal_projection::work(&db).unwrap(), published);
+}
+
+#[test]
+fn retry_reads_lines_an_older_version_rejected() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path().canonicalize().unwrap();
+    let database = directory.join("engine.sqlite");
+    let old = directory.join("Journal.2026-01-01T120000.01.log");
+    let tail = directory.join("Journal.2026-01-03T120000.01.log");
+    let now = Utc::now().timestamp_millis();
+    load(&old, now - 60_000, "F1", 1, "Old system");
+    load(&tail, now - 2_000, "F1", 2, "Current system");
+    let mut db = Database::open(&database).unwrap();
+    let mut scheduler = Scheduler::open(directory, database).unwrap();
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Ready);
+    // What an older parser left behind: a rejected line in the current generation of the file.
+    db.connection
+        .execute(
+            "INSERT INTO diagnostics(source,position,message,created,file_generation)
+             SELECT source,0,'Malformed complete JSON line','',id FROM journal_files WHERE path=?1",
+            [old.to_string_lossy()],
+        )
+        .unwrap();
+    scheduler.recover();
+    scheduler.lower_slice(&mut db, &|| false).unwrap();
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Degraded);
+
+    let mut control = ArchiveControl::default();
+    control.apply(JournalSettingsChange::Retry);
+    scheduler.apply_control(control).unwrap();
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Ready);
+    assert_eq!(scheduler.archive().failed_files, 0);
+    assert_eq!(rows(&db, "SELECT count(*) FROM journal_events"), 4);
+    assert_eq!(system(&db), Some("Current system"));
+}
+
+#[test]
+fn a_session_that_ends_at_the_main_menu_keeps_the_last_commander() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path().canonicalize().unwrap();
+    let database = directory.join("engine.sqlite");
+    let played = directory.join("Journal.2026-01-01T120000.01.log");
+    let menu = directory.join("Journal.2026-01-02T120000.01.log");
+    let now = Utc::now().timestamp_millis();
+    append(
+        &played,
+        &event(now - 60_000, "Fileheader", json!({"gameversion":"4.0"})),
+    );
+    load(&played, now - 60_000, "F1", 1, "Last system");
+    append(
+        &menu,
+        &event(now - 2_000, "Fileheader", json!({"gameversion":"4.0"})),
+    );
+    append(
+        &menu,
+        &event(now - 1_000, "Music", json!({"MusicTrack":"MainMenu"})),
+    );
+    let mut db = Database::open(&database).unwrap();
+    let mut scheduler = Scheduler::open(directory, database).unwrap();
+    finish(&mut scheduler, &mut db);
+    assert_eq!(scheduler.archive().phase, ArchivePhase::Ready);
+    assert_eq!(db.state.active.as_deref(), Some("F1:Live"));
+    assert_eq!(system(&db), Some("Last system"));
+    // The main-menu music is not credited to the last commander.
+    let played_at = DateTime::from_timestamp_millis(now - 60_000)
+        .unwrap()
+        .to_rfc3339();
+    assert_eq!(
+        db.state.commanders["F1:Live"].last_event.as_deref(),
+        Some(played_at.as_str())
+    );
+
+    append(
+        &menu,
+        &event(now, "Commander", json!({"FID":"F2", "Name":"F2"})),
+    );
+    scheduler.live_slice(&mut db, 0, &|| false).unwrap();
     assert_eq!(db.state.active.as_deref(), Some("F2:Live"));
 }
 

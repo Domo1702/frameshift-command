@@ -1,5 +1,6 @@
 import { record } from './source-row';
 import { snapshotEvent } from './flight-recorder';
+import { CommandError } from './command-error';
 import type { Snapshot } from './types';
 
 export type SnapshotChange =
@@ -10,6 +11,50 @@ export type SnapshotFrame = {
   patch?: SnapshotChange;
   snapshot?: Snapshot;
 };
+
+export type SnapshotChunk = { revision: number; offset: number; data: string; next: number | null };
+/** One `get_snapshot` call: the first chunk when `offset` is absent, else the chunk at `offset` of `revision`. */
+export type ReadChunk = (offset?: number, revision?: number) => Promise<Snapshot | SnapshotChunk>;
+
+const TRANSFER_ATTEMPTS = 3;
+
+/**
+ * Reads a whole snapshot in chunks. WHY: another window can start a transfer of a newer revision part-way
+ * through this one; the backend then says the state changed, and reading again from the start is fine.
+ */
+export async function readSnapshotChunks(read: ReadChunk): Promise<Snapshot> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await readChunksOnce(read);
+    } catch (error) {
+      if (!(error instanceof CommandError && error.code === 'state_changed')) throw error;
+      if (attempt === TRANSFER_ATTEMPTS) throw error;
+    }
+  }
+}
+
+async function readChunksOnce(read: ReadChunk): Promise<Snapshot> {
+  const first = await read();
+  if ('state' in first) return first;
+  const { revision } = first;
+  const parts = [first.data];
+  let chunk = first;
+  while (chunk.next !== null) {
+    const offset = chunk.next;
+    const next = await read(offset, revision);
+    if (
+      'state' in next ||
+      next.revision !== revision ||
+      next.offset !== offset ||
+      (next.next !== null && next.next <= offset)
+    ) {
+      throw new CommandError('state_changed', 'Snapshot changed during transfer');
+    }
+    chunk = next;
+    parts.push(chunk.data);
+  }
+  return JSON.parse(parts.join('')) as Snapshot;
+}
 
 /** Copy only changed branches: large history indexes retain their object identity. */
 export function applySnapshotChange(before: unknown, patch: SnapshotChange): unknown {
@@ -34,6 +79,8 @@ export class SnapshotReceiver {
   current?: Snapshot;
   private wanted = 0;
   private pending?: Promise<Snapshot>;
+  /** Frames that arrived while a full snapshot was being fetched. */
+  private queued: SnapshotFrame[] = [];
   constructor(
     private fetch: () => Promise<Snapshot>,
     private changed: (s: Snapshot) => void,
@@ -55,14 +102,7 @@ export class SnapshotReceiver {
   }
   async refresh(): Promise<Snapshot> {
     if (!this.pending) {
-      this.pending = (async () => {
-        snapshotEvent('Refresh', this.wanted, this.current?.stream_revision);
-        let latest: Snapshot;
-        do {
-          latest = this.accept(await this.fetch());
-        } while ((latest.stream_revision ?? Infinity) < this.wanted);
-        return latest;
-      })()
+      this.pending = this.catchUp()
         .catch((error: unknown) => {
           snapshotEvent('RefreshFailed', this.wanted, this.current?.stream_revision);
           throw error;
@@ -72,6 +112,40 @@ export class SnapshotReceiver {
         });
     }
     return this.pending;
+  }
+  /**
+   * Fetches until the newest announced revision is reached. WHY: each fetched snapshot goes to the window at once.
+   * With a large history, revisions can arrive faster than a full snapshot transfers, and waiting to catch up
+   * first left the window on "Starting".
+   */
+  private async catchUp(): Promise<Snapshot> {
+    snapshotEvent('Refresh', this.wanted, this.current?.stream_revision);
+    let latest: Snapshot;
+    do {
+      this.queued = [];
+      latest = this.applyQueued(this.accept(await this.fetch()));
+      this.changed(latest);
+    } while ((latest.stream_revision ?? Infinity) < this.wanted);
+    return latest;
+  }
+  /** Brings a fetched snapshot forward with the frames that arrived during the fetch, as far as they chain. */
+  private applyQueued(fetched: Snapshot): Snapshot {
+    let latest = fetched;
+    const frames = this.queued.sort((a, b) => a.revision - b.revision);
+    this.queued = [];
+    for (const frame of frames) {
+      const revision = latest.stream_revision ?? 0;
+      if (frame.revision <= revision) continue;
+      if (frame.snapshot) {
+        latest = this.accept({ ...frame.snapshot, stream_revision: frame.revision });
+      } else if (frame.patch && frame.base_revision === revision) {
+        const next = applySnapshotChange(latest, frame.patch) as Snapshot;
+        latest = this.accept({ ...next, stream_revision: frame.revision });
+      } else {
+        break;
+      }
+    }
+    return latest;
   }
   async receive(frame: SnapshotFrame | Snapshot) {
     // Browser fixtures and earlier desktop event contracts remain compatible.
@@ -86,6 +160,11 @@ export class SnapshotReceiver {
       snapshotEvent('Stale', frame.revision, this.current?.stream_revision);
       return;
     }
+    if (this.pending) {
+      this.queued.push(frame);
+      await this.pending;
+      return;
+    }
     if (frame.snapshot) {
       this.changed(this.accept({ ...frame.snapshot, stream_revision: frame.revision }));
     } else if (
@@ -98,7 +177,7 @@ export class SnapshotReceiver {
       this.changed(this.accept({ ...next, stream_revision: frame.revision }));
     } else {
       if (frame.patch) snapshotEvent('BaseMismatch', frame.revision, frame.base_revision);
-      this.changed(await this.refresh());
+      await this.refresh();
     }
   }
 }

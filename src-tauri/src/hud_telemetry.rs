@@ -575,6 +575,8 @@ pub struct View {
 }
 struct Boundary {
     source: String,
+    /// The source's journal file order (migration 010).
+    order: String,
     position: i64,
     stamp: i64,
     active: bool,
@@ -627,6 +629,7 @@ pub struct Production {
     adaptive_scope: String,
     combat_expiry_noticed: std::collections::BTreeSet<String>,
     cursor: i64,
+    /// Last (source_order, position) applied, to drop rows that arrive out of journal order.
     order: Option<(String, i64)>,
     flags: Option<(u64, bool, i64)>,
     context_since: i64,
@@ -886,13 +889,13 @@ impl Production {
     }
     fn boundary(db: &Database, directory: &Path) -> Result<Option<Boundary>> {
         let (lo, hi) = source_range(directory);
-        db.connection.query_row("SELECT source,position,event,timestamp FROM journal_events
-            WHERE source>=?1 AND source<?2 AND origin IN (0,1,2,5)
+        db.connection.query_row("SELECT source,source_order,position,event,timestamp FROM journal_events
+            WHERE source_order>=?1 AND source_order<?2 AND origin IN (0,1,2,5)
               AND (event='LoadGame' OR event='Shutdown' OR event='ShutDown' OR event='Died' OR event='Resurrect')
-            ORDER BY source DESC,position DESC,rowid DESC LIMIT 1",params![lo,hi],|r| {
-            let event:String=r.get(2)?;
-            let at:String=r.get(3)?;
-            Ok(Boundary {source:r.get(0)?,position:r.get(1)?,stamp:DateTime::parse_from_rfc3339(&at)
+            ORDER BY source_order DESC,position DESC,rowid DESC LIMIT 1",params![lo,hi],|r| {
+            let event:String=r.get(3)?;
+            let at:String=r.get(4)?;
+            Ok(Boundary {source:r.get(0)?,order:r.get(1)?,position:r.get(2)?,stamp:DateTime::parse_from_rfc3339(&at)
                 .map_or(0,|t|t.timestamp_millis()),active:matches!(event.as_str(),"LoadGame"|"Resurrect")})
         }).optional().map_err(|e|e.to_string())
     }
@@ -1713,9 +1716,9 @@ impl Production {
                 self.session = session;
                 self.session_ms = b.stamp;
                 let previous:Option<String>=db.connection.query_row(
-                    "SELECT data FROM journal_events WHERE source>=?1 AND source<?2 AND event IN ('FileHeader','Fileheader')
-                     AND (source<?3 OR (source=?3 AND position<?4)) ORDER BY source DESC,position DESC LIMIT 1",
-                    params![lo,hi,b.source,b.position],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
+                    "SELECT data FROM journal_events WHERE source_order>=?1 AND source_order<?2 AND event IN ('FileHeader','Fileheader')
+                     AND (source_order<?3 OR (source_order=?3 AND position<?4)) ORDER BY source_order DESC,position DESC LIMIT 1",
+                    params![lo,hi,b.order,b.position],|r|r.get(0)).optional().map_err(|e|e.to_string())?;
                 if let Some(v) = previous.and_then(|s| serde_json::from_str::<Value>(&s).ok()) {
                     self.fact(
                         "session.version",
@@ -1728,36 +1731,37 @@ impl Production {
             }
             let cutoff = if reset { 0 } else { previous };
             let mut query=db.connection.prepare(
-                "SELECT rowid,source,position,digest,CASE WHEN length(data)<262144 THEN data END,reconciled FROM journal_events
-                 WHERE source>=?1 AND source<?2 AND origin IN (0,1,2,5)
-                   AND (source>?3 OR (source=?3 AND position>=?4)) AND rowid>?5
-                 ORDER BY source,position,rowid").map_err(|e|e.to_string())?;
+                "SELECT rowid,source,source_order,position,digest,CASE WHEN length(data)<262144 THEN data END,reconciled FROM journal_events
+                 WHERE source_order>=?1 AND source_order<?2 AND origin IN (0,1,2,5)
+                   AND (source_order>?3 OR (source_order=?3 AND position>=?4)) AND rowid>?5
+                 ORDER BY source_order,position,rowid").map_err(|e|e.to_string())?;
             let mut rows = query
-                .query(params![lo, hi, b.source, b.position, cutoff])
+                .query(params![lo, hi, b.order, b.position, cutoff])
                 .map_err(|e| e.to_string())?;
             while let Some(row) = rows.next().map_err(|e| e.to_string())? {
                 let read = || -> rusqlite::Result<_> {
                     Ok((
                         row.get::<_, i64>(0)?,
                         row.get::<_, String>(1)?,
-                        row.get::<_, i64>(2)?,
-                        row.get::<_, String>(3)?,
-                        row.get::<_, Option<String>>(4)?,
-                        row.get::<_, bool>(5)?,
+                        row.get::<_, String>(2)?,
+                        row.get::<_, i64>(3)?,
+                        row.get::<_, String>(4)?,
+                        row.get::<_, Option<String>>(5)?,
+                        row.get::<_, bool>(6)?,
                     ))
                 };
-                let (rowid, source, position, hash, raw, reconciled) =
+                let (rowid, source, order, position, hash, raw, reconciled) =
                     read().map_err(|e| e.to_string())?;
                 self.diagnostics.received += 1;
                 if self
                     .order
                     .as_ref()
-                    .is_some_and(|(file, pos)| (&source, position) <= (file, *pos))
+                    .is_some_and(|(file, pos)| (&order, position) <= (file, *pos))
                 {
                     self.diagnostics.out_of_order += 1;
                     continue;
                 }
-                self.order = Some((source.clone(), position));
+                self.order = Some((order, position));
                 let Some(raw) = raw.and_then(|s| serde_json::from_str::<Value>(&s).ok()) else {
                     self.diagnostics.invalid += 1;
                     continue;
@@ -1794,7 +1798,7 @@ impl Production {
             )
             .map_err(|e| e.to_string())?;
         let checkpoint:Option<(String,u64)>=db.connection.query_row(
-            "SELECT source,position FROM checkpoints WHERE source>=?1 AND source<?2 ORDER BY source DESC LIMIT 1",
+            "SELECT source,position FROM checkpoints WHERE source_order>=?1 AND source_order<?2 ORDER BY source_order DESC LIMIT 1",
             params![lo,hi],|r|Ok((r.get(0)?,r.get(1)?))).optional().map_err(|e|e.to_string())?;
         if let Some((file, position)) = checkpoint {
             self.diagnostics.journal_file = Path::new(&file)

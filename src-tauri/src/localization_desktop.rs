@@ -257,7 +257,7 @@ fn latest_game_language(
     let mut query = connection.prepare_cached(
         "SELECT data,timestamp FROM journal_events WHERE source>=?1 AND source<?2
          AND event IN ('Fileheader','FileHeader','fileheader')
-         ORDER BY timestamp DESC,source DESC,position DESC,rowid DESC",
+         ORDER BY timestamp DESC,source_order DESC,position DESC,rowid DESC",
     )?;
     let mut rows = query.query([lo, hi])?;
     while let Some(row) = rows.next()? {

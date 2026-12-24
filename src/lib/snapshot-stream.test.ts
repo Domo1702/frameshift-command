@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applySnapshotChange, SnapshotReceiver, type SnapshotChange } from './snapshot-stream';
+import {
+  applySnapshotChange,
+  readSnapshotChunks,
+  SnapshotReceiver,
+  type ReadChunk,
+  type SnapshotChange,
+} from './snapshot-stream';
+import { CommandError } from './command-error';
 import type { Snapshot } from './types';
 const snapshot = (revision = 1, demo = false): Snapshot => ({
   stream_revision: revision,
@@ -81,6 +88,63 @@ describe('incremental desktop snapshots', () => {
     await Promise.all([first, second]);
     expect(calls).toBe(2);
     expect(receiver.current?.stream_revision).toBe(5);
+  });
+  it('hands each fetched snapshot to the window while newer revisions keep arriving', async () => {
+    const changed: number[] = [];
+    let calls = 0;
+    const receiver: SnapshotReceiver = new SnapshotReceiver(
+      async () => {
+        calls++;
+        const revision = calls;
+        await Promise.resolve();
+        // A large change is announced while this transfer is still running.
+        if (revision < 3) void receiver.receive({ revision: revision + 1 });
+        return snapshot(revision);
+      },
+      (s) => changed.push(s.stream_revision ?? 0),
+    );
+    const latest = await receiver.refresh();
+    expect(changed).toEqual([1, 2, 3]);
+    expect(latest.stream_revision).toBe(3);
+  });
+  it('brings a fetched snapshot forward with patches that arrived during the fetch', async () => {
+    let calls = 0;
+    const receiver: SnapshotReceiver = new SnapshotReceiver(
+      async () => {
+        calls++;
+        await Promise.resolve();
+        void receiver.receive({
+          revision: 2,
+          base_revision: 1,
+          patch: { fields: { demo: { value: true } } },
+        });
+        return snapshot(1);
+      },
+      () => {},
+    );
+    const latest = await receiver.refresh();
+    expect(calls).toBe(1);
+    expect(latest.stream_revision).toBe(2);
+    expect(latest.demo).toBe(true);
+  });
+  it('reads a snapshot again when another window replaced its transfer', async () => {
+    const replaced = new CommandError('state_changed', 'Snapshot transfer changed');
+    let attempts = 0;
+    const read: ReadChunk = (offset) => {
+      if (offset === undefined) {
+        attempts++;
+        return Promise.resolve(
+          attempts === 1
+            ? { revision: 1, offset: 0, data: '{"stream_revision":', next: 19 }
+            : snapshot(2),
+        );
+      }
+      return Promise.reject(replaced);
+    };
+    expect((await readSnapshotChunks(read)).stream_revision).toBe(2);
+    expect(attempts).toBe(2);
+    const broken: ReadChunk = () => Promise.reject(new CommandError('storage', 'Disk failed'));
+    await expect(readSnapshotChunks(broken)).rejects.toThrow('Disk failed');
   });
   it('does not mutate prototypes for journal-owned object keys', () => {
     // Parsed from JSON, as a frame arrives: an object literal would set the prototype instead of a key.

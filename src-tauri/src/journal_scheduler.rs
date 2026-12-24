@@ -5,6 +5,7 @@ use crate::{
         Database, Result, BUSY_TIMEOUT,
     },
     journal::{self, JournalBatch, JournalStore, Origin, ReadBudget, ReadPlan, TailCut},
+    journal_index,
 };
 use chrono::{Days, Months, NaiveDate, NaiveDateTime, Utc};
 use std::{
@@ -174,7 +175,9 @@ pub(crate) struct Scheduler {
     filter: ScopeFilter,
     failures: Vec<PathBuf>,
     retrying: bool,
-    // Keep the latest receipt visible during routine rescans until the sweep finds changes.
+    /// Retry asked for lines an older version rejected to be read again.
+    reparse: bool,
+    // Keep the latest settled result visible during routine rescans until the sweep finds changes.
     receipt: Option<ArchiveProgress>,
     #[cfg(feature = "desktop")]
     metrics: ArchiveMetrics,
@@ -206,6 +209,7 @@ impl Scheduler {
             filter: ScopeFilter::All,
             failures: Vec::new(),
             retrying: false,
+            reparse: false,
             receipt: None,
             #[cfg(feature = "desktop")]
             metrics: ArchiveMetrics::default(),
@@ -302,9 +306,16 @@ impl Scheduler {
     }
 
     fn restart_scan(&mut self, quiet: bool) -> Result<()> {
-        let error = quiet.then(|| self.progress.error.clone()).flatten();
-        self.receipt =
-            (quiet && self.progress.phase == ArchivePhase::Ready).then(|| self.progress.clone());
+        // WHY: a routine sweep after a partial result shows that result, not "Retrying" from zero.
+        // The same unreadable files fail on every sweep, and only new failures change the result.
+        let settled = matches!(
+            self.progress.phase,
+            ArchivePhase::Ready | ArchivePhase::Degraded
+        );
+        self.receipt = (quiet && settled).then(|| self.progress.clone());
+        let error = (quiet && !settled)
+            .then(|| self.progress.error.clone())
+            .flatten();
         self.backfill = None;
         self.begin_job(false);
         self.retrying = error.is_some();
@@ -316,6 +327,7 @@ impl Scheduler {
 
     fn retry(&mut self) -> Result<()> {
         let error = self.progress.error.clone();
+        self.reparse = true;
         if self.progress.phase != ArchivePhase::Degraded
             || self.failures.is_empty()
             || self.progress.failed_files as usize != self.failures.len()
@@ -494,11 +506,20 @@ impl Scheduler {
         if cancelled() {
             return Ok(false);
         }
+        if std::mem::take(&mut self.reparse) {
+            let scope = self.directory.to_string_lossy();
+            store.access(|db| journal_index::reparse_rejected(&db.connection, &scope))?;
+        }
         let now = Instant::now();
         if self.session_changed && self.discovery.is_none() {
             self.restart_scan(false)?;
         }
-        if self.discovery.is_none() && self.backfill.is_none() && now >= self.refresh_after {
+        // WHY: a sweep during the history rebuild would reset its progress and pause its copy step.
+        if self.discovery.is_none()
+            && self.backfill.is_none()
+            && self.progress.phase != ArchivePhase::Reconciling
+            && now >= self.refresh_after
+        {
             self.restart_scan(true)?;
             self.refresh_after = now + REPAIR_INTERVAL;
         }
@@ -624,7 +645,7 @@ impl Scheduler {
                 && receipt.examined == self.progress.examined
                 && receipt.from_utc == self.progress.from_utc
                 && self.progress.committed_bytes == 0
-                && self.progress.failed_files == 0
+                && self.progress.failed_files == receipt.failed_files
         });
         #[cfg(feature = "desktop")]
         self.record_job(if unchanged {
@@ -803,8 +824,14 @@ impl Scheduler {
     }
 
     fn mark_failed(&mut self, path: PathBuf, error: &str) {
-        self.receipt = None;
         self.progress.failed_files = self.progress.failed_files.saturating_add(1);
+        if self
+            .receipt
+            .as_ref()
+            .is_some_and(|receipt| self.progress.failed_files > receipt.failed_files)
+        {
+            self.receipt = None;
+        }
         if self.progress.failed_files == 1 {
             let name = path.file_name().unwrap_or_default().to_string_lossy();
             self.progress.error = Some(bounded_error(&format!("{name} · {error}")));
