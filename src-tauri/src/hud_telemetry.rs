@@ -2728,6 +2728,153 @@ fn notification_rule(
     Some(item)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayFrame {
+    cursor: usize,
+    total: usize,
+    next_delay_ms: Option<i64>,
+    last: String,
+    view: View,
+    combat_detail: Option<crate::combat_intel::CombatIntelligenceView>,
+    simulated_at: i64,
+}
+
+pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
+    replay_with_adaptive(
+        scenario,
+        cursor,
+        HudMode::Automatic,
+        AdaptiveHudSettings::default(),
+    )
+}
+
+pub fn replay_with_adaptive(
+    scenario: &str,
+    cursor: usize,
+    mode: HudMode,
+    settings: AdaptiveHudSettings,
+) -> Result<ReplayFrame> {
+    let scenarios: Value =
+        serde_json::from_str(include_str!("../../fixtures/tactical-hud-replay.json"))
+            .map_err(|e| e.to_string())?;
+    let events = scenarios
+        .get(scenario)
+        .and_then(Value::as_array)
+        .ok_or("Unknown HUD replay scenario")?;
+    let cursor = cursor.min(events.len());
+    let mut state = Production::default();
+    state.adaptive.configure(mode, settings);
+    state.adaptive_scope = "demo".into();
+    state.prefs.enabled = true;
+    state.prefs.categories.insert(
+        "navigation".into(),
+        crate::hud_notifications::Category::default(),
+    );
+    let origin = 1_800_000_000_000i64;
+    let mut now = origin;
+    let mut visible = true;
+    let mut last = String::new();
+    let mut last_status = None;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut combat_replay = (scenario == "Combat intelligence"
+        || scenario.starts_with("Adaptive "))
+    .then(crate::state::GalaxyState::default);
+    state.phase(Lifecycle::SimulatedReplay);
+    for (index, entry) in events.iter().take(cursor).enumerate() {
+        now = origin + entry["offset"].as_i64().unwrap_or_default();
+        state.adaptive_tick = u64::try_from(now - origin).unwrap_or(0);
+        let id = entry["id"]
+            .as_str()
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("replay-{index}"));
+        if !seen.insert(id.clone()) {
+            state.diagnostics.out_of_order += 1;
+            last = "Duplicate source event".into();
+            continue;
+        }
+        let Some(mut event) = entry["data"].as_object().map(|value| json!(value)) else {
+            state.diagnostics.invalid += 1;
+            last = "Malformed record rejected".into();
+            continue;
+        };
+        let event_time = now - entry["delay"].as_i64().unwrap_or_default();
+        event["timestamp"] = json!(DateTime::<Utc>::from_timestamp_millis(event_time)
+            .unwrap()
+            .to_rfc3339());
+        let kind = name(&event, &["event"]).unwrap_or_default();
+        last = kind.clone();
+        if let Some(replay) = &mut combat_replay {
+            replay.apply(&event, &id, true);
+        }
+        match kind.as_str() {
+            "LoadGame" => {
+                state.reset();
+                last_status = None;
+                state.session = format!("replay-session-{index}");
+                state.session_ms = event_time;
+            }
+            "Shutdown" | "ShutDown" | "Died" => {
+                state.reset();
+                last_status = None;
+                continue;
+            }
+            "Status" => {
+                visible = event["GuiFocus"] == 0;
+                if !visible {
+                    state.clear_active();
+                }
+                state.read_status(Some(&event), false, visible, now);
+                state.refresh_adaptive(Some(&event), now, true, visible);
+                last_status = Some(event);
+                continue;
+            }
+            _ => {}
+        }
+        if state.session_ms > 0 {
+            state.apply_event(
+                &event,
+                id,
+                event_time,
+                now,
+                !timely(now, event_time),
+                visible,
+            );
+        }
+        if let Some(receipt) = state.recent.back_mut() {
+            receipt.simulated = true;
+            receipt.replay = true;
+        }
+        state.refresh_adaptive(last_status.as_ref(), now, true, visible);
+    }
+    let next_delay_ms = events
+        .get(cursor)
+        .map(|v| (origin + v["offset"].as_i64().unwrap_or_default() - now).max(0));
+    let commander = combat_replay.as_ref().and_then(|replay| {
+        replay
+            .active
+            .as_ref()
+            .and_then(|id| replay.commanders.get(id))
+    });
+    let combat_detail = commander.map(|commander| crate::combat_intel::view(commander, now));
+    if scenario.starts_with("Adaptive ") && state.session_ms > 0 {
+        state.mining = commander.map(|c| crate::mining_intel::view_data(c, now, false));
+        state.exobiology = commander.map(|c| crate::hud_exobiology::view_data(c, now, false));
+    }
+    if state.session_ms > 0 {
+        state.combat = combat_detail.as_ref().map(|detail| detail.summary.clone());
+    }
+    Ok(ReplayFrame {
+        cursor,
+        total: events.len(),
+        next_delay_ms,
+        last,
+        view: state.latest(now),
+        combat_detail,
+        simulated_at: now,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3531,151 +3678,4 @@ mod tests {
         }
         assert_eq!(get("Adaptive exobiology", 12).layout, M::Notifications);
     }
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReplayFrame {
-    cursor: usize,
-    total: usize,
-    next_delay_ms: Option<i64>,
-    last: String,
-    view: View,
-    combat_detail: Option<crate::combat_intel::CombatIntelligenceView>,
-    simulated_at: i64,
-}
-
-pub fn replay(scenario: &str, cursor: usize) -> Result<ReplayFrame> {
-    replay_with_adaptive(
-        scenario,
-        cursor,
-        HudMode::Automatic,
-        AdaptiveHudSettings::default(),
-    )
-}
-
-pub fn replay_with_adaptive(
-    scenario: &str,
-    cursor: usize,
-    mode: HudMode,
-    settings: AdaptiveHudSettings,
-) -> Result<ReplayFrame> {
-    let scenarios: Value =
-        serde_json::from_str(include_str!("../../fixtures/tactical-hud-replay.json"))
-            .map_err(|e| e.to_string())?;
-    let events = scenarios
-        .get(scenario)
-        .and_then(Value::as_array)
-        .ok_or("Unknown HUD replay scenario")?;
-    let cursor = cursor.min(events.len());
-    let mut state = Production::default();
-    state.adaptive.configure(mode, settings);
-    state.adaptive_scope = "demo".into();
-    state.prefs.enabled = true;
-    state.prefs.categories.insert(
-        "navigation".into(),
-        crate::hud_notifications::Category::default(),
-    );
-    let origin = 1_800_000_000_000i64;
-    let mut now = origin;
-    let mut visible = true;
-    let mut last = String::new();
-    let mut last_status = None;
-    let mut seen = std::collections::BTreeSet::new();
-    let mut combat_replay = (scenario == "Combat intelligence"
-        || scenario.starts_with("Adaptive "))
-    .then(crate::state::GalaxyState::default);
-    state.phase(Lifecycle::SimulatedReplay);
-    for (index, entry) in events.iter().take(cursor).enumerate() {
-        now = origin + entry["offset"].as_i64().unwrap_or_default();
-        state.adaptive_tick = u64::try_from(now - origin).unwrap_or(0);
-        let id = entry["id"]
-            .as_str()
-            .map(str::to_owned)
-            .unwrap_or_else(|| format!("replay-{index}"));
-        if !seen.insert(id.clone()) {
-            state.diagnostics.out_of_order += 1;
-            last = "Duplicate source event".into();
-            continue;
-        }
-        let Some(mut event) = entry["data"].as_object().map(|value| json!(value)) else {
-            state.diagnostics.invalid += 1;
-            last = "Malformed record rejected".into();
-            continue;
-        };
-        let event_time = now - entry["delay"].as_i64().unwrap_or_default();
-        event["timestamp"] = json!(DateTime::<Utc>::from_timestamp_millis(event_time)
-            .unwrap()
-            .to_rfc3339());
-        let kind = name(&event, &["event"]).unwrap_or_default();
-        last = kind.clone();
-        if let Some(replay) = &mut combat_replay {
-            replay.apply(&event, &id, true);
-        }
-        match kind.as_str() {
-            "LoadGame" => {
-                state.reset();
-                last_status = None;
-                state.session = format!("replay-session-{index}");
-                state.session_ms = event_time;
-            }
-            "Shutdown" | "ShutDown" | "Died" => {
-                state.reset();
-                last_status = None;
-                continue;
-            }
-            "Status" => {
-                visible = event["GuiFocus"] == 0;
-                if !visible {
-                    state.clear_active();
-                }
-                state.read_status(Some(&event), false, visible, now);
-                state.refresh_adaptive(Some(&event), now, true, visible);
-                last_status = Some(event);
-                continue;
-            }
-            _ => {}
-        }
-        if state.session_ms > 0 {
-            state.apply_event(
-                &event,
-                id,
-                event_time,
-                now,
-                !timely(now, event_time),
-                visible,
-            );
-        }
-        if let Some(receipt) = state.recent.back_mut() {
-            receipt.simulated = true;
-            receipt.replay = true;
-        }
-        state.refresh_adaptive(last_status.as_ref(), now, true, visible);
-    }
-    let next_delay_ms = events
-        .get(cursor)
-        .map(|v| (origin + v["offset"].as_i64().unwrap_or_default() - now).max(0));
-    let commander = combat_replay.as_ref().and_then(|replay| {
-        replay
-            .active
-            .as_ref()
-            .and_then(|id| replay.commanders.get(id))
-    });
-    let combat_detail = commander.map(|commander| crate::combat_intel::view(commander, now));
-    if scenario.starts_with("Adaptive ") && state.session_ms > 0 {
-        state.mining = commander.map(|c| crate::mining_intel::view_data(c, now, false));
-        state.exobiology = commander.map(|c| crate::hud_exobiology::view_data(c, now, false));
-    }
-    if state.session_ms > 0 {
-        state.combat = combat_detail.as_ref().map(|detail| detail.summary.clone());
-    }
-    Ok(ReplayFrame {
-        cursor,
-        total: events.len(),
-        next_delay_ms,
-        last,
-        view: state.latest(now),
-        combat_detail,
-        simulated_at: now,
-    })
 }
