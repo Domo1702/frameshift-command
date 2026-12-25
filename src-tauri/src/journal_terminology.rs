@@ -246,7 +246,7 @@ fn learned(db: &Database, locale: &str) -> rusqlite::Result<Vec<LearnedGameName>
     let mut statement = db.connection.prepare_cached(concat!(
         "SELECT source,position,event,data FROM journal_events WHERE event IN (",
         learned_events!(),
-        ") ORDER BY timestamp DESC, source, position DESC"
+        ") ORDER BY timestamp DESC, source_order, position DESC"
     ))?;
     let mut rows = statement.query([])?;
     let mut seen = BTreeSet::new();

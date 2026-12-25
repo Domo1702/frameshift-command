@@ -18,16 +18,25 @@ const COPY_ROWS: usize = 96;
 const TAIL_ROWS: usize = 32;
 const SHADOW: &str = "shadow_";
 const REPLAY_BYTES: usize = 512 * 1024;
+// WHY: source_order, not source, so history replays in the order the game wrote it (migration 010).
 pub(crate) const REPLAY_SQL: &str =
-    "SELECT e.source,e.position,e.digest,e.data FROM journal_events AS e
-     WHERE (e.source,e.position,e.digest)>(?1,?2,?3) AND e.rowid<=?4
+    "SELECT e.source_order,e.position,e.digest,e.source,e.data FROM journal_events AS e
+     WHERE (e.source_order,e.position,e.digest)>(?1,?2,?3) AND e.rowid<=?4
        AND (e.file_generation IS NOT NULL OR NOT EXISTS
             (SELECT 1 FROM journal_events AS earlier
-             WHERE earlier.digest=e.digest AND earlier.source<e.source AND earlier.rowid<=?4))
-     ORDER BY e.source,e.position,e.digest LIMIT 256";
+             WHERE earlier.digest=e.digest AND (earlier.source_order,earlier.source)<(e.source_order,e.source)
+               AND earlier.rowid<=?4))
+     ORDER BY e.source_order,e.position,e.digest LIMIT 256";
 
+/// Replay position: (source_order, position, digest).
 type ReplayKey = (String, i64, String);
-type ReplayRow = (ReplayKey, String);
+
+#[derive(Debug)]
+struct ReplayRow {
+    key: ReplayKey,
+    source: String,
+    data: String,
+}
 
 fn replay_page(
     read: &mut Connection,
@@ -54,9 +63,10 @@ fn replay_page(
             key.1.map_err(|error| error.to_string())?,
             key.2.map_err(|error| error.to_string())?,
         );
-        let data: String = row.get(3).map_err(|error| error.to_string())?;
+        let source: String = row.get(3).map_err(|error| error.to_string())?;
+        let data: String = row.get(4).map_err(|error| error.to_string())?;
         bytes += data.len();
-        page.push((key, data));
+        page.push(ReplayRow { key, source, data });
         if bytes >= REPLAY_BYTES {
             break;
         }
@@ -250,14 +260,14 @@ pub(crate) fn build(
         if page.is_empty() {
             break;
         }
-        for (cursor, raw) in page {
+        for row in page {
             if cancelled.load(Ordering::Acquire) {
                 return Ok(None);
             }
             let event: serde_json::Value =
-                serde_json::from_str(&raw).map_err(|error| error.to_string())?;
-            let (source, offset, _) = &cursor;
-            let key = format!("{source}:{offset}");
+                serde_json::from_str(&row.data).map_err(|error| error.to_string())?;
+            let source = &row.source;
+            let key = format!("{source}:{}", row.key.1);
             apply_journal_event(&mut next, &event, source, &key, true, at);
             index_powerplay_event(&tx, &next, &event, &key)?;
             if let Some(commander) = next
@@ -276,22 +286,24 @@ pub(crate) fn build(
                 }
             }
             if source_scope(source) == root {
-                selected = Some((next.active.clone(), next.mode, key));
+                selected = Some((next.active.clone(), next.mode, next.awaiting_login, key));
             }
-            after = cursor;
+            after = row.key;
         }
         std::thread::yield_now();
     }
     if cancelled.load(Ordering::Acquire) {
         return Ok(None);
     }
-    if let Some((active, mode, last_source)) = selected {
+    if let Some((active, mode, awaiting_login, last_source)) = selected {
         next.active = active;
         next.mode = mode;
+        next.awaiting_login = awaiting_login;
         next.last_source = Some(last_source);
     } else {
         next.active = None;
         next.mode = Default::default();
+        next.awaiting_login = false;
         next.last_source = None;
     }
     index_explorer_in(&tx, &GalaxyState::default(), &mut next, "")?;
@@ -474,8 +486,13 @@ impl Transfer {
 fn retain_current_session(live: &GalaxyState, ordered: &mut GalaxyState, replaced: &[String]) {
     keep_companion_snapshots(live, ordered);
     keep_dashboard_artwork(live, ordered);
-    ordered.active.clone_from(&live.active);
-    ordered.mode = live.mode;
+    // WHY: a live state with no commander (a session at the main menu, or one saved by v2.0.2, which cleared the
+    // commander at every new journal) keeps the last commander from history.
+    if live.active.is_some() {
+        ordered.active.clone_from(&live.active);
+        ordered.mode = live.mode;
+        ordered.awaiting_login = live.awaiting_login;
+    }
     ordered.last_source.clone_from(&live.last_source);
     let Some(id) = live.active.as_ref() else {
         return;
@@ -518,6 +535,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_live_state_without_a_commander_keeps_the_commander_from_history() {
+        let mut ordered = GalaxyState::default();
+        ordered.apply(
+            &serde_json::json!({"event":"LoadGame","FID":"F1","Commander":"One"}),
+            "history",
+            true,
+        );
+        // A live state saved by v2.0.2 after a journal with no login: no commander, no flag.
+        ordered.apply(&serde_json::json!({"event":"Fileheader"}), "menu", true);
+        retain_current_session(&GalaxyState::default(), &mut ordered, &[]);
+        assert_eq!(ordered.active.as_deref(), Some("F1:Live"));
+        // History knows the last journal has not logged in yet.
+        assert!(ordered.awaiting_login);
+
+        let mut live = GalaxyState::default();
+        live.apply(
+            &serde_json::json!({"event":"LoadGame","FID":"F2","Commander":"Two"}),
+            "live",
+            true,
+        );
+        retain_current_session(&live, &mut ordered, &[]);
+        assert_eq!(ordered.active.as_deref(), Some("F2:Live"));
+        assert!(!ordered.awaiting_login);
+    }
+
+    #[test]
     fn replay_pages_release_wal_and_keep_the_original_watermark() {
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("journal.sqlite");
@@ -553,12 +596,12 @@ mod tests {
             })
             .unwrap();
         assert_eq!(checkpoint.0, checkpoint.1);
-        let after = &first.last().unwrap().0;
+        let after = &first.last().unwrap().key;
         let second = replay_page(&mut reader, generation, tail, after)
             .unwrap()
             .unwrap();
         assert_eq!(second.len(), 44);
-        assert_eq!(second.last().unwrap().0 .1, 300);
+        assert_eq!(second.last().unwrap().key.1, 300);
         db.connection
             .execute("UPDATE journal_projection_work SET revision=revision+1", [])
             .unwrap();

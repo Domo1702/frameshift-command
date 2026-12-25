@@ -127,17 +127,26 @@ impl Database {
                 .parent()
                 .unwrap_or(std::path::Path::new(""));
             let (low, high) = crate::journal::source_range(directory);
-            let newest: Option<String> = tx
+            // WHY: compare source_order, not source. Old journal names sort after new ones as text,
+            // which made every live line look like a change to earlier history (migration 010).
+            // The order is bound as a value: as a subquery SQLite scans the folder's rows instead.
+            let order: String = tx
                 .query_row(
-                    "SELECT MAX(source) FROM journal_events WHERE source>=?1 AND source<?2",
-                    params![low, high],
+                    "SELECT source_order FROM journal_files WHERE id=?1",
+                    [cursor.id],
+                    |row| row.get(0),
+                )
+                .map_err(|error| error.to_string())?;
+            let ordered_before_existing: bool = tx
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM journal_events WHERE source_order>?1 AND source_order<?2)",
+                    params![order.max(low), high],
                     |row| row.get(0),
                 )
                 .map_err(|error| error.to_string())?;
             let switched = previous.last_source.as_deref().is_some_and(|key| {
                 source_scope(observation_path(key)) != source_scope(&cursor.source)
             });
-            let ordered_before_existing = newest.as_ref().is_some_and(|last| cursor.source < *last);
             let compatibility = matches!(origin, Origin::Compatibility(_));
             let late = compatibility && (switched || ordered_before_existing);
             let actual_origin = if switched && origin == Origin::Live {
@@ -409,7 +418,8 @@ fn promote(tx: &Connection, batch: &FileBatch<'_>, origin: Origin) -> Result<(Co
     let legacy_hidden = matches && tx.query_row(
         "SELECT EXISTS(SELECT 1 FROM journal_events AS old
           WHERE old.source=?1 AND old.file_generation IS NULL AND EXISTS(
-            SELECT 1 FROM journal_events AS earlier WHERE earlier.source<old.source AND earlier.digest=old.digest
+            SELECT 1 FROM journal_events AS earlier
+            WHERE (earlier.source_order,earlier.source)<(old.source_order,old.source) AND earlier.digest=old.digest
           ))",
         [&cursor.source], |row| row.get::<_, bool>(0),
     ).map_err(|error| error.to_string())?;
@@ -452,6 +462,13 @@ fn promote(tx: &Connection, batch: &FileBatch<'_>, origin: Origin) -> Result<(Co
             params![cursor.source, cursor.id, last, origin.code()],
         ).map_err(|error| error.to_string())?;
     }
+    // WHY: warnings about the replaced reading would otherwise stay listed for a file that now reads cleanly.
+    tx.execute(
+        "DELETE FROM diagnostics WHERE file_generation IN
+           (SELECT id FROM journal_files WHERE source=?1 AND phase=0)",
+        [&cursor.source],
+    )
+    .map_err(|error| error.to_string())?;
     tx.execute(
         "UPDATE journal_files SET phase=2,revision=revision+1 WHERE source=?1 AND phase=0",
         [&cursor.source],
@@ -750,7 +767,7 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(version(&backup), 7);
-        assert_eq!(version(&db.connection), 9);
+        assert_eq!(version(&db.connection), 10);
         assert_eq!(db.get_pref("keep").unwrap(), Some(serde_json::json!(true)));
         assert_eq!(
             db.connection
@@ -794,7 +811,7 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(version(&backup), 8);
-        assert_eq!(version(&db.connection), 9);
+        assert_eq!(version(&db.connection), 10);
         for connection in [&backup, &db.connection] {
             let observation =
                 crate::db::explorer_history::observations(connection, "EXAMPLE:Live").unwrap();
@@ -872,7 +889,7 @@ mod tests {
             .unwrap();
         drop(copy);
         let recovered = Database::open(&restored).unwrap();
-        assert_eq!(version(&recovered.connection), 9);
+        assert_eq!(version(&recovered.connection), 10);
         assert_eq!(
             recovered.get_pref("keep").unwrap(),
             Some(serde_json::json!(true))

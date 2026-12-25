@@ -438,6 +438,10 @@ pub struct GalaxyState {
     pub mode: GameMode,
     pub events_processed: u64,
     pub last_source: Option<String>,
+    /// A journal has started and no commander has logged in yet. The last commander stays selected for display,
+    /// but nothing before the login is credited to them.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub awaiting_login: bool,
 }
 /// Whether a journal `BodyName` names a planetary ring ("Sol 5 A Ring"); belt clusters and bodies never end in " Ring".
 pub fn is_ring(body_name: &str) -> bool {
@@ -693,7 +697,9 @@ impl GalaxyState {
             } else {
                 GameMode::Live
             };
-            self.active = None;
+            // WHY: a session that ends at the main menu never logs in. Clearing the commander here left every page
+            // "Unavailable" until the next login, so keep showing the last one instead.
+            self.awaiting_login = true;
             return;
         }
         if event == "Commander" || event == "LoadGame" {
@@ -709,6 +715,7 @@ impl GalaxyState {
                 let same_commander = self
                     .active
                     .clone()
+                    .filter(|_| !self.awaiting_login)
                     .filter(|k| self.commanders.get(k).is_some_and(|c| c.name == name));
                 let key = if let (true, Some(active)) = (fid_is_missing(v), same_commander) {
                     active
@@ -716,6 +723,7 @@ impl GalaxyState {
                     format!("{identity}:{mode}")
                 };
                 self.active = Some(key.clone());
+                self.awaiting_login = false;
                 let c = self
                     .commanders
                     .entry(key.clone())
@@ -725,6 +733,9 @@ impl GalaxyState {
                 }
                 c.mode = self.mode;
             }
+        }
+        if self.awaiting_login {
+            return;
         }
         let Some(key) = self.active.clone() else {
             return;

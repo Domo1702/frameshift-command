@@ -46,6 +46,7 @@ pub struct Runtime {
     /// Names learned from the journal, per locale, for Elite Intel's answers.
     pub learned_names: Mutex<crate::journal_terminology::LearnedNames>,
     archive_control: Mutex<ArchiveControl>,
+    /// The serialized snapshot that chunked reads are served from, with its revision.
     snapshot_transfer: Mutex<Option<(u64, String)>>,
 }
 impl Runtime {
@@ -730,26 +731,34 @@ fn get_snapshot(
             .publication
             .lock()
             .map_err(|_| "Snapshot lock failed")?;
-        let value = stream.snapshot().ok_or("Snapshot unavailable")?;
-        *transfer = Some((stream.revision, value.to_string()));
+        // WHY: every window reads from this one copy. A read of the same revision reuses it, so a second
+        // window starting does not end the first one's transfer, and the copy stays after a read finishes.
+        if transfer
+            .as_ref()
+            .is_none_or(|(version, _)| *version != stream.revision)
+        {
+            let value = stream.snapshot().ok_or("Snapshot unavailable")?;
+            *transfer = Some((stream.revision, value.to_string()));
+        }
     }
-    let (version, data) = transfer.as_ref().ok_or("Snapshot transfer expired")?;
+    let changed = || {
+        crate::error::AppError::new(
+            crate::error::ErrorCode::StateChanged,
+            "Snapshot transfer changed",
+        )
+    };
+    let (version, data) = transfer.as_ref().ok_or_else(changed)?;
     if offset > 0
         && (revision != Some(*version) || offset >= data.len() || !data.is_char_boundary(offset))
     {
-        return Err("Snapshot transfer changed".into());
+        return Err(changed());
     }
     let mut end = offset.saturating_add(SNAPSHOT_CHUNK_BYTES).min(data.len());
     while !data.is_char_boundary(end) {
         end -= 1;
     }
     let next = (end < data.len()).then_some(end);
-    let chunk =
-        json!({"revision": version, "offset": offset, "data": &data[offset..end], "next": next});
-    if next.is_none() {
-        *transfer = None;
-    }
-    Ok(chunk)
+    Ok(json!({"revision": version, "offset": offset, "data": &data[offset..end], "next": next}))
 }
 #[tauri::command]
 fn get_startup_phase(startup: State<Startup>) -> StartupPhase {

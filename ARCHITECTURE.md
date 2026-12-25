@@ -61,9 +61,12 @@ take plain arguments and return values, so they test without Tauri.
 ### Journal pipeline
 
 1. **Ingestion** (`journal.rs`, `journal_index.rs`). Finds the journal folder (Windows default or Proton/Steam on
-   Linux), reads files in filename order, and validates a per-generation byte checkpoint with a scoped file ID and
-   bounded fingerprints. Unchanged files skip parsing. Incomplete lines wait for their newline and malformed
-   complete lines become diagnostics. Truncation and replacement stage a new generation before switching the
+   Linux), reads files in journal time order (`journal_name_order`: the pre-2022 `Journal.YYMMDDhhmmss` names
+   sort before the later `Journal.YYYY-MM-DDThhmmss` ones), and validates a per-generation byte checkpoint with a
+   scoped file ID and bounded fingerprints. Unchanged files skip parsing. Incomplete lines wait for their newline,
+   except a whole record at the end of a file the archive reads, which the game has finished with. Blank and
+   zero-filled lines are skipped, a NUL in place of a record's opening brace is repaired, and other malformed
+   complete lines become diagnostics. Retry re-reads files with diagnostics from the start. Truncation and replacement stage a new generation before switching the
    visible history. A missing file keeps its committed data. Companion files (`Status.json`, `Cargo.json`, ...) are
    reconciled after replay against a matching commander and a newer timestamp. The owned worker in
    `journal_worker.rs` runs discovery, catch-up and the watcher loop in `desktop.rs`. A new connection cancels
@@ -76,11 +79,13 @@ take plain arguments and return values, so they test without Tauri.
    uses corrected game time for freshness comparisons and reports large offsets in Journal Connection settings.
 2. **Reduction** (`state.rs`). `GalaxyState::apply` folds one event into the authoritative state. It is deterministic:
    live and current-session records update the active projection. Earlier history is indexed without reducing it
-   into that projection. The ordered worker pins a generation and rowid ceiling, then reads bounded pages in source,
-   byte and digest order. It releases each SQLite read transaction before reducing the page into its private database.
+   into that projection. The ordered worker pins a generation and rowid ceiling, then reads bounded pages in journal
+   file (`source_order`), byte and digest order. It releases each SQLite read transaction before reducing the page into its private database.
    Generation and byte position
    identify an event, so independent records with the same payload still count. State is per commander (FID) with
-   separate `:Live` and `:Legacy` namespaces. A directory switch starts with its own journal context. Large maps are `Shared<T>`
+   separate `:Live` and `:Legacy` namespaces. A new journal keeps the last commander selected until the next login
+   (`awaiting_login`), so a session that ends at the main menu does not blank every page, and events before the
+   login are not credited to anyone. A directory switch starts with its own journal context. Large maps are `Shared<T>`
    (`shared.rs`, copy on write) so cloning the state is cheap.
 3. **Projections.** Feature state is built from the same events by focused modules: `current_system.rs`, `ships.rs`,
    `missions.rs`, `inventory.rs`, `profile.rs`, `signals.rs`, `carrier.rs`, `explorer.rs`, `powerplay.rs`,
@@ -93,11 +98,14 @@ take plain arguments and return values, so they test without Tauri.
    projection work. Resource profiles bound archive records, bytes, parsing time and polling delay. Shadow
    projection rows transfer in bounded transactions. A revision barrier exchanges the
    projection and its indexes after reconciling live appends. Preferences are durable in SQLite (decision D5); the front end reads and writes them
-   through commands. Schema changes are a new numbered migration; applied migrations are never edited. A corrupt
+   through commands. Stored journal sources are ordered by the generated `source_order` column (migration 010),
+   never by `source` text. Schema changes are a new numbered migration; applied migrations are never edited. A corrupt
    database is never overwritten: it can be exported or moved aside for a reimport.
 5. **Publication** (`desktop.rs` `publish`). The snapshot reports live readiness separately from archive progress
    and errors. The archive publishes its ordered baseline at the projection barrier.
-   The main window receives revisioned snapshot diffs or fetches a large snapshot in bounded chunks.
+   The main window receives revisioned snapshot diffs or fetches a large snapshot in bounded chunks. It shows each
+   fetched snapshot at once and applies the diffs that arrived during the fetch (`snapshot-stream.ts`). Every window
+   reads chunks from one stored copy per revision; a replaced copy answers `StateChanged` and the read starts over.
    `snapshot_stream.rs` keeps the full transport state. Each open overlay gets its own projection
    (`surface.rs`, `explorer_overlay.rs`, `carrier_overlay.rs`, `navigation_overlay.rs`).
 

@@ -1537,7 +1537,7 @@ fn trip_summary(trip: &Trip, now: i64) -> TripSummary {
         .copied()
         .fold(0u64, u64::saturating_add);
     let rate = (trip.tracked_ms >= i64::from(trip.profile.min_rate_seconds) * 1000)
-        .then(|| total as f64 * 3_600_000. / trip.tracked_ms as f64);
+        .then_some(total as f64 * 3_600_000. / trip.tracked_ms as f64);
     let paused = trip
         .paused_ms
         .saturating_add(if trip.status == Status::Paused {
@@ -1574,7 +1574,7 @@ fn trip_summary(trip: &Trip, now: i64) -> TripSummary {
         .copied()
         .fold(0u64, u64::saturating_add);
     let success_rate = (trip.eligible_scans > 0)
-        .then(|| 100. * trip.qualifying_scans as f64 / trip.eligible_scans as f64);
+        .then_some(100. * trip.qualifying_scans as f64 / trip.eligible_scans as f64);
     TripSummary {
         id: trip.id.clone(),
         status: trip.status,
@@ -1589,7 +1589,7 @@ fn trip_summary(trip: &Trip, now: i64) -> TripSummary {
         motherlodes: trip.motherlodes,
         eligible_scans: trip.eligible_scans,
         success_rate,
-        tonnes_per_limpet: (launches > 0).then(|| total as f64 / launches as f64),
+        tonnes_per_limpet: (launches > 0).then_some(total as f64 / launches as f64),
         cracked: trip.cracked,
         elapsed_ms: elapsed,
         tracked_ms: trip.tracked_ms,
@@ -1791,7 +1791,7 @@ pub fn view_data(c: &Commander, now: i64, detail: bool) -> MiningView {
         }
     }
     let usage = cargo.zip(hold).and_then(|(cargo, n)| {
-        (n > 0 && cargo.used <= n).then(|| 100. * cargo.used as f64 / n as f64)
+        (n > 0 && cargo.used <= n).then_some(100. * cargo.used as f64 / n as f64)
     });
     let last_completed = state.trips.front().and_then(|trip| {
         trip.ended_at.map(|at| CompletedTrip {

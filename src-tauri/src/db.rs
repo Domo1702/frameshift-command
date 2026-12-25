@@ -91,8 +91,12 @@ fn persist_projection_in(
     state: &GalaxyState,
     prefix: &str,
 ) -> Result<Saved> {
-    let meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
+    let mut meta = serde_json::json!({"format":2,"active":state.active,"mode":state.mode,
         "events_processed":state.events_processed,"last_source":state.last_source});
+    // WHY: a restart at the main menu must still hold back events from the last commander.
+    if state.awaiting_login {
+        meta["awaiting_login"] = serde_json::json!(true);
+    }
     tx.execute(&format!("INSERT INTO {prefix}projection(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data"),[meta.to_string()]).map_err(|e|e.to_string())?;
     let upsert = format!("INSERT INTO {prefix}projection_parts(commander,part,key,data) VALUES(?,?,?,?) ON CONFLICT(commander,part,key) DO UPDATE SET data=excluded.data");
     let delete =
@@ -420,6 +424,10 @@ const MIGRATIONS: &[(i64, &str)] = &[
         9,
         include_str!("../migrations/009_explorer_history_order.sql"),
     ),
+    (
+        10,
+        include_str!("../migrations/010_journal_source_order.sql"),
+    ),
 ];
 
 /// Brings the schema up to date: applies every migration newer than the highest recorded `schema_version`.
@@ -583,8 +591,9 @@ fn replay(
         .prepare(&format!(
             // Legacy rows retain the old interpretation until their source has been adopted from the raw journal.
             "SELECT source,position,data FROM journal_events AS e WHERE {filter} AND (e.file_generation IS NOT NULL OR NOT EXISTS \
-             (SELECT 1 FROM journal_events AS earlier WHERE earlier.digest=e.digest AND earlier.source<e.source)) \
-             ORDER BY source,position,digest"
+             (SELECT 1 FROM journal_events AS earlier WHERE earlier.digest=e.digest \
+              AND (earlier.source_order,earlier.source)<(e.source_order,e.source))) \
+             ORDER BY source_order,position,digest"
         ))
         .map_err(|e| e.to_string())?;
     let rows = stmt
@@ -606,6 +615,21 @@ fn replay(
     }
     Ok(state)
 }
+/// Whether `source`, which already has rows, sorts before `latest` in journal file order (migration 010).
+fn ordered_before(tx: &Connection, source: &str, latest: Option<&str>) -> Result<bool> {
+    let Some(latest) = latest else {
+        return Ok(false);
+    };
+    let order: String = tx
+        .query_row(
+            "SELECT source_order FROM journal_events WHERE source=?1 LIMIT 1",
+            [source],
+            |row| row.get(0),
+        )
+        .map_err(|error| error.to_string())?;
+    Ok(order.as_str() < latest)
+}
+
 fn source_scope(source: &str) -> &str {
     let parent = Path::new(source)
         .parent()
@@ -1395,7 +1419,9 @@ impl Database {
         }
         let tx = self.connection.transaction().map_err(|e| e.to_string())?;
         let latest: Option<String> = tx
-            .query_row("SELECT MAX(source) FROM journal_events", [], |r| r.get(0))
+            .query_row("SELECT MAX(source_order) FROM journal_events", [], |r| {
+                r.get(0)
+            })
             .map_err(|e| e.to_string())?;
         let mut next = self.state.clone();
         let mut added = 0;
@@ -1437,7 +1463,7 @@ impl Database {
             );
         }
         // A previously missed historical file must be replayed in source order.
-        if added > 0 && latest.as_deref().is_some_and(|last| source < last) {
+        if added > 0 && ordered_before(&tx, source, latest.as_deref())? {
             tx.execute_batch("DELETE FROM powerplay_activity; DELETE FROM powerplay_systems;")
                 .map_err(|e| e.to_string())?;
             let mut seed = GalaxyState::default();
@@ -1775,6 +1801,37 @@ mod tests {
         assert!(db.state.commanders.contains_key("DEMO:Live"));
     }
     #[test]
+    fn journal_order_migration_replays_existing_history_once() {
+        let revision = |c: &Connection| -> i64 {
+            c.query_row(
+                "SELECT revision FROM journal_projection_work WHERE id=1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap()
+        };
+        assert_eq!(revision(&Database::memory().unwrap().connection), 0);
+        let old = Connection::open_in_memory().unwrap();
+        for (version, sql) in &super::MIGRATIONS[..9] {
+            old.execute_batch(sql).unwrap();
+            old.execute("INSERT OR IGNORE INTO schema_version VALUES(?1)", [version])
+                .unwrap();
+        }
+        old.execute(
+            "INSERT INTO journal_events(source,position,digest,timestamp,event,data)
+             VALUES('/j/Journal.220522151929.01.log',0,'d','','LoadGame','{}')",
+            [],
+        )
+        .unwrap();
+        super::migrate(&old).unwrap();
+        assert_eq!(revision(&old), 1);
+        let order: String = old
+            .query_row("SELECT source_order FROM journal_events", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(order, "/j/Journal.2022-05-22T151929.01.log");
+    }
+
+    #[test]
     fn migrations_run_once_in_order_and_catch_up_older_databases() {
         let versions = |c: &Connection| {
             c.prepare("SELECT version FROM schema_version ORDER BY version")
@@ -1785,9 +1842,9 @@ mod tests {
                 .unwrap()
         };
         let fresh = Database::memory().unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         super::migrate(&fresh.connection).unwrap();
-        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!(versions(&fresh.connection), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         // A database from before the runner: versions 1 and 2 recorded, Powerplay tables already present.
         let old = Connection::open_in_memory().unwrap();
         old.execute_batch(super::MIGRATIONS[0].1).unwrap();
@@ -1795,7 +1852,7 @@ mod tests {
         old.execute_batch(super::MIGRATIONS[1].1).unwrap();
         assert_eq!(versions(&old), [1, 2]);
         super::migrate(&old).unwrap();
-        assert_eq!(versions(&old), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!(versions(&old), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         let foreign_keys: i64 = old
             .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
             .unwrap();
@@ -2035,6 +2092,26 @@ mod tests {
         assert_eq!(serde_json::to_value(&db.state).unwrap(), expected);
         assert_eq!(db.state.commanders["F1:Live"].credits, Some(2000));
     }
+    #[test]
+    fn a_restart_at_the_main_menu_still_waits_for_the_login() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("state.sqlite");
+        let mut db = Database::open(&path).unwrap();
+        let mut state = db.state.clone();
+        state.apply(
+            &json!({"event":"LoadGame","FID":"F1","Commander":"One"}),
+            "fixture",
+            true,
+        );
+        state.apply(&json!({"event":"Fileheader"}), "menu", true);
+        assert!(state.awaiting_login);
+        db.save_state(state).unwrap();
+        drop(db);
+        let reopened = Database::open(&path).unwrap();
+        assert!(reopened.state.awaiting_login);
+        assert_eq!(reopened.state.active.as_deref(), Some("F1:Live"));
+    }
+
     #[test]
     fn projection_round_trips_and_a_failed_save_rolls_back() {
         let mut db = Database::memory().unwrap();

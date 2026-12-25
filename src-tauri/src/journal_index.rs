@@ -184,6 +184,19 @@ pub(crate) fn find(connection: &Connection, source: &Source<'_>) -> Result<Optio
     ).optional().map_err(|error| error.to_string())
 }
 
+/// Mark every file in `scope` with rejected lines for a fresh read by the current parser,
+/// so lines an older version rejected are read again. The next read stages a new generation.
+pub(crate) fn reparse_rejected(connection: &Connection, scope: &str) -> Result<usize> {
+    connection
+        .execute(
+            "UPDATE journal_files SET parser_revision=0,revision=revision+1
+             WHERE scope=?1 AND phase=?2
+               AND EXISTS(SELECT 1 FROM diagnostics WHERE file_generation=journal_files.id)",
+            params![scope, ACTIVE],
+        )
+        .map_err(|error| error.to_string())
+}
+
 /// Reserve a cursor before parsing. Reservations carry no committed bytes.
 pub(crate) fn reserve(
     connection: &mut Connection,
