@@ -102,7 +102,8 @@ take plain arguments and return values, so they test without Tauri.
    never by `source` text. Schema changes are a new numbered migration; applied migrations are never edited. A corrupt
    database is never overwritten: it can be exported or moved aside for a reimport.
 5. **Publication** (`desktop.rs` `publish`). The snapshot reports live readiness separately from archive progress
-   and errors. The archive publishes its ordered baseline at the projection barrier.
+   and errors. The archive publishes its ordered baseline at the projection barrier. Until then its progress is
+   published as a connection change alone (`publish_connection`), without serializing or comparing the state.
    The main window receives revisioned snapshot diffs or fetches a large snapshot in bounded chunks. It shows each
    fetched snapshot at once and applies the diffs that arrived during the fetch (`snapshot-stream.ts`). Every window
    reads chunks from one stored copy per revision; a replaced copy answers `StateChanged` and the read starts over.

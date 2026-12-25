@@ -4,7 +4,7 @@ import { coordinates, distance } from './routes';
 import { compareNearbyReports, normalizeSearchRadius } from './search-preferences';
 import { queuedSpansh } from './spansh-queue';
 import { useApp } from './store';
-import type { Commander, ProviderResult } from './types';
+import type { Commander, KnownSystem, ProviderResult, SurfaceBody } from './types';
 import { spanshRows } from './spansh';
 import { localizedErrorText } from './localized-text';
 import { translator } from '../localization/i18n';
@@ -50,6 +50,33 @@ export const pristineReserve = (value: unknown) =>
   typeof value === 'string' &&
   ['pristine', 'pristineresources'].includes(value.toLowerCase().replace(/[^a-z]/g, ''));
 
+const nameKey = (value: unknown) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : undefined;
+/**
+ * Finds the rows of a snapshot map by name, ignoring case. WHY: the app shell asks for every hotspot of every mining
+ * target on each render, and reading a long history's tens of thousands of bodies each time froze every page. The
+ * index lasts as long as its map: a snapshot patch replaces a changed map and keeps an unchanged one.
+ */
+function nameLookup<Row>(nameOf: (row: Row) => unknown) {
+  const indexes = new WeakMap<Record<string, Row>, Map<string, Row[]>>();
+  const build = (rows: Record<string, Row>) => {
+    const index = new Map<string, Row[]>();
+    for (const row of Object.values(rows)) {
+      const key = nameKey(nameOf(row));
+      if (key === undefined) continue;
+      const named = index.get(key);
+      if (named) named.push(row);
+      else index.set(key, [row]);
+    }
+    indexes.set(rows, index);
+    return index;
+  };
+  return (rows: Record<string, Row> | undefined, name: string): Row[] =>
+    rows ? ((indexes.get(rows) ?? build(rows)).get(name.trim().toLowerCase()) ?? []) : [];
+}
+const systemsNamed = nameLookup((system: KnownSystem) => system.name);
+const bodiesInSystem = nameLookup((body: SurfaceBody) => body.system);
+
 export function mappedMiningSpots(
   c: Commander | undefined,
   material: string,
@@ -83,15 +110,11 @@ export function mappedMiningSpots(
       String(h.system_address) !== String(c.system.SystemAddress)
     )
       return [];
-    const known = Object.values(c.known_systems ?? {}).find((system) =>
-      sameName(system.name, h.system),
-    );
-    const destination = coordinates(known?.coords);
+    const destination = coordinates(systemsNamed(c.known_systems, h.system)[0]?.coords);
     const ly = here ? 0 : point && destination ? distance(point, destination) : null;
     if (ly == null || ly > radius) return [];
-    const parent = Object.values(c.surface_bodies ?? {}).find(
+    const parent = bodiesInSystem(c.surface_bodies, h.system).find(
       (body) =>
-        sameName(body.system, h.system) &&
         !(
           here &&
           body.system_address != null &&

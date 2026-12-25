@@ -168,6 +168,32 @@ describe('Nearby dashboard mining', () => {
     commander.surface_bodies.parent.system_address = 3;
     expect(mappedMiningSpots(commander, 'Platinum', 100, false, now)[0].reserve).toBeUndefined();
   });
+  it('reads a long history once for all materials and renders, and reads a changed map again', () => {
+    let reads = 0;
+    const counted = <Row extends object>(row: Row, field: keyof Row) => {
+      const value = row[field];
+      return Object.defineProperty(row, field, { enumerable: true, get: () => (reads++, value) });
+    };
+    const rows = 200;
+    const names = Array.from({ length: rows }, (_, i) => `System ${i}`);
+    const systems = () =>
+      Object.fromEntries(
+        names.map((name) => [name, counted<KnownSystem>({ ...nearby, name }, 'name')]),
+      );
+    const commander = {
+      ...c,
+      hotspots: Object.fromEntries(names.map((name) => [name, mapped(name)])),
+      known_systems: systems(),
+      surface_bodies: Object.fromEntries(
+        names.map((system) => [system, counted(surfaceBody({ system }), 'system')]),
+      ),
+    };
+    for (let render = 0; render < 3; render++)
+      expect(mappedMiningSpots({ ...commander }, 'Platinum', 100, false, now)).toHaveLength(rows);
+    expect(reads).toBe(2 * rows);
+    const moved = { ...commander, known_systems: { ...systems(), 'System 0': nearby } };
+    expect(mappedMiningSpots(moved, 'Platinum', 100, false, now)).toHaveLength(rows - 1);
+  });
   it('makes no requests without consent, during replay or without a location and hides community data', () => {
     const view = renderHook(
       ({ demo, enabled, commander }) => useMiningSpots(commander, demo, enabled),

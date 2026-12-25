@@ -244,6 +244,18 @@ impl SnapshotStream {
         self.current = Some(next);
         frame
     }
+    /// Publishes a change of the connection alone, such as import progress. It reads only the connection: `publish`
+    /// serialises and compares every commander, which takes hundreds of milliseconds on a long history. Returns none
+    /// when nothing changed or no snapshot has been published yet.
+    pub fn publish_connection(&mut self, connection: Value) -> Option<Value> {
+        let published = self.current.as_mut()?.get_mut("connection")?;
+        let change = difference(published, &connection)?;
+        *published = connection;
+        let base = self.revision;
+        self.revision += 1;
+        Some(json!({"revision":self.revision,"base_revision":base,
+            "patch":{"fields":{"connection":change}}}))
+    }
     pub fn snapshot(&self) -> Option<Value> {
         self.current.as_ref().map(|v| {
             let mut full = v.clone();
@@ -443,6 +455,42 @@ mod equivalence {
         }
         assert_eq!(new.snapshot(), old.snapshot());
         frames
+    }
+
+    #[test]
+    fn connection_publishing_sends_the_same_frames_as_full_publishing() {
+        let mut state = GalaxyState::default();
+        state
+            .commanders
+            .insert("QA".into(), Commander::fixture("QA"));
+        let (mut full, mut light) = (SnapshotStream::default(), SnapshotStream::default());
+        let importing = |files: u32| json!({"status":"Watching","archive":{"examined":files}});
+        assert!(light.publish_connection(importing(0)).is_none());
+        assert_eq!(light.revision, 0);
+        full.publish(&state, false, importing(0));
+        light.publish(&state, false, importing(0));
+        let steps = [
+            importing(1),
+            importing(1),
+            json!({"status":"Watching","message":"Clock"}),
+        ];
+        for connection in steps {
+            assert_eq!(
+                light.publish_connection(connection.clone()),
+                full.publish(&state, false, connection)
+            );
+            assert_eq!(light.snapshot(), full.snapshot());
+        }
+        assert_eq!(light.revision, 3);
+        // The next full publish still finds a state change made meanwhile, and chains onto the same revisions.
+        state
+            .commanders
+            .insert("Second".into(), Commander::fixture("Second"));
+        assert_eq!(
+            light.publish(&state, false, importing(2)),
+            full.publish(&state, false, importing(2))
+        );
+        assert_eq!(light.snapshot(), full.snapshot());
     }
 
     #[test]
