@@ -85,10 +85,11 @@ impl Runtime {
             let db = db.lock().map_err(|_| "Database lock failed")?;
             db.state.clone()
         };
-        let connection =
-            serde_json::to_value(&*self.status.lock().map_err(|_| "Status lock failed")?)
-                .map_err(|e| e.to_string())?;
-        Ok((state, connection))
+        Ok((state, self.published_connection()?))
+    }
+    fn published_connection(&self) -> Result<Value> {
+        serde_json::to_value(&*self.status.lock().map_err(|_| "Status lock failed")?)
+            .map_err(|e| e.to_string())
     }
 }
 use crate::flight_recorder::trace::{self, Fact, Job};
@@ -115,6 +116,39 @@ fn publish_main(app: &tauri::AppHandle) {
     let frame = stream.publish(&state, demo, connection);
     let revision = stream.revision;
     drop(stream);
+    send_to_main(app, frame, revision);
+}
+
+/// Publishes import progress to the main window.
+/// WHY: this runs on the import thread every `ARCHIVE_PUBLISH_INTERVAL`. Publishing the whole state here left a large
+/// history almost no time to import. The state itself is published when a live batch or the projection cutover changes it.
+fn publish_archive_progress(app: &tauri::AppHandle) {
+    let runtime = app.state::<Runtime>();
+    let Ok(mut stream) = runtime.publication.lock() else {
+        trace::direct(app, Fact::Job(Job::PublishFailed), None);
+        tracing::error!("Snapshot publication lock is poisoned; import progress will not update");
+        return;
+    };
+    if stream.current.is_none() {
+        drop(stream);
+        publish_main(app);
+        return;
+    }
+    let connection = match runtime.published_connection() {
+        Ok(connection) => connection,
+        Err(error) => {
+            trace::direct(app, Fact::Job(Job::PublishFailed), None);
+            tracing::error!(%error, "Could not publish the import progress");
+            return;
+        }
+    };
+    let frame = stream.publish_connection(connection);
+    let revision = stream.revision;
+    drop(stream);
+    send_to_main(app, frame, revision);
+}
+
+fn send_to_main(app: &tauri::AppHandle, frame: Option<Value>, revision: u64) {
     if let Some(frame) = frame {
         // A large change is a revision notice. The main window fetches it in bounded chunks.
         let frame =
@@ -661,7 +695,7 @@ fn watch_journal(
             }
             published.archive = status.archive.clone();
             drop(published);
-            publish_main(app);
+            publish_archive_progress(app);
         }
     }
     Ok(())
@@ -2205,7 +2239,7 @@ mod journal_settings_tests {
                     ..ArchiveProgress::default()
                 }
             }) {
-                let frame = stream.publish(&state, false, json!(status)).unwrap();
+                let frame = stream.publish_connection(json!(status)).unwrap();
                 assert!(frame["patch"]["fields"]["state"].is_null());
                 sizes.push(serde_json::to_vec(&frame).unwrap().len());
             }
