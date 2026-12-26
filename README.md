@@ -1,4 +1,4 @@
-# FrameShift Command 2.0
+# FrameShift Command 2.0.3
 
 **Your local-first cockpit companion for Elite Dangerous: Odyssey.**
 
@@ -7,20 +7,25 @@ FrameShift Command turns your read-only game journals into a live command dashbo
 [![Release](https://img.shields.io/github/v/release/Domo1702/frameshift-command?label=Release)](https://github.com/Domo1702/frameshift-command/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Domo1702/frameshift-command/total?label=Downloads)](https://github.com/Domo1702/frameshift-command/releases)
 
-## Download v2.0.0
+## Download v2.0.3
 
 All packages below are for x64 / x86_64 PCs.
 
 | Platform | Package | Download |
 | --- | --- | --- |
-| Windows 10/11 | NSIS setup | [Windows x64 EXE](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_x64-setup.exe) |
-| Debian, Ubuntu and compatible distributions | DEB | [Linux DEB](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_amd64.deb) |
-| Fedora and compatible RPM distributions | RPM | [Linux RPM](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command-2.0.0-1.x86_64.rpm) |
-| Other compatible Linux distributions | AppImage | [Linux AppImage](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.0/FrameShift.Command_2.0.0_amd64.AppImage) |
+| Windows 10/11 | NSIS setup | [Windows x64 EXE](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_x64-setup.exe) |
+| Debian, Ubuntu and compatible distributions | DEB | [Linux DEB](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_amd64.deb) |
+| Fedora and compatible RPM distributions | RPM | [Linux RPM](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command-2.0.3-1.x86_64.rpm) |
+| Other compatible Linux distributions | AppImage | [Linux AppImage](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_amd64.AppImage) |
 
-[Release notes and all assets](https://github.com/Domo1702/frameshift-command/releases/tag/v2.0.0) · [Previous releases](https://github.com/Domo1702/frameshift-command/releases)
+[Release notes and all assets](https://github.com/Domo1702/frameshift-command/releases/tag/v2.0.3) · [SHA-256 checksums](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/SHA256SUMS.txt) · [Previous releases](https://github.com/Domo1702/frameshift-command/releases)
 
-## What's new in 2.0
+## What's new in 2.0.3
+
+- **Faster journal imports.** Smaller progress updates help FrameShift process long Commander histories more quickly.
+- **Smoother mining maps.** FrameShift reuses system and surface body lookups to prevent freezes when displaying mining hotspots on large maps.
+
+## FrameShift Command 2.0 features
 
 - **Multilingual cockpit:** switch interface language at runtime, with localized game terminology, search, notifications and overlay captions.
 - **Supertonic 3 voices:** local multilingual speech with separate interface and speech language choices. Install the verified voice runtime and model through Voice library; subsequent use can be offline.
@@ -98,17 +103,18 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Stable production source for FrameShift Command 2.0.0. |
+| `master` | Stable production source for FrameShift Command 2.0.3. |
 | `2.0.0` | Development source branch retained for history. |
-| `2.0.1` | Active patch development, including outstanding fixes and improvements. |
+| `2.0.1` | Patch development branch. |
+| `2.1.0` | Feature development branch. Changes here are outside the 2.0.3 release. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
 | [FrameShift Command](https://github.com/Domo1702/frameshift-command) | Source, stable releases and production updater channel. |
 
-Develop the next patch on `2.0.1`. The next major feature update is planned for `2.1.0`. Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
+Production promotion requires explicit user release approval. Build the combined test application on Windows with `npm run desktop:preview`. Preview uses the `com.frameshift.command.preview` identity, separate data and WebView storage, and disables production update installation. [Shared Preview guide](docs/PREVIEW.md)
 
 ## Voice announcements
 
-Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. FrameShift 2.0.0 includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
+Supertonic 3 provides FrameShift’s opt-in offline voice announcements on Windows and Linux. The voice library preserves per-category settings, editable samples, CPU generation, bounded audio caching and Windows output routing. The verified model and runtime can be installed on request or imported offline. FrameShift Command includes six Supertonic speech locales. See the [localization platform matrix](docs/localization/LOCALIZATION_PLATFORM_SUPPORT_MATRIX.md) for tested environments. [Setup and limits](docs/local-ai-voices.md)
 
 Translators can work from a catalogue-only packet and provide screenshots or recordings made with synthetic data. [Translator guide](docs/localization/LOCALIZATION_TRANSLATOR_GUIDE.md) · [Localization documentation and attribution](docs/localization/LOCALIZATION_DOCUMENTATION_INDEX.md) · [Changelog](CHANGELOG.md)
 
@@ -143,7 +149,9 @@ Browser tests use Microsoft Edge on Windows and Playwright's bundled Chromium el
 
 ## Validation and platform limitations
 
-The Windows Preview package passed extraction, the 36 language combinations and six-language playback checks. The production 2.0.0 Windows and Linux builds completed and passed packaged resource and native HUD checks. End-to-end production upgrade acceptance was not repeated. The Ubuntu runner verified package contents for DEB, RPM and AppImage and launched the installed DEB under Xvfb. Interactive installer lifecycle, Linux audio, in-game overlays and native-speaker review remain open. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
+The [2.0.3 production build](https://github.com/Domo1702/frameshift-command/actions/runs/52010872567) passed package resource checks and native HUD tests on Windows and Linux. The build verified the DEB and RPM versions and extracted all four packages for inspection. End-to-end upgrades and interactive installation were not tested for this release. Linux audio, in-game overlays and native-speaker review still need manual verification.
+
+Earlier Preview testing covered 36 language combinations and playback in six languages. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
 
 ## Local data and recovery
 
