@@ -1,0 +1,4 @@
+FrameShift Command 2.0.3
+
+- Journal imports now send smaller progress updates, speeding up imports for commanders with long flight histories.
+- Fixed a freeze when displaying mining hotspots on large maps. FrameShift now reuses system and surface body lookups across renders.
