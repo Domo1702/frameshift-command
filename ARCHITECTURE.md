@@ -148,6 +148,15 @@ can never touch real data. Commands that must not act on replay data return the 
 - Each lookup checks its own consent. Responses are validated before use and cached with provenance (provider, source
   ID, retrieval time).
 
+### Commodity history
+
+The main window records validated reports through `market-history.ts` when enabled. The native
+`market_history` command checks commander scope and releases the journal lock before background SQLite I/O.
+`market_history.rs` owns the adjacent, independently versioned `market-history.sqlite` WAL database.
+Its numbered migrations use the `market_history_` prefix and SQLite user_version, separate from the main
+schema_version sequence so earlier clients and journal recovery remain independent. Historical data is
+read on demand and never populates current market rows. See [market history](docs/COMMODITIES-2.0.4-MARKET-HISTORY.md).
+
 ### Commands and errors
 
 - Commands are registered in `desktop.rs`; `npm run types` regenerates `src/lib/generated/commands.ts`, so the front

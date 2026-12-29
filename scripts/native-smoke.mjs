@@ -5,8 +5,12 @@ import assert from 'node:assert/strict';
 import { testGlb } from '../tests/model-fixture.mjs';
 
 // Tauri's documented native WebDriver protocol. Only synthetic journals are written.
-const app = resolve('src-tauri/target/release/frameshift-command.exe');
+const app = resolve(
+  process.env.NATIVE_TEST_APP || 'src-tauri/target/release/frameshift-command.exe',
+);
 const dataDir = resolve(`.tools/native-smoke-${Date.now()}`);
+const evidence = resolve(dataDir, 'evidence');
+mkdirSync(resolve(evidence, 'screenshots'), { recursive: true });
 const journals = resolve(dataDir, 'journals');
 mkdirSync(journals, { recursive: true });
 const log = resolve(journals, 'Journal.2026-10-11T120000.01.log');
@@ -22,6 +26,7 @@ const driver = spawn(
     windowsHide: true,
     env: {
       ...process.env,
+      FRAMESHIFT_PREVIEW_DATA_DIR: dataDir,
       FRAMESHIFT_DATA_DIR: dataDir,
     },
   },
@@ -36,7 +41,7 @@ async function request(method, path, body) {
     method,
     headers: { 'content-type': 'application/json' },
     body: body == null ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(190000),
   });
   const data = await r.json();
   if (data.value?.error || !r.ok) throw new Error(JSON.stringify(data));
@@ -69,10 +74,12 @@ async function launch() {
     },
   });
   session = result.sessionId;
+  await request('POST', '/session/' + session + '/timeouts', { script: 180000 });
   await eventually(
-    () => execute('return !!window.__TAURI_INTERNALS__ && !!document.querySelector("h1")'),
+    () => execute('return !!window.__TAURI_INTERNALS__ && !!document.querySelector("nav")'),
     'UI startup',
   );
+  await eventually(() => invoke('get_build_info').then(Boolean), 'Runtime ready');
 }
 async function execute(script, args = []) {
   return request('POST', `/session/${session}/execute/sync`, { script, args });
@@ -80,11 +87,29 @@ async function execute(script, args = []) {
 async function invoke(name, args = {}) {
   const result = await request('POST', `/session/${session}/execute/async`, {
     script:
-      'const done=arguments[arguments.length-1]; window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value}),error=>done({error:String(error)}));',
+      'const done=arguments[arguments.length-1]; window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value}),error=>done({problem:typeof error==="string"?error:error.message||JSON.stringify(error)}));',
     args: [name, args],
   });
-  if (result.error) throw new Error(result.error);
+  if (result.problem) throw new Error(result.problem);
   return result.value;
+}
+async function click(label, selector = 'button') {
+  await eventually(
+    () =>
+      execute(
+        'const b=Array.from(document.querySelectorAll(arguments[1])).find(b=>b.textContent.trim()===arguments[0]||b.getAttribute("aria-label")===arguments[0]);if(!b)return false;b.click();return true',
+        [label, selector],
+      ),
+    label,
+  );
+}
+async function openShipModel() {
+  await click('Ships & Builds', '.sidebar button');
+  await click('View Ship Model');
+  await eventually(
+    () => execute('return !!document.querySelector("dialog .ship-visual")'),
+    'Fleet model dialog',
+  );
 }
 async function snapshot() {
   return invoke('get_snapshot');
@@ -99,6 +124,10 @@ async function finish() {
 try {
   await eventually(() => fetch(base + '/status').then((r) => r.ok), 'Driver startup');
   await launch();
+  assert.equal(
+    resolve((await invoke('diagnostics')).database_path).toLowerCase(),
+    resolve(dataDir, 'frameshift.sqlite').toLowerCase(),
+  );
   await invoke('connect_journal', { directory: journals });
   await eventually(
     async () => (await snapshot()).connection.status === 'Watching',
@@ -195,16 +224,19 @@ try {
   assert.equal(simulated.demo, true);
   assert.equal(simulated.state.commanders['DEMO:Live'].materials.iron.count, 131);
   assert.equal((await invoke('list_builds', { commanderId: 'DEMO:Live' })).length, 0);
-  mkdirSync('docs/screenshots', { recursive: true });
+
   await eventually(
     () =>
       execute(
-        'const image=document.querySelector(".ship-illustration"); return !!image && image.complete && image.naturalWidth>0',
+        'const image=document.querySelector(".commander-artwork"); return !!image && image.complete && image.naturalWidth>0',
       ),
     'Bundled ship illustration',
   );
   const screenshot = await request('GET', `/session/${session}/screenshot`);
-  writeFileSync('docs/screenshots/desktop-simulated.png', Buffer.from(screenshot, 'base64'));
+  writeFileSync(
+    resolve(evidence, 'screenshots/desktop-simulated.png'),
+    Buffer.from(screenshot, 'base64'),
+  );
   await request('POST', `/session/${session}/window/rect`, { width: 760, height: 1000 });
   await eventually(
     () =>
@@ -214,7 +246,11 @@ try {
     'Native portrait layout',
   );
   const portrait = await request('GET', `/session/${session}/screenshot`);
-  writeFileSync('docs/screenshots/desktop-portrait.png', Buffer.from(portrait, 'base64'));
+  writeFileSync(
+    resolve(evidence, 'screenshots/desktop-portrait.png'),
+    Buffer.from(portrait, 'base64'),
+  );
+  await openShipModel();
   await execute(
     'const bytes=Uint8Array.from(atob(arguments[0]),c=>c.charCodeAt(0)); const transfer=new DataTransfer(); transfer.items.add(new File([bytes],"synthetic-native-test.glb",{type:"model/gltf-binary"})); const input=document.querySelector(".ship-visual input"); input.files=transfer.files; input.dispatchEvent(new Event("change",{bubbles:true}));',
     [testGlb().toString('base64')],
@@ -239,6 +275,7 @@ try {
   await launch();
   await invoke('start_demo');
   await invoke('advance_demo');
+  await openShipModel();
   await eventually(
     () => execute('return !!document.querySelector("[data-model-status=ready]")'),
     'Saved 3D mesh after native restart',
@@ -250,6 +287,8 @@ try {
     () => execute('return !document.querySelector(".ship-model-canvas")'),
     'Native model removal',
   );
+  await finish();
+  await launch();
   await invoke('connect_journal', { directory: journals });
   await eventually(
     async () =>
@@ -306,19 +345,22 @@ try {
     'Naming regression journal imported',
   );
   await request('POST', `/session/${session}/window/rect`, { width: 760, height: 1000 });
-  await execute(
-    'Array.from(document.querySelectorAll("nav button")).find(b=>b.textContent.trim()==="Ships & Builds").click()',
-  );
+  await click('Ships & Builds', '.sidebar button');
   await eventually(
-    () => execute('return document.body.innerText.includes("Kestrel Mk II")'),
+    () =>
+      execute(
+        'const row=Array.from(document.querySelectorAll(".studio-fleet-row")).find(e=>e.innerText.includes("Kestrel Mk II"));if(!row)return false;row.click();return true',
+      ),
     'Ship alias rendered',
   );
-  await execute(
-    'const panel=Array.from(document.querySelectorAll(".panel")).find(p=>p.querySelector("h2")?.textContent.includes("Kestrel Mk II")); panel.querySelector("summary").click()',
+  await eventually(
+    () => execute('return !!document.querySelector(".studio-recorded-loadout")'),
+    'Recorded loadout',
   );
   const loadoutText = await execute(
-    'return Array.from(document.querySelectorAll(".panel")).find(p=>p.querySelector("h2")?.textContent.includes("Kestrel Mk II")).innerText',
+    'document.querySelectorAll(".studio-recorded-loadout details").forEach(d=>d.open=true);return document.querySelector(".studio-recorded-loadout").innerText',
   );
+
   for (const label of [
     'Military Grade Composite',
     '5A Frame Shift Drive',
@@ -328,17 +370,13 @@ try {
   ])
     assert.ok(loadoutText.includes(label), label);
   assert.ok(!loadoutText.includes('$smallcombat01_nx'));
-  await execute(
-    'const panel=Array.from(document.querySelectorAll(".panel")).find(p=>p.querySelector("h2")?.textContent.includes("Kestrel Mk II")); panel.querySelector("table").scrollIntoView({block:"center"});',
-  );
+  await execute('document.querySelector(".studio-recorded-loadout").scrollIntoView()');
   const namesScreenshot = await request('GET', `/session/${session}/screenshot`);
   writeFileSync(
-    'docs/screenshots/desktop-component-names.png',
+    resolve(evidence, 'screenshots/desktop-component-names.png'),
     Buffer.from(namesScreenshot, 'base64'),
   );
-  await execute(
-    'Array.from(document.querySelectorAll("button")).find(b=>b.textContent.trim()==="Stored modules").click()',
-  );
+  await click('Stored Modules');
   await eventually(
     () =>
       execute(
@@ -465,29 +503,42 @@ try {
       ),
     'Reload native connected UI',
   );
-  await execute(
-    'Array.from(document.querySelectorAll("nav button")).find(b=>b.textContent.trim()==="Traders").click()',
-  );
-  const nearbySelector = 'input[aria-label="Nearby Material Traders reference system"]';
+  await click('Live Galaxy', '.sidebar button');
   await eventually(
-    () => execute('return !!document.querySelector(arguments[0])', [nearbySelector]),
-    'Nearby trader form',
+    () => execute('return !!document.querySelector("[aria-label=\\"System Search workflow\\"]")'),
+    'System Search workflow',
   );
   await execute(
-    'const input=document.querySelector(arguments[0]); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"Sol"); input.dispatchEvent(new Event("input",{bubbles:true}));',
-    [nearbySelector],
+    'const select=document.querySelector(\'select[aria-label="System Search workflow"]\');select.value="Stations & Services";select.dispatchEvent(new Event("change",{bubbles:true}))',
   );
-  await pause(1600); // Respect the provider-wide throttle after the preceding market probe.
-  await execute('document.querySelector(arguments[0]).closest("form").requestSubmit()', [
-    nearbySelector,
-  ]);
+  const nearbySelector = 'input[aria-label="System Search reference system"]';
   await eventually(
     () =>
       execute(
-        'const panel=Array.from(document.querySelectorAll(".panel")).find(p=>p.querySelector("h2")?.textContent.includes("Nearby Material Traders")); return panel?.innerText.includes("Reference: Sol") && !!panel.querySelector("tbody tr");',
+        'return !!document.querySelector(arguments[0]) && !!document.querySelector(".sys-services-menu")',
+        [nearbySelector],
+      ),
+    'Nearby trader form',
+  );
+  await execute(
+    'const input=document.querySelector(arguments[0]);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"Sol");input.dispatchEvent(new Event("input",{bubbles:true}))',
+    [nearbySelector],
+  );
+  await execute('document.querySelector(".sys-services-menu summary").click()');
+  await execute(
+    'const label=Array.from(document.querySelectorAll(".sys-services-menu label")).find(l=>l.textContent.trim()==="Raw Material Trader");const box=label.querySelector("input");if(!box.checked)box.click()',
+  );
+  await execute('document.querySelector(".sys-services-menu summary").click()');
+  await pause(3500);
+  await click('Search Stations');
+  await eventually(
+    () =>
+      execute(
+        'return document.querySelector(arguments[0]).value==="Sol"&&!!document.querySelector(".sys-results .sys-result")',
+        [nearbySelector],
       ),
     'Live Spansh results rendered in portrait UI',
-    35000,
+    90000,
   );
   assert.equal(
     await execute(
@@ -497,10 +548,11 @@ try {
   );
   const nearbyPortrait = await request('GET', `/session/${session}/screenshot`);
   writeFileSync(
-    'docs/screenshots/desktop-nearby-traders.png',
+    resolve(evidence, 'screenshots/desktop-nearby-traders.png'),
     Buffer.from(nearbyPortrait, 'base64'),
   );
   await invoke('set_preference', { key: 'spansh_opt_in', value: false });
+  console.log('Native verification evidence', evidence);
   const spanshProbe = {
     status: 'passed',
     reference: 'Sol',
@@ -526,7 +578,7 @@ try {
     ],
   };
   writeFileSync(
-    'docs/native-verification.json',
+    resolve(evidence, 'native-verification.json'),
     JSON.stringify(
       {
         verifiedAt: new Date().toISOString(),
@@ -574,7 +626,7 @@ try {
     );
     if (failedScreenshot)
       writeFileSync(
-        'docs/screenshots/native-check-failure.png',
+        resolve(evidence, 'screenshots/native-check-failure.png'),
         Buffer.from(failedScreenshot, 'base64'),
       );
   }

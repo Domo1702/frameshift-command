@@ -20,12 +20,10 @@ import {
   cargoRows,
   filterMarkets,
   localMarket,
-  searchMarkets,
-  tradeRoutes,
-  routeEstimate,
+  reconcileMarkets,
   tradingShip,
-  canLand,
-  validNumber,
+  eligible,
+  observationAge,
   type MarketQuery,
   type MarketReport,
   type MarketRow,
@@ -50,9 +48,20 @@ import { tabId, useRoutedTab } from '../lib/routed-tab';
 import { useConsent } from '../lib/consent';
 import { localizedErrorText } from '../lib/localized-text';
 
+import { useMarketRoutes } from '../lib/use-market-routes';
+import {
+  collectMarkets,
+  marketRows,
+  budgets,
+  type Depth,
+  type SearchResult,
+} from '../lib/market-search';
+import { MarketIntelligence } from './MarketIntelligence';
+import { MarketProgress } from './MarketProgress';
 const commodityKinds = ['All', 'Rare', 'Standard'] as const;
 /** The market sources; the two providers are named as they are, the other two choices from the catalogue. */
 const providerLabels = {
+  combined: 'search.combined',
   auto: 'commodities.option.automaticFallback',
   Spansh: undefined,
   EDData: undefined,
@@ -90,7 +99,7 @@ export const defaultMarketQuery = (system = ''): MarketQuery => ({
   radius: 100,
   large_pad: true,
   planetary: false,
-  max_age: 24,
+  max_age: 6,
   min_volume: 1,
   page: 0,
   provider: 'auto',
@@ -120,18 +129,28 @@ export function Commodities({
   const text = useMarketText();
   const workspace = useMarketWorkspace(c, demo),
     request = useMarkets((s) => s.request);
+  const [target, setTarget] = useState<{
+    scope: string;
+    commodity: string;
+    id: string;
+    station: string;
+  }>();
   const [tab, setTab] = useState<TradingTab>('Buy'),
     [commodityKind, setCommodityKind] = useState<(typeof commodityKinds)[number]>('All'),
     [query, setQuery] = useState(() => defaultMarketQuery(c?.system?.StarSystem ?? '')),
     [quantity, setQuantity] = useState(120),
     [sort, setSort] = useState<MarketSort>('price'),
-    [report, setReport] = useState<MarketReport>(),
-    [sellReport, setSellReport] = useState<MarketReport>(),
-    [buyReport, setBuyReport] = useState<MarketReport>(),
+    [depth, setDepth] = useState<Depth>('balanced'),
+    [results, setResults] = useState<Partial<Record<MarketQuery['side'], SearchResult>>>({}),
+    [cargo, setCargo] = useState<Record<string, SearchResult>>({}),
+    [cancelled, setCancelled] = useState(false),
+    [unavailable, setUnavailable] = useState<string[]>([]),
+    [current, setCurrent] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [selected, setSelected] = useState<MarketRow>(),
-    [routes, setRoutes] = useState<TradeRoute[]>([]),
+    [selection, setSelected] = useState<MarketRow>(),
+    [, setClock] = useState(Date.now),
+    [pending, setPending] = useState(false),
     [route, setRoute] = useState<TradeRoute>(),
     [budget, setBudget] = useState(c?.credits ?? 0),
     [minimum, setMinimum] = useState(1),
@@ -165,11 +184,11 @@ export function Commodities({
   const [shownScope, setShownScope] = useState(scope);
   if (shownScope !== scope) {
     setShownScope(scope);
-    setReport(undefined);
-    setBuyReport(undefined);
-    setSellReport(undefined);
+    setTarget(undefined);
+    setResults({});
+    setCargo({});
     setSelected(undefined);
-    setRoutes([]);
+    setDepth('balanced');
     setRoute(undefined);
     setError('');
     setBusy(false);
@@ -185,7 +204,15 @@ export function Commodities({
   // The saved workspace is applied once per scope, when it has loaded.
   if (workspace.ready && loadedScope !== scope) {
     setLoadedScope(scope);
-    if (workspace.value.query) setQuery(workspace.value.query);
+    if (isOneOf(keysOf(budgets), workspace.value.depth)) setDepth(workspace.value.depth);
+    if (workspace.value.query) {
+      const saved = workspace.value.query;
+      setQuery({
+        ...saved,
+        provider: isOneOf(keysOf(providerLabels), saved.provider) ? saved.provider : 'local',
+        page: 0,
+      });
+    }
     if (isOneOf(commodityKinds, workspace.value.commodityKind))
       setCommodityKind(workspace.value.commodityKind);
     if (typeof workspace.value.quantity === 'number' && workspace.value.quantity >= 0)
@@ -207,7 +234,7 @@ export function Commodities({
       side: request.tab === 'Buy' ? 'buy' : 'sell',
       page: 0,
     }));
-    const cargo = cargoRows(c).find((r) => r.name === request.commodity);
+    const cargo = cargoRows(c).find((r) => r.name === request.commodity && !r.mission && !r.stolen);
     if (request.commodity) setQuantity(cargo?.quantity ?? 0);
     setError('');
   }
@@ -224,9 +251,9 @@ export function Commodities({
     if (!manualSystem.current) setQuery((q) => ({ ...q, system: c?.system?.StarSystem ?? '' }));
   }, [c?.system?.StarSystem]);
   function selectTab(t: TradingTab) {
+    if (t !== tab) setTarget(undefined);
     setTab(t);
     setQuery((q) => ({ ...q, side: t === 'Buy' ? 'buy' : 'sell', page: 0 }));
-    setReport(t === 'Buy' ? buyReport : sellReport);
   }
   useRoutedTab(
     'Commodities',
@@ -237,78 +264,200 @@ export function Commodities({
     },
     workspace.ready,
   );
-  const saveWorkspace = useEffectEvent(() => workspace.save({ query, quantity, commodityKind }));
+  const saveWorkspace = useEffectEvent(() =>
+    workspace.save({ query, quantity, commodityKind, depth }),
+  );
   useEffect(() => {
     if (workspace.ready && loadedScope === scope) saveWorkspace();
-  }, [query, quantity, commodityKind, workspace.ready, loadedScope, scope]);
+  }, [query, quantity, commodityKind, depth, workspace.ready, loadedScope, scope]);
   const shipContext = tradingShip(c),
     capacity = shipContext.available;
   // Do not substitute maximum journal range for a known unboosted fitted range.
   const readings = shipReadings(c),
     range = readings.rangeBasis === 'Last journal maximum jump range' ? null : readings.range;
-  const currentRoute =
-    route && canLand(route.buy, shipContext.pad) && canLand(route.sell, shipContext.pad)
-      ? (routeEstimate(route.buy, route.sell, quantity, budget, capacity, range) ?? undefined)
-      : undefined;
-  const own = localMarket(c, demo).map((r) => ({
-    ...r,
-    distance: r.system === query.system ? 0 : r.distance,
-  }));
-  function merged(r: MarketReport | undefined, q: MarketQuery) {
-    const rows = (r?.search && r.search.system !== q.system ? [] : (r?.data.results ?? [])).map(
-      (row) => {
-        const coordinates = row.coordinates;
-        const ref = r?.data.reference;
-        const distance =
-          row.distance ??
-          (ref &&
-          coordinates?.length === 3 &&
-          coordinates.every((v): v is number => typeof v === 'number' && Number.isFinite(v))
-            ? Math.hypot(coordinates[0] - ref.x, coordinates[1] - ref.y, coordinates[2] - ref.z)
-            : null);
-        return { ...row, distance };
-      },
-    );
-    const map = new Map(rows.map((r) => [`${r.marketId}:${r.commodity}`, r]));
-    if (q.system === c?.system?.StarSystem)
-      for (const local of own) {
-        const key = `${local.marketId}:${local.commodity}`,
-          old = map.get(key);
-        if (
-          !old ||
-          !Number.isFinite(Date.parse(old.observedAt ?? '')) ||
-          Date.parse(local.observedAt ?? '') >= Date.parse(old.observedAt ?? '')
-        )
-          map.set(key, local);
-      }
-    return filterMarkets([...map.values()], q, sort, quantity);
+  const report = results[query.side]?.report;
+  const context = JSON.stringify([
+    depth,
+    scope,
+    c?.system?.StarSystem,
+    spanshEnabled,
+    eddata,
+    { ...query, page: 0, side: null },
+  ]);
+  const cargoContext = JSON.stringify([
+    scope,
+    demo,
+    spanshEnabled,
+    eddata,
+    depth,
+    c?.system?.StarSystem,
+    c?.current_ship,
+    c?.cargo?.Inventory,
+    { ...query, commodity: null, side: null, page: 0 },
+  ]);
+  const [cargoKey, setCargoKey] = useState(cargoContext);
+  if (cargoKey !== cargoContext) {
+    setCargoKey(cargoContext);
+    setCargo({});
   }
-  const rows = merged(report, query),
-    buyers = merged(sellReport, { ...query, side: 'sell' });
-  async function run(q = query, refresh = false): Promise<MarketRow[]> {
-    const token = ++generation.current,
-      owner = scope;
-    setBusy(true);
+  const lifecycle = JSON.stringify([context, tab, query.side, cargoContext]);
+  const [shown, setShown] = useState({ context, lifecycle });
+  const held = cargoRows(c)
+    .filter((r) => r.name === query.commodity && !r.mission && !r.stolen)
+    .reduce((sum, r) => sum + r.quantity, 0);
+  const loadKey = JSON.stringify([scope, query.commodity, held, tab]);
+  const [lastLoad, setLastLoad] = useState('');
+  if (lastLoad !== loadKey) {
+    setLastLoad(loadKey);
+    if (tab === 'Sell' && held > 0) setQuantity(held);
+  }
+  if (shown.lifecycle !== lifecycle) {
+    setShown({ context, lifecycle });
+    setSelected(undefined);
+    setDetails(undefined);
+    setBusy(false);
     setError('');
-    try {
-      const result = await searchMarkets(q, demo, refresh);
-      if (token !== generation.current || scopeRef.current !== owner) return [];
-      result.search = q;
-      setReport(result);
-      setQuery(q);
-      if (q.side === 'sell') setSellReport(result);
-      else setBuyReport(result);
-      const filtered = merged(result, q);
-      setSelected(filtered[0]);
-      return filtered;
-    } catch (e) {
-      if (token === generation.current) setError(localizedErrorText(i18n, e));
-      return [];
-    } finally {
-      if (token === generation.current) setBusy(false);
+    if (shown.context !== context) {
+      if (report || busy) setError(l10n('commodities.message.searchAgain'));
+      setResults({});
+      setRoute(undefined);
     }
+    setCancelled(false);
+    setCurrent('');
+    setUnavailable([]);
   }
+  useLayoutEffect(() => {
+    generation.current++;
+  }, [lifecycle]);
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const own = localMarket(c, demo);
+  function merged(r: MarketReport | undefined, q: MarketQuery) {
+    return filterMarkets(
+      reconcileMarkets(marketRows(r, q, own)),
+      q,
+      q.side === 'buy' && sort === 'revenue' ? 'price' : sort,
+      quantity,
+    ).filter((row) => eligible(row, shipContext.pad));
+  }
+  const buyers = merged(results.sell?.report, { ...query, side: 'sell' }),
+    sources = merged(results.buy?.report, { ...query, side: 'buy' });
+  const rows = query.side === 'sell' ? buyers : sources;
+  const selected =
+    rows.find((r) => r.id === selection?.id) ?? buyers.find((r) => r.id === selection?.id);
+  const qualifies = (r: MarketRow) => eligible(r, shipContext.pad);
+  const position = c?.system?.StarPos;
+  const destination =
+    target?.scope === scope && target.commodity === query.commodity ? target.id : undefined;
+  const routes = useMarketRoutes(
+    sources.filter(qualifies).map((r) => {
+      if (query.system === c?.system?.StarSystem) return r;
+      const coords = r.coordinates;
+      return {
+        ...r,
+        distance:
+          position?.length === 3 &&
+          coords?.length === 3 &&
+          coords.every((v): v is number => typeof v === 'number' && Number.isFinite(v))
+            ? Math.hypot(...coords.map((v, i) => v - position[i]))
+            : null,
+      };
+    }),
+    buyers.filter((r) => qualifies(r) && (!destination || r.id === destination)),
+    quantity,
+    Math.min(budget, c?.credits ?? 0),
+    capacity,
+    range,
+    minimum,
+    routeSort,
+    route?.id,
+  );
+  const currentRoute =
+    routes.find((r) => r.id === route?.id) ??
+    (destination ? routes.find((r) => r.sell.id === destination) : routes[0]);
+  function options(token: number) {
+    return {
+      scope,
+      demo,
+      spansh: spanshEnabled,
+      eddata,
+      depth,
+      pad: shipContext.pad,
+      local: own,
+      active: () => token === generation.current && scopeRef.current === scope,
+    };
+  }
+  async function run(q = query, refresh = false, items?: string[], retry = false) {
+    const token = ++generation.current,
+      plan = options(token);
+    setBusy(true);
+    setUnavailable([]);
+    setCancelled(false);
+    setError('');
+    setSelected(undefined);
+    const searches: MarketQuery[] = items
+      ? items.map((commodity) => ({ ...q, commodity, side: 'sell' }))
+      : tab === 'Trade Routes'
+        ? [
+            { ...q, side: 'buy' },
+            { ...q, side: 'sell' },
+          ]
+        : [q];
+    if (!items && !retry)
+      setResults((old) => (searches.length === 2 ? {} : { ...old, [q.side]: undefined }));
+    for (const search of searches) {
+      if (!plan.active()) return;
+      setCurrent(search.commodity);
+      const publish = (value: SearchResult) => {
+        if (!plan.active()) return;
+        if (items) setCargo((old) => ({ ...old, [search.commodity]: value }));
+        else setResults((old) => ({ ...old, [search.side]: value }));
+      };
+      try {
+        const previous = items ? cargo[search.commodity] : results[search.side];
+        if (retry && previous && !previous.failures.length) continue;
+        const result = await collectMarkets(search, {
+          ...plan,
+          refresh,
+          retry: retry ? previous : undefined,
+          progress: publish,
+        });
+        if (result) publish(result);
+      } catch (e) {
+        if (plan.active()) {
+          setUnavailable((previous) => [...previous, search.commodity]);
+          setError(search.commodity + ' · ' + localizedErrorText(i18n, e));
+        }
+      }
+    }
+    if (plan.active()) setBusy(false);
+  }
+  function valueCargo(refresh: boolean, name?: string, retry = false) {
+    const names = [
+      ...new Set(
+        cargoRows(c)
+          .filter(
+            (r) => !r.stolen && !r.mission && findCommodity(r.name) && (!name || name === r.name),
+          )
+          .map((r) => r.name),
+      ),
+    ];
+    if (!name && !retry) setCargo({});
+    void run(query, refresh, names, retry);
+  }
+  const startPending = useEffectEvent(() => {
+    setPending(false);
+    void run();
+  });
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => startPending(), 0);
+    return () => clearTimeout(timer);
+  }, [pending, lifecycle]);
   function navigate(next: TradingTab, commodity?: string) {
+    setTarget(undefined);
     setTab(next);
     setQuery((q) => ({
       ...q,
@@ -316,52 +465,16 @@ export function Commodities({
       commodity: commodity ?? q.commodity,
       page: 0,
     }));
-    const stock = cargoRows(c).find((r) => r.name === commodity);
+    const stock = cargoRows(c).find((r) => r.name === commodity && !r.mission && !r.stolen);
     if (stock) setQuantity(stock.quantity);
-    if (next === 'Sell' || next === 'Buy')
-      void run({
-        ...query,
-        commodity: commodity ?? query.commodity,
-        side: next === 'Buy' ? 'buy' : 'sell',
-        page: 0,
-      });
+    if (next === 'Sell' || next === 'Buy') setPending(true);
   }
-  async function findRoutes() {
-    const token = ++generation.current,
-      owner = scope;
-    setBusy(true);
-    setError('');
-    try {
-      if (capacity == null) {
-        setError(l10n('commodities.message.cargoSpaceUnknown'));
-        return;
-      }
-      const buy = await searchMarkets({ ...query, side: 'buy', page: 0 }, demo);
-      await new Promise((r) => setTimeout(r, demo ? 0 : 2100));
-      const sell = await searchMarkets({ ...query, side: 'sell', page: 0 }, demo);
-      buy.search = { ...query, side: 'buy', page: 0 };
-      sell.search = { ...query, side: 'sell', page: 0 };
-      if (token !== generation.current || scopeRef.current !== owner) return;
-      setBuyReport(buy);
-      setSellReport(sell);
-      setReport(buy);
-      const found = tradeRoutes(
-        merged(buy, { ...query, side: 'buy' }).filter((r) => canLand(r, shipContext.pad)),
-        merged(sell, { ...query, side: 'sell' }).filter((r) => canLand(r, shipContext.pad)),
-        quantity,
-        budget,
-        capacity,
-        range,
-        minimum,
-      );
-      setRoutes(found);
-      setRoute(found[0]);
-      if (!found.length) setError(l10n('commodities.message.noQualifyingRoute'));
-    } catch (e) {
-      if (token === generation.current) setError(localizedErrorText(i18n, e));
-    } finally {
-      if (token === generation.current) setBusy(false);
+  function findRoutes() {
+    if (capacity == null) {
+      setError(l10n('commodities.message.cargoSpaceUnknown'));
+      return;
     }
+    void run();
   }
   function saveRoute() {
     if (!currentRoute) return;
@@ -375,32 +488,25 @@ export function Commodities({
   }
   function addBuyer() {
     if (!selected) return;
-    if (!canLand(selected, shipContext.pad)) {
+    if (!qualifies(selected)) {
       setError(l10n('commodities.message.buyerPadUnverified', { pad: shipContext.pad }));
       return;
     }
-    const source =
-      merged(buyReport, { ...query, side: 'buy' })[0] ??
-      own.find((r) => r.commodity === selected.commodity && validNumber(r.buy) && r.buy > 0);
-    if (!source) {
+    const candidate = routes.find((r) => r.sell.id === selected.id);
+    if (!sources.length) {
       setError(l10n('commodities.message.findSourceFirst'));
       setTab('Trade Routes');
       return;
     }
-    const r = tradeRoutes([source], [selected], quantity, budget, capacity, range, 0)[0];
-    if (r) setRoute(r);
+    if (candidate) setRoute(candidate);
     else setError(l10n('commodities.message.noTradeFits'));
   }
-  const sortedRoutes = [...routes].sort((a, b) =>
-    routeSort === 'distance'
-      ? (a.distance ?? Infinity) - (b.distance ?? Infinity)
-      : routeSort === 'jumps'
-        ? (a.estimatedJumps ?? Infinity) - (b.estimatedJumps ?? Infinity)
-        : routeSort === 'age'
-          ? (a.observationAge ?? Infinity) - (b.observationAge ?? Infinity)
-          : routeSort === 'unit'
-            ? b.unitMargin - a.unitMargin
-            : b.grossMargin - a.grossMargin,
+  const sortedRoutes = routes;
+  const cargoRowsByName = Object.fromEntries(
+    Object.entries(cargo).map(([commodity, result]) => [
+      commodity,
+      merged(result.report, { ...query, commodity, side: 'sell' }),
+    ]),
   );
   return (
     <div className="commodities-page">
@@ -435,7 +541,11 @@ export function Commodities({
           className="market-toolbar"
           onSubmit={(e) => {
             e.preventDefault();
-            void (tab === 'Trade Routes' ? findRoutes() : run({ ...query, page: 0 }));
+            void (tab === 'Trade Routes'
+              ? findRoutes()
+              : tab === 'My Cargo'
+                ? valueCargo(false)
+                : run());
           }}
         >
           <label>
@@ -587,7 +697,9 @@ export function Commodities({
               ? l10n('commodities.action.searching')
               : tab === 'Trade Routes'
                 ? l10n('commodities.action.searchRoutes')
-                : l10n('commodities.action.searchMarkets')}
+                : tab === 'My Cargo'
+                  ? l10n('search.value')
+                  : l10n('commodities.action.searchMarkets')}
           </button>
           {query.side === 'sell' && (
             <label className="market-extra-filter">
@@ -635,21 +747,100 @@ export function Commodities({
             </>
           )}
         </form>
+        <MarketProgress
+          unavailable={unavailable}
+          retry={() =>
+            tab === 'My Cargo'
+              ? valueCargo(true, undefined, true)
+              : void run(query, true, undefined, true)
+          }
+          cargoLoads={Object.fromEntries(
+            cargoRows(c)
+              .filter((r) => !r.stolen && !r.mission)
+              .map((r) => [r.name, r.quantity]),
+          )}
+          cargo={tab === 'My Cargo'}
+          {...{ query, depth, setDepth, busy, current, cancelled, sort, setSort, quantity }}
+          pad={shipContext.pad}
+          local={own}
+          reports={
+            tab === 'My Cargo'
+              ? Object.values(cargo)
+              : tab === 'Trade Routes'
+                ? Object.values(results).filter((r): r is SearchResult => !!r)
+                : results[query.side]
+                  ? [results[query.side]].filter((r): r is SearchResult => !!r)
+                  : []
+          }
+          cancel={() => {
+            generation.current++;
+            setBusy(false);
+            setCancelled(true);
+          }}
+          refresh={() => (tab === 'My Cargo' ? valueCargo(true) : void run(query, true))}
+          expand={() => setQuery({ ...query, max_age: 24 })}
+        />
+        {(tab === 'Buy' || tab === 'Sell') && (
+          <MarketIntelligence
+            {...{ scope, query, quantity, rows, selected }}
+            raw={marketRows(report, query, own)}
+            partial={!!results[query.side]?.partial || busy}
+            pad={shipContext.pad}
+            reference={
+              report?.data.reference ??
+              (query.system === c?.system?.StarSystem && position?.length === 3
+                ? { x: position[0], y: position[1], z: position[2] }
+                : undefined)
+            }
+          />
+        )}
         {(error || workspace.error) && (
           <p className="market-message" role="status">
             {error || workspace.error}
           </p>
         )}
         {tab === 'My Cargo' ? (
-          <CargoView c={c} navigate={navigate} rows={buyers} />
+          <CargoView
+            c={c}
+            stale={
+              new Set(
+                Object.keys(cargo).filter((name) =>
+                  cargo[name].report.data.results.some(
+                    (r) => (observationAge(r.observedAt) ?? 0) > query.max_age * 3600000,
+                  ),
+                ),
+              )
+            }
+            values={cargoRowsByName}
+            busy={busy}
+            value={(name) => valueCargo(false, name)}
+            open={(name) => {
+              selectTab('Sell');
+              setQuery((q) => ({ ...q, commodity: name }));
+            }}
+            plan={(name, buyer) => {
+              setTab('Trade Routes');
+              setQuery((q) => ({ ...q, commodity: name, side: 'sell' }));
+              setTarget({ scope, commodity: name, id: buyer.id, station: buyer.station });
+              setRoute(undefined);
+              setQuantity(
+                cargoRows(c).find((r) => r.name === name && !r.mission && !r.stolen)?.quantity ?? 1,
+              );
+              setPending(true);
+            }}
+          />
         ) : tab === 'Trade Routes' ? (
           <section className="market-panel market-routes">
             <header>
-              <h3>{l10n('commodities.heading.tradeRoutes')}</h3>
+              <h3>
+                {l10n('commodities.heading.tradeRoutes')} · {l10n('search.limit')}
+              </h3>
               <label>
                 {l10n('commodities.text.sort')}
                 <select value={routeSort} onChange={(e) => setRouteSort(e.target.value)}>
                   <option value="profit">{l10n('commodities.option.highestGrossMargin')}</option>
+                  <option value="roi">{l10n('search.roi')}</option>
+                  <option value="total">{l10n('search.journey')}</option>
                   <option value="unit">{l10n('commodities.option.marginPerTonne')}</option>
                   <option value="distance">
                     {l10n('commodities.option.shortestStraightLine')}
@@ -659,6 +850,11 @@ export function Commodities({
                 </select>
               </label>
             </header>
+            {destination && (
+              <button onClick={() => setTarget(undefined)}>
+                {l10n('search.target')} · {target?.station} ×
+              </button>
+            )}
             <div className="market-table-scroll">
               <table>
                 <thead>
@@ -673,7 +869,7 @@ export function Commodities({
                     <tr
                       key={r.id}
                       tabIndex={0}
-                      className={route?.id === r.id ? 'selected' : ''}
+                      className={currentRoute?.id === r.id ? 'selected' : ''}
                       onClick={() => setRoute(r)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') setRoute(r);
@@ -693,7 +889,12 @@ export function Commodities({
                       </td>
                       <td>{r.tonnes}</td>
                       <td className="green">{n(r.grossMargin)}</td>
-                      <td>{n(r.distance)}</td>
+                      <td>
+                        {n(r.distance)}
+                        <small>
+                          Σ {n(r.totalDistance)} · {l10n('search.roi')} {n(r.roi)}%
+                        </small>
+                      </td>
                       <td>{n(r.estimatedJumps)}</td>
                     </tr>
                   ))}
@@ -713,7 +914,11 @@ export function Commodities({
               </summary>
               {workspace.value.routes.map((r) => (
                 <div className="market-saved-route" key={r.id}>
-                  <button onClick={() => setRoute(r)}>
+                  <button
+                    disabled={!routes.some((pair) => pair.id === r.id)}
+                    onClick={() => setRoute(r)}
+                  >
+                    {l10n('commodities.message.historical')} ·{' '}
                     {l10n('commodities.message.crRecordedEstimate', {
                       commodity: r.buy.commodity,
                       system: r.buy.system,
@@ -736,13 +941,13 @@ export function Commodities({
           </section>
         ) : (
           <MarketResults
+            key={lifecycle + sort}
             rows={rows}
             side={query.side}
             sort={sort}
             setSort={setSort}
             selected={selected?.id}
             onSelect={setSelected}
-            busy={busy}
             message={l10n(
               query.side === 'buy' ? 'commodities.results.buying' : 'commodities.results.selling',
               {
@@ -751,9 +956,9 @@ export function Commodities({
                 radius: query.radius,
               },
             )}
-            providerPage={query.page}
-            loadPage={(page) => void run({ ...query, page })}
-            hasMore={report?.data.hasMore ?? false}
+            busy={busy}
+            providerPages={results[query.side]?.pages.length ?? 0}
+            hasMore={!!report?.data.hasMore}
           />
         )}
         <details className="market-provider-options">
@@ -776,7 +981,11 @@ export function Commodities({
                 }}
               >
                 {keysOf(providerLabels).map((provider) => (
-                  <option key={provider} value={provider}>
+                  <option
+                    key={provider}
+                    value={provider}
+                    disabled={provider === 'combined' && !(eddata && spanshEnabled)}
+                  >
                     {providerLabels[provider] ? l10n(providerLabels[provider]) : provider}
                   </option>
                 ))}
@@ -807,11 +1016,15 @@ export function Commodities({
               />
               {l10n('commodities.text.allowEddataQueries')}
             </label>
-            <button disabled={busy} onClick={() => void run(query, true)}>
+            <button
+              disabled={busy}
+              onClick={() => (tab === 'My Cargo' ? valueCargo(true) : void run(query, true))}
+            >
               <RefreshCw size={12} />
               {l10n('common:actions.refresh')}
             </button>
             <button
+              disabled={query.provider === 'combined'}
               onClick={() => {
                 const alert = {
                   id: crypto.randomUUID(),
@@ -848,6 +1061,7 @@ export function Commodities({
       <div className="market-lower-grid">
         <DockedMarket c={c} demo={demo} navigate={navigate} />
         <MiningBuyers
+          pad={shipContext.pad}
           rows={buyers}
           commodity={query.commodity}
           quantity={quantity}
@@ -855,7 +1069,7 @@ export function Commodities({
           onCommodity={(commodity) => setQuery({ ...query, commodity })}
           navigate={navigate}
           add={addBuyer}
-          selected={selected?.commodity === query.commodity ? selected : undefined}
+          selected={buyers.find((r) => r.id === selected?.id)}
           onSelect={setSelected}
         />
         <div className="market-right-column">
@@ -867,10 +1081,15 @@ export function Commodities({
             }
           />
           <MarketAssistant
+            key={JSON.stringify([lifecycle, c?.current_ship, shipContext.pad, own[0]?.observedAt])}
             c={c}
             demo={demo}
             query={query}
-            run={run}
+            run={async (q) =>
+              merged((await collectMarkets(q, options(generation.current)))?.report, q).filter(
+                qualifies,
+              )
+            }
             rows={rows}
             navigate={navigate}
             aiReady={aiReady}

@@ -518,7 +518,8 @@
     "eliteIntel": "Elite Intel",
     "databaseAndDiagnostics": "Datenbank & Diagnose",
     "applicationUpdates": "App-Updates",
-    "buildInformation": "Build-Informationen"
+    "buildInformation": "Build-Informationen",
+    "intelligence": "Marktanalyse"
   },
   "groupDescriptions": {
     "detailAlwaysOnTop": "Immer im Vordergrund",

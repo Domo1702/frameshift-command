@@ -36,6 +36,14 @@ describe('loading the trading workspace', () => {
     expect(value.quantity).toBe(64);
     expect(value.commodityKind).toBe('All');
   });
+  it('keeps market history preferences when saving an unrelated quantity', async () => {
+    const scope = nextScope();
+    mocked.mockResolvedValueOnce({ intelligence: { history: true, days: 90 } });
+    await useMarkets.getState().load(scope);
+    useMarkets.getState().save(scope, { quantity: 20 });
+    await settle();
+    expect(saved(1).intelligence).toMatchObject({ history: true, days: 90 });
+  });
   it('reads a scope once', async () => {
     const scope = nextScope();
     mocked.mockResolvedValue({ commodityKind: 'Rare' });

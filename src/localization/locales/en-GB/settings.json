@@ -518,7 +518,8 @@
     "eliteIntel": "Elite Intel",
     "databaseAndDiagnostics": "Database & Diagnostics",
     "applicationUpdates": "Application Updates",
-    "buildInformation": "Build Information"
+    "buildInformation": "Build Information",
+    "intelligence": "Market intelligence"
   },
   "groupDescriptions": {
     "detailAlwaysOnTop": "Always on top",

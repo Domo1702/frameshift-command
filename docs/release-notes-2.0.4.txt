@@ -1,0 +1,8 @@
+FrameShift Command 2.0.4
+
+- Commodity searches now compare more stations and keep stock, demand and prices together when providers disagree. A newer unavailable report supersedes an older offer.
+- Compare full-load revenue, bulk-sale exposure, distance and market age. Cargo and trade route estimates respect available quantities and budgets.
+- Enable local market history in Settings under Providers & Privacy to chart prices, supply and demand and compare earlier reports with the market when docked. Recording is off by default.
+- Market alerts support additional conditions and cooldowns. Export selected evidence in CSV, JSON or text.
+
+Market reports can change during travel. Exposure indicators are advisory. Verify prices and station access in game.

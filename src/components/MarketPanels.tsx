@@ -1,3 +1,4 @@
+import { keysOf } from '../lib/closed-sets';
 import { useTranslation } from 'react-i18next';
 import type { i18n } from 'i18next';
 import { gameLabel, useGameTermLocale } from '../localization/terminology/presentation';
@@ -11,7 +12,10 @@ import type { Commander } from '../lib/types';
 import type { MarketQuery, MarketRow, TradeRoute, TradingTab } from '../lib/markets';
 import {
   ageLabel,
+  observationAge,
+  buyerOptions,
   cargoRows,
+  cargoValuations,
   commodities,
   findCommodity,
   localMarket,
@@ -264,6 +268,7 @@ export function DockedMarket({
   );
 }
 export function MiningBuyers({
+  pad,
   rows,
   commodity,
   quantity,
@@ -277,6 +282,7 @@ export function MiningBuyers({
   rows: MarketRow[];
   commodity: string;
   quantity: number;
+  pad: string;
   onQuantity: (n: number) => void;
   onCommodity: (s: string) => void;
   navigate: Navigate;
@@ -286,7 +292,16 @@ export function MiningBuyers({
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
   const text = useMarketText();
-  const best = rows[0];
+  const options = buyerOptions(rows, commodity, quantity, pad);
+  const { best } = options;
+  const ranks = {
+    pure: options.highestPrice,
+    full: options.full,
+    revenue: options.highestRevenue,
+    distance: options.closest,
+    age: options.freshest,
+    balanced: options.balanced,
+  };
   return (
     <section className="market-panel mining-buyers">
       <header>
@@ -315,24 +330,49 @@ export function MiningBuyers({
           />
         </label>
       </div>
+      {best && (
+        <details className="market-ranks">
+          <summary>{l10n('search.details')}</summary>
+          {keysOf(ranks).map((k) => {
+            const offer = ranks[k];
+            return (
+              <div key={k}>
+                {l10n(`search.${k}`)} ·{' '}
+                {offer ? (
+                  <button onClick={() => onSelect(offer.row)}>
+                    {offer.row.station} · {offer.row.pad} ·{' '}
+                    {l10n('tradeRouteCard.message.crT', { value: n(offer.price) })}
+                    {' · '} {n(offer.row.demand)} / {n(quantity)} t · {n(offer.revenue)} Cr{' · '}{' '}
+                    {text.age(offer.row.observedAt)}
+                  </button>
+                ) : (
+                  l10n('common:status.unknown')
+                )}
+              </div>
+            );
+          })}
+        </details>
+      )}
       <div className="market-income">
         <CommodityIcon name={commodity} />
         <div>
+          {best?.partial && (
+            <small>
+              {best.tonnes} / {quantity} t
+            </small>
+          )}
           <small>{l10n('miningBuyers.text.estimatedGrossRevenue')}</small>
-          <strong>
-            {best
-              ? n((best.sell ?? 0) * Math.min(quantity, best.demand ?? 0))
-              : l10n('common:status.unknown')}{' '}
-            Cr
-          </strong>
+          <strong>{best ? n(best.revenue) : l10n('common:status.unknown')} Cr</strong>
           <small>
             {best
-              ? l10n('miningBuyers.text.crT', { value: n(best.sell), station: best.station })
+              ? l10n('miningBuyers.text.crT', { value: n(best.price), station: best.row.station })
               : l10n('miningBuyers.text.searchSellRetrieve')}
           </small>
         </div>
       </div>
-      <small className="market-caveat">{l10n('miningBuyers.text.revenueDemandLimited')}</small>
+      <small className="market-caveat">
+        {l10n('miningBuyers.text.revenueDemandLimited')} {l10n('search.bulk')}
+      </small>
       <div className="market-table-scroll">
         <table>
           <thead>
@@ -481,6 +521,16 @@ export function TradeRouteCard({
         </div>
       </div>
       <small className="market-caveat">
+        {route && (
+          <>
+            {l10n('search.roi')} {n(route.roi)}% · {n(route.buy.distance)} + {n(route.distance)} ={' '}
+            {n(route.totalDistance)} LY{' · '}{' '}
+            {l10n('common:format.minutes', {
+              minutes: Math.floor((route.observationAge ?? 0) / 60000),
+            })}
+            {' · '}{' '}
+          </>
+        )}
         {route
           ? l10n('tradeRouteCard.text.tPurchaseCr', {
               tonnes: route.tonnes,
@@ -532,7 +582,10 @@ export function MarketAssistant({
   const [question, setQuestion] = useState(''),
     [answer, setAnswer] = useState(''),
     [busy, setBusy] = useState(false),
-    [related, setRelated] = useState<MarketRow[]>([]);
+    [answers, setRelated] = useState<MarketRow[]>([]);
+  const related = answers.filter(
+    (row) => (observationAge(row.observedAt) ?? Infinity) <= query.max_age * 3600000,
+  );
   const [answerSide, setAnswerSide] = useState<'buy' | 'sell'>('sell');
   const requestId = useRef(0);
   useEffect(
@@ -667,14 +720,24 @@ export function MarketAssistant({
 }
 export function CargoView({
   c,
-  navigate,
-  rows,
+  values,
+  stale,
+  busy,
+  value,
+  open,
+  plan,
 }: {
   c?: Commander;
-  navigate: Navigate;
-  rows: MarketRow[];
+  stale: Set<string>;
+  values: Record<string, MarketRow[]>;
+  busy: boolean;
+  value: (name: string) => void;
+  open: (name: string) => void;
+  plan: (name: string, buyer: MarketRow) => void;
 }) {
   const { t: l10n } = useTranslation('trade');
+  const summary = cargoValuations(c, values),
+    text = useMarketText();
   const termLocale = useGameTermLocale();
   const ship = c?.current_ship ? c.ships[c.current_ship] : undefined;
   return (
@@ -691,6 +754,16 @@ export function CargoView({
           })}
         </small>
       </header>
+      <p className="market-source">
+        {l10n('search.separate')} · {summary.quantity} t · {l10n('search.restricted')}{' '}
+        {summary.restricted} t · {l10n('search.valued')} {summary.valued} · {l10n('search.missing')}{' '}
+        {summary.unvalued} · {l10n('search.partial')} {summary.partial}
+      </p>
+      <p className="market-source">
+        {l10n('cargoView.text.estimatedSaleRevenue')} {n(summary.revenue)} Cr{' · '}{' '}
+        {l10n('search.known')} · {l10n('cargoView.text.acquisitionCost')} {n(summary.cost)} Cr
+        {' · '} {l10n('cargoView.text.grossMargin')} {n(summary.profit)} Cr
+      </p>
       <div className="market-table-scroll">
         <table>
           <thead>
@@ -704,13 +777,11 @@ export function CargoView({
             </tr>
           </thead>
           <tbody>
-            {cargoRows(c).map((r) => {
-              const buyer = rows.find(
-                  (m) => m.commodity === r.name && (m.demand ?? 0) >= r.quantity,
-                ),
-                revenue = buyer && buyer.sell != null ? buyer.sell * r.quantity : null;
+            {summary.items.map((r, index) => {
+              const buyer = r.buyer,
+                revenue = buyer?.revenue ?? null;
               return (
-                <tr key={r.name}>
+                <tr key={r.name + index}>
                   <td>
                     <CommodityIcon name={r.name} />
                     {gameLabel(termLocale, 'commodity', r.name, r.name)}
@@ -719,15 +790,49 @@ export function CargoView({
                   </td>
                   <td>{r.quantity} t</td>
                   <td>{n(r.cost)} Cr</td>
-                  <td>{n(revenue)} Cr</td>
-                  <td>{n(revenue != null && r.cost != null ? revenue - r.cost : null)} Cr</td>
                   <td>
-                    <button
-                      disabled={!findCommodity(r.name) || r.mission || r.stolen}
-                      onClick={() => navigate('Sell', r.name)}
-                    >
+                    <small>
+                      {r.restricted
+                        ? l10n('search.restricted')
+                        : buyer
+                          ? buyer.partial
+                            ? l10n('search.partial')
+                            : l10n('search.full')
+                          : stale.has(r.name)
+                            ? l10n('search.stale')
+                            : l10n('search.missing')}
+                    </small>
+                    {buyer && (
+                      <small>
+                        {buyer.row.station} · {buyer.row.system} ·{' '}
+                        {l10n('tradeRouteCard.message.crT', { value: n(buyer.price) })}
+                        {' · '} {n(buyer.row.demand)} t · {n(buyer.distance)} LY{' · '}{' '}
+                        {text.age(buyer.row.observedAt)} · {text.source(buyer.row.source)}
+                      </small>
+                    )}
+                    {n(revenue)} Cr{' '}
+                    {buyer?.partial && (
+                      <small>
+                        {buyer.tonnes} / {r.quantity} t
+                      </small>
+                    )}
+                  </td>
+                  <td>{n(r.profit)} Cr</td>
+                  <td>
+                    <button disabled={r.restricted || busy} onClick={() => value(r.name)}>
                       {l10n('cargoView.action.findBestBuyers')}
                     </button>
+                    <button disabled={r.restricted} onClick={() => open(r.name)}>
+                      {l10n('commodities.tab.sell')}
+                    </button>
+                    {buyer && (
+                      <>
+                        <CopyButton text={buyer.row.system} />
+                        <button onClick={() => plan(r.name, buyer.row)}>
+                          {l10n('commodities.tab.tradeRoutes')}
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               );

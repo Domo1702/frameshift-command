@@ -1,0 +1,11 @@
+# Recording, sampling and recovery
+
+Enable recording for each live commander separately. The default is off with a 30-day window. Choose 7, 30, 90 or 180 days. Disabling recording leaves the retained observations available offline. Cleanup runs on profile load, retention changes and daily while mounted. Only the current profile is pruned. Reducing retention removes older data in batches of 500. Clear requires confirmation and only deletes that profile's observations and comparison links. Usage estimates payload bytes in KiB. Indexes, WAL and allocated free pages account for differences from file size.
+
+A unique observation uses profile, canonical commodity, station identity (market ID when present plus folded names), provider and original UTC observation millisecond. Retrieval time is separate. A repeated key preserves the first payload. Reports without market IDs are retained by location and flagged. They cannot verify a dock. Prices, stock and demand remain distinct. A zero quote is unavailable, while zero supply or demand is a real sample.
+
+Station analysis uses one whole report per timestamp with local precedence on ties. For an area, take one latest whole report per station, then omit missing values for the requested metric. This prevents a frequently updated port dominating the region. All covers all recorded locations for the commodity. Area includes the named system and coordinates within the selected radius when a reference position exists. Unknown distances outside that system are omitted. Regional points are a cross-section, never a station trend.
+
+Two observations are required for summaries. Mean is arithmetic, median averages the middle pair for even counts, change compares the last two samples and divides by the earlier value only when positive. A single metric is displayed at a time. A time axis preserves gaps and no connecting curve is inferred. The plot samples at a stride above 400 points and includes the last. Statistics use the full loaded subset.
+
+For recovery close the application, preserve market-history.sqlite and any matching -wal and -shm companions together, and move only that set aside. A new history file can be created on subsequent use. Do not alter frameshift.sqlite or any journal. Prior observations cannot be reconstructed without a backup. Never replace a newer unsupported schema in place.

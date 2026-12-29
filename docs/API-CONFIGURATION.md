@@ -1,5 +1,9 @@
 # API configuration and privacy
 
+## Commodity searches
+
+Nearby searches use only opted-in Spansh and EDData. Combined requires both permissions. Local Only sends no query. Search requests include the reference system, commodity and market filters. Observations retain their original age even when retrieved from cache. Saved station-specific EDSM searches open in Local Only.
+
 ## Application updates
 
 Software update checks run on startup and every six hours by default, independently of galaxy/AI consent. Settings → Application Updates can disable automatic checks or run a manual check. Requests go to the public GitHub installer feed and download assets, without commander names, system locations, inventory, journals or credentials. No user GitHub token is required or bundled. Installing requires Update now; artifacts must pass native signature verification. See [update distribution and signing](UPDATES.md).
