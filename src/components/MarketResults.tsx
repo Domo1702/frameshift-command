@@ -1,3 +1,4 @@
+import { freshness } from '../lib/market-search';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownUp,
@@ -83,10 +84,9 @@ export function MarketResults({
   setSort,
   selected,
   onSelect,
-  busy,
   message,
-  providerPage,
-  loadPage,
+  busy,
+  providerPages,
   hasMore,
 }: {
   rows: MarketRow[];
@@ -95,10 +95,9 @@ export function MarketResults({
   setSort: (s: MarketSort) => void;
   selected?: string;
   onSelect: (r: MarketRow) => void;
-  busy: boolean;
   message: string;
-  providerPage: number;
-  loadPage: (p: number) => void;
+  busy: boolean;
+  providerPages: number;
   hasMore: boolean;
 }) {
   const { t: l10n } = useTranslation(['trade', 'common']);
@@ -228,6 +227,7 @@ export function MarketResults({
                 <td className="numeric cyan">{n(r.distance)}</td>
                 <td>
                   <span className="pad-badge">{text.pad(r.pad)}</span>
+                  {r.permit === true && <small>{l10n('commodities.message.permit')}</small>}
                 </td>
                 <td
                   title={l10n('marketResults.title.observedRetrieved', {
@@ -248,6 +248,7 @@ export function MarketResults({
                     }}
                   />{' '}
                   {text.age(r.observedAt)}
+                  <small>{l10n(`search.${freshness(observationAge(r.observedAt))}`)}</small>
                 </td>
                 <td>
                   <CopyButton text={r.system} />
@@ -268,9 +269,10 @@ export function MarketResults({
       </div>
       <footer>
         <small>
+          {hasMore && l10n('commodities.message.morePages')}
           {l10n('marketResults.message.qualifyingRecordsProvider', {
             length: rows.length,
-            value2: providerPage + 1,
+            value2: providerPages,
           })}
         </small>
         <div>
@@ -290,12 +292,6 @@ export function MarketResults({
             aria-label={l10n('marketResults.accessible.nextResults')}
           >
             <ChevronRight size={12} />
-          </button>
-          <button disabled={providerPage === 0 || busy} onClick={() => loadPage(providerPage - 1)}>
-            {l10n('marketResults.action.previousSourcePage')}
-          </button>
-          <button disabled={!hasMore || busy} onClick={() => loadPage(providerPage + 1)}>
-            {l10n('marketResults.action.moreReports')}
           </button>
         </div>
       </footer>

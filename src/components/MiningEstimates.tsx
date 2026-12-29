@@ -1,6 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { commodityKey, findCommodity, searchMarkets } from '../lib/markets';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  buyerOptions,
+  cargoRows,
+  filterMarkets,
+  reconcileMarkets,
+  tradingShip,
+  type MarketQuery,
+  commodityKey,
+  findCommodity,
+  localMarket,
+  marketScope,
+} from '../lib/markets';
 import {
   commodityName,
   isLimpet,
@@ -12,6 +23,8 @@ import {
 import type { Commander } from '../lib/types';
 import { localizedErrorText } from '../lib/localized-text';
 import { miningGameLabel, useGameTermLocale } from '../localization/terminology/presentation';
+import { useConsent } from '../lib/consent';
+import { collectMarkets, marketRows } from '../lib/market-search';
 export function MiningEstimates({
   c,
   demo,
@@ -43,16 +56,34 @@ export function MiningEstimates({
   const [draft, setDraft] = useState<Record<string, string>>({}),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState('');
+  const spansh = useConsent('spansh_opt_in').enabled,
+    eddata = useConsent('eddata_opt_in').enabled;
+  const context = JSON.stringify([
+    spansh,
+    eddata,
+    c.id,
+    demo,
+    c.system?.StarSystem,
+    c.current_ship,
+    c.cargo?.Inventory,
+  ]);
+  const [shown, setShown] = useState(context);
+  if (shown !== context) {
+    setShown(context);
+    setBusy(false);
+    setMessage('');
+    setDraft({});
+  }
   const latest = useRef(prefs),
     ticket = useRef(0);
   useLayoutEffect(() => {
     latest.current = prefs;
   }, [prefs]);
-  useEffect(
+  useLayoutEffect(
     () => () => {
       ticket.current++;
     },
-    [c.id, demo, c.system?.StarSystem],
+    [context],
   );
   async function fetchPrices() {
     const run = ++ticket.current;
@@ -63,39 +94,41 @@ export function MiningEstimates({
     for (const symbol of symbols.slice(0, 20)) {
       if (run !== ticket.current) break;
       try {
-        const result = await searchMarkets(
-          {
-            system: c.system?.StarSystem ?? '',
-            commodity: findCommodity(symbol)?.name ?? commodityName(symbol),
-            side: 'sell',
-            radius: 100,
-            large_pad: false,
-            planetary: true,
-            max_age: 24,
-            min_volume: 1,
-            page: 0,
-            provider: 'auto',
-          },
+        const query: MarketQuery = {
+          system: c.system?.StarSystem ?? '',
+          commodity: findCommodity(symbol)?.name ?? commodityName(symbol),
+          side: 'sell',
+          radius: 100,
+          large_pad: false,
+          planetary: true,
+          max_age: 6,
+          min_volume: 1,
+          page: 0,
+          provider: 'auto',
+        };
+        const local = localMarket(c, demo);
+        const result = await collectMarkets(query, {
+          local,
+          scope: marketScope(c, demo),
           demo,
-        );
+          spansh,
+          eddata,
+          depth: 'balanced',
+          pad: tradingShip(c).pad,
+          active: () => run === ticket.current,
+        });
         if (run !== ticket.current) break;
-        const row = result.data.results
-          .flatMap((r) => {
-            const { sell, observedAt } = r;
-            return commodityKey(findCommodity(r.commodity)?.symbol ?? r.commodity) === symbol &&
-              typeof sell === 'number' &&
-              sell > 0 &&
-              r.demand != null &&
-              r.demand > 0 &&
-              observedAt &&
-              Number.isFinite(Date.parse(observedAt)) &&
-              Date.now() - Date.parse(observedAt) <= 86400000 &&
-              Date.parse(observedAt) <= Date.now() + 5000
-              ? [{ ...r, sell, observedAt }]
-              : [];
-          })
-          .sort((a, b) => b.sell - a.sell)[0];
-        if (row)
+        const load = cargoRows(c).filter((r) => r.name === query.commodity);
+        if (load.some((r) => r.stolen || r.mission)) continue;
+        const quantity = load.reduce((n, r) => n + r.quantity, 0) || 1;
+        const rows = filterMarkets(
+          reconcileMarkets(marketRows(result?.report, query, local)),
+          query,
+          'price',
+          quantity,
+        );
+        const row = buyerOptions(rows, query.commodity, quantity, tradingShip(c).pad).full?.row;
+        if (row?.sell && row.observedAt)
           quotes[symbol] = {
             price: row.sell,
             source: `${row.source} · ${row.station}`.slice(0, 160),
@@ -111,7 +144,6 @@ export function MiningEstimates({
           }),
         );
       }
-      if (run === ticket.current) await new Promise((resolve) => setTimeout(resolve, 1600));
     }
     if (run !== ticket.current) return;
     try {

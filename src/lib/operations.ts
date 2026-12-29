@@ -1,3 +1,4 @@
+import { saleEstimate } from './markets';
 import type { SourceRow } from './source-row';
 import type { OperationSession } from './generated/OperationSession';
 import type { OperationFields } from './generated/OperationFields';
@@ -283,7 +284,7 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
         at: quote.timestamp,
         historical: ageMs(quote.timestamp, now) > 86400000,
       });
-      return quote.price;
+      return { price: quote.price, demand: undefined };
     }
     const item = rows.find((r) => commodityKey(r.Name) === key);
     if (stamp && ageMs(stamp, now) <= 30 * 86400000 && item) {
@@ -296,7 +297,7 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
           at: stamp,
           historical: ageMs(stamp, now) > 86400000,
         });
-        return p;
+        return { price: p, demand: sell ? item.Demand : undefined };
       }
     }
     missing.add(commodityName(symbol));
@@ -309,17 +310,27 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
       partial = false;
     for (const e of entries) {
       if (isLimpet(e.symbol) || e.count <= 0) continue;
-      const p = price(e.symbol);
-      if (!numeric(p)) {
+      const quote = price(e.symbol);
+      const offer = quote && saleEstimate(quote.price, e.count, quote.demand ?? e.count);
+      if (!offer || !Number.isSafeInteger(result + offer.revenue)) {
+        missing.add(commodityName(e.symbol));
         partial = true;
         continue;
       }
-      result += p * e.count;
+      result += offer.revenue;
+      partial ||= offer.partial;
       priced++;
     }
     return { value: priced ? result : null, partial };
   };
-  const cargo = total(operationCargo(c));
+  const restricted = new Set(
+    c?.cargo?.Inventory?.filter((r) => r.MissionID || Number(r.Stolen) > 0).map((r) =>
+      commodityKey(r.Name),
+    ),
+  );
+  const cargo = total(
+    operationCargo(c)?.filter((r) => !restricted.has(commodityKey(r.symbol))) ?? null,
+  );
   const refined = total(
     Object.entries(session.refined).map(([symbol, count]) => ({ symbol, count })),
   );
@@ -335,7 +346,7 @@ export function valuation(c: Commander | undefined, session: OperationSession, n
     stamp,
     sources: [...references.values()],
     missing: [...missing],
-    partial: missing.size > 0,
+    partial: missing.size > 0 || cargo.partial || refined.partial,
   };
 }
 export const isLimpet = (symbol: string) =>

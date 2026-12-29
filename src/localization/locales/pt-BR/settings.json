@@ -521,7 +521,8 @@
     "eliteIntel": "Elite Intel",
     "databaseAndDiagnostics": "Banco de dados e diagnóstico",
     "applicationUpdates": "Atualizações do aplicativo",
-    "buildInformation": "Informações da versão"
+    "buildInformation": "Informações da versão",
+    "intelligence": "Análise de mercado"
   },
   "groupDescriptions": {
     "detailAlwaysOnTop": "Sempre no topo",

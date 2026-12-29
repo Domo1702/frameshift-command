@@ -17,7 +17,7 @@ All 46 scripts are kept (maintainer decision D6 in `code-audit.md`, 2026-11-30).
 | Upgrade and release | `app-updates-smoke.mjs`, `release-upgrade-smoke.mjs`, `signals-upgrade-smoke.mjs` | Release acceptance |
 | Feature | every other `*-smoke.mjs` (42); the file name names the area | When that area changes |
 
-`native-smoke.mjs` runs the release build at `src-tauri/target/release/frameshift-command.exe`.
+`native-smoke.mjs` defaults to `src-tauri/target/release/frameshift-command.exe`. Set `NATIVE_TEST_APP` to an extracted Preview executable to test its payload. The harness directs both app identities to test storage and verifies the database path. Screenshots and the receipt are under `.tools/native-smoke-<timestamp>/evidence/`.
 
 ## Retiring a script
 
@@ -28,10 +28,10 @@ smoke script). Delete it in its own commit and say in the message which tests no
 
 Tracked as finding 79 in `code-audit.md`:
 
-- Eight feature scripts still default to executables from the retired per-feature Previews under
-  `.tools/<feature>-preview/` (`commodities`, `console-dashboard`, `hge-operations`, `mining-console`,
+- Seven feature scripts still default to executables from the retired per-feature Previews under
+  `.tools/<feature>-preview/` (`console-dashboard`, `hge-operations`, `mining-console`,
   `navigation-preview`, `ship-readings`, `ships-studio`, `system-search`). Until they are updated, point them at the
   combined Preview (`.tools/preview/FrameShift-Command-Preview.exe`, produced by `scripts/build-preview.ps1`).
-- Smoke scripts still write their screenshots into `docs/screenshots/`. Under decision D7 new captures belong in
+- Other smoke scripts still write their screenshots into `docs/screenshots/`. Under decision D7 new captures belong in
   release evidence, not in git; Playwright specs already write to `test-results/screenshots/`.
 - It is not yet known which scripts still pass.

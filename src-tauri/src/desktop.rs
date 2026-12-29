@@ -1529,6 +1529,54 @@ async fn query_galaxy(
     }
 }
 #[tauri::command]
+async fn market_history(
+    runtime: State<'_, Runtime>,
+    scope: String,
+    request: Value,
+) -> crate::error::CommandResult<Value> {
+    let owner = {
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+        let owner = db
+            .get_pref("selected_commander")?
+            .and_then(|v| v.as_str().map(str::to_owned))
+            .or_else(|| db.state.active.clone())
+            .ok_or("No commander")?;
+        if runtime.simulated.load(Ordering::SeqCst)
+            || scope != format!("market-workspace:live:{owner}")
+            || !db.state.commanders.contains_key(&owner)
+        {
+            return Err("Invalid history scope".into());
+        }
+        if request["action"] == "record" {
+            let rows = request["rows"]
+                .as_array()
+                .filter(|v| v.len() <= 500)
+                .ok_or("Invalid market batch")?;
+            if rows.iter().any(|r| r["source"] == "Journal") {
+                let profile = db.state.commanders.get(&owner).ok_or("Missing commander")?;
+                if db.state.active.as_ref() != Some(&owner)
+                    || !crate::market_history::matches_snapshot(&profile.companion, rows)
+                {
+                    return Err("Market snapshot changed".into());
+                }
+            } else if owner.ends_with(":Legacy") {
+                return Err("Different game environment".into());
+            }
+        }
+        owner
+    };
+    let path = runtime
+        .database_path
+        .with_file_name("market-history.sqlite");
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::market_history::run(&path, &owner, &request)
+    })
+    .await
+    .map_err(|_| "History task failed")?
+    .map_err(Into::into)
+}
+
+#[tauri::command]
 async fn query_markets(
     app: tauri::AppHandle,
     runtime: State<'_, Runtime>,
@@ -1542,10 +1590,14 @@ async fn query_markets(
             Message::MarketsReplay,
         ));
     }
-    let key = format!(
-        "Markets:{}",
-        serde_json::to_string(&search).map_err(|e| e.to_string())?
-    );
+    let key = {
+        let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
+        let owner = db
+            .get_pref("selected_commander")?
+            .and_then(|v| v.as_str().map(str::to_owned))
+            .or_else(|| db.state.active.clone());
+        crate::markets::cache_key(&search, owner.as_deref())?
+    };
     let consent = |provider: &str| {
         if provider == "Spansh" {
             "spansh_opt_in"
@@ -1560,7 +1612,8 @@ async fn query_markets(
     };
     let (cached, providers) = {
         let db = runtime.disk.lock().map_err(|_| "Database lock failed")?;
-        let cached = provider_cache::read(&db, &key)?;
+        let cached =
+            provider_cache::read(&db, &key)?.filter(|r| crate::markets::compatible(&search, r));
         let cached = match cached {
             Some(c) if allowed(&db, &c.provider)? => Some(c),
             _ => None,
@@ -1592,7 +1645,8 @@ async fn query_markets(
         }
         if !provider_cache::try_start(&db, "market_last_request", THROTTLE, Utc::now())? {
             return cached
-                .map(|c| {
+                .map(|mut c| {
+                    c.data["throttled"] = json!(true);
                     provider_cache::as_cached(
                         c,
                         Some("Market refresh throttled; cached observations shown".into()),
@@ -1638,6 +1692,7 @@ async fn query_markets(
                         Message::MarketsStateChanged,
                     ));
                 }
+                crate::provider_cache::trim_markets(&db)?;
                 provider_cache::store(&db, &key, &result)?;
                 return Ok(result);
             }
@@ -2039,6 +2094,7 @@ pub fn run() {
             query_exobiology,
             clear_exobiology_cache,
             query_spansh,
+            market_history,
             query_markets,
             save_build,
             delete_build,

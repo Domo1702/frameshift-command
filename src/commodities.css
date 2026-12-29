@@ -1098,3 +1098,91 @@
   margin-right: 4px;
   stroke-width: 1.6;
 }
+
+.market-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: #9bbdce;
+  margin: 4px 0;
+}
+.market-progress details {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.market-progress summary {
+  cursor: pointer;
+}
+.market-progress :is(select, button),
+.mining-buyers details button {
+  font-size: 11px;
+  padding: 4px;
+  white-space: normal;
+}
+.market-active .market-cargo .market-source {
+  white-space: normal;
+  overflow: visible;
+}
+.market-intel {
+  border-top: 1px solid #285064;
+  margin-top: 6px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.market-intel summary {
+  cursor: pointer;
+  color: var(--market-cyan);
+  padding: 5px 0;
+}
+.market-intel-fields,
+.market-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 0;
+}
+.market-intel-fields > div,
+.market-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.market-intel-fields label {
+  min-width: 0;
+  white-space: normal;
+}
+.market-intel-fields select,
+.market-intel-fields input {
+  max-width: 100%;
+}
+.market-intel input[type='number'],
+.market-intel-fields input[type='number'] {
+  width: 75px;
+}
+.market-picks > div {
+  border-left: 2px solid #487486;
+  padding-left: 8px;
+}
+.market-picks strong {
+  display: block;
+  color: #ff9944;
+}
+.market-chart {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  fill: currentColor;
+}
+.market-chart circle:is(:hover, :focus) {
+  stroke: white;
+  stroke-width: 2px;
+}
+.market-scroll {
+  max-height: 220px;
+  overflow: auto;
+}

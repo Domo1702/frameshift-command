@@ -267,3 +267,15 @@ describe('reportedPercent', () => {
       expect(reportedPercent(value)).toBeNull();
   });
 });
+
+it('caps recorded mining estimates at demand and excludes restricted cargo', () => {
+  const c = commander(),
+    session = c.operations!.mining;
+  c.companion.Market = {
+    timestamp: stamp,
+    Items: [{ Name: 'platinum', SellPrice: 10, Demand: 1 }],
+  };
+  expect(valuation(c, session, now)).toMatchObject({ cargo: 10, cargoPartial: true });
+  c.cargo!.Inventory = [{ Name: 'platinum', Count: 2, Stolen: 1 }];
+  expect(valuation(c, session, now).cargo).toBeNull();
+});

@@ -6,7 +6,11 @@ import {
   commodities,
   rareCommodities,
   filterMarkets,
+  buyerOptions,
+  reconcileMarkets,
+  tradeRoutes as constrainedRoutes,
   routeEstimate,
+  cargoValuations,
   cargoRows,
   localMarket,
   alertMatches,
@@ -229,6 +233,12 @@ describe('shared commodity markets', () => {
     market.MarketID = 42;
     station.Docked = false;
     expect(localMarket(c, false)).toEqual([]);
+    station.Docked = true;
+    market.timestamp = new Date(Date.parse(observed) - 1000).toISOString();
+    expect(localMarket(c, false)).toEqual([]);
+    market.timestamp = observed;
+    expect(localMarket(c, false)[0]).toMatchObject({ buy: 100, sell: 90, supply: 20, demand: 10 });
+    expect(localMarket(c, true)).toEqual([]);
   });
   it('keeps saved-search scopes separate for Commander and replay', () => {
     const c = commander();
@@ -257,4 +267,121 @@ describe('shared commodity markets', () => {
       'LOCAL_ONLY',
     );
   });
+});
+
+describe('commodity accuracy', () => {
+  const a = { ...row, sell: 200000, demand: 500, distance: 5 },
+    b = { ...row, id: '2', station: 'B', marketId: 2, sell: 300000, demand: 200, distance: 30 };
+  it.each(['price', 'distance', 'volume', 'age'] as const)(
+    'keeps recommendations under %s sort',
+    (sort) => {
+      const options = buyerOptions(filterMarkets([a, b], q, sort, 120, now), 'Platinum', 120, 'L');
+      expect(options.best).toMatchObject({ row: b, revenue: 36000000, partial: false });
+      expect(options.closest?.row).toBe(a);
+    },
+  );
+  it('separates full load, highest price and limited proceeds', () => {
+    const offers = buyerOptions([a, b], 'Platinum', 250, 'L');
+    expect(offers.full?.row).toBe(a);
+    expect(offers.highestPrice?.row).toBe(b);
+    expect(offers.highestRevenue).toMatchObject({ partial: true, revenue: 60000000 });
+    expect(buyerOptions([b], 'Gold', 120, 'L').best).toBeUndefined();
+  });
+  it.each([
+    { pad: 'M' },
+    { pad: 'S' },
+    { pad: 'Unknown' },
+    { permit: true },
+    { sell: Infinity },
+    { demand: 0 },
+  ])('excludes unavailable offers %j', (change) => {
+    expect(buyerOptions([{ ...a, ...change }], 'Platinum', 120, 'L').best).toBeUndefined();
+  });
+  it('keeps separate locations and commodities without IDs', () => {
+    const r = { ...a, marketId: undefined };
+    const rows = reconcileMarkets(
+      [r, { ...r, system: 'Other' }, { ...r, commodity: 'Gold' }, r],
+      now,
+    );
+    expect(new Set(rows.map((v) => v.id)).size).toBe(3);
+    expect(routeEstimate(r, { ...r, id: 'another' }, 1, 1000, 1, 1, now)).toBeNull();
+  });
+  it('keeps a local zero over older cached reports', () => {
+    const local = {
+      ...a,
+      commodity: '$platinum_name;',
+      source: 'Journal',
+      demand: 0,
+      supply: 0,
+      observedAt: new Date(now).toISOString(),
+    };
+    const rows = reconcileMarkets(
+      [local, { ...a, observedAt: new Date(now - 1000).toISOString() }],
+      now,
+    );
+    expect(rows).toHaveLength(1);
+    expect(filterMarkets(rows, q, 'price', 1, now)).toEqual([]);
+  });
+  it.each(['invalid', '2026-02-31T12:00:00Z', '2026-10-16T11:00:00Z', '2026-10-14T10:00:00Z'])(
+    'rejects %s despite recent retrieval',
+    (observedAt) => {
+      expect(
+        filterMarkets(
+          [{ ...a, observedAt, retrievedAt: new Date(now).toISOString() }],
+          q,
+          'price',
+          1,
+          now,
+        ),
+      ).toEqual([]);
+    },
+  );
+  it('recomputes route for changing capacity budget and margin', () => {
+    const routes = (capacity: number, budget: number, min: number) =>
+      constrainedRoutes([a], [b], 120, budget, capacity, 20, min);
+    expect(routes(3, 500, 0)[0].tonnes).toBe(3);
+    expect(routes(4, 200, 0)[0].tonnes).toBe(2);
+    expect(routes(4, 200, 600000)).toEqual([]);
+  });
+});
+
+it('ignores malformed provider identities and distinguishes offsets from retrieval', () => {
+  const rows = reconcileMarkets(
+    [
+      { ...row, system: '' },
+      { ...row, observedAt: '2026-10-16T11:00:00+01:00' },
+    ],
+    now,
+  );
+  expect(rows).toHaveLength(1);
+  expect(filterMarkets(rows, q, 'price', 1, now + 86400001)).toEqual([]);
+  expect(filterMarkets(rows, q, 'price', 1, now)).toHaveLength(1);
+});
+
+it('values four separate commodities independently of Silver and excludes restricted items', () => {
+  const c = commander();
+  const names = ['Gold', 'Platinum', 'Painite', 'Osmium'];
+  if (!c.cargo) throw Error('missing fixture');
+  c.cargo.Inventory = [
+    ...names.map((Name) => ({ Name, Count: 10 })),
+    { Name: 'Silver', Count: 5, Stolen: 5 },
+  ];
+  const values = Object.fromEntries(
+    [...names, 'Silver'].map((commodity, i) => [
+      commodity,
+      [{ ...row, commodity, sell: (i + 1) * 100, demand: i === 0 ? 5 : 10 }],
+    ]),
+  );
+  const result = cargoValuations(c, values);
+  expect(result).toMatchObject({
+    valued: 4,
+    unvalued: 0,
+    partial: 1,
+    quantity: 40,
+    restricted: 5,
+    cost: null,
+    profit: null,
+    revenue: 9500,
+  });
+  expect(result.items.map((i) => i.buyer?.price)).toEqual([100, 200, 300, 400, undefined]);
 });

@@ -25,8 +25,38 @@ pub struct MarketSearch {
     #[serde(default)]
     pub provider: String,
 }
+pub(crate) fn cache_key(search: &MarketSearch, owner: Option<&str>) -> Result<String> {
+    serde_json::to_string(&(owner, search))
+        .map(|key| format!("Markets:v4:{key}"))
+        .map_err(|e| e.to_string())
+}
+
+pub(crate) fn compatible(search: &MarketSearch, r: &ProviderResult) -> bool {
+    matches!(r.provider.as_str(), "Spansh" | "EDData")
+        && (search.provider == "auto"
+            || search.provider.is_empty()
+            || r.provider == search.provider)
+        && r.data["page"] == search.page
+        && r.data["hasMore"].is_boolean()
+        && r.data["results"].as_array().is_some_and(|rows| {
+            rows.len() <= 2000
+                && rows.iter().all(|row| {
+                    row["source"] == r.provider
+                        && row["system"].is_string()
+                        && row["station"].is_string()
+                        && row["commodity"]
+                            .as_str()
+                            .and_then(commodity)
+                            .is_some_and(|c| {
+                                Some(&c.symbol)
+                                    == commodity(&search.commodity).map(|target| &target.symbol)
+                            })
+                })
+        })
+        && chrono::DateTime::parse_from_rfc3339(&r.expires_at).is_ok()
+}
 fn default_age() -> u32 {
-    24
+    6
 }
 pub fn validate(q: &MarketSearch) -> crate::error::CommandResult<()> {
     if q.system.trim().is_empty()
@@ -34,6 +64,7 @@ pub fn validate(q: &MarketSearch) -> crate::error::CommandResult<()> {
         || ![25, 50, 100, 250, 500].contains(&q.radius)
         || !["buy", "sell"].contains(&q.side.as_str())
         || q.page > 19
+        || (q.provider == "EDData" && q.page != 0)
         || ![1, 6, 24, 72, 168, 720].contains(&q.max_age)
         || !["", "auto", "Spansh", "EDData"].contains(&q.provider.as_str())
     {
@@ -109,9 +140,9 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
         let (station, system, market, observed, mut row) = if provider == "Spansh" {
             let Some(m) = r["market"].as_array().and_then(|a| {
                 a.iter().find(|m| {
-                    m["commodity"]
-                        .as_str()
-                        .is_some_and(|s| s.eq_ignore_ascii_case(target))
+                    m["commodity"].as_str().is_some_and(|s| {
+                        s.eq_ignore_ascii_case(target) || s.eq_ignore_ascii_case(symbol)
+                    })
                 })
             }) else {
                 continue;
@@ -167,36 +198,34 @@ pub fn normalize(q: &MarketSearch, raw: Value, provider: &str) -> Result<Value> 
         {
             continue;
         }
-        let price = if q.side == "buy" { "buy" } else { "sell" };
-        let volume = if q.side == "buy" { "supply" } else { "demand" };
-        if row[price].as_f64().unwrap_or(0.0) <= 0.0
-            || row[volume].as_f64().unwrap_or(0.0) < q.min_volume.max(1) as f64
-        {
-            continue;
-        }
+        // Keep unavailable observations until reconciliation, including explicit zeroes.
         if let Some(d) = row["distance"].as_f64() {
             if d > q.radius as f64 {
                 continue;
             }
         }
-        if q.large_pad && row["pad"] != "L" {
-            continue;
-        }
-        if !q.planetary && row["planetary"] != false && provider == "Spansh" {
-            continue;
-        }
-        row["id"] = json!(format!("{provider}:{market}:{symbol}"));
+        let market_id = market
+            .as_u64()
+            .or_else(|| market.as_str()?.parse().ok())
+            .filter(|id| (1..=9_007_199_254_740_991).contains(id));
+        let identity = market_id.map_or_else(|| format!("{system}:{station}"), |id| id.to_string());
+        row["id"] = json!(format!("{provider}:{identity}:{symbol}"));
         row["station"] = station.clone();
         row["system"] = system.clone();
-        row["marketId"] = market.clone();
+        row["marketId"] = json!(market_id);
         row["commodity"] = json!(target);
         row["observedAt"] = observed;
         row["retrievedAt"] = json!(retrieved);
         row["source"] = json!(provider);
         output.push(row);
     }
+    let more = provider == "Spansh"
+        && q.page < 19
+        && raw["count"].as_u64().map_or(rows.len() == 100, |count| {
+            count > u64::from(q.page + 1) * 100
+        });
     Ok(
-        json!({"results":output,"reportedCount":raw["count"],"page":q.page,"hasMore":provider=="Spansh"&&rows.len()==100,"reference":raw["reference"],"coverage":"Bounded community reports, not a complete current market census"}),
+        json!({"results":output,"received":rows.len(),"truncated":if provider=="EDData" {rows.len()>=1000} else {q.page==19 && raw["count"].as_u64().map_or(rows.len()>=100,|n|n>2000)},"reportedCount":raw["count"],"page":q.page,"hasMore":more,"reference":raw["reference"],"coverage":"Bounded community reports, not a complete current market census"}),
     )
 }
 pub async fn fetch(q: &MarketSearch, provider: &str) -> Result<ProviderResult> {
@@ -322,6 +351,30 @@ mod tests {
         assert!(normalize(&q, json!({}), "Spansh").is_err());
     }
     #[test]
+    fn cache_separates_profiles_providers_and_pages() {
+        let mut q = query();
+        q.provider = "Spansh".into();
+        let k = cache_key(&q, Some("A:Live")).unwrap();
+        assert_ne!(k, cache_key(&q, Some("B:Live")).unwrap());
+        assert_ne!(k, cache_key(&q, Some("A:Legacy")).unwrap());
+        q.page = 1;
+        assert_ne!(k, cache_key(&q, Some("A:Live")).unwrap());
+        q.page = 0;
+        q.provider = "EDData".into();
+        assert_ne!(k, cache_key(&q, Some("A:Live")).unwrap());
+    }
+    #[test]
+    fn page_limits() {
+        let mut q = query();
+        let raw = json!({"count":100,"results":[]});
+        assert_eq!(normalize(&q, raw, "Spansh").unwrap()["hasMore"], false);
+        let raw = json!({"count":101,"results":[]});
+        assert_eq!(normalize(&q, raw, "Spansh").unwrap()["hasMore"], true);
+        q.page = 19;
+        let raw = json!({"count":2001,"results":[]});
+        assert_eq!(normalize(&q, raw, "Spansh").unwrap()["hasMore"], false);
+    }
+    #[test]
     fn rejects_radius_identity_and_filters() {
         let mut q = query();
         q.radius = 5000;
@@ -333,6 +386,12 @@ mod tests {
         q.large_pad = true;
         let n=normalize(&q,json!({"results":[{"name":"Port","system_name":"Sol","distance":501,"market":[{"commodity":"Gold","sell_price":10,"demand":50}]}]}),"Spansh").unwrap();
         assert!(n["results"].as_array().unwrap().is_empty());
+    }
+    #[test]
+    fn zero_demand_survives_normalization() {
+        let q = query();
+        let data = normalize(&q, json!([{"commodityName":"Platinum","stationName":"Port","systemName":"Sol","demand":0,"sellPrice":0}]), "EDData").unwrap();
+        assert_eq!(data["results"][0]["demand"], 0.0);
     }
     #[test]
     fn eddata_uses_commander_viewpoint() {

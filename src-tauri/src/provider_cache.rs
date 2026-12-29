@@ -37,6 +37,19 @@ pub fn store(db: &Database, key: &str, result: &ProviderResult) -> Result<()> {
     Ok(())
 }
 
+/// Leave room for one more page without evicting other services.
+pub(crate) fn trim_markets(db: &Database) -> Result<()> {
+    db.connection
+        .execute(
+            "DELETE FROM external_cache WHERE key IN (
+        SELECT key FROM external_cache WHERE key GLOB 'Markets:*'
+        ORDER BY retrieved DESC, key LIMIT -1 OFFSET 255)",
+            [],
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Whether a stored result has not expired yet.
 pub fn is_fresh(result: &ProviderResult, now: DateTime<Utc>) -> bool {
     result.expires_at > now.to_rfc3339()
@@ -79,6 +92,26 @@ mod tests {
         }
     }
 
+    #[test]
+    fn market_cleanup_preserves_other_services() {
+        let db = Database::memory().unwrap();
+        let page = result(Utc::now());
+        for i in 0..300 {
+            store(&db, &format!("Markets:v4:{i}"), &page).unwrap();
+        }
+        store(&db, "Other", &page).unwrap();
+        trim_markets(&db).unwrap();
+        assert!(read(&db, "Other").unwrap().is_some());
+        let count: i64 = db
+            .connection
+            .query_row(
+                "SELECT COUNT(*) FROM external_cache WHERE key GLOB 'Markets:*'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 255);
+    }
     #[test]
     fn stores_reads_and_marks_cached_results() {
         let db = Database::memory().unwrap();

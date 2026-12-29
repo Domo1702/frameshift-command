@@ -10,7 +10,7 @@ const app = resolve(
   process.env.MARKET_TEST_APP ||
     (stable
       ? 'src-tauri/target/release/frameshift-command.exe'
-      : '.tools/trading-preview/FrameShift-Trading-Preview.exe'),
+      : '.tools/preview/FrameShift-Command-Preview.exe'),
 );
 const root = resolve('.tools/commodities-native-' + Date.now()),
   journals = resolve(root, 'journals'),
@@ -114,7 +114,7 @@ async function request(method, path, body) {
     method,
     headers: { 'content-type': 'application/json' },
     body: body == null ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(190000),
   });
   const data = await r.json();
   if (!r.ok || data.value?.error) throw Error(JSON.stringify(data));
@@ -125,10 +125,10 @@ const execute = (script, args = []) =>
 async function invoke(name, args = {}) {
   const r = await request('POST', `/session/${session}/execute/async`, {
     script:
-      'const done=arguments[arguments.length-1];window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value}),error=>done({error:String(error)}));',
+      'const done=arguments[arguments.length-1];window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value}),error=>done({problem:JSON.stringify(error)}));',
     args: [name, args],
   });
-  if (r.error) throw Error(r.error);
+  if (r.problem) throw Error(r.problem);
   return r.value;
 }
 async function eventually(check, label, timeout = 45000) {
@@ -175,10 +175,12 @@ async function start() {
       },
     })
   ).sessionId;
+  await request('POST', '/session/' + session + '/timeouts', { script: 180000 });
   await eventually(
     () => execute('return !!window.__TAURI_INTERNALS__&&!!document.querySelector("nav")'),
     'Application startup',
   );
+  await eventually(() => invoke('get_build_info').then(Boolean), 'Runtime ready');
 }
 async function stop() {
   if (session) {
@@ -247,7 +249,7 @@ try {
   const info = await invoke('get_build_info');
   assert.equal(
     info.identifier,
-    stable ? 'com.frameshift.command' : 'com.frameshift.command.trading-preview',
+    stable ? 'com.frameshift.command' : 'com.frameshift.command.preview',
   );
   assert.equal(info.preview, !stable);
   assert.equal(info.updatesEnabled, stable);
@@ -275,10 +277,10 @@ try {
     /Enable Spansh/,
   );
   await invoke('set_preference', { key: 'spansh_opt_in', value: true });
-  await request('POST', `/session/${session}/refresh`, {});
+  await stop();
+  await start();
+  await pause(1500);
   await eventually(() => execute('return !!document.querySelector("nav")'), 'Reload consent state');
-  await click('Commodities');
-  await idle();
   const provider = await invoke('query_markets', { search: q, refresh: false });
   assert.equal(provider.provider, 'Spansh');
   assert.ok(provider.data.results.length > 0);
@@ -301,15 +303,23 @@ try {
   const cached = await invoke('query_markets', { search: q, refresh: false });
   assert.equal(cached.classification, 'CACHED');
   assert.equal(cached.data.results[0].observedAt, provider.data.results[0].observedAt);
-  // Anchor the throttle window explicitly: a slow provider response may itself
-  // take longer than the two-second throttle period.
-  await invoke('set_preference', { key: 'market_last_request', value: Date.now() });
+  // Exercise the real throttle while a refresh is in flight. Its timestamp is app-managed.
+  await pause(3100);
+  await execute(
+    "window.__marketRefresh = window.__TAURI_INTERNALS__.invoke('query_markets',{search:arguments[0],refresh:true}).then(()=>true,()=>false)",
+    [q],
+  );
+  await pause(150);
   const throttled = await invoke('query_markets', { search: q, refresh: true });
   assert.equal(throttled.classification, 'CACHED');
   assert.match(throttled.warning, /throttled/);
+  assert.equal(await execute('return window.__marketRefresh'), true);
+  await pause(3100);
   report.checks.push(
     `${stable ? 'Production identity/updater enabled' : 'Preview identity/updater disabled'} and isolated test storage; explicit provider consent; real Spansh normalization; bounded radius/pads/planet restrictions; SQLite cache freshness preserved; refresh throttling`,
   );
+  await click('Commodities');
+  await idle();
   await value('Search commodities', 'Gold');
   await value('Max market age', 720);
   await execute('document.querySelector(".market-provider-options").open=true');
@@ -350,6 +360,7 @@ try {
   await eventually(() => text().then((t) => t.toLowerCase().includes('sell price')), 'Sell table');
   await screenshot('sell');
   await click('Trade Routes', '[role=tab]');
+  await pause(3500);
   await click('Search Routes');
   await idle();
   await eventually(

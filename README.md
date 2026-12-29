@@ -1,4 +1,4 @@
-# FrameShift Command 2.0.3
+# FrameShift Command 2.0.4
 
 **Your local-first cockpit companion for Elite Dangerous: Odyssey.**
 
@@ -7,23 +7,24 @@ FrameShift Command turns your read-only game journals into a live command dashbo
 [![Release](https://img.shields.io/github/v/release/Domo1702/frameshift-command?label=Release)](https://github.com/Domo1702/frameshift-command/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Domo1702/frameshift-command/total?label=Downloads)](https://github.com/Domo1702/frameshift-command/releases)
 
-## Download v2.0.3
+## Download v2.0.4
 
 All packages below are for x64 / x86_64 PCs.
 
 | Platform | Package | Download |
 | --- | --- | --- |
-| Windows 10/11 | NSIS setup | [Windows x64 EXE](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_x64-setup.exe) |
-| Debian, Ubuntu and compatible distributions | DEB | [Linux DEB](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_amd64.deb) |
-| Fedora and compatible RPM distributions | RPM | [Linux RPM](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command-2.0.3-1.x86_64.rpm) |
-| Other compatible Linux distributions | AppImage | [Linux AppImage](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/FrameShift.Command_2.0.3_amd64.AppImage) |
+| Windows 10/11 | NSIS setup | [Windows x64 EXE](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.4/FrameShift.Command_2.0.4_x64-setup.exe) |
+| Debian, Ubuntu and compatible distributions | DEB | [Linux DEB](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.4/FrameShift.Command_2.0.4_amd64.deb) |
+| Fedora and compatible RPM distributions | RPM | [Linux RPM](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.4/FrameShift.Command-2.0.4-1.x86_64.rpm) |
+| Other compatible Linux distributions | AppImage | [Linux AppImage](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.4/FrameShift.Command_2.0.4_amd64.AppImage) |
 
-[Release notes and all assets](https://github.com/Domo1702/frameshift-command/releases/tag/v2.0.3) · [SHA-256 checksums](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.3/SHA256SUMS.txt) · [Previous releases](https://github.com/Domo1702/frameshift-command/releases)
+[Release notes and all assets](https://github.com/Domo1702/frameshift-command/releases/tag/v2.0.4) · [SHA-256 checksums](https://github.com/Domo1702/frameshift-command/releases/download/v2.0.4/SHA256SUMS.txt) · [Previous releases](https://github.com/Domo1702/frameshift-command/releases)
 
-## What's new in 2.0.3
+## What's new in 2.0.4
 
-- **Faster journal imports.** Smaller progress updates help FrameShift process long Commander histories more quickly.
-- **Smoother mining maps.** FrameShift reuses system and surface body lookups to prevent freezes when displaying mining hotspots on large maps.
+- **Compare commodity markets.** See which stations can fill an order or buy a full load, compare demand and travel distance, and inspect conflicting reports.
+- **Track prices locally.** Opt in to market history to chart observations and check earlier reports against your docked market. [Read the Commodities guide](docs/COMMODITIES-2.0.4-USER-GUIDE.md).
+- **Plan cargo and routes.** Compare demand-limited revenue, refine saved alerts and export market evidence.
 
 ## FrameShift Command 2.0 features
 
@@ -103,10 +104,10 @@ See [Exobiology sources and limits](docs/exobiology-intelligence.md), [Powerplay
 
 | Channel | Purpose |
 | --- | --- |
-| `master` | Stable production source for FrameShift Command 2.0.3. |
+| `master` | Stable production source for FrameShift Command 2.0.4. |
 | `2.0.0` | Development source branch retained for history. |
 | `2.0.1` | Patch development branch. |
-| `2.1.0` | Feature development branch. Changes here are outside the 2.0.3 release. |
+| `2.1.0` | Feature development branch. Changes here are outside the 2.0.4 release. |
 | `preview` | Shared Preview channel with an isolated application and profile. |
 | [FrameShift Command](https://github.com/Domo1702/frameshift-command) | Source, stable releases and production updater channel. |
 
@@ -149,7 +150,7 @@ Browser tests use Microsoft Edge on Windows and Playwright's bundled Chromium el
 
 ## Validation and platform limitations
 
-The [2.0.3 production build](https://github.com/Domo1702/frameshift-command/actions/runs/52010872567) passed package resource checks and native HUD tests on Windows and Linux. The build verified the DEB and RPM versions and extracted all four packages for inspection. End-to-end upgrades and interactive installation were not tested for this release. Linux audio, in-game overlays and native-speaker review still need manual verification.
+The [2.0.3 production build](https://github.com/Domo1702/frameshift-command/actions/runs/52010872567) passed package resource checks and native HUD tests on Windows and Linux. The build verified the DEB and RPM versions and extracted all four packages for inspection. End-to-end upgrades and interactive installation were not tested for 2.0.3. Linux audio, in-game overlays and native-speaker review still need manual verification.
 
 Earlier Preview testing covered 36 language combinations and playback in six languages. [Phase L8 report](docs/localization/LOCALIZATION_PHASE_L8_REPORT.md) · [Release readiness](docs/localization/LOCALIZATION_RELEASE_READINESS.md)
 

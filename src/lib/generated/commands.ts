@@ -29,6 +29,7 @@ export const commandNames = [
   'journal_game_terms',
   'journal_learned_names',
   'list_builds',
+  'market_history',
   'navigation_action',
   'navigation_cancel_lookup',
   'navigation_lookup',

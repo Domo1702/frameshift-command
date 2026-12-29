@@ -1,3 +1,4 @@
+import { MarketSettings } from './MarketSettings';
 import { isOneOf } from '../lib/closed-sets';
 import {
   advanceDemo,
@@ -432,6 +433,7 @@ export function Settings({
       },
     ],
     'Providers & Privacy': [
+      { id: 'intelligence', icon: ShieldCheck, content: <MarketSettings /> },
       {
         id: 'edsm',
         icon: ShieldCheck,

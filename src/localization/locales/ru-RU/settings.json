@@ -524,7 +524,8 @@
     "eliteIntel": "Elite Intel",
     "databaseAndDiagnostics": "База данных и диагностика",
     "applicationUpdates": "Обновления приложения",
-    "buildInformation": "Информация о сборке"
+    "buildInformation": "Информация о сборке",
+    "intelligence": "Анализ рынка"
   },
   "groupDescriptions": {
     "detailAlwaysOnTop": "Поверх всех окон",

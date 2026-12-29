@@ -11,8 +11,10 @@ import { localizedErrorText, type CatalogueText } from './localized-text';
 import { translator } from '../localization/i18n';
 
 export type Workspace = {
+  intelligence?: import('./market-intelligence').Preferences;
   alerts: MarketAlert[];
   routes: TradeRoute[];
+  depth?: import('./market-search').Depth;
   query?: MarketQuery;
   quantity?: number;
   commodityKind?: 'All' | 'Rare' | 'Standard';
@@ -28,6 +30,8 @@ type Request = {
   station?: string;
 };
 type State = {
+  revision?: number;
+  historyErrors?: Record<string, boolean>;
   entries: Record<string, Entry>;
   request?: Request;
   notice?: CatalogueText;
@@ -46,6 +50,8 @@ export const useMarkets = create<State>((set, get) => ({
     try {
       const raw = await command<Workspace | null>('get_preference', { key: scope });
       const value: Workspace = {
+        intelligence: raw?.intelligence,
+        depth: raw?.depth,
         alerts: Array.isArray(raw?.alerts) ? raw.alerts.slice(0, 30) : [],
         routes: Array.isArray(raw?.routes) ? raw.routes.slice(0, 20) : [],
         query: raw?.query,

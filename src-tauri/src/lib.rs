@@ -62,6 +62,7 @@ mod localization_desktop;
 pub use localization::LocalizedMessage;
 #[cfg(feature = "desktop")]
 mod logging;
+mod market_history;
 mod markets;
 mod mining_intel;
 mod missions;
